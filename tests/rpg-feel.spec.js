@@ -66,14 +66,15 @@ test('สกิลทุกอัน: เอฟเฟกต์+เสียง�
         T.tap(key);
         const sound = T.sounds() - s;
         T.step(); // นับเฉพาะของใหม่ที่อยู่ในจอ: จำนวนรวมลดได้เมื่อ cullWorld ถอดของนอกจอในเฟรมเดียวกัน
-        const fx = T.scene.children.list.filter((o) => !before.has(o)).length, anim = T.attacking();
+        const fx = T.scene.children.list.filter((o) => !before.has(o)).length, anim = T.attacking(), key2 = T.anim().key;
         const hit = T.FRAME + (m.hp < 1e6 ? 0 : T.until(() => m.hp < 1e6, 2000));
         T.run(4500);
-        return { sound, fx, anim, hit, dmg: 1e6 - m.hp };
+        return { sound, fx, anim, key: key2, hit, dmg: 1e6 - m.hp };
       }, { cls, key: KEYS[i] });
       expect(r.sound, id + ' เสียง').toBeGreaterThan(0);
       expect(r.fx, id + ' เอฟเฟกต์').toBeGreaterThan(0);
       expect(r.anim, id + ' ท่า').toBe(true);
+      if (cls === 'knight') expect(r.key, id + ' ท่าของตัวเอง').toContain('_atk_' + id + '_');
       expect(r.dmg, id + ' ดาเมจรวม').toBe(dmg);
       if (dmg) expect(r.hit, id + ' เวลาถึงดาเมจ').toBeLessThanOrEqual(BIG.includes(id) ? 600 : 120);
     }

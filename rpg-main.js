@@ -53,6 +53,8 @@
     kill: () => { playTone(523, 0.08, "triangle", 0.16); playTone(784, 0.12, "triangle", 0.14, 0.07); },
     bossDown: () => [523, 659, 784, 1046, 1318].forEach((f, i) => playTone(f, 0.18, "triangle", 0.18, i * 0.08)),
     skillCast: () => { playTone(440, 0.05, "sawtooth", 0.13); playTone(660, 0.09, "sawtooth", 0.11, 0.05); },
+    // เสียงประจำท่า (rpg-sfx.js) · ท่าที่ยังไม่มีของตัวเองใช้เสียงร่ายรวม
+    skill: (id) => { if (!audioCtx || !sfxOn) return; if (!RpgSfx.play(audioCtx, id)) sfx.skillCast(); },
     levelUp: () => [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.15, "triangle", 0.18, i * 0.09)),
     buy: () => { playTone(880, 0.06, "square", 0.1); playTone(1200, 0.08, "square", 0.09, 0.05); },
     quest: () => { playTone(659, 0.12, "triangle", 0.16); playTone(880, 0.16, "triangle", 0.14, 0.1); },
@@ -312,7 +314,7 @@
   let mapRun = null, mapsUi = null;
   function scrollsState() { return myChar.gear.scrolls; }
   function giveScroll(w) {
-    const g = scrollsState(); if (g.bag.length >= P.SCROLL_BAG_MAX) { toast(RT("m.scrollBagFull")); return false; }
+    const g = scrollsState(); if (g.bag.length >= P.SCROLL_BAG_MAX) { toast(RT("m.scrollBagFull"), true); return false; }
     w.uid = g.uid++; g.bag.push(w); return true;
   }
   function mapQuant() { return mapRun && currentArea.id === "mp1" ? P.scrollAggregate(mapRun.way).rew : 0; }
@@ -326,7 +328,7 @@
     const pp = toIso(m.x, m.y); floatDamage(pp.x, pp.y - 70, `🗺️ Map Scroll T${w.tier}`, "#d8b4fe", false); toast(RT("m.scrollGot", { p1: w.tier }));
   }
   const MAP_KINDS = (T) => { const k = ["naga", "kumbhan"]; if (T >= 3) k.push("hera", "pret"); if (T >= 5) k.push("kochasi"); return k; };
-  function hideMon(m) { [m.gfx, m.bar, m.sbar, m.ring, m.nameTag].forEach((o) => o && o.setVisible && o.setVisible(false)); }
+  function hideMon(m) { [m.gfx, m.shd, m.bar, m.sbar, m.ring, m.nameTag].forEach((o) => o && o.setVisible && o.setVisible(false)); }
   function configureMap(way) {
     const T = way.tier, A = P.scrollAggregate(way), L = P.scrollLayout(way.seed), tier = Math.max(1, Math.min(5, 2 + Math.floor(T / 3)));
     const slots = monsters.filter((m) => m.area === "mp1"), reg = slots.filter((m) => !m.boss), boss = slots.find((m) => m.boss), kinds = MAP_KINDS(T);
@@ -439,23 +441,29 @@
     const sh = spr.displayHeight;
     scene.tweens.add({ targets: spr, y: { from: p.y - 34, to: p.y + 2 }, duration: 380, ease: "Bounce.easeOut" });
     const t = scene.add.text(p.x, p.y - sh * 0.9 - 6, label, { fontSize: strong ? "12px" : "10px", color: col, backgroundColor: "#000000b8", padding: { x: 4, y: 2 }, fontStyle: strong ? "bold" : "normal" })
-      .setOrigin(0.5).setDepth(isoDepth(x, y) + 5).setInteractive({ useHandCursor: true });
+      .setOrigin(0.5).setDepth(90000 + isoDepth(x, y)).setInteractive({ useHandCursor: true });
     let beam = null;
     if ((it && (it.rarity === "rare" || it.rarity === "unique")) || (pay.stone && ["strip", "embed"].includes(pay.stone))) {
       beam = scene.add.image(p.x, p.y + 2, "loot_beam").setOrigin(0.5, 1).setDisplaySize(18, 110).setTint(Phaser.Display.Color.HexStringToColor(col).color).setBlendMode(Phaser.BlendModes.ADD).setDepth(isoDepth(x, y) + 2);
       scene.tweens.add({ targets: beam, alpha: 0.35, duration: 800, yoyo: true, repeat: -1 });
     }
+    for (let pass = 0; pass < groundLoot.length; pass++) { // ของตกกองเดียวกัน: ดันป้ายขึ้นจนไม่ทับใคร
+      const hit = groundLoot.find((o) => o.area === area && Math.abs(o.t.x - t.x) < (o.t.width + t.width) / 2 && Math.abs(o.t.y - t.y) < (o.t.height + t.height) / 2);
+      if (!hit) break;
+      t.y = hit.t.y - (hit.t.height + t.height) / 2 - 1;
+    }
     const g = { x, y, area, pay, t, spr, beam, lshd, born: Date.now(), nextTry: 0 };
-    const onTap = () => { if (area !== currentArea.id) return; if (Math.hypot(myX - g.x, myY - g.y) < 2.6) pickupGround(g); else toast(RT("m.walkCloser")); };
+    const onTap = () => { if (area !== currentArea.id) return; if (Math.hypot(myX - g.x, myY - g.y) < 2.6) pickupGround(g); else toast(RT("m.walkCloser"), true); };
     t.on("pointerdown", onTap); spr.on("pointerdown", onTap);
     groundLoot.push(g);
     if (it && (it.rarity === "unique" || it.gid)) { sfx.levelUp(); toast(RT("m.relicGot", { p1: it.name })); }
   }
-  function removeGround(g) { g.t.destroy(); g.spr.destroy(); if (g.lshd) g.lshd.destroy(); if (g.beam) g.beam.destroy(); const i = groundLoot.indexOf(g); if (i >= 0) groundLoot.splice(i, 1); }
+  function bagFullText() { return `${RT("m.bagFull")} ${myChar.gear.inv.length}/${P.BAG_SIZE}`; }
+  function removeGround(g) { scene.tweens.killTweensOf([g.spr, g.beam].filter(Boolean)); g.t.destroy(); g.spr.destroy(); if (g.lshd) g.lshd.destroy(); if (g.beam) g.beam.destroy(); const i = groundLoot.indexOf(g); if (i >= 0) groundLoot.splice(i, 1); }
   function pickupGround(g) {
     const q = myChar.gear, pay = g.pay;
     if (pay.item) {
-      if (q.inv.length >= P.BAG_SIZE) { if (Date.now() - lastBagFullToast > 2500) { lastBagFullToast = Date.now(); toast(RT("m.bagFull")); sfx.deny(); } return false; }
+      if (q.inv.length >= P.BAG_SIZE) { if (Date.now() - lastBagFullToast > 2500) { lastBagFullToast = Date.now(); toast(bagFullText(), true); sfx.deny(); } return false; }
       q.inv.push(pay.item);
     } else { q.stones[pay.stone] = (q.stones[pay.stone] || 0) + pay.n; }
     removeGround(g); sfx.potion(); gearChanged();
@@ -658,7 +666,7 @@
     const tintCol = a.shock ? (Math.floor(now / 140) % 2 ? 0xfff08a : 0xffffff) : a.ignite ? 0xffa060 : a.bleed ? 0xff9a9a : a.chill ? 0x9bd8ff : null;
     if (!stunned && !frozen) {
       if (tintCol != null) { m.gfx.setTint(tintCol); m.ailTinted = true; }
-      else if (m.ailTinted) { m.gfx.clearTint(); if (m.baseTint != null) m.gfx.setTint(m.baseTint); m.ailTinted = false; }
+      else if (m.ailTinted) { monTint(m); m.ailTinted = false; }
     }
     if (a.chill && m.gfx.anims) m.gfx.anims.timeScale = 1 - a.chill.slow * 0.8; else if (m.gfx.anims && m.gfx.anims.timeScale !== 1 && !stunned) m.gfx.anims.timeScale = 1;
     if (a.ignite && now % 400 < 30) trailDot(p.x + (Math.random() - 0.5) * 14, p.y - 20 - Math.random() * 14, 0xfb923c, 3);
@@ -694,10 +702,12 @@
     return dmg;
   }
 
-  window.__rpgDebug = { bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked, me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { smith: () => openSmithNpc(), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
+  window.__rpgDebug = { iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
   window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
+  // ปิดหน้าระหว่างท่าล้ม = เซฟค้าง HP 0 และไม่มีใครเรียกฟื้น (ทองหักไปแล้วตอนตาย)
+  if (myChar.hp <= 0) saveChar({ hp: Math.max(1, Math.ceil(effMaxHp() * 0.5)), mp: effMaxMp() });
   initGearUi();
   flushSave();
 
@@ -1267,7 +1277,7 @@
     const failed = [];
     this.load.on("loaderror", (f) => { failed.push(f.key + " → " + f.src); console.error("[asset] failed to load:", f.key, f.src); });
     this.load.on("complete", () => { window.__dbg("load complete, failed " + failed.length + " files"); });
-    RpgSprites.preload(this); RpgSprites.loadHero(this, wantedLook());
+    RpgSprites.preload(this); RpgSprites.loadHero(this, wantedLook()); RpgFx.load(this, "hit");
   }
 
 
@@ -1388,7 +1398,7 @@
   function areaBounds(id) { return (AREAS[id] || WORLD_AREA).b; }
   const BOSS_POS = { x: DUNGEON_DEFS[2].ox + 11, y: DUNGEON_DEFS[2].oy + 4, range: 1.9 };
   const SHOP_POS = { x: 3, y: 22, range: 1.5 };
-  const MAP_DEVICE = { x: SHOP_POS.x + 2.6, y: SHOP_POS.y + 1.4 }, RISHI = { x: MAP_DEVICE.x + 0.2, y: MAP_DEVICE.y + 1.8 };
+  const MAP_DEVICE = { x: SHOP_POS.x + 2.6, y: SHOP_POS.y + 1.4 }, RISHI = { x: SHOP_POS.x + 0.8, y: SHOP_POS.y + 3.5 };
 
   // ---------- ตัวละครรูปคนแบบมีรายละเอียดตามคลาส (Graphics -> texture, ไม่พึ่งภาพภายนอก) ----------
   const charTextureCache = new Set();
@@ -1485,7 +1495,7 @@
   let myDir = 2;
   const SIZE_BOOST = 1.0; // ขยายตัวละคร/มอนสเตอร์ให้สมสัดส่วนกับต้นไม้และอาคาร
   // ---- ตัวผู้เล่น: ภาพเปลี่ยนตามชุด/หมวก/อาวุธที่สวม ----
-  let heroLoading = null;
+  let heroLoading = null, fx = null; // fx = เอฟเฟกต์จากแผ่นภาพ (rpg-fx.js)
   const wantedLook = () => RpgSprites.heroLook(myChar.classId, myChar.gear && myChar.gear.eq);
   function makeHero(sc) {
     const sprite = sc.add.sprite(0, 0, buildCharTexture(sc, myChar.classId)).setOrigin(0.5, 1).setScale(0.5);
@@ -1504,7 +1514,30 @@
     Object.assign(myBody, { look, classId: cls, isReal: true, attackUntil: 0 });
     sp.setTexture(look, RpgSprites.heroFrames(look, "idle", myBody.dir)[0]).setOrigin(0.5, H.origin).setScale(H.scale * SIZE_BOOST); sp.y = 0;
     // คืนหน่วยความจำของชุดเก่า หลังเงาวิ่ง (ghostTrail) ที่ยังใช้ภาพเดิมหายหมดแล้ว
-    if (old && old !== look) scene.time.delayedCall(1500, () => { if (myBody.look !== old && heroLoading !== old) scene.textures.remove(old); });
+    if (old && old !== look) scene.time.delayedCall(1500, () => { if (myBody.look !== old && heroLoading !== old) for (const k of [old, old + "_sk"]) if (scene.textures.exists(k)) scene.textures.remove(k); });
+    syncSkillArt();
+  }
+  // ท่าสกิล + เอฟเฟกต์ประจำอาชีพ โหลดตามหลังชุดที่สวม · ระหว่างรอ/โหลดไม่ขึ้น = ท่าโจมตีธรรมดากับเส้นแสงชั่วคราว
+  const skillTried = {};
+  function syncSkillArt() {
+    const cls = myChar.classId, sheet = RpgSprites.skillSheet(cls, myBody.look), set = RpgFx.BY_CLASS[cls], T = scene.textures, need = [];
+    for (const id of RpgSprites.skillPoses(cls)) for (let d = 0; d < 8; d++) {
+      const key = `${cls}_atk_${id}_${d}`, ms = RpgSprites.SKILL_POSE[id][0];
+      if (scene.anims.exists(key)) scene.anims.remove(key);
+      if (sheet && T.exists(sheet)) scene.anims.create({ key, frameRate: 1000, frames: ms.map((t, i) => ({ key: sheet, frame: `${sheet}_${id}_${d}_${i}`, duration: t - 1 })) }); // Phaser บวก 1 ms ของ frameRate ให้ทุกเฟรม
+    }
+    if (sheet && !T.exists(sheet)) need.push([sheet, () => RpgSprites.loadHero(scene, sheet)]);
+    if (set && !T.exists("fx_" + set)) need.push(["fx_" + set, () => RpgFx.load(scene, set)]);
+    const shk = myBody.isReal && RpgSprites.heroShade(myBody.look);
+    if (shk && !RpgSprites.hasShade(scene, shk)) need.push(["shd_" + shk, () => RpgSprites.loadShade(scene, shk)]);
+    if (myBody.shd) { myBody.shd.destroy(); myBody.shd = null; }
+    if (RpgSprites.hasShade(scene, shk)) myBody.shd = RpgSprites.shade(scene, shk, myBody.spriteRef).setPosition(myBody.x, myBody.y).setVisible(!playerDead);
+    myBody.list[0].setVisible(!myBody.shd || playerDead); // วงรีใช้เฉพาะตอนไม่มีเงาจริง
+    const go = need.filter(([k]) => !(skillTried[k] > Date.now()));
+    if (!go.length) return;
+    go.forEach(([k, load]) => { skillTried[k] = Date.now() + 20000; load(); }); // โหลดไม่ขึ้น = ลองใหม่ตอนเปลี่ยนชุดครั้งหน้า
+    scene.load.once("complete", () => { if (myBody.isReal) syncSkillArt(); });
+    scene.load.start();
   }
   // ให้ภาพตรงกับของที่สวม: ชุดที่ยังไม่มีในเครื่องโหลดก่อนแล้วค่อยสลับ (โหลดไม่ขึ้น = คงภาพเดิม)
   function syncHero() {
@@ -1531,7 +1564,7 @@
   function placeAt(container, label, gx, gy) {
     const p = toIso(gx, gy);
     container.setPosition(p.x, p.y);
-    container.setDepth(isoDepth(gx, gy));
+    container.setDepth(isoDepth(gx, gy)); if (container.shd) container.shd.setPosition(p.x + container.spriteRef.x, p.y + container.spriteRef.y);
     if (label) { label.setPosition(p.x, p.y - (container.isReal ? 55 : 40) * SIZE_BOOST); label.setDepth(isoDepth(gx, gy) + 1); }
   }
   function myIsoPos() { return toIso(myX, myY); }
@@ -1687,7 +1720,7 @@
     m.baseScale = cfg.scale * 1.6 * SIZE_BOOST; m.barY0 = cfg.barY * SIZE_BOOST * 1.55;
     if (!m.gfx || !m.gfx.scene) return;
     m.gfx.stop().setTexture(monsterTexKey(m), RpgSprites.monFrames(monsterComboKey(m), m.alive ? "idle" : "die", m.dir == null ? 2 : m.dir).slice(m.alive ? 0 : -1)[0]).setOrigin(0.5, cfg.origin).setScale(m.baseScale);
-    if (m.shd) { m.shd.destroy(); m.shd = monShadow(scene, m, cfg, toIso(m.x, m.y)).setVisible(m.gfx.visible); }
+    if (m.shd) { m.shd.destroy(); m.shd = monShadow(scene, m, cfg, toIso(m.x, m.y)); if (m.shd) m.shd.setVisible(m.gfx.visible); }
     if (m.alive) setMonAnim(m, "idle");
   }
   function syncBossArt(now) {
@@ -1742,9 +1775,25 @@
     for (const n of npcSprites) { if (n.area === currentArea.id) n.spr.setFlipX(px < n.spr.x); }
   }
 
+  // เงา: วาดจากโมเดลจริงถ้ามีชีท ไม่มี = วงรี · m.shdReal = เงาจากโมเดล (วางตรงจุดเท้า) วงรีเยื้อง 4,1
   function monShadow(sc, m, cfg, p) {
+    const key = RpgSprites.monShade(monsterComboKey(m)); m.shdReal = RpgSprites.hasShade(sc, key);
+    if (m.shdReal) return RpgSprites.shade(sc, key, m.gfx).setPosition(p.x, p.y);
+    if (!m.inWorld) return null;
     const w = cfg.shadow ? cfg.shadow * m.baseScale / cfg.scale : 0;
     return sc.add.ellipse(p.x + 4, p.y + 1, Math.max(18, w || m.gfx.displayWidth * 0.55), Math.max(7, w ? w * 0.36 : m.gfx.displayWidth * 0.2), worldShadowColor(m.x, m.y), 0.36).setDepth(-18800);
+  }
+  // ช่วงขารับแสงสะท้อนจากพื้นที่ยืน (ไล่จากบนลงล่างของภาพ)
+  // สีฝุ่นกับสีเศษหญ้า/ดินของพื้นตรงนั้น (เอฟเฟกต์ใช้ให้เป็นเนื้อเดียวกับพื้น)
+  function groundDust(x, y) { const c = currentArea.id === "world" ? groundColor(Math.round(x), Math.round(y)) : 0x8a7a64; return { soil: mixc(mixc(c, 0xc8a878, 0.55), 0xffffff, 0.42), turf: mixc(c, 0xfff2b0, 0.3) }; }
+  function footTint(x, y) { return shadec(worldTint(x, y, 0.6), 0.74); }
+  function monTint(m) { if (m.baseTint == null) m.gfx.clearTint(); else m.gfx.setTint(m.baseTint, m.baseTint, m.footTint, m.footTint); }
+  function heroTint() {
+    const sp = myBody.spriteRef; if (heroTint.hurt > Date.now()) return;
+    if (currentArea.id !== "world") { sp.clearTint(); return; }
+    const cell = Math.round(myX) + "," + Math.round(myY);
+    if (cell !== heroTint.cell) { heroTint.cell = cell; heroTint.top = worldTint(myX, myY, 0.12); heroTint.low = footTint(myX, myY); }
+    sp.setTint(heroTint.top, heroTint.top, heroTint.low, heroTint.low);
   }
   function spawnMonsterGfx(sc, m) {
     const p = toIso(m.x, m.y);
@@ -1757,9 +1806,9 @@
     if (m.dir == null) m.dir = 2;
     m.inWorld = m.area == null || m.area === "world";
     if (m.inWorld) {
-      m.baseTint = worldTint(m.x, m.y, cfg.shadow ? 0.2 : 0.5); m.gfx.setTint(m.baseTint);
-      m.shd = monShadow(sc, m, cfg, p);
+      m.baseTint = worldTint(m.x, m.y, cfg.shadow ? 0.2 : 0.5); m.footTint = footTint(m.x, m.y); monTint(m);
     }
+    m.shd = monShadow(sc, m, cfg, p);
     setMonAnim(m, "idle");
     m.bar = sc.add.rectangle(p.x, p.y - m.barY0, m.barW0, m.boss ? 6 : 4, m.boss ? 0xfacc15 : TIER_COLORS[m.tier]).setDepth(isoDepth(m.x, m.y) + 1);
     if (m.boss) {
@@ -1785,7 +1834,7 @@
     if (m.sbar) { m.sbar.destroy(); m.sbar = null; }
     // สร้างกราฟิกใหม่เสมอ (ง่ายและปลอดภัยกว่าพยายามใช้ร่วมกันข้ามชนิด เพราะแต่ละชนิดขนาด/origin ไม่เท่ากัน)
     m.gfx.destroy(); m.bar.destroy(); if (m.shd) { m.shd.destroy(); m.shd = null; }
-    if (m.ring) { m.ring.destroy(); m.ring = null; }
+    if (m.ring) { scene.tweens.killTweensOf(m.ring); m.ring.destroy(); m.ring = null; }
     if (m.nameTag) { m.nameTag.destroy(); m.nameTag = null; }
     spawnMonsterGfx(scene, m);
   }
@@ -2019,7 +2068,7 @@
   }
   function openWorldChest(ch) {
     if (ch.opened && Date.now() < ch.reopenAt) return;
-    if (ch.camp) { const left = ch.camp.mons.filter((m) => m.alive).length; if (left > 0) { toast(RT("m.campFirst", { left })); return; } }
+    if (ch.camp) { const left = ch.camp.mons.filter((m) => m.alive).length; if (left > 0) { toast(RT("m.campFirst", { left }), true); return; } }
     ch.opened = true; ch.reopenAt = Date.now() + 300000;
     ch.spr.setTint(0x666666); ch.glow.setVisible(false);
     const p = toIso(ch.gx, ch.gy), f = Math.max(1, ch.tier * 0.8) * (ch.far ? 1.4 : 1) * (ch.camp ? 2 : 1);
@@ -2402,7 +2451,7 @@
     });
   }
   function buyFood(id, cost, ms, name) {
-    if (myChar.gold < cost) { toast(RT("m.noGold")); sfx.deny(); return; }
+    if (myChar.gold < cost) { toast(RT("m.noGold"), true); sfx.deny(); return; }
     saveChar({ gold: myChar.gold - cost });
     addBuff(id, ms); sfx.buy();
     toast(RT("m.buffToast", { p1: BUFF_DEFS[id].icon, name, p3: BUFF_DEFS[id].desc, p4: Math.round(ms / 60000) }));
@@ -2433,7 +2482,7 @@
   }
   function restAtInn() {
     const cost = 30;
-    if (myChar.gold < cost) { toast(RT("m.need30")); sfx.deny(); return; }
+    if (myChar.gold < cost) { toast(RT("m.need30"), true); sfx.deny(); return; }
     closePanelUI(); saveChar({ gold: myChar.gold - cost }); transitioning = true;
     scene.tweens.add({ targets: uiFade, alpha: 1, duration: 700, onComplete: () => {
       const zz = scene.add.text(screenW() / 2, screenH() / 2, "😴  Zzz...", { fontSize: "36px", color: "#e2e8f0" }).setOrigin(0.5).setScrollFactor(0).setDepth(250001);
@@ -2531,7 +2580,7 @@
   // ---- มินิเกมยิงเป้า ----
   let rg = null;
   function startRange() {
-    if (myChar.gold < 20) { toast(RT("m.need20")); sfx.deny(); return; }
+    if (myChar.gold < 20) { toast(RT("m.need20"), true); sfx.deny(); return; }
     saveChar({ gold: myChar.gold - 20 }); closePanelUI(); sfx.skillCast();
     rg = { end: Date.now() + 25000, score: 0, hits: 0, nextSpawn: 0, targets: [],
       hud: scene.add.text(0, 0, "", { fontSize: "18px", color: "#fde68a", fontStyle: "bold", stroke: "#000000", strokeThickness: 4 }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(260000) };
@@ -2660,7 +2709,7 @@
       treePositions.push({ x: gx, y: gy, r: 0.45 });
       interactables.push({ area: def.id, x: gx, y: gy, r: 2.1, k: "talk", label: RT("m.talkTo", { name }), action: handlers[kind] });
       npc.setInteractive({ useHandCursor: true });
-      npc.on("pointerdown", () => { if (Math.hypot(myX - gx, myY - gy) < 2.8) interact(); else toast(RT("m.walkCloser")); });
+      npc.on("pointerdown", () => { if (Math.hypot(myX - gx, myY - gy) < 2.8) interact(); else toast(RT("m.walkCloser"), true); });
       // ประตูออก + ประตูทางเข้าในโลกภายนอก
       const worldDoor = { x: def.world.dx, y: def.world.dy };
       addPortal(sc, def.id, { x: def.ox + 1, y: def.oy + def.h - 1 }, "🚪", RT("m.exitBuilding"), 0xfb923c, () => enterArea("world", worldDoor.x + 0.7, worldDoor.y + 0.9));
@@ -2999,7 +3048,7 @@
       const bimg = (RpgSprites.prop(this, "start", name, p.x, p.y) || this.add.image(p.x, p.y + TILE_H / 2, key).setOrigin(0.5, 1).setScale(BLD_K)).setDepth(isoDepth(gx, gy));
       if (onClick) { bimg.setInteractive({ useHandCursor: true }); bimg.on("pointerdown", onClick); }
       if (collisionR) treePositions.push({ x: gx, y: gy, r: collisionR * 1.15 });
-      treeFade.push({ img: bimg, x: gx, y: gy, a: 1 });
+      treeFade.push({ img: bimg, x: gx, y: gy, a: 1, hw: bimg.displayWidth / TILE_W + 0.4 });
     }
     // หมู่บ้านรอบร้านค้า (เว้นระยะจาก Snow Peaks ทางขวา)
     placeBuilding.call(this, "house1", 2, 14, 1.1);
@@ -3138,11 +3187,13 @@
 
 
     {
+      const a = toIso(MAP_DEVICE.x, MAP_DEVICE.y); // ศิลาแผนที่ไม่มีภาพ: ป้ายชื่อบอกตำแหน่ง
+      this.add.text(a.x, a.y + 8, RT("m.mapAltar"), { fontSize: "10px", color: "#c4a0e8", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(90000);
       const p = toIso(RISHI.x, RISHI.y), depth = isoDepth(RISHI.x, RISHI.y), img = makeNpcSprite(this, "npc_master", p.x, p.y, depth, "world");
       this.add.text(p.x, p.y - 50, RT("m.npc.rishi"), { fontSize: "10px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(depth + 1);
       treePositions.push({ x: RISHI.x, y: RISHI.y, r: 0.45 });
       interactables.push({ area: "world", x: RISHI.x, y: RISHI.y, r: 1.7, k: "talk", label: RT("m.talkTo", { name: RT("m.npc.rishi") }), action: openRishiNpc });
-      img.setInteractive({ useHandCursor: true }).on("pointerdown", () => { if (controlsLocked()) return; if (nearRishi()) { sfx.open(); openRishiNpc(); } else toast(RT("m.walkCloser")); });
+      img.setInteractive({ useHandCursor: true }).on("pointerdown", () => { if (controlsLocked()) return; if (nearRishi()) { sfx.open(); openRishiNpc(); } else toast(RT("m.walkCloser"), true); });
     }
     monsters.forEach((m) => spawnMonsterGfx(this, m));
 
@@ -3188,7 +3239,7 @@
       fallingLeaves.push({ leaf, baseX: p.x, topY: p.y - 60, bottomY: p.y, phase: Math.random() * Math.PI * 2, speed: 0.15 + Math.random() * 0.15 });
     }
 
-    myBody = makeHero(this); syncHero();
+    myBody = makeHero(this); fx = RpgFx.create(this, () => { const p = myIsoPos(); return { x: p.x, y: p.y, d: isoDepth(myX, myY), get roof() { return hudRoof(); }, get soil() { return groundDust(myX, myY).soil; }, get turf() { return groundDust(myX, myY).turf; } }; }, () => lowFx); syncHero();
     myLabel = this.add.text(0, 0, `Lv.${myChar.level}`, { fontSize: "12px", color: "#ffffff" }).setOrigin(0.5);
     placeAt(myBody, myLabel, myX, myY);
 
@@ -3465,7 +3516,7 @@
         m.x = startX + (endX - startX) * proxy.t; m.y = startY + (endY - startY) * proxy.t;
         const p = toIso(m.x, m.y), cfgK = MONSTER_TYPES[m.kind];
         m.gfx.setPosition(p.x, p.y).setDepth(isoDepth(m.x, m.y));
-        m.bar.setPosition(p.x, p.y - m.barY0).setDepth(isoDepth(m.x, m.y) + 1); if (m.shd) m.shd.setPosition(p.x + 4, p.y + 1);
+        m.bar.setPosition(p.x, p.y - m.barY0).setDepth(isoDepth(m.x, m.y) + 1); if (m.shd) m.shd.setPosition(m.shdReal ? p.x : p.x + 4, m.shdReal ? p.y : p.y + 1);
         if (m.ring) m.ring.setPosition(p.x, p.y);
         if (m.nameTag) m.nameTag.setPosition(p.x, p.y - m.barY0 - 12);
       },
@@ -3487,8 +3538,15 @@
     lungeTw = scene.tweens.add({ targets: sp, x: v[0] * px, y: v[1] * px * 0.55, duration: 60, yoyo: true, ease: "Quad.easeOut", onComplete: () => { lungeTw = null; } });
   }
   // ท่าโจมตีตามทิศ (ทุกอาชีพ): เริ่มที่เฟรมง้างสุด เฟรมปะทะตรงกับเวลาดาเมจ แล้วเป็นท่าเก็บที่เดิน/สกิล/กลิ้งตัดได้
-  function playAttackAnim(hitMs) {
-    const cls = myChar.classId, key = `${cls}_atk_${myDir}`, sp = myBody.spriteRef, A = FEEL.ANIM;
+  // skill = ใช้ท่าของสกิลนั้น (เวลาต่อเฟรมอยู่ใน RpgSprites.SKILL_POSE) ถ้าชีทมาแล้ว
+  function playAttackAnim(hitMs, skill) {
+    const cls = myChar.classId, key = `${cls}_atk_${myDir}`, sp = myBody.spriteRef, A = FEEL.ANIM, pose = `${cls}_atk_${skill}_${myDir}`;
+    if (skill && myBody.isReal && scene.anims.exists(pose)) {
+      if (lungeTw) { lungeTw.stop(); lungeTw = null; sp.x = 0; sp.y = 0; }
+      const now = Date.now(); myBody.hitAt = now + Math.min(hitMs, 100); myBody.attackUntil = now + RpgSprites.SKILL_POSE[skill][0].reduce((a, b) => a + b, 0);
+      myBody.tailScale = 1; sp.anims.timeScale = 1; sp.play(pose);
+      return;
+    }
     lungeStep(myDir, 6);
     if (!myBody.isReal || !scene.anims.exists(key)) return;
     const wind = Math.min(hitMs, 100), rate = ((A.hit - A.start) * 1000) / wind;
@@ -3596,21 +3654,21 @@
   function monsterComboKey(m) { return m.artOn ? m.art : m.kind === "hera" ? ["hera0", "hera1", "hera2"][m.variant || 0] : m.kind; }
   function monsterDeathAnim(m) {
     const gfx = m.gfx; if (!gfx || !gfx.scene) return;
-    gfx.setAlpha(1); gfx.clearTint(); if (gfx.anims) gfx.anims.resume();
+    gfx.setAlpha(1); monTint(m); if (gfx.anims) gfx.anims.resume();
     const key = monAnimKey(m, "die");
     if (key && scene.anims.exists(key)) {
       m.animLock = Date.now() + 99999;
       gfx.anims.timeScale = 1;
       gfx.play(key);
-      gfx.once("animationcomplete", () => { if (gfx.scene) scene.tweens.add({ targets: gfx, alpha: 0.12, duration: 800 }); });
+      gfx.once("animationcomplete", () => { if (gfx.scene) { scene.tweens.add({ targets: gfx, alpha: 0.12, duration: 800 }); if (m.shd && m.shdReal) scene.tweens.add({ targets: m.shd, alpha: 0, duration: 800 }); } });
     } else {
       scene.tweens.add({ targets: gfx, angle: gfx.flipX ? -90 : 90, alpha: 0.12, duration: 500, ease: "Quad.easeIn" });
     }
   }
   function flashPlayerHurt() {
     const sp = myBody && myBody.spriteRef; if (!sp) return;
-    sp.setTint(0xff5555);
-    scene.time.delayedCall(160, () => { if (sp.scene) sp.clearTint(); });
+    sp.setTint(0xff5555); heroTint.hurt = Date.now() + 150;
+    scene.time.delayedCall(160, () => { if (sp.scene) { heroTint.hurt = 0; heroTint(); } });
   }
 
   // มอนสเตอร์ไล่มาโจมตีเราเอง (ไม่ฆ่า: เลือดไม่ต่ำกว่า 1)
@@ -3624,7 +3682,7 @@
     sfx.lowHp(); shakeCam(260, 0.012);
     toast(RT("m.died", { lost }));
     const sp = myBody.spriteRef;
-    sp.stop(); myBody.attackUntil = Date.now() + 5000;
+    sp.stop(); myBody.attackUntil = Date.now() + 5000; if (myBody.shd) { myBody.shd.setVisible(false); myBody.list[0].setVisible(true); }
     scene.tweens.add({ targets: sp, angle: dirIsLeft(myDir) ? -90 : 90, y: 7, alpha: 0.55, duration: 480, ease: "Quad.easeIn" });
     scene.time.delayedCall(2800, respawnPlayer);
   }
@@ -3636,7 +3694,7 @@
     transitioning = false;
     myX = SHOP_POS.x + 1.3; myY = SHOP_POS.y - 1.3; velX = 0; velY = 0;
     { const rp = toIso(myX, myY); scene.cameras.main.centerOn(rp.x, rp.y - 20); }
-    sp.setAngle(0); sp.y = 0; sp.setAlpha(1); myBody.attackUntil = 0;
+    sp.setAngle(0); sp.y = 0; sp.setAlpha(1); myBody.attackUntil = 0; if (myBody.shd) { myBody.shd.setVisible(true); myBody.list[0].setVisible(false); }
     esNow = gearStats.es;
     saveChar({ hp: Math.max(1, Math.ceil(effMaxHp() * 0.5)), mp: effMaxMp() });
     toast(RT("m.revived"));
@@ -3826,7 +3884,7 @@
         if (m.hp > 0) monsterHitAnim(m);
         hitStop(m, crit ? FEEL.HITSTOP.crit : FEEL.HITSTOP.hit);
         flashFlicker(m.gfx);
-        slashEffect(p.x, p.y - 4, 0xfff3b0, dirIsLeft(myDir));
+        if (!fx.hit(p.x, p.y - 22, crit, 22)) slashEffect(p.x, p.y - 4, 0xfff3b0, dirIsLeft(myDir));
         shakeCam(90, 0.004);
         if (m.hp > 0) {
           knockbackMonster(m, m.boss ? 0.12 : 0.35);
@@ -3836,7 +3894,7 @@
       const cfgM = MONSTER_TYPES[m.kind];
       if (m.hp <= 0) {
         gearKillFx(m);
-        m.alive = false; monsterDeathAnim(m); if (m.shd) m.shd.setVisible(false); m.bar.setVisible(false); if (m.sbar) m.sbar.setVisible(false); if (m.ring) m.ring.setVisible(false); if (m.nameTag) m.nameTag.setVisible(false);
+        m.alive = false; monsterDeathAnim(m); if (m.shd && !m.shdReal) m.shd.setVisible(false); m.bar.setVisible(false); if (m.sbar) m.sbar.setVisible(false); if (m.ring) m.ring.setVisible(false); if (m.nameTag) m.nameTag.setVisible(false);
         m.respawnAt = m.map ? Infinity : Date.now() + (m.dungeon ? (m.boss ? 90000 : 45000) : m.boss ? 60000 : cfgM.respawnMs);
         burst(p.x, p.y, cfgM.burst); ringEffect(p.x, p.y + 6, cfgM.burst);
         hitStop(m, FEEL.HITSTOP.kill);
@@ -3857,7 +3915,7 @@
         bountyKill(m.kind);
       } else if (!quiet) {
         sfx.hit();
-        toast(`${label} -${dmg} HP`);
+        hitNote(label, dmg);
       }
     } else if (target.type === "boss") {
       dmg = Math.max(1, Math.round(dmg / (1 + 0.06 * Math.max(0, myChar.level - 10))));
@@ -3878,7 +3936,7 @@
       } else {
         saveBoss({ hp: newHp });
         sfx.bossHit();
-        toast(`${label} -${dmg} HP`);
+        hitNote(label, dmg);
       }
     }
   }
@@ -3972,9 +4030,16 @@
     scene.tweens.add({ targets: [glow, core], x: to.x, y: to.y, duration: o.ms, ease: "Sine.easeIn" });
     scene.time.delayedCall(o.ms, () => { glow.destroy(); core.destroy(); burst(to.x, to.y + 14, color); ringEffect(to.x, to.y + 14, color); if (o.shake) shakeCam(o.shake, 0.008); onHit(); });
   }
-  function ghostTrail() {
+  // ขอบล่างของกรอบเลือดเป้า/บอสด้านบนจอ เป็นตำแหน่งในโลกเกม: เอฟเฟกต์ตัวสูงใช้หลบ
+  function hudRoof() {
+    const c = scene.cameras.main, g = hud.tgtGeom, b = uiBossBg && uiBossBg.visible && bossBarGeom ? bossBarGeom.y + (g ? g.fh * 0.36 : 0) : 0;
+    return c.worldView.y + Math.max(g ? g.fy + g.fh : 0, b) * RES / c.zoom + 12;
+  }
+  // เงาตามตัวตอนพุ่ง: แดง = กลิ้งหลบ · ม่วงคราม = ท่าจารชน
+  const shadeTrail = () => ghostTrail(0x5b45d6);
+  function ghostTrail(tint) {
     const sp = myBody.spriteRef;
-    const gh = scene.add.sprite(myBody.x, myBody.y, sp.texture.key, sp.frame.name).setOrigin(sp.originX, sp.originY).setScale(sp.scaleX, sp.scaleY).setFlipX(sp.flipX).setDepth(myBody.depth - 1).setTint(0x991b1b).setAlpha(0.55);
+    const gh = scene.add.sprite(myBody.x, myBody.y, sp.texture.key, sp.frame.name).setOrigin(sp.originX, sp.originY).setScale(sp.scaleX, sp.scaleY).setFlipX(sp.flipX).setDepth(myBody.depth - 1).setTint(tint || 0x991b1b).setAlpha(0.55);
     scene.tweens.add({ targets: gh, alpha: 0, duration: 260, onComplete: () => gh.destroy() });
   }
 
@@ -3998,7 +4063,7 @@
       if (cls === "rogue") {
         swordSwing(cx, cy, { radius: 34, start: -70, sweep: 140, flip, color: 0xfca5a5, dur: 110, width: 7 });
         scene.time.delayedCall(70, () => swordSwing(cx, cy, { radius: 34, start: 70, sweep: -140, flip, color: 0xfca5a5, dur: 110, width: 7 }));
-      } else swordSwing(cx, cy, { radius: 48, start: -95, sweep: 190, flip, color: 0xfff3b0, dur: 140, width: 10 });
+      } else if (!fx.slash(myDir)) swordSwing(cx, cy, { radius: 48, start: -95, sweep: 190, flip, color: 0xfff3b0, dur: 140, width: 10 });
       scene.time.delayedCall(ms, () => { const t = target || nearestTargets(1, range)[0]; if (t) safeApply(t, dmg, RT("m.hit.slash")); });
       return;
     }
@@ -4027,7 +4092,7 @@
   // ซ่อนแถบเลือด/ป้ายชื่อของมอนสเตอร์ที่ถูกภูเขาบัง (ตัวมอนถูกภูเขาทับแต่แถบเลือดลอยอยู่)
   function occlusionStep(now) {
     if (now - lastOccT < 250) return; lastOccT = now;
-    if (!mtnReg) { mtnReg = []; scene.children.list.concat(parked).forEach((o) => { const k = o.texture && o.texture.key; if (k && (o.isMtn || k.indexOf("mtn_") === 0) && o.displayWidth) mtnReg.push({ x0: o.x - o.displayWidth * 0.3, x1: o.x + o.displayWidth * 0.3, y0: o.y - o.displayHeight * 0.88 + o.displayHeight * 0.2, y1: o.y, d: o.depth }); }); }
+    if (!mtnReg) { mtnReg = []; scene.children.list.concat(parked, still.o).forEach((o) => { const k = o.texture && o.texture.key; if (k && (o.isMtn || k.indexOf("mtn_") === 0) && o.displayWidth) mtnReg.push({ x0: o.x - o.displayWidth * 0.3, x1: o.x + o.displayWidth * 0.3, y0: o.y - o.displayHeight * 0.88 + o.displayHeight * 0.2, y1: o.y, d: o.depth }); }); }
     for (const m of monsters) {
       if (!m.alive || !m.gfx || !m.bar) continue;
       let occ = false;
@@ -4049,8 +4114,8 @@
   function giveAtkBuff(mulBonus, ms) {
     atkBuff = { mul: 1 + mulBonus, until: Date.now() + ms };
     if (buffRing) buffRing.destroy();
-    buffRing = scene.add.ellipse(0, 0, 54, 20, 0xfacc15, 0.35).setStrokeStyle(2, 0xfde047, 0.95);
-    toast(RT("m.warcry", { p1: Math.round(mulBonus * 100), p2: Math.round(ms / 1000) }));
+    buffRing = fx.yant() || scene.add.ellipse(0, 0, 54, 20, 0xfacc15, 0.35).setStrokeStyle(2, 0xfde047, 0.95);
+    scene.time.delayedCall(Math.max(0, callUntil - Date.now()), () => toast(RT("m.warcry", { p1: Math.round(mulBonus * 100), p2: Math.round(ms / 1000) }))); // ต่อจากชื่อท่า ไม่ทับกัน
   }
   function smokePuff(x, y) {
     for (let i = 0; i < 9; i++) {
@@ -4069,12 +4134,13 @@
   }
 
   // quiet = คีย์บอร์ดส่งซ้ำตอนกดค้าง (ไม่จำ ไม่เตือน)
+  const floor = (a) => { const p = toIso(a.gp.x, a.gp.y); return { x: p.x, y: p.y, d: isoDepth(a.gp.x, a.gp.y) }; }; // จุดบนพื้นใต้เป้า (ให้ fx)
   function castSkill(idx, echo, quiet) {
     if (!echo && uiLocked()) return;
     const def = skillList()[idx];
     if (!def) return;
     const lv = skillLevel(def);
-    const deny = (msg) => { if (!quiet) { toast(msg); sfx.deny(); } };
+    const deny = (msg) => { if (!quiet) { toast(msg, true); sfx.deny(); } };
     if (lv <= 0) { deny(RT("m.skillLocked", { p1: def.name })); return; }
     if (!echo) {
       const now = Date.now(), cdLeft = (skillCdMap[def.id] || 0) - now, wait = Math.max(cdLeft, actLockUntil() - now);
@@ -4088,7 +4154,7 @@
     const dmgOf = (k) => Math.round(baseDmg * mult * yantSkill.dmg * wAff * (echo ? yantSkill.echo : 1) * (k || 1));
     const label = `${def.icon} ${def.name}!`;
     const from = chestPos();
-    const startCd = () => { if (echo) return; if (yantSkill.heal && !playerDead) healPlayer(Math.max(1, Math.round(effMaxHp() * yantSkill.heal))); if (yantSkill.echo) scene.time.delayedCall(450, () => { if (!playerDead) castSkill(idx, true); }); skillCdMap[def.id] = Date.now() + Math.round(skillCd(def, lv) * yantSkill.cd); saveChar({ mp: Math.max(0, myChar.mp - mpCost) }); lastCombatAt = Date.now(); sfx.skillCast(); };
+    const startCd = () => { if (echo) return; if (yantSkill.heal && !playerDead) healPlayer(Math.max(1, Math.round(effMaxHp() * yantSkill.heal))); if (yantSkill.echo) scene.time.delayedCall(450, () => { if (!playerDead) castSkill(idx, true); }); skillCdMap[def.id] = Date.now() + Math.round(skillCd(def, lv) * yantSkill.cd); saveChar({ mp: Math.max(0, myChar.mp - mpCost) }); lastCombatAt = Date.now(); sfx.skill(def.id); callMove(def.name); };
     const mp = myIsoPos(), ms = FEEL.SKILL_HIT[def.kind]; // กด → ดาเมจ · ไม่มีเป้า = ออกท่าไปข้างหน้า (ยกเว้น echo)
     // สกิลนี้มีธาตุ/โอกาสเลือดออก: ครอบ safeApply ให้ทุกฮิตของสกิลพกบริบทไปด้วย
     const sctx = SKILL_CTX[def.id] || {};
@@ -4113,20 +4179,17 @@
       case "cleave": {
         const R = (1.6 + 0.1 * (lv - 1)) * yantSkill.area, targets = nearestTargets(8, R);
         if (!targets.length) { if (echo) return; acquire(R, true); }
-        startCd(); playAttackAnim(ms);
-        swordSwing(from.x, from.y + 6, { radius: 60, start: -90, sweep: 360, dur: 240, width: 12, color: 0x93c5fd });
-        scene.time.delayedCall(70, () => swordSwing(from.x, from.y + 6, { radius: 46, start: 90, sweep: 360, dur: 220, width: 9, color: 0xbfdbfe }));
-        ringEffect(mp.x, mp.y, 0x93c5fd); shakeCam(160, 0.007);
+        startCd(); playAttackAnim(ms, def.id);
+        if (!fx.whirl(myDir, R / 1.6)) ringEffect(mp.x, mp.y, 0x93c5fd);
+        shakeCam(160, 0.007);
         scene.time.delayedCall(ms, () => (targets.length ? targets : nearestTargets(8, R)).forEach((t) => safeApply(t, dmgOf(), label)));
         break;
       }
       case "bash": {
         const t = acquire(1.5, !echo);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
-        const fl = dirIsLeft(myDir);
-        swordSwing(from.x + (fl ? -6 : 6), from.y + 4, { radius: 36, start: -40, sweep: 80, flip: fl, color: 0xfde68a, dur: 110, width: 14 });
-        if (t) { const to = targetIsoPos(t); ringEffect(to.x, to.y + 16, 0xfde68a); }
+        startCd(); playAttackAnim(ms, def.id);
+        if (!fx.shield(myDir, ms)) ringEffect(mp.x, mp.y, 0xfde68a);
         scene.time.delayedCall(ms, () => {
           const h = t || nearestTargets(1, 1.5)[0]; if (!h) return;
           safeApply(h, dmgOf(), label); stunTarget(h, 1200 + 300 * lv);
@@ -4135,8 +4198,8 @@
         break;
       }
       case "warcry": {
-        startCd(); playAttackAnim(ms);
-        ringEffect(mp.x, mp.y, 0xfacc15); scene.time.delayedCall(140, () => ringEffect(mp.x, mp.y, 0xfde68a));
+        startCd(); playAttackAnim(ms, def.id);
+        if (!fx.roar(myDir)) ringEffect(mp.x, mp.y, 0xfacc15);
         shakeCam(160, 0.006);
         zoomPunch(0.045, 380);
         giveAtkBuff(mult, 8000 + 1000 * lv);
@@ -4146,31 +4209,32 @@
       case "slam": {
         const near = () => targetsWithin(myX, myY, 2.6 * yantSkill.area), targets = near();
         if (!targets.length && echo) return;
-        startCd(); playAttackAnim(ms);
-        for (let i = 0; i < 3; i++) scene.time.delayedCall(i * 60, () => ringEffect(mp.x, mp.y + 8, i === 0 ? 0xf97316 : 0xfdba74));
-        ringEffect(mp.x, mp.y + 8, 0xf97316); shakeCam(280, 0.012);
+        startCd(); playAttackAnim(ms, def.id);
+        if (fx.quake(myDir, ms, yantSkill.area)) scene.time.delayedCall(ms, () => shakeCam(280, 0.012)); else { ringEffect(mp.x, mp.y + 8, 0xf97316); shakeCam(280, 0.012); }
         scene.time.delayedCall(ms, () => (targets.length ? targets : near()).forEach((t) => { safeApply(t, dmgOf(), label); stunTarget(t, 1000 + 250 * lv); }));
         break;
       }
       case "projectile": {
         const t = acquire(2.8), a = aim(t);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
-        magicCircle(mp.x, mp.y, 0xfb923c);
-        fireMagic(from, a.to, { color: 0xfb923c, size: 12, shake: 200, ms }, () => { const h = a.hit(); if (h) safeApply(h, dmgOf(), label); });
+        startCd(); playAttackAnim(ms, def.id);
+        const land = () => { const h = a.hit(); if (h) safeApply(h, dmgOf(), label); };
+        if (fx.blaze(myDir, floor(a), ms)) scene.time.delayedCall(ms, () => { shakeCam(200, 0.008); land(); });
+        else { magicCircle(mp.x, mp.y, 0xfb923c); fireMagic(from, a.to, { color: 0xfb923c, size: 12, shake: 200, ms }, land); }
         break;
       }
       case "ice": {
         const t = acquire(3.0), a = aim(t);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
-        magicCircle(mp.x, mp.y, 0x7dd3fc);
-        fireMagic(from, a.to, { color: 0x7dd3fc, size: 9, shake: 120, ms }, () => { const h = a.hit(); if (h) { safeApply(h, dmgOf(), label); stunTarget(h, 1500 + 300 * lv); } });
+        startCd(); playAttackAnim(ms, def.id);
+        const land = () => { const h = a.hit(); if (h) { safeApply(h, dmgOf(), label); stunTarget(h, 1500 + 300 * lv); } };
+        if (fx.lance(myDir, floor(a), ms)) scene.time.delayedCall(ms, () => { shakeCam(120, 0.008); land(); });
+        else { magicCircle(mp.x, mp.y, 0x7dd3fc); fireMagic(from, a.to, { color: 0x7dd3fc, size: 9, shake: 120, ms }, land); }
         break;
       }
       case "heal": {
-        startCd(); playAttackAnim(ms);
-        magicCircle(mp.x, mp.y, 0x4ade80); scene.time.delayedCall(200, () => magicCircle(mp.x, mp.y, 0xbbf7d0));
+        startCd(); playAttackAnim(ms, def.id);
+        if (!fx.grace(myDir)) { magicCircle(mp.x, mp.y, 0x4ade80); scene.time.delayedCall(200, () => magicCircle(mp.x, mp.y, 0xbbf7d0)); }
         sfx.potion();
         healPlayer(Math.round(effMaxHp() * mult));
         break;
@@ -4178,7 +4242,9 @@
       case "meteor": {
         const t = acquire(3.2), gp = aim(t).gp, to = toIso(gp.x, gp.y);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
+        startCd(); playAttackAnim(ms, def.id);
+        const land = () => { shakeCam(320, 0.014); targetsWithin(gp.x, gp.y, 2.0 * yantSkill.area).forEach((tt) => safeApply(tt, dmgOf(), label)); };
+        if (fx.star(myDir, floor({ gp }), ms, yantSkill.area)) { scene.time.delayedCall(ms, land); break; }
         magicCircle(mp.x, mp.y, 0xef4444);
         const warn = scene.add.ellipse(to.x, to.y + 12, 120, 46, 0xef4444, 0.25).setStrokeStyle(3, 0xef4444, 0.9).setDepth(99990);
         scene.tweens.add({ targets: warn, scaleX: 0.7, scaleY: 0.7, alpha: 0.5, duration: ms, ease: "Sine.easeIn" });
@@ -4191,8 +4257,7 @@
           met.destroy(); glow.destroy(); warn.destroy();
           burst(to.x, to.y + 10, 0xfb923c); burst(to.x, to.y, 0xfde047);
           ringEffect(to.x, to.y + 14, 0xef4444); ringEffect(to.x, to.y + 14, 0xfb923c);
-          shakeCam(320, 0.014);
-          targetsWithin(gp.x, gp.y, 2.0 * yantSkill.area).forEach((tt) => safeApply(tt, dmgOf(), label));
+          land();
         });
         break;
       }
@@ -4200,33 +4265,40 @@
         const targets = nearestTargets(2 + Math.floor((lv - 1) / 2) + yantSkill.extra, 2.6);
         if (!targets.length && echo) return;
         if (targets.length) faceTarget(targets[0]);
-        startCd(); playAttackAnim(ms);
-        (targets.length ? targets : [null]).forEach((t, i) => { const a = aim(t); fireArrow(from, a.to, () => { const h = a.hit(); if (h) safeApply(h, dmgOf(), label); }, { ms, delay: i * 50 }); });
+        startCd(); playAttackAnim(ms, def.id);
+        (targets.length ? targets : [null]).forEach((t, i) => {
+          const a = aim(t), land = () => { const h = a.hit(); if (h) safeApply(h, dmgOf(), label); };
+          if (fx.volley(myDir, floor(a), 30 + i * 50, ms + i * 50, i)) scene.time.delayedCall(ms + i * 50, land); else fireArrow(from, a.to, land, { ms, delay: i * 50 });
+        });
         break;
       }
       case "power": {
         const t = acquire(3.2), a = aim(t);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
-        fireArrow(from, a.to, () => { const h = a.hit(); if (!h) return; shakeCam(120, 0.007); safeApply(h, dmgOf(), label); if (h.type === "monster" && h.ref.alive) knockbackMonster(h.ref, 0.7); }, { ms, big: true, color: 0xfde047 });
+        startCd(); playAttackAnim(ms, def.id);
+        const land = () => { const h = a.hit(); if (!h) return; shakeCam(120, 0.007); safeApply(h, dmgOf(), label); if (h.type === "monster" && h.ref.alive) knockbackMonster(h.ref, 0.7); };
+        if (fx.pierce(myDir, floor(a), ms)) scene.time.delayedCall(ms, land); else fireArrow(from, a.to, land, { ms, big: true, color: 0xfde047 });
         break;
       }
       case "rain": {
         const t = acquire(3.4), gp = aim(t).gp, to = toIso(gp.x, gp.y);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
-        const ring = scene.add.ellipse(to.x, to.y + 12, 130, 50, 0x38bdf8, 0.18).setStrokeStyle(2, 0x38bdf8, 0.8).setDepth(99990);
-        scene.tweens.add({ targets: ring, alpha: 0, duration: 1000, onComplete: () => ring.destroy() });
+        startCd(); playAttackAnim(ms, def.id);
+        const real = fx.rain(myDir, floor({ gp }), ms, yantSkill.area, 280);
+        if (!real) {
+          const ring = scene.add.ellipse(to.x, to.y + 12, 130, 50, 0x38bdf8, 0.18).setStrokeStyle(2, 0x38bdf8, 0.8).setDepth(99990);
+          scene.tweens.add({ targets: ring, alpha: 0, duration: 1000, onComplete: () => ring.destroy() });
+        }
         for (let v = 0; v < 3; v++) {
           const base = v * 280;
-          for (let i = 0; i < 7; i++) fallingArrow(to.x + (Math.random() - 0.5) * 100, to.y + 12 + (Math.random() - 0.5) * 36, base + i * 20, ms - 30);
+          if (!real) for (let i = 0; i < 7; i++) fallingArrow(to.x + (Math.random() - 0.5) * 100, to.y + 12 + (Math.random() - 0.5) * 36, base + i * 20, ms - 30);
           scene.time.delayedCall(base + ms, () => { shakeCam(70, 0.003); targetsWithin(gp.x, gp.y, 2.0 * yantSkill.area).forEach((tt) => safeApply(tt, dmgOf(1 / 2.2), label, v < 2)); });
         }
         break;
       }
       case "focus": {
-        startCd(); playAttackAnim(ms);
-        magicCircle(mp.x, mp.y, 0xfde047); ringEffect(mp.x, mp.y, 0xfde047);
+        startCd(); playAttackAnim(ms, def.id);
+        if (!fx.garuda(myDir)) { magicCircle(mp.x, mp.y, 0xfde047); ringEffect(mp.x, mp.y, 0xfde047); }
         giveAtkBuff(mult, 6000 + 1000 * lv);
         break;
       }
@@ -4237,10 +4309,11 @@
         startCd();
         const origX = myX, origY = myY, area = currentArea, d = Math.hypot(gp.x - myX, gp.y - myY) || 1;
         const k = t ? (d - 0.7) / d : D.air / d, to = clearPath((gp.x - myX) * k, (gp.y - myY) * k);
-        for (let i = 0; i < 5; i++) scene.time.delayedCall(i * 16, ghostTrail);
-        dashTo(to.x, to.y, D.ms, D.ms); playAttackAnim(ms);
+        for (let i = 0; i < 3; i++) scene.time.delayedCall(i * 26, shadeTrail);
+        const spot = floor({ gp: t ? gp : to });
+        dashTo(to.x, to.y, D.ms, D.ms); playAttackAnim(ms, def.id);
         const fl = dirIsLeft(myDir), slash = (start) => { const f = chestPos(); swordSwing(f.x, f.y + 4, { radius: 40, start, sweep: start < 0 ? 140 : -140, flip: fl, color: 0xfca5a5, dur: 120, width: 9 }); };
-        slash(-70); scene.time.delayedCall(70, () => slash(70));
+        if (!(def.kind === "execute" ? fx.verdict(myDir, spot, ms) : fx.shade(myDir, spot, ms))) { slash(-70); scene.time.delayedCall(70, () => slash(70)); }
         if (def.kind === "execute") shakeCam(240, 0.01);
         scene.time.delayedCall(ms, () => {
           const h = t || nearestTargets(1, 1.5)[0]; if (!h) return;
@@ -4249,31 +4322,30 @@
           safeApply(h, dmgOf(kx), kx > 1 ? RT("m.execute") : label);
         });
         // แทงแล้วถอยกลับที่เดิม · เดิน/กลิ้ง/ออกท่าใหม่ก่อน = อยู่ตรงนั้นเลย
-        if (t) backTimer = scene.time.delayedCall(D.back, () => { backTimer = null; if (uiLocked() || currentArea !== area) return; for (let i = 0; i < 4; i++) scene.time.delayedCall(i * 30, ghostTrail); dashTo(origX, origY, D.backMs, 0); });
+        if (t) backTimer = scene.time.delayedCall(D.back, () => { backTimer = null; if (uiLocked() || currentArea !== area) return; for (let i = 0; i < 3; i++) scene.time.delayedCall(i * 45, shadeTrail); dashTo(origX, origY, D.backMs, 0); });
         break;
       }
       case "poison": {
         const t = acquire(1.5, !echo);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
-        const fl = dirIsLeft(myDir);
-        swordSwing(from.x + (fl ? -6 : 6), from.y + 4, { radius: 36, start: -70, sweep: 140, flip: fl, color: 0x86efac, dur: 120, width: 8 });
+        startCd(); playAttackAnim(ms, def.id);
+        const fl = dirIsLeft(myDir), real = fx.naga(myDir, floor(aim(t)), ms);
+        if (!real) swordSwing(from.x + (fl ? -6 : 6), from.y + 4, { radius: 36, start: -70, sweep: 140, flip: fl, color: 0x86efac, dur: 120, width: 8 });
         const tick = Math.max(1, Math.round(baseDmg * (0.35 + 0.05 * lv) * yantSkill.dmg));
         scene.time.delayedCall(ms, () => {
           const h = t || nearestTargets(1, 1.5)[0]; if (!h) return;
           safeApply(h, dmgOf(), label);
           for (let i = 1; i <= 5; i++) scene.time.delayedCall(180 + i * 650, () => {
             if (h.type === "monster" && !h.ref.alive) return;
-            const tp = targetIsoPos(h); trailDot(tp.x, tp.y, 0x4ade80, 6);
+            const tp = targetIsoPos(h); if (!real || !fx.venom(tp.x, tp.y)) trailDot(tp.x, tp.y, 0x4ade80, 6);
             safeApply(h, tick, "☠️", true);
           });
         });
         break;
       }
       case "smoke": {
-        startCd(); playAttackAnim(ms);
-        smokePuff(mp.x, mp.y - 8); scene.time.delayedCall(120, () => smokePuff(mp.x, mp.y - 8));
-        ringEffect(mp.x, mp.y, 0xcbd5e1);
+        startCd(); playAttackAnim(ms, def.id);
+        if (!fx.mist(myDir)) { smokePuff(mp.x, mp.y - 8); scene.time.delayedCall(120, () => smokePuff(mp.x, mp.y - 8)); ringEffect(mp.x, mp.y, 0xcbd5e1); }
         targetsWithin(myX, myY, 2.2).forEach((tt) => { stunTarget(tt, 2500 + 400 * lv); safeApply(tt, dmgOf(), label, true); });
         break;
       }
@@ -4284,15 +4356,15 @@
     const fq = myChar.gear.flasks;
     if (fq.life.ch >= P.FLASK_DEFS.life.cost) {
       const capF = effMaxHp();
-      if (myChar.hp >= capF) { toast(RT("m.hpFull")); sfx.deny(); return; }
+      if (myChar.hp >= capF) { toast(RT("m.hpFull"), true); sfx.deny(); return; }
       trialPotion(); P.flaskUse(fq, "life");
       const healF = Math.max(30, Math.round(capF * P.FLASK_DEFS.life.heal));
       saveChar({ hp: Math.min(capF, myChar.hp + healF), gear: myChar.gear }); sfx.potion(); toast(RT("m.flaskLife", { healF }));
       return;
     }
-    if (myChar.potions <= 0) { toast(RT("m.noPotion")); sfx.deny(); return; }
+    if (myChar.potions <= 0) { toast(RT("m.noPotion"), true); sfx.deny(); return; }
     const cap = effMaxHp();
-    if (myChar.hp >= cap) { toast(RT("m.hpFull")); sfx.deny(); return; }
+    if (myChar.hp >= cap) { toast(RT("m.hpFull"), true); sfx.deny(); return; }
     trialPotion();
     const heal = Math.max(30, Math.round(cap * 0.35));
     saveChar({ hp: Math.min(cap, myChar.hp + heal), potions: myChar.potions - 1 });
@@ -4305,15 +4377,15 @@
     const fqm = myChar.gear.flasks;
     if (fqm.mana.ch >= P.FLASK_DEFS.mana.cost) {
       const capM = effMaxMp();
-      if (myChar.mp >= capM) { toast(RT("m.resFull", { p1: manaCfg().name })); sfx.deny(); return; }
+      if (myChar.mp >= capM) { toast(RT("m.resFull", { p1: manaCfg().name }), true); sfx.deny(); return; }
       trialPotion(); P.flaskUse(fqm, "mana");
       const gainF = Math.max(25, Math.round(capM * P.FLASK_DEFS.mana.heal));
       saveChar({ mp: Math.min(capM, myChar.mp + gainF), gear: myChar.gear }); sfx.potion(); toast(RT("m.flaskMana", { gainF }));
       return;
     }
-    if ((myChar.mpotions || 0) <= 0) { toast(RT("m.noManaPotion")); sfx.deny(); return; }
+    if ((myChar.mpotions || 0) <= 0) { toast(RT("m.noManaPotion"), true); sfx.deny(); return; }
     const cap = effMaxMp();
-    if (myChar.mp >= cap) { toast(RT("m.resFull", { p1: manaCfg().name })); sfx.deny(); return; }
+    if (myChar.mp >= cap) { toast(RT("m.resFull", { p1: manaCfg().name }), true); sfx.deny(); return; }
     trialPotion();
     const gain = Math.max(25, Math.round(cap * 0.4));
     saveChar({ mp: Math.min(cap, myChar.mp + gain), mpotions: myChar.mpotions - 1 });
@@ -4368,6 +4440,14 @@
   // บิตของกล้องหลักใน cameraFilter = "อยู่นอกจอ" · โค้ดที่ต้องหาของทุกชิ้นในโลกต้องรวม parked ด้วย
   let cullTick = 0, cullX = 0, cullY = 0, cullSeq = 0;
   const parked = [];
+  // ของที่ถอดแล้วไม่เคยขยับ (เกือบทั้งหมด): จำกรอบไว้ในตารางตัวเลข รอบถัดไปเทียบกับจอโดยไม่ต้องแตะวัตถุ
+  // (ค่าอยู่นอกวัตถุเสมอ: เพิ่มฟิลด์บน Image ของ Phaser ทำให้ตัววาดช้าลงทั้งฉาก)
+  const still = { o: [], box: new Float64Array(6 * 1024), turn: 0, roam: new WeakSet() };
+  function park(o) {
+    if (still.roam.has(o)) { parked.push(o); return; } // เคยขยับ: ตรวจตัวจริงทุกรอบ
+    const i = still.o.push(o) - 1; if (i * 6 >= still.box.length) { const b = new Float64Array(still.box.length * 2); b.set(still.box); still.box = b; }
+    still.box.set([o.x + o.__w * (1 - o.originX), o.x - o.__w * o.originX, o.y + o.__h * (1 - o.originY), o.y - o.__h * o.originY, o.x, o.y], i * 6);
+  }
   // เครื่องช้า (เฉลี่ยต่ำกว่า ~45 FPS) → ตัด particle/เงา ค้างไว้จนออกจากเกม
   let lowFx = false, fxWarm = 0, slowSum = 0, slowN = 0;
   function fxBudget(delta) {
@@ -4400,10 +4480,25 @@
     }
     parked.length = n;
     n = 0;
+    { // เทียบกรอบที่จำไว้ทุกชิ้น · หนึ่งในสี่ต่อรอบตรวจว่าขยับหรือถูกลบไปหรือยัง
+      const so = still.o, bx = still.box, turn = still.turn = (still.turn + 1) % 4;
+      for (let i = 0; i < so.length; i++) {
+        const k = i * 6, out = bx[k] < x0 || bx[k + 1] > x1 || bx[k + 2] < y0 || bx[k + 3] > y1;
+        if (!out || i % 4 === turn) {
+          const o = so[i];
+          if (!o.scene) continue;
+          if (o.x !== bx[k + 4] || o.y !== bx[k + 5]) { still.roam.add(o); if (off(o, o.__w, o.__h)) parked.push(o); else back.push(o); continue; }
+          if (!out && !off(o, o.__w, o.__h)) { back.push(o); continue; }
+        }
+        if (n !== i) { so[n] = so[i]; bx.copyWithin(n * 6, k, k + 6); }
+        n++;
+      }
+      so.length = n; n = 0;
+    }
     for (const o of list) {
       if (o.__seq === undefined) o.__seq = ++cullSeq;
       const w = o.scrollFactorX === 1 ? Math.abs(o.displayWidth) || 0 : 0, h = w && (Math.abs(o.displayHeight) || 0);
-      if (off(o, w, h)) { o.__w = w; o.__h = h; o.cameraFilter |= bit; parked.push(o); } else list[n++] = o;
+      if (off(o, w, h)) { o.__w = w; o.__h = h; o.cameraFilter |= bit; park(o); } else list[n++] = o;
     }
     list.length = n;
     for (const o of back) { o.cameraFilter &= ~bit; list.push(o); }
@@ -4443,7 +4538,7 @@
     if (currentArea.id === "world") { // ต้นไม้ที่บังตัวละคร: จางลงให้เห็นตัวเรา
       const hs = myX + myY, hd = myX - myY;
       for (const t of treeFade) {
-        const ds = t.x + t.y - hs, want = ds > 0 && ds < 7.5 && Math.abs(t.x - t.y - hd) < 2.2 ? (envOn ? 0.2 : 0.38) : 1; // พุ่มจริงใหญ่กว่าภาพชั่วคราว ซ้อนกันหลายต้นแล้วบังตัวมากกว่า
+        const ds = t.x + t.y - hs, want = ds > 0 && ds < 7.5 && Math.abs(t.x - t.y - hd) < (t.hw || 2.2) ? (envOn ? 0.2 : 0.38) : 1; // พุ่มจริงใหญ่กว่าภาพชั่วคราว ซ้อนกันหลายต้นแล้วบังตัวมากกว่า
         if (Math.abs(t.a - want) > 0.01) { t.a += (want - t.a) * 0.2; t.img.setAlpha(t.a); }
       }
     }
@@ -4460,7 +4555,7 @@
     const camK = 1 - Math.exp(-dt / 270);
     camOffX += (-walkX * 16 - camOffX) * camK; camOffY += (-walkY * 16 - camOffY) * camK;
     scene.cameras.main.setFollowOffset(camOffX, camOffY);
-    placeAt(myBody, myLabel, myX, myY);
+    placeAt(myBody, myLabel, myX, myY); heroTint(); fx.step(delta);
     myLabel.setText(`Lv.${myChar.level}`);
     if (!controlsLocked()) updateCharAnim(myBody, moved, myDir, Phaser.Math.Clamp(spdNow / MAX_V, 0.55, 1.2));
     if (!myBody.isReal) myBody.spriteRef.y = -(moved ? Math.abs(Math.sin(performance.now() / 110)) * 3 : 0);
@@ -4495,7 +4590,7 @@
       const leash = Math.hypot(m.x - m.homeX, m.y - m.homeY) < (m.boss ? 9 : 6.5);
       const stunned = nowMs < (m.stunUntil || 0);
       if (stunned) { m.gfx.setTint(0x93c5fd); if (m.gfx.anims && m.gfx.anims.isPlaying) m.gfx.anims.pause(); }
-      else if (m.wasStunned) { m.gfx.clearTint(); if (m.baseTint != null) m.gfx.setTint(m.baseTint); if (m.gfx.anims) m.gfx.anims.resume(); }
+      else if (m.wasStunned) { monTint(m); if (m.gfx.anims) m.gfx.anims.resume(); }
       m.wasStunned = stunned;
       const held = nowMs < (m.holdUntil || 0); // hit-stop
       const busy = stunned || held || nowMs < (m.atkUntil || 0);
@@ -4552,7 +4647,7 @@
       const p = toIso(m.x, m.y);
       m.gfx.setPosition(p.x, p.y).setDepth(isoDepth(m.x, m.y));
       if (m.ail) { monsterAilmentStep(m, nowMs, p, stunned); if (!m.alive) return; }
-      m.bar.setPosition(p.x, p.y - m.barY0).setDepth(isoDepth(m.x, m.y) + 1); if (m.shd) m.shd.setPosition(p.x + 4, p.y + 1);
+      m.bar.setPosition(p.x, p.y - m.barY0).setDepth(isoDepth(m.x, m.y) + 1); if (m.shd) m.shd.setPosition(m.shdReal ? p.x : p.x + 4, m.shdReal ? p.y : p.y + 1);
       if (m.ring) m.ring.setPosition(p.x, p.y).setDepth(isoDepth(m.x, m.y) - 1);
       if (m.nameTag) m.nameTag.setPosition(p.x, p.y - m.barY0 - 12).setDepth(isoDepth(m.x, m.y) + 2);
       // มอนสเตอร์จากชีท: เลือกท่ายืน/เดินตามสถานะและทิศ (ไม่แทรกตอนกำลังโจมตี/ตาย/มึน)
@@ -4618,7 +4713,7 @@
     updateHud(nowMs);
     if (buffRing) {
       if (Date.now() >= atkBuff.until) { buffRing.destroy(); buffRing = null; }
-      else { const bp = myIsoPos(); buffRing.setPosition(bp.x, bp.y + 4).setDepth(isoDepth(myX, myY) - 1).setAlpha(0.3 + 0.2 * Math.sin(nowMs / 120)); }
+      else { const bp = myIsoPos(); buffRing.setPosition(bp.x, bp.y + (buffRing.turn ? 1 : 4)).setDepth(buffRing.turn ? -18844 : isoDepth(myX, myY) - 1).setAlpha((buffRing.turn ? 0.7 : 0.3) + 0.2 * Math.sin(nowMs / (buffRing.turn ? 260 : 120))); if (buffRing.turn) buffRing.turn(nowMs / 1400); }
     }
 
     updateWallFade();
@@ -4627,7 +4722,7 @@
     updateBuffs(nowMs);
     updateRange(nowMs);
     if (uiReady && uiPromptText) {
-      const it = controlsLocked() ? null : nearestInteractable();
+      const it = controlsLocked() || uiPanelDim.visible ? null : nearestInteractable();
       if (touchUi) nearLabel = it ? it.label : null;
       else if (it) { const tx = `[F] ${it.label}`; if (uiPromptText.text !== tx) uiPromptText.setText(tx); uiPromptText.setVisible(true); }
       else uiPromptText.setVisible(false);
@@ -4639,7 +4734,7 @@
   // มุมซ้ายบน: เฟรมผู้เล่น+บัฟ+เฟรมเป้าหมาย | มุมขวาบน: มินิแมป+เควส | กลางล่าง: แถบสกิล | ซ้ายล่าง: แชท/บันทึกระบบ
   // ขวาล่าง: เมนูย่อ+ทอง | ล่างสุด: แถบ XP | กลางบน: บอส | ข้อความสำคัญลอยกลางจอส่วนบน
   let uiBossBg, uiBossTitle, uiBossFillBg, uiBossFill, uiBossText, bossBarGeom;
-  let uiToastText, uiDark, uiClockText, uiFade, uiPromptText, uiMusicBtn, uiSfxBtn;
+  let uiToastText, uiCallText, uiDark, uiClockText, uiFade, uiPromptText, uiMusicBtn, uiSfxBtn;
   let hotbarSlots = {};
   let uiPanelDim, uiPanelBg, uiPanelTitle, uiPanelClose;
   let uiPanelContentObjs = [];
@@ -4694,13 +4789,27 @@
     }
     hud.logDirty = false;
   }
-  function toast(msg) {
+  // ชื่อท่าขึ้นแวบเดียวใต้หลอดเลือดเป้า (นอกตัวละครและวงเตือน) ทีละชื่อ · by = มอน/บอสที่ออกท่า: ได้ก่อนชื่อท่าผู้เล่น และหายเมื่อตัวนั้นตาย
+  let callUntil = 0, callBy = null;
+  function callMove(name, by) {
+    const now = Date.now(), o = uiCallText;
+    if (!uiReady || (!by && callBy && now < callUntil)) return;
+    callBy = by || null; callUntil = now + 760;
+    scene.tweens.killTweensOf(o); scene.tweens.killTweensOf(uiToastText); uiToastText.setAlpha(0);
+    o.setText(name).setColor(by ? "#fecaca" : "#ffe9a8").setAlpha(1).setScale(0.8);
+    scene.tweens.add({ targets: o, scale: 1, duration: 110, ease: "Back.easeOut" });
+    scene.tweens.add({ targets: o, alpha: 0, delay: 560, duration: 200, onUpdate: () => { if (callBy && !callBy.alive) o.setAlpha(0); } });
+  }
+  // ดาเมจของท่าที่ชื่อกำลังขึ้นอยู่: ลงบันทึกอย่างเดียว ไม่เด้งซ้ำ
+  function hitNote(label, dmg) { const msg = `${label} -${dmg} HP`; if (Date.now() < callUntil) pushLog(msg); else toast(msg); }
+  // bad = ข้อผิดพลาด (สีแดง) · ข้อความที่ขึ้นต้นด้วย ⚠️ ถือว่าใช่ · ที่เหลือเด้งเฉพาะเรื่องสำคัญ (อีโมจิ) ส่วนจอสัมผัสเด้งทุกอัน
+  function toast(msg, bad) {
     if (!uiReady) return;
     pushLog(msg);
     if (touchUi && uiPanelDim.visible) touchUi.note(msg); // แผ่นบังแคนวาสอยู่
     RpgWin.note(msg);
-    const important = /🎉|🏆|💀|🏥|📜|🏰|🌳|🏠|💎|🎁|🌟|👑|✦|😴/.test(msg);
-    const isErr = !important && /ไม่|ยังไม่|ต้อง|⚠️|not |need|must|no /i.test(msg);
+    const isErr = !!bad || msg.startsWith("⚠️");
+    const important = !isErr && /🎉|🏆|💀|🏥|📜|🏰|🌳|🏠|💎|🎁|🌟|👑|✦|😴/.test(msg);
     if (!important && !isErr && !touchUi) return; // จอสัมผัสไม่มีกล่องบันทึก — ข้อความทุกอันต้องเด้ง
     uiToastText.setText(msg).setColor(isErr ? "#fecaca" : "#ffffff").setAlpha(1);
     scene.tweens.killTweensOf(uiToastText);
@@ -4983,6 +5092,7 @@
     uiBossFill = sc.add.rectangle(0, 0, 10, 8, 0xa855f7).setScrollFactor(0).setDepth(D + 1).setOrigin(0, 0.5);
     uiBossText = sc.add.text(0, 0, "-/-", { fontSize: "10px", color: "#fff", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 2);
     uiToastText = sc.add.text(0, 0, "", { fontSize: "15px", color: "#fff", backgroundColor: "#000000bb", padding: { x: 14, y: 6 }, fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 50).setAlpha(0);
+    uiCallText = sc.add.text(0, 0, "", { fontFamily: getComputedStyle(document.body).fontFamily, fontSize: "24px", color: "#ffe9a8", fontStyle: "bold", stroke: "#3b1206", strokeThickness: 6, padding: { x: 8, y: 8 } }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 49).setAlpha(0);
     uiDark = sc.add.rectangle(0, 0, 10, 10, 0xffffff, 1).setOrigin(0, 0).setScrollFactor(0).setDepth(99000).setBlendMode(Phaser.BlendModes.MULTIPLY);
     uiFade = sc.add.rectangle(0, 0, 10, 10, 0x000000, 1).setOrigin(0, 0).setScrollFactor(0).setDepth(250000).setAlpha(0);
     uiPromptText = sc.add.text(0, 0, "", { fontSize: "14px", color: "#fde68a", backgroundColor: "#000000cc", padding: { x: 12, y: 6 }, fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 60).setVisible(false).setInteractive({ useHandCursor: true });
@@ -5123,8 +5233,9 @@
     uiBossFill.setPosition(bossBarGeom.x, bossBarGeom.y).setSize(bossBarGeom.w, 8 * U);
     uiBossText.setPosition(w / 2, bossY + 29 * U);
     hud.bossObjs = [uiBossBg, uiBossTitle, uiBossFillBg, uiBossFill, uiBossText];
-    uiToastText.setPosition(w / 2, Math.max(bossY + 62 * U, h * 0.2));
-    uiPromptText.setPosition(w / 2, hud.barTop - 28 * U);
+    uiToastText.setPosition(w / 2, Math.max(bossY + 62 * U, h * 0.2)).setWordWrapWidth(Math.max(200, 2 * (hud.mapX - 14 - w / 2) - 28));
+    uiCallText.setPosition(w / 2, hud.tgtGeom.fy + hud.tgtGeom.fh + 15 * U).setFontSize(Math.round(24 * U));
+    uiPromptText.setPosition(w / 2, hud.barTop - 6 * U - 76);
     uiFade.setSize(w, h); uiDark.setSize(w, h);
 
     if (touch) {
@@ -5335,11 +5446,11 @@
     });
     touchUi.showPanel(uiPanelTitle.text, items, width, () => closePanelUI());
   }
-  function openPanelBase(title, wantedH) {
+  function openPanelBase(title, wantedH, wantedW) {
     clearPanelContent();
     const w = screenW(), h = screenH();
     uiPanelDim.setPosition(w / 2, h / 2).setSize(w, h).setVisible(true);
-    const panelW = Math.min(340, w - 40), panelH = Math.min(wantedH || 280, h - 40);
+    const panelW = Math.min(wantedW || 340, w - 40), panelH = Math.min(wantedH || 280, h - 40);
     const px = w / 2, py = h / 2;
     uiPanelBg.clear();
     uiPanelBg.fillStyle(0x2a1d10, 0.97); uiPanelBg.lineStyle(3, 0xe8c874, 1);
@@ -5360,14 +5471,14 @@
   // ของใหม่: ช่องว่างอยู่ = สวมให้เลย ไม่งั้นเข้ากระเป๋า
   function giveItem(it) {
     const q = myChar.gear, slot = P.bestSlot(it, q.eq);
-    if (!q.eq[slot]) q.eq[slot] = it; else if (q.inv.length < P.BAG_SIZE) q.inv.push(it); else { toast(RT("m.bagFull")); sfx.deny(); return false; }
+    if (!q.eq[slot]) q.eq[slot] = it; else if (q.inv.length < P.BAG_SIZE) q.inv.push(it); else { toast(bagFullText(), true); sfx.deny(); return false; }
     return true;
   }
   function shopItemRow(px, panelW, y, it) {
     const price = P.basePrice(it.base, it.ilvl);
     const label = scene.add.text(px - panelW / 2 + 16, y, `${it.icon} ${it.name} · ${P.describe(it)[0].t}`, { fontSize: "11px", color: "#f1e2bd" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
     const btn = makeTextButton(scene, `${price}💰`, () => {
-      if (myChar.gold < price) { toast(RT("m.shop.noGold")); sfx.deny(); return; }
+      if (myChar.gold < price) { toast(RT("m.shop.noGold"), true); sfx.deny(); return; }
       if (!giveItem(it)) return;
       saveChar({ gold: myChar.gold - price }); gearChanged(); sfx.buy(); toast(RT("m.shop.bought", { p1: it.name })); openShopUI();
     });
@@ -5381,7 +5492,7 @@
     shopSectionLabel(px, panelW, y, RT("m.shop.potions")); y += 18;
     const potionLabel = scene.add.text(px - panelW / 2 + 16, y, RT("m.shop.hpPotion"), { fontSize: "11px", color: "#f1e2bd" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
     const buyBtn = makeTextButton(scene, "10💰", () => {
-      if (myChar.gold < 10) { toast(RT("m.shop.noGold")); sfx.deny(); return; }
+      if (myChar.gold < 10) { toast(RT("m.shop.noGold"), true); sfx.deny(); return; }
       saveChar({ gold: myChar.gold - 10, potions: myChar.potions + 1 });
       sfx.buy();
       toast(RT("m.shop.hpBought"));
@@ -5392,7 +5503,7 @@
     y += 30;
     const mLabel = scene.add.text(px - panelW / 2 + 16, y, RT("m.shop.mpPotion"), { fontSize: "11px", color: "#f1e2bd" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
     const mBuy = makeTextButton(scene, "12💰", () => {
-      if (myChar.gold < 12) { toast(RT("m.shop.noGold")); sfx.deny(); return; }
+      if (myChar.gold < 12) { toast(RT("m.shop.noGold"), true); sfx.deny(); return; }
       saveChar({ gold: myChar.gold - 12, mpotions: (myChar.mpotions || 0) + 1 });
       sfx.buy(); toast(RT("m.shop.mpBought")); openShopUI();
     }, { primary: true });
@@ -5554,15 +5665,23 @@
     uiPanelContentObjs.push(btn.bg, btn.text, btn.hit);
   }
 
-  function openDialogueUI(name, lines) {
-    const { px, py, panelW, panelH } = openPanelBase("💬 " + name, Math.max(200, 90 + lines.length * 34));
-    let y = py - panelH / 2 + 50;
-    lines.forEach((line) => {
-      const t = scene.add.text(px, y, line, { fontSize: "12px", color: "#f1e2bd", wordWrap: { width: panelW - 40 }, align: "center" }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(300001);
-      uiPanelContentObjs.push(t);
-      y += t.height + 14;
-    });
+  // วัดข้อความก่อนเปิดแผง กรอบจึงสูงพอจริง (บรรทัดยาวตัดหลายแถว) · สูงเกินจอ = กางกรอบให้กว้างขึ้น
+  function openTextPanel(title, lines, gap, belowH) {
+    const maxH = screenH() - 40;
+    let panelW, texts, need;
+    for (const wide of [340, 600]) {
+      if (texts) texts.forEach((t) => t.destroy());
+      panelW = Math.min(wide, screenW() - 40);
+      texts = lines.map((line) => scene.add.text(0, 0, line, { fontSize: "12px", color: "#f1e2bd", wordWrap: { width: panelW - 40 }, align: "center" }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(300001));
+      need = 50 + texts.reduce((sum, t) => sum + t.height + gap, 0) + belowH;
+      if (need <= maxH) break;
+    }
+    const p = openPanelBase(title, Math.max(200, need), panelW);
+    let y = p.py - p.panelH / 2 + 50;
+    texts.forEach((t) => { t.setPosition(p.px, y); uiPanelContentObjs.push(t); y += t.height + gap; });
+    return { ...p, y };
   }
+  function openDialogueUI(name, lines) { openTextPanel("💬 " + name, lines, 14, 46); }
 
   // ===== บทสนทนาเนื้อเรื่องแบบมีตัวเลือก (ตรรกะใน rpg-story.js) =====
   function storyCtx() { return { level: myChar.level, gold: myChar.gold, caveBest: myChar.caveBest || 0, crystalTotal: myChar.crystalTotal || 0, zoneBossKills: myChar.zoneBossKills || {} }; }
@@ -5572,17 +5691,13 @@
     const id = nodeId || S.entry(npcKey, storyState(), storyCtx());
     if (!id) return false;
     const v = S.view(id, storyState(), storyCtx()); if (!v) return false;
-    const { px, py, panelW, panelH } = openPanelBase("💬 " + v.who, 130 + v.text.length * 60 + v.choices.length * 40);
-    let y = py - panelH / 2 + 46;
-    v.text.forEach((line) => {
-      const t = scene.add.text(px, y, line, { fontSize: "12px", color: "#f1e2bd", wordWrap: { width: panelW - 40 }, align: "center" }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(300001);
-      uiPanelContentObjs.push(t); y += t.height + 12;
-    });
+    const panel = openTextPanel("💬 " + v.who, v.text, 12, 52 + v.choices.length * 38), { px, panelW } = panel;
+    let y = panel.y;
     y += 6;
     v.choices.forEach((c) => {
       const btn = makeTextButton(scene, c.t, () => {
         const r = S.choose(id, c.i, storyState(), storyCtx());
-        if (!r) { toast(RT("m.shop.noGold")); return; }
+        if (!r) { toast(RT("m.shop.noGold"), true); return; }
         sfx.quest();
         const e = r.effects, st = S.applyFlags(storyState(), e.set);
         saveChar({ story: st });

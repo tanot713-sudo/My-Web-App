@@ -2,6 +2,55 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "skills.py (Blender) — ท่าสกิลตัวผู้เล่น",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b '${input:blend}' -P tools/rpg-models/skills.py -- --out E:/rpg-build/models/anim_skills.blend"
+    },
+    {
+      "name": "render_fx.py — แผ่นเอฟเฟกต์ต่อสู้",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "python tools/rpg-models/render_fx.py --relics E:/rpg-build/out/c2/relics --out assets/rpg/fx --preview E:/rpg-build/out/fx.png"
+    },
+    {
+      "name": "garuda.py (Blender) — พญาครุฑของท่าเนตรครุฑ",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b E:/rpg-build/models/boss_wastes.blend -P tools/rpg-models/garuda.py -- --out E:/rpg-build/out/c2/relics --samples 64"
+    },
+    {
+      "name": "phantoms.py (Blender) — พญานาคของเขี้ยวนาคา",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b E:/rpg-build/models/naga.blend -P tools/rpg-models/phantoms.py -- --name naga --out E:/rpg-build/out/c2/relics"
+    },
+    {
+      "name": "phantoms.py (Blender) — พญายมของพญายมพิพากษา",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b E:/rpg-build/models/boss_badlands.blend -P tools/rpg-models/phantoms.py -- --name yama --out E:/rpg-build/out/c2/relics"
+    },
+    {
+      "name": "phantoms.py (Blender) — ร่างเงาของจารชน",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b E:/rpg-build/models/anim33_game_f.blend -P tools/rpg-models/phantoms.py -- --name maya --out E:/rpg-build/out/c2/relics"
+    },
+    {
+      "name": "rpg-models: รวมชีทเงามอน",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "python tools/rpg-models/merge_shades.py E:/rpg-build/out/c2/shd_src naga kumbhan pret kochasi hera --out assets/rpg/sprites/shd/mon"
+    },
+    {
       "name": "render_covers.py (Blender)",
       "type": "node-terminal",
       "request": "launch",
@@ -28,6 +77,13 @@
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b --factory-startup -P tools/rpg-models/bosses.py -- --kind '${input:boss}'"
+    },
+    {
+      "name": "relics.py (Blender) — ของสามมิติของฤๅษี",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b --factory-startup -P tools/rpg-models/relics.py -- --out E:/rpg-build/out/c2/relics"
     },
     {
       "name": "render_sprites.py (Blender) — สไปรต์ 8 ทิศ",
