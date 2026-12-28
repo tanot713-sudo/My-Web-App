@@ -5,9 +5,10 @@
 ```sh
 python3 -m venv /tmp/ls && /tmp/ls/bin/pip install fonttools brotli numpy scipy scikit-image pillow
 mkdir -p /tmp/ls-src && cd /tmp/ls-src
-npm pack @fontsource/andika@6.0.1 hangul-writer@1.0.1 @jayasree-stroke/hi@1.0.1 @fontsource/noto-sans-devanagari@6.0.0 @fontsource/noto-naskh-arabic@6.0.0 @fontsource/noto-sans-lao-looped@6.0.0 && for f in *.tgz; do mkdir -p "${f%.tgz}" && tar xzf "$f" -C "${f%.tgz}"; done
+npm pack @fontsource/andika@6.0.1 hangul-writer@1.0.1 @jayasree-stroke/hi@1.0.1 @fontsource/noto-sans-devanagari@6.0.0 @fontsource/noto-naskh-arabic@6.0.0 @fontsource/noto-sans-lao-looped@6.0.0 @fontsource/bad-script@6.0.1 && for f in *.tgz; do mkdir -p "${f%.tgz}" && tar xzf "$f" -C "${f%.tgz}"; done
 for n in latin vietnamese cyrillic; do /tmp/ls/bin/fonttools ttLib.woff2 decompress -o andika-$n.ttf fontsource-andika-6.0.1/package/files/andika-$n-400-normal.woff2; done
 git clone https://github.com/moarznainglinkhant-cloud/burmese-stroke-order && git -C burmese-stroke-order checkout 00c98ec && cp burmese-stroke-order/data/strokes.json mm-strokes.json
+/tmp/ls/bin/fonttools ttLib.woff2 decompress -o bad-script.ttf fontsource-bad-script-6.0.1/package/files/bad-script-cyrillic-400-normal.woff2
 cp hangul-writer-1.0.1/package/dist/index.esm.js hangul-writer.mjs
 cp jayasree-stroke-hi-1.0.1/package/stroke-data.json hi-stroke-data.json
 /tmp/ls/bin/fonttools ttLib.woff2 decompress -o deva.ttf fontsource-noto-sans-devanagari-6.0.0/package/files/noto-sans-devanagari-devanagari-400-normal.woff2

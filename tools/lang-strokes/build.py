@@ -112,6 +112,7 @@ def main():
     for c,l in (('ё','e'),('Ё','E')):
         g=rget(c); ru[c]=[[(x+(center(L,l)-center(C,c))*SC,y) for x,y in s] for s in lat[l]]+accents(g,c)
     for c,l in (('й','и'),('Й','И')): g=rget(c); ru[c]=shifted(C,C,c,l,ru[l])+accents(g,c)
+    refs['ruб']=g=G(Font(f'{SRC}/bad-script.ttf',0.06336,BASE),'б'); ru['б']=run(g,rc.BE,raw=True)
     kr=korean()
     return lat,vn,ru,kr,refs
 def korean():
