@@ -70,6 +70,10 @@ test('ทิศขีดที่ข้อมูลเดิมผิด: วง
   const tall = (p) => Math.abs(p[0][1] - p.slice(-1)[0][1]) > 20;
   expect(tall(P('en', 'T'))).toBe(true);   // ละติน: เสาก่อน
   expect(tall(P('ru', 'Т'))).toBe(false);  // รัสเซีย: คานก่อน
+  for (const c of 'ИиЙй') { // เสา เสา แล้วเส้นเฉียงขึ้นจากซ้ายล่าง
+    const q = P('ru', c, 2);
+    expect(q[0][0] < q[1][0] && q[0][1] > q[1][1], c).toBe(true);
+  }
   const dot = (q) => q.length === 2 && Math.abs(q[0][0] - q[1][0]) < 1 && Math.abs(q[0][1] - q[1][1]) < 1;
   const head = Object.keys(S['lang-in']).filter((c) => { // ฮินดี: เส้นบนเป็นขีดสุดท้าย (ก่อนจุด) ซ้ายไปขวา
     const p = S['lang-in'][c].map((s) => s.points).filter((q) => !dot(q)).slice(-1)[0];
