@@ -18,7 +18,7 @@ export { T };
 /* ───────── ท่าร่างกาย ─────────
    s=[ก้มหน้า, เอียงซ้าย, บิด] h=[ก้ม, หัน] · L/R แขน [ยกหน้า, กางออก, หมุนแขน, งอศอก] · l/r ขา [ยกหน้า, กางออก, หมุนขา, งอเข่า]
    p=[คว่ำหน้า, ตะแคง] เอียงทั้งตัว · f=[ปลายเท้าซ้าย, ขวา] · ช่องที่ไม่เขียน = ค่าของ idle · ตัวถูกวางให้จุดต่ำสุดแตะพื้นเองเสมอ */
-const BASE = { p: [0, 0], s: [4, 0, 0], h: [0, 0], L: [8, 10, 0, 18], R: [8, 10, 0, 18], l: [4, 5, 6, 8], r: [-2, 5, 6, 6], f: [0, 0] };
+const BASE = { p: [0, 0], s: [4, 0, 0], h: [0, 0], L: [8, 10, 0, 18], R: [8, 10, 0, 18], l: [4, 5, 6, 8], r: [-2, 5, 6, 6], f: [0, 0], w: [0, 0, 0] };
 const raw = {
   idle: {},
   ready: { s: [22, 0, 0], h: [-14, 0], L: [38, 22, 20, 62], R: [38, 22, 20, 62], l: [38, 16, 14, 52], r: [38, 16, 14, 52] },
@@ -68,16 +68,17 @@ const raw = {
   toss: { s: [-6, 0, -12], h: [-28, 0], L: [146, 2, 0, 4], R: [-10, 50, 40, 96], l: [18, 6, 6, 20], r: [-14, 6, 20, 14] },
   /* ไม้ */
   racket: { s: [18, 0, 0], h: [-12, 0], L: [44, 18, 30, 62], R: [48, 12, 20, 58], l: [32, 16, 12, 46], r: [32, 16, 12, 46] },
-  foreBack: { s: [8, 4, -40], h: [0, 36], L: [52, 18, 10, 34], R: [46, 16, -42, 104], l: [24, 12, 6, 34], r: [20, 16, 20, 40] },
-  fore: { s: [10, 8, 6], h: [0, 4], L: [22, 40, 20, 34], R: [35, 27, -55, 53], l: [-6, 16, 16, 18], r: [30, 18, 20, 44], f: [14, 0] },
-  foreEnd: { s: [8, 0, 44], h: [0, -36], L: [26, 34, 20, 44], R: [23, 40, 14, 116], l: [8, 12, 10, 20], r: [8, 14, 20, 30], f: [0, 14] },
-  backBack: { s: [10, -4, 46], h: [0, -44], L: [-6, 34, 10, 40], R: [17, 36, 31, 119], l: [14, 14, 18, 30], r: [26, 14, 10, 40] },
-  back: { s: [10, -4, 20], h: [0, -18], L: [-10, 36, 0, 34], R: [65, -9, 28, 19], l: [2, 14, 18, 24], r: [30, 12, 8, 42], f: [14, 0] },
-  backEnd: { s: [6, 2, -16], h: [0, 12], L: [-14, 40, 0, 30], R: [62, -3, -20, 58], l: [-4, 14, 18, 24], r: [24, 12, 6, 32], f: [22, 0] },
+  foreBack: { w: [-34, -5, -5], s: [8, 4, -18], h: [0, 40], L: [56, 22, 16, 40], R: [55, 14, -20, 97], l: [20, 28, 24, 46], r: [30, 11, 11, 46], f: [-2, -11] },
+  fore: { w: [16, 3, 5], s: [10, 6, -10], h: [0, 2], L: [24, 38, 20, 46], R: [29, 32, -58, 55], l: [28, 2, -9, 40], r: [5, 24, 32, 45], f: [-10, 0] },
+  foreEnd: { w: [32, 5, 8], s: [8, 0, 16], h: [0, -36], L: [20, 34, 20, 56], R: [0, 44, -9, 135], l: [20, -1, -18, 26], r: [-3, 15, 25, 43], f: [-5, 10] },
+  backBack: { w: [34, 3, 3], s: [10, -4, 20], h: [0, -46], L: [-6, 34, 10, 40], R: [2, 42, 14, 133], l: [37, 5, 6, 49], r: [32, 15, 4, 41], f: [-3, -5] },
+  back: { w: [12, -1, 10], s: [10, -4, 8], h: [0, -18], L: [-10, 36, 0, 34], R: [43, -5, 28, 54], l: [29, 17, 11, 51], r: [30, 4, 3, 35], f: [8, -3] },
+  backEnd: { w: [-10, -3, 13], s: [6, 2, -8], h: [0, 12], L: [-14, 40, 0, 30], R: [47, -7, -17, 87], l: [20, 20, 15, 52], r: [23, -4, -4, 20], f: [17, 5] },
   volley: { s: [14, 0, 6], h: [-6, 0], L: [44, 24, 30, 60], R: [84, 22, 20, 44], l: [30, 14, 8, 40], r: [20, 14, 8, 40] },
-  overBack: { s: [-10, -6, -38], h: [-22, 28], L: [118, 24, 20, 62], R: [87, 17, -61, 120], l: [22, 8, 8, 32], r: [-6, 12, 26, 34] },
-  over: { s: [6, -10, 8], h: [-16, 4], L: [48, 16, 50, 112], R: [165, 52, 56, 23], l: [8, 8, 6, 14], r: [-14, 8, 10, 14], f: [18, 34] },
-  overEnd: { s: [24, -8, 34], h: [-12, -20], L: [34, 16, 50, 104], R: [63, 40, 90, 82], l: [24, 8, 6, 32], r: [-24, 8, 10, 26], f: [0, 34] },
+  overTurn: { w: [-34, -3, -7], s: [-2, 4, -16], h: [-18, 34], L: [108, 69, 59, 68], R: [64, 27, -15, 104], l: [26, 27, 19, 52], r: [21, 16, 14, 50], f: [-2, -23] },
+  overBack: { w: [-10, 1, 0], s: [-12, -6, -16], h: [-22, 18], L: [26, 37, -9, 118], R: [89, 24, -45, 119], l: [13, 12, 15, 16], r: [6, 17, 20, 42], f: [4, 7] },
+  over: { w: [14, 4, 5], s: [6, -10, -6], h: [-16, 4], L: [48, 16, 50, 112], R: [159, 57, 44, 32], l: [11, 5, -5, 8], r: [-20, 3, 29, 7], f: [6, 24] },
+  overEnd: { w: [32, 7, 10], s: [26, -10, 16], h: [-14, -22], L: [31, -1, 4, 106], R: [-6, 35, 20, 84], l: [25, -4, -18, 39], r: [-30, -2, 31, 17], f: [-13, 12] },
   serveLow: { s: [14, 0, -8], h: [14, 0], L: [44, -2, 30, 62], R: [50, 28, 90, 68], l: [8, 8, 6, 16], r: [10, 8, 10, 20] },
   serveLowHit: { s: [12, 0, 0], h: [8, 0], L: [36, 8, 30, 70], R: [58, 2, 72, 18], l: [6, 8, 6, 14], r: [12, 8, 10, 20] },
   push: { s: [20, 0, 4], h: [-8, 0], L: [40, 20, 30, 62], R: [68, -6, 30, 34], l: [30, 14, 8, 42], r: [22, 14, 8, 42] },
@@ -140,7 +141,7 @@ const raw = {
   turtle: { p: [84, 0], s: [24, 0, 0], h: [10, 0], L: [100, 4, 20, 110], R: [100, 4, 20, 110], l: [104, 10, 0, 124], r: [104, 10, 0, 124], f: [50, 50] }
 };
 export const POSES = {};
-const KEYS = ['p', 's', 'h', 'L', 'R', 'l', 'r', 'f'];
+const KEYS = ['p', 's', 'h', 'L', 'R', 'l', 'r', 'f', 'w'];
 const flat = (o) => { const a = []; KEYS.forEach((k) => a.push(...(o[k] || BASE[k]))); return a; };
 /** เพิ่มท่าจากไฟล์อื่น (sport-3d-more.js) */
 export const addPoses = (o) => Object.keys(o).forEach((k) => { POSES[k] = flat(o[k]); });
@@ -148,6 +149,13 @@ addPoses(raw);
 const N = POSES.idle.length;
 /* มุมคว่ำ (ช่อง 0) หมุนทางใกล้เสมอ — ตัวที่ถูกทุ่มจึงพลิกข้ามไปทางเดิม ไม่หมุนย้อน */
 export const mix = (a, b, k, out) => { const w = ((b[0] - a[0] + 540) % 360 + 360) % 360 - 180; for (let i = 1; i < N; i++) out[i] = a[i] + (b[i] - a[i]) * k; out[0] = a[0] + w * k; return out; };
+
+/* ผ่านท่าหลักโดยไม่หยุดกึก: O→P→Q→S ห่างกัน dO, d, dS วินาที (ไม่มี = null) · k = สัดส่วนระหว่าง P กับ Q · มุมที่กลับทิศหรือค้างท่าหยุดตรงท่าหลัก และไม่เลยค่าท่าหลัก */
+const near0 = (d) => ((d + 540) % 360 + 360) % 360 - 180, slope = (u, v, a, b) => u * v <= 0 ? 0 : 3 * (a + b) / ((2 * b + a) / u + (b + 2 * a) / v);
+export const glide = (O, P, Q, S, dO, d, dS, k, out) => {
+  const e = smooth(k), g = k * (1 - k) * (1 - k) * d, h = k * k * (k - 1) * d; if (!(dO > 1e-4)) O = null; if (!(dS > 1e-4)) S = null;
+  for (let i = 0; i < N; i++) { const f = (x) => i ? x : near0(x), D = f(Q[i] - P[i]), v = D / d; out[i] = P[i] + D * e + (O ? slope(f(P[i] - O[i]) / dO, v, dO, d) * g : 0) + (S ? slope(v, f(S[i] - Q[i]) / dS, d, dS) * h : 0); } return out;
+};
 
 /* ท่าเป็นชุด: [ท่า, วินาที] — คลิปกับเกมใช้ชุดเดียวกัน · hit = ลำดับของท่าที่ปะทะ */
 export const MOVES = {
@@ -159,8 +167,8 @@ export const MOVES = {
   set: { hit: 1, seq: [['set', .22], ['setUp', .12], ['ready', .35]] },
   fore: { hit: 1, seq: [['foreBack', .22], ['fore', .1], ['foreEnd', .16], ['racket', .3]] },
   back: { hit: 1, seq: [['backBack', .22], ['back', .1], ['backEnd', .16], ['racket', .3]] },
-  over: { hit: 1, seq: [['overBack', .24], ['over', .1], ['overEnd', .16], ['racket', .3]] },
-  serve: { hit: 2, seq: [['toss', .5], ['overBack', .3], ['over', .12], ['overEnd', .18], ['racket', .4]] },
+  over: { hit: 2, seq: [['overTurn', .18], ['overBack', .1], ['over', .08], ['overEnd', .18], ['racket', .34]] },
+  serve: { hit: 3, seq: [['toss', .5], ['overTurn', .18], ['overBack', .14], ['over', .1], ['overEnd', .18], ['racket', .4]] },
   serveLow: { hit: 1, seq: [['serveLow', .4], ['serveLowHit', .14], ['racket', .4]] },
   volley: { hit: 0, seq: [['volley', .16], ['racket', .35]] },
   push: { hit: 0, seq: [['push', .18], ['racket', .3]] },
@@ -234,6 +242,7 @@ export class Athlete {
   set(a, x, z, yaw, air) {
     this.root.position.set(x, 0, z); this.root.rotation.y = yaw * R;
     this.tilt.rotation.set(a[0] * R, 0, a[1] * R);
+    this.pel.rotation.y = a[25] * R; this.pel.position.set(a[26] / 100, 0, a[27] / 100); // w: สะโพกหมุน (องศา) + ถ่ายน้ำหนัก (ซม.) · เอว (s) บิดต่อจากสะโพก
     this.spine.rotation.set(a[2] * R, a[4] * R, a[3] * R, 'YXZ');
     this.neck.rotation.set(a[5] * .4 * R, a[6] * .5 * R, 0); this.head.rotation.set(a[5] * .6 * R, a[6] * .5 * R, 0);
     const J = (g, i, s) => g.rotation.set(-a[i] * R, -s * a[i + 2] * R, s * a[i + 1] * R);
@@ -252,20 +261,20 @@ export class Athlete {
     this.tilt.position.y = this.hip == null ? -m + (air || 0) / s : this.hip / s; this.root.updateMatrixWorld(true);
   }
   /* ── โหมดเกม: สั่งท่าสด ── */
-  play(name, after) { const m = MOVES[name]; this.q = m.seq.map(([p, d], i) => ({ p: POSES[p], d, hit: i === m.hit })); this.from = this.cur.slice(); this.tq = 0; this.onHit = null; this.after = after || null; this.spin = m.spin ? 360 : 0; this.moveT = 0; this.moveD = m.seq.reduce((s, x) => s + x[1], 0); return this; }
+  play(name, after) { const m = MOVES[name]; this.q = m.seq.map(([p, d], i) => ({ p: POSES[p], d, hit: i === m.hit })); this.from = this.cur.slice(); this.prev = null; this.past = 0; this.tq = 0; this.onHit = null; this.after = after || null; this.spin = m.spin ? 360 : 0; this.moveT = 0; this.moveD = m.seq.reduce((s, x) => s + x[1], 0); return this; }
   hitTime(name) { const m = MOVES[name]; let t = 0; for (let i = 0; i <= m.hit; i++) t += m.seq[i][1]; return t; }
-  to(name, d) { this.q = [{ p: POSES[name], d: d || .2 }]; this.from = this.cur.slice(); this.tq = 0; this.spin = 0; this.after = null; this.pose = name; this.onHit = null; return this; }
+  to(name, d) { this.q = [{ p: POSES[name], d: d || .2 }]; this.from = this.cur.slice(); this.prev = null; this.tq = 0; this.spin = 0; this.after = null; this.pose = name; this.onHit = null; return this; }
   get busy() { return this.q.length > 0; }
   step(dt, rest) {
     if (this.q.length) {
       this.tq += dt; this.moveT = (this.moveT || 0) + dt;
-      while (this.q.length && this.tq >= this.q[0].d) { const k = this.q.shift(); this.tq -= k.d; this.from = k.p.slice(); this.cur = k.p.slice(); if (k.hit && this.onHit) { const f = this.onHit; this.onHit = null; f(); } }
-      if (this.q.length) mix(this.from, this.q[0].p, smooth(this.tq / this.q[0].d), this.cur);
+      while (this.q.length && this.tq >= this.q[0].d) { const k = this.q.shift(); this.tq -= k.d; this.prev = { p: this.from, d: k.d }; this.from = k.p.slice(); this.cur = k.p.slice(); if (k.hit) this.past = 1; if (k.hit && this.onHit) { const f = this.onHit; this.onHit = null; f(); } }
+      if (this.q.length) { const o = this.prev, n = this.q[1]; glide(o && o.p, this.from, this.q[0].p, n && n.p, o && o.d, this.q[0].d, n && n.d, this.tq / this.q[0].d, this.cur); }
       else { this.tq = 0; if (this.after) { const f = this.after; this.after = null; f(); } }
     } else if (rest) { const k = 1 - Math.exp(-dt * 10); mix(this.cur, POSES[rest], k, this.cur); }
     const vx = this.vx || 0, vz = this.vz || 0, sp = Math.hypot(vx, vz);
     this.x += vx * dt; this.z += vz * dt;
-    let a = this.cur; this.gait = lerp(this.gait || 0, this.busy ? 0 : Math.min(1, sp / 2.4), 1 - Math.exp(-dt * 12));
+    let a = this.cur; this.gait = lerp(this.gait || 0, this.busy && !this.past ? 0 : Math.min(1, sp / 2.4), 1 - Math.exp(-dt * 12));
     this.cycle += dt * (2.2 + sp * 1.15) * 2; this.breath = (this.breath || Math.random() * 6) + dt * 2.4;
     a = gait(a, this.cycle, this.gait * clamp(sp / 5, .45, 1), sp > 0 ? Math.cos(Math.atan2(vx, vz) - this.yaw * R) : 1, this._a);
     if (!this.gait || this.gait < .3) { a = a === this._a ? a : Object.assign(this._a, a); a[2] += Math.sin(this.breath) * 1.4; }
@@ -286,6 +295,7 @@ export function gait(a, c, amp, dir, out) {
   out[18] = lerp(a[18], 16 + Math.max(0, Math.cos(c) * -62 + 22), k); out[22] = lerp(a[22], 16 + Math.max(0, Math.cos(c) * 62 + 22), k);
   if (Math.abs(dir) < .3) { out[16] = a[16] + (s * .5 + .5) * 18 * k; out[20] = a[20] + (.5 - s * .5) * 18 * k; }
   if (a[7] < 50 && a[11] < 50 && a[10] < 60) { out[7] = lerp(a[7], -s * 38, k); out[11] = lerp(a[11], s * 38, k); out[10] = lerp(a[10], 78, k); out[14] = lerp(a[14], 78, k); }
+  for (let i = 25; i < N; i++) out[i] = a[i] * (1 - k);
   out[2] = a[2] + 9 * k * Math.max(0, dir); out[4] = a[4] + s * 7 * k;
   return out;
 }

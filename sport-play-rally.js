@@ -15,6 +15,7 @@ const C = {
   'table-tennis': { fov: 36, cam: [[0, 3.15, 4.5], [0, .78, .12]], me: 2.02, r: .02, y0: .79, run: 3.4, ai: [2.3, 2.8, 3.3], off: .42, up: 9, bounce: 1, bT: .62, bd: .66, bh: .3, win: [.26, .2, .16], T: { drive: .58, push: .78, smash: .36, serve: .62 }, h: { drive: .1, push: .2, smash: 0, serve: .12 }, near: .25 }
 };
 
+const COIL = ['racket', 'overTurn', 'overBack', 'foreBack', 'backBack'];
 export class Rally extends Game {
   constructor(...a) {
     super(...a); const s = this.sport, c = this.c = C[s]; this.R = SR.COURT[s]; this.r = s === 'tennis' ? SR.tennis(2) : SR.rally(s, s === 'badminton' ? 7 : 11); this.stage.fov = c.fov; this.ball = makeBall({ tennis: 'tennis', badminton: 'shuttle' }[s] || 'tt'); this.w.add(this.ball);
@@ -70,6 +71,13 @@ export class Rally extends Game {
     else if (s === 'tennis') { k = Math.random() < .1 ? 'drop' : Math.random() < .2 ? 'slice' : 'drive'; z = k === 'drop' ? rnd(3, 5) : rnd(7.4, 11.2); } else { k = Math.random() < .3 ? 'push' : 'drive'; z = rnd(.6, 1.22); }
     let net = false; const t = [x, 0, z]; if (err) { if (Math.random() < .5) net = true; else if (Math.random() < .5) t[2] = l + rnd(.12, .7) * (s === 'table-tennis' ? .4 : 1); else t[0] = Math.sign(x) * (w + rnd(.1, .6) * (s === 'table-tennis' ? .4 : 1)); } this.swing(a, c, s === 'table-tennis' && k === 'push' ? 'push' : null); this.sfx(k); this.isServe = false; this.launch(a, p, t, k, net);
   }
+  /** ปัดกระชั้น = ตีจากท่าง้างที่รออยู่แล้ว (ข้ามท่าย่อยที่ไม่ทัน) · โดนลูกแล้ววงจบใช้ความเร็วปกติ */
+  hitIn(a, move, d, f) { a.play(move); let h = a.hitTime(move); while (a.q.length > 1 && !a.q[0].hit && h > d * 1.7) h -= a.q.shift().d; a.rate = clamp(h / Math.max(.05, d), .35, 4); a.onHit = () => { a.rate = 0; if (f) f(); }; }
+  /** หันตัวง้างรอตอนลูกใกล้ถึง */
+  coil() {
+    if (this.ph === 'serve' || this.tossT) return; const s = this.sh, c = s && this.ph === 'play' && !s.dead && !s.net && !s.leave && !s.used && s.c, d = c ? c.t - this.t : 9, r = s && (s.by === this.me ? this.ai : this.me);
+    [this.me, this.ai].forEach((m) => { if (COIL.includes(m.rest)) m.rest = m === r && d < .55 && d > -.25 && this.reach(m, c) ? (c.hi ? (d < .16 ? 'overBack' : 'overTurn') : c.fore ? 'foreBack' : 'backBack') : 'racket'; });
+  }
   swing(a, c, mv) { this.hitIn(a, mv || (c.hi ? 'over' : c.fore ? 'fore' : 'back'), .05); }
   sfx(k) { this.o.sound(k === 'smash' ? 'smash' : this.sport === 'tennis' ? 'hit' : 'tap'); }
   myHit(sh) {
@@ -98,7 +106,7 @@ export class Rally extends Game {
     const b = this.ball, s = this.sh; if (s) { const g = s.segs[s.i], u = clamp((this.t - g.t0) / g.T, 0, 1), p = at(g, u); if (b.userData.shuttle && u < 1) { const q = at(g, Math.min(1, u + .02)), d = V(q).sub(V(p)); if (d.lengthSq() > 1e-7) b.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), d.normalize()); } b.position.fromArray(p); if (u >= 1 && !s.end) { if (this.ph === 'play' && !s.dead) this.landed(s, g); if (this.sh === s) { if (s.i < s.segs.length - 1) s.i++; else s.end = 1; } } }
     else if (this.tossT) { const u = (this.t - this.tossT) / 1.44; if (u > 1) { this.tossT = 0; this.me.rest = 'racket'; this.call('โยนแล้วไม่ตี โยนใหม่ได้', 'Not struck: you may toss again', '', 1.2); } b.position.set(this.me.x + .12, 1.3 + 4 * u * (1 - u) * 1.75, this.me.z - .42); } else if (this.ph === 'serve') { const a = this.srv || this.me; a.hand('L', b.position); b.position.y += .05; }
     if (s && this.ph === 'play' && s.by === this.ai && s.c && !s.net && !s.dead) { const c = s.c, W = this.c.win[this.lv], d = c.t - this.t; if (s.sw && !s.used && this.t >= Math.max(c.t - .02, this.ts + .05)) this.myHit(s); else if (!s.sw && d > -W && d < .9) { this.cue(V(c.p), 1 + Math.max(-1, d) / .9 * 1.4, null, Math.abs(d) < W ? 'hot' : ''); this.tip('hit', 'ปัดตอนวงหดถึงกลาง ทิศที่ปัดคือทิศลูก', 'Swipe when the ring closes. Swipe direction aims the shot'); } else this.cue(null); } else if (this.tossT) { const d = .72 - (this.t - this.tossT); this.cue(new T.Vector3(this.me.x + .12, 3.05, this.me.z - .42), 1 + d / .72 * 1.4, null, Math.abs(d) < .2 ? 'hot' : ''); } else this.cue(null);
-    this.stepMen(dt); this.cx = lerp(this.cx, this.me.x * .45, 1 - Math.exp(-dt * 3)); const c = this.c.cam; this.stage.aim([this.cx, c[0][1], c[0][2]], [this.cx * .6, c[1][1], c[1][2]]);
+    this.coil(); this.stepMen(dt); this.cx = lerp(this.cx, this.me.x * .45, 1 - Math.exp(-dt * 3)); const c = this.c.cam; this.stage.aim([this.cx, c[0][1], c[0][2]], [this.cx * .6, c[1][1], c[1][2]]);
   }
 }
 

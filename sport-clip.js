@@ -1,6 +1,6 @@
 /* sport-clip.js — ตัวสร้าง/ตัวเล่นคลิปสอนกีฬา: ทุกอย่างเป็นฟังก์ชันของเวลา จึงหยุด เลื่อน และเปลี่ยนความเร็วได้เหมือนวิดีโอ
    บทของแต่ละคลิปอยู่ใน sport-clips-ball.js (ลูกบอล/ไม้) และ sport-clips-fight.js (ต่อสู้) · กฎ: docs/rules/sports.md */
-import { T, Athlete, makeBall, label3d, zone3d, ring3d, path3d, kitOf, POSES, MOVES, COURTS, REF, mix, gait, lerp, clamp, smooth } from './sport-3d.js';
+import { T, Athlete, makeBall, label3d, zone3d, ring3d, path3d, kitOf, POSES, MOVES, COURTS, REF, glide, gait, lerp, clamp, smooth } from './sport-3d.js';
 
 export const Y = '#ffd21f', RED = '#ff4d4d', BLUE = '#4da3ff', GREEN = '#35d07f', WHITE = '#ffffff';
 const N = POSES.idle.length;
@@ -33,7 +33,7 @@ class Act {
     if (B && B.t > A.t && t < B.t) { k = (t - A.t) / (B.t - A.t); const D = Math.hypot(B.x - A.x, B.z - A.z), e = smooth(k); x = lerp(A.x, B.x, e); z = lerp(A.z, B.z, e); sp = D / (B.t - A.t) * 6 * k * (1 - k) * .9; }
     let yaw = val(this.yw, t); const dirx = B ? B.x - A.x : 0, dirz = B ? B.z - A.z : 0;
     i = seg(this.ps, t); const P = this.ps[i], Q = this.ps[i + 1]; let a = P.p;
-    if (Q && Q.t > P.t && Q.p !== P.p) a = mix(P.p, Q.p, smooth((t - P.t) / (Q.t - P.t)), this.b1 || (this.b1 = new Array(N)));
+    if (Q && Q.t > P.t && Q.p !== P.p) { const O = this.ps[i - 1], S = this.ps[i + 2]; a = glide(O && O.p, P.p, Q.p, S && S.p, O && P.t - O.t, Q.t - P.t, S && S.t - Q.t, (t - P.t) / (Q.t - P.t), this.b1 || (this.b1 = new Array(N))); }
     if (sp > .4) a = gait(a, t * (2.2 + Math.min(sp, 6) * 1.15) * 2.1, clamp(sp / 4, 0, 1), Math.cos(Math.atan2(dirx, dirz) - yaw * Math.PI / 180), this.b2 || (this.b2 = new Array(N)));
     else { const b = this.b2 || (this.b2 = new Array(N)); for (let j = 0; j < N; j++) b[j] = a[j]; b[2] += Math.sin(t * 2.4 + this.x) * 1.3; a = b; }
     let air = 0; this.jp.forEach((j) => { const u = (t - j[0]) / j[2] + .5; if (u > 0 && u < 1) air = Math.max(air, 4 * u * (1 - u) * j[1]); });

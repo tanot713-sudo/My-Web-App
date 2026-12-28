@@ -196,6 +196,20 @@ test('ท่าตีไม้: ลูกในคลิปตรงหัวไ
   r.forEach(([s, off, near, bz, fx, bx]) => { Object.entries(off).forEach(([m, d]) => expect(d, s + ' ' + m).toBeLessThan(.06)); expect(near, s + ' ไม้กับหัว').toBeGreaterThan(.2); expect(bz, s + ' ง้าง').toBeLessThan(-.25); expect(fx, s).toBeLessThan(-.4); expect(bx, s).toBeGreaterThan(.2); }); expect(errors).toEqual([]);
 });
 
+test('ตีไม้: สะโพกหมุนนำ เท้ายันอยู่กับพื้น ไม้ไม่หยุดตอนโดนลูก · เกมง้างรอลูก วงจบไม่ถูกเร่ง', async ({ page }) => {
+  const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), T = M.T, v = new T.Vector3(), w = new T.Vector3(), out = {}; await M.bodyReady(['badminton-m']);
+    for (const m of ['over', 'fore', 'back']) { const a = new M.Athlete(M.kitOf('badminton', 'a', 0, 'm')), yaw = [], F = []; for (const [p] of M.MOVES[m].seq.slice(0, -1)) { a.set(M.POSES[p], 0, 0, 0, 0); yaw.push(M.POSES[p][25]); const f = a.leg[m === 'back' ? 'r' : 'l'].ft.getWorldPosition(new T.Vector3()); F.push([f.x, f.z]); }
+      a.cur = M.POSES.racket.slice(); a.play(m); let hit = 0, sp = 0; a.onHit = () => { hit = 1; }; for (let i = 0; i < 400 && !sp; i++) { a.toolHead(v); a.step(1 / 240, 'racket'); if (hit) sp = a.toolHead(w).distanceTo(v) * 240; }
+      out[m] = { turn: Math.max(...yaw) - Math.min(...yaw), slide: Math.max(...F.map((p) => Math.hypot(p[0] - F[0][0], p[1] - F[0][1]))), sp }; }
+    const { Rally } = await import('/sport-play-rally.js'); const a = new M.Athlete(M.kitOf('badminton', 'a', 0, 'm')); if (Rally) { Rally.prototype.hitIn(a, 'over', .05); let t = 0; while (a.busy && t < 3) { a.step(1 / 120 * (a.rate || 1), 'racket'); t += 1 / 120; } out.game = t; }
+    return out;
+  });
+  for (const m of ['over', 'fore', 'back']) { expect(r[m].turn, m + ' สะโพกหมุน').toBeGreaterThan(40); expect(r[m].slide, m + ' เท้ายัน').toBeLessThan(.06); expect(r[m].sp, m + ' ความเร็วไม้').toBeGreaterThan(3); }
+  expect(r.game).toBeGreaterThan(.45); expect(errors).toEqual([]);
+});
+
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
   const errors = await prepare(page); await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible();
   await page.locator('#playBtn').click(); await expect(page.locator('#gTitle')).toHaveText('ฟุตบอล'); await page.locator('[data-lv="2"]').click(); await page.locator('#gGo').click(); await expect(page.locator('.pl-score')).toBeVisible(); await expect(page.locator('#gPanel')).toBeHidden();
