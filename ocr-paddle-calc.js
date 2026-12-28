@@ -43,7 +43,8 @@
   var NPM = 'https://cdn.jsdelivr.net/npm/';
   var HAND_RECS = {
     'rec:cjk':     { id: 'PP-OCRv5_mobile_rec', url: NPM + 'pdfmarkdown-ppocrv5-models@1.0.0/recognition/PP-OCRv5_mobile_rec_infer.onnx', bytes: 16559278, sha256: 'd253c3cbee6e507828a5271a30ab0ec8ae7c2a99d0cc8e6f844fe380809d22b3' },
-    'dict:cjk':    { id: 'PP-OCRv5_mobile_rec', url: NPM + 'pdfmarkdown-ppocrv5-models@1.0.0/recognition/ppocrv5_dict.txt', bytes: 74014, sha256: '9dfc80c50b6cb07399a47a7cf25d11db475fb4ad0e1fc96b2eff6467c8166ff3' },
+    /* ห้ามใช้ ppocrv5_dict.txt ในแพ็กเกจเดียวกับ rec:cjk — มีบรรทัดว่างเกินที่แถว 2 ตัวอักษรทุกตัวเลื่อนไป 1 ช่อง (投 ออกมาเป็น 抛) */
+    'dict:cjk':    { id: 'PP-OCRv5_mobile_rec', url: NPM + '@rustors/model-ppocrv5-mobile@0.3.2/models/dict.txt', bytes: 74012, sha256: 'd1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b' },
     'rec:korean':  { id: 'korean_PP-OCRv5_mobile_rec', url: NPM + '@deepailab/ocr-recognizer-ko@3.10.0/korean_PP-OCRv5_rec_mobile.onnx', bytes: 13488748, sha256: 'cd6e2ea50f6943ca7271eb8c56a877a5a90720b7047fe9c41a2e541a25773c9b' },
     'dict:korean': { id: 'korean_PP-OCRv5_mobile_rec', url: NPM + '@rustors/model-ppocrv5-korean@0.3.2/models/dict.txt', bytes: 47451, sha256: 'a88071c68c01707489baa79ebe0405b7beb5cca229f4fc94cc3ef992328802d7' }
   };

@@ -56,10 +56,13 @@
 
     <div class="card lib"><div class="lib-top"><span class="lib-name">Tesseract.js</span><span class="badge">Apache-2.0</span></div>
       <div class="lib-desc" data-cr="c3">OCR อ่านตัวอักษรจากรูปภาพ/หน้าสแกนเป็นข้อความ</div>
-      <div class="lib-meta"><span data-cr="c35">เอกสาร, เตรียมสอบเนติ, แปลงเสียง ↔ ข้อความ, ดึงข้อความออกจากเอกสาร</span><a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">github.com/naptha/tesseract.js</a></div></div>
+      <div class="lib-meta"><span data-cr="c312">เอกสาร, เตรียมสอบเนติ, แปลงเสียง ↔ ข้อความ, ดึงข้อความออกจากเอกสาร, ภาษา</span><a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">github.com/naptha/tesseract.js</a></div></div>
     <div class="card lib"><div class="lib-top"><span class="lib-name">PaddleOCR PP-OCRv5 (PaddlePaddle)</span><span class="badge">Apache-2.0</span></div>
       <div class="lib-desc" data-cr="c74">โมเดล OCR ของ "อ่านแบบใหม่ (ทดลอง)": PP-OCRv5_mobile_det (หากล่องข้อความ) + th_PP-OCRv5_mobile_rec (อ่านภาษาไทย) + PP-LCNet_x1_0_doc_ori (ทิศหน้ากระดาษ) + UVDoc (คลี่หน้ากระดาษในภาพถ่าย) ไฟล์ ONNX ทางการ ดาวน์โหลดจาก Hugging Face ตอนใช้ครั้งแรกแล้วเก็บในเครื่อง ไม่ได้ฝังในโค้ดเว็บนี้</div>
       <div class="lib-meta"><span data-cr="c76">ดึงข้อความออกจากเอกสาร, ตรวจสอบเอกสาร</span><a href="https://github.com/PaddlePaddle/PaddleOCR" target="_blank" rel="noopener">github.com/PaddlePaddle/PaddleOCR</a><a href="https://huggingface.co/PaddlePaddle" target="_blank" rel="noopener">huggingface.co/PaddlePaddle</a></div></div>
+    <div class="card lib"><div class="lib-top"><span class="lib-name">PP-OCRv5 mobile rec / korean rec (npm)</span><span class="badge">Apache-2.0 / MIT</span></div>
+      <div class="lib-desc" data-cr="c310">ตัวอ่านลายมือจีน กวางตุ้ง ญี่ปุ่น เกาหลี: โมเดล PP-OCRv5 ของ PaddlePaddle แบบ ONNX จาก pdfmarkdown-ppocrv5-models และ @deepailab/ocr-recognizer-ko (Apache-2.0) + พจนานุกรมตัวอักษรจาก @rustors/model-ppocrv5-mobile และ -korean (MIT) โหลดผ่าน jsDelivr ตอนใช้ครั้งแรก</div>
+      <div class="lib-meta"><span data-cr="c311">ภาษา</span><a href="https://www.npmjs.com/package/pdfmarkdown-ppocrv5-models" target="_blank" rel="noopener">pdfmarkdown-ppocrv5-models</a><a href="https://www.npmjs.com/package/@deepailab/ocr-recognizer-ko" target="_blank" rel="noopener">@deepailab/ocr-recognizer-ko</a><a href="https://www.npmjs.com/package/@rustors/model-ppocrv5-mobile" target="_blank" rel="noopener">@rustors/model-ppocrv5-mobile</a></div></div>
     <div class="card lib"><div class="lib-top"><span class="lib-name">paddleocr (paddleocr.js)</span><span class="badge">MIT</span></div>
       <div class="lib-desc" data-cr="c75">ขั้นเตรียมภาพ/แปลงผลของ PaddleOCR แบบ JavaScript ล้วน (หากล่อง, ตัดบรรทัด, ถอดตัวอักษร, ทิศหน้า, UVDoc) รันคู่กับ ONNX Runtime Web — ฝังในเว็บนี้ที่ vendor/paddleocr/ (เวอร์ชัน 1.2.0)</div>
       <div class="lib-meta"><span data-cr="c76">ดึงข้อความออกจากเอกสาร, ตรวจสอบเอกสาร</span><a href="https://github.com/x3zvawq/paddleocr.js" target="_blank" rel="noopener">github.com/x3zvawq/paddleocr.js</a></div></div>
@@ -333,6 +336,9 @@
  "c74": "OCR models of the \"New reader (experimental)\": PP-OCRv5_mobile_det (finds text boxes) + th_PP-OCRv5_mobile_rec (reads Thai) + PP-LCNet_x1_0_doc_ori (page orientation) + UVDoc (flattens pages in photos). Official ONNX files downloaded from Hugging Face on first use and kept on your device, not bundled in this site\'s code",
  "c75": "PaddleOCR pre/post-processing in plain JavaScript (text boxes, line crops, character decoding, page orientation, UVDoc), run with ONNX Runtime Web — bundled with this site in vendor/paddleocr/ (version 1.2.0)",
  "c76": "Extract text from documents, Document check",
+ "c310": "Handwriting readers for Chinese, Cantonese, Japanese and Korean: PaddlePaddle PP-OCRv5 models as ONNX from pdfmarkdown-ppocrv5-models and @deepailab/ocr-recognizer-ko (Apache-2.0) + character lists from @rustors/model-ppocrv5-mobile and -korean (MIT), loaded through jsDelivr on first use",
+ "c311": "Languages",
+ "c312": "Documents, bar exam prep, speech ↔ text, text extraction, Languages",
  "c77": "AI model that cuts the subject out of the background (Bilateral Reference Network, lite version), ONNX files converted by onnx-community. Runs in the browser with Transformers.js and is downloaded from Hugging Face the first time you press \"Remove background\". Not bundled in this site\'s code",
  "c78": "Image generator",
  "c80": "CAD drawing",
