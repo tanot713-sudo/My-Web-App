@@ -1726,6 +1726,11 @@
       if (!set || !own(set, ch) || !set[ch].length) return null;
       var f = fit(set[ch]);
       if (/\u0301/.test(ch.normalize('NFD'))) f.strokes[f.strokes.length - 1].both = true; // ´ แหล่งสอนไม่ตรงกันว่าลากขึ้นหรือลง
+      // M N Ñ: ข้อมูลลากเสาแรกขึ้นแล้วไปต่อในขีดเดียว แต่ที่สอนกันทั่วไปลากเสาลงก่อนด้วย → alts = แบ่งขีดแบบอื่นของเส้นเดียวกันที่นับว่าถูก
+      var p = f.strokes[0].points, rest = f.strokes.slice(1);
+      if (/^[MN]/.test(ch.normalize('NFD')) && p.length > 2 && p[0][1] - p[1][1] > 20) {
+        f.alts = [[{ points: [p[1], p[0]], both: true }, { points: p.slice(1) }].concat(rest), [{ points: [p[1]].concat(p) }].concat(rest)];
+      }
       return f;
     }
     function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }

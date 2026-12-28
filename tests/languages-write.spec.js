@@ -140,6 +140,24 @@ test('เกาหลี: พยัญชนะคู่ตรวจทีละ
   await expect(page.getByText('ถูกทุกขีดเลย!')).toBeVisible();
 });
 
+test('M N: เสาแรกลากขึ้นหรือลงก็ได้ แยกขีดหรือต่อเนื่องก็นับว่าถูก', async ({ page }) => {
+  const now = Date.now(), srs = {};
+  for (let i = 0; i < 26; i++) if (i !== 12) srs[`lang-en::script::${i}`] = { dueAt: now + 9e8 };
+  await open(page, 'อังกฤษ', { srs });
+  await expect(page.locator('.lp-word')).toHaveText('Mm');
+  const pad = page.locator('[data-k="stroke-pad"]').first(), msg = page.locator('[data-k="pad-msg"]').first();
+  const { strokes, alts } = pen.strokesFor('M', 'lang-en', SAMPLE), up = strokes[0].points.slice(0, 2);
+  const ways = [strokes, ...alts, [{ points: up }, alts[0][1]]];
+  for (const w of ways) {
+    await page.locator('[data-k="pad-write"]').first().click();
+    for (const s of w) await draw(pad, shaky(strokePts(s)));
+    await expect(msg).toHaveText('ถูกทุกขีดเลย!');
+  }
+  await page.locator('[data-k="pad-write"]').first().click();
+  await draw(pad, strokePts({ points: [...strokes[0].points].reverse() })); // ทั้งตัวย้อนจากขวา = ผิด
+  await expect(msg).toHaveText('ยังไม่ตรง ลากใหม่อีกครั้ง');
+});
+
 test('คำศัพท์: ให้คะแนนแล้วไปคำถัดไปทีละคำ ไม่ข้าม จำนวนข้อไม่ขยับ', async ({ page }) => {
   await open(page, 'อังกฤษ', { word: true });
   const total = (await page.locator('.lp-count').textContent()).split('/')[1];

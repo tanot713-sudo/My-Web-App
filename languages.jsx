@@ -2035,7 +2035,7 @@
         }
         const linePathD = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
 
-        function StrokePad({ char, strokes, width, size, hide, onDone }) {
+        function StrokePad({ char, strokes: main, alts, width, size, hide, onDone }) {
             const svgRef = useRef(null), liveRef = useRef(null), animRef = useRef(null), ptsRef = useRef([]), stop = useRef(null);
             const [mode, setMode] = useState('quiz');   // 'view' | 'quiz'
             const [idx, setIdx] = useState(0);          // ขีดที่ต้องลากถัดไป
@@ -2043,12 +2043,13 @@
             const [slips, setSlips] = useState({ all: 0, here: 0 });
             const [wrong, setWrong] = useState(false);
             const [msg, setMsg] = useState('');
+            const [strokes, setStrokes] = useState(main); // main หรือแบบแบ่งขีดอื่นใน alts ที่ผู้เรียนเริ่มลาก
             const n = strokes.length, finished = mode === 'quiz' && idx >= n, quiz = mode === 'quiz' && !finished;
             const paths = useMemo(() => strokes.map((s) => smoothPathD(s.points)), [strokes]);
 
             const live = (pts) => { ptsRef.current = pts; if (liveRef.current) liveRef.current.setAttribute('d', pts.length ? linePathD(pts.length > 1 ? pts : [pts[0], pts[0]]) : ''); };
-            const write = () => { setMode('quiz'); setIdx(0); setRun(null); setSlips({ all: 0, here: 0 }); setWrong(false); setMsg(''); live([]); };
-            const watch = () => { setMode('view'); setRun({ i: 0 }); setWrong(false); setMsg(''); live([]); };
+            const write = () => { setMode('quiz'); setStrokes(main); setIdx(0); setRun(null); setSlips({ all: 0, here: 0 }); setWrong(false); setMsg(''); live([]); };
+            const watch = () => { setMode('view'); setStrokes(main); setRun({ i: 0 }); setWrong(false); setMsg(''); live([]); };
 
             // วาดขีด run.i ลง DOM ตรงๆ · จบแล้ว: ดูทั้งตัว = ขีดถัดไป/กลับไปเขียน, บอกใบ้ = ปล่อยให้ลากต่อ
             useEffect(() => {
@@ -2079,8 +2080,9 @@
                 cancel: () => live([]),
                 end: () => {
                     const pts = ptsRef.current;
-                    if (LangCalc.pen.match(pts, strokes, idx)) {
-                        live([]);
+                    const hit = [strokes, ...(idx ? [] : alts || [])].find((s) => LangCalc.pen.match(pts, s, idx)), n = hit && hit.length;
+                    if (hit) {
+                        live([]); setStrokes(hit);
                         setIdx(idx + 1); setSlips({ all: slips.all, here: 0 });
                         if (idx + 1 < n) setMsg(['ถูกต้อง (ขีดที่ {n})', { n: idx + 1 }]);
                         else { setMsg(slips.all ? ['พลาด {n} ครั้งระหว่างทาง', { n: slips.all }] : 'ถูกทุกขีดเลย!'); if (onDone) onDone(); }
@@ -2338,7 +2340,7 @@
             const [noData, setNoData] = useState(false);
             const data = useMemo(() => LangCalc.pen.strokesFor(t, langId, window.LANG_STROKES), [t, langId]);
             if (HANZI_LANGS.includes(langId) && !noData) return <HanziPad char={t} size={size} langId={langId} hide={hide} onDone={onDone} onFail={() => setNoData(true)} />;
-            if (data) return <StrokePad char={t} strokes={data.strokes} width={data.width} size={size} hide={hide} onDone={onDone} />;
+            if (data) return <StrokePad char={t} strokes={data.strokes} alts={data.alts} width={data.width} size={size} hide={hide} onDone={onDone} />;
             return <TracePad text={t} langId={langId} w={wide || size} h={wide ? Math.min(size, Math.round(wide * 0.62)) : size} hide={hide} onDone={onDone} />;
         }
 
