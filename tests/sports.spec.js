@@ -98,11 +98,11 @@ test('โมเดล Blender ชุดฟุตบอลชาย: ใช้จ
     const tri = (k) => L.reduce((s, o) => s + o.userData.lod[k].index.count / 3, 0), out = { glb: !!a.glb, bones: L[0].skeleton.bones.length, hi: tri('hi'), lo: tri('lo'), move: [], bad: 0 };
     L.forEach((o) => { const W = o.geometry.attributes.skinWeight; for (let i = 0; i < W.count; i++) if (Math.abs(W.getX(i) + W.getY(i) + W.getZ(i) + W.getW(i) - 1) > 1e-3) out.bad++; });
     // บิด: กระดูกเสริมชิ้นแรกต้องไม่บิดรอบแนวแขน และข้อถัดไปบิดเพิ่มทีละส่วนเท่ากัน
-    const q = M.POSES.idle.slice(); q[7] = 170; q[8] = 10; a.set(q, 0, 0, 0, 0); const x = a.glb.s[0].x.concat(a.arm.L.up).map((b) => b.quaternion); for (let i = 1; i < 4; i++) out.move.push(Math.round(x[i - 1].angleTo(x[i]) * 180 / Math.PI));
+    const q = M.POSES.idle.slice(); q[7] = 170; q[8] = 10; a.set(q, 0, 0, 0, 0); const x = a.glb.s[0].x.concat(a.arm.L.up).map((b) => b.quaternion); for (let i = 1; i < 7; i++) out.move.push(Math.round(x[i - 1].angleTo(x[i]) * 180 / Math.PI));
     return out;
   });
-  expect(r.glb).toBe(true); expect(r.bones).toBe(30); expect(r.bad).toBe(0); expect(r.hi).toBeLessThan(32000); expect(r.lo).toBeLessThan(6000);
-  expect(Math.max(...r.move) - Math.min(...r.move)).toBeLessThanOrEqual(1); expect(r.move[0]).toBeGreaterThan(30); expect(r.move[0]).toBeLessThan(75); expect(errors).toEqual([]);
+  expect(r.glb).toBe(true); expect(r.bones).toBe(36); expect(r.bad).toBe(0); expect(r.hi).toBeLessThan(32000); expect(r.lo).toBeLessThan(6000);
+  expect(Math.max(...r.move) - Math.min(...r.move)).toBeLessThanOrEqual(1); expect(r.move[0]).toBeGreaterThan(15); expect(r.move[0]).toBeLessThan(38); expect(errors).toEqual([]);
   await page.route('**/*.glb', (q) => q.abort()); await page.goto('/sport-lab.html');
   expect(await page.evaluate(async () => { const M = await import('/sport-3d.js'); await M.bodyReady(['football-m']); const a = new M.Athlete(M.kitOf('football', 'a', 0, 'm')); a.set(M.POSES.idle, 0, 0, 0, 0); return !!a.glb; })).toBe(false);
 });
@@ -114,8 +114,8 @@ test('โมเดล Blender ทุกชุดชาย: ใช้จริง
     for (const s of ['football', 'badminton', 'table-tennis', 'tennis', 'volleyball']) for (const side of ['a', 'b']) {
       const k = M.kitOf(s, side, 0, 'm'); await M.bodyReady([k.wear]); const a = new M.Athlete(k), L = []; a.set(M.POSES.idle, 0, 0, 0, 0); a.root.traverse((o) => { if (o.isSkinnedMesh) L.push(o); }); const tri = (q) => L.reduce((n, o) => n + o.userData.lod[q].index.count / 3, 0); let bad = 0;
       L.forEach((o) => { const W = o.geometry.attributes.skinWeight; for (let i = 0; i < W.count; i++) if (Math.abs(W.getX(i) + W.getY(i) + W.getZ(i) + W.getW(i) - 1) > 1e-3) bad++; });
-      // งอศอก 120°: ผิว/แขนเสื้อเหนือศอกต้องไม่ขยับ
-      const T = M.T, at = () => { a.root.updateMatrixWorld(true); return L.map((o) => { o.skeleton.update(); const P = o.geometry.attributes.position, r = []; for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), t = (x - .183) * .5905 + (.475 - P.getY(i)) * .807; r.push(x > .2 && t > .1 && t < .232 ? o.getVertexPosition(i, new T.Vector3()) : null); } return r; }); };
+      // งอศอก 120°: ผิว/แขนเสื้อเหนือชายแขนเสื้อ (.184 ม.) ต้องไม่ขยับ
+      const T = M.T, at = () => { a.root.updateMatrixWorld(true); return L.map((o) => { o.skeleton.update(); const P = o.geometry.attributes.position, r = []; for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), t = (x - .183) * .5905 + (.475 - P.getY(i)) * .807; r.push(x > .2 && t > .1 && t < .188 ? o.getVertexPosition(i, new T.Vector3()) : null); } return r; }); };
       const q = M.POSES.idle.slice(); q[10] = q[14] = 0; a.set(q, 0, 0, 0, 0); const p0 = at(); q[10] = q[14] = 120; a.set(q, 0, 0, 0, 0); let mv = 0; at().forEach((r, k) => r.forEach((v, i) => { if (v) mv = Math.max(mv, v.distanceTo(p0[k][i])); }));
       out[s + side] = [!!a.glb, bad, tri('hi'), tri('lo'), mv];
     } return out;
@@ -173,12 +173,13 @@ test('แขนเสื้อ: ชายอยู่เหนือศอกเ
 test('เนื้อแขนอยู่กึ่งกลางแกนกระดูกทั้งสองข้าง (บิดแขนแล้วไม่เป็นปุ่มที่ศอก)', async ({ page }) => {
   const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
   const r = await page.evaluate(async () => {
-    const M = await import('/sport-3d.js'), H = await import('/sport-human.js'), b = {}, s = Math.sin(H.A36), c = -Math.cos(H.A36); await M.bodyReady(['badminton-m']); const a = new M.Athlete(M.kitOf('badminton', 'a', 0, 'm')); a.set(M.POSES.idle, 0, 0, 0, 0);
+    const M = await import('/sport-3d.js'), H = await import('/sport-human.js'), b = {}, s = Math.sin(H.A36), c = -Math.cos(H.A36); let back = 0; await M.bodyReady(['badminton-m']); const a = new M.Athlete(M.kitOf('badminton', 'a', 0, 'm')); a.set(M.POSES.idle, 0, 0, 0, 0);
     a.root.traverse((o) => { if (!o.isSkinnedMesh || o.material.customProgramCacheKey() !== 'sport-glb-skin') return; const P = o.geometry.attributes.position;
-      for (const i of o.geometry.index.array) { const x = Math.abs(P.getX(i)) - H.SX[0], y = P.getY(i) - .475, t = x * s + y * c, d = y * s - x * c; if (t < .2 || t > .44 || Math.abs(d) > .08) continue; const k = (P.getX(i) > 0 ? 'L' : 'R') + Math.floor(t / .04), q = b[k] || (b[k] = [9, -9]); q[0] = Math.min(q[0], d); q[1] = Math.max(q[1], d); } });
-    return Object.entries(b).map(([k, q]) => [k, (q[0] + q[1]) / 2]);
+      for (const i of o.geometry.index.array) { const x = Math.abs(P.getX(i)) - H.SX[0], y = P.getY(i) - .475, t = x * s + y * c, d = y * s - x * c; if (t > .18 && t < .22 && Math.abs(d) < .04) back = Math.min(back, P.getZ(i)); if (t < .2 || t > .44 || Math.abs(d) > .08) continue; const k = (P.getX(i) > 0 ? 'L' : 'R') + Math.floor(t / .04), q = b[k] || (b[k] = [9, -9]); q[0] = Math.min(q[0], d); q[1] = Math.max(q[1], d); } });
+    return { r: Object.entries(b).map(([k, q]) => [k, (q[0] + q[1]) / 2]), back };
   });
-  expect(r.length).toBeGreaterThan(9); for (const [k, d] of r) expect(Math.abs(d), k).toBeLessThan(.012);
+  expect(r.r.length).toBeGreaterThan(9); for (const [k, d] of r.r) expect(Math.abs(d), k).toBeLessThan(.012);
+  expect(r.back, 'หลังต้นแขนไม่ยื่น').toBeLessThan(-.03); expect(r.back, 'หลังต้นแขนไม่ยื่น').toBeGreaterThan(-.058);
   expect(errors).toEqual([]);
 });
 test('ท่าตีไม้: ลูกในคลิปตรงหัวไม้ · ง้างตบไม้อยู่หลังหัว · โฟร์แฮนด์ขวา แบ็กแฮนด์ซ้าย · ไม้ไม่ผ่านหัว', async ({ page }) => {
