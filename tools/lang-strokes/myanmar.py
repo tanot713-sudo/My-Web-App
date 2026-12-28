@@ -1,5 +1,5 @@
 """พม่า: เส้นกลางของแถบขีดจาก burmese-stroke-order (Moarz, Myanmar Culture Club — OFL 1.1, รูปตัวจากฟอนต์ Padauk Book)
-ตัวที่ผู้จัดทำติดธง needs_review ไม่เอามา"""
+ตัวที่ผู้จัดทำติดธง needs_review ใช้แค่รูปเส้น แบ่งขีดใหม่ใน regroup() ตามแผนภูมิ Burmese_Consonant_Stroke.jpg ของ Wikimedia Commons"""
 import json, math, re
 K,Y=.95,52 # กรอบ: หน่วยต้นฉบับ 100 = 1 em, y ชี้ลง
 def outline(d):
@@ -20,11 +20,26 @@ def trim(p,lim=4,deg=45):
         a=math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0]); b=math.atan2(p[i+1][1]-p[i][1],p[i+1][0]-p[i][0])
         if abs(math.remainder(b-a,2*math.pi))>math.radians(deg): n=i
     return p[n:]
+def regroup(ch,st):
+    """ည = วงซ้ายลากต่อลงฐาน แล้ววงขวา · ဗ မ ဟ = โค้งซ้ายลง โค้งขวาลง แล้วส่วนที่เหลือ · ဏ = โค้งซ้าย ห่วงกลาง (บน ลงขวา วนขึ้นซ้าย) โค้งขวา"""
+    near=lambda p,q:min(range(len(p)),key=lambda i:math.dist(p[i],q))
+    if ch=='ည':
+        a=st[0][:]
+        while a[-1][0]<st[2][0][0]+3: a.pop()
+        return [a+st[2],st[1]]
+    if ch=='ဏ':
+        a,cap=st; b=max((i for i in range(len(a)) if 40<a[i][0]<62),key=lambda i:a[i][1]) # ก้นห่วงกลาง
+        l=near(a[:b],cap[0]); r=b+near(a[b:],cap[-1])
+        return [a[:l+1],cap+a[b:r+1][::-1]+a[l+1:b][::-1],a[r:]]
+    c=trim(st[0][::-1])[::-1]; b=max(range(len(c)),key=lambda i:c[i][1])
+    return [c[:b+1],c[b:][::-1]]+st[1:]
 def myanmar(src,rdp):
     out={}
     for g in json.load(open(f'{src}/mm-strokes.json'))['glyphs']:
-        if g['kind']!='consonant' or g['needs_review']: continue
+        if g['kind']!='consonant': continue
         x=[p[0] for p in outline(g['outline'])]; cx=(min(x)+max(x))/2
-        st=[rdp([(50+((a[0]+b[0])/2-cx)*K,Y+(a[1]+b[1])/2*K) for a,b in zip(s['a'],s['b'])]) for s in g['bands']]
+        st=[[((a[0]+b[0])/2,(a[1]+b[1])/2) for a,b in zip(s['a'],s['b'])] for s in g['bands']]
+        if g['needs_review']: st=regroup(g['char'],st)
+        st=[rdp([(50+(x-cx)*K,Y+y*K) for x,y in s]) for s in st]
         out[g['char']]=[trim(trim(s)[::-1])[::-1] for s in st]
     return out

@@ -334,7 +334,7 @@ test.describe('LangCalc.pen', () => {
   });
 
   test('ไม่มีไฟล์/ภาษา/ตัวนั้นในข้อมูลขีด = null ไม่ถอยไปแหล่งอื่น', () => {
-    for (const [ch, l] of [['б', 'lang-ru'], ['ص', 'lang-ar'], ['မ', 'lang-mm'], ['ក', 'lang-kh'], ['ກ', 'lang-la'], ['안', 'lang-kr'], ['constructor', 'lang-en']]) expect(pen.strokesFor(ch, l, ALL_STROKES), ch).toBeNull();
+    for (const [ch, l] of [['ਕ', 'lang-in'], ['ក', 'lang-la'], ['កា', 'lang-kh'], ['من', 'lang-ar'], ['안', 'lang-kr'], ['constructor', 'lang-en']]) expect(pen.strokesFor(ch, l, ALL_STROKES), ch).toBeNull();
     expect(pen.strokesFor('ا', 'lang-ar', ALL_STROKES).strokes).toHaveLength(1);
     expect(pen.strokesFor('a', 'lang-en', undefined)).toBeNull();
   });

@@ -15,11 +15,8 @@ const taught = (id, pair) => {
   return [...new Set(JSON.parse(/** @type {any} */ (m)[1]).characters.flatMap((c) => (pair ? [...c.char] : [c.char])))];
 };
 // ตัวที่ไม่มีหลักฐานลำดับขีด: ต้องไม่มีในไฟล์ (หน้าเว็บใช้แบบลากตามเงาแทน)
-const PAIRS = { en: '', my: '', de: '', fr: '', it: '', es: '', pt: '', ru: 'б' };
-const AR_MISSING = ['ص', 'ض', 'م', 'هـ'];
-const SINGLES = { kr: ['kr', ''], vn: ['vn', ''], in: ['hi', ''], ar: ['ar', AR_MISSING], mm: ['mm', 'ညဏဗမဟ'], la: ['la', 'ກຂຄງຈສຊຍດຕຖທນບປຜພຟມຢຣລວຫອຮ'] };
-// ทั้งภาษายังไม่มีแหล่งรายตัว: ต้องไม่มีชุดข้อมูล
-const NO_SOURCE = ['kh'];
+const PAIRS = { en: '', my: '', de: '', fr: '', it: '', es: '', pt: '', ru: '' };
+const SINGLES = { kr: ['kr', ''], vn: ['vn', ''], in: ['hi', ''], ar: ['ar', ''], mm: ['mm', ''], la: ['la', ''], kh: ['kh', ''] };
 
 test('ทุกขีดเป็นเส้นในกรอบ 0–100 ไม่มีจุดซ้ำติดกัน', () => {
   const bad = [];
@@ -42,7 +39,6 @@ test('ครบทุกตัวที่หน้านี้สอน ยก�
   };
   for (const [lang, missing] of Object.entries(PAIRS)) check(lang, taught(lang, true), missing);
   for (const [lang, [id, missing]] of Object.entries(SINGLES)) check(lang, taught(id, false), missing);
-  expect(NO_SOURCE.filter((l) => S['lang-' + l])).toEqual([]);
 });
 
 test('จำนวนขีดตรงกับแหล่งอ้างอิง', () => {
@@ -55,9 +51,10 @@ test('จำนวนขีดตรงกับแหล่งอ้างอ�
   n('ru', 'а1 в3 г2 д6 е1 ё3 ж3 з1 и3 й4 И3 Й4 к3 л3 м3 н3 о1 п3 р2 с1 т2 у2 ф2 х2 ц3 ч2 ш4 щ4 ъ3 ы3 ь2 э2 ю3 я3');
   n('kr', 'ㄱ1 ㄴ1 ㄷ2 ㄹ3 ㅁ3 ㅂ4 ㅅ2 ㅇ1 ㅈ2 ㅊ3 ㅋ2 ㅌ3 ㅍ4 ㅎ3 ㄲ2 ㄸ4 ㅃ8 ㅆ4 ㅉ4 ㅏ2 ㅑ3 ㅓ2 ㅕ3 ㅗ2 ㅛ3 ㅜ2 ㅠ3 ㅡ1 ㅣ1 ㅐ3 ㅒ4 ㅔ3 ㅖ4 ㅘ4 ㅙ5 ㅚ3 ㅝ4 ㅞ5 ㅟ3 ㅢ2');
   n('in', 'अ3 आ4 इ2 ई3 उ2 ऊ3 ऋ4 ए3 ऐ4 ओ5 औ6 अं4 अः5 क3 ख3 ग3 घ2 ङ3 च3 छ3 ज4 झ4 ञ4 ट2 ठ2 ड2 ढ2 ण3 त3 थ3 द2 ध3 न3 प3 फ3 ब4 भ4 म3 य3 र2 ल4 व3 श3 ष4 स4 ह3');
-  n('ar', 'ا1 ب2 ت3 ث4 ج2 ح1 خ2 د1 ذ2 ر1 ز2 س1 ش4 ط2 ظ3 ع1 غ2 ف2 ق3 ك2 ل1 ن2 و1 ي3');
-  n('la', 'ຝ1');
-  n('mm', 'က2 ခ1 ဂ1 ဃ2 င1 စ2 ဆ2 ဇ1 ဈ3 ဋ1 ဌ1 ဍ1 ဎ1 တ2 ထ2 ဒ1 ဓ2 န1 ပ1 ဖ1 ဘ2 ယ2 ရ1 လ1 ဝ1 သ2 ဠ1 အ2');
+  n('ar', 'ا1 ب2 ت3 ث4 ج2 ح1 خ2 د1 ذ2 ر1 ز2 س1 ش4 ط2 ظ3 ع1 غ2 ف2 ق3 ك2 ل1 ن2 و1 ي3 ص1 ض2 م1 ه1');
+  n('la', Object.keys(S['lang-la']).map((c) => c + '1').join(' ')); // ลาวเขียนขีดเดียวทุกตัว
+  n('kh', 'ក2 ខ1 គ3 ឃ2 ង1 ច2 ឆ2 ជ2 ឈ2 ញ3 ដ2 ឋ1 ឌ1 ឍ1 ណ1 ត2 ថ2 ទ1 ធ2 ន1 ប3 ផ2 ព1 ភ2 ម4 យ2 រ1 ល1 វ1 ស2 ហ2 ឡ2 អ3');
+  n('mm', 'က2 ခ1 ဂ1 ဃ2 င1 စ2 ဆ2 ဇ1 ဈ3 ဋ1 ဌ1 ဍ1 ဎ1 တ2 ထ2 ဒ1 ဓ2 န1 ပ1 ဖ1 ဘ2 ယ2 ရ1 လ1 ဝ1 သ2 ဠ1 အ2 ည2 ဏ3 ဗ3 မ3 ဟ3');
 });
 
 test('ทิศขีดที่ข้อมูลเดิมผิด: วงกลมทวนเข็ม เสาลากลง ตัว T เริ่มต่างกันตามภาษา', () => {
@@ -86,6 +83,11 @@ test('ทิศขีดที่ข้อมูลเดิมผิด: วง
     return d.includes(true) && d.slice(d.indexOf(true)).includes(false);
   }));
   expect(early).toEqual([]);
+  // ลาว: ทิศหัว (วงแรก) และเขมร: ขาซ้ายของ ក ลากขึ้น หยักบนเป็นขีดหลัง
+  const ring = (c) => area(P('la', c).slice(0, 9));
+  for (const c of 'ກຂຄງຈສຊດຕຖທນບປພຟລຫ') expect(ring(c), c).toBeGreaterThan(0);
+  for (const c of 'ຍຜຢມຣວອຮ') expect(ring(c), c).toBeLessThan(0);
+  expect(P('kh', 'ក')[0][1]).toBeGreaterThan(P('kh', 'ក', 1)[0][1] + 20);
   for (const c of 'فقو') expect(area(P('ar', c).slice(0, P('ar', c).length >> 1)), c).toBeGreaterThan(0); // หัวตามเข็ม
   for (const c of 'بتثدرسلني') expect(P('ar', c)[0][0], c).toBeGreaterThan(P('ar', c).slice(-1)[0][0]); // ขวาไปซ้าย
 });
