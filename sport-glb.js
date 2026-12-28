@@ -1,0 +1,100 @@
+/* sport-glb.js — นักกีฬาที่ปั้นใน Blender (GLB) หุ้มกระดูกชุดเดียวกับ sport-human.js
+   assets/sports/glb/<ร่าง>.glb = ผิว หน้า ผม · <ชุด>.glb = เสื้อผ้า รองเท้า (hide = ชิ้นผิวที่อยู่ใต้ผ้า) · ชื่อลงท้าย -lo = แบบหยาบ · docs/rules/sports.md */
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { A36, SX } from './sport-human.js';
+
+/* ชุดที่มีโมเดล Blender แล้ว: ชื่อชุด → [ร่าง, ชุด] · ชุดที่ไม่อยู่ในนี้ใช้ร่างเดิม */
+const SETS = { 'football-m': ['athlete-m', 'kit-football-m'] };
+const BONES = 'pelvis spine neck head upperArmL foreArmL handL upperArmR foreArmR handR thighL shinL footL thighR shinR footR halfshoulderL halfshoulderR halfelbowL halfelbowR halfhipL halfhipR halfkneeL halfkneeR'.split(' ');
+const SKIN0 = '#d8a07a', HAIR0 = '#1b1512'; // สีผิว/ผมที่อบมาในลาย
+const files = {}, geos = {}, mats = {};
+
+/* กระดูกต้นแขนเสริม (ลำดับ 24–26 ซ้าย, 27–29 ขวา): เหวี่ยงเท่าแขน แต่บิด 0, ⅓, ⅔ ของแขน
+   การบิดตอนยกแขนเหนือหัวจึงกระจายจากไหล่ถึงศอก รักแร้ไม่พลิกและแขนไม่บีบเป็นเกลียว */
+const TW = 3, T0 = .02, T1 = .24; // เริ่ม/จบการบิด วัดจากข้อไหล่ตามแนวแขน (ม.)
+function spread(g, map) { // แปลงเลขกระดูกเป็นของเกม + แบ่งน้ำหนักต้นแขนให้กระดูกเสริม
+  const P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = P.count, I = new Uint8Array(n * 4), W = new Float32Array(n * 4), ux = Math.sin(A36), uy = -Math.cos(A36);
+  for (let i = 0; i < n; i++) {
+    const w = {}; for (let k = 0; k < 4; k++) { const v = sw.getComponent(i, k), b = map[si.getComponent(i, k)]; if (!v) continue;
+      if (b !== 4 && b !== 7) { w[b] = (w[b] || 0) + v; continue; }
+      const l = b === 4 ? 1 : -1, f = Math.max(0, Math.min(1, (((P.getX(i) * l - SX[0]) * ux + (P.getY(i) - .475) * uy) - T0) / (T1 - T0))) * TW, j = Math.min(TW - 1, f | 0), c = (q) => q === TW ? b : (l > 0 ? 24 : 24 + TW) + q; w[c(j)] = v * (1 - f + j); w[c(j + 1)] = v * (f - j); }
+    const L = Object.entries(w).sort((x, y) => y[1] - x[1]).slice(0, 4), s = L.reduce((x, y) => x + y[1], 0); L.forEach(([b, v], k) => { I[i * 4 + k] = +b; W[i * 4 + k] = v / s; });
+  }
+  g.setAttribute('skinIndex', new T.BufferAttribute(I, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(W, 4));
+}
+const Z = new T.Vector3(0, 0, 1), e = new T.Vector3(), S = new T.Quaternion(), q = new T.Quaternion();
+export class Twist {
+  constructor(a, bones, rest) { // ต่อท้าย bones/rest ของ Athlete
+    this.s = [[a.arm.L.up, 1, 0], [a.arm.R.up, -1, 1]].map(([up, l, h]) => { const x = []; for (let k = 0; k < TW; k++) { const b = new T.Group(); b.position.copy(up.position); a.spine.add(b); bones.push(b); rest.push(rest[l > 0 ? 4 : 7]); x.push(b); }
+      return { up, l, x, half: a.half[h][0], d: new T.Vector3(l * Math.sin(A36), -Math.cos(A36), 0), z: new T.Quaternion().setFromAxisAngle(Z, l * A36), h: new T.Quaternion().setFromAxisAngle(Z, l * A36 / 2) }; });
+  }
+  pose() {
+    this.s.forEach((o) => { // แขน = เหวี่ยง S (ทางสั้นที่สุดจากท่าพัก) × บิดรอบแนวแขน
+      q.copy(o.z).invert().premultiply(o.up.quaternion); S.setFromUnitVectors(o.d, e.copy(o.d).applyQuaternion(q)); q.premultiply(o.half.quaternion.copy(S).invert());
+      let t = 2 * Math.atan2(q.x * o.d.x + q.y * o.d.y, q.w) * o.l; t -= Math.PI * 2 * Math.floor((t + Math.PI * 1.5) / (Math.PI * 2)); // นับ −270°…90° ทุกท่าในเกมอยู่ในช่วงนี้ แขนจึงไม่สะบัดระหว่างท่า
+      o.x.forEach((b, k) => b.quaternion.setFromAxisAngle(o.d, t * o.l * k / TW).premultiply(S).multiply(o.z)); o.half.quaternion.identity().slerp(S, .5).multiply(o.h);
+    });
+  }
+}
+
+function file(k) {
+  if (files[k]) return files[k].p; const F = files[k] = { m: {}, tex: {}, hide: [] };
+  return (F.p = new GLTFLoader().loadAsync('assets/sports/glb/' + k + '.glb').then((g) => {
+    g.scene.traverse((o) => {
+      if (o.userData.hide) F.hide = o.userData.hide.split(','); if (!o.isSkinnedMesh) return;
+      const map = o.skeleton.bones.map((b) => BONES.indexOf(b.name.replace(/\./g, ''))); if (map.includes(-1)) throw Error('bone ' + k);
+      spread(o.geometry, map);
+      const n = o.name.replace(/_\d+$/, ''); F.m[n] = o.geometry; if (o.material.map) { o.material.map.anisotropy = 8; F.tex[n] = o.material.map; } // ชื่อซ้ำกับกระดูก (head) ตัวโหลดเติม _1
+    });
+    F.ok = true;
+  }).catch((e) => { delete files[k]; throw e; }));
+}
+/** โหลดโมเดลของชุดที่จะใช้ (ชุดที่ไม่มีโมเดล = ไม่ต้องโหลด) */
+export const glbReady = (wear) => Promise.all(wear.flatMap((w) => SETS[w] || []).map(file));
+export const hasGlb = (o) => !!SETS[o.wear] && SETS[o.wear].every((k) => files[k] && files[k].ok) && !o.helmet && !o.cap && !o.band;
+
+/* ระยะดึงเข้าหากล้องเฉพาะความลึก (ม.): เสื้อทับกางเกงเสมอ ผิวอยู่หลังผ้า */
+const PULL = { shirt: .02, sock: .004 };
+const KEEP = ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'];
+function part(g, hands, pull) { // hands = [ขวา, ซ้าย] กำ/คลาย
+  const q = new T.BufferGeometry(), n = g.attributes.position.count, f = g.morphAttributes.position; q.setIndex(g.index);
+  KEEP.forEach((k) => q.setAttribute(k, g.attributes[k] || new T.BufferAttribute(new Float32Array(n * 2), 2)));
+  q.setAttribute('pull', new T.BufferAttribute(new Float32Array(n).fill(pull), 1));
+  if (f && (hands[0] || hands[1])) { const P = g.attributes.position.clone(), d = f[0]; for (let i = 0; i < n; i++) if (hands[P.getX(i) > 0 ? 1 : 0]) P.setXYZ(i, P.getX(i) + d.getX(i), P.getY(i) + d.getY(i), P.getZ(i) + d.getZ(i)); q.setAttribute('position', P); q.setAttribute('normal', bend(q, g)); }
+  return q;
+}
+function bend(q, g) { // เส้นตั้งฉากใหม่เฉพาะจุดที่นิ้วขยับ ที่เหลือคงเดิมเพื่อไม่ให้เห็นรอยต่อชิ้น
+  const o = g.attributes.normal, d = g.morphAttributes.position[0], P = q.attributes.position, I = q.index.array, sum = {}, key = (i) => [P.getX(i), P.getY(i), P.getZ(i)].map((v) => Math.round(v * 1e5)).join(), a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
+  for (let t = 0; t < I.length; t += 3) { a.fromBufferAttribute(P, I[t]); b.fromBufferAttribute(P, I[t + 1]).sub(a); c.fromBufferAttribute(P, I[t + 2]).sub(a); b.cross(c); for (let k = 0; k < 3; k++) { const w = key(I[t + k]); (sum[w] || (sum[w] = new T.Vector3())).add(b); } }
+  const N = o.clone(); for (let i = 0; i < o.count; i++) if (Math.hypot(d.getX(i), d.getY(i), d.getZ(i)) > 1e-4) { a.copy(sum[key(i)]).normalize(); N.setXYZ(i, a.x, a.y, a.z); } return N;
+}
+
+function mat(kind, map, main, base) {
+  const k = [kind, map.uuid, main, base].join(); if (mats[k]) return mats[k];
+  const m = mats[k] = new T.MeshStandardMaterial({ map, roughness: kind === 'hair' ? .6 : .85, side: T.DoubleSide }), U = { uMain: { value: new T.Color(main) }, uBase: { value: new T.Color(base) } };
+  if (kind === 'skin' || kind === 'hair') { const c = new T.Color(main), z = new T.Color(kind === 'skin' ? SKIN0 : HAIR0); m.color.setRGB(c.r / z.r, c.g / z.g, c.b / z.b); }
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, U);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float pull;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,pull,0.));gl_Position.z=q.z/q.w*gl_Position.w;}');
+    if (kind === 'cloth') s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uMain;uniform vec3 uBase;').replace('#include <map_fragment>', 'vec3 bt=texture2D(map,vMapUv).rgb;float n=min(bt.r,min(bt.g,bt.b)),rd=max(0.,bt.r-max(bt.g,bt.b));diffuseColor.rgb=n*uBase*1.2+rd*uMain*1.4+(bt-vec3(n+rd,n,n));'); // แดง = สีทีม ขาว = สีพื้น
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,vec3(0.,.25,.97),.38));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.2;'); // แสงนุ่มแบบเดียวกับ bodyMat
+  };
+  m.customProgramCacheKey = () => 'sport-glb-' + kind; return m;
+}
+
+/** คนหนึ่งคน → [{ g: { hi, lo }, m }] วัสดุละชิ้น */
+export function buildGlb(o) {
+  const [bk, kk] = SETS[o.wear], B = files[bk], K = files[kk], hands = [!!(o.tool || o.fist || o.gloves), !!(o.fist || o.gloves)], out = [];
+  const make = (F, kind, ok, m) => {
+    const key = [bk, kk, kind, kind === 'skin' ? hands.join() : ''].join(); if (!geos[key]) { const get = (lo) => { const L = Object.keys(F.m).filter((n) => /-lo$/.test(n) === lo && ok(n.replace(/-lo$/, ''))); return L.length ? mergeGeometries(L.map((n) => part(F.m[n], hands, PULL[n.replace(/-lo$/, '')] || (kind === 'skin' ? -.006 : 0)))) : null; }, hi = get(false); geos[key] = { hi, lo: get(true) || hi }; }
+    out.push({ g: geos[key], m });
+  };
+  make(B, 'skin', (n) => n === 'head' || (/^body-/.test(n) && !K.hide.includes(n)), mat('skin', B.tex.head, o.skin, ''));
+  make(B, 'hair', (n) => n === 'hair', mat('hair', B.tex.hair, o.hair, ''));
+  make(K, 'cloth', (n) => /^(shirt|shorts|sock|swim)$/.test(n), mat('cloth', (K.tex.shirt || K.tex.swim), o.main, o.base));
+  if (K.m.shoe) make(K, 'shoe', (n) => n === 'shoe', mat('shoe', K.tex.shoe, '', '')); if (K.m.sole) make(K, 'fixed', (n) => /^(sole|lace)$/.test(n), dark);
+  return out;
+}
+const dark = new T.MeshStandardMaterial({ color: '#1b1b1c', roughness: .7 });

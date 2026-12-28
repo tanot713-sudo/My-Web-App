@@ -91,6 +91,22 @@ test('เลือกนักกีฬาชาย/หญิง: คลิป�
   expect(errors).toEqual([]);
 });
 
+test('โมเดล Blender ชุดฟุตบอลชาย: ใช้จริง แบบหยาบเบา รักแร้ไม่พลิก · โหลดไม่ได้กลับไปร่างเดิม', async ({ page }) => {
+  const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), T = M.T; await M.bodyReady(['football-m']); const a = new M.Athlete(M.kitOf('football', 'a', 0, 'm')), L = []; a.root.traverse((o) => { if (o.isSkinnedMesh) L.push(o); });
+    const tri = (k) => L.reduce((s, o) => s + o.userData.lod[k].index.count / 3, 0), out = { glb: !!a.glb, bones: L[0].skeleton.bones.length, hi: tri('hi'), lo: tri('lo'), move: [], bad: 0 };
+    L.forEach((o) => { const W = o.geometry.attributes.skinWeight; for (let i = 0; i < W.count; i++) if (Math.abs(W.getX(i) + W.getY(i) + W.getZ(i) + W.getW(i) - 1) > 1e-3) out.bad++; });
+    // บิด: กระดูกเสริมชิ้นแรกต้องไม่บิดรอบแนวแขน และข้อถัดไปบิดเพิ่มทีละส่วนเท่ากัน
+    const q = M.POSES.idle.slice(); q[7] = 170; q[8] = 10; a.set(q, 0, 0, 0, 0); const x = a.glb.s[0].x.concat(a.arm.L.up).map((b) => b.quaternion); for (let i = 1; i < 4; i++) out.move.push(Math.round(x[i - 1].angleTo(x[i]) * 180 / Math.PI));
+    return out;
+  });
+  expect(r.glb).toBe(true); expect(r.bones).toBe(30); expect(r.bad).toBe(0); expect(r.hi).toBeLessThan(32000); expect(r.lo).toBeLessThan(6000);
+  expect(Math.max(...r.move) - Math.min(...r.move)).toBeLessThanOrEqual(1); expect(r.move[0]).toBeGreaterThan(30); expect(r.move[0]).toBeLessThan(75); expect(errors).toEqual([]);
+  await page.route('**/*.glb', (q) => q.abort()); await page.goto('/sport-lab.html');
+  expect(await page.evaluate(async () => { const M = await import('/sport-3d.js'); await M.bodyReady(['football-m']); const a = new M.Athlete(M.kitOf('football', 'a', 0, 'm')); a.set(M.POSES.idle, 0, 0, 0, 0); return !!a.glb; })).toBe(false);
+});
+
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
   const errors = await prepare(page); await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible();
   await page.locator('#playBtn').click(); await expect(page.locator('#gTitle')).toHaveText('ฟุตบอล'); await page.locator('[data-lv="2"]').click(); await page.locator('#gGo').click(); await expect(page.locator('.pl-score')).toBeVisible(); await expect(page.locator('#gPanel')).toBeHidden();

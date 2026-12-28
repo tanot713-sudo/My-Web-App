@@ -4,8 +4,10 @@
    กฎเต็ม: docs/rules/sports.md */
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildHuman, buildShell, bodyMat, glove, shoe, hat, pony, crop, HALF, A36, SX, HX } from './sport-human.js';
-export { bodyReady } from './sport-human.js';
+import { buildHuman, buildShell, bodyMat, bodyReady as oldReady, glove, shoe, hat, pony, crop, HALF, A36, SX, HX } from './sport-human.js';
+import { glbReady, hasGlb, buildGlb, Twist } from './sport-glb.js';
+/** โหลดร่างเดิม + โมเดล Blender ของชุดที่ใช้ (โหลดโมเดลไม่ได้ = ใช้ร่างเดิม) */
+export const bodyReady = (wear) => Promise.all([oldReady(wear), glbReady(wear || []).catch((e) => { console.warn('sport-glb', e); })]);
 
 const R = Math.PI / 180;
 export const lerp = (a, b, k) => a + (b - a) * k;
@@ -216,11 +218,13 @@ export class Athlete {
     const key = ['f', 'skin', 'hair', 'shoe', 'gloves', 'tool', 'fist', 'wear', 'main', 'base'].map((q) => o[q] || '').join();
     // ร่างพักของตาข่าย: แขนกาง A36 ขาตรง (ดู tools/sports/human.py)
     const rest = bones.map((b, i) => { const m = new T.Matrix4(), l = i >= 4 && i < 7 || i === 16 || i === 18 ? 1 : i >= 7 && i < 10 || i === 17 || i === 19 ? -1 : 0, d = [0, .28, .55], P = (n) => m.makeRotationZ(l * A36 * (i === 16 || i === 17 ? .5 : 1)).setPosition(l * (sx + Math.sin(A36) * d[n]), .475 - Math.cos(A36) * d[n], 0); if (l) return (i < 10 ? P((i - 4) % 3) : P(i < 18 ? 0 : 1)).invert(); const v = new T.Vector3(); for (let q = b; q !== this.tilt; q = q.parent) v.add(q.position); return m.makeTranslation(-v.x, -v.y, -v.z); });
-    const sk = new T.Skeleton(bones, rest), skinned = (g, m) => { const x = new T.SkinnedMesh(g.hi || g, m); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; if (g.hi) x.userData.lod = g; this.tilt.add(x); x.bind(sk, new T.Matrix4()); return x; };
+    let sk = null; const skinned = (g, m) => { const x = new T.SkinnedMesh(g.hi || g, m); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; if (g.hi) x.userData.lod = g; this.tilt.add(x); x.bind(sk || (sk = new T.Skeleton(bones, rest)), new T.Matrix4()); return x; };
+    if (hasGlb(o)) { this.glb = new Twist(this, bones, rest); buildGlb(o).forEach((q) => skinned(q.g, q.m)); if (o.gloves) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } } else {
     skinned(geo('body' + key, () => buildHuman(o)), bodyMat(o.f)); const sh = geo('wear' + key, () => buildShell(o)); skinned(sh, bodyMat(o.wear)).castShadow = false; if (sh.skirt) skinned(sh.skirt, bodyMat(o.wear));
     if (o.gloves) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } if (o.shoe) { shoe(this.leg.l.ft, 1, o.shoe, o); shoe(this.leg.r.ft, -1, o.shoe, o); }
     if (o.f && o.helmet !== 'full') pony(this.head, o.hair, !o.helmet && !o.cap); if (!o.f && !o.helmet && !o.cap) crop(this.head, o.hair, !!o.band); if (o.helmet) hat(this.head, 'guard', o.helmet, o.f); if (o.cap) hat(this.head, o.capKind || 'cap', o.cap, o.f, o.brim);
     if (o.band) hat(this.head, o.band === '#f2b705' ? 'mongkhon' : 'band', o.band, o.f);
+    }
     if (o.tool) { const h = this.arm.R.hand; const t = racket(o.tool); h.add(t); this.tool = t; }
     this.cur = POSES.idle.slice(); this.q = []; this.x = 0; this.z = 0; this.yaw = 0; this.air = 0; this.cycle = 0; this.pose = 'idle';
     this._a = new Array(N); this._v = new T.Vector3();
@@ -239,6 +243,7 @@ export class Athlete {
     this.leg.l.ft.rotation.x = a[23] * R; this.leg.r.ft.rotation.x = a[24] * R;
     if (this.onSet) this.onSet(a);
     this.half.forEach(([h, c]) => h.quaternion.identity().slerp(c.quaternion, .5));
+    if (this.glb) this.glb.pose();
     this.tilt.position.y = 0; this.root.updateMatrixWorld(true);
     let m = 9; const v = this._v, s = this.o.size, low = (g, r, oy, oz) => { v.set(0, oy || 0, oz || 0).applyMatrix4(g.matrixWorld); m = Math.min(m, v.y / s - r); };
     low(this.leg.l.ft, .035, -.02, .13); low(this.leg.r.ft, .035, -.02, .13); low(this.leg.l.ft, .035, -.02, -.04); low(this.leg.r.ft, .035, -.02, -.04);

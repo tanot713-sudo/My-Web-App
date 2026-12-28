@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v835';
+const CACHE = 'ome-v897';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -241,6 +241,9 @@ const PRECACHE = [
   './sport-3d.js',
   './sport-body.js',
   './sport-human.js',
+  './sport-glb.js',
+  './assets/sports/glb/athlete-m.glb',
+  './assets/sports/glb/kit-football-m.glb',
   './assets/sports/human.bin',
   './assets/sports/human-m.webp',
   './assets/sports/human-f.webp',
