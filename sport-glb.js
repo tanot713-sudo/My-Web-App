@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { A36, SX } from './sport-human.js';
 
 /* ชุดที่มีโมเดล Blender แล้ว: ชื่อชุด → [ร่าง, ชุด] · ชุดที่ไม่อยู่ในนี้ใช้ร่างเดิม */
-const SETS = { 'football-m': ['athlete-m', 'kit-football-m'] };
+const SETS = Object.fromEntries('football-m badminton-m table-tennis-m tennis-m'.split(' ').map((k) => [k, ['athlete-m', 'kit-' + k]]));
 const BONES = 'pelvis spine neck head upperArmL foreArmL handL upperArmR foreArmR handR thighL shinL footL thighR shinR footR halfshoulderL halfshoulderR halfelbowL halfelbowR halfhipL halfhipR halfkneeL halfkneeR'.split(' ');
 const SKIN0 = '#d8a07a', HAIR0 = '#1b1512'; // สีผิว/ผมที่อบมาในลาย
 const files = {}, geos = {}, mats = {};
@@ -56,7 +56,7 @@ export const glbReady = (wear) => Promise.all(wear.flatMap((w) => SETS[w] || [])
 export const hasGlb = (o) => !!SETS[o.wear] && SETS[o.wear].every((k) => files[k] && files[k].ok) && !o.helmet && !o.cap && !o.band;
 
 /* ระยะดึงเข้าหากล้องเฉพาะความลึก (ม.): เสื้อทับกางเกงเสมอ ผิวอยู่หลังผ้า */
-const PULL = { shirt: .02, sock: .004 };
+const PULL = { shirt: .02, collar: .028, sock: .004, band: .004 };
 const KEEP = ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'];
 function part(g, hands, pull) { // hands = [ขวา, ซ้าย] กำ/คลาย
   const q = new T.BufferGeometry(), n = g.attributes.position.count, f = g.morphAttributes.position; q.setIndex(g.index);
@@ -93,7 +93,7 @@ export function buildGlb(o) {
   };
   make(B, 'skin', (n) => n === 'head' || (/^body-/.test(n) && !K.hide.includes(n)), mat('skin', B.tex.head, o.skin, ''));
   make(B, 'hair', (n) => n === 'hair', mat('hair', B.tex.hair, o.hair, ''));
-  make(K, 'cloth', (n) => /^(shirt|shorts|sock|swim)$/.test(n), mat('cloth', (K.tex.shirt || K.tex.swim), o.main, o.base));
+  make(K, 'cloth', (n) => /^(shirt|collar|shorts|sock|swim|band)$/.test(n), mat('cloth', (K.tex.shirt || K.tex.swim), o.main, o.base));
   if (K.m.shoe) make(K, 'shoe', (n) => n === 'shoe', mat('shoe', K.tex.shoe, '', '')); if (K.m.sole) make(K, 'fixed', (n) => /^(sole|lace)$/.test(n), dark);
   return out;
 }

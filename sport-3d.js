@@ -500,7 +500,7 @@ export function kitOf(sport, side, i, g) { // g = บังคับเพศ (�
     basketball: w('basketball', red ? '#e5383b' : '#ffd21f', red ? W : N, { shoe: red ? '#e5383b' : W }),
     volleyball: w('table-tennis', red ? '#e5383b' : '#ffd21f', red ? W : N, { shoe: W }),
     badminton: w('badminton', red ? '#e5383b' : U, W, { shoe: W, tool: 'badminton' }),
-    tennis: w('tennis', red ? '#e5383b' : W, red ? W : '#f0562b', { shoe: W, tool: 'tennis', band: red ? '#e5383b' : '#ffffff' }),
+    tennis: w('tennis', red ? '#e5383b' : W, red ? W : '#f0562b', { shoe: W, tool: 'tennis', band: f ? (red ? '#e5383b' : '#ffffff') : 0 }),
     'table-tennis': w('table-tennis', red ? '#e5383b' : '#1f8a5c', red ? W : '#20262f', { shoe: W, tool: 'tt' }),
     'muay-thai': w('muay-thai', red ? R : U, W, { gloves: red ? R : U, band: '#f2b705' }),
     boxing: w('boxing', red ? R : U, W, { gloves: red ? R : U, shoe: '#16181f' }),

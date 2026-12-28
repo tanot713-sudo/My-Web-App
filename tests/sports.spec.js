@@ -107,6 +107,19 @@ test('โมเดล Blender ชุดฟุตบอลชาย: ใช้จ
   expect(await page.evaluate(async () => { const M = await import('/sport-3d.js'); await M.bodyReady(['football-m']); const a = new M.Athlete(M.kitOf('football', 'a', 0, 'm')); a.set(M.POSES.idle, 0, 0, 0, 0); return !!a.glb; })).toBe(false);
 });
 
+test('โมเดล Blender ทุกชุดชาย: ใช้จริงทั้งสองฝั่ง ผ้าครบชิ้น น้ำหนักกระดูกถูก แบบหยาบเบา', async ({ page }) => {
+  const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), out = {};
+    for (const s of ['football', 'badminton', 'table-tennis', 'tennis', 'volleyball']) for (const side of ['a', 'b']) {
+      const k = M.kitOf(s, side, 0, 'm'); await M.bodyReady([k.wear]); const a = new M.Athlete(k), L = []; a.set(M.POSES.idle, 0, 0, 0, 0); a.root.traverse((o) => { if (o.isSkinnedMesh) L.push(o); }); const tri = (q) => L.reduce((n, o) => n + o.userData.lod[q].index.count / 3, 0); let bad = 0;
+      L.forEach((o) => { const W = o.geometry.attributes.skinWeight; for (let i = 0; i < W.count; i++) if (Math.abs(W.getX(i) + W.getY(i) + W.getZ(i) + W.getW(i) - 1) > 1e-3) bad++; });
+      out[s + side] = [!!a.glb, bad, tri('hi'), tri('lo')];
+    } return out;
+  });
+  Object.entries(r).forEach(([k, v]) => { expect(v.slice(0, 2), k).toEqual([true, 0]); expect(v[2], k).toBeLessThan(32000); expect(v[2], k).toBeGreaterThan(15000); expect(v[3], k).toBeLessThan(6000); }); expect(Object.keys(r).length).toBe(10); expect(errors).toEqual([]);
+});
+
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
   const errors = await prepare(page); await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible();
   await page.locator('#playBtn').click(); await expect(page.locator('#gTitle')).toHaveText('ฟุตบอล'); await page.locator('[data-lv="2"]').click(); await page.locator('#gGo').click(); await expect(page.locator('.pl-score')).toBeVisible(); await expect(page.locator('#gPanel')).toBeHidden();
