@@ -114,10 +114,13 @@ test('โมเดล Blender ทุกชุดชาย: ใช้จริง
     for (const s of ['football', 'badminton', 'table-tennis', 'tennis', 'volleyball']) for (const side of ['a', 'b']) {
       const k = M.kitOf(s, side, 0, 'm'); await M.bodyReady([k.wear]); const a = new M.Athlete(k), L = []; a.set(M.POSES.idle, 0, 0, 0, 0); a.root.traverse((o) => { if (o.isSkinnedMesh) L.push(o); }); const tri = (q) => L.reduce((n, o) => n + o.userData.lod[q].index.count / 3, 0); let bad = 0;
       L.forEach((o) => { const W = o.geometry.attributes.skinWeight; for (let i = 0; i < W.count; i++) if (Math.abs(W.getX(i) + W.getY(i) + W.getZ(i) + W.getW(i) - 1) > 1e-3) bad++; });
-      out[s + side] = [!!a.glb, bad, tri('hi'), tri('lo')];
+      // งอศอก 120°: ผิว/แขนเสื้อเหนือศอกต้องไม่ขยับ
+      const T = M.T, at = () => { a.root.updateMatrixWorld(true); return L.map((o) => { o.skeleton.update(); const P = o.geometry.attributes.position, r = []; for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), t = (x - .183) * .5905 + (.475 - P.getY(i)) * .807; r.push(x > .2 && t > .1 && t < .232 ? o.getVertexPosition(i, new T.Vector3()) : null); } return r; }); };
+      const q = M.POSES.idle.slice(); q[10] = q[14] = 0; a.set(q, 0, 0, 0, 0); const p0 = at(); q[10] = q[14] = 120; a.set(q, 0, 0, 0, 0); let mv = 0; at().forEach((r, k) => r.forEach((v, i) => { if (v) mv = Math.max(mv, v.distanceTo(p0[k][i])); }));
+      out[s + side] = [!!a.glb, bad, tri('hi'), tri('lo'), mv];
     } return out;
   });
-  Object.entries(r).forEach(([k, v]) => { expect(v.slice(0, 2), k).toEqual([true, 0]); expect(v[2], k).toBeLessThan(32000); expect(v[2], k).toBeGreaterThan(15000); expect(v[3], k).toBeLessThan(6000); }); expect(Object.keys(r).length).toBe(10); expect(errors).toEqual([]);
+  Object.entries(r).forEach(([k, v]) => { expect(v.slice(0, 2), k).toEqual([true, 0]); expect(v[2], k).toBeLessThan(32000); expect(v[2], k).toBeGreaterThan(15000); expect(v[3], k).toBeLessThan(6000); expect(v[4], k).toBeLessThan(.002); }); expect(Object.keys(r).length).toBe(10); expect(errors).toEqual([]);
 });
 
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {

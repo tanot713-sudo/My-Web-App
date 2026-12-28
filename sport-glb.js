@@ -14,12 +14,15 @@ const files = {}, geos = {}, mats = {};
 /* กระดูกต้นแขนเสริม (ลำดับ 24–26 ซ้าย, 27–29 ขวา): เหวี่ยงเท่าแขน แต่บิด 0, ⅓, ⅔ ของแขน
    การบิดตอนยกแขนเหนือหัวจึงกระจายจากไหล่ถึงศอก รักแร้ไม่พลิกและแขนไม่บีบเป็นเกลียว */
 const TW = 3, T0 = .02, T1 = .24; // เริ่ม/จบการบิด วัดจากข้อไหล่ตามแนวแขน (ม.)
+/* ศอกหักที่ข้อ (.28 ม. จากไหล่) ไม่โค้งยาวทั้งแขน · เหนือ E[0] (ชายแขนเสื้อ) ไม่ขยับตามศอก · TIP = ปุ่มศอกยื่นตอนงอสุด (ม.) */
+const E = [.236, .284, .272, .322], TIP = .012, ARM = { 4: 0, 5: 0, 18: 0, 7: 1, 8: 1, 19: 1 }, ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 function spread(g, map) { // แปลงเลขกระดูกเป็นของเกม + แบ่งน้ำหนักต้นแขนให้กระดูกเสริม
   const P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = P.count, I = new Uint8Array(n * 4), W = new Float32Array(n * 4), ux = Math.sin(A36), uy = -Math.cos(A36);
   for (let i = 0; i < n; i++) {
-    const w = {}; for (let k = 0; k < 4; k++) { const v = sw.getComponent(i, k), b = map[si.getComponent(i, k)]; if (!v) continue;
-      if (b !== 4 && b !== 7) { w[b] = (w[b] || 0) + v; continue; }
-      const l = b === 4 ? 1 : -1, f = Math.max(0, Math.min(1, (((P.getX(i) * l - SX[0]) * ux + (P.getY(i) - .475) * uy) - T0) / (T1 - T0))) * TW, j = Math.min(TW - 1, f | 0), c = (q) => q === TW ? b : (l > 0 ? 24 : 24 + TW) + q; w[c(j)] = v * (1 - f + j); w[c(j + 1)] = v * (f - j); }
+    const w = {}, r = [0, 0]; for (let k = 0; k < 4; k++) { const v = sw.getComponent(i, k), b = map[si.getComponent(i, k)]; if (!v) continue; if (b in ARM) r[ARM[b]] += v; else w[b] = (w[b] || 0) + v; }
+    r.forEach((v, h) => { if (!v) return;
+      const t = (P.getX(i) * (h ? -1 : 1) - SX[0]) * ux + (P.getY(i) - .475) * uy, b = h ? 7 : 4, up = 1 - ss(E[0], E[1], t), fo = (1 - up) * ss(E[2], E[3], t), f = Math.max(0, Math.min(1, (t - T0) / (T1 - T0))) * TW, j = Math.min(TW - 1, f | 0), c = (q) => q === TW ? b : 24 + h * TW + q;
+      w[c(j)] = v * up * (1 - f + j); w[c(j + 1)] = v * up * (f - j); w[b + 1] = v * fo; w[18 + h] = v * (1 - up - fo); });
     const L = Object.entries(w).sort((x, y) => y[1] - x[1]).slice(0, 4), s = L.reduce((x, y) => x + y[1], 0); L.forEach(([b, v], k) => { I[i * 4 + k] = +b; W[i * 4 + k] = v / s; });
   }
   g.setAttribute('skinIndex', new T.BufferAttribute(I, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(W, 4));
@@ -28,13 +31,14 @@ const Z = new T.Vector3(0, 0, 1), e = new T.Vector3(), S = new T.Quaternion(), q
 export class Twist {
   constructor(a, bones, rest) { // ต่อท้าย bones/rest ของ Athlete
     this.s = [[a.arm.L.up, 1, 0], [a.arm.R.up, -1, 1]].map(([up, l, h]) => { const x = []; for (let k = 0; k < TW; k++) { const b = new T.Group(); b.position.copy(up.position); a.spine.add(b); bones.push(b); rest.push(rest[l > 0 ? 4 : 7]); x.push(b); }
-      return { up, l, x, half: a.half[h][0], d: new T.Vector3(l * Math.sin(A36), -Math.cos(A36), 0), z: new T.Quaternion().setFromAxisAngle(Z, l * A36), h: new T.Quaternion().setFromAxisAngle(Z, l * A36 / 2) }; });
+      return { up, l, x, el: a.half[2 + h], half: a.half[h][0], d: new T.Vector3(l * Math.sin(A36), -Math.cos(A36), 0), z: new T.Quaternion().setFromAxisAngle(Z, l * A36), h: new T.Quaternion().setFromAxisAngle(Z, l * A36 / 2) }; });
   }
   pose() {
     this.s.forEach((o) => { // แขน = เหวี่ยง S (ทางสั้นที่สุดจากท่าพัก) × บิดรอบแนวแขน
       q.copy(o.z).invert().premultiply(o.up.quaternion); S.setFromUnitVectors(o.d, e.copy(o.d).applyQuaternion(q)); q.premultiply(o.half.quaternion.copy(S).invert());
       let t = 2 * Math.atan2(q.x * o.d.x + q.y * o.d.y, q.w) * o.l; t -= Math.PI * 2 * Math.floor((t + Math.PI * 1.5) / (Math.PI * 2)); // นับ −270°…90° ทุกท่าในเกมอยู่ในช่วงนี้ แขนจึงไม่สะบัดระหว่างท่า
       o.x.forEach((b, k) => b.quaternion.setFromAxisAngle(o.d, t * o.l * k / TW).premultiply(S).multiply(o.z)); o.half.quaternion.identity().slerp(S, .5).multiply(o.h);
+      const [m, el] = o.el, v = -el.rotation.x / 2, k = TIP * Math.sin(v); m.position.set(0, el.position.y - k * Math.sin(v), -k * Math.cos(v));
     });
   }
 }
