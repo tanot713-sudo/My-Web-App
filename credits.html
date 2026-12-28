@@ -56,10 +56,13 @@
 
     <div class="card lib"><div class="lib-top"><span class="lib-name">Tesseract.js</span><span class="badge">Apache-2.0</span></div>
       <div class="lib-desc" data-cr="c3">OCR อ่านตัวอักษรจากรูปภาพ/หน้าสแกนเป็นข้อความ</div>
-      <div class="lib-meta"><span data-cr="c35">เอกสาร, เตรียมสอบเนติ, แปลงเสียง ↔ ข้อความ, ดึงข้อความออกจากเอกสาร</span><a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">github.com/naptha/tesseract.js</a></div></div>
+      <div class="lib-meta"><span data-cr="c312">เอกสาร, เตรียมสอบเนติ, แปลงเสียง ↔ ข้อความ, ดึงข้อความออกจากเอกสาร, ภาษา</span><a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">github.com/naptha/tesseract.js</a></div></div>
     <div class="card lib"><div class="lib-top"><span class="lib-name">PaddleOCR PP-OCRv5 (PaddlePaddle)</span><span class="badge">Apache-2.0</span></div>
       <div class="lib-desc" data-cr="c74">โมเดล OCR ของ "อ่านแบบใหม่ (ทดลอง)": PP-OCRv5_mobile_det (หากล่องข้อความ) + th_PP-OCRv5_mobile_rec (อ่านภาษาไทย) + PP-LCNet_x1_0_doc_ori (ทิศหน้ากระดาษ) + UVDoc (คลี่หน้ากระดาษในภาพถ่าย) ไฟล์ ONNX ทางการ ดาวน์โหลดจาก Hugging Face ตอนใช้ครั้งแรกแล้วเก็บในเครื่อง ไม่ได้ฝังในโค้ดเว็บนี้</div>
       <div class="lib-meta"><span data-cr="c76">ดึงข้อความออกจากเอกสาร, ตรวจสอบเอกสาร</span><a href="https://github.com/PaddlePaddle/PaddleOCR" target="_blank" rel="noopener">github.com/PaddlePaddle/PaddleOCR</a><a href="https://huggingface.co/PaddlePaddle" target="_blank" rel="noopener">huggingface.co/PaddlePaddle</a></div></div>
+    <div class="card lib"><div class="lib-top"><span class="lib-name">PP-OCRv5 mobile rec / korean rec (npm)</span><span class="badge">Apache-2.0 / MIT</span></div>
+      <div class="lib-desc" data-cr="c310">ตัวอ่านลายมือจีน กวางตุ้ง ญี่ปุ่น เกาหลี: โมเดล PP-OCRv5 ของ PaddlePaddle แบบ ONNX จาก pdfmarkdown-ppocrv5-models และ @deepailab/ocr-recognizer-ko (Apache-2.0) + พจนานุกรมตัวอักษรจาก @rustors/model-ppocrv5-mobile และ -korean (MIT) โหลดผ่าน jsDelivr ตอนใช้ครั้งแรก</div>
+      <div class="lib-meta"><span data-cr="c311">ภาษา</span><a href="https://www.npmjs.com/package/pdfmarkdown-ppocrv5-models" target="_blank" rel="noopener">pdfmarkdown-ppocrv5-models</a><a href="https://www.npmjs.com/package/@deepailab/ocr-recognizer-ko" target="_blank" rel="noopener">@deepailab/ocr-recognizer-ko</a><a href="https://www.npmjs.com/package/@rustors/model-ppocrv5-mobile" target="_blank" rel="noopener">@rustors/model-ppocrv5-mobile</a></div></div>
     <div class="card lib"><div class="lib-top"><span class="lib-name">paddleocr (paddleocr.js)</span><span class="badge">MIT</span></div>
       <div class="lib-desc" data-cr="c75">ขั้นเตรียมภาพ/แปลงผลของ PaddleOCR แบบ JavaScript ล้วน (หากล่อง, ตัดบรรทัด, ถอดตัวอักษร, ทิศหน้า, UVDoc) รันคู่กับ ONNX Runtime Web — ฝังในเว็บนี้ที่ vendor/paddleocr/ (เวอร์ชัน 1.2.0)</div>
       <div class="lib-meta"><span data-cr="c76">ดึงข้อความออกจากเอกสาร, ตรวจสอบเอกสาร</span><a href="https://github.com/x3zvawq/paddleocr.js" target="_blank" rel="noopener">github.com/x3zvawq/paddleocr.js</a></div></div>
@@ -214,9 +217,18 @@
     <div class="card lib"><div class="lib-top"><span class="lib-name">VoxCPM2 (OpenBMB)</span><span class="badge">Apache-2.0</span></div>
       <div class="lib-desc" data-cr="c94">โมเดลสร้างเสียงพูด (TTS) ที่ใช้สังเคราะห์เสียงสำหรับฝึกเสียงไทย "หญิง (Nat)" จากเสียงอ้างอิงที่ออกแบบขึ้นเอง (ไม่ใช่เสียงของใคร) — Nat ฝึกจากศูนย์ ไม่ใช้น้ำหนักของ MMS/F5 (ไม่ได้รัน VoxCPM2 ในเว็บนี้)</div>
       <div class="lib-meta"><span data-cr="c49">แปลงข้อความเป็นเสียง</span><a href="https://github.com/OpenBMB/VoxCPM" target="_blank" rel="noopener">github.com/OpenBMB/VoxCPM</a></div></div>
-    <div class="card lib"><div class="lib-top"><span class="lib-name">Hangeul Stroke Order (Adam Stone)</span><span class="badge">CC BY-SA 4.0</span></div>
-      <div class="lib-desc" data-cr="c28">ภาพ SVG แผนภาพลำดับขีดตัวจามอฮันกึล (เกาหลี) 35 ตัว วาดด้วยมือและตรวจสอบแล้วโดย Adam Stone — ใช้ในโหมดฝึกเขียนตัวอักษรภาษาเกาหลี สัญญาอนุญาต ShareAlike กำหนดให้ต้องให้เครดิตเสมอ (แสดงไว้ใต้ภาพทุกครั้งด้วย)</div>
-      <div class="lib-meta"><span data-cr="c51">ฝึกภาษา</span><a href="https://github.com/MagisterAdamus/hangeul-stroke-order" target="_blank" rel="noopener">github.com/MagisterAdamus/hangeul-stroke-order</a></div></div>
+    <div class="card lib"><div class="lib-top"><span class="lib-name">hangul-writer 1.0.1 (mirodn)</span><span class="badge">MIT</span></div>
+      <div class="lib-desc" data-cr="c307">เส้นกลางและลำดับขีดของตัวจามอเกาหลี 40 ตัว — แปลงเป็นข้อมูลใน lang-strokes.js</div>
+      <div class="lib-meta"><span data-cr="c51">ฝึกภาษา</span><a href="https://www.npmjs.com/package/hangul-writer" target="_blank" rel="noopener">npmjs.com/package/hangul-writer</a></div></div>
+    <div class="card lib"><div class="lib-top"><span class="lib-name">Andika (SIL) · Edu AU VIC WA NT Arrows · Noto Naskh Arabic · Noto Sans Lao Looped · Siemreap (Danh Hong)</span><span class="badge">SIL OFL</span></div>
+      <div class="lib-desc" data-cr="c308">Andika เป็นทรงของเส้นตัวละตินและรัสเซีย ส่วน Edu Arrows ใช้อ้างอิงจุดเริ่มและทิศขีด, Noto เป็นทรงของเส้นตัวอาหรับและลาว, Siemreap เป็นทรงของเส้นตัวเขมร — ใช้ตอนสร้าง lang-strokes.js ไม่ได้ส่งไฟล์ฟอนต์ไปกับเว็บ</div>
+      <div class="lib-meta"><span data-cr="c51">ฝึกภาษา</span><a href="https://software.sil.org/andika/" target="_blank" rel="noopener">software.sil.org/andika</a> · <a href="https://fonts.google.com/specimen/Edu+AU+VIC+WA+NT+Arrows" target="_blank" rel="noopener">fonts.google.com</a></div></div>
+    <div class="card lib"><div class="lib-top"><span class="lib-name">Jayasree — Hindi strokes 1.0.1 (Sachin Nandakumar and contributors)</span><span class="badge">CC BY-SA 4.0</span></div>
+      <div class="lib-desc" data-cr="c309">เส้นลายมือและลำดับขีดของตัวฮินดี 46 ตัว — ดัดแปลง (ย่อกรอบ ลดจุด รวมขีดที่ต่อกัน เพิ่มเส้นบน) เป็นชุดฮินดีใน lang-strokes.js ซึ่งใช้สัญญาเดียวกัน · ความกว้างเส้นบนวัดจาก Noto Sans Devanagari (SIL OFL)</div>
+      <div class="lib-meta"><span data-cr="c51">ฝึกภาษา</span><a href="https://github.com/sachn1/jayasree" target="_blank" rel="noopener">github.com/sachn1/jayasree</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by-sa/4.0</a></div></div>
+    <div class="card lib"><div class="lib-top"><span class="lib-name">burmese-stroke-order (Moarz, Myanmar Culture Club) · Padauk (SIL Global)</span><span class="badge">SIL OFL 1.1</span></div>
+      <div class="lib-desc" data-cr="c313">ลำดับขีดของพยัญชนะพม่า 33 ตัว — แปลงแถบขีดเป็นเส้นกลาง (5 ตัวแบ่งขีดใหม่) ใน lang-strokes.js ซึ่งใช้สัญญาเดียวกัน</div>
+      <div class="lib-meta"><span data-cr="c51">ฝึกภาษา</span><a href="https://github.com/moarznainglinkhant-cloud/burmese-stroke-order" target="_blank" rel="noopener">github.com/moarznainglinkhant-cloud/burmese-stroke-order</a> · <a href="https://openfontlicense.org" target="_blank" rel="noopener">openfontlicense.org</a></div></div>
     <div class="card lib"><div class="lib-top"><span class="lib-name">React · ReactDOM 18.3.1</span><span class="badge">MIT</span></div>
       <div class="lib-desc" data-cr="c29">ไลบรารี UI — เก็บเป็นไฟล์ production UMD ใน vendor/react/ (ไม่โหลดจาก CDN)</div>
       <div class="lib-meta"><span data-cr="c52">ฝึกภาษา · งานกฎหมาย · ห้องเรียนธุรกิจ/วิศวกรรม</span><a href="https://react.dev" target="_blank" rel="noopener">react.dev</a></div></div>
@@ -324,6 +336,9 @@
  "c74": "OCR models of the \"New reader (experimental)\": PP-OCRv5_mobile_det (finds text boxes) + th_PP-OCRv5_mobile_rec (reads Thai) + PP-LCNet_x1_0_doc_ori (page orientation) + UVDoc (flattens pages in photos). Official ONNX files downloaded from Hugging Face on first use and kept on your device, not bundled in this site\'s code",
  "c75": "PaddleOCR pre/post-processing in plain JavaScript (text boxes, line crops, character decoding, page orientation, UVDoc), run with ONNX Runtime Web — bundled with this site in vendor/paddleocr/ (version 1.2.0)",
  "c76": "Extract text from documents, Document check",
+ "c310": "Handwriting readers for Chinese, Cantonese, Japanese and Korean: PaddlePaddle PP-OCRv5 models as ONNX from pdfmarkdown-ppocrv5-models and @deepailab/ocr-recognizer-ko (Apache-2.0) + character lists from @rustors/model-ppocrv5-mobile and -korean (MIT), loaded through jsDelivr on first use",
+ "c311": "Languages",
+ "c312": "Documents, bar exam prep, speech ↔ text, text extraction, Languages",
  "c77": "AI model that cuts the subject out of the background (Bilateral Reference Network, lite version), ONNX files converted by onnx-community. Runs in the browser with Transformers.js and is downloaded from Hugging Face the first time you press \"Remove background\". Not bundled in this site\'s code",
  "c78": "Image generator",
  "c80": "CAD drawing",
@@ -409,10 +424,13 @@
  "c306": "Used to render the 360° scenes in assets/music/scenes/ (the program itself is not part of the site)",
  "c26": "AI model that turns text into speech in many languages (Massively Multilingual Speech) — downloaded from Hugging Face on first use, not bundled in this site's code · The license is non-commercial, suitable for personal/educational use like this site · English voices use files already converted by the Hugging Face team (used automatically when the text has no Thai letters) · Thai voices in use: \"Female (Jori)\" / \"Male (Riko)\", fine-tuned from VIZINTZOR's <code>MMS-TTS-THAI-FEMALEV2</code> / <code>MMS-TTS-THAI-MALEV2</code> on about 3–5 hours of audio synthesized by F5-TTS-THAI imitating reference voices made with Gemini TTS (Jori / Riko), converted to ONNX · set to the low-randomness \"stable2\" values (noise_scale 0.1, noise_scale_duration 0.0 — original 0.667 / 0.8) to reduce drawn-out word starts and wobbly word endings · Both voices are adaptations of MMS-TTS, so they are used under the same CC-BY-NC 4.0 (non-commercial) license as the original",
  "c27": "AI model that turns speech into text, supporting many languages including Thai — downloaded from Hugging Face on first use, not bundled in this site's code",
- "c28": "SVG stroke-order diagrams for 35 Hangeul (Korean) jamo, hand-drawn and verified by Adam Stone — used in the Korean writing-practice mode. The ShareAlike license requires credit at all times (shown under each image too)",
  "c29": "UI library — kept as production UMD files in vendor/react/ (not loaded from a CDN)",
  "c30": "Precompiled into react-pages.css at build time (not loaded at runtime) — colours are bound to the site theme",
  "c31": "Precompiles JSX into *.compiled.js at build time (the build tool is not shipped with the site)",
+ "c307": "Centre lines and stroke order of 40 Korean jamo — converted into lang-strokes.js",
+ "c308": "Andika gives the shapes of the Latin and Russian strokes; Edu Arrows is the reference for start points and direction; the Noto fonts give the shapes of the Arabic and Lao strokes; Siemreap gives the shapes of the Khmer strokes — used to build lang-strokes.js, no font file is shipped",
+ "c309": "Handwriting centre lines and stroke order of 46 Hindi letters — adapted (rescaled, simplified, touching strokes merged, headline added) into the Hindi set of lang-strokes.js, which stays under the same licence; headline width measured from Noto Sans Devanagari (SIL OFL)",
+ "c313": "Stroke order of 33 Burmese consonants — stroke bands converted to centre lines in lang-strokes.js, under the same licence",
  "c32": "Fonts from Google Fonts — free to use, including commercially",
  "c33": "Line icon set in SVG — combined into icons.svg (an SVG sprite) used across the site · The 4 React pages use lucide 1.49.0 (vendor/lucide/)",
  "c34": "Free, all plugins (Standard License)",
