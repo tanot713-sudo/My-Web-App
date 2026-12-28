@@ -1723,8 +1723,17 @@
     if (m.shd) { m.shd.destroy(); m.shd = monShadow(scene, m, cfg, toIso(m.x, m.y)); if (m.shd) m.shd.setVisible(m.gfx.visible); }
     if (m.alive) setMonAnim(m, "idle");
   }
+  // แผ่นท่าใหญ่ของบอสในปราสาทกับถ้ำ: อยู่เฉพาะตอนอยู่ชั้นนั้น
+  let areaFx = "", areaFxTry = 0;
+  function syncAreaFx(now) {
+    const set = RpgFx.AREA[currentArea.id] || "";
+    if (areaFx && areaFx !== set) { if (scene.textures.exists("fx_" + areaFx) && !worldBosses.some((m) => m.artOn && m.art === areaFx)) scene.textures.remove("fx_" + areaFx); areaFx = ""; areaFxTry = 0; }
+    if (!set || areaFx || now < areaFxTry) return;
+    if (scene.textures.exists("fx_" + set)) { areaFx = set; return; }
+    areaFxTry = now + 20000; RpgFx.load(scene, set); scene.load.once("complete", () => { areaFxTry = 0; }); scene.load.start();
+  }
   function syncBossArt(now) {
-    if (now < bossArtAt) return; bossArtAt = now + 400;
+    if (now < bossArtAt) return; bossArtAt = now + 400; syncAreaFx(now);
     for (const m of worldBosses) {
       const key = "mon_" + m.art, d = currentArea.id === "world" ? Math.hypot(m.x - myX, m.y - myY) : Infinity, busy = m.telegraphing || now < (m.animLock || 0) && m.alive;
       if (d < BOSS_NEAR && !m.artOn && !m.artLoading) {
@@ -1736,7 +1745,7 @@
       } else if (d > BOSS_FAR && m.artOn && now > (m.atkUntil || 0) + 3000) { // ภาพของท่าสุดท้ายจบก่อนจึงคืนหน่วยความจำ
         setBossArt(m, false);
         for (let dir = 0; dir < 8; dir++) for (const st of ["idle", "walk", "atk", "die", "wind"]) scene.anims.remove(`m_${m.art}_${st}_${dir}`);
-        scene.textures.remove(key); if (scene.textures.exists("fx_" + m.art)) scene.textures.remove("fx_" + m.art);
+        scene.textures.remove(key); if (m.art !== areaFx && scene.textures.exists("fx_" + m.art)) scene.textures.remove("fx_" + m.art); // ชั้นปราสาท/ถ้ำที่ยืมแผ่นนี้อยู่คืนเอง
       }
     }
   }
@@ -2157,11 +2166,11 @@
     if (Math.hypot(myX - BOSS_POS.x, myY - BOSS_POS.y) > 6.5 || nowMs < bossNextAtk) return;
     bossNextAtk = nowMs + 4200;
     const tx = myX, ty = myY, tp = toIso(tx, ty);
-    const warn = scene.add.ellipse(tp.x, tp.y + 8, 120, 48, 0xef4444, 0.22).setStrokeStyle(3, 0xef4444, 0.95).setDepth(99990);
-    scene.tweens.add({ targets: warn, scaleX: 0.55, scaleY: 0.55, alpha: 0.6, duration: 900, ease: "Sine.easeIn" });
+    const R = 1.7 / 0.9, bp = toIso(BOSS_POS.x, BOSS_POS.y), who = () => ({ ...bp, d: isoDepth(BOSS_POS.x, BOSS_POS.y), dir: 2, sx: 1, sy: 1 });
+    const warn = fx.warn(tp.x, tp.y, R, 900), art = fx.boss("d3", "slam", who, { ...tp, d: isoDepth(tx, ty), soil: groundDust(tx, ty).soil }, R, 900); if (art) sfx.skill(art.id);
     callMove(C.bossMove.big.d3.name, { get alive() { return bossState.alive; } });
     scene.time.delayedCall(900, () => {
-      warn.destroy(); ringEffect(tp.x, tp.y + 8, 0xef4444); burst(tp.x, tp.y, 0xfb923c); shakeCam(200, 0.008);
+      if (warn) warn.stop(); if (art) { if (bossState.alive) { art.strike(); sfx.skill(art.id + "_hit"); } else art.stop(); } shakeCam(200, 0.008);
       if (controlsLocked() || Date.now() < invulnUntil || !bossState.alive) return;
       if (Math.hypot(myX - tx, myY - ty) < 1.7) hurtPlayer(Math.round(22 + myChar.level * 1.2), BOSS_POS.x, BOSS_POS.y);
     });
@@ -3711,14 +3720,10 @@
   function groundBlast(cx, cy, R, wind, col, raw, dtype, lvl, srcX, srcY, delay) {
     scene.time.delayedCall(delay || 0, () => {
       if (currentArea.id !== "mp1") return;
-      const cp = toIso(cx, cy), W = R * FEEL.RING, H = W / 2;
-      const ring = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.12).setStrokeStyle(2, col, 0.95).setDepth(99990);
-      const fill = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.38).setDepth(99991).setScale(0.05);
-      scene.tweens.add({ targets: fill, scaleX: 1, scaleY: 1, duration: wind, ease: "Linear" });
+      const cp = toIso(cx, cy), art = fx.blast(cp.x, cp.y, isoDepth(cx, cy), R, wind, col, groundDust(cx, cy).soil);
       scene.time.delayedCall(wind, () => {
-        ring.destroy(); fill.destroy();
-        if (currentArea.id !== "mp1") return;
-        ringEffect(cp.x, cp.y + 8, col); burst(cp.x, cp.y, col);
+        if (currentArea.id !== "mp1") { if (art) art.stop(); return; }
+        if (art) art.strike();
         if (playerDead || Math.hypot(myX - cx, myY - cy) > R * 0.9) return;
         if (Date.now() < invulnUntil) { const ip = myIsoPos(); floatDamage(ip.x, ip.y - 40, RT("m.evaded"), "#a7f3d0", true); return; }
         const hit = applyPlayerDamage(raw, dtype, lvl, srcX, srcY);
@@ -3753,24 +3758,16 @@
     }
     const b = areaBounds(m.area || "world"), dx = myX - m.x, dy = myY - m.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, span = Math.min(9, len + 3);
     const ex = Phaser.Math.Clamp(m.x + ux * span, b.x0, b.x1), ey = Phaser.Math.Clamp(m.y + uy * span, b.y0, b.y1), sx = m.x, sy = m.y;
-    const N = 6, WIND = 1100; m.atkUntil = now0 + WIND + 500;
-    const parts = [];
-    for (let i = 0; i < N; i++) {
-      const t = (i + 0.5) / N, p = toIso(sx + (ex - sx) * t, sy + (ey - sy) * t);
-      const e = scene.add.ellipse(p.x, p.y + 8, 78, 34, col, 0.12).setStrokeStyle(2, col, 0.9).setDepth(99990);
-      const f = scene.add.ellipse(p.x, p.y + 8, 78, 34, col, 0.4).setDepth(99991).setScale(0.05);
-      scene.tweens.add({ targets: f, scaleX: 1, scaleY: 1, duration: WIND * (0.4 + 0.6 * (i + 1) / N), ease: "Linear" });
-      parts.push(e, f);
-    }
+    const WIND = 1100; m.atkUntil = now0 + WIND + 500;
+    const lane = fx.lane(toIso(sx, sy), toIso(ex, ey), isoDepth(sx, sy), 1.15, WIND, groundDust(sx, sy).soil); // ทางที่เห็น = ทางที่โดนจริง
     scene.time.delayedCall(WIND, () => {
-      parts.forEach((o) => o.destroy()); m.telegraphing = false;
+      if (lane) lane.stop(); m.telegraphing = false;
       if (!m.alive || currentArea.id !== "mp1") return;
       if (Date.now() < (m.stunUntil || 0)) { floatDamage(mp0.x, mp0.y - 30, RT("m.interrupted"), "#fde047", true); return; }
       monsterAttackAnim(m);
       const pHit = (() => { const vx = ex - sx, vy = ey - sy, L2 = vx * vx + vy * vy || 1, t = Phaser.Math.Clamp(((myX - sx) * vx + (myY - sy) * vy) / L2, 0, 1); return Math.hypot(myX - (sx + vx * t), myY - (sy + vy * t)) < 1.15; })();
-      const gp = toIso(ex, ey);
       scene.tweens.add({ targets: { v: 0 }, v: 1, duration: 180, onUpdate: (tw) => { const k = tw.getValue(); m.x = sx + (ex - sx) * k; m.y = sy + (ey - sy) * k; }, onComplete: () => { m.x = ex; m.y = ey; } });
-      ringEffect(gp.x, gp.y + 8, col); burst(gp.x, gp.y, col); shakeCam(220, 0.011);
+      if (lane) lane.strike(); shakeCam(220, 0.011);
       if (playerDead || !pHit) return;
       if (Date.now() < invulnUntil) { const ip = myIsoPos(); floatDamage(ip.x, ip.y - 40, RT("m.evaded"), "#a7f3d0", true); return; }
       const hit = applyPlayerDamage(Math.round(raw * 2.1), dtype, lvl, sx, sy);
@@ -3800,8 +3797,8 @@
     const W = R * FEEL.RING, H = W / 2; // วงที่เห็น = วงจริง (โดนที่ 0.9 ของวง)
     m.telegraphing = true; m.strikeAt = Date.now() + WIND; m.atkUntil = Date.now() + WIND + 300; m.nextAtk = Date.now() + WIND + 1800;
     monsterWindAnim(m, WIND);
-    const art = boss && fx.boss(m.art, pattern, () => bossPos(m), { ...cp, d: isoDepth(cx, cy), soil: groundDust(cx, cy).soil }, R, WIND), rings = art ? [fx.warn(cp.x, cp.y, R, WIND)] : [];
-    if (art) sfx.skill(`${m.art}_${pattern}`);
+    const art = boss && fx.boss(m.art || m.area, pattern, () => bossPos(m), { ...cp, d: isoDepth(cx, cy), soil: groundDust(cx, cy).soil }, R, WIND), rings = art ? [fx.warn(cp.x, cp.y, R, WIND)] : [];
+    if (art) sfx.skill(art.id);
     else {
       const ring = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.12).setStrokeStyle(3, col, 0.95).setDepth(99990);
       const fill = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.38).setDepth(99991).setScale(0.05);
@@ -3817,7 +3814,7 @@
       if (!m.alive) { if (art) art.stop(); return; }
       if (Date.now() < (m.stunUntil || 0)) { if (art) art.stop(); floatDamage(mp0.x, mp0.y - 30, RT("m.interrupted"), "#fde047", true); return; } // สตั๊น/แข็ง ขัดท่าได้
       monsterAttackAnim(m, true);
-      if (art) { art.strike(); sfx.skill(`${m.art}_${pattern}_hit`); } else { ringEffect(cp.x, cp.y + 8, col); burst(cp.x, cp.y, col); }
+      if (art) { art.strike(); sfx.skill(art.id + "_hit"); } else { ringEffect(cp.x, cp.y + 8, col); burst(cp.x, cp.y, col); }
       shakeCam(190, 0.01);
       if (playerDead) return;
       if (Math.hypot(myX - cx, myY - cy) > R * 0.9) return; // หนีพ้นวงทัน
@@ -3833,7 +3830,7 @@
 
   function monsterHitsPlayer(m) {
     monsterAttackAnim(m);
-    if (m.boss) fx.boss(m.art, "hit", () => m.alive && bossPos(m));
+    if (m.boss) fx.boss(m.art || m.area, "hit", () => m.alive && bossPos(m));
     const cfg = MONSTER_TYPES[m.kind];
     // เตือนก่อนโจมตี: เครื่องหมาย ! + ตัวย่อรวบแรง
     const w0 = toIso(m.x, m.y);

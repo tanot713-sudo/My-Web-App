@@ -92,15 +92,15 @@ class Skin:
         return n.outputs[0], n.outputs[1]
 
 
-def ice_skin():
-    """น้ำแข็งใส: โคนน้ำเงินลึก ยอดขาว ข้างในขุ่นเป็นริ้ว สันรับแสง"""
-    s = Skin("ice")
+def ice_skin(root=(0.004, 0.045, 0.13), name="ice"):
+    """น้ำแข็งใส: โคนน้ำเงินลึก ยอดขาว ข้างในขุ่นเป็นริ้ว สันรับแสง · root = สีโคน"""
+    s = Skin(name)
     sep = s.add("SeparateXYZ")
     s.put(sep.inputs[0], s.add("TexCoord").outputs["Generated"])
     haze = s.noise(16, 5)
     f = s.facing(0.35)
     k = s.calc("ADD", s.calc("MULTIPLY", sep.outputs[2], 0.62), s.calc("MULTIPLY", haze, 0.42))
-    s.set(Base_Color=s.ramp(k, (0.12, (0.004, 0.045, 0.13)), (0.4, (0.03, 0.2, 0.36)), (0.66, (0.24, 0.6, 0.72)), (0.92, (0.86, 0.97, 1.0))), Roughness=0.1, IOR=1.32, Transmission_Weight=0.5)
+    s.set(Base_Color=s.ramp(k, (0.12, root), (0.4, (0.03, 0.2, 0.36)), (0.66, (0.24, 0.6, 0.72)), (0.92, (0.86, 0.97, 1.0))), Roughness=0.1, IOR=1.32, Transmission_Weight=0.5)
     s.set(Emission_Color=s.ramp(f, (0.0, (0.0, 0.05, 0.16)), (0.6, (0.03, 0.22, 0.42)), (1.0, (0.62, 0.92, 1.0))), Emission_Strength=0.42, Alpha=s.span(f, 0.0, 0.7, 0.86, 1.0))
     s.bump(s.noise(30, 4), 0.35, 0.01)
     return s.m
@@ -344,6 +344,20 @@ def cliff_skin():
     return s.m
 
 
+def scale_skin():
+    """ครีบน้ำแข็งของมกร: ลายเกล็ดนูนตามกลีบ โคนแดงดำ ปลายขาว"""
+    s = Skin("fin")
+    t, v = s.leaf()
+    row = s.calc("ABSOLUTE", s.calc("SINE", s.calc("MULTIPLY", t, 26.0)))
+    col = s.calc("ABSOLUTE", s.calc("SINE", s.calc("ADD", s.calc("MULTIPLY", v, 11.0), s.calc("MULTIPLY", t, 13.0))))
+    net = s.calc("MULTIPLY", row, col)
+    k = s.calc("ADD", s.calc("MULTIPLY", t, 0.8), s.calc("MULTIPLY", net, 0.24))
+    s.set(Base_Color=s.ramp(k, (0.04, (0.1, 0.004, 0.012)), (0.26, (0.012, 0.1, 0.24)), (0.6, (0.06, 0.4, 0.62)), (0.95, (0.85, 0.97, 1.0))), Roughness=0.16)
+    s.set(Emission_Color=s.ramp(k, (0.0, (0.1, 0.0, 0.005)), (0.4, (0.0, 0.08, 0.2)), (1.0, (0.4, 0.8, 1.0))), Emission_Strength=0.4)
+    s.bump(net, 0.8, 0.04)
+    return s.m
+
+
 def cliff(h, r, skin, rng, sides=7):
     """แผ่นหินผาแตกเป็นชั้น ขอบบิ่น ยอดหักเฉียง"""
     a0 = rng.random()
@@ -471,6 +485,47 @@ def main():
                 q = 2.1 * k + i
                 stand(cliff((7 + 2 * k) * U, 4 * U, skin, r2, 5), math.cos(q) * r, math.sin(q) * r * 0.8, 0.5, q)
             st.shoot(out / f"cliff_{i}.png", 76, 110)
+            st.clear()
+    if "blade" in want:  # คลังศาสตราถล่ม: ดาบ หอก ขวานเหล็กดำปักดิน ด้ามพันผ้าแดง
+        iron = Skin("iron")
+        rust = iron.noise(14, 5)
+        iron.set(Base_Color=iron.ramp(rust, (0.3, (0.12, 0.105, 0.115)), (0.7, (0.5, 0.46, 0.47))), Metallic=0.55, Roughness=iron.span(rust, 0.3, 0.7, 0.28, 0.6))
+        cloth = Skin("cloth")
+        cloth.set(Base_Color=(0.42, 0.02, 0.025), Roughness=0.9)
+
+        def slab(pts, thick, mat):
+            """แผ่นขึ้นรูปจากโครงด้านหน้า (x, z) สันกลางหนา ขอบบาง"""
+            cx, cz = sum(x for x, _ in pts) / len(pts), sum(z for _, z in pts) / len(pts)
+            v = [Vector((x * U, 0, z * U)) for x, z in pts] + [Vector((cx * U, s * thick * U, cz * U)) for s in (-1, 1)]
+            n = len(pts)
+            return mesh("slab", v, [(k, (k + 1) % n, n) for k in range(n)] + [((k + 1) % n, k, n + 1) for k in range(n)], (mat.m,))
+
+        sword = [slab([(-3.4, 0), (3.4, 0), (4.4, 24), (2.8, 34), (-2.8, 34)], 2.0, iron), slab([(-9, 34), (9, 34), (11, 38), (0, 36.5), (-11, 38)], 2.6, iron), slab([(-1.5, 36), (1.5, 36), (1.5, 50), (-1.5, 50)], 1.5, cloth), slab([(-3, 50), (0, 48), (3, 50), (0, 56)], 2.4, iron)]
+        for i, parts in enumerate((sword, None, None)):
+            if i == 1:  # หอกปลายกนก
+                parts = [slab([(-2, 0), (2, 0), (2, 50), (-2, 50)], 2, cloth), slab([(-1.5, 48), (-7, 53), (-3, 57), (-4.6, 63), (0, 78), (4.6, 63), (3, 57), (7, 53), (1.5, 48)], 2.0, iron)]
+            if i == 2:  # ขวานศึก
+                parts = [slab([(-2.1, 0), (2.1, 0), (2.1, 48), (-2.1, 48)], 2, cloth), slab([(0, 30), (12, 24), (16, 34), (12, 46), (0, 41)], 2.2, iron), slab([(0, 32), (-9, 28), (-8, 36), (-10, 43), (0, 40)], 2.0, iron)]
+            for o in parts:
+                o.matrix_world = Matrix.Translation((0, 0, -3 * U)) @ Matrix.Rotation((0.26, 0.38, 0.2)[i], 4, "Y") @ Matrix.Rotation(0.45, 4, "Z")
+            st.shoot(out / f"blade_{i}.png", 90, 160)
+            st.clear()
+    if "rime" in want:  # ผลึกกระบองของ Kumbhan Chieftain: แท่งดิบโคนแดงดำ เอนไปทางขวา
+        raw, r2 = ice_skin((0.13, 0.004, 0.012), "rime"), random.Random(23)
+        for i, (h, r, lean) in enumerate(((50, 8, 0.22), (42, 8.5, 0.34), (34, 7, 0.14), (25, 7, 0.42))):
+            stand(splinter(h * U, r * U, raw, r2), 0, 0).matrix_world = Matrix.Translation((0, 0, -2 * U)) @ Matrix.Rotation(lean, 4, "Y") @ Matrix.Rotation(0.6 * i, 4, "Z")
+            for k in range(5):
+                q = k / 5 * math.tau + i
+                stand(splinter(h * r2.uniform(0.3, 0.62) * U, r * 0.55 * U, raw, r2), math.cos(q) * r * 0.9, math.sin(q) * r * 0.6, r2.uniform(0.35, 0.75), q)
+            st.shoot(out / f"rime_{i}.png", 76, 110)
+            st.clear()
+    if "floe" in want:  # ครีบน้ำแข็งของมกร: กลีบโค้งซ้อนสามเหมือนครีบหาง
+        fin, r2 = scale_skin(), random.Random(31)
+        for i, (h, wd) in enumerate(((54, 19), (45, 20), (36, 16), (27, 15))):
+            for k, (tu, sc, le) in enumerate(((0.0, 1.0, 1.25), (0.75, 0.72, 1.05), (-0.8, 0.62, 0.95), (2.6, 0.45, 1.0))):
+                o = petal(h * sc * U, wd * sc * U, -0.75, le + r2.uniform(-0.08, 0.08), fin)
+                o.matrix_world = Matrix.Translation((0, (0.02 * k - 0.03) * 1.0, -2 * U)) @ Matrix.Rotation(tu - 0.35, 4, "Z")
+            st.shoot(out / f"floe_{i}.png", 90, 110)
             st.clear()
     if "bloom" in want:  # ดาราดับโลกา: กลีบบัวหินไฟแย้มออกจากหลุม นอนราบกับพื้น
         slab = slab_skin()

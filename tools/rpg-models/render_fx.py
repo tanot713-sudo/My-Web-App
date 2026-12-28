@@ -478,7 +478,7 @@ def rim_of(x, foot):
     return foot * 0.34 * np.sqrt(np.clip(1 - (x / foot) ** 2, 0, 1)) - foot * 0.1
 
 
-def blaze(name, seed, w, h, leaves, foot, n=8):
+def blaze(name, seed, w, h, leaves, foot, n=8, stops=FIRE):
     """เปลวไฟยืนบนพื้น ลิ้นไฟเป็นตัวกนก: ร้อนขาวที่โคน แดงเข้มที่ปลายม้วน บิดตามลมร้อน แล้วขาดเป็นริ้วลอยขึ้น · จุดกลางภาพ = กลางวงไฟบนพื้น foot = ครึ่งกว้างของวง"""
     W, H = w, h * 2  # ครึ่งล่างว่างไว้ให้จุดกลางภาพอยู่ที่พื้น
     X, Y = grid(W, H)
@@ -511,9 +511,9 @@ def blaze(name, seed, w, h, leaves, foot, n=8):
             z = my + 26 * t + 5 * ph
             heat = np.maximum(heat, 0.8 * np.exp(-(((X - mx - 4 * math.sin(6 * t + 9 * ph)) ** 2 + (Y + z) ** 2) / (0.8 * r) ** 2)) * math.sin(math.pi * min(1, t * 0.9 + 0.1)))
         al = np.maximum(al, np.clip(heat * 1.4 - 0.5, 0, 1))
-        im = paint(heat, al * smooth(2.0, -5, Y - base + 5 * (rip - 0.5)), FIRE)
+        im = paint(heat, al * smooth(2.0, -5, Y - base + 5 * (rip - 0.5)), stops)
         halo = blur(al, 5) * 0.34 * (1 - 0.7 * gone)
-        out[f"{name}_{i}"] = over(paint(np.full_like(al, 0.3), halo * smooth(5, -2, Y - base), FIRE), im)
+        out[f"{name}_{i}"] = over(paint(np.full_like(al, 0.3), halo * smooth(5, -2, Y - base), stops), im)
     return out
 
 
@@ -1222,7 +1222,7 @@ def coal():
 MAUL = [(-33, 0.6, 13.9, 85, -32, 5, 109), (0, 4.4, 13.8, 82.6, -25.7, 2.8, 108.6), (33, 34.5, 14.3, 58.2, 65.1, 17.1, 85.4), (67, 45.6, 5.9, 40.8, 82.4, -2.9, 21.3)]
 
 
-def haul(path, d, now, keep, stops, size=(210, 260), seed=411):
+def haul(path, d, now, keep, stops, size=(210, 260), seed=411, fat=9.5):
     """ทางหัวกระบอง: แถบหนักหัวกว้าง ขอบนอกดำ ในแดง ขาดเป็นริ้วทางหาง (ไม่ใช่คมบางแบบดาบ)"""
     w, h = size
     t = np.array([p[0] for p in path], float)
@@ -1245,7 +1245,7 @@ def haul(path, d, now, keep, stops, size=(210, 260), seed=411):
             P[i, j] = (c * f - s * r + w / 2) * 2 * SS, ((s * f + c * r) * 0.5 - z + h / 2) * 2 * SS
         age = max(0.0, 1 - (now - q) / keep)  # หัวกระบองเป็นก้อน: มองทางสันก็ยังหนา
         for k, v in ((1.0, 0.1), (0.75, 0.32), (0.42, 0.56)):
-            b, (x, y) = 9.5 * k * age**0.6 * 2 * SS, P[i, 11]
+            b, (x, y) = fat * k * age**0.6 * 2 * SS, P[i, 11]
             box = (x - b, y - b, x + b, y + b)
             da.ellipse(box, fill=int(255 * min(1, 0.25 + age)))
             dh.ellipse(box, fill=int(255 * v * age))
@@ -1287,7 +1287,7 @@ def rent(ln, wd, seed, size):
 
 
 def badlands(a):
-    """Red Cliff Yaksha: หน้ายักษ์ทวารบาลสลักในรอยแตก (yak) รอยผ่าผา (rent) แผ่นผาแดงผุด (cliff) รอยกวาดกระบอง (score) คลื่นคม (reap) ทางกระบอง (maul)"""
+    """Red Cliff Yaksha: หน้ายักษ์ทวารบาลสลักในรอยแตก (yak) รอยผ่าผา (rent) แผ่นผาแดงผุด (cliff) ทางกระบอง (maul)"""
     out = {k: relic(a.relics, k) for k in ("cliff_0", "cliff_1", "cliff_2", "cliff_3")}
 
     w = 176  # หน้ายักษ์มองตรง ยืดแนวตั้งชดเชยพื้นที่แบนครึ่งหนึ่ง
@@ -1322,6 +1322,23 @@ def badlands(a):
     out["rent_0"] = over(black(np.clip(wide * 1.3 + blur(c, 5) * 0.7, 0, 0.92)), np.dstack([np.full((*c.shape, 3), (0.5, 0.17, 0.09), np.float32), np.clip(wide - c, 0, 1) * 0.55]))
     out["rent_1"] = ember(c, 1.0, BLOOD, 0.62, 0.32)
 
+    for d in range(8):
+        for i, now in enumerate((26, 52, 74, 104)):
+            out[f"maul{d}_{i}"] = half(haul(MAUL, d, now, 78, BLOOD))
+    return out
+
+
+def common(a):
+    """ท่ากลางของบอสทุกตัว: ทุบสะท้านดิน (quake = ดอกกนกแตกในวง 80) กวาดล้างไพรี (score, reap) และศาสตราปักดินของคลังอาวุธ (blade)"""
+    out = {k: relic(a.relics, k) for k in ("blade_0", "blade_1", "blade_2")}
+    w = 176
+    r = np.hypot(*grid(w, w))
+    petals = around(8, 16, 46, 0.8, 0.3, 0.1)
+    rays = around(16, 34, 42, 0.3, 0.07, 0.05, 0.5)
+    g = np.maximum.reduce([carve(petals, w, 1.6), carve(around(16, 57, 20, -0.9, 0.28, -0.3), w, 1.2), blur(shapes(w, w, rays), 0.3) * 0.85, smooth(11, 5, r)]) * smooth(79, 75, r) * np.maximum(worn(w, 406, 0.04, 0.28), 0.45)
+    out["quake_0"] = over(lay(black(blur(g, 6) * 0.8)), lay(relief(g, blur(shapes(w, w, petals), 2.2) * 0.8, 0.74, 1.15)))
+    out["quake_1"] = lay(ember(g, 1.0, BLOOD, 0.5, 0.3))
+
     w = 252  # กวาดล้างไพรี: ร่องกระบองสามชุดวนออกจากตัว ปลายแตกเป็นกนก อยู่ในวง 122 หน่วย
     X, Y = grid(w, w)
     r = np.hypot(X, Y)
@@ -1355,15 +1372,11 @@ def badlands(a):
     body = np.maximum(q, f * 0.9)
     heat = np.clip(q * (0.25 + 0.75 * np.exp(-(((r - mid - wd * 0.35) / (wd * 0.42 + 0.5)) ** 2)) * (0.45 + 0.75 * streak)) + 0.34 * f, 0, 1)
     out["reap_0"] = half(over(black(blur(body, 3) * 0.8), paint(heat, body * 0.95, BLOOD)))
-
-    for d in range(8):
-        for i, now in enumerate((26, 52, 74, 104)):
-            out[f"maul{d}_{i}"] = half(haul(MAUL, d, now, 78, BLOOD))
     return out
 
 
 SETS = {
-    "foe": lambda a: {**warn(), **coal(), **{k: v for k, v in mane().items() if k.startswith("shock")}},
+    "foe": lambda a: {**warn(), **coal(), **common(a), **{k: v for k, v in mane().items() if k.startswith("shock")}},
     "boss_badlands": badlands,
     "rogue": rogue,
     "archer": archer,
@@ -1401,7 +1414,9 @@ def main():
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    for name, make in SETS.items():
+    import fx_bosses  # ไฟล์นั้นใช้พู่กันจากไฟล์นี้ จึงโหลดตอนรัน
+
+    for name, make in {**SETS, **fx_bosses.SETS}.items():
         if a.only and name not in a.only.split(","):
             continue
         items = {}

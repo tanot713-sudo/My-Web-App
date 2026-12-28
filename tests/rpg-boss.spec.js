@@ -61,3 +61,62 @@ test('Red Cliff Yaksha: ชื่อท่า วงเตือน จังห
   expect([r.deadName, r.deadArt]).toEqual(['', 0]);
   expect(errors).toEqual([]);
 });
+
+test('บอสทุกตัว: วงเตือนตรงระยะโดน จังหวะเดิม ภาพประจำท่ามาตอนฟาดและคืนหมด (โลก ปราสาท ถ้ำ แมพ)', async ({ page }) => {
+  test.setTimeout(150000);
+  /** @type {string[]} */ const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.setViewportSize({ width: 1100, height: 760 });
+  await page.goto('/rpg.html?debug=1');
+  await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
+  await page.waitForFunction(() => !/** @type {any} */ (window).__rpgDebug.scene().load.isLoading());
+  await page.addScriptTag({ path: path.join(__dirname, 'fixtures', 'rpg-driver.js') });
+  await page.waitForFunction(() => /** @type {any} */ (window).T.ready);
+  await page.evaluate(() => {
+    const T = /** @type {any} */ (window).T, D = T.D; T.target(null); T.pics = [];
+    const step = T.step; T.step = (/** @type {number} */ ms) => { D.chars().hp = 1e4; step(ms); }; // บอสระดับสูงตีตัวเลเวลต่ำตายในทีเดียว
+    const add = T.scene.add, image = add.image, sprite = add.sprite, seen = (/** @type {any} */ o, /** @type {any} */ k) => { if (/^fx_(foe|boss_)/.test(k)) T.pics.push(o); return o; };
+    add.image = function (/** @type {any[]} */ ...a) { return seen(image.apply(this, a), a[2]); }; add.sprite = function (/** @type {any[]} */ ...a) { return seen(sprite.apply(this, a), a[2]); };
+    const text = add.text; T.hurt = 0; add.text = function (/** @type {any[]} */ ...a) { if (/^-\d/.test(a[2])) T.hurt++; return text.apply(this, a); };
+    T.live = (/** @type {RegExp} */ re) => T.pics.filter((/** @type {any} */ o) => o.scene && (re.test(o.frame.name) || re.test(o.texture.key)));
+    T.stand = (/** @type {any} */ B, /** @type {number} */ dist) => {
+      for (const m of D.monsters()) if (m !== B) Object.assign(m, { alive: false, respawnAt: 1e18 });
+      const put = () => { if (B) Object.assign(B, { alive: true, hp: 1e6, maxHp: 1e6, x: B.homeX, y: B.homeY, nextAtk: 1e18, stunUntil: 0, telegraphing: false }); D.tp(B ? B.homeX + dist : 312.6, B ? B.homeY : 66); D.chars().hp = 1e4; };
+      put(); T.run(3000, 50); put(); T.run(100); put(); T.hurt = 0;
+    };
+    T.strike = (/** @type {any} */ B, /** @type {string} */ p, /** @type {number} */ R, /** @type {string} */ sheet) => {
+      T.stand(B, 0.7); T.pics.length = 0; const t0 = T.now(); D.telegraph(B, p); T.step(16);
+      const e = T.live(/^warn_0/), q = D.iso(B.homeX + (p === 'sweep' ? 0 : 0.7), B.homeY), o = /** @type {any} */ ({ rings: e.length, edge: e.length && e[0].scaleX * 160 / (R * 0.9 * 45.2548), off: e.length && Math.hypot(e[0].x - q.x, e[0].y - q.y), early: T.live(/^maul/).length });
+      T.until(() => T.hurt, 3000, 8); o.hitAt = T.now() - t0; T.run(160); o.art = T.live(new RegExp('^fx_' + sheet + '$')).length; o.left = T.live(/^warn/).length; T.run(3000, 25); o.after = T.live(/./).length; return o;
+    };
+  });
+  const boss = (/** @type {string} */ k) => k.length === 2 ? `m.boss && m.area === '${k}'` : `m.art === 'boss_${k}'`;
+  /** @type {[string, string, string[]][]} */ const all = [...['snow', 'desert', 'north', 'swamp', 'volcano', 'frost', 'wastes', 'abyss'].map((k) => /** @type {[string, string, string[]]} */ ([k, 'boss_' + k, ['slam', 'sweep']])),
+    ['d1', 'boss_north', ['slam']], ['d1', 'foe', ['sweep']], ['d2', 'foe', ['slam', 'sweep']], ['c1', 'boss_wastes', ['sweep']], ['c2', 'boss_snow', ['slam']]];
+  for (const [k, sheet, moves] of all) {
+    await page.evaluate(([k, f]) => { const T = /** @type {any} */ (window).T; if (k.length === 2) T.D.maps.setArea(k); T.B = T.D.monsters().find(new Function('m', 'return ' + f)); T.stand(T.B, 0.7); }, [k, boss(k)]);
+    await page.waitForFunction((s) => { const T = /** @type {any} */ (window).T; T.step(16); return T.scene.textures.exists('fx_' + s) && (T.B.area || !T.B.art || T.B.artOn); }, sheet);
+    for (const p of moves) {
+      const o = await page.evaluate(([p, R, s]) => { const T = /** @type {any} */ (window).T; return T.strike(T.B, p, R, s); }, /** @type {[string, number, string]} */ ([p, p === 'sweep' ? 3 : 2, sheet])), id = k + ' ' + p + ' ';
+      expect(o.rings, id).toBe(2); expect(o.edge, id + 'ขอบวง').toBeCloseTo(1, 2); expect(o.off, id + 'กลางวง').toBeLessThan(1); expect(o.early, id + 'ยังไม่ฟาด').toBe(0);
+      expect(o.hitAt, id + 'จังหวะ').toBeGreaterThanOrEqual(1000); expect(o.hitAt, id).toBeLessThan(1050);
+      expect(o.art, id + 'ภาพประจำท่า').toBeGreaterThan(0); expect([o.left, o.after], id + 'ภาพคืนหมด').toEqual([0, 0]);
+    }
+  }
+  // Tyrant King (d3) ออกท่าเอง 0.9 วิ โดนที่ 1.7 ช่อง · บอสแมพ: วงระเบิดและทางพุ่งเท่าระยะโดน
+  const r = await page.evaluate(async () => {
+    const T = /** @type {any} */ (window).T, D = T.D, out = /** @type {any} */ ({}); T.stand(null, 0); D.maps.setArea('d3'); T.stand(null, 0); T.pics.length = 0;
+    T.until(() => T.live(/^warn_0/).length, 6000, 16); const e = T.live(/^warn_0/)[0], q = D.iso(312.6, 66), t0 = T.now();
+    out.king = [e.scaleX * 160 / (1.7 * 45.2548), Math.hypot(e.x - q.x, e.y - q.y)]; T.until(() => T.hurt, 2000, 8); out.kingAt = T.now() - t0;
+    D.maps.configure({ tier: 6, seed: 12345, uid: 500, mods: [] }); D.maps.setArea('mp1'); const B = D.monsters().find((/** @type {any} */ m) => m.boss && m.area === 'mp1');
+    T.stand(B, 0.7); T.pics.length = 0; T.hurt = 0; let t1 = T.now(); D.telegraph(B, 'barrage'); T.step(16); T.step(16); const b = T.live(/^warn_0/)[0]; out.blast = b.scaleX * 160 / (1.25 * 0.9 * 45.2548); T.until(() => T.hurt, 2000, 8); out.blastAt = T.now() - t1;
+    const near = (/** @type {number} */ side) => { T.stand(B, 2); const x = B.homeX - 2; D.tp(x, B.homeY); T.hurt = 0; D.telegraph(B, 'charge'); T.run(500); D.tp(x, B.homeY + side); T.run(900); return T.hurt > 0; };
+    out.lane = [near(1.05), near(1.3)]; T.stand(B, 0.7); T.run(3000, 25); out.after = T.live(/./).length; return out;
+  });
+  expect(r.king[0]).toBeCloseTo(1, 2); expect(r.king[1]).toBeLessThan(1); expect(r.kingAt).toBeGreaterThan(860); expect(r.kingAt).toBeLessThan(940);
+  expect(r.blast).toBeCloseTo(1, 2); expect(r.blastAt).toBeGreaterThanOrEqual(900); expect(r.blastAt).toBeLessThan(960);
+  expect(r.lane).toEqual([true, false]); expect(r.after).toBe(0);
+  expect(errors).toEqual([]);
+});

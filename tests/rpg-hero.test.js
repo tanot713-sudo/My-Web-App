@@ -47,11 +47,18 @@ test("เอฟเฟกต์: ทุกชุดมีไฟล์ และ�
   for (const [n, c] of Object.entries(F.FRAMES)) for (let i = 0; i < c; i++) assert.ok(all[`${n}_${i}`], `${n}_${i}`);
   for (const n of ["crack_0", "crack_1", "scratch_0", "scratch_1", "mane_0", "mane_1", "yant_0", "glow_0", "spark_0", "grass_0", "grass_1", "rock_5", "burn_0", "burn_1", "frost_0", "frost_1", "dew_0", "dew_1", "lotus_0", "lotus_1", "lance", "spire_b", "spire_f", "shard_3", "glint_0", "petal_0", "arrow", "fall_0", "stick_0", "stick_2", "pock_0", "plume_0", "swirl_0", "swirl_1", "cloud_0", "cloud_1", "eye_0", "eye_1", "coil_0", "coil_1", "veil_0", "veil_1", "seal_0", "seal_1", "warn_0", "warn_1", "coal_0", "dent_0", "dent_1", "yak_0", "yak_1", "rent_0", "rent_1", "score_0", "score_1", "reap_0", "cliff_0", "cliff_1", "cliff_2", "cliff_3"].concat(...[0, 1, 2, 3, 4, 5, 6, 7].map((d) => [`skid_${d}`, `tusk_${d}_0`, `tusk_${d}_1`, `tusk_${d}_2`]), [1, 2, 3].flatMap((d) => [`lion_${d}_0`, `lion_${d}_1`]), Array.from({ length: 16 }, (_, d) => [`gouge${d}_0`, `gouge${d}_1`]).flat(), [1, 2].flatMap((d) => [0, 1, 2].map((i) => `khrut_${d}_${i}`)), Array.from({ length: 16 }, (_, d) => [`rift${d}_0`, `rift${d}_1`]).flat(), [0, 1, 2].flatMap((i) => [`ph_naga_0_${i}`, `ph_naga_1_${i}`, `ph_naga_2_${i}`, `ph_yama_1_${i}`, `ph_yama_2_${i}`, ...[0, 1, 2, 6, 7].map((d) => `ph_maya_${d}_${i}`)]))) assert.ok(all[n], n);
 });
+test("เอฟเฟกต์บอส: ทุกแผ่นมีเฟรมของตัวเองครบ (ชื่อซ้ำกันข้ามแผ่นได้ จึงตรวจทีละแผ่น)", () => {
+  const n = (k, c) => Array.from({ length: c }, (_, i) => `${k}_${i}`), own = { snow: [...n("rime", 4), "reap_0"], desert: ["wing_0", ...n("plume", 2)], north: [...n("arm", 5), ...n("hand", 4)], swamp: ["coil_0", ...n("wave", 6), ...n("jet", 6)], volcano: [...n("wave", 6), ...n("jet", 6), ...n("fury", 6)], frost: [...n("floe", 4), ...n("wave", 6), "reap_0"], wastes: ["wing_0", ...n("plume", 2)], abyss: ["maw_0", "chak_0", "reap_0"], badlands: ["yak_0", "yak_1"] };
+  for (const [k, list] of Object.entries(own)) { const f = JSON.parse(fs.readFileSync(path.join(__dirname, `../assets/rpg/fx/boss_${k}.json`), "utf8")).frames; for (const x of [...list, ...(k === "badlands" ? [] : ["seal_0", "seal_1", "ring_0", "ring_1"]), ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((d) => n("maul" + d, 4))]) assert.ok(f[x], `${k} ${x}`); }
+  const foe = JSON.parse(fs.readFileSync(path.join(__dirname, "../assets/rpg/fx/foe.json"), "utf8")).frames; for (const x of ["quake_0", "quake_1", "score_0", "score_1", "reap_0", ...n("blade", 3)]) assert.ok(foe[x], x);
+  for (const s of Object.values(globalThis.RpgFx.AREA)) assert.ok(globalThis.RpgFx.SETS.includes(s), s);
+});
 test("ชื่อท่าและชื่ออาชีพ: ครบสองภาษา ไม่ซ้ำกัน · เสียงประจำท่าของท่าที่มีภาพแล้วครบ", () => {
   const D = require("../rpg-content.js").DATA; require("../rpg-sfx.js");
   assert.equal(Object.keys(D.skill).length, 16);
   for (const g of [Object.values(D.skill).map((s) => s.name), Object.values(D.cls)]) for (const l of ["th", "en"]) { const n = g.map((x) => x[l]); assert.ok(n.every(Boolean)); assert.equal(new Set(n).size, n.length, l); }
-  for (const id of ["slam", "slam_hit", "sweep", "sweep_hit"]) assert.ok(globalThis.RpgSfx.MOVES["boss_badlands_" + id], id);
+  for (const k of ["foe", ...globalThis.RpgFx.SETS.filter((x) => /^boss_/.test(x))]) for (const id of ["slam", "slam_hit", "sweep", "sweep_hit"]) assert.ok(globalThis.RpgSfx.MOVES[k + "_" + id], k + id);
+  for (const id of ["d1_slam", "d2_slam", "c1_sweep", "c2_slam", "d3_slam"]) assert.ok(globalThis.RpgSfx.MOVES[id] && globalThis.RpgSfx.MOVES[id + "_hit"], id);
   for (const id of Object.keys(globalThis.RpgSprites.SKILL_POSE)) { const m = globalThis.RpgSfx.MOVES[id]; assert.ok(m && m.v > 0 && m.t.length + m.n.length > 2, id); }
 });
 test("ชื่อท่าบอส: ตรงตารางที่เจ้าของอนุมัติ (docs/rpg-classes-plan.md หัวข้อ 7) ครบสองภาษา ท่าใหญ่เป็นท่าที่บอสใช้จริง", () => {

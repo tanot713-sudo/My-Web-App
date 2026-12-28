@@ -58,10 +58,32 @@
     boss_badlands_slam_hit: { v: 0.8, t: [["sine", 170, 28, 0.75, 0.62, 0.05], ["triangle", 96, 40, 0.5, 0.34, 0.05], ["sine", 62, 34, 1.1, 0.24, 0.12, 9]],
       n: [["bandpass", 500, 1700, 0.06, 0.4, 0, 1], ["lowpass", 3200, 120, 0.7, 0.9, 0.05, 0.7], ["bandpass", 900, 260, 0.9, 0.45, 0.14, 1.1, 19], ["highpass", 3000, 1800, 0.5, 0.12, 0.3, 0.8, 27]] },
     // กวาดล้างไพรี: ลมหมุนพัดเข้าหากระบอง → ฟาดแล้วลมคมวิ่งครบรอบตัว
-    boss_badlands_sweep: { v: 0.9, t: [["sawtooth", 120, 84, 0.95, 0.13, 0, 24], ["sine", 70, 120, 0.95, 0.2, 0]], n: [["bandpass", 260, 760, 0.98, 0.5, 0, 1.2, 9]] },
-    boss_badlands_sweep_hit: { v: 1, t: [["sine", 210, 44, 0.4, 0.5, 0.04], ["triangle", 620, 180, 0.42, 0.08, 0.06]],
+    foe_sweep: { v: 0.9, t: [["sawtooth", 120, 84, 0.95, 0.13, 0, 24], ["sine", 70, 120, 0.95, 0.2, 0]], n: [["bandpass", 260, 760, 0.98, 0.5, 0, 1.2, 9]] },
+    foe_sweep_hit: { v: 1, t: [["sine", 210, 44, 0.4, 0.5, 0.04], ["triangle", 620, 180, 0.42, 0.08, 0.06]],
       n: [["bandpass", 420, 2900, 0.22, 0.85, 0, 1.2], ["bandpass", 2600, 340, 0.34, 0.7, 0.18, 1.2], ["lowpass", 1500, 160, 0.5, 0.5, 0.05, 0.7]] },
   };
+  // เสียงบอสประกอบจากสองส่วน: เสียงง้าง (โทนคำราม a→b Hz กับลม c→d Hz ยาว 1 วิ) และเสียงฟาด = แรงกระแทกกลาง + เนื้อเสียงของวัสดุ
+  const charge = (v, a, b, c, d, trem) => ({ v, t: [["sawtooth", a, b, 0.98, 0.15, 0, trem], ["sine", a * 0.7, b * 0.6, 0.98, 0.26, 0]], n: [["bandpass", c, d, 0.98, 0.48, 0, 1.1, trem * 0.7]] });
+  const thud = (v, big, t, n) => ({ v, t: [["sine", 178, 30, big ? 0.75 : 0.5, 0.56, 0.05], ["triangle", 100, 42, 0.4, 0.28, 0.05], ...t], n: [["lowpass", big ? 3000 : 2200, 130, big ? 0.7 : 0.5, 0.7, 0.05, 0.7], ...n] });
+  const ICE = [["sine", 2093, 2070, 0.7, 0.07, 0.08, 9], ["sine", 3136, 3100, 0.5, 0.05, 0.14], ["triangle", 1568, 1540, 0.45, 0.05, 0.2]], CRACK = [["highpass", 5200, 2600, 0.24, 0.42, 0.06, 0.9], ["bandpass", 3600, 1500, 0.5, 0.2, 0.2, 2, 29]];
+  const WHOOSH = [["bandpass", 420, 2700, 0.24, 0.8, 0, 1.2], ["bandpass", 2500, 320, 0.4, 0.66, 0.2, 1.2]], FEATHER = [["bandpass", 700, 2200, 0.5, 0.55, 0, 1.4, 14], ["highpass", 2600, 4200, 0.4, 0.14, 0.12, 0.8, 21]];
+  const WATER = [["bandpass", 340, 1500, 0.3, 0.75, 0.02, 1, 7], ["lowpass", 2600, 300, 0.9, 0.6, 0.16, 0.8, 11]], FLAME = [["bandpass", 500, 1500, 0.14, 0.6, 0.02, 0.8], ["lowpass", 1900, 360, 0.95, 0.75, 0.1, 0.7, 13]];
+  const MOAN = [["sine", 233, 174, 0.9, 0.12, 0.1, 6], ["sine", 277, 220, 1, 0.08, 0.18, 7]], VOID = [["sine", 52, 34, 1.2, 0.42, 0.06, 5], ["sine", 392, 370, 1, 0.05, 0.16, 8], ["sine", 554, 540, 0.9, 0.035, 0.22, 7]], ROAR = [["sawtooth", 150, 62, 0.8, 0.2, 0.04, 27], ["sawtooth", 98, 48, 0.9, 0.16, 0.08, 19]];
+  const IRON = [["triangle", 1480, 1380, 0.6, 0.09, 0.14], ["triangle", 2210, 2050, 0.5, 0.06, 0.24], ["triangle", 1130, 1080, 0.7, 0.07, 0.33]];
+  Object.assign(MOVES, {
+    foe_slam: charge(0.7, 62, 120, 190, 600, 14), foe_slam_hit: thud(0.8, 1, [], [["bandpass", 900, 260, 0.7, 0.35, 0.14, 1.1, 19]]),
+    boss_snow_slam: charge(0.7, 66, 124, 700, 1500, 11), boss_snow_slam_hit: thud(0.7, 0, ICE, CRACK), boss_snow_sweep: charge(0.85, 90, 70, 380, 1100, 15), boss_snow_sweep_hit: thud(0.66, 1, ICE, [...WHOOSH, ...CRACK]),
+    boss_desert_slam: charge(0.75, 104, 172, 900, 1900, 26), boss_desert_slam_hit: thud(0.85, 0, [["sawtooth", 320, 130, 0.3, 0.12, 0.03, 31]], FEATHER), boss_desert_sweep: charge(0.85, 120, 196, 420, 1400, 9), boss_desert_sweep_hit: thud(0.78, 1, [["triangle", 880, 860, 0.7, 0.06, 0.1, 6]], [...WHOOSH, ...FEATHER]),
+    boss_north_slam: charge(0.8, 74, 98, 260, 520, 6), boss_north_slam_hit: thud(0.85, 0, MOAN, [["bandpass", 600, 300, 0.9, 0.4, 0.1, 1.4, 8]]), boss_north_sweep: charge(0.9, 88, 116, 300, 800, 5), boss_north_sweep_hit: thud(0.8, 1, [...MOAN, ["sine", 349, 262, 1.1, 0.07, 0.3, 6]], [["bandpass", 340, 1300, 0.4, 0.6, 0, 1.2, 9], ["bandpass", 1300, 300, 0.6, 0.45, 0.36, 1.4, 9]]),
+    boss_swamp_slam: charge(0.75, 84, 140, 480, 1300, 21), boss_swamp_slam_hit: thud(0.82, 0, [["sine", 620, 180, 0.24, 0.12, 0.05]], WATER), boss_swamp_sweep: charge(0.85, 70, 126, 420, 1000, 18), boss_swamp_sweep_hit: thud(0.78, 1, [["sine", 460, 120, 0.4, 0.12, 0.1]], [...WHOOSH, ...WATER]),
+    boss_volcano_slam: charge(0.72, 72, 150, 300, 1100, 24), boss_volcano_slam_hit: thud(0.72, 1, ROAR, FLAME), boss_volcano_sweep: charge(0.8, 80, 160, 240, 900, 27), boss_volcano_sweep_hit: thud(0.72, 0, [...ROAR, ["sawtooth", 210, 90, 0.9, 0.1, 0.05, 33]], [["bandpass", 420, 1200, 0.5, 0.6, 0, 1, 23], ...FLAME]),
+    boss_frost_slam: charge(0.75, 78, 118, 800, 1700, 13), boss_frost_slam_hit: thud(0.8, 0, ICE, CRACK), boss_frost_sweep: charge(0.85, 64, 110, 300, 1300, 8), boss_frost_sweep_hit: thud(0.74, 1, ICE, [...WATER, ["bandpass", 420, 2400, 0.3, 0.6, 0, 1.2], CRACK[0]]),
+    boss_wastes_slam: charge(0.75, 128, 208, 700, 1600, 29), boss_wastes_slam_hit: thud(0.85, 0, [["sawtooth", 420, 190, 0.3, 0.1, 0.02, 36]], FEATHER), boss_wastes_sweep: charge(0.9, 96, 150, 360, 1700, 7), boss_wastes_sweep_hit: thud(0.76, 1, [], [...WHOOSH, ...FEATHER, ["bandpass", 520, 1500, 0.9, 0.5, 0.12, 1.3, 6]]),
+    boss_abyss_slam: charge(0.75, 58, 110, 420, 1200, 17), boss_abyss_slam_hit: thud(0.76, 0, [...VOID, ["triangle", 1760, 1320, 0.6, 0.06, 0.06, 24]], [["bandpass", 3200, 2100, 0.5, 0.24, 0.05, 2.4, 25]]), boss_abyss_sweep: charge(0.85, 104, 46, 900, 220, 9), boss_abyss_sweep_hit: thud(0.74, 1, VOID, [["bandpass", 2200, 260, 0.6, 0.7, 0, 1.2, 12], WHOOSH[1]]),
+    d1_slam: charge(0.8, 70, 92, 240, 560, 5), d1_slam_hit: thud(0.78, 1, MOAN, [["bandpass", 900, 260, 0.9, 0.4, 0.14, 1.1, 19]]), d2_slam: charge(0.75, 60, 124, 500, 1500, 20), d2_slam_hit: thud(0.74, 1, IRON, [["highpass", 3400, 2200, 0.6, 0.2, 0.12, 0.9, 27]]),
+    c1_sweep: charge(0.85, 130, 200, 900, 2400, 9), c1_sweep_hit: thud(0.72, 1, ICE, [...WHOOSH, ...FEATHER]), c2_slam: charge(0.72, 58, 116, 700, 1900, 12), c2_slam_hit: thud(0.74, 1, ICE, CRACK), d3_slam: charge(0.85, 96, 44, 800, 200, 8), d3_slam_hit: thud(0.76, 1, VOID, [["bandpass", 1800, 240, 0.7, 0.55, 0, 1.2, 12]]),
+  });
+  MOVES.boss_badlands_sweep = MOVES.foe_sweep; MOVES.boss_badlands_sweep_hit = MOVES.foe_sweep_hit; // กระบองใช้เสียงกวาดกลาง
   let noise = null;
   function hiss(ctx) {
     if (noise && noise.sampleRate === ctx.sampleRate) return noise;
