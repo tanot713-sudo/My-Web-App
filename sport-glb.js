@@ -62,17 +62,17 @@ export const hasGlb = (o) => !!SETS[o.wear] && SETS[o.wear].every((k) => files[k
 /* ระยะดึงเข้าหากล้องเฉพาะความลึก (ม.): เสื้อทับกางเกงเสมอ ผิวอยู่หลังผ้า */
 const PULL = { shirt: .02, collar: .028, sock: .004, band: .004 };
 const KEEP = ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'];
-function part(g, hands, pull) { // hands = [ขวา, ซ้าย] กำ/คลาย
+function part(g, hands, pull) { // hands = [ขวา, ซ้าย] 0 คลาย 1 กำปั้น 2 จับด้าม (ลำดับ morph ในไฟล์ + 1)
   const q = new T.BufferGeometry(), n = g.attributes.position.count, f = g.morphAttributes.position; q.setIndex(g.index);
   KEEP.forEach((k) => q.setAttribute(k, g.attributes[k] || new T.BufferAttribute(new Float32Array(n * 2), 2)));
   q.setAttribute('pull', new T.BufferAttribute(new Float32Array(n).fill(pull), 1));
-  if (f && (hands[0] || hands[1])) { const P = g.attributes.position.clone(), d = f[0]; for (let i = 0; i < n; i++) if (hands[P.getX(i) > 0 ? 1 : 0]) P.setXYZ(i, P.getX(i) + d.getX(i), P.getY(i) + d.getY(i), P.getZ(i) + d.getZ(i)); q.setAttribute('position', P); q.setAttribute('normal', bend(q, g)); }
+  if (f && (hands[0] || hands[1])) { const P = g.attributes.position.clone(); for (let i = 0; i < n; i++) { const d = f[hands[P.getX(i) > 0 ? 1 : 0] - 1]; if (d) P.setXYZ(i, P.getX(i) + d.getX(i), P.getY(i) + d.getY(i), P.getZ(i) + d.getZ(i)); } q.setAttribute('position', P); q.setAttribute('normal', bend(q, g)); }
   return q;
 }
 function bend(q, g) { // เส้นตั้งฉากใหม่เฉพาะจุดที่นิ้วขยับ ที่เหลือคงเดิมเพื่อไม่ให้เห็นรอยต่อชิ้น
-  const o = g.attributes.normal, d = g.morphAttributes.position[0], P = q.attributes.position, I = q.index.array, sum = {}, key = (i) => [P.getX(i), P.getY(i), P.getZ(i)].map((v) => Math.round(v * 1e5)).join(), a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
+  const o = g.attributes.normal, O = g.attributes.position, P = q.attributes.position, I = q.index.array, sum = {}, key = (i) => [P.getX(i), P.getY(i), P.getZ(i)].map((v) => Math.round(v * 1e5)).join(), a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
   for (let t = 0; t < I.length; t += 3) { a.fromBufferAttribute(P, I[t]); b.fromBufferAttribute(P, I[t + 1]).sub(a); c.fromBufferAttribute(P, I[t + 2]).sub(a); b.cross(c); for (let k = 0; k < 3; k++) { const w = key(I[t + k]); (sum[w] || (sum[w] = new T.Vector3())).add(b); } }
-  const N = o.clone(); for (let i = 0; i < o.count; i++) if (Math.hypot(d.getX(i), d.getY(i), d.getZ(i)) > 1e-4) { a.copy(sum[key(i)]).normalize(); N.setXYZ(i, a.x, a.y, a.z); } return N;
+  const N = o.clone(); for (let i = 0; i < o.count; i++) if (Math.hypot(P.getX(i) - O.getX(i), P.getY(i) - O.getY(i), P.getZ(i) - O.getZ(i)) > 1e-4) { a.copy(sum[key(i)]).normalize(); N.setXYZ(i, a.x, a.y, a.z); } return N;
 }
 
 function mat(kind, map, main, base) {
@@ -90,7 +90,7 @@ function mat(kind, map, main, base) {
 
 /** คนหนึ่งคน → [{ g: { hi, lo }, m }] วัสดุละชิ้น */
 export function buildGlb(o) {
-  const [bk, kk] = SETS[o.wear], B = files[bk], K = files[kk], hands = [!!(o.tool || o.fist || o.gloves), !!(o.fist || o.gloves)], out = [];
+  const [bk, kk] = SETS[o.wear], B = files[bk], K = files[kk], fist = o.fist || o.gloves ? 1 : 0, hands = [o.tool ? 2 : fist, fist], out = [];
   const make = (F, kind, ok, m) => {
     const key = [bk, kk, kind, kind === 'skin' ? hands.join() : ''].join(); if (!geos[key]) { const get = (lo) => { const L = Object.keys(F.m).filter((n) => /-lo$/.test(n) === lo && ok(n.replace(/-lo$/, ''))); return L.length ? mergeGeometries(L.map((n) => part(F.m[n], hands, PULL[n.replace(/-lo$/, '')] || (kind === 'skin' ? -.006 : 0)))) : null; }, hi = get(false); geos[key] = { hi, lo: get(true) || hi }; }
     out.push({ g: geos[key], m });

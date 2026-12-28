@@ -123,6 +123,19 @@ test('โมเดล Blender ทุกชุดชาย: ใช้จริง
   Object.entries(r).forEach(([k, v]) => { expect(v.slice(0, 2), k).toEqual([true, 0]); expect(v[2], k).toBeLessThan(32000); expect(v[2], k).toBeGreaterThan(15000); expect(v[3], k).toBeLessThan(6000); expect(v[4], k).toBeLessThan(.002); }); expect(Object.keys(r).length).toBe(10); expect(errors).toEqual([]);
 });
 
+test('มือจับไม้: นิ้วและฝ่ามือโอบรอบด้าม ด้ามไม่ทะลุหลังมือ', async ({ page }) => {
+  const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), T = M.T, out = {};
+    for (const s of ['badminton', 'table-tennis', 'tennis']) {
+      const k = M.kitOf(s, 'a', 0, 'm'); await M.bodyReady([k.wear]); const a = new M.Athlete(k), v = new T.Vector3(), seen = new Set(); let inside = 0; a.set(M.POSES.racket, 0, 0, 0, 0); a.root.updateMatrixWorld(true);
+      const inv = a.tool.matrixWorld.clone().invert(); a.root.traverse((o) => { if (!o.isSkinnedMesh) return; o.skeleton.update(); const n = o.geometry.attributes.position.count; for (let i = 0; i < n; i++) { o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.y < -.1 || v.y > 0) continue; const d = Math.hypot(v.x, v.z); if (d < .008) inside++; else if (d < .034) seen.add(Math.floor((Math.atan2(v.z, v.x) + Math.PI) / (Math.PI / 4)) % 8); } });
+      out[s] = [seen.size, inside];
+    } return out;
+  });
+  Object.entries(r).forEach(([k, v]) => { expect(v[0], k).toBeGreaterThanOrEqual(6); expect(v[1], k).toBe(0); }); expect(errors).toEqual([]);
+});
+
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
   const errors = await prepare(page); await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible();
   await page.locator('#playBtn').click(); await expect(page.locator('#gTitle')).toHaveText('ฟุตบอล'); await page.locator('[data-lv="2"]').click(); await page.locator('#gGo').click(); await expect(page.locator('.pl-score')).toBeVisible(); await expect(page.locator('#gPanel')).toBeHidden();

@@ -200,6 +200,7 @@ const geo = (k, f) => GEO[k] || (GEO[k] = f());
 export const SKINS = ['#d8a07a', '#c08a63', '#e0ac88', '#8d5a3b', '#ad7550'];
 export const HAIRS = ['#1b1512', '#20170f', '#15110f', '#261a12', '#1b1512'];
 
+const GRIP = [.0415, -.08, -.004, .8]; // แกนด้ามในกำมือขวา (ม.) + มุมเอียง ตรงกับท่าจับด้ามใน athlete-m.glb
 export class Athlete {
   /** o: { f (หญิง), wear (ชื่อชุด), main, base (สีทีม/สีพื้น), skin, hair, gloves, tool:'tennis|badminton|tt', fist, helmet, cap, capKind, brim, band, shoe, size · kit/shorts = ย้อมชุดเดิม }
       ร่าง + เปลือกชุดหุ้มกระดูก (sport-human.js) · กลุ่มข้างล่างคือกระดูก · ของแข็ง (หมวก เข็มขัด ไม้) เกาะกระดูกตรงๆ */
@@ -225,7 +226,7 @@ export class Athlete {
     if (o.f && o.helmet !== 'full') pony(this.head, o.hair, !o.helmet && !o.cap); if (!o.f && !o.helmet && !o.cap) crop(this.head, o.hair, !!o.band); if (o.helmet) hat(this.head, 'guard', o.helmet, o.f); if (o.cap) hat(this.head, o.capKind || 'cap', o.cap, o.f, o.brim);
     if (o.band) hat(this.head, o.band === '#f2b705' ? 'mongkhon' : 'band', o.band, o.f);
     }
-    if (o.tool) { const h = this.arm.R.hand; const t = racket(o.tool); h.add(t); this.tool = t; }
+    if (o.tool) { const h = this.arm.R.hand; const t = racket(o.tool); h.add(t); this.tool = t; if (this.glb) { const c = o.tool === 'tt' ? .025 : .035; h.rotation.x = .42; t.rotation.x = -GRIP[3]; t.position.set(GRIP[0], GRIP[1] + Math.cos(GRIP[3]) * c, GRIP[2] - Math.sin(GRIP[3]) * c); } } // ด้ามอยู่ในกำมือ ข้อมือหักชดเชยให้แนวไม้เท่าเดิม
     this.cur = POSES.idle.slice(); this.q = []; this.x = 0; this.z = 0; this.yaw = 0; this.air = 0; this.cycle = 0; this.pose = 'idle';
     this._a = new Array(N); this._v = new T.Vector3();
   }
