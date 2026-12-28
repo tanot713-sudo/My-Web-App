@@ -170,6 +170,17 @@ test('แขนเสื้อ: ชายอยู่เหนือศอกเ
   for (const [k, v] of Object.entries(r)) { for (const h of [0, 1]) { expect(v.cloth[h], k).toBeGreaterThan(.16); expect(v.cloth[h], k).toBeLessThan(.2); expect(v.skin[h], k).toBeLessThan(v.cloth[h] - .01); } expect(Math.abs(v.cloth[0] - v.cloth[1]), k).toBeLessThan(.006); }
   expect(errors).toEqual([]);
 });
+test('เนื้อแขนอยู่กึ่งกลางแกนกระดูกทั้งสองข้าง (บิดแขนแล้วไม่เป็นปุ่มที่ศอก)', async ({ page }) => {
+  const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), H = await import('/sport-human.js'), b = {}, s = Math.sin(H.A36), c = -Math.cos(H.A36); await M.bodyReady(['badminton-m']); const a = new M.Athlete(M.kitOf('badminton', 'a', 0, 'm')); a.set(M.POSES.idle, 0, 0, 0, 0);
+    a.root.traverse((o) => { if (!o.isSkinnedMesh || o.material.customProgramCacheKey() !== 'sport-glb-skin') return; const P = o.geometry.attributes.position;
+      for (const i of o.geometry.index.array) { const x = Math.abs(P.getX(i)) - H.SX[0], y = P.getY(i) - .475, t = x * s + y * c, d = y * s - x * c; if (t < .2 || t > .44 || Math.abs(d) > .08) continue; const k = (P.getX(i) > 0 ? 'L' : 'R') + Math.floor(t / .04), q = b[k] || (b[k] = [9, -9]); q[0] = Math.min(q[0], d); q[1] = Math.max(q[1], d); } });
+    return Object.entries(b).map(([k, q]) => [k, (q[0] + q[1]) / 2]);
+  });
+  expect(r.length).toBeGreaterThan(9); for (const [k, d] of r) expect(Math.abs(d), k).toBeLessThan(.012);
+  expect(errors).toEqual([]);
+});
 test('ท่าตีไม้: ลูกในคลิปตรงหัวไม้ · ง้างตบไม้อยู่หลังหัว · โฟร์แฮนด์ขวา แบ็กแฮนด์ซ้าย · ไม้ไม่ผ่านหัว', async ({ page }) => {
   const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
   const r = await page.evaluate(async () => {
