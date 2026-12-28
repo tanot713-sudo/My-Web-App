@@ -157,6 +157,20 @@ test('ยกแขน: ไหล่ยกตามแขน แขนไม่�
   r.forEach(([s, lift, deep, poke]) => { expect(lift, s + ' ไหล่ยก').toBeGreaterThan(.03); expect(deep, s + ' แขนกับหัว').toBeLessThan(0); Object.entries(poke).forEach(([p, [n, d]]) => { expect(n, s + p).toBe(24); expect(d, s + ' ' + p).toBeLessThan(-.004); }); }); expect(errors).toEqual([]);
 });
 
+test('ท่าตีไม้: ลูกในคลิปตรงหัวไม้ · ง้างตบไม้อยู่หลังหัว · โฟร์แฮนด์ขวา แบ็กแฮนด์ซ้าย · ไม้ไม่ผ่านหัว', async ({ page }) => {
+  const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), { HIT } = await import('/sport-clips-ball.js'), T = M.T, v = new T.Vector3(), c = new T.Vector3(), out = [];
+    for (const [s, key] of [['badminton', 'badminton'], ['tennis', 'tennis'], ['table-tennis', 'tt']]) {
+      const k = M.kitOf(s, 'a', 0); await M.bodyReady([k.wear]); const a = new M.Athlete(k), at = (p) => { a.set(M.POSES[p], 0, 0, 0, 0); return a.toolHead().toArray(); }, off = {}; let near = 9;
+      for (const m of Object.keys(HIT[key])) { const P = M.MOVES[m === 'net' ? 'push' : m], h = at(P.seq[P.hit][0]); off[m] = Math.hypot(...h.map((x, i) => x - HIT[key][m][i])); }
+      for (const m of ['over', 'fore', 'back', 'serveLow']) { let f = M.POSES.racket; const q = f.slice(); for (const [p] of M.MOVES[m].seq) { for (let i = 1; i <= 8; i++) { q.forEach((_, j) => { q[j] = f[j] + (M.POSES[p][j] - f[j]) * i / 8; }); a.set(q, 0, 0, 0, 0); c.set(0, .06, .01).applyMatrix4(a.head.matrixWorld); for (const u of [.4, .7, 1]) near = Math.min(near, v.set(0, a.tool.userData.head * u, 0).applyMatrix4(a.tool.matrixWorld).distanceTo(c)); } f = M.POSES[p]; } }
+      out.push([s, off, near, at('overBack')[2], at('fore')[0], at('back')[0]]);
+    } return out;
+  });
+  r.forEach(([s, off, near, bz, fx, bx]) => { Object.entries(off).forEach(([m, d]) => expect(d, s + ' ' + m).toBeLessThan(.06)); expect(near, s + ' ไม้กับหัว').toBeGreaterThan(.2); expect(bz, s + ' ง้าง').toBeLessThan(-.25); expect(fx, s).toBeLessThan(-.4); expect(bx, s).toBeGreaterThan(.2); }); expect(errors).toEqual([]);
+});
+
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
   const errors = await prepare(page); await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible();
   await page.locator('#playBtn').click(); await expect(page.locator('#gTitle')).toHaveText('ฟุตบอล'); await page.locator('[data-lv="2"]').click(); await page.locator('#gGo').click(); await expect(page.locator('.pl-score')).toBeVisible(); await expect(page.locator('#gPanel')).toBeHidden();

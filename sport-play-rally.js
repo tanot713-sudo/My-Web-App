@@ -11,7 +11,7 @@ function overNet(a, b, net, m, hmin) { const u = (0 - a[2]) / (b[2] - a[2]); if 
 
 const C = {
   tennis: { fov: 27, cam: [[0, 6.6, 26.5], [0, .75, 0]], me: 11.7, r: .05, y0: .055, run: 6.2, ai: [4.6, 5.6, 6.6], off: .75, up: 1.75, bounce: 1, bT: .95, bd: .3, bh: 1.15, win: [.32, .25, .2], v: { drive: 17, slice: 13, drop: 12, smash: 26, serve: 25 }, h: { drive: .55, slice: .25, drop: .9, smash: 0, serve: 0 }, near: 1.2 },
-  badminton: { fov: 31, cam: [[0, 4.3, 14], [0, 1.25, 0]], me: 3.6, r: .03, y0: .04, run: 5, ai: [3.4, 4.2, 5], off: .5, up: 1.7, win: [.3, .24, .19], T: { clear: 1.55, drop: 1.05, smash: .55, drive: .72, serve: 1.25, net: .9 }, h: { clear: 2.6, drop: .25, smash: 0, drive: .1, serve: .9, net: .3 }, near: .9 },
+  badminton: { fov: 31, cam: [[0, 4.3, 14], [0, 1.25, 0]], me: 3.6, r: .03, y0: .04, run: 5, ai: [3.4, 4.2, 5], off: .75, up: 1.7, win: [.3, .24, .19], T: { clear: 1.55, drop: 1.05, smash: .55, drive: .72, serve: 1.25, net: .9 }, h: { clear: 2.6, drop: .25, smash: 0, drive: .1, serve: .9, net: .3 }, near: .9 },
   'table-tennis': { fov: 36, cam: [[0, 3.15, 4.5], [0, .78, .12]], me: 2.02, r: .02, y0: .79, run: 3.4, ai: [2.3, 2.8, 3.3], off: .42, up: 9, bounce: 1, bT: .62, bd: .66, bh: .3, win: [.26, .2, .16], T: { drive: .58, push: .78, smash: .36, serve: .62 }, h: { drive: .1, push: .2, smash: 0, serve: .12 }, near: .25 }
 };
 
@@ -58,7 +58,7 @@ export class Rally extends Game {
     const c = this.c, g = sh.segs[sh.segs.length - 1], rec = sh.by === this.me ? this.ai : this.me; let p, t;
     if (c.bounce) { const D = Math.hypot(g.b[0] - g.a[0], g.b[2] - g.a[2]), k = sh.kind === 'drop' ? .22 : c.bd, d = D * k, ux = (g.b[0] - g.a[0]) / D, uz = (g.b[2] - g.a[2]) / D, tt = this.sport === 'table-tennis', n = { a: g.b, b: [g.b[0] + ux * d * (tt ? 1.5 : 1), .055, g.b[2] + uz * d * (tt ? 1.5 : 1)], T: c.bT * (sh.kind === 'smash' ? .7 : sh.kind === 'drop' ? .85 : 1), h: c.bh * (sh.kind === 'drop' ? .7 : sh.kind === 'slice' ? .55 : 1), t0: g.t0 + g.T }; sh.next = n; let u = .58; if (tt) { const z = 1.37 + .28; for (u = .25; u < .75 && Math.abs(at(n, u)[2]) < z; u += .03); } p = at(n, u); t = n.t0 + n.T * u; }
     else { const hi = sh.kind === 'clear' || (sh.kind === 'serve' && Math.abs(g.b[2]) > 4.6), y = hi ? 2.45 : .95; let u = .97; for (; u > .5 && at(g, u)[1] < y; u -= .01); p = at(g, u); t = g.t0 + g.T * u; }
-    const hi = p[1] > c.up, fwd = rec === this.me ? 1 : -1, fore = hi || (p[0] - rec.x) * fwd > -.15, x = p[0] - (hi ? .18 : fore ? c.off : -c.off) * fwd, z = p[2] + sz * -1 * (this.sport === 'table-tennis' ? .28 : .35); sh.c = { p, t, hi, fore, x, z: this.sport === 'table-tennis' ? -sz * Math.max(1.72, Math.abs(z)) : z };
+    const hi = p[1] > c.up, fwd = rec === this.me ? 1 : -1, fore = hi || (p[0] - rec.x) * fwd > -.15, x = p[0] - (hi ? .34 : fore ? c.off : -c.off) * fwd, z = p[2] + sz * -1 * (this.sport === 'table-tennis' ? .28 : .35); sh.c = { p, t, hi, fore, x, z: this.sport === 'table-tennis' ? -sz * Math.max(1.72, Math.abs(z)) : z };
     const go = () => { if (this.sh === sh && !sh.leave) rec.goal = { x: sh.c.x, z: sh.c.z, v: rec === this.me ? c.run : c.ai[this.lv] }; }; if (rec === this.me) this.after(.12, go);
     else { sh.leave = sh.out && !c.bounce && Math.random() < .88; this.after(LV(this.lv, .34, .24, .16), go); this.after(Math.max(.02, t - this.t - .02), () => this.aiHit(sh)); }
   }
