@@ -80,3 +80,73 @@ test("ชาวนา: ลงทุน 200 ได้คืน 450 ตอนเ�
   const p = S.choose("f_return", 0, st, { level: 20 }); assert.strictEqual(p.effects.gold, 450); st = S.applyFlags(st, p.effects.set);
   assert.strictEqual(S.entry("npc_farmer", st, { level: 30 }), "f_done");
 });
+
+// ----- องก์ 1 (docs/rpg-act1-a.json) -----
+const DATA = require("../rpg-content.js").DATA;
+const A = require("../docs/rpg-act1-a.json");
+const q = (o) => ({ level: 1, quests: o });
+test("องก์ 1: บทใหม่ตรงกับก้อน A และพอดีกล่องทั้งสองภาษา", () => {
+  for (const [id, n] of Object.entries(A.nodes)) {
+    const tx = DATA.story[id];
+    assert.deepStrictEqual([tx.who.th, tx.who.en], A.who[n.who], id);
+    assert.deepStrictEqual(tx.text.map((x) => [x.th, x.en]), n.text, id);
+    assert.deepStrictEqual(tx.t.map((x) => [x.th, x.en]), n.choices.map((c) => c.t), id);
+    assert.deepStrictEqual(S.NODES[id].choices, n.choices.map((c) => { const o = Object.assign({}, c); delete o.t; return o; }), id);
+    assert.ok(tx.text.length <= 2 && tx.t.length <= 3, id);
+    tx.text.concat(tx.t).forEach((x) => ["th", "en"].forEach((l) => assert.ok(x[l].length <= 70, id + " " + l + " " + x[l].length)));
+  }
+});
+test("ทุกโหนดยกเว้น x_* มีอังกฤษครบ และไม่มีไทยปน", () => {
+  for (const [id, tx] of Object.entries(DATA.story)) {
+    assert.ok(tx.who.en, id + " who");
+    if (id.startsWith("x_")) continue;
+    [tx.who].concat(tx.text, tx.t).forEach((x) => assert.ok(x.en && !/[฀-๿]/.test(x.en), id));
+  }
+});
+test("done / undone / unclaimed: ไม่มีข้อมูลเควสต์ = ไม่ผ่าน", () => {
+  const st = { flags: {} };
+  for (const k of ["done", "undone", "unclaimed"]) {
+    assert.equal(S.check({ [k]: ["q1_hunt"] }, st, { level: 1 }), false, k);
+    assert.equal(S.check({ [k]: ["q1_hunt"] }, st, q({})), false, k);
+    assert.equal(S.check({ [k]: ["q1_hunt", "q2_kumbhan"] }, st, q({ q1_hunt: { done: k === "done", claimed: false } })), false, k + " ขาดหนึ่งข้อ");
+  }
+  assert.equal(S.check({ done: ["a"] }, st, q({ a: { done: true, claimed: true } })), true);
+  assert.equal(S.check({ undone: ["a"] }, st, q({ a: { done: true, claimed: false } })), false);
+  assert.equal(S.check({ undone: ["a"] }, st, q({ a: { done: false, claimed: false } })), true);
+  assert.equal(S.check({ unclaimed: ["a"] }, st, q({ a: { done: true, claimed: true } })), false);
+  assert.equal(S.check({ unclaimed: ["a"] }, st, q({ a: { done: true, claimed: false } })), true);
+});
+test("บทที่ต้องใช้สถานะเควสต์ยังไม่โผล่ในเกมที่ไม่ส่ง ctx.quests", () => {
+  for (const npc of Object.keys(A.entries)) assert.equal(S.entry(npc, { flags: {} }, { level: 1 }), null, npc);
+});
+test("รับรางวัลกับ NPC: claim ส่งต่อให้เกม และบทไม่ซ้ำหลังรับ", () => {
+  const st = { flags: { a1_hello: true } }, open = q({ q1_hunt: { done: true, claimed: false } });
+  assert.equal(S.entry("npc_villager", st, open), "k_m01");
+  assert.equal(S.choose("k_m01", 0, st, open).effects.claim, "q1_hunt");
+  assert.equal(S.choose("k_again", 0, st, open).effects.claim, null);
+  assert.equal(S.entry("npc_villager", st, q({ q1_hunt: { done: true, claimed: true } })), null);
+});
+test("ผนึกหรือใช้: ฉากต่อจนจบองก์ ได้รางวัลเท่าเดิม และตั้งธงจบธงเดียว", () => {
+  const ctx = { level: 6, gold: 0, caveBest: 2 };
+  for (const [pick, end, gold, xp, path] of [
+    [0, "ending_seal", 300, 400, ["v_end_ask", "n_seal", "v_seal", "v_night_seal", "a1_end"]],
+    [1, "ending_use", 150, 900, ["v_end_ask", "n_use", "v_use", "v_night_use", "a1_end"]],
+  ]) {
+    let st = { flags: { story_on: true } }, id = S.entry("npc_villager", st, ctx), g = 0, x = 0; const seen = [];
+    while (id) {
+      seen.push(id); const r = S.choose(id, id === "v_end_ask" ? pick : 0, st, ctx);
+      g += r.effects.gold; x += r.effects.xp; st = S.applyFlags(st, r.effects.set); id = r.next;
+    }
+    assert.deepStrictEqual(seen, path);
+    assert.deepStrictEqual([g, x], [gold, xp]);
+    assert.deepStrictEqual(Object.keys(st.flags).sort(), ["a1_end", end, "story_on"].sort());
+    assert.equal(S.entry("npc_villager", st, ctx), "v_done");
+  }
+});
+test("ending(): เซฟว่าง ผนึก ใช้ และมีสองธง", () => {
+  assert.equal(S.ending(null), null);
+  assert.equal(S.ending({ flags: {} }), null);
+  assert.equal(S.ending({ flags: { ending_seal: true } }), "seal");
+  assert.equal(S.ending({ flags: { ending_use: true } }), "use");
+  assert.equal(S.ending({ flags: { ending_seal: true, ending_use: true } }), "seal");
+});
