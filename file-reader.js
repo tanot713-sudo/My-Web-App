@@ -239,13 +239,25 @@ function fixThaiOcr(text) {
     .replace(/([\u0E48-\u0E4B])\1+/g, '$1')
     .replace(/\u0E4D([\u0E48-\u0E4B]?)\u0E32/g, '$1\u0E33'); // ํ + (วรรณยุกต์) + า → (วรรณยุกต์) + ำ
 }
+/* ตัวอ่านภาษาอื่น (ลายมือหน้า languages: opts.lang = ชุดภาษาของ Tesseract) — แยกจาก worker หลัก eng+tha และถือทีละภาษา */
+var langWorker = null; // { lang, p }
+function getLangWorker(lang) {
+  if (!langWorker || langWorker.lang !== lang) {
+    var old = langWorker;
+    langWorker = { lang: lang, p: requireLib('Tesseract', 'Tesseract.js').createWorker(lang, 1) };
+    if (old) old.p.then(function (w) { return w.terminate(); }).catch(function () {});
+  }
+  return langWorker;
+}
 var PSM_AUTO = '3', PSM_SINGLE_LINE = '7';
-/* opts: { psm: PSM_AUTO|PSM_SINGLE_LINE } — คืนข้อความล้วน (trim แล้ว)
+/* opts: { psm: PSM_AUTO|PSM_SINGLE_LINE, lang?: ชุดภาษา (ไม่ระบุ = eng+tha) } — คืนข้อความล้วน (trim แล้ว)
    image = canvas / Blob / ImageBitmap ที่ Tesseract.js รับได้ */
 async function recognizeText(image, opts) {
   opts = opts || {};
+  var lw = null;
   try {
-    var worker = await getOcrWorker();
+    if (opts.lang) lw = getLangWorker(opts.lang);
+    var worker = await (lw ? lw.p : getOcrWorker());
     await worker.setParameters({
       tessedit_pageseg_mode: opts.psm || PSM_AUTO,
       user_defined_dpi: '300'
@@ -254,9 +266,10 @@ async function recognizeText(image, opts) {
     return fixThaiOcr((result.data.text || '').trim());
   } catch (e) {
     /* Worker ของ Tesseract พัง/โหลดภาษาไม่ได้ → ทิ้งตัวเดิม ครั้งหน้าสร้างใหม่ + บันทึกปัญหา (data.html: เฉพาะขนาดภาพ ไม่เก็บภาพ/ข้อความ) */
-    ocrWorker = null;
+    if (!opts.lang) ocrWorker = null;
+    else if (lw && langWorker === lw) langWorker = null;
     var dim = image && image.width ? image.width + 'x' + image.height : '';
-    if (window.TanotMedia) window.TanotMedia.logError('ocr', e, { stage: 'tesseract', engine: 'local', model: 'tesseract eng+tha', file: { type: image && image.size != null ? 'blob' : (dim ? 'canvas ' + dim : 'image'), size: image && image.size != null ? image.size : 0 } });
+    if (window.TanotMedia) window.TanotMedia.logError('ocr', e, { stage: 'tesseract', engine: 'local', model: 'tesseract ' + (opts.lang || 'eng+tha'), file: { type: image && image.size != null ? 'blob' : (dim ? 'canvas ' + dim : 'image'), size: image && image.size != null ? image.size : 0 } });
     throw e;
   }
 }
@@ -407,7 +420,8 @@ function paddleRun(source, info, opts) {
     /* window.TANOT_PADDLE = { unwarp:'yes'|'no' } = บังคับคลี่/ไม่คลี่ทุกภาพ — ใช้เฉพาะวัดผล (tools/media-eval ocr:paddle-unwarp / ocr:paddle-flat) */
     var force = window.TANOT_PADDLE && window.TANOT_PADDLE.unwarp;
     var plan = force === 'yes' || force === 'no' ? force : C.unwarpPlan(info);
-    var w = paddleWorker(), id = ++paddle.seq;
+    var w = paddleWorker(), id = ++paddle.seq, model = opts.rec ? C.modelOf('rec:' + opts.rec).id : 'PP-OCRv5 th';
+    var boxes = opts.boxes && opts.boxes.map(function (b) { return { x: Math.floor(b.x * fit.scale), y: Math.floor(b.y * fit.scale), width: Math.floor(b.width * fit.scale), height: Math.floor(b.height * fit.scale) }; });
     return new Promise(function (resolve, reject) {
       paddle.pending[id] = {
         resolve: resolve, reject: reject,
@@ -417,11 +431,11 @@ function paddleRun(source, info, opts) {
           else opts.onProgress({ stage: 'paddle', step: m.stage, i: m.i, n: m.n, page: info.page || 1, total: info.pages || 1 });
         }
       };
-      w.postMessage({ type: 'run', id: id, img: { width: px.width, height: px.height, data: px.data }, plan: plan, device: device }, [px.data.buffer]);
+      w.postMessage({ type: 'run', id: id, img: { width: px.width, height: px.height, data: px.data }, plan: plan, device: device, rec: opts.rec, boxes: boxes }, [px.data.buffer]);
     }).then(function (res) {
       var ms = res.ms || {};
       if (window.TanotMedia && TanotMedia.logNote) {
-        TanotMedia.logNote('ocr', { stage: 'paddle', engine: 'paddle', model: 'PP-OCRv5 th', device: res.device },
+        TanotMedia.logNote('ocr', { stage: 'paddle', engine: 'paddle', model: model, device: res.device },
           'ms load=' + (ms.load || 0) + ' orient=' + (ms.orient || 0) + ' unwarp=' + (ms.unwarp || 0) + ' det=' + (ms.detect || 0) + ' rec=' + (ms.recognize || 0) + ' total=' + (ms.total || 0) +
           ' size=' + (res.size || []).join('x') + ' boxes=' + (res.boxes || 0) + ' unwarped=' + (res.unwarped ? 1 : 0) + ' angle=' + (res.angle || 0) + ' src=' + (info.source || ''));
       }
@@ -429,10 +443,29 @@ function paddleRun(source, info, opts) {
     });
   }).catch(function (e) {
     var err = e && e.paddle ? e : paddleError('other', e, 'load');
-    if (window.TanotMedia) TanotMedia.logError('ocr', err, { stage: 'paddle-' + (err.stage || 'run'), engine: 'paddle', model: 'PP-OCRv5 th', file: info.file || null });
+    if (window.TanotMedia) TanotMedia.logError('ocr', err, { stage: 'paddle-' + (err.stage || 'run'), engine: 'paddle', model: 'PP-OCRv5 ' + (opts.rec || 'th'), file: info.file || null });
     err.mediaLogged = true;
     throw err;
   });
+}
+/* ลายมือบนกระดาน (canvas พื้นขาวเส้นเข้ม) → [ข้อความต่อบรรทัด]
+   reader = LangCalc.hand.readerOf(langId) · boxes = LangCalc.hand.lines(…) · opts.onProgress เหมือน paddleRun */
+function readHandwriting(canvas, reader, boxes, opts) {
+  if (reader.engine === 'paddle') {
+    return paddleRun(canvas, { source: 'pad', mime: 'image/png' }, { rec: reader.rec, boxes: boxes, onProgress: opts && opts.onProgress }).then(function (res) {
+      return res.items.slice().sort(function (a, b) { return a.poly[0][1] - b.poly[0][1]; }).map(function (x) { return x.text; });
+    });
+  }
+  var out = [], chain = Promise.resolve();
+  boxes.forEach(function (b) {
+    chain = chain.then(function () {
+      var c = document.createElement('canvas');
+      c.width = b.width; c.height = b.height;
+      c.getContext('2d').drawImage(canvas, -b.x, -b.y);
+      return recognizeText(preprocessForOcr(c), { psm: PSM_SINGLE_LINE, lang: reader.data });
+    }).then(function (t) { out.push(t); });
+  });
+  return chain.then(function () { return out; });
 }
 /* อ่านไฟล์รูปด้วย PaddleOCR — EXIF กล้องดูจาก 128 KB แรกของไฟล์ */
 function paddleReadImage(file, opts) {
@@ -629,6 +662,7 @@ window.TanotFileReader = {
   fixThaiOcr: fixThaiOcr,
   preprocessForOcr: preprocessForOcr,
   recognizeText: recognizeText,
+  readHandwriting: readHandwriting,
   PSM_AUTO: PSM_AUTO,
   PSM_SINGLE_LINE: PSM_SINGLE_LINE,
   isGarbledText: isGarbledText,

@@ -147,6 +147,8 @@
             "← เลือกเรื่องอื่น": "← Choose another story",
             "กำลังถอดเสียง (ครั้งแรกอาจช้า เพราะกำลังโหลดโมเดล)...": "Transcribing (the first time may be slow while the model loads)...",
             "กำลังโหลดโมเดล (ครั้งแรกเท่านั้น) {f} {p}": "Loading the model (first time only) {f} {p}",
+            "กำลังโหลดตัวอ่าน {p}%": "Loading the reader {p}%",
+            "อ่านด้วย Claude Vision": "Read with Claude Vision",
             "กำลังอ่านลายมือ...": "Reading the handwriting...",
             "หยุดอัด": "Stop recording",
             "ดู": "Watch",
@@ -1938,9 +1940,9 @@
 
             return (
                 <div>
-                    <canvas ref={canvasRef} data-k="pad"
-                        style={{ width: '100%', height: (height || 220) + 'px', ...PEN_BOX, background: '#fff', borderRadius: '12px', border: '2px solid #e5e7eb', display: 'block' }}
-                    />
+                    <div className="lp-ink-pad">
+                        <canvas ref={canvasRef} data-k="pad" style={{ width: '100%', height: (height || 220) + 'px', ...PEN_BOX, display: 'block' }} />
+                    </div>
                     <button type="button" onClick={clear} className="btn ghost sm mt-1.5">{tx('ล้างกระดาน')}</button>
                 </div>
             );
@@ -2664,31 +2666,81 @@
             );
         }
 
+        // ── ช่องตอบ พิมพ์/เขียนด้วยมือ ของแท็บฝึกเขียน (ที่เดียว — แต่งประโยค, แต่งจากคำที่ทวน, ฟังแล้วเขียน, แปล) ──
+        //    children = ช่องพิมพ์ของแต่ละโหมด · ข้อใหม่/สลับภาษา = ผู้เรียกเปลี่ยน key (ผลที่ค้างอยู่ถูกทิ้ง)
+        //    ตัวอ่านฟรีตามภาษา = LangCalc.hand · Claude Vision มีค่าใช้จ่าย: เฉพาะเมื่อกดปุ่มเอง ผ่านรหัสของ TanotOcr
+        function HandInput({ langId, value, onChange, disabled, doneMsg, children }) {
+            const [mode, setMode] = useState('type'); // 'type' | 'write'
+            const [status, setStatus] = useState('');
+            const [busy, setBusy] = useState(false);
+            const [lastRead, setLastRead] = useState(null); // ข้อความหลังแปลงล่าสุด — แก้ต่อแล้วไม่ต้องเตือนตรวจทานอีก
+            const canvasRef = useRef(null);
+            const live = useRef({});
+            live.current = { value, onChange, disabled, on: true };
+            useEffect(() => () => { live.current.on = false; }, []);
+            const reader = LangCalc.hand.readerOf(langId);
+            const vision = !!(window.TanotOcr && TanotOcr.available());
+
+            const read = (run) => {
+                const cv = canvasRef.current;
+                if (!cv || busy) return;
+                const boxes = LangCalc.hand.lines(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height);
+                if (!boxes.length) { setStatus('อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่'); return; }
+                setBusy(true); setStatus('กำลังอ่านลายมือ...');
+                Promise.resolve().then(() => run(cv, boxes)).then(parts => {
+                    const cur = live.current;
+                    if (!cur.on) return;
+                    setBusy(false);
+                    if (cur.disabled) { setStatus(''); return; }
+                    const t = LangCalc.hand.join(langId, parts);
+                    if (!t) { setStatus('อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่'); return; }
+                    const all = LangCalc.hand.join(langId, [cur.value, t]);
+                    cur.onChange(all); setLastRead(all);
+                    setMode('type'); setStatus(doneMsg);
+                }).catch(e => {
+                    if (!live.current.on) return;
+                    setBusy(false);
+                    const T = window.TanotOcr;
+                    setStatus(T && T.isCancel(e) ? '' : ['แปลงไม่สำเร็จ: {m}', { m: e && e.frKey ? TanotFileReader.errorText(e) : T ? T.errorText(e) : String((e && e.message) || e) }]);
+                });
+            };
+            const readFree = () => read((cv, boxes) => TanotFileReader.readHandwriting(cv, reader, boxes, {
+                onProgress: (p) => { if (p.stage === 'model' && live.current.on) setStatus(['กำลังโหลดตัวอ่าน {p}%', { p: p.total ? Math.min(100, Math.round(p.loaded / p.total * 100)) : 0 }]); }
+            }));
+            const readVision = () => read((cv) => new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('canvas')), 'image/png'))
+                .then(b => TanotOcr.ocrImage(b)).then(r => r.text.split('\n')));
+
+            return (
+                <React.Fragment>
+                    <div className="segmented mb-2">
+                        <button type="button" onClick={() => setMode('type')} disabled={disabled} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
+                            aria-pressed={mode === 'type'}><KeyboardIcon /></button>
+                        <button type="button" onClick={() => { setMode('write'); setStatus(''); }} disabled={disabled} title={tx('เขียนด้วยมือ')} aria-label={tx('เขียนด้วยมือ')}
+                            aria-pressed={mode === 'write'}><PencilSmallIcon /></button>
+                    </div>
+                    {mode === 'type' ? children : (
+                        <div>
+                            <HandwritingCanvas onReady={(c) => { canvasRef.current = c; }} height={200} />
+                            {(reader || vision) && (
+                                <div className="flex items-center gap-3 mt-2 flex-wrap">
+                                    {reader && <button type="button" onClick={readFree} disabled={busy || disabled} data-k="runOcr" className="btn sm">{tx('แปลงเป็นข้อความ')}</button>}
+                                    {vision && <button type="button" onClick={readVision} disabled={busy || disabled} data-k="visionOcr" className="btn ghost sm">{tx('อ่านด้วย Claude Vision')}</button>}
+                                </div>
+                            )}
+                            {value && <p className="text-sm text-gray-500 mt-2">{tx('ข้อความล่าสุด:')} "<span data-i18n-skip>{value}</span>"</p>}
+                        </div>
+                    )}
+                    <p className="text-sm text-gray-500 mt-2 empty:hidden" role="status" data-k="ocrStatus">{!disabled && (mode === 'write' || value === lastRead) ? txs(status) : ''}</p>
+                </React.Fragment>
+            );
+        }
+
         // ── โหมด 2: แต่งประโยคอิสระ + AI ตรวจแก้ ──────────────────────────────────────────
         function ComposePanel({ langId, lang, awardXp, addWritingRecord }) {
             const [text, setText] = useState('');
             const [feedback, setFeedback] = useState('');
             const [status, setStatus] = useState(''); // '' | 'loading' | 'done' | 'error'
             const [errMsg, setErrMsg] = useState('');
-            const [inputMode, setInputMode] = useState('type'); // 'type' | 'write' — โหมดเขียนด้วยมือ (iPad ฯลฯ)
-            const [canvasEl, setCanvasEl] = useState(null);
-            const [ocrStatus, setOcrStatus] = useState('');
-
-            const runOcr = () => {
-                if (!canvasEl) return;
-                if (!window.Tesseract) { setOcrStatus('โหลด Tesseract.js ไม่สำเร็จ ลองรีเฟรชหน้าใหม่'); return; }
-                setOcrStatus('กำลังอ่านลายมือ...');
-                /* recognizeText() ตั้ง PSM_SINGLE_LINE ให้เอง (ข้อความสั้นบรรทัดเดียวจากลายมือ แม่นกว่า
-                   default SINGLE_BLOCK ของ Tesseract.js เพราะรู้อยู่แล้วว่าไม่ต้องวิเคราะห์โครงสร้างหน้า) */
-                (window.TanotFileReader
-                  ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE })
-                  : window.Tesseract.recognize(canvasEl, 'eng+tha').then(r => (r.data.text || '').trim())
-                ).then(r => {
-                    const t = (r || '').trim();
-                    if (t) { setText(prev => (prev ? prev + ' ' : '') + t); setInputMode('type'); setOcrStatus('แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนส่งตรวจ'); }
-                    else setOcrStatus('อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่');
-                }).catch(e => setOcrStatus(['แปลงไม่สำเร็จ: {m}', { m: e && e.message ? e.message : String(e) }]));
-            };
 
             const submit = () => {
                 if (!text.trim()) return;
@@ -2733,27 +2785,11 @@
                     <div className="lp-mid">
                     <h3 className="lp-ask sm">{tx('แต่งประโยคภาษา{l}อะไรก็ได้ แล้วให้ AI ช่วยตรวจ', { l: langTitle(langId) })}</h3>
                     </div>
-                    <div className="segmented mb-2">
-                        <button type="button" onClick={() => setInputMode('type')} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
-                            aria-pressed={inputMode === 'type'}><KeyboardIcon /></button>
-                        <button type="button" onClick={() => setInputMode('write')} title={tx('เขียนด้วยมือ')} aria-label={tx('เขียนด้วยมือ')}
-                            aria-pressed={inputMode === 'write'}><PencilSmallIcon /></button>
-                    </div>
-
-                    {inputMode === 'type' ? (
+                    <HandInput key={langId} langId={langId} value={text} onChange={setText} doneMsg="แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนส่งตรวจ">
                         <textarea value={text} onChange={e => setText(e.target.value)} rows={4}
                             placeholder={tx('เขียนเป็นภาษา{l}ตรงนี้...', { l: langTitle(langId) })}
                             className="textarea w-full resize-y" />
-                    ) : (
-                        <div>
-                            <HandwritingCanvas onReady={setCanvasEl} height={200} />
-                            <div className="flex items-center gap-3 mt-2 flex-wrap">
-                                <button type="button" onClick={runOcr} data-k="runOcr" className="btn ghost sm">{tx('แปลงเป็นข้อความ')}</button>
-                                {ocrStatus && <span className="text-sm text-gray-500">{txs(ocrStatus)}</span>}
-                            </div>
-                            {text && <p className="text-sm text-gray-500 mt-2">{tx('ข้อความล่าสุด:')} "<span data-i18n-skip>{text}</span>"</p>}
-                        </div>
-                    )}
+                    </HandInput>
 
                     <button data-k="aiSubmit" onClick={submit} disabled={!text.trim() || status === 'loading'}
                         className="btn primary mt-3">
@@ -2776,32 +2812,11 @@
             const spelled = useRef(new Set()); // คำสะกดผิดที่จดเข้าสมุดแล้ว
             const [text, setText] = useState('');
             const [checked, setChecked] = useState(null);
+            const [round, setRound] = useState(0); // ข้อใหม่ = ช่องเขียนชุดใหม่
             const [aiFeedback, setAiFeedback] = useState('');
             const [aiStatus, setAiStatus] = useState('');
-            // โหมดเขียนด้วยมือ (iPad ฯลฯ) — แพทเทิร์นเดียวกับ ComposePanel/SrsDictationPanel/TranslatePanel
-            // จำเป็นสำหรับภาษาที่คีย์บอร์ดมือถือ/แท็บเล็ตทั่วไปไม่มีปุ่มให้พิมพ์ (เช่น จีน/ญี่ปุ่น/เกาหลี
-            // บนคีย์บอร์ดไทยที่มีแค่ไทย-อังกฤษ) — เขียนด้วยลายมือแล้วให้ OCR แปลงเป็นข้อความแทน
-            const [inputMode, setInputMode] = useState('type'); // 'type' | 'write'
-            const [canvasEl, setCanvasEl] = useState(null);
-            const [ocrStatus, setOcrStatus] = useState('');
 
             if (!words.length) return <p className="text-sm text-gray-400">{tx('ยังไม่มีคำศัพท์ให้ทวนตอนนี้')}</p>;
-
-            const runOcr = () => {
-                if (!canvasEl) return;
-                if (!window.Tesseract) { setOcrStatus('โหลด Tesseract.js ไม่สำเร็จ ลองรีเฟรชหน้าใหม่'); return; }
-                setOcrStatus('กำลังอ่านลายมือ...');
-                /* recognizeText() ตั้ง PSM_SINGLE_LINE ให้เอง (ข้อความสั้นบรรทัดเดียวจากลายมือ แม่นกว่า
-                   default SINGLE_BLOCK ของ Tesseract.js เพราะรู้อยู่แล้วว่าไม่ต้องวิเคราะห์โครงสร้างหน้า) */
-                (window.TanotFileReader
-                  ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE })
-                  : window.Tesseract.recognize(canvasEl, 'eng+tha').then(r => (r.data.text || '').trim())
-                ).then(r => {
-                    const t = (r || '').trim();
-                    if (t) { setText(prev => (prev ? prev + ' ' : '') + t); setInputMode('type'); setOcrStatus('แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนส่งตรวจ'); }
-                    else setOcrStatus('อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่');
-                }).catch(e => setOcrStatus(['แปลงไม่สำเร็จ: {m}', { m: e && e.message ? e.message : String(e) }]));
-            };
 
             const checkUsage = () => {
                 const norm = normalizeAnswer(text);
@@ -2821,7 +2836,7 @@
                 if (!pool.length) { seen.current = new Set(words.map(w => w.key)); pool = due.filter(w => !seen.current.has(w.key)); }
                 const picked = (pool.length ? pool : due).slice(0, 5);
                 picked.forEach(w => seen.current.add(w.key));
-                setWords(picked); setText(''); setChecked(null); setAiFeedback(''); setAiStatus(''); setInputMode('type'); setOcrStatus('');
+                setWords(picked); setText(''); setChecked(null); setAiFeedback(''); setAiStatus(''); setRound(r => r + 1);
             };
 
             const checkWithAi = () => {
@@ -2870,27 +2885,11 @@
                     </div>
                     <button type="button" data-k="newWords" onClick={newWords} disabled={aiStatus === 'loading'} className="btn ghost sm"><ShuffleIcon /> {tx('เอาคำชุดใหม่')}</button>
                     </div>
-                    <div className="segmented mb-2">
-                        <button type="button" onClick={() => setInputMode('type')} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
-                            aria-pressed={inputMode === 'type'}><KeyboardIcon /></button>
-                        <button type="button" onClick={() => setInputMode('write')} title={tx('เขียนด้วยมือ')} aria-label={tx('เขียนด้วยมือ')}
-                            aria-pressed={inputMode === 'write'}><PencilSmallIcon /></button>
-                    </div>
-
-                    {inputMode === 'type' ? (
+                    <HandInput key={round} langId={langId} value={text} onChange={setText} doneMsg="แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนส่งตรวจ">
                         <textarea value={text} onChange={e => setText(e.target.value)} rows={3}
                             placeholder={tx('แต่งประโยคภาษา{l}ที่นี่...', { l: langTitle(langId) })}
                             className="textarea w-full resize-y" />
-                    ) : (
-                        <div>
-                            <HandwritingCanvas onReady={setCanvasEl} height={200} />
-                            <div className="flex items-center gap-3 mt-2 flex-wrap">
-                                <button type="button" onClick={runOcr} data-k="runOcr" className="btn ghost sm">{tx('แปลงเป็นข้อความ')}</button>
-                                {ocrStatus && <span className="text-sm text-gray-500">{txs(ocrStatus)}</span>}
-                            </div>
-                            {text && <p className="text-sm text-gray-500 mt-2">{tx('ข้อความล่าสุด:')} "<span data-i18n-skip>{text}</span>"</p>}
-                        </div>
-                    )}
+                    </HandInput>
                     <div className="flex flex-wrap gap-2 mt-3">
                         <button data-k="checkUsage" onClick={checkUsage} disabled={!text.trim()}
                             className="btn primary">{tx('ตรวจว่าใช้คำครบไหม')}</button>
@@ -2916,30 +2915,10 @@
             const [qIdx, setQIdx] = useState(0);
             const [typed, setTyped] = useState('');
             const [result, setResult] = useState(null);
-            // โหมดเขียนด้วยมือ (iPad ฯลฯ) — ก็อปปี้แพทเทิร์นเดียวกับ ComposePanel (HandwritingCanvas +
-            // Tesseract OCR แปลงเป็นข้อความ) มาปรับใช้ตรงนี้ ต่างกันแค่ผลลัพธ์ไปเติม typed แทน text
-            const [inputMode, setInputMode] = useState('type'); // 'type' | 'write'
-            const [canvasEl, setCanvasEl] = useState(null);
-            const [ocrStatus, setOcrStatus] = useState('');
+            const [round, setRound] = useState(0); // ข้อใหม่ = ช่องเขียนชุดใหม่
 
             if (!words.length) return <p className="text-sm text-gray-400">{tx('ยังไม่มีคำศัพท์ให้ทวนตอนนี้')}</p>;
             const item = words[qIdx];
-
-            const runOcr = () => {
-                if (!canvasEl) return;
-                if (!window.Tesseract) { setOcrStatus('โหลด Tesseract.js ไม่สำเร็จ ลองรีเฟรชหน้าใหม่'); return; }
-                setOcrStatus('กำลังอ่านลายมือ...');
-                /* recognizeText() ตั้ง PSM_SINGLE_LINE ให้เอง (ข้อความสั้นบรรทัดเดียวจากลายมือ แม่นกว่า
-                   default SINGLE_BLOCK ของ Tesseract.js เพราะรู้อยู่แล้วว่าไม่ต้องวิเคราะห์โครงสร้างหน้า) */
-                (window.TanotFileReader
-                  ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE })
-                  : window.Tesseract.recognize(canvasEl, 'eng+tha').then(r => (r.data.text || '').trim())
-                ).then(r => {
-                    const t = (r || '').trim();
-                    if (t) { setTyped(prev => (prev ? prev + ' ' : '') + t); setInputMode('type'); setOcrStatus('แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจคำตอบ'); }
-                    else setOcrStatus('อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่');
-                }).catch(e => setOcrStatus(['แปลงไม่สำเร็จ: {m}', { m: e && e.message ? e.message : String(e) }]));
-            };
 
             const check = () => {
                 const grade = gradeAnswer(typed, item.word);
@@ -2952,7 +2931,7 @@
             const next = () => {
                 if (qIdx + 1 < words.length) setQIdx(qIdx + 1);
                 else { setWords(dueWord(langId, srs)); setQIdx(0); }
-                setTyped(''); setResult(null); setInputMode('type'); setOcrStatus('');
+                setTyped(''); setResult(null); setRound(r => r + 1);
             };
 
             return (
@@ -2961,27 +2940,11 @@
                     <h3 className="sr-only">{tx('ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:', { l: langTitle(langId) })}</h3>
                     <button onClick={() => speak(item.word, lang.code)} className="btn icon lp-hear" aria-label={tx('กดฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button>
                     </div>
-                    <div className="segmented mb-2">
-                        <button type="button" onClick={() => setInputMode('type')} disabled={!!result} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
-                            aria-pressed={inputMode === 'type'}><KeyboardIcon /></button>
-                        <button type="button" onClick={() => setInputMode('write')} disabled={!!result} title={tx('เขียนด้วยมือ')} aria-label={tx('เขียนด้วยมือ')}
-                            aria-pressed={inputMode === 'write'}><PencilSmallIcon /></button>
-                    </div>
-
-                    {inputMode === 'type' ? (
+                    <HandInput key={round} langId={langId} value={typed} onChange={setTyped} disabled={!!result} doneMsg="แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจคำตอบ">
                         <input data-k="dictInput" value={typed} onChange={e => setTyped(e.target.value)} onKeyDown={e => e.key === 'Enter' && !result && check()}
                             disabled={!!result} placeholder={tx('พิมพ์คำที่ได้ยิน...')} autoCapitalize="off" autoCorrect="off" spellCheck={false}
                             className="input w-full" />
-                    ) : (
-                        <div>
-                            <HandwritingCanvas onReady={setCanvasEl} height={200} />
-                            <div className="flex items-center gap-3 mt-2 flex-wrap">
-                                <button type="button" onClick={runOcr} data-k="runOcr" className="btn ghost sm">{tx('แปลงเป็นข้อความ')}</button>
-                                {ocrStatus && <span className="text-sm text-gray-500">{txs(ocrStatus)}</span>}
-                            </div>
-                            {typed && <p className="text-sm text-gray-500 mt-2">{tx('ข้อความล่าสุด:')} "<span data-i18n-skip>{typed}</span>"</p>}
-                        </div>
-                    )}
+                    </HandInput>
                     {result && (
                         <div className={`mt-4 p-4 rounded-xl border ${result === 'correct' ? 'bg-green-50 border-green-100' : result === 'almost' ? 'bg-amber-50 border-amber-100' : 'bg-red-50 border-red-100'}`}>
                             <p className="text-sm text-gray-700">{tx('คำตอบที่ถูกต้องคือ')} <strong data-i18n-skip>{item.word}</strong> (<span data-i18n-skip>{item.thai}</span>)</p>
@@ -3004,31 +2967,12 @@
             const [qIdx, setQIdx] = useState(() => Math.floor(Math.random() * allPhrases.length));
             const [typed, setTyped] = useState('');
             const [heuristicResult, setHeuristicResult] = useState(null);
+            const [round, setRound] = useState(0); // ข้อใหม่ = ช่องเขียนชุดใหม่
             const [aiFeedback, setAiFeedback] = useState('');
             const [aiStatus, setAiStatus] = useState('');
             const [aiVerdict, setAiVerdict] = useState(null);
-            // โหมดเขียนด้วยมือ (iPad ฯลฯ) — แพทเทิร์นเดียวกับ ComposePanel/SrsDictationPanel
-            const [inputMode, setInputMode] = useState('type'); // 'type' | 'write'
-            const [canvasEl, setCanvasEl] = useState(null);
-            const [ocrStatus, setOcrStatus] = useState('');
 
             const item = allPhrases[qIdx % allPhrases.length];
-
-            const runOcr = () => {
-                if (!canvasEl) return;
-                if (!window.Tesseract) { setOcrStatus('โหลด Tesseract.js ไม่สำเร็จ ลองรีเฟรชหน้าใหม่'); return; }
-                setOcrStatus('กำลังอ่านลายมือ...');
-                /* recognizeText() ตั้ง PSM_SINGLE_LINE ให้เอง (ข้อความสั้นบรรทัดเดียวจากลายมือ แม่นกว่า
-                   default SINGLE_BLOCK ของ Tesseract.js เพราะรู้อยู่แล้วว่าไม่ต้องวิเคราะห์โครงสร้างหน้า) */
-                (window.TanotFileReader
-                  ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE })
-                  : window.Tesseract.recognize(canvasEl, 'eng+tha').then(r => (r.data.text || '').trim())
-                ).then(r => {
-                    const t = (r || '').trim();
-                    if (t) { setTyped(prev => (prev ? prev + ' ' : '') + t); setInputMode('type'); setOcrStatus('แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจ'); }
-                    else setOcrStatus('อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่');
-                }).catch(e => setOcrStatus(['แปลงไม่สำเร็จ: {m}', { m: e && e.message ? e.message : String(e) }]));
-            };
 
             const checkHeuristic = () => {
                 const grade = gradeAnswer(typed, item.target);
@@ -3078,7 +3022,7 @@
             const next = () => {
                 setQIdx(Math.floor(Math.random() * allPhrases.length));
                 setTyped(''); setHeuristicResult(null); setAiFeedback(''); setAiStatus(''); setAiVerdict(null);
-                setInputMode('type'); setOcrStatus('');
+                setRound(r => r + 1);
             };
 
             return (
@@ -3087,27 +3031,11 @@
                     <h3 className="lp-read">{tx('แปลประโยคนี้เป็นภาษา{l}:', { l: langTitle(langId) })}</h3>
                     <p className="lp-ask" data-i18n-skip>{item.thai}</p>
                     </div>
-                    <div className="segmented mb-2">
-                        <button type="button" onClick={() => setInputMode('type')} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
-                            aria-pressed={inputMode === 'type'}><KeyboardIcon /></button>
-                        <button type="button" onClick={() => setInputMode('write')} title={tx('เขียนด้วยมือ')} aria-label={tx('เขียนด้วยมือ')}
-                            aria-pressed={inputMode === 'write'}><PencilSmallIcon /></button>
-                    </div>
-
-                    {inputMode === 'type' ? (
+                    <HandInput key={langId + round} langId={langId} value={typed} onChange={setTyped} doneMsg="แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจ">
                         <textarea value={typed} onChange={e => setTyped(e.target.value)} rows={2}
                             placeholder={tx('พิมพ์คำแปลภาษา{l}...', { l: langTitle(langId) })}
                             className="textarea w-full resize-y" />
-                    ) : (
-                        <div>
-                            <HandwritingCanvas onReady={setCanvasEl} height={200} />
-                            <div className="flex items-center gap-3 mt-2 flex-wrap">
-                                <button type="button" onClick={runOcr} data-k="runOcr" className="btn ghost sm">{tx('แปลงเป็นข้อความ')}</button>
-                                {ocrStatus && <span className="text-sm text-gray-500">{txs(ocrStatus)}</span>}
-                            </div>
-                            {typed && <p className="text-sm text-gray-500 mt-2">{tx('ข้อความล่าสุด:')} "<span data-i18n-skip>{typed}</span>"</p>}
-                        </div>
-                    )}
+                    </HandInput>
                     <div className="flex flex-wrap gap-2 mt-3">
                         <button data-k="quick" onClick={checkHeuristic} disabled={!typed.trim()}
                             className="btn primary">{tx('ตรวจแบบเร็ว')}</button>

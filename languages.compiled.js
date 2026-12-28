@@ -103,6 +103,8 @@
     "\u2190 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2D\u0E37\u0E48\u0E19": "\u2190 Choose another story",
     "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32 \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E42\u0E21\u0E40\u0E14\u0E25)...": "Transcribing (the first time may be slow while the model loads)...",
     "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E42\u0E21\u0E40\u0E14\u0E25 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19) {f} {p}": "Loading the model (first time only) {f} {p}",
+    "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E15\u0E31\u0E27\u0E2D\u0E48\u0E32\u0E19 {p}%": "Loading the reader {p}%",
+    "\u0E2D\u0E48\u0E32\u0E19\u0E14\u0E49\u0E27\u0E22 Claude Vision": "Read with Claude Vision",
     "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...": "Reading the handwriting...",
     "\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14": "Stop recording",
     "\u0E14\u0E39": "Watch",
@@ -1849,14 +1851,7 @@
       ctx.fillRect(0, 0, canvas.width / k, canvas.height / k);
       if (onChange) onChange("");
     };
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
-      "canvas",
-      {
-        ref: canvasRef,
-        "data-k": "pad",
-        style: { width: "100%", height: (height || 220) + "px", ...PEN_BOX, background: "#fff", borderRadius: "12px", border: "2px solid #e5e7eb", display: "block" }
-      }
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: clear, className: "btn ghost sm mt-1.5" }, tx("\u0E25\u0E49\u0E32\u0E07\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19")));
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "lp-ink-pad" }, /* @__PURE__ */ React.createElement("canvas", { ref: canvasRef, "data-k": "pad", style: { width: "100%", height: (height || 220) + "px", ...PEN_BOX, display: "block" } })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: clear, className: "btn ghost sm mt-1.5" }, tx("\u0E25\u0E49\u0E32\u0E07\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19")));
   }
   Object.assign(LP_EN, {
     "\u0E0B\u0E48\u0E2D\u0E19\u0E40\u0E07\u0E32": "Hide outline",
@@ -1991,7 +1986,7 @@
       cancel: () => live([]),
       end: () => {
         const pts = ptsRef.current;
-        const hit = [strokes, ...idx ? [] : alts || []].find((s2) => LangCalc.pen.match(pts, s2, idx)), n2 = hit && hit.length;
+        const hit = [LangCalc.pen.dotFirst(pts, strokes, idx), ...idx ? [] : alts || []].find((s2) => s2 && LangCalc.pen.match(pts, s2, idx)), n2 = hit && hit.length;
         if (hit) {
           live([]);
           setStrokes(hit);
@@ -2550,30 +2545,94 @@
       tx("\u0E15\u0E23\u0E27\u0E08")
     )), readingResult && /* @__PURE__ */ React.createElement("p", { className: `text-sm mt-2 font-semibold ${readingResult === "correct" ? "text-ok-ink" : readingResult === "almost" ? "text-warn-ink" : "text-err-ink"}` }, readingResult === "correct" ? tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07") : readingResult === "almost" ? tx("\u0E40\u0E01\u0E37\u0E2D\u0E1A\u0E16\u0E39\u0E01") : tx("\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E04\u0E37\u0E2D {a}", { a: c.reading }))))), /* @__PURE__ */ React.createElement("div", { className: "lp-end" }, /* @__PURE__ */ React.createElement(PoolModeToggle, { mode: poolMode, setMode: setPoolMode }), /* @__PURE__ */ React.createElement("small", { "data-i18n-skip": true }, c.set)), langId === "lang-vn" && /* @__PURE__ */ React.createElement(VnToneGuide, null));
   }
+  function HandInput({ langId, value, onChange, disabled, doneMsg, children }) {
+    const [mode, setMode] = useState("type");
+    const [status, setStatus] = useState("");
+    const [busy, setBusy] = useState(false);
+    const [lastRead, setLastRead] = useState(null);
+    const canvasRef = useRef(null);
+    const live = useRef({});
+    live.current = { value, onChange, disabled, on: true };
+    useEffect(() => () => {
+      live.current.on = false;
+    }, []);
+    const reader = LangCalc.hand.readerOf(langId);
+    const vision = !!(window.TanotOcr && TanotOcr.available());
+    const read = (run) => {
+      const cv = canvasRef.current;
+      if (!cv || busy) return;
+      const boxes = LangCalc.hand.lines(cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height);
+      if (!boxes.length) {
+        setStatus("\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
+        return;
+      }
+      setBusy(true);
+      setStatus("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...");
+      Promise.resolve().then(() => run(cv, boxes)).then((parts) => {
+        const cur = live.current;
+        if (!cur.on) return;
+        setBusy(false);
+        if (cur.disabled) {
+          setStatus("");
+          return;
+        }
+        const t = LangCalc.hand.join(langId, parts);
+        if (!t) {
+          setStatus("\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
+          return;
+        }
+        const all = LangCalc.hand.join(langId, [cur.value, t]);
+        cur.onChange(all);
+        setLastRead(all);
+        setMode("type");
+        setStatus(doneMsg);
+      }).catch((e) => {
+        if (!live.current.on) return;
+        setBusy(false);
+        const T = window.TanotOcr;
+        setStatus(T && T.isCancel(e) ? "" : ["\u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}", { m: e && e.frKey ? TanotFileReader.errorText(e) : T ? T.errorText(e) : String(e && e.message || e) }]);
+      });
+    };
+    const readFree = () => read((cv, boxes) => TanotFileReader.readHandwriting(cv, reader, boxes, {
+      onProgress: (p) => {
+        if (p.stage === "model" && live.current.on) setStatus(["\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E15\u0E31\u0E27\u0E2D\u0E48\u0E32\u0E19 {p}%", { p: p.total ? Math.min(100, Math.round(p.loaded / p.total * 100)) : 0 }]);
+      }
+    }));
+    const readVision = () => read((cv) => new Promise((ok, no) => cv.toBlob((b) => b ? ok(b) : no(new Error("canvas")), "image/png")).then((b) => TanotOcr.ocrImage(b)).then((r) => r.text.split("\n")));
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setMode("type"),
+        disabled,
+        title: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
+        "aria-label": tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
+        "aria-pressed": mode === "type"
+      },
+      /* @__PURE__ */ React.createElement(KeyboardIcon, null)
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          setMode("write");
+          setStatus("");
+        },
+        disabled,
+        title: tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
+        "aria-label": tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
+        "aria-pressed": mode === "write"
+      },
+      /* @__PURE__ */ React.createElement(PencilSmallIcon, null)
+    )), mode === "type" ? children : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HandwritingCanvas, { onReady: (c) => {
+      canvasRef.current = c;
+    }, height: 200 }), (reader || vision) && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, reader && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: readFree, disabled: busy || disabled, "data-k": "runOcr", className: "btn sm" }, tx("\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), vision && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: readVision, disabled: busy || disabled, "data-k": "visionOcr", className: "btn ghost sm" }, tx("\u0E2D\u0E48\u0E32\u0E19\u0E14\u0E49\u0E27\u0E22 Claude Vision"))), value && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14:"), ' "', /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, value), '"')), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2 empty:hidden", role: "status", "data-k": "ocrStatus" }, !disabled && (mode === "write" || value === lastRead) ? txs(status) : ""));
+  }
   function ComposePanel({ langId, lang, awardXp, addWritingRecord }) {
     const [text, setText] = useState("");
     const [feedback, setFeedback] = useState("");
     const [status, setStatus] = useState("");
     const [errMsg, setErrMsg] = useState("");
-    const [inputMode, setInputMode] = useState("type");
-    const [canvasEl, setCanvasEl] = useState(null);
-    const [ocrStatus, setOcrStatus] = useState("");
-    const runOcr = () => {
-      if (!canvasEl) return;
-      if (!window.Tesseract) {
-        setOcrStatus("\u0E42\u0E2B\u0E25\u0E14 Tesseract.js \u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48");
-        return;
-      }
-      setOcrStatus("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...");
-      (window.TanotFileReader ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE }) : window.Tesseract.recognize(canvasEl, "eng+tha").then((r) => (r.data.text || "").trim())).then((r) => {
-        const t = (r || "").trim();
-        if (t) {
-          setText((prev) => (prev ? prev + " " : "") + t);
-          setInputMode("type");
-          setOcrStatus("\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E2A\u0E48\u0E07\u0E15\u0E23\u0E27\u0E08");
-        } else setOcrStatus("\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
-      }).catch((e) => setOcrStatus(["\u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}", { m: e && e.message ? e.message : String(e) }]));
-    };
     const submit = () => {
       if (!text.trim()) return;
       if (isIOS() && !cloudChatOn()) {
@@ -2631,27 +2690,7 @@
         ]
       });
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("h3", { className: "lp-ask sm" }, tx("\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32{l}\u0E2D\u0E30\u0E44\u0E23\u0E01\u0E47\u0E44\u0E14\u0E49 \u0E41\u0E25\u0E49\u0E27\u0E43\u0E2B\u0E49 AI \u0E0A\u0E48\u0E27\u0E22\u0E15\u0E23\u0E27\u0E08", { l: langTitle(langId) }))), /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("type"),
-        title: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-label": tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-pressed": inputMode === "type"
-      },
-      /* @__PURE__ */ React.createElement(KeyboardIcon, null)
-    ), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("write"),
-        title: tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-label": tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-pressed": inputMode === "write"
-      },
-      /* @__PURE__ */ React.createElement(PencilSmallIcon, null)
-    )), inputMode === "type" ? /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("h3", { className: "lp-ask sm" }, tx("\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32{l}\u0E2D\u0E30\u0E44\u0E23\u0E01\u0E47\u0E44\u0E14\u0E49 \u0E41\u0E25\u0E49\u0E27\u0E43\u0E2B\u0E49 AI \u0E0A\u0E48\u0E27\u0E22\u0E15\u0E23\u0E27\u0E08", { l: langTitle(langId) }))), /* @__PURE__ */ React.createElement(HandInput, { key: langId, langId, value: text, onChange: setText, doneMsg: "\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E2A\u0E48\u0E07\u0E15\u0E23\u0E27\u0E08" }, /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: text,
@@ -2660,7 +2699,7 @@
         placeholder: tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l}\u0E15\u0E23\u0E07\u0E19\u0E35\u0E49...", { l: langTitle(langId) }),
         className: "textarea w-full resize-y"
       }
-    ) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HandwritingCanvas, { onReady: setCanvasEl, height: 200 }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: runOcr, "data-k": "runOcr", className: "btn ghost sm" }, tx("\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), ocrStatus && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, txs(ocrStatus))), text && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14:"), ' "', /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, text), '"')), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement(
       "button",
       {
         "data-k": "aiSubmit",
@@ -2678,28 +2717,10 @@
     const spelled = useRef(/* @__PURE__ */ new Set());
     const [text, setText] = useState("");
     const [checked, setChecked] = useState(null);
+    const [round, setRound] = useState(0);
     const [aiFeedback, setAiFeedback] = useState("");
     const [aiStatus, setAiStatus] = useState("");
-    const [inputMode, setInputMode] = useState("type");
-    const [canvasEl, setCanvasEl] = useState(null);
-    const [ocrStatus, setOcrStatus] = useState("");
     if (!words.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E2B\u0E49\u0E17\u0E27\u0E19\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49"));
-    const runOcr = () => {
-      if (!canvasEl) return;
-      if (!window.Tesseract) {
-        setOcrStatus("\u0E42\u0E2B\u0E25\u0E14 Tesseract.js \u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48");
-        return;
-      }
-      setOcrStatus("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...");
-      (window.TanotFileReader ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE }) : window.Tesseract.recognize(canvasEl, "eng+tha").then((r) => (r.data.text || "").trim())).then((r) => {
-        const t = (r || "").trim();
-        if (t) {
-          setText((prev) => (prev ? prev + " " : "") + t);
-          setInputMode("type");
-          setOcrStatus("\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E2A\u0E48\u0E07\u0E15\u0E23\u0E27\u0E08");
-        } else setOcrStatus("\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
-      }).catch((e) => setOcrStatus(["\u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}", { m: e && e.message ? e.message : String(e) }]));
-    };
     const checkUsage = () => {
       const norm = normalizeAnswer(text);
       const results = words.map((w) => ({ ...w, used: norm.includes(normalizeAnswer(w.word)) }));
@@ -2728,8 +2749,7 @@
       setChecked(null);
       setAiFeedback("");
       setAiStatus("");
-      setInputMode("type");
-      setOcrStatus("");
+      setRound((r) => r + 1);
     };
     const checkWithAi = () => {
       if (isIOS() && !cloudChatOn()) {
@@ -2784,27 +2804,7 @@
     return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("h3", { className: "lp-ask sm" }, tx("\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32{l} \u0E42\u0E14\u0E22\u0E43\u0E0A\u0E49\u0E04\u0E33\u0E40\u0E2B\u0E25\u0E48\u0E32\u0E19\u0E35\u0E49\u0E43\u0E2B\u0E49\u0E44\u0E14\u0E49\u0E21\u0E32\u0E01\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-center gap-2" }, words.map((w) => {
       const used = checked && checked.find((c) => c.key === w.key);
       return /* @__PURE__ */ React.createElement("span", { key: w.key, className: `badge wrap ${used && used.used ? "ok" : "accent"}`, "data-i18n-skip": true }, w.word, " (", w.thai, ")");
-    })), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "newWords", onClick: newWords, disabled: aiStatus === "loading", className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(ShuffleIcon, null), " ", tx("\u0E40\u0E2D\u0E32\u0E04\u0E33\u0E0A\u0E38\u0E14\u0E43\u0E2B\u0E21\u0E48"))), /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("type"),
-        title: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-label": tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-pressed": inputMode === "type"
-      },
-      /* @__PURE__ */ React.createElement(KeyboardIcon, null)
-    ), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("write"),
-        title: tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-label": tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-pressed": inputMode === "write"
-      },
-      /* @__PURE__ */ React.createElement(PencilSmallIcon, null)
-    )), inputMode === "type" ? /* @__PURE__ */ React.createElement(
+    })), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "newWords", onClick: newWords, disabled: aiStatus === "loading", className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(ShuffleIcon, null), " ", tx("\u0E40\u0E2D\u0E32\u0E04\u0E33\u0E0A\u0E38\u0E14\u0E43\u0E2B\u0E21\u0E48"))), /* @__PURE__ */ React.createElement(HandInput, { key: round, langId, value: text, onChange: setText, doneMsg: "\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E2A\u0E48\u0E07\u0E15\u0E23\u0E27\u0E08" }, /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: text,
@@ -2813,7 +2813,7 @@
         placeholder: tx("\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32{l}\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48...", { l: langTitle(langId) }),
         className: "textarea w-full resize-y"
       }
-    ) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HandwritingCanvas, { onReady: setCanvasEl, height: 200 }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: runOcr, "data-k": "runOcr", className: "btn ghost sm" }, tx("\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), ocrStatus && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, txs(ocrStatus))), text && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14:"), ' "', /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, text), '"')), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mt-3" }, /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mt-3" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         "data-k": "checkUsage",
@@ -2838,27 +2838,9 @@
     const [qIdx, setQIdx] = useState(0);
     const [typed, setTyped] = useState("");
     const [result, setResult] = useState(null);
-    const [inputMode, setInputMode] = useState("type");
-    const [canvasEl, setCanvasEl] = useState(null);
-    const [ocrStatus, setOcrStatus] = useState("");
+    const [round, setRound] = useState(0);
     if (!words.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E2B\u0E49\u0E17\u0E27\u0E19\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49"));
     const item = words[qIdx];
-    const runOcr = () => {
-      if (!canvasEl) return;
-      if (!window.Tesseract) {
-        setOcrStatus("\u0E42\u0E2B\u0E25\u0E14 Tesseract.js \u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48");
-        return;
-      }
-      setOcrStatus("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...");
-      (window.TanotFileReader ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE }) : window.Tesseract.recognize(canvasEl, "eng+tha").then((r) => (r.data.text || "").trim())).then((r) => {
-        const t = (r || "").trim();
-        if (t) {
-          setTyped((prev) => (prev ? prev + " " : "") + t);
-          setInputMode("type");
-          setOcrStatus("\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E01\u0E14\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A");
-        } else setOcrStatus("\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
-      }).catch((e) => setOcrStatus(["\u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}", { m: e && e.message ? e.message : String(e) }]));
-    };
     const check = () => {
       const grade = gradeAnswer(typed, item.word);
       setResult(grade);
@@ -2875,32 +2857,9 @@
       }
       setTyped("");
       setResult(null);
-      setInputMode("type");
-      setOcrStatus("");
+      setRound((r) => r + 1);
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l} \u0E15\u0E32\u0E21\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19:", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(item.word, lang.code), className: "btn icon lp-hear", "aria-label": tx("\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)") }, /* @__PURE__ */ React.createElement(Volume2, null))), /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("type"),
-        disabled: !!result,
-        title: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-label": tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-pressed": inputMode === "type"
-      },
-      /* @__PURE__ */ React.createElement(KeyboardIcon, null)
-    ), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("write"),
-        disabled: !!result,
-        title: tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-label": tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-pressed": inputMode === "write"
-      },
-      /* @__PURE__ */ React.createElement(PencilSmallIcon, null)
-    )), inputMode === "type" ? /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l} \u0E15\u0E32\u0E21\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19:", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(item.word, lang.code), className: "btn icon lp-hear", "aria-label": tx("\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)") }, /* @__PURE__ */ React.createElement(Volume2, null))), /* @__PURE__ */ React.createElement(HandInput, { key: round, langId, value: typed, onChange: setTyped, disabled: !!result, doneMsg: "\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E01\u0E14\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         "data-k": "dictInput",
@@ -2914,7 +2873,7 @@
         spellCheck: false,
         className: "input w-full"
       }
-    ) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HandwritingCanvas, { onReady: setCanvasEl, height: 200 }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: runOcr, "data-k": "runOcr", className: "btn ghost sm" }, tx("\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), ocrStatus && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, txs(ocrStatus))), typed && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14:"), ' "', /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, typed), '"')), result && /* @__PURE__ */ React.createElement("div", { className: `mt-4 p-4 rounded-xl border ${result === "correct" ? "bg-green-50 border-green-100" : result === "almost" ? "bg-amber-50 border-amber-100" : "bg-red-50 border-red-100"}` }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700" }, tx("\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E04\u0E37\u0E2D"), " ", /* @__PURE__ */ React.createElement("strong", { "data-i18n-skip": true }, item.word), " (", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, item.thai), ")"), result !== "correct" && /* @__PURE__ */ React.createElement(SpellDiff, { typed, correct: item.word })), !result ? /* @__PURE__ */ React.createElement(
+    )), result && /* @__PURE__ */ React.createElement("div", { className: `mt-4 p-4 rounded-xl border ${result === "correct" ? "bg-green-50 border-green-100" : result === "almost" ? "bg-amber-50 border-amber-100" : "bg-red-50 border-red-100"}` }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700" }, tx("\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E04\u0E37\u0E2D"), " ", /* @__PURE__ */ React.createElement("strong", { "data-i18n-skip": true }, item.word), " (", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, item.thai), ")"), result !== "correct" && /* @__PURE__ */ React.createElement(SpellDiff, { typed, correct: item.word })), !result ? /* @__PURE__ */ React.createElement(
       "button",
       {
         "data-k": "dictCheck",
@@ -2930,29 +2889,11 @@
     const [qIdx, setQIdx] = useState(() => Math.floor(Math.random() * allPhrases.length));
     const [typed, setTyped] = useState("");
     const [heuristicResult, setHeuristicResult] = useState(null);
+    const [round, setRound] = useState(0);
     const [aiFeedback, setAiFeedback] = useState("");
     const [aiStatus, setAiStatus] = useState("");
     const [aiVerdict, setAiVerdict] = useState(null);
-    const [inputMode, setInputMode] = useState("type");
-    const [canvasEl, setCanvasEl] = useState(null);
-    const [ocrStatus, setOcrStatus] = useState("");
     const item = allPhrases[qIdx % allPhrases.length];
-    const runOcr = () => {
-      if (!canvasEl) return;
-      if (!window.Tesseract) {
-        setOcrStatus("\u0E42\u0E2B\u0E25\u0E14 Tesseract.js \u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48");
-        return;
-      }
-      setOcrStatus("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...");
-      (window.TanotFileReader ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE }) : window.Tesseract.recognize(canvasEl, "eng+tha").then((r) => (r.data.text || "").trim())).then((r) => {
-        const t = (r || "").trim();
-        if (t) {
-          setTyped((prev) => (prev ? prev + " " : "") + t);
-          setInputMode("type");
-          setOcrStatus("\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E01\u0E14\u0E15\u0E23\u0E27\u0E08");
-        } else setOcrStatus("\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
-      }).catch((e) => setOcrStatus(["\u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}", { m: e && e.message ? e.message : String(e) }]));
-    };
     const checkHeuristic = () => {
       const grade = gradeAnswer(typed, item.target);
       setHeuristicResult(grade);
@@ -3027,30 +2968,9 @@
       setAiFeedback("");
       setAiStatus("");
       setAiVerdict(null);
-      setInputMode("type");
-      setOcrStatus("");
+      setRound((r) => r + 1);
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("h3", { className: "lp-read" }, tx("\u0E41\u0E1B\u0E25\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l}:", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("p", { className: "lp-ask", "data-i18n-skip": true }, item.thai)), /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("type"),
-        title: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-label": tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-pressed": inputMode === "type"
-      },
-      /* @__PURE__ */ React.createElement(KeyboardIcon, null)
-    ), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("write"),
-        title: tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-label": tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-pressed": inputMode === "write"
-      },
-      /* @__PURE__ */ React.createElement(PencilSmallIcon, null)
-    )), inputMode === "type" ? /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("h3", { className: "lp-read" }, tx("\u0E41\u0E1B\u0E25\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l}:", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("p", { className: "lp-ask", "data-i18n-skip": true }, item.thai)), /* @__PURE__ */ React.createElement(HandInput, { key: langId + round, langId, value: typed, onChange: setTyped, doneMsg: "\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E01\u0E14\u0E15\u0E23\u0E27\u0E08" }, /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: typed,
@@ -3059,7 +2979,7 @@
         placeholder: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E41\u0E1B\u0E25\u0E20\u0E32\u0E29\u0E32{l}...", { l: langTitle(langId) }),
         className: "textarea w-full resize-y"
       }
-    ) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HandwritingCanvas, { onReady: setCanvasEl, height: 200 }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: runOcr, "data-k": "runOcr", className: "btn ghost sm" }, tx("\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), ocrStatus && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, txs(ocrStatus))), typed && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14:"), ' "', /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, typed), '"')), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mt-3" }, /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mt-3" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         "data-k": "quick",

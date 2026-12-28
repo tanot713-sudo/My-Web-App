@@ -1712,6 +1712,51 @@
     return { clean: clean, put: put, overview: overview };
   })();
 
+  /* ── ลายมือ → ข้อความ (ช่องเขียนด้วยมือของแท็บฝึกเขียน) ──
+     READERS[langId] = ตัวอ่านฟรีในเครื่อง: { engine:'tesseract', data:ชุดภาษา } หรือ { engine:'paddle', rec:คีย์ใน HAND_RECS ของ ocr-paddle-calc.js }
+     · null = ยังไม่มีตัวที่อ่านได้จริง (หน้าไม่แสดงปุ่มแปลงฟรี)
+     ใส่เฉพาะตัวที่วัดกับฟอนต์ลายมือแล้ว CER ≤ 15% (ตารางผลวัด: docs/rules/ocr.md) — ห้ามเพิ่มโดยไม่วัด */
+  var hand = (function () {
+    function tess(data) { return { engine: 'tesseract', data: data }; }
+    function paddle(rec) { return { engine: 'paddle', rec: rec }; }
+    var READERS = {
+      'lang-en': tess('eng'), 'lang-de': tess('deu'), 'lang-fr': tess('fra'), 'lang-it': tess('ita'), 'lang-es': tess('spa'),
+      'lang-pt': tess('por'), 'lang-my': tess('msa'), 'lang-vn': tess('vie'),
+      'lang-cn': paddle('cjk'), 'lang-yue': paddle('cjk'), 'lang-jp': paddle('cjk'), 'lang-kr': paddle('korean'),
+      'lang-ru': null, 'lang-ar': null, 'lang-in': null, 'lang-mm': null, 'lang-kh': null, 'lang-la': null
+    };
+    var NO_SPACE = { 'lang-cn': 1, 'lang-yue': 1, 'lang-jp': 1 };
+    function readerOf(langId) { return Object.prototype.hasOwnProperty.call(READERS, langId) ? READERS[langId] : null; }
+    /* กระดาน (RGBA) → กรอบของแต่ละบรรทัด บน→ล่าง [{x, y, width, height}] · ไม่มีเส้น = []
+       บรรทัด = แถบที่มีหมึก คั่นด้วยแถวว่าง · แถบเตี้ย (จุด วรรณยุกต์ สระบน/ล่าง) รวมกับบรรทัดที่ใกล้ที่สุด */
+    function lines(data, w, h) {
+      var rows = [], x, y, bands = [], cur = null;
+      function ink(px, py) { var i = (py * w + px) * 4; return 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2] < 150; }
+      for (y = 0; y < h; y++) { rows[y] = false; for (x = 0; x < w; x++) if (ink(x, y)) { rows[y] = true; break; } }
+      for (y = 0; y < h; y++) if (rows[y]) { if (cur && y - cur[1] <= 4) cur[1] = y; else { cur = [y, y]; bands.push(cur); } }
+      var tall = bands.reduce(function (m, b) { return Math.max(m, b[1] - b[0]); }, 0);
+      for (var i = 0; i < bands.length && bands.length > 1; i++) {
+        if (bands[i][1] - bands[i][0] >= tall * 0.45) continue;
+        var up = i ? bands[i][0] - bands[i - 1][1] : Infinity, dn = i + 1 < bands.length ? bands[i + 1][0] - bands[i][1] : Infinity;
+        var a = up <= dn ? i - 1 : i;
+        bands.splice(a, 2, [bands[a][0], bands[a + 1][1]]);
+        i = -1;
+      }
+      return bands.map(function (b) {
+        var x0 = w, x1 = 0;
+        for (y = b[0]; y <= b[1]; y++) for (x = 0; x < w; x++) if (ink(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+        var pad = Math.max(4, Math.round((b[1] - b[0]) * 0.12)), l = Math.max(0, x0 - pad), t = Math.max(0, b[0] - pad);
+        return { x: l, y: t, width: Math.min(w, x1 + pad + 1) - l, height: Math.min(h, b[1] + pad + 1) - t };
+      });
+    }
+    // ผลต่อบรรทัด → ข้อความเดียว · จีน/ญี่ปุ่น/กวางตุ้งไม่เว้นวรรคระหว่างตัว
+    function join(langId, parts) {
+      var t = (parts || []).map(function (p) { return String(p || '').trim(); }).filter(Boolean).join(' ').replace(/\s+/g, ' ');
+      return NO_SPACE[langId] ? t.replace(/([\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]) +(?=[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef])/g, '$1') : t;
+    }
+    return { READERS: READERS, readerOf: readerOf, lines: lines, join: join };
+  })();
+
   // ── ช่องฝึกเขียน: ตรวจทีละขีด (มีข้อมูลขีด) และลากตามเงา (ไม่มีข้อมูลขีด) — พิกัดขีด 0–100 แกน y ชี้ลง ──
   var pen = (function () {
     var TOL = 0.15, FAR = 2.2;      // ระยะห่างเฉลี่ย/มากสุดที่ยอมรับ เป็นสัดส่วนของขนาดตัวอักษร (ขีดสั้นเข้มกว่าขีดยาว)
@@ -1920,7 +1965,7 @@
   })();
 
   return {
-    cueCard: cueCard, pics: pics, rail: rail, resume: resume, pen: pen,
+    cueCard: cueCard, hand: hand, pics: pics, rail: rail, resume: resume, pen: pen,
     LEVEL_BANDS: LEVEL_BANDS, LEVEL_NAMES: LEVEL_NAMES, LANG_CODE: LANG_CODE, AI_BATCH: AI_BATCH, TH_CACHE_MAX: TH_CACHE_MAX,
     levelOf: levelOf, tokenize: tokenize, contractionBase: contractionBase, lemmaOf: lemmaOf, packFile: packFile, isGzip: isGzip, cardKey: cardKey, parseKey: parseKey,
     prepare: prepare, pickNew: pickNew, dueItems: dueItems, queue: queue, sentencesFor: sentencesFor, toPoolItems: toPoolItems,
