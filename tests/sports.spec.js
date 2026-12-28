@@ -101,7 +101,7 @@ test('โมเดล Blender ชุดฟุตบอลชาย: ใช้จ
     const q = M.POSES.idle.slice(); q[7] = 170; q[8] = 10; a.set(q, 0, 0, 0, 0); const x = a.glb.s[0].x.concat(a.arm.L.up).map((b) => b.quaternion); for (let i = 1; i < 7; i++) out.move.push(Math.round(x[i - 1].angleTo(x[i]) * 180 / Math.PI));
     return out;
   });
-  expect(r.glb).toBe(true); expect(r.bones).toBe(39); expect(r.bad).toBe(0); expect(r.hi).toBeLessThan(32000); expect(r.lo).toBeLessThan(6000);
+  expect(r.glb).toBe(true); expect(r.bones).toBe(41); expect(r.bad).toBe(0); expect(r.hi).toBeLessThan(32000); expect(r.lo).toBeLessThan(6000);
   expect(Math.max(...r.move) - Math.min(...r.move)).toBeLessThanOrEqual(1); expect(r.move[0]).toBeGreaterThan(15); expect(r.move[0]).toBeLessThan(38); expect(errors).toEqual([]);
   await page.route('**/*.glb', (q) => q.abort()); await page.goto('/sport-lab.html');
   expect(await page.evaluate(async () => { const M = await import('/sport-3d.js'); await M.bodyReady(['football-m']); const a = new M.Athlete(M.kitOf('football', 'a', 0, 'm')); a.set(M.POSES.idle, 0, 0, 0, 0); return !!a.glb; })).toBe(false);
@@ -219,6 +219,19 @@ test('ตีไม้: ง้างตบศอกกางข้างระด
   });
   expect(r.side).toBeGreaterThan(.7); expect(Math.abs(r.up)).toBeLessThan(.45); expect(r.bend).toBeLessThan(50);
   r.k.forEach(([a, b, c]) => { expect(Math.abs(a)).toBeLessThanOrEqual(80); expect(Math.abs(b)).toBeLessThanOrEqual(60); expect(Math.abs(c)).toBeLessThanOrEqual(25); }); expect(errors).toEqual([]);
+});
+
+test('เนื้อแขนตอนงอ: หลังศอกเป็นมุมกระดูก ไม่ยุบ · ท่อนแขนเรียวลงหาข้อมือ', async ({ page }) => {
+  const errors = await prepare(page); await lab(page);
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), T = M.T; await M.bodyReady(['badminton-m']); const a = new M.Athlete(M.kitOf('badminton', 'a', 0, 'm')), v = new T.Vector3(), out = {}; let sk = null; a.root.traverse((m) => { if (m.isSkinnedMesh && !sk) sk = m; });
+    const P = sk.geometry.attributes.position, I = sk.geometry.attributes.skinIndex, W = sk.geometry.attributes.skinWeight;
+    for (const e of [5, 90, 125]) { const q = M.POSES.idle.slice(); q[11] = 0; q[12] = 80; q[13] = 0; q[14] = e; a.set(q, 0, 0, 0, 0); const inv = a.arm.R.up.matrixWorld.clone().invert(), h = e / 2 * Math.PI / 180, fo = a.arm.R.el.matrixWorld.clone().invert(); let far = 0, A = 0, B = 0;
+      for (let i = 0; i < P.count; i++) { let w = 0; for (let k = 0; k < 4; k++) { const b = I.getComponent(i, k); if (b === 7 || b === 8 || b === 19 || b === 40 || (b >= 30 && b < 39)) w += W.getComponent(i, k); } if (w < .9) continue; v.fromBufferAttribute(P, i); sk.applyBoneTransform(i, v); v.applyMatrix4(sk.matrixWorld); const f = v.clone().applyMatrix4(fo); v.applyMatrix4(inv); const y = v.y + .28; if (Math.abs(y * Math.cos(h) - v.z * Math.sin(h)) < .02) far = Math.max(far, -y * Math.sin(h) - v.z * Math.cos(h)); if (Math.abs(f.y + .08) < .012) A = Math.max(A, Math.abs(f.x)); if (Math.abs(f.y + .19) < .012) B = Math.max(B, Math.abs(f.x)); }
+      out[e] = { far, A, B }; }
+    return out;
+  });
+  expect(r[90].far, JSON.stringify(r)).toBeGreaterThan(.05); expect(r[125].far).toBeGreaterThan(.05); expect(r[125].far).toBeLessThan(.08); expect(r[5].B).toBeLessThan(r[5].A * .82); expect(errors).toEqual([]);
 });
 
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
