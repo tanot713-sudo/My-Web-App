@@ -220,6 +220,20 @@ test('ภาษาที่ยังไม่มีชุดข้อมูล�
   await expect(later.getByText('ถูกทุกขีดเลย!')).toBeVisible();
 });
 
+test('จุดหลายจุด: แตะจุดไหนก่อนก็ได้ แตะซ้ำจุดเดิมไม่นับ', async ({ page }) => {
+  // ث ย่อส่วน: ถ้วย + 3 จุด
+  const dot = (x, y) => ({ points: [[x, y], [x + 0.6, y + 0.6]] }), strokes = { 'lang-ar': { 'ا': [{ points: [[69, 38], [70, 50], [50, 57], [30, 50], [29, 42]] }, dot(52.8, 33), dot(42.8, 34), dot(47.9, 27.7)] } };
+  await open(page, 'อาหรับ', { strokes });
+  const pad = page.locator('[data-k="stroke-pad"]'), done = pad.locator('[data-k="done"]'), st = pen.strokesFor('ا', 'lang-ar', strokes).strokes;
+  await draw(pad, strokePts(st[0]));
+  for (const [i, k] of [3, 1, 2].entries()) {
+    await draw(pad, strokePts(st[k]));
+    await expect(done).toHaveCount(i + 2);
+    if (i < 2) { await draw(pad, strokePts(st[k])); await expect(done).toHaveCount(i + 2); }
+  }
+  await expect(page.getByText('ถูกทุกขีดเลย!')).toBeVisible();
+});
+
 test('ไม่มีไฟล์ lang-strokes.js = ลากตามเงา หน้าไม่พัง', async ({ page }) => {
   const errs = await open(page, 'อังกฤษ', { strokes: null });
   await expect(page.locator('[data-k="trace-pad"]')).toHaveCount(2);
@@ -303,9 +317,19 @@ test.describe('LangCalc.pen', () => {
     }
   });
 
-  test('เครื่องหมาย ´ ลากขึ้นหรือลงก็ผ่าน ขีดอื่นต้องตามทิศ', () => {
+  test('เครื่องหมายเหนือตัวทุกตัว: ลากทิศไหนก็ผ่าน และเป็นขีดบนสุดจริง', () => {
+    let n = 0;
+    each(ALL_STROKES, (id, ch, { strokes }) => {
+      if (!/[\u0300-\u0304\u0306]/.test(ch.normalize('NFD'))) return;
+      const k = strokes.length - 1, low = (s) => Math.max(...s.points.map((p) => p[1]));
+      expect(pen.match(ink(strokes[k]).reverse(), strokes, k), `${id} ${ch}`).toBe(true); n++;
+      expect(low(strokes[k]), `${id} ${ch}`).toBeLessThan(Math.max(...strokes.slice(0, k).map(low)) - 20);
+    });
+    expect(n).toBeGreaterThan(0);
+  });
+
+  test('é: ตัวฐานยังต้องตามทิศ', () => {
     const { strokes } = pen.strokesFor('é', 'lang-fr', SAMPLE);
-    expect(pen.match(ink(strokes[1]).reverse(), strokes, 1)).toBe(true);
     expect(pen.match(ink(strokes[0]).reverse(), strokes, 0)).toBe(false);
   });
 

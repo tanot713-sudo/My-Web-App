@@ -2077,7 +2077,7 @@
                 cancel: () => live([]),
                 end: () => {
                     const pts = ptsRef.current;
-                    const hit = [strokes, ...(idx ? [] : alts || [])].find((s) => LangCalc.pen.match(pts, s, idx)), n = hit && hit.length;
+                    const hit = [LangCalc.pen.dotFirst(pts, strokes, idx), ...(idx ? [] : alts || [])].find((s) => s && LangCalc.pen.match(pts, s, idx)), n = hit && hit.length;
                     if (hit) {
                         live([]); setStrokes(hit);
                         setIdx(idx + 1); setSlips({ all: slips.all, here: 0 });
