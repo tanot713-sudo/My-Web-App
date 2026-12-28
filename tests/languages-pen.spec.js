@@ -60,31 +60,31 @@ const strokesOf = (page, ch) => page.evaluate((c) => {
 test('อังกฤษ: ฝ่ามือแตะระหว่างปากกาลาก เส้นยังผ่านครบทุกขีด', async ({ page }) => {
   const errs = await open(page, 'อังกฤษ');
   await page.locator('[data-k="reveal"]').click();
-  const pad = page.locator('.touch-none').first();
+  const pad = page.locator('[data-k="stroke-pad"]').first();
   await expect(pad).toBeVisible();
   const ss = await strokesOf(page, 'A');
   for (let i = 0; i < ss.length; i++) {
-    await page.evaluate(([s]) => window.playPen('svg.touch-none', s), [line('pen', 5, ss[i], true)]);
-    await expect(pad.locator('path[stroke="#111827"]')).toHaveCount(i + 1);
+    await page.evaluate(([s]) => window.playPen('[data-k="stroke-pad"]', s), [line('pen', 5, ss[i], true)]);
+    await expect(pad.locator('[data-k="done"]')).toHaveCount(i + 1);
   }
-  await expect(page.getByText('เขียนครบทุกขีดแล้ว')).toBeVisible();
+  await expect(page.getByText('ถูกทุกขีดเลย!')).toBeVisible();
   expect(errs).toEqual([]);
 });
 
 test('อังกฤษ: ฝ่ามือลงก่อนปากกา และ pointerup ที่หายไป ไม่ทำให้ช่องค้าง', async ({ page }) => {
   await open(page, 'อังกฤษ');
   await page.locator('[data-k="reveal"]').click();
-  const pad = page.locator('.touch-none').first();
+  const pad = page.locator('[data-k="stroke-pad"]').first();
   const ss = await strokesOf(page, 'A');
-  await page.evaluate(([s]) => window.playPen('svg.touch-none', s), [[['touch', 90, 'down', 0.9, 0.9], ['touch', 90, 'move', 0.8, 0.9], ...line('pen', 5, ss[0])]]);
-  await expect(pad.locator('path[stroke="#111827"]')).toHaveCount(1);
-  await page.evaluate(([s]) => window.playPen('svg.touch-none', s), [[['pen', 6, 'down', 0.1, 0.1], ['pen', 6, 'move', 0.12, 0.1], ...line('pen', 7, ss[1])]]);
-  await expect(pad.locator('path[stroke="#111827"]')).toHaveCount(2);
+  await page.evaluate(([s]) => window.playPen('[data-k="stroke-pad"]', s), [[['touch', 90, 'down', 0.9, 0.9], ['touch', 90, 'move', 0.8, 0.9], ...line('pen', 5, ss[0])]]);
+  await expect(pad.locator('[data-k="done"]')).toHaveCount(1);
+  await page.evaluate(([s]) => window.playPen('[data-k="stroke-pad"]', s), [[['pen', 6, 'down', 0.1, 0.1], ['pen', 6, 'move', 0.12, 0.1], ...line('pen', 7, ss[1])]]);
+  await expect(pad.locator('[data-k="done"]')).toHaveCount(2);
 });
 
 test('เยอรมัน: จุดของ Ä แตะครั้งเดียวก็ผ่าน', async ({ page }) => {
   await open(page, 'เยอรมัน');
-  const pad = page.locator('.touch-none').first();
+  const pad = page.locator('[data-k="stroke-pad"]').first();
   for (let i = 0; i < 40; i++) {
     await page.locator('[data-k="reveal"]').click();
     if (await page.locator('[data-i18n-skip]', { hasText: /^Ä\s*ä?$/ }).count() || await page.getByText(/^Ä\s*ä?$/).count()) break;
@@ -93,8 +93,8 @@ test('เยอรมัน: จุดของ Ä แตะครั้งเ�
   const ss = await strokesOf(page, 'Ä');
   for (let i = 0; i < ss.length; i++) {
     const st = i < 3 ? line('touch', 5, ss[i]) : [['touch', 5, 'down', ...ss[i][0]], ['touch', 5, 'up', ...ss[i][0]]];
-    await page.evaluate(([s]) => window.playPen('svg.touch-none', s), [st]);
-    await expect(pad.locator('path[stroke="#111827"]')).toHaveCount(i + 1);
+    await page.evaluate(([s]) => window.playPen('[data-k="stroke-pad"]', s), [st]);
+    await expect(pad.locator('[data-k="done"]')).toHaveCount(i + 1);
   }
 });
 

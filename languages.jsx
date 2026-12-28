@@ -19,17 +19,8 @@
         // ตัวเดี่ยวจริง) — ดู LetterPanel ที่ใช้ข้อมูลนี้แทน ScriptPanel/StrokeOrderDiagram (HanziWriter)
         const KR_SCRIPT = JSON.parse(document.getElementById('kr-script-data').textContent);
         const KR_STROKE_SVG = JSON.parse(document.getElementById('kr-stroke-svg-data').textContent);
-        // ── เส้นทางลากขีดแยกรายขีดของจามอฮันกึล 35/40 ตัว (ไม่รวมพยัญชนะคู่ 5 ตัว เหมือน KR_STROKE_SVG
-        //    ด้านบน) สำหรับให้ HangulStrokeQuiz ด้านล่างตรวจถูก/ผิดแบบอัตโนมัติได้จริง (ต่างจาก
-        //    KR_STROKE_SVG ที่เป็นแค่ภาพนิ่งให้ดูเฉยๆ) — ไม่มีชุดข้อมูลสาธารณะแบบ {strokes,medians} ของ
-        //    hanzi-writer สำหรับฮันกึลอยู่จริง (ค้นแล้วไม่พบ) จึงสร้างขึ้นเองจากไฟล์ SVG ที่ตรวจสอบแล้วชุด
-        //    เดียวกับ KR_STROKE_SVG โดยดึงตำแหน่งเริ่มขีด (วงกลมเลข) และทิศทาง/จุดหักมุมของแต่ละขีด (จาก
-        //    พาธลูกศรกำกับทิศทางในไฟล์ต้นฉบับ) ด้วยสคริปต์ แล้ววาดทับภาพจริงตรวจด้วยตาอีกรอบทีละตัวจนครบ
-        //    35 ตัว (บทเรียนเดียวกับหมายเหตุที่ HangulStrokeDiagram ด้านล่าง: อย่าเดาข้อมูลเอง ให้ตรวจกับ
-        //    ของจริงเสมอ) — พิกัดแต่ละขีดเป็นเส้น polyline หยาบๆ (จุดเริ่ม/จุดหักมุม/จุดจบ ไม่ใช่ทุกจุดบนเส้น
-        //    จริง) จึงตรวจแบบคร่าวๆ เท่านั้น ไม่ละเอียดเท่าข้อมูลของจีน/ญี่ปุ่นที่มาจากโปรเจกต์ตรวจสอบเฉพาะทาง
-        //    (ดู scoreStrokeMatch ที่ตั้ง tolerance ไว้กว้างและมี label บอกผู้ใช้ตรงๆ ว่าเป็นการตรวจคร่าวๆ)
-        const KR_STROKE_PATHS = JSON.parse(document.getElementById('kr-stroke-path-data').textContent);
+        // เส้นกลางรายขีดของจามอ (ลำดับ/ทิศตามเลขและลูกศรในภาพชุดนี้) อยู่ที่ LangCalc.pen.KR — แทน kr-stroke-path-data
+        // เดิมที่พิกัดวางบนลูกศรข้างตัวอักษร ไม่ใช่บนตัวอักษร และ ㅘ ขาดขีดที่ 4
         // ── เส้นทางลากขีดตัวพิมพ์ใหญ่ซีริลลิก (รัสเซีย) 33 ตัว — ผ่านการแก้ไขมาหลายรอบ: (1) เดิมสร้างขึ้นเอง
         //    จากหลักการเขียนตัวพิมพ์บล็อกมาตรฐานสากล (2) ผู้ใช้ส่งไฟล์ Russian_Alphabet_Blueprint.pptx
         //    (มีภาพลำดับขีดแบบมีลูกศร+เลขกำกับ) มาให้ตรวจ แก้ไป 13 ตัวที่ลำดับ/ทิศทาง/รูปทรงไม่ตรง (3) ผู้ใช้
@@ -76,28 +67,9 @@
         // กึ่งกลางส่วนสัมผัส (rhyme) ถ้าไม่มีสระพิเศษ → จุดวางคงที่ในกลุ่มสระเดียวกัน) และ 2 ข้อยกเว้น (qu, gi
         // ที่ u/i ทำหน้าที่เป็นพยัญชนะ ไม่ใช่สระ จึงรับวรรณยุกต์ไม่ได้) — ดู VnToneGuide ด้านล่างที่ใช้ข้อมูลนี้
         const VN_TONE_DATA = JSON.parse(document.getElementById('vn-tone-data').textContent);
-        // ── เส้นทางลากขีดเทวนาครี (ฮินดี) 46 ตัว (สระเดี่ยว 13 + พยัญชนะ 33) — ต่างจากทุกชุดข้อมูลด้านบน
-        //    ตรงระดับความมั่นใจ: ค้นหาแหล่งข้อมูลลำดับขีดที่ตรวจสอบได้จริง (หมวด stroke order บน
-        //    Wiktionary/Wikimedia Commons ซึ่งมีอยู่จริงและเป็น CC BY-SA) แต่โดเมนเหล่านั้นถูกบล็อกจาก
-        //    เซสชันนี้ทั้งหมด (เช็คแล้วหลายโดเมน) ผู้ใช้เองก็ลองส่งไฟล์มาให้แต่ไม่สำเร็จ (ไฟล์ไม่ชัด/ไม่ใช่ไฟล์
-        //    จริง) จึงขอความยินยอมผู้ใช้เปลี่ยนวิธี (เหมือน RU_STROKE_PATHS): สร้างจาก "รูปทรงตัวอักษรจริง"
-        //    ที่ render ด้วยฟอนต์ระบบจริง (FreeSans ซึ่งรองรับเทวนาครีถูกต้อง ตรวจแล้วว่าตรงกับรูปแบบมาตรฐาน)
-        //    วางกริดพิกัด 0-100 ทับ วาดพิกัดขีดทับรูปจริงทีละตัว แล้ว render ซ้ำแบบขีดสีทับตัวจริงสีเทาเพื่อ
-        //    ตรวจตาอีกรอบ (พบและแก้ไขจุดผิดจริง 4 ตัว: म/न/ण/द ที่โครงร่างขีดที่ร่างไว้ครั้งแรกไม่ตรงกับรูป
-        //    จริงเลย — วัดพิกัดใหม่จากพิกเซลจริงของฟอนต์) — ต่างจาก KR_STROKE_PATHS ตรงที่รูปทรงตัวอักษรเอง
-        //    ไม่ได้เดา (ตรงกับฟอนต์จริง 100%) แต่ "การแบ่งขีด" (segmentation) เป็นการประมาณคร่าวๆ ตามหลัก
-        //    ทั่วไปที่รู้จักกันกว้างขวาง (เขียนตัวก่อน ขีดเส้นบน/ศิโรเรขาทีหลัง) ไม่ใช่ข้อมูลเฉพาะทางที่มนุษย์
-        //    ตรวจสอบทีละขีดแบบเกาหลี — ระดับความเชื่อมั่นใกล้เคียง RU_STROKE_PATHS ผู้ใช้รับทราบและยินยอม
-        //    แล้วก่อนสร้าง (ดู HiStrokeDiagram ด้านล่างที่ระบุไว้ตรงๆ ในหน้าเว็บเช่นเดียวกับรัสเซีย)
-        const HI_STROKE_PATHS = JSON.parse(document.getElementById('hi-stroke-path-data').textContent);
-        const AR_STROKE_PATHS = JSON.parse(document.getElementById('ar-stroke-path-data').textContent);
-        // MM/KH/LA_STROKE_PATHS: เทรซจากฟอนต์จริง (Noto Sans Myanmar/Khmer/Lao) แบบเดียวกับฮินดี/อาหรับ
-        // แล้วจัดลำดับ+ทิศทางขีดตามจุดเริ่มต้นที่คู่มือลำดับขีดที่ผู้ใช้ให้มาระบุไว้ต่อตัว (ไม่ได้ตรวจสอบ
-        // ทีละขีดอย่างละเอียดเท่าอาหรับ/ฮินดี เนื่องจากปริมาณตัวอักษรรวมกัน 93 ตัว — ใช้วิธีจับคู่ตำแหน่ง
-        // เริ่มต้น(มุมของกรอบตัวอักษร)ที่เทรซได้กับคำอธิบายจุดเริ่มต้นในคู่มือโดยอัตโนมัติแทน)
-        const MM_STROKE_PATHS = JSON.parse(document.getElementById('mm-stroke-path-data').textContent);
-        const KH_STROKE_PATHS = JSON.parse(document.getElementById('kh-stroke-path-data').textContent);
-        const LA_STROKE_PATHS = JSON.parse(document.getElementById('la-stroke-path-data').textContent);
+        // ฮินดี/อาหรับ/พม่า/เขมร/ลาว: hi|ar|mm|kh|la-stroke-path-data เป็นรอยเทรซเส้นกลางฟอนต์ ไม่ใช่ลำดับการเขียนจริง
+        // (อลิฟเริ่มจากล่างขึ้นบน ก้านเทวนาครีถูกหั่นตามจุดตัด มีเส้นย้อน — ดูภาพครบ 167 ตัวแล้ว 2026-12-28) จึงไม่ใช้
+        // ทั้งตรวจและเล่นให้ดู ตัวอักษรเหล่านี้ใช้ TracePad จนกว่าจะมีข้อมูลขีดที่ตรวจสอบได้
         // ตัวอักษรภาษาอังกฤษ A-Z 26 ตัว (แสดงคู่ตัวพิมพ์ใหญ่+เล็ก เช่น "Aa") — เหตุผลที่ไม่มีโหมดนี้
         // มาตั้งแต่แรกเหมือนจีน/ญี่ปุ่น/เกาหลี เพราะตัวอักษรละตินคนไทยคุ้นเคย/พิมพ์ได้อยู่แล้วบนคีย์บอร์ด
         // ปกติ (ไม่มีปัญหาการเข้าถึงแบบภาษาอื่น) แต่ผู้ใช้ขอเพิ่มไว้เป็นแบบฝึกเขียน/จำชื่อ-เสียงตัวอักษร
@@ -1478,9 +1450,7 @@
                 // อักษรพม่า (မြန်မာအက္ခရာ) 33 พยัญชนะหลัก — เรียงตามลำดับวรรค 5 กลุ่มแบบเดียวกับเทวนาครี/บาลี
                 // (ลิ้นเพดานอ่อน/เพดานแข็ง/ปลายลิ้นม้วน/ฟัน/ริมฝีปาก) + พยัญชนะอื่นๆ อีก 8 ตัว ใช้ field shape
                 // เดียวกับฮินดี/อาหรับ (item.extra.{char,reading,name,set,note}) และ LetterPanel ตัวเดียวกันได้
-                // อัปเดต: ผู้ใช้หาคู่มือลำดับขีดพม่ามาให้ (33 ตัว พร้อมภาพลูกศร+คำอธิบายทิศทางเป็นข้อๆ ต่อตัว)
-                // จึงมีข้อมูลลำดับขีดแล้วผ่าน MM_STROKE_PATHS (ดู MmStrokeDiagram) — เทรซจากฟอนต์ Noto Sans
-                // Myanmar จริงเหมือนฮินดี/อาหรับ แล้วจัดลำดับ/ทิศทางขีดตามจุดเริ่มต้นที่คู่มือระบุต่อตัว
+                // คู่มือลำดับขีดพม่าของผู้ใช้ (33 ตัว) ถูกใช้แค่เลือกจุดเริ่มของรอยเทรซ ข้อมูลที่ได้จึงยังตรวจทีละขีดไม่ได้ (ดู TracePad)
                 // (ข้อ 10 ของคู่มือ = ည ไม่ใช่ ဉ — แก้ MM_SCRIPT ตัวที่ 10 ให้ตรงลำดับ 33 พยัญชนะมาตรฐานแล้ว)
                 const script = MM_SCRIPT.characters.map((c, i) => ({
                     key: `lang-mm::script::${i}`, word: c.char, thai: c.name || c.reading, extra: c,
@@ -1506,9 +1476,7 @@
                 // ที่กำหนดว่าสระเปล่าๆ ผสมกับพยัญชนะตัวนั้นจะออกเสียงอย่างไร (ระบุไว้ใน note ของตัวที่เป็น
                 // O series) ใช้ field shape เดียวกับพม่า/ฮินดี/อาหรับ (item.extra.{char,reading,name,set,note})
                 // และ LetterPanel ตัวเดียวกันได้
-                // อัปเดต: ผู้ใช้หาคู่มือลำดับขีดเขมรมาให้ (33 ตัว มีคำอธิบายทิศทางเป็นข้อความต่อตัว ไม่มีภาพ
-                // ลูกศรเหมือนพม่าแต่มีจุดเริ่มต้น/ทิศทางระบุชัดเจนพอจะใช้ได้) จึงมีข้อมูลลำดับขีดแล้วผ่าน
-                // KH_STROKE_PATHS (ดู KhStrokeDiagram) — เทรซจากฟอนต์ Noto Sans Khmer จริงเหมือนภาษาอื่นๆ
+                // คู่มือลำดับขีดเขมรของผู้ใช้ (33 ตัว) ถูกใช้แค่เลือกจุดเริ่มของรอยเทรซ เหมือนพม่า (ดู TracePad)
                 const script = KH_SCRIPT.characters.map((c, i) => ({
                     key: `lang-kh::script::${i}`, word: c.char, thai: c.name || c.reading, extra: c,
                 }));
@@ -1535,9 +1503,7 @@
                 // — ภาษาลาวใกล้ชิดกับไทยมากที่สุดในบรรดาภาษาที่ทำมาทั้งหมด (ตระกูลไท-กะได เหมือนกัน)
                 // ใช้ field shape เดียวกับพม่า/เขมร/ฮินดี/อาหรับ (item.extra.{char,reading,name,set,note}) และ
                 // LetterPanel ตัวเดียวกันได้
-                // อัปเดต: ผู้ใช้หาคู่มือลำดับขีดลาวมาให้ (27 ตัว มีคำอธิบายทิศทางเป็นข้อความ 2-3 ขั้นตอนต่อตัว)
-                // จึงมีข้อมูลลำดับขีดแล้วผ่าน LA_STROKE_PATHS (ดู LaStrokeDiagram) — เทรซจากฟอนต์ Noto Sans
-                // Lao จริงเหมือนภาษาอื่นๆ
+                // คู่มือลำดับขีดลาวของผู้ใช้ (27 ตัว) ถูกใช้แค่เลือกจุดเริ่มของรอยเทรซ เหมือนพม่า (ดู TracePad)
                 const script = LA_SCRIPT.characters.map((c, i) => ({
                     key: `lang-la::script::${i}`, word: c.char, thai: c.name || c.reading, extra: c,
                 }));
@@ -2027,788 +1993,303 @@
             );
         }
 
-        // ── แผนภาพลำดับขีดตัวจามอฮันกึล (เกาหลี) — ต่างจาก ScriptPanel (จีน/ญี่ปุ่น/กวางตุ้ง) ด้านล่างตรงที่
-        //    ไม่มีฐานข้อมูลลำดับขีดรูปแบบ {strokes,medians} ที่ hanzi-writer ต้องการสำหรับฮันกึล (ค้นหาใน
-        //    npm/GitHub แล้วไม่พบชุดข้อมูลแบบนั้น) จึงใช้ภาพ SVG ลำดับขีดสำเร็จรูปที่มนุษย์ออกแบบและตรวจสอบ
-        //    แล้วจากโปรเจกต์ "Hangeul Stroke Order" โดย Adam Stone แทน (นับเลขวงกลม + ลูกศรทิศทางกำกับไว้ในตัว
-        //    ไฟล์ ไม่ใช่แอนิเมชันลากเส้นแบบ HanziWriter แต่เป็นภาพอ้างอิงลำดับขีดที่ถูกต้องแน่นอน) ครอบคลุม
-        //    จามอพื้นฐาน 35/40 ตัว (ไม่รวมพยัญชนะคู่ 5 ตัว ㄲㄸㅃㅆㅉ เพราะเป็นแค่พยัญชนะเดี่ยวเขียนซ้อนกัน 2 ครั้ง
-        //    ไม่มีลำดับขีดแยกต่างหากอยู่แล้ว — ยังคงมีแค่ formedFrom text บอกไว้เหมือนเดิม) สัญญาอนุญาต
-        //    CC BY-SA 4.0 ต้องให้เครดิตเสมอ (ใส่ไว้ใต้ภาพทุกครั้ง ไม่ใช่แค่ในหน้าเครดิตอย่างเดียว ตามข้อกำหนด
-        //    ShareAlike/Attribution) — บทเรียน: เคยลองสร้างแผนภาพลำดับขีดเองด้วยมือสำหรับภาษาจีนมาก่อนแล้วผิด
-        //    ไปกว่าครึ่ง (32/60) จึงตัดสินใจใช้แหล่งข้อมูลที่มนุษย์ตรวจสอบแล้วเสมอ ไม่เดาเอง
-        function HangulStrokeDiagram({ char }) {
-            const svg = KR_STROKE_SVG[char];
-            if (!svg) return null;
+        // ── ช่องฝึกเขียน: กรอบเดียวแบบเดียวกันทุกภาษา (ต้นแบบ = ช่องญี่ปุ่นของ hanzi-writer) ──
+        //    เงาตัวอักษรเต็มตัวเป็นพื้น · "ดู" เล่นทีละขีดในกรอบ · "ลองเขียน" ลากทับเงา ขีดที่ถูกกลายเป็นเส้นของตัวจริง
+        //    ผิดขีดเดิม 2 ครั้ง = ขีดที่ถูกวาดให้ดูแล้วลากต่อ · จบแล้วสรุปจำนวนครั้งที่พลาด
+        //    • HanziPad   จีน/ญี่ปุ่น/กวางตุ้ง — ข้อมูลขีดจาก hanzi-writer
+        //    • StrokePad  ตัวที่มีข้อมูลขีด (LangCalc.pen.strokesFor) — เงากับตัวตรวจใช้พิกัดชุดเดียวกัน
+        //    • TracePad   ตัวที่ไม่มีข้อมูลขีดที่เชื่อได้ — ลากทับรูปจากฟอนต์ บอกแค่ความครบ ไม่อ้างว่าตรวจลำดับขีด
+        //    ตรรกะตรวจทั้งหมดอยู่ใน LangCalc.pen · ห้ามแต่งข้อมูลลำดับขีดขึ้นเอง
+        Object.assign(LP_EN, {
+            'ซ่อนเงา': 'Hide outline',
+            'ตัวถัดไป': 'Next letter',
+            'ขีดนี้เริ่มและลากแบบนี้': 'This stroke goes like this',
+            'ยังไม่ตรง ลากใหม่อีกครั้ง': 'Not quite, trace it again',
+            'ออกนอกตัวอักษร ลากใหม่อีกครั้ง': 'Outside the letter, trace it again',
+            'ลากทับแล้ว {p}%': '{p}% traced',
+            'ลากทับครบ {p}%': 'Traced {p}%',
+            'ลากทับครบ {p}% · ออกนอกตัวอักษร {n} ครั้ง': 'Traced {p}% · outside the letter {n} times'
+        });
+        const PAD_GHOST = 'color-mix(in srgb, var(--lp-ink) 15%, var(--lp-paper))';
+        const PAD_INK = 'var(--lp-bright, var(--lp-accent))'; // --lp-bright มีเฉพาะโหมดมืด (สีหลักเข้มเกินไปบนพื้นมืด)
+        const PAD_NOW = `color-mix(in srgb, ${PAD_INK} 45%, var(--lp-paper))`;
+        const PAD_BOX = { background: 'var(--lp-paper)', borderColor: 'var(--lp-line)' };
+        const PEN_PATHS = { latin: LATIN_STROKE_PATHS, accent: LATIN_ACCENT_STROKE_PATHS, vn: VN_STROKE_PATHS, ru: RU_STROKE_PATHS };
+        const HANZI_LANGS = ['lang-cn', 'lang-jp', 'lang-yue'];
+
+        // เปลี่ยนธีมระหว่างเปิดหน้า: canvas และ hanzi-writer ใช้ var() ไม่ได้ ต้องอ่านสีใหม่
+        function useThemeTick() {
+            const [n, setN] = useState(0);
+            useEffect(() => {
+                const o = new MutationObserver(() => setN((x) => x + 1));
+                o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-accent', 'data-line'] });
+                return () => o.disconnect();
+            }, []);
+            return n;
+        }
+        // สีจาก token → rgb() (อ่านจากพิกเซล เพราะ color-mix คืนรูปแบบที่ hanzi-writer ไม่รู้จัก)
+        function padColor(el, css) {
+            const s = document.createElement('i');
+            s.style.color = css;
+            el.appendChild(s);
+            const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+            c.fillStyle = getComputedStyle(s).color;
+            c.fillRect(0, 0, 1, 1);
+            s.remove();
+            const d = c.getImageData(0, 0, 1, 1).data;
+            return `rgb(${d[0]},${d[1]},${d[2]})`;
+        }
+        const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function PadFoot({ mode, watch, write, msg, bad }) {
             return (
-                <div className="mb-3">
-                    <div className="hangul-stroke-svg mx-auto" style={{ width: 160, height: 160 }}
-                        dangerouslySetInnerHTML={{ __html: svg }} />
-                    <p className="text-xs max-sm:text-sm text-gray-400 text-center mt-1 leading-relaxed">
-                        {tx('ภาพลำดับขีดจาก')} <a href="https://github.com/MagisterAdamus/hangeul-stroke-order" target="_blank" rel="noopener" className="underline">Hangeul Stroke Order</a> {tx('โดย Adam Stone (CC BY-SA 4.0)')}
-                    </p>
-                </div>
-            );
-        }
-
-        // ── ตัวช่วยตรวจลายเส้นแบบคร่าวๆ สำหรับ HangulStrokeQuiz ด้านล่าง (ไม่ใช้กับจีน/ญี่ปุ่น — ที่นั่นใช้
-        //    เอนจิน quiz() ของ hanzi-writer ซึ่งละเอียดกว่านี้มาก) หลักการ: สุ่มจุดของเส้นทั้งสองเส้น (ที่วาด
-        //    กับเส้นอ้างอิง) ใหม่ให้มีจำนวนจุดเท่ากันและห่างกันเท่าๆ กันตามความยาวเส้น (resample) แล้วเทียบ
-        //    ระยะห่างเฉลี่ยจุดต่อจุดตามลำดับ — ตรวจทั้ง "รูปร่าง" "ตำแหน่ง" และ "ทิศทาง" ไปพร้อมกัน (ถ้าลาก
-        //    ย้อนทิศจะไม่ตรงกับลำดับจุด คะแนนจะแย่ลงเอง ไม่ต้องเขียนเช็คทิศทางแยก) พิกัดทั้งหมดอยู่ในสเกล
-        //    0-100 (มาตรฐานเดียวกับ KR_STROKE_PATHS)
-        function polylineLength(points) {
-            let len = 0;
-            for (let i = 1; i < points.length; i++) {
-                len += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
-            }
-            return len;
-        }
-        function resamplePolyline(points, n) {
-            const total = polylineLength(points);
-            if (total < 1e-6) return Array.from({ length: n }, () => points[0]);
-            const step = total / (n - 1);
-            const out = [points[0]];
-            let segIdx = 0, segStart = points[0], segAccum = 0;
-            for (let i = 1; i < n; i++) {
-                const targetDist = step * i;
-                while (segIdx < points.length - 1) {
-                    const segLen = Math.hypot(points[segIdx + 1][0] - points[segIdx][0], points[segIdx + 1][1] - points[segIdx][1]);
-                    if (segAccum + segLen >= targetDist - 1e-9 || segIdx === points.length - 2) {
-                        const t = segLen < 1e-9 ? 0 : (targetDist - segAccum) / segLen;
-                        const tt = Math.max(0, Math.min(1, t));
-                        out.push([
-                            points[segIdx][0] + (points[segIdx + 1][0] - points[segIdx][0]) * tt,
-                            points[segIdx][1] + (points[segIdx + 1][1] - points[segIdx][1]) * tt,
-                        ]);
-                        break;
-                    }
-                    segAccum += segLen; segIdx++;
-                }
-            }
-            return out;
-        }
-        const STROKE_MATCH_TOLERANCE = 17; // ระยะห่างเฉลี่ยที่ยอมรับได้ (สเกล 0-100) — ตั้งไว้กว้างเพราะเป็นการตรวจคร่าวๆ ไม่ใช่ระบบมาตรฐาน
-        function scoreStrokeMatch(drawnRaw, refPoints) {
-            const drawnLen = polylineLength(drawnRaw);
-            const refLen = polylineLength(refPoints) || 1;
-            if (refLen < 8) { // จุด (Ä Ö Ü i Ё): แตะตรงตำแหน่งก็ถือว่าผ่าน
-                const avgDist = Math.hypot(drawnRaw[0][0] - refPoints[0][0], drawnRaw[0][1] - refPoints[0][1]);
-                return { ok: drawnLen < 20 && avgDist <= STROKE_MATCH_TOLERANCE, avgDist };
-            }
-            if (drawnRaw.length < 2 || drawnLen < refLen * 0.35) {
-                return { ok: false, avgDist: null, reason: 'สั้นไป' };
-            }
-            if (drawnLen > refLen * 3.5) {
-                return { ok: false, avgDist: null, reason: 'ยาว/วนไปมาเกินไป' };
-            }
-            const N = 24;
-            const a = resamplePolyline(drawnRaw, N);
-            const b = resamplePolyline(refPoints, N);
-            let sum = 0;
-            for (let i = 0; i < N; i++) sum += Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1]);
-            const avgDist = sum / N;
-            return { ok: avgDist <= STROKE_MATCH_TOLERANCE, avgDist };
-        }
-
-        // ── โหมด "ฝึกลากขีดฮันกึลแบบมีระบบตรวจ" — ต่างจาก HangulStrokeDiagram (ภาพนิ่งอ้างอิงอย่างเดียว)
-        //    ตรงที่ให้ลากขีดทีละขีดในกรอบจริงแล้วตรวจถูก/ผิดอัตโนมัติทันที (เหมือนแนวคิด quiz() ของ
-        //    hanzi-writer แต่เขียนเช็คเอง เพราะไม่มีข้อมูล {strokes,medians} มาตรฐานสำหรับฮันกึล) ใช้ได้กับ
-        //    35/40 จามอที่มี KR_STROKE_PATHS เท่านั้น (พยัญชนะคู่ 5 ตัวไม่มีข้อมูล — คืนค่า null ให้ตัวเรียกใช้
-        //    ไปแสดง HandwritingCanvas ธรรมดาแทน) บอกผู้ใช้ตรงๆ ว่าเป็นการตรวจคร่าวๆ ไม่ได้แม่นยำเท่าจีน/ญี่ปุ่น
-        // หมายเหตุสถาปัตยกรรม (แก้ตามคำแนะนำผู้ใช้ หลัง KR_STROKE_PATHS ที่ derive เองทำให้บาง
-        // ตัว (ㄹ/ㅁ) render ผิดรูปสองรอบติด): แยกหน้าที่ของข้อมูล 2 ชุดออกจากกันเด็ดขาด —
-        // (1) KR_STROKE_SVG (ภาพ SVG จริงที่มนุษย์วาด/ตรวจสอบแล้ว) ใช้แสดงผลอย่างเดียว ไม่เคย
-        //     derive เพิ่ม จึงไม่มีทางผิดรูป — วางไว้ด้านบนเป็นภาพอ้างอิงตลอดเวลา
-        // (2) KR_STROKE_PATHS (พิกัด polyline หยาบที่ดึง+แก้เอง) ใช้ "ตรวจ" อย่างเดียว (invisible,
-        //     ไม่เอามา render เป็นเส้น/ตัวอักษรให้เห็นอีกต่อไป) ดังนั้นต่อให้พิกัดของตัวไหนยังไม่
-        //     แม่นยำ 100% ผลกระทบมีแค่ "ตรวจหลวม/ตรวจเข้มไปหน่อย" ไม่ทำให้ตัวอักษรที่แสดงบนจอ
-        //     ผิดรูปเหมือนที่เคยเกิดขึ้น — ไม่ต้องไล่ตรวจสอบด้วยตาทีละตัวอีกเมื่อแก้ไขข้อมูลนี้
-        // ขีดที่ผ่านแล้วจะโชว์เป็น "ลายเส้นที่ผู้ใช้ลากเอง" (เก็บจาก curPoints ตรงๆ) ไม่ใช่เส้น
-        // สังเคราะห์จาก reference อีกต่อไป — จึงไม่มีทางบิดเบี้ยวผิดรูปได้เลยไม่ว่า reference จะ
-        // แม่นแค่ไหน
-        function StrokeQuizPad({ strokes, children }) {
-            const svgRef = useRef(null);
-            const liveRef = useRef(null);
-            const ptsRef = useRef([]);
-            const [strokeIdx, setStrokeIdx] = useState(0);
-            const [doneStrokes, setDoneStrokes] = useState([]); // ลายเส้นจริงที่ผู้ใช้ลากผ่านแล้ว ทีละขีด
-            const [wrong, setWrong] = useState(false);
-            const finished = strokeIdx >= strokes.length;
-
-            const toPath = (pts) => pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-            // เส้นที่กำลังลากวาดลง DOM ตรงๆ ไม่ผ่าน state (ปากกา iPad ส่งจุดถี่กว่าที่ React วาดทัน)
-            const live = (pts) => { ptsRef.current = pts; if (liveRef.current) liveRef.current.setAttribute('d', toPath(pts)); };
-            const restart = () => { setStrokeIdx(0); setDoneStrokes([]); setWrong(false); live([]); };
-            useEffect(restart, [strokes]);
-            usePen(svgRef, {
-                start: (p) => { setWrong(false); live([[p.x * 100, p.y * 100]]); },
-                move: (ps) => live(ptsRef.current.concat(ps.map((p) => [p.x * 100, p.y * 100]))),
-                cancel: () => live([]),
-                end: () => {
-                    const pts = ptsRef.current, ref = strokes[strokeIdx].points;
-                    if (scoreStrokeMatch(pts, ref).ok) {
-                        setDoneStrokes((d) => [...d, pts.length > 1 ? pts : [pts[0], pts[0]]]);
-                        setStrokeIdx((i) => i + 1);
-                        live([]);
-                    } else if (polylineLength(pts) < 3) live([]); // แตะโดนเฉยๆ
-                    else setWrong(true);
-                }
-            }, !finished);
-            const skipStroke = () => { setStrokeIdx(i => i + 1); setWrong(false); live([]); };
-
-            return (
-                <div className="mb-3">
-                    {children}
-                    <p className="text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2">
-                        {finished ? tx('เขียนครบทุกขีดแล้ว') : tx('ดูภาพลำดับขีดด้านบนเป็นตัวช่วย แล้วลองลากขีดที่ {i}/{n} ในกรอบนี้', { i: strokeIdx + 1, n: strokes.length })}
-                    </p>
-                    <svg ref={svgRef} viewBox="0 0 100 100" data-k="stroke-pad" data-stroke={strokeIdx}
-                        className="mx-auto block rounded-xl border-2 touch-none"
-                        style={{ width: '100%', maxWidth: 280, aspectRatio: '1 / 1', background: '#fff', borderColor: wrong ? '#fca5a5' : '#e5e7eb', ...PEN_BOX }}>
-                        {doneStrokes.map((pts, i) => (
-                            <path key={i} d={toPath(pts)} fill="none" stroke="#111827" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                        ))}
-                        <path ref={liveRef} fill="none" stroke={wrong ? '#ef4444' : '#0f766e'} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <div className="flex items-center justify-center gap-3 mt-1.5">
-                        {wrong && <span className="text-xs max-sm:text-sm text-err-ink font-semibold">{tx('ยังไม่ตรง ลองใหม่อีกครั้ง')}</span>}
-                        {!finished && <button type="button" onClick={skipStroke} className="btn ghost sm">{tx('ข้ามขีดนี้')}</button>}
-                        {finished && <button type="button" onClick={restart} className="btn ghost sm">{tx('ลากใหม่อีกรอบ')}</button>}
+                <>
+                    <div className="flex items-center justify-center gap-1.5 mt-1.5 flex-wrap">
+                        {watch && <button type="button" data-k="pad-watch" onClick={watch} className="chip" aria-pressed={mode === 'view'}>{tx('ดู')}</button>}
+                        <button type="button" data-k="pad-write" onClick={write} className="chip" aria-pressed={mode === 'quiz'}>{tx('ลองเขียน')}</button>
                     </div>
-                </div>
+                    <p data-k="pad-msg" aria-live="polite" className={`text-sm text-center mt-1 min-h-[1.5em] ${bad ? 'text-err-ink' : 'text-gray-500'}`}>{txs(msg)}</p>
+                </>
             );
         }
-        function HangulStrokeQuiz({ char }) {
-            const strokes = KR_STROKE_PATHS[char];
-            if (!strokes || !strokes.length) return null;
-            return <StrokeQuizPad strokes={strokes}><HangulStrokeDiagram char={char} /></StrokeQuizPad>;
-        }
 
-        // ── แปลง point array (จุดต่อจุดธรรมดา) เป็นเส้นโค้งเรียบด้วย Catmull-Rom -> cubic Bezier
-        //    เส้นตรง (2 จุด) จะยังตรงเหมือนเดิม (สูตรยุบเหลือเส้นตรงพอดีเมื่อมีแค่ 2 จุด) ส่วนเส้นหลายจุด
-        //    (เช่น ห่วง/วงกลม) จะโค้งมนแทนที่จะเป็นเส้นหักมุม — ใช้กับ RuStrokeDiagram ด้านล่างเท่านั้นตอนนี้
+        // จุดต่อจุด → เส้นโค้งเรียบ (Catmull-Rom → Bezier) · 2 จุด = เส้นตรง · จุดเดียว/สั้นมาก = จุดกลม
         function smoothPathD(pts) {
-            if (pts.length < 2) return '';
-            if (pts.length === 2) return `M${pts[0][0]},${pts[0][1]} L${pts[1][0]},${pts[1][1]}`;
-            let d = `M${pts[0][0]},${pts[0][1]} `;
+            if (pts.length < 2) return `M${pts[0]} l0.01,0`;
+            let d = `M${pts[0]} `;
             for (let i = 0; i < pts.length - 1; i++) {
-                const p0 = pts[i - 1] || pts[i];
-                const p1 = pts[i];
-                const p2 = pts[i + 1];
-                const p3 = pts[i + 2] || p2;
-                const c1x = p1[0] + (p2[0] - p0[0]) / 6;
-                const c1y = p1[1] + (p2[1] - p0[1]) / 6;
-                const c2x = p2[0] - (p3[0] - p1[0]) / 6;
-                const c2y = p2[1] - (p3[1] - p1[1]) / 6;
-                d += `C${c1x},${c1y} ${c2x},${c2y} ${p2[0]},${p2[1]} `;
+                const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+                d += `C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]} `;
             }
             return d;
         }
-
-        // ── แผนภาพลำดับขีดตัวพิมพ์ใหญ่ซีริลลิก (รัสเซีย) — เส้นวาดเคลื่อนไหวทีละขีดวนซ้ำ (ไม่ใช่ภาพนิ่ง
-        //    และไม่ใช่แผนภาพลูกศร+วงกลมเลขแบบที่เคย generate เอง ซึ่งผู้ใช้ทดสอบแล้วบอกว่าไม่เหมือนตัวจริงเลย)
-        //    ใช้เทคนิค SVG stroke-dasharray/dashoffset ผ่าน requestAnimationFrame ร่วมกับ smoothPathD ด้านบน
-        //    ให้เส้นโค้งมนเหมือนลายมือจริง มีจุดสีทองไล่ตามปลายทางที่กำลังลาก — พิกัดทุกตัวตรวจสอบซ้ำกับ
-        //    ตัวอักษรจริงจากฟอนต์ระบบ (DejaVu Sans) แล้ว ไม่ใช่แค่ประมาณจากภาพ pptx เหมือนก่อนหน้านี้
-        function RuStrokeDiagram({ upperChar }) {
-            const strokes = RU_STROKE_PATHS[upperChar];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
-
-            useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.ru-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
-
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
-                    }
-                    rafId = requestAnimationFrame(frame);
-                }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [upperChar, strokes]);
-
-            if (!strokes || !strokes.length) return null;
+        // จุดเริ่ม + หัวลูกศรชี้ตามแนวขีดจริง (มองข้ามติ่งต้นขีดด้วยจุดที่ห่างออกไป 14% ของช่อง) · unit = ความยาว 1% ของช่อง
+        function StartMark({ pts, unit }) {
+            const a = pts[0], far = (k) => pts.find((p) => Math.hypot(p[0] - a[0], p[1] - a[1]) >= k * unit), b = far(14) || (far(5) && pts[pts.length - 1]);
             return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="24" x2="96" y2="24" stroke="#e5e7eb" strokeWidth="0.5" />
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        <line x1="4" y1="76" x2="96" y2="76" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="ru-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="ru-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
+                <g data-k="start" transform={`translate(${a[0]} ${a[1]})${b ? ` rotate(${Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI})` : ''} scale(${unit})`} style={{ fill: 'var(--lp-ink)' }}>
+                    <circle r="3" />{b && <path d="M5 -3 L12.5 0 L5 3 Z" />}
+                </g>
+            );
+        }
+        const linePathD = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+
+        // รูปตัวจามอจาก KR_STROKE_SVG (เฉพาะตัวอักษร ไม่เอาเลข/ลูกศร) เป็น [{d, transform}] ในพิกัด 0–100
+        function jamoShape(ch) {
+            const { KR_TWIN, TWIN_X } = LangCalc.pen;
+            const svg = KR_STROKE_SVG[KR_TWIN[ch] || ch];
+            if (!svg) return null;
+            const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+            const one = [...doc.querySelectorAll('.jamo path')].map((p) => ({ d: p.getAttribute('d'), transform: `scale(.2) ${p.closest('.jamo').getAttribute('transform') || ''} ${p.getAttribute('transform') || ''}` }));
+            return !KR_TWIN[ch] ? one : TWIN_X.flatMap(([k, x]) => one.map((p) => ({ d: p.d, transform: `translate(${x} 0) scale(${k} 1) ${p.transform}` })));
+        }
+
+        let padSeq = 0;
+        function StrokePad({ char, strokes, shape, size, hide, onDone }) {
+            const svgRef = useRef(null), liveRef = useRef(null), animRef = useRef(null), ptsRef = useRef([]), stop = useRef(null);
+            const [clip] = useState(() => 'pad-clip-' + (++padSeq));
+            const [mode, setMode] = useState('quiz');   // 'view' | 'quiz'
+            const [idx, setIdx] = useState(0);          // ขีดที่ต้องลากถัดไป
+            const [run, setRun] = useState(null);       // ขีดที่กำลังวาดให้ดู {i, hint}
+            const [slips, setSlips] = useState({ all: 0, here: 0 });
+            const [wrong, setWrong] = useState(false);
+            const [msg, setMsg] = useState('');
+            const n = strokes.length, finished = mode === 'quiz' && idx >= n, quiz = mode === 'quiz' && !finished;
+            const wide = shape ? 15 : 8;
+            const paths = useMemo(() => strokes.map((s) => smoothPathD(s.points)), [strokes]);
+
+            const live = (pts) => { ptsRef.current = pts; if (liveRef.current) liveRef.current.setAttribute('d', pts.length ? linePathD(pts.length > 1 ? pts : [pts[0], pts[0]]) : ''); };
+            const write = () => { setMode('quiz'); setIdx(0); setRun(null); setSlips({ all: 0, here: 0 }); setWrong(false); setMsg(''); live([]); };
+            const watch = () => { setMode('view'); setRun({ i: 0 }); setWrong(false); setMsg(''); live([]); };
+
+            // วาดขีด run.i ลง DOM ตรงๆ · จบแล้ว: ดูทั้งตัว = ขีดถัดไป/กลับไปเขียน, บอกใบ้ = ปล่อยให้ลากต่อ
+            useEffect(() => {
+                const p = animRef.current;
+                if (!run || !p) return;
+                const L = p.getTotalLength(), ms = calmMotion() || L < 1 ? 0 : Math.min(1100, 320 + L * 7);
+                let raf = 0, timer = 0, t0 = 0;
+                const end = () => { timer = setTimeout(() => {
+                    if (run.hint) setRun(null);
+                    else if (run.i + 1 < n) setRun({ i: run.i + 1 });
+                    else write();
+                }, run.hint || run.i + 1 >= n ? 650 : ms ? 200 : 550); };
+                const step = (t) => {
+                    t0 = t0 || t;
+                    const k = Math.min(1, (t - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+                    p.style.strokeDashoffset = String(L * (1 - e));
+                    if (k < 1) raf = requestAnimationFrame(step); else end();
+                };
+                p.style.strokeDasharray = ms ? `${L} ${L + 20}` : 'none';
+                p.style.strokeDashoffset = ms ? String(L) : '0';
+                if (ms) raf = requestAnimationFrame(step); else end();
+                return () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+            }, [run]);
+
+            usePen(svgRef, {
+                start: (p) => { setRun(null); setWrong(false); live([[p.x * 100, p.y * 100]]); },
+                move: (ps) => live(ptsRef.current.concat(ps.map((p) => [p.x * 100, p.y * 100]))),
+                cancel: () => live([]),
+                end: () => {
+                    const pts = ptsRef.current;
+                    if (LangCalc.pen.match(pts, strokes, idx)) {
+                        live([]);
+                        setIdx(idx + 1); setSlips({ all: slips.all, here: 0 });
+                        if (idx + 1 < n) setMsg(['ถูกต้อง (ขีดที่ {n})', { n: idx + 1 }]);
+                        else { setMsg(slips.all ? ['พลาด {n} ครั้งระหว่างทาง', { n: slips.all }] : 'ถูกทุกขีดเลย!'); if (onDone) onDone(); }
+                        return;
+                    }
+                    if (LangCalc.pen.len(pts) < 3) return live([]); // แตะโดนเฉยๆ
+                    const s = { all: slips.all + 1, here: slips.here + 1 };
+                    setSlips(s); setWrong(true);
+                    setMsg(s.here >= 2 ? 'ขีดนี้เริ่มและลากแบบนี้' : 'ยังไม่ตรง ลากใหม่อีกครั้ง');
+                    if (s.here >= 2) setRun({ i: idx, hint: true });
+                }
+            }, quiz);
+
+            const shown = mode === 'view' ? (run ? run.i : n) : idx;
+            const now = quiz && !hide ? strokes[idx].points : null;
+            const ghost = { fill: shape ? PAD_GHOST : 'none', stroke: shape ? 'none' : PAD_GHOST };
+            const ink = { fill: 'none', strokeWidth: wide, strokeLinecap: 'round', strokeLinejoin: 'round' };
+            return (
+                <div style={{ width: size }}>
+                    <svg ref={svgRef} viewBox="0 0 100 100" data-k="stroke-pad" data-stroke={idx} data-of={n} role="img" aria-label={char}
+                        className="mx-auto block rounded-xl border-2" style={{ width: size, height: size, ...PAD_BOX, ...(quiz ? PEN_BOX : {}) }}>
+                        {shape && <clipPath id={clip}>{shape.map((p, i) => <path key={i} d={p.d} transform={p.transform} />)}</clipPath>}
+                        {!hide && <g data-k="ghost">{shape ? shape.map((p, i) => <path key={i} d={p.d} transform={p.transform} style={ghost} />) : paths.map((d, i) => <path key={i} d={d} style={{ ...ink, ...ghost }} />)}</g>}
+                        <g clipPath={shape ? `url(#${clip})` : undefined}>
+                            {now && <path d={paths[idx]} style={{ ...ink, stroke: PAD_NOW }} />}
+                            {paths.slice(0, shown).map((d, i) => <path key={i} data-k="done" d={d} style={{ ...ink, stroke: PAD_INK }} />)}
+                            {run && <path ref={animRef} data-k="show" key={run.i} d={paths[run.i]} style={{ ...ink, stroke: PAD_INK }} />}
+                        </g>
+                        {finished && shape && shape.map((p, i) => <path key={i} d={p.d} transform={p.transform} style={{ fill: PAD_INK }} />)}
+                        {now && !run && <StartMark pts={now} unit={1} />}
+                        <path ref={liveRef} fill="none" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: wrong ? 'var(--ome-err-ink)' : 'var(--lp-ink)', opacity: wrong ? 0.55 : 1 }} />
                     </svg>
+                    <PadFoot mode={mode} watch={watch} write={write} msg={msg} bad={wrong} />
                 </div>
             );
         }
 
-        // ── โหมด "ฝึกลากขีดตัวพิมพ์ใหญ่ซีริลลิกแบบมีระบบตรวจ" — โครงสร้างเดียวกับ HangulStrokeQuiz
-        //    (ก็อปปี้-ปรับ ตามธรรมเนียมโปรเจกต์) ต่างกันแค่ใช้ RuStrokeDiagram (generate เอง) แทน
-        //    HangulStrokeDiagram (ไฟล์ภายนอก) เป็นภาพอ้างอิงด้านบน — ใช้ scoreStrokeMatch ตัวเดียวกัน
-        function RuStrokeQuiz({ upperChar }) {
-            const strokes = RU_STROKE_PATHS[upperChar];
-            if (!strokes || !strokes.length) return null;
-            return <StrokeQuizPad strokes={strokes}><RuStrokeDiagram upperChar={upperChar} /></StrokeQuizPad>;
+        // ลากทับเงาจากฟอนต์: ภาพที่เห็นกับภาพที่ใช้ตรวจวาดด้วยค่าชุดเดียวกัน (padText)
+        const PAD_LATIN = /[A-Za-z\u00c0-\u024f\u0400-\u04ff\u1e00-\u1eff]/;
+        function padText(ctx, t, w, h, family) {
+            const latin = PAD_LATIN.test(t), big = latin && t === t.toUpperCase();
+            const set = (px) => { ctx.font = `500 ${px}px ${family}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; return ctx.measureText(t); };
+            let px = h * (!latin ? 0.62 : big ? 0.98 : 0.66), m = set(px);
+            const wide = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, tall = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+            const k = Math.min(1, w * 0.88 / wide, h * (latin ? 0.92 : 0.8) / tall);
+            if (k < 1) m = set(px *= k);
+            const x = (w - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft)) / 2;
+            const mid = (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+            // ละติน/ซีริลลิกวางบนบรรทัดเดียวกับข้อมูลขีด ตัวที่ล้นกรอบ (มีเครื่องหมายบน) จึงค่อยจัดกลาง
+            const y = latin && k === 1 && h * 0.84 + m.actualBoundingBoxDescent < h * 0.94 ? h * (big ? 0.88 : 0.84) : mid;
+            ctx.fillText(t, x, y);
         }
+        function TracePad({ text, langId, w, h, hide, onDone }) {
+            const ref = useRef(null), g = useRef(null), inks = useRef([]), cur = useRef([]);
+            const theme = useThemeTick();
+            const [st, setSt] = useState({ done: false, bad: false, slips: 0, msg: '' });
+            const code = LANGS[langId].code;
 
-        // ── แผนภาพลำดับขีดเทวนาครี (ฮินดี) — เดิมเป็นภาพนิ่งลูกศร+วงกลมเลขกำกับสี 6 สี ผู้ใช้ทดสอบแล้วบอกว่า
-        //    ดูยาก ขอเปลี่ยนมาใช้ "เส้นวาดเคลื่อนไหว" แบบเดียวกับ RuStrokeDiagram/LatinStrokeDiagram ทุกประการ
-        //    (สีเดียว navy, เส้นโค้งมนด้วย smoothPathD, มีจุดสีทองไล่ตามปลายทางที่กำลังลาก) — ใช้ class ชื่อ
-        //    เฉพาะ (hi-anim-stroke) กันชนกับ animation ของภาษาอื่นที่ mount พร้อมกันได้ พิกัดอยู่ในช่วง 0-100
-        //    พอดีอยู่แล้ว (x:15-88, y:4-80) เลยใช้ viewBox 0 0 100 100 เหมือนภาษาอื่นได้ตรงๆ ไม่ต้องขยายกรอบ
-        function HiStrokeDiagram({ char }) {
-            const strokes = HI_STROKE_PATHS[char];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
-
-            useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.hi-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
-
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
+            const mask = () => {
+                const c = document.createElement('canvas');
+                c.width = w; c.height = h;
+                const x = c.getContext('2d', { willReadFrequently: true });
+                padText(x, text, w, h, getComputedStyle(ref.current).fontFamily);
+                const d = x.getImageData(0, 0, w, h).data, out = new Uint8Array(w * h);
+                for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+                g.current = LangCalc.pen.glyph(out, w, h, 8);
+            };
+            const paint = (s) => {
+                const cv = ref.current;
+                if (!cv) return;
+                const k = Math.min(window.devicePixelRatio || 1, 2), ctx = cv.getContext('2d'), fam = getComputedStyle(cv).fontFamily, box = cv.parentElement;
+                if (cv.width !== w * k) { cv.width = w * k; cv.height = h * k; }
+                const line = (c, pts, width) => {
+                    c.lineWidth = width; c.lineCap = c.lineJoin = 'round';
+                    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); (pts.length > 1 ? pts : [[pts[0][0] + 0.01, pts[0][1]]]).forEach((p) => c.lineTo(p[0], p[1])); c.stroke();
+                };
+                const accent = padColor(box, PAD_INK);
+                ctx.setTransform(k, 0, 0, k, 0, 0);
+                ctx.clearRect(0, 0, w, h);
+                if (!hide || s.done) { ctx.fillStyle = s.done ? accent : padColor(box, PAD_GHOST); padText(ctx, text, w, h, fam); }
+                if (!s.done && inks.current.length) {
+                    if (hide || inks.current.free) { ctx.strokeStyle = padColor(box, 'var(--lp-ink)'); inks.current.forEach((p) => line(ctx, p, 5)); } else {
+                        const o = document.createElement('canvas'), c = o.getContext('2d');
+                        o.width = cv.width; o.height = cv.height; c.scale(k, k);
+                        c.strokeStyle = accent;
+                        inks.current.forEach((p) => line(c, p, g.current.stem + 2 * g.current.reach));
+                        c.globalCompositeOperation = 'destination-in';
+                        padText(c, text, w, h, fam);
+                        ctx.drawImage(o, 0, 0, w, h);
                     }
-                    rafId = requestAnimationFrame(frame);
                 }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [char, strokes]);
+                if (cur.current.length) { ctx.strokeStyle = padColor(box, s.bad ? 'var(--ome-err-ink)' : 'var(--lp-ink)'); ctx.globalAlpha = s.bad ? 0.55 : 1; line(ctx, cur.current, 5); ctx.globalAlpha = 1; }
+            };
+            const restart = () => { inks.current = []; cur.current = []; if (g.current) g.current.seen.fill(0); setSt({ done: false, bad: false, slips: 0, msg: '' }); };
+            useEffect(() => { paint(st); }, [st, theme, hide, text, w, h]);
+            useEffect(() => { // ฟอนต์ของหน้ามาทีหลังได้: วัดใหม่ตราบใดที่ยังไม่ได้ลาก
+                let on = true;
+                mask(); restart();
+                if (document.fonts && document.fonts.load) document.fonts.load(`500 40px ${getComputedStyle(ref.current).fontFamily}`, text).then(() => { if (on && !inks.current.length && !cur.current.length) { mask(); restart(); } }).catch(() => {});
+                return () => { on = false; };
+            }, [text, w, h]);
 
-            if (!strokes || !strokes.length) return null;
+            const at = (p) => [p.x * w, p.y * h];
+            usePen(ref, {
+                start: (p) => { cur.current = [at(p)]; if (st.bad) setSt({ ...st, bad: false }); else paint(st); },
+                move: (ps) => { // วาดต่อท้ายเส้นเดิม ไม่วาดทั้งช่องใหม่ทุกจุด
+                    const ctx = ref.current.getContext('2d'), from = cur.current[cur.current.length - 1], add = ps.map(at);
+                    cur.current = cur.current.concat(add);
+                    ctx.strokeStyle = getComputedStyle(ref.current).color; ctx.lineWidth = 5; ctx.lineCap = ctx.lineJoin = 'round';
+                    ctx.beginPath(); ctx.moveTo(from[0], from[1]); add.forEach((p) => ctx.lineTo(p[0], p[1])); ctx.stroke();
+                },
+                cancel: () => { cur.current = []; paint(st); },
+                end: () => {
+                    const pts = cur.current;
+                    if (hide || !g.current || inks.current.free) { // เขียนจากความจำ: ไม่ตรวจ เปิดเงามาเทียบเอง
+                        cur.current = []; inks.current.push(pts); inks.current.free = true;
+                        return setSt({ ...st, msg: '' });
+                    }
+                    if (!LangCalc.pen.trace(g.current, pts).ok) {
+                        if (LangCalc.pen.len(pts) < 8) { cur.current = []; return paint(st); }
+                        return setSt({ ...st, bad: true, slips: st.slips + 1, msg: 'ออกนอกตัวอักษร ลากใหม่อีกครั้ง' });
+                    }
+                    cur.current = []; inks.current.push(pts);
+                    const c = LangCalc.pen.covered(g.current), p = Math.floor(c.cover * 100);
+                    setSt({ done: c.done, bad: false, slips: st.slips, msg: !c.done ? ['ลากทับแล้ว {p}%', { p }] : st.slips ? ['ลากทับครบ {p}% · ออกนอกตัวอักษร {n} ครั้ง', { p, n: st.slips }] : ['ลากทับครบ {p}%', { p }] });
+                    if (c.done && onDone) onDone();
+                }
+            }, !st.done);
             return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="24" x2="96" y2="24" stroke="#e5e7eb" strokeWidth="0.5" />
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        <line x1="4" y1="76" x2="96" y2="76" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="hi-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="hi-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
-                    </svg>
+                <div style={{ width: w }}>
+                    <canvas ref={ref} data-k="trace-pad" data-done={st.done || undefined} data-i18n-skip lang={code} role="img" aria-label={text}
+                        className="mx-auto block rounded-xl border-2" style={{ width: w, height: h, boxSizing: 'content-box', margin: -2, ...PAD_BOX, color: 'var(--lp-ink)', ...(st.done ? {} : PEN_BOX) }} />
+                    <PadFoot mode="quiz" write={restart} msg={st.msg} bad={st.bad} />
                 </div>
             );
         }
 
-        // ── แผนภาพลำดับขีดภาษาอาหรับ — โครงสร้างเดียวกับ HiStrokeDiagram ทุกประการ (เส้นวาดเคลื่อนไหวสีเดียว
-        //    navy + จุดสีทองไล่ตามปลายปากกา) ใช้ class เฉพาะ (ar-anim-stroke) กันชนกับภาษาอื่น ข้อมูล
-        //    AR_STROKE_PATHS ได้จากการ trace ฟอนต์ Noto Naskh Arabic จริง (isolated form เดียวกับ AR_SCRIPT)
-        //    ผสมกับกฎลำดับ/ทิศทางขีดจากคู่มือ Arabic_Script_Mastery.pptx ที่ผู้ใช้ส่งมา (28 ตัวอักษร ครบ
-        //    ทุกตัว) — ไม่มีระบบตรวจ (ไม่มี ArStrokeQuiz) เหมือนฮินดี เพราะเป็นแค่แผนภาพอ้างอิง ผู้ใช้ยังฝึก
-        //    ลากมือได้ในกรอบเปล่าด้านล่าง (HandwritingCanvas เดิม)
-        function ArStrokeDiagram({ char }) {
-            const strokes = AR_STROKE_PATHS[char];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
-
-            useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.ar-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
-
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
-                    }
-                    rafId = requestAnimationFrame(frame);
-                }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [char, strokes]);
-
-            if (!strokes || !strokes.length) return null;
-            return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="ar-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="ar-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
-                    </svg>
-                </div>
-            );
-        }
-
-        // MmStrokeDiagram/KhStrokeDiagram/LaStrokeDiagram — โครงสร้างเดียวกับ ArStrokeDiagram ทุกจุด
-        // (clone-and-adapt ตามธรรมเนียมโปรเจกต์) ต่างแค่ path-data ที่อ้างถึงและชื่อ class animation
-        // (mm-anim-stroke/kh-anim-stroke/la-anim-stroke) เพื่อไม่ให้ปนกันเวลามีหลายภาษา mount พร้อมกัน
-        function MmStrokeDiagram({ char }) {
-            const strokes = MM_STROKE_PATHS[char];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
-
-            useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.mm-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
-
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
-                    }
-                    rafId = requestAnimationFrame(frame);
-                }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [char, strokes]);
-
-            if (!strokes || !strokes.length) return null;
-            return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="mm-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="mm-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
-                    </svg>
-                </div>
-            );
-        }
-
-        function KhStrokeDiagram({ char }) {
-            const strokes = KH_STROKE_PATHS[char];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
-
-            useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.kh-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
-
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
-                    }
-                    rafId = requestAnimationFrame(frame);
-                }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [char, strokes]);
-
-            if (!strokes || !strokes.length) return null;
-            return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="kh-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="kh-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
-                    </svg>
-                </div>
-            );
-        }
-
-        function LaStrokeDiagram({ char }) {
-            const strokes = LA_STROKE_PATHS[char];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
-
-            useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.la-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
-
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
-                    }
-                    rafId = requestAnimationFrame(frame);
-                }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [char, strokes]);
-
-            if (!strokes || !strokes.length) return null;
-            return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="la-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="la-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
-                    </svg>
-                </div>
-            );
-        }
-
-        // ── หมายเหตุ: เดิมมี HiStrokeQuiz (โหมดลากขีดเทวนาครีแบบมีระบบตรวจ) ตรงนี้ แต่ผู้ใช้ขอตัดระบบตรวจ
-        //    ออกสำหรับภาษาฮินดีโดยเฉพาะ (ตัวอักษรอื่นที่ยังมีระบบตรวจอยู่ เช่น ซีริลลิก/ละติน/ฮันกึล ไม่กระทบ)
-        //    ตอนนี้ฮินดีใช้ path fallback เดียวกับภาษาที่ไม่มีระบบตรวจ (ดูจุดที่เรียก HiStrokeDiagram ด้านล่าง
-        //    ในบล็อก JSX ของโหมดฝึกตัวอักษร) คือแสดงแผนภาพอ้างอิง + ให้ลากอิสระในกรอบเปล่าไม่มีการให้คะแนน
-
-        // ── แผนภาพ+โหมดฝึกลากขีดตัวพิมพ์ใหญ่ละติน — ใช้ร่วมกันได้ทุกภาษาละติน (อังกฤษ/เยอรมัน/ฝรั่งเศส/
-        //    อิตาลี/สเปน/โปรตุเกส) เพราะ LATIN_STROKE_PATHS เป็นชุดข้อมูลเดียวกันจริงๆ ไม่ใช่แค่รูปแบบคล้าย
-        //    กัน (รูปทรงตัวพิมพ์บล็อก A-Z เหมือนกันทุกภาษาที่ใช้อักษรละติน) จึงพารามิเตอร์ไรซ์เป็น component
-        //    เดียวแทนการก็อปปี้ 6 รอบ (ต่างจาก HangulStrokeQuiz/RuStrokeQuiz ที่ข้อมูลเฉพาะภาษานั้นจริงๆ)
-        //    โครงสร้างเดียวกับ RuStrokeDiagram/RuStrokeQuiz ทุกประการ (generate ภาพเองจากข้อมูล ไม่มีไฟล์
-        //    ภายนอก แต่ความมั่นใจของข้อมูลสูงกว่าซีริลลิกมาก เพราะตัวพิมพ์บล็อกละตินเป็นมาตรฐานสากลจริง)
-        // ── เปลี่ยนจากภาพลูกศร+เลขกำกับ (นิ่ง) มาเป็น "เส้นวาดเคลื่อนไหว" แบบเดียวกับ RuStrokeDiagram
-        //    (สร้าง+อนุมัติจากผู้ใช้แล้วรอบรัสเซีย) — โครงสร้างเหมือนกันทุกจุด ต่างแค่ชื่อ class เพื่อไม่ให้
-        //    ปนกับ animation ของภาษาอื่นที่ mount พร้อมกันได้ (เช่นตอนสลับภาษาไว) ใช้ pathsData เดียวกับที่
-        //    ส่งต่อให้ LatinStrokeQuiz (VN_STROKE_PATHS ก็ผ่าน component นี้เหมือนกัน)
-        function LatinStrokeDiagram({ upperChar, pathsData }) {
-            const strokes = (pathsData || LATIN_STROKE_PATHS)[upperChar];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
-
-            useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.latin-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
-
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
-                    }
-                    rafId = requestAnimationFrame(frame);
-                }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [upperChar, strokes]);
-
-            if (!strokes || !strokes.length) return null;
-            return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="24" x2="96" y2="24" stroke="#e5e7eb" strokeWidth="0.5" />
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        <line x1="4" y1="76" x2="96" y2="76" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="latin-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="latin-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
-                    </svg>
-                </div>
-            );
-        }
-
-        function LatinStrokeQuiz({ upperChar, pathsData }) {
-            const strokes = (pathsData || LATIN_STROKE_PATHS)[upperChar];
-            if (!strokes || !strokes.length) return null;
-            return <StrokeQuizPad strokes={strokes}><LatinStrokeDiagram upperChar={upperChar} pathsData={pathsData} /></StrokeQuizPad>;
-        }
-
-        // ── แผนภาพ/แบบฝึกลำดับขีดตัวอักษร ใช้ไลบรารี hanzi-writer (ข้อมูลลำดับขีดจริงจากโปรเจกต์
-        //    Make Me a Hanzi ตรวจสอบแล้ว) — ตอนแรกลองสร้างแผนภาพลำดับขีดเองด้วยมือสำหรับ 60 ตัวอักษร
-        //    แต่พอเช็คย้อนกลับกับจำนวนขีดจริงพบว่าผิดไปกว่าครึ่ง (32/60) จึงเปลี่ยนมาใช้ไลบรารีที่มีข้อมูล
-        //    ตรวจสอบแล้วแทน ปลอดภัยกว่าข้อมูลที่เดาเองมาก — มีทั้งโหมดดูภาพเคลื่อนไหวและโหมดลองลากเอง (quiz)
-        //    ซึ่งรองรับนิ้ว/สไตลัส/Apple Pencil ผ่าน pointer/touch events อยู่แล้วในตัวไลบรารี
-        //    hanzi-writer สร้างได้ทีละ "ตัวอักษรเดียว" เท่านั้น (ไม่รองรับคำหลายตัวอักษรในเรียกเดียว) —
-        //    ตอนนี้มีคำศัพท์ HSK เข้ามาผสม (หลายตัวเป็นคำ 2-4 ตัวอักษร เช่น 你好/出租车) จึงแยก
-        //    ตัวอักษรทีละตัวแล้ววาง SingleCharStrokeDiagram เรียงกันเป็นแถว แทนที่จะสร้างตัวเดียวยาวๆ
-        //
-        //    ── ข้อมูลภาษาญี่ปุ่น (langId === 'lang-jp') ──: hanzi-writer โหลดข้อมูลลำดับขีดจาก CDN
-        //    เริ่มต้นของตัวเอง (hanzi-writer-data ของจีน) ไม่มีข้อมูลฮิรางานะ/คาตากานะ/คันจิญี่ปุ่นเลย
-        //    ต้องส่ง charDataLoader เองชี้ไปที่ @k1low/hanzi-writer-data-jp (npm, มาจาก Make Me a Hanzi +
-        //    animCJK เหมือนกัน สัญญาอนุญาตเดียวกัน — ตรวจสอบแล้วว่ามีฮิรางานะ 86/คาตากานะ 91/คันจิ ~6500
-        //    ไฟล์ รูปแบบ JSON {strokes,medians} ตรงกับที่ hanzi-writer ต้องการเป๊ะ) โหลดผ่าน jsdelivr
-        //    (แพทเทิร์นเดียวกับที่ hanzi-writer เองใช้โหลดข้อมูลจีนของตัวเอง แค่เปลี่ยนชื่อแพ็กเกจ)
+        // ── จีน/ญี่ปุ่น/กวางตุ้ง: ไลบรารี hanzi-writer (ข้อมูลขีดจาก Make Me a Hanzi / animCJK) ทีละตัวอักษร
+        //    ญี่ปุ่นใช้ข้อมูลของ @k1low/hanzi-writer-data-jp (มีคะนะ) ผ่าน charDataLoader · โหลดไม่ได้ = onFail → TracePad
         const JP_HANZI_WRITER_DATA_VERSION = '0.8.0';
         function jpCharDataLoader(char, onLoad, onError) {
             fetch(`https://cdn.jsdelivr.net/npm/@k1low/hanzi-writer-data-jp@${JP_HANZI_WRITER_DATA_VERSION}/${encodeURIComponent(char)}.json`)
                 .then(res => { if (!res.ok) throw new Error('char data not found'); return res.json(); })
-                .then(onLoad)
+                .then(d => onLoad(LangCalc.pen.mergeParts(char, d)))
                 .catch(onError);
         }
-        function SingleCharStrokeDiagram({ char, size, langId }) {
+        function HanziPad({ char, size, langId, hide, onDone, onFail }) {
             const containerRef = useRef(null);
             const writerRef = useRef(null);
-            const [mode, setMode] = useState('view'); // 'view' | 'quiz'
+            const theme = useThemeTick();
+            const [mode, setMode] = useState('quiz'); // 'view' | 'quiz'
             const [quizMsg, setQuizMsg] = useState('');
-            const [libErr, setLibErr] = useState(false);
+            const [bad, setBad] = useState(false);
             const [quizOn, setQuizOn] = useState(false);
-            const dim = size || 280;
+            const [starts, setStarts] = useState(null); // เส้นกลางของแต่ละขีด (พิกัดของไลบรารี)
+            const [at, setAt] = useState(0);
+            const pad = Math.round(size * 0.06);
 
             const strokeOn = useRef(false);
             // hanzi-writer ฟัง mouse/touch เอง: ยกนิ้วใดก็ได้บนจอ (รวมฝ่ามือ) = จบเส้น และไม่รู้จัก touchcancel
@@ -2845,67 +2326,149 @@
                 };
             }, [quizOn]);
 
+            const colors = () => {
+                const el = containerRef.current.parentElement, c = (v) => padColor(el, v);
+                return { strokeColor: c(PAD_INK), outlineColor: c(PAD_GHOST), highlightColor: c(PAD_NOW), drawingColor: c('var(--lp-ink)') };
+            };
             useEffect(() => {
-                if (!containerRef.current) return;
-                if (!window.HanziWriter) { setLibErr(true); return; }
+                if (!window.HanziWriter) { onFail(); return; }
                 let live = true;
-                setLibErr(false);
-                containerRef.current.innerHTML = '';
-                setQuizMsg('');
-                setMode('view'); setQuizOn(false);
-                writerRef.current = window.HanziWriter.create(containerRef.current, char, {
-                    width: dim, height: dim, padding: Math.round(dim * 0.06),
-                    showOutline: true,
-                    strokeColor: '#0f766e',
-                    highlightColor: '#facc15',
-                    drawingWidth: Math.max(18, Math.round(dim * 0.15)),
-                    onLoadCharDataError: () => { if (live) setLibErr(true); },
+                const el = containerRef.current;
+                el.innerHTML = '';
+                writerRef.current = window.HanziWriter.create(el, char, {
+                    width: size, height: size, padding: pad,
+                    showOutline: true, ...colors(),
+                    drawingWidth: Math.max(18, Math.round(size * 0.15)),
+                    onLoadCharDataError: () => { if (live) onFail(); },
                     ...(langId === 'lang-jp' ? { charDataLoader: jpCharDataLoader } : {}),
                 });
-                return () => { live = false; };
-            }, [char, langId]);
+                startQuiz();
+                Promise.resolve(writerRef.current.getCharacterData()).then((c) => {
+                    if (live && c && c.strokes) setStarts(c.strokes.map((s) => s.points.map((q) => [q.x, q.y])));
+                }).catch(() => {});
+                return () => { live = false; if (writerRef.current) writerRef.current.cancelQuiz(); writerRef.current = null; };
+            }, []);
+            useEffect(() => {
+                const w = writerRef.current;
+                if (w && theme) Object.entries(colors()).forEach(([k, v]) => w.updateColor(k, v, { duration: 0 }));
+            }, [theme]);
+            useEffect(() => {
+                const w = writerRef.current;
+                if (w) w[hide ? 'hideOutline' : 'showOutline']({ duration: 0 });
+            }, [hide]);
 
             const playAnimation = () => {
-                setMode('view'); setQuizOn(false); setQuizMsg('');
-                writerRef.current && writerRef.current.animateCharacter();
+                setMode('view'); setQuizOn(false); setQuizMsg(''); setBad(false);
+                const w = writerRef.current;
+                if (!w) return;
+                w.cancelQuiz();
+                w.animateCharacter({ onComplete: (r) => { if (!(r && r.canceled) && writerRef.current === w) startQuiz(); } });
             };
             const startQuiz = () => {
-                setMode('quiz'); setQuizOn(true);
-                setQuizMsg(['ลองลากตาม {c} ดูสิ', { c: char }]);
-                writerRef.current && writerRef.current.quiz({
-                    onCorrectStroke: (info) => setQuizMsg(['ถูกต้อง (ขีดที่ {n})', { n: info.strokeNum + 1 }]),
-                    onMistake: () => setQuizMsg('ยังไม่ตรง ลองดูเส้นจางๆ แล้วลากตามอีกครั้ง'),
-                    onComplete: (summary) => { setQuizOn(false); setQuizMsg(summary.totalMistakes === 0 ? 'ถูกทุกขีดเลย!' : ['พลาด {n} ครั้งระหว่างทาง', { n: summary.totalMistakes }]); },
+                setMode('quiz'); setQuizOn(true); setAt(0); setQuizMsg(''); setBad(false);
+                const w = writerRef.current;
+                if (w) w.quiz({
+                    showHintAfterMisses: 2,
+                    onCorrectStroke: (info) => { setAt(info.strokeNum + 1); setBad(false); setQuizMsg(['ถูกต้อง (ขีดที่ {n})', { n: info.strokeNum + 1 }]); },
+                    onMistake: (info) => { setBad(true); setQuizMsg(info.mistakesOnStroke >= 2 ? 'ขีดนี้เริ่มและลากแบบนี้' : 'ยังไม่ตรง ลากใหม่อีกครั้ง'); },
+                    onComplete: (summary) => {
+                        setQuizOn(false); setBad(false);
+                        setQuizMsg(summary.totalMistakes === 0 ? 'ถูกทุกขีดเลย!' : ['พลาด {n} ครั้งระหว่างทาง', { n: summary.totalMistakes }]);
+                        if (onDone) onDone();
+                    },
                 });
             };
 
-            if (libErr) return <p className="text-xs max-sm:text-sm text-gray-400 mt-2">{tx('โหลดแผนภาพลำดับขีดไม่สำเร็จ ลองรีเฟรชหน้าใหม่')}</p>;
-
+            const dot = quizOn && !hide && starts && starts[at];
+            const tf = dot && window.HanziWriter.getScalingTransform(size, size, pad);
             return (
-                <div>
-                    <div ref={containerRef} data-k="hanzi-pad" className="mx-auto rounded-xl border-2 border-gray-100 bg-white" style={{ width: dim, height: dim, ...(quizOn ? PEN_BOX : {}) }}></div>
-                    <div className="flex items-center justify-center gap-1.5 mt-1.5 flex-wrap">
-                        <button type="button" onClick={playAnimation}
-                            className="chip" aria-pressed={mode === 'view'}>{tx('ดู')}</button>
-                        <button type="button" onClick={startQuiz}
-                            className="chip" aria-pressed={mode === 'quiz'}>{tx('ลองเขียน')}</button>
+                <div style={{ width: size }}>
+                    <div className="relative" style={{ width: size, height: size }}>
+                        <div ref={containerRef} data-k="hanzi-pad" className="rounded-xl border-2 border-gray-100 bg-white" style={{ width: size, height: size, boxSizing: 'content-box', margin: -2, ...PAD_BOX, ...(quizOn ? PEN_BOX : {}) }}></div>
+                        {dot && <svg width={size} height={size} className="absolute inset-0 pointer-events-none" aria-hidden="true"><g transform={tf.transform}><StartMark pts={dot} unit={10.24} /></g></svg>}
                     </div>
-                    {quizMsg && <p className="text-xs max-sm:text-sm text-center text-gray-500 mt-1 max-w-[140px]">{txs(quizMsg)}</p>}
+                    <PadFoot mode={mode} watch={playAnimation} write={startQuiz} msg={quizMsg} bad={bad} />
                 </div>
             );
         }
 
-        // ตัวห่อระดับ "คำ" — แยกเป็นตัวอักษรเดี่ยวๆ (รองรับ surrogate pair ผ่าน Array.from) แล้ววาง
-        // การ์ดลำดับขีดของแต่ละตัวเรียงกัน ตัวเดียวก็ใช้ได้ปกติ (ไซซ์เต็ม 280px) หลายตัวจะย่อขนาดลง
-        function StrokeOrderDiagram({ char, langId }) {
-            const chars = useMemo(() => Array.from(char || ''), [char]);
-            if (!chars.length) return null;
-            const size = chars.length > 1 ? 150 : 280;
+        function UnitPad({ t, langId, size, wide, hide, onDone }) {
+            const [noData, setNoData] = useState(false);
+            const strokes = useMemo(() => LangCalc.pen.strokesFor(t, langId, PEN_PATHS), [t, langId]);
+            const shape = useMemo(() => (langId === 'lang-kr' && strokes ? jamoShape(t) : null), [t, langId]);
+            if (HANZI_LANGS.includes(langId) && !noData) return <HanziPad char={t} size={size} langId={langId} hide={hide} onDone={onDone} onFail={() => setNoData(true)} />;
+            if (strokes) return <StrokePad char={t} strokes={strokes} shape={shape} size={size} hide={hide} onDone={onDone} />;
+            return <TracePad text={t} langId={langId} w={wide || size} h={wide ? Math.min(size, Math.round(wide * 0.62)) : size} hide={hide} onDone={onDone} />;
+        }
+
+        // คำหนึ่งคำ: ไม่เกิน 4 ช่องวางเรียงกัน ยาวกว่านั้น (หรืออักษรเชื่อมที่ต้องตัด) เขียนทีละช่องใหญ่ ครบแล้วเลื่อนไปตัวถัดไปเอง
+        function WritePad({ text, langId, script }) {
+            const { units, joined } = useMemo(() => LangCalc.pen.units(text, langId), [text, langId]);
+            const [at, setAt] = useState(0);
+            const [done, setDone] = useState({});
+            const [hide, setHide] = useState(false);
+            const timer = useRef(0);
+            const [room] = useState(() => Math.min(window.innerWidth - 44, 600));
+            useEffect(() => () => clearTimeout(timer.current), []);
+            if (!units.length) return null;
+            const n = units.length, tiles = n <= 4 && !joined;
+            const cols = room >= 560 && n === 3 ? 3 : 2;
+            const size = n > 1 && tiles ? Math.min(220, Math.floor((room - 8 * (cols - 1)) / cols)) : Math.min(280, room);
+            const finish = (i) => {
+                setDone((d) => ({ ...d, [i]: true }));
+                if (!tiles && i + 1 < n) timer.current = setTimeout(() => setAt(i + 1), 900);
+            };
+            const go = (i) => { clearTimeout(timer.current); setAt(i); };
+            const pad = (i) => <UnitPad key={i} t={units[i].t} langId={langId} size={size} wide={joined && !script ? Math.min(room, 440) : 0} hide={hide} onDone={() => finish(i)} />;
             return (
-                <div className="mt-3 flex items-start justify-center gap-2 flex-wrap">
-                    {chars.map((ch, i) => <SingleCharStrokeDiagram key={`${char}-${i}`} char={ch} size={size} langId={langId} />)}
+                <div data-k="write-pad" data-units={n}>
+                    {!tiles && n > 1 && (
+                        <p data-k="pad-word" data-i18n-skip dir={langId === 'lang-ar' ? 'rtl' : undefined} className="text-center text-xl mb-2 break-words">
+                            {units.map((u, i) => (
+                                <React.Fragment key={i}>
+                                    {text.normalize('NFC').slice(i ? units[i - 1].at + units[i - 1].t.length : 0, u.at)}
+                                    <span aria-current={i === at || undefined} style={{ color: done[i] || i === at ? PAD_INK : 'var(--lp-ink-2)', fontWeight: i === at ? 700 : 400, textDecoration: i === at ? 'underline' : 'none', textUnderlineOffset: '0.25em' }}>{u.t}</span>
+                                </React.Fragment>
+                            ))}
+                        </p>
+                    )}
+                    <div className="flex items-start justify-center gap-2 flex-wrap">{tiles ? units.map((u, i) => pad(i)) : pad(at)}</div>
+                    <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                        <button type="button" data-k="pad-hide" onClick={() => setHide(!hide)} className="chip" aria-pressed={hide}>{tx('ซ่อนเงา')}</button>
+                        {!tiles && n > 1 && <button type="button" data-k="pad-next" onClick={() => go((at + 1) % n)} className="chip">{tx('ตัวถัดไป')}</button>}
+                    </div>
+                    {langId === 'lang-kr' && script && (
+                        <p className="text-xs max-sm:text-sm text-gray-400 text-center mt-1 leading-relaxed">
+                            {tx('ภาพลำดับขีดจาก')} <a href="https://github.com/MagisterAdamus/hangeul-stroke-order" target="_blank" rel="noopener" className="underline">Hangeul Stroke Order</a> {tx('โดย Adam Stone (CC BY-SA 4.0)')}
+                        </p>
+                    )}
                 </div>
             );
+        }
+
+        // คิวฝึกเขียน: ตรึงไว้ตอนเข้าโหมด/เปลี่ยนภาษา ให้คะแนนแล้วคำบนจอไม่เปลี่ยนและไม่ข้ามคำ · หมดคิวคำศัพท์จึงดึงคิวใหม่
+        // ตัวอักษรวนครบทุกตัวเสมอ เริ่มที่ตัวแรกที่ยังไม่มีการ์ดหรือถึงกำหนดทวน
+        function useWriteQueue(srs, langId) {
+            const [poolMode, setPoolMode] = useState('script');
+            const [round, setRound] = useState(0);
+            const [step, setStep] = useState(0);
+            const srsRef = useRef(srs);
+            srsRef.current = srs;
+            const { queue, first } = useMemo(() => {
+                const now = Date.now(), cards = srsRef.current;
+                if (poolMode === 'word') {
+                    const due = dueWord(langId, cards);
+                    return { queue: due.length ? due : wordPool(langId).slice(0, 10), first: 0 };
+                }
+                const all = scriptPool(langId);
+                return { queue: all, first: Math.max(0, all.findIndex((it) => !cards[it.key] || (cards[it.key].dueAt || 0) <= now)) };
+            }, [langId, poolMode, round]);
+            useEffect(() => { setStep(0); }, [langId, poolMode]);
+            const i = queue.length ? (first + step) % queue.length : 0;
+            const next = () => {
+                if (poolMode === 'word' && step + 1 >= queue.length) { setRound((r) => r + 1); setStep(0); } else setStep(step + 1);
+            };
+            return { poolMode, setPoolMode, queue, i, item: queue[i], next, turn: `${langId}:${poolMode}:${round}:${step}` };
         }
 
         // ── ปุ่มสลับโหมด "ตัวอักษร"/"คำศัพท์" ในหน้า ScriptPanel/LetterPanel — ผู้ใช้ระบุว่าอยากให้คำศัพท์
@@ -2931,20 +2494,12 @@
         //    ผ่าน prop เฉยๆ ตรงนี้ต้อง fallback ฟิลด์ (c.pinyin || c.reading) เพราะ .extra shape ของ
         //    สองภาษาไม่เหมือนกันเป๊ะ (จีนมี radical, ญี่ปุ่นไม่มี / คะนะไม่มี meaningTh) ──────────────────
         function ScriptPanel({ srs, recordSrs, awardXp, langId }) {
-            const [poolMode, setPoolMode] = useState('script');
-            const queue = useMemo(() => {
-                if (poolMode === 'word') {
-                    const due = dueWord(langId, srs);
-                    return due.length ? due : wordPool(langId).slice(0, 10);
-                }
-                return scriptPool(langId);
-            }, [srs, langId, poolMode]);
-            const [qIdx, setQIdx] = useState(0);
+            const { poolMode, setPoolMode, queue, i, item, next: nextItem, turn } = useWriteQueue(srs, langId);
             const [revealed, setRevealed] = useState(false);
             const [readingTyped, setReadingTyped] = useState('');
             const [readingResult, setReadingResult] = useState(null);
 
-            useEffect(() => { setQIdx(0); setRevealed(false); setReadingTyped(''); setReadingResult(null); }, [langId, poolMode]);
+            useEffect(() => { setRevealed(false); setReadingTyped(''); setReadingResult(null); }, [turn]);
 
             if (!queue.length) return (
                 <div>
@@ -2952,40 +2507,34 @@
                     <p className="text-sm text-gray-400">{poolMode === 'word' ? tx('ยังไม่มีคำศัพท์ให้ฝึก') : tx('ยังไม่มีตัวอักษรให้ฝึก')}</p>
                 </div>
             );
-            const item = queue[qIdx % queue.length];
             const c = item.extra;
             const langCode = LANGS[langId].code;
             const reading = c.pinyin || c.reading;
             const readingLabel = langId === 'lang-jp' ? tx('โรมาจิ') : langId === 'lang-yue' ? tx('จยุตผิง') : 'pinyin';
 
             const checkReading = () => setReadingResult(gradeAnswer(readingTyped, reading));
-            const next = () => { setQIdx(i => i + 1); setRevealed(false); setReadingTyped(''); setReadingResult(null); };
-            const rate = (rating) => { recordSrs(item.key, rating); if (rating >= 3) awardXp(10); next(); };
+            const rate = (rating) => { recordSrs(item.key, rating); if (rating >= 3) awardXp(10); nextItem(); };
 
             return (
                 <div>
-                    <HeadProgress i={qIdx % queue.length + 1} n={queue.length} />
+                    <HeadProgress i={i + 1} n={queue.length} />
                     <div className="lp-stage">
-                        {!revealed ? (
-                            <>
-                            <div className="lp-mid"><p className={`lp-word${c.char.length > 14 ? ' long' : ''}`}>{c.char}</p></div>
+                        <div>
+                            <div className="lp-top">
+                                <p className={`lp-word small${c.char.length > 14 ? ' long' : ''}`}>{c.char}</p>
+                                {revealed && <p className="lp-read" data-i18n-skip>{reading}</p>}
+                                {revealed && <button onClick={() => speak(c.char, langCode)} className="btn icon lp-say" aria-label={tx('ฟังอีกครั้ง')}><Volume2 /></button>}
+                            </div>
+                            {revealed && c.meaningTh && <p data-i18n-skip className="text-gray-500">{c.meaningTh}</p>}
+                            {revealed && c.radical && <p className="text-sm text-gray-400 mt-2"><span data-i18n-skip>{tx('ราก: {r} ({m}) · {n} ขีด', { r: c.radical, m: c.radicalMeaningTh, n: c.strokeCount })}</span></p>}
+                            {revealed && !c.radical && c.strokeCount && <p className="text-sm text-gray-400 mt-2">{tx('{n} ขีด', { n: c.strokeCount })}</p>}
+                            <div className="lp-pad"><WritePad key={turn} text={c.char} langId={langId} script={poolMode === 'script'} /></div>
+                        </div>
+                        {!revealed && (
                             <button data-k="reveal" onClick={() => { setRevealed(true); speak(c.char, langCode); }}
                                 className="btn primary lg w-full">
                                 {tx('แตะเพื่อดูคำอ่าน/ความหมาย')}
                             </button>
-                            </>
-                        ) : (
-                            <div>
-                                <div className="lp-top">
-                                    <p className="lp-word small">{c.char}</p>
-                                    <p className="lp-read" data-i18n-skip>{reading}</p>
-                                    <button onClick={() => speak(c.char, langCode)} className="btn icon lp-say" aria-label={tx('ฟังอีกครั้ง')}><Volume2 /></button>
-                                </div>
-                                {c.meaningTh && <p data-i18n-skip className="text-gray-500">{c.meaningTh}</p>}
-                                {c.radical && <p className="text-sm text-gray-400 mt-2"><span data-i18n-skip>{tx('ราก: {r} ({m}) · {n} ขีด', { r: c.radical, m: c.radicalMeaningTh, n: c.strokeCount })}</span></p>}
-                                {!c.radical && c.strokeCount && <p className="text-sm text-gray-400 mt-2">{tx('{n} ขีด', { n: c.strokeCount })}</p>}
-                                <StrokeOrderDiagram char={c.char} langId={langId} />
-                            </div>
                         )}
                     </div>
 
@@ -3029,17 +2578,8 @@
             );
         }
 
-        // ── โหมด 1 (เกาหลี+อังกฤษ): ฝึกฮันกึล/ตัวอักษร A-Z — แยกจาก ScriptPanel เพราะทั้งสองภาษานี้
-        //    ไม่มีข้อมูลลำดับขีดที่ตรวจสอบได้แบบจีน/ญี่ปุ่น (ฮันกึลเป็นอักษรสัทศาสตร์ไม่มีโปรเจกต์แบบ
-        //    Make Me a Hanzi รองรับ — ดูหมายเหตุที่ KR_SCRIPT/EN_SCRIPT) จึงไม่มี StrokeOrderDiagram/
-        //    HanziWriter — ใช้ HandwritingCanvas เป็นพื้นที่ฝึกลากมือเปล่าแทน (ไม่ผ่าน OCR ตรวจ เพราะ
-        //    โมเดล Tesseract ที่โหลดอยู่ตอนนี้ (eng+tha) ไม่รองรับฮันกึล — ส่วนอังกฤษ OCR แม่นอยู่แล้วแต่
-        //    ไม่จำเป็นเพราะเป็นแค่ฝึกมือ ไม่ได้ต้องแปลงกลับเป็นข้อความ) โครงสร้างการทวน (due queue/
-        //    self-rate FSRS/พิมพ์คำอ่านให้ตรวจ) เหมือน ScriptPanel ทุกอย่าง — คิวทวนใช้ scriptPool/dueScript
-        //    (เฉพาะตัวอักษรล้วนๆ ไม่ปนคำศัพท์ทั่วไป ตามที่ผู้ใช้ระบุ: ต้องเขียนตัวอักษรครบ/คล่องก่อนถึงจะ
-        //    เริ่มฝึกคำศัพท์ได้ — เดิมใช้ vocabPool รวมทุกอย่างทำให้คำศัพท์ปนเข้ามาในโหมดนี้) ดังนั้นบางข้อ
-        //    (คำศัพท์อังกฤษ) อาจไม่มี c.reading แยกจากตัวคำ (สะกดด้วยตัวอักษรเดียวกันอยู่แล้ว) — ส่วน
-        //    "พิมพ์คำอ่านตรวจ" จะซ่อนไปเฉยๆ ถ้าไม่มี c.reading ให้ตรวจ
+        // ── โหมด 1 (ภาษาที่ไม่ใช้ hanzi-writer): ช่องเขียน (WritePad) และคิว (useWriteQueue) ตัวเดียวกับ ScriptPanel
+        //    ต่างแค่ส่วนคำอ่าน: บางข้อ (คำศัพท์อังกฤษ) ไม่มี c.reading แยกจากตัวคำ ส่วน "พิมพ์คำอ่าน" จึงซ่อนเมื่อไม่มีให้ตรวจ
         // ── กฎการวางวรรณยุกต์เวียดนาม 6 เสียง (thanh điệu) — ต่างจาก LetterPanel/VN_STROKE_PATHS ที่สอน
         //    "รูปทรง" ตัวอักษรเดี่ยว ตัวนี้สอน "กฎ" ว่าจะวางเครื่องหมายวรรณยุกต์ตรงไหนในคำ ซึ่งเป็นคนละเรื่อง
         //    กัน (ตัวอักษรเดี่ยวไม่มีวรรณยุกต์ ต้องเป็นคำที่มีสระประสมถึงจะมีประเด็นเรื่องตำแหน่ง) จึงทำเป็น
@@ -3101,20 +2641,12 @@
         }
 
         function LetterPanel({ srs, recordSrs, awardXp, langId }) {
-            const [poolMode, setPoolMode] = useState('script');
-            const queue = useMemo(() => {
-                if (poolMode === 'word') {
-                    const due = dueWord(langId, srs);
-                    return due.length ? due : wordPool(langId).slice(0, 10);
-                }
-                return scriptPool(langId);
-            }, [srs, langId, poolMode]);
-            const [qIdx, setQIdx] = useState(0);
+            const { poolMode, setPoolMode, queue, i, item, next: nextItem, turn } = useWriteQueue(srs, langId);
             const [revealed, setRevealed] = useState(false);
             const [readingTyped, setReadingTyped] = useState('');
             const [readingResult, setReadingResult] = useState(null);
 
-            useEffect(() => { setQIdx(0); setRevealed(false); setReadingTyped(''); setReadingResult(null); }, [langId, poolMode]);
+            useEffect(() => { setRevealed(false); setReadingTyped(''); setReadingResult(null); }, [turn]);
 
             if (!queue.length) return (
                 <div>
@@ -3123,63 +2655,34 @@
                     <p className="text-sm text-gray-400">{poolMode === 'word' ? tx('ยังไม่มีคำศัพท์ให้ฝึก') : tx('ยังไม่มีตัวอักษรให้ฝึก')}</p>
                 </div>
             );
-            const item = queue[qIdx % queue.length];
             const c = item.extra;
             const langCode = LANGS[langId].code;
             const readingLabelSuffix = langId === 'lang-kr' ? ' (romaja)' : '';
             const readingPlaceholder = langId === 'lang-kr' ? tx('เช่น g/k') : tx('เช่น ei');
 
             const checkReading = () => setReadingResult(gradeAnswer(readingTyped, c.reading));
-            const next = () => { setQIdx(i => i + 1); setRevealed(false); setReadingTyped(''); setReadingResult(null); };
-            const rate = (rating) => { recordSrs(item.key, rating); if (rating >= 3) awardXp(10); next(); };
+            const rate = (rating) => { recordSrs(item.key, rating); if (rating >= 3) awardXp(10); nextItem(); };
 
-            const isScriptItem = item.key.includes('::script::');
             return (
                 <div>
-                    <HeadProgress i={qIdx % queue.length + 1} n={queue.length} />
+                    <HeadProgress i={i + 1} n={queue.length} />
                     <div className="lp-stage">
-                        {!revealed ? (
-                            <>
-                            <div className="lp-mid"><p className={`lp-word${c.char.length > 14 ? ' long' : ''}`}>{c.char}</p></div>
+                        <div>
+                            <div className="lp-top">
+                                <p className={`lp-word small${c.char.length > 14 ? ' long' : ''}`}>{c.char}</p>
+                                {revealed && <p className="lp-read" data-i18n-skip>{c.name}</p>}
+                                {revealed && <button onClick={() => speak(c.char, langCode)} className="btn icon lp-say" aria-label={tx('ฟังอีกครั้ง')}><Volume2 /></button>}
+                            </div>
+                            {revealed && c.reading && <p className="text-gray-500 text-sm">{tx('เสียง:')} <span data-i18n-skip>{c.reading}</span></p>}
+                            {revealed && c.note && <p data-i18n-skip className="text-xs max-sm:text-sm text-gray-400 mt-1">{c.note}</p>}
+                            {revealed && c.formedFrom && <p className="text-sm text-gray-400 mt-2">{tx('ประกอบจาก:')} <span data-i18n-skip>{c.formedFrom}</span></p>}
+                            <div className="lp-pad"><WritePad key={turn} text={c.char} langId={langId} script={poolMode === 'script'} /></div>
+                        </div>
+                        {!revealed && (
                             <button data-k="reveal" onClick={() => { setRevealed(true); speak(c.char, langCode); }}
                                 className="btn primary lg w-full">
                                 {tx('แตะเพื่อดูชื่อ/คำอ่าน')}
                             </button>
-                            </>
-                        ) : (
-                            <div>
-                                <div className="lp-top">
-                                    <p className="lp-word small">{c.char}</p>
-                                    <p className="lp-read" data-i18n-skip>{c.name}</p>
-                                    <button onClick={() => speak(c.char, langCode)} className="btn icon lp-say" aria-label={tx('ฟังอีกครั้ง')}><Volume2 /></button>
-                                </div>
-                                {c.reading && <p className="text-gray-500 text-sm">{tx('เสียง:')} <span data-i18n-skip>{c.reading}</span></p>}
-                                {c.note && <p data-i18n-skip className="text-xs max-sm:text-sm text-gray-400 mt-1">{c.note}</p>}
-                                {c.formedFrom && <p className="text-sm text-gray-400 mt-2">{tx('ประกอบจาก:')} <span data-i18n-skip>{c.formedFrom}</span></p>}
-                                <div className="lp-pad">
-                                    {langId === 'lang-kr' && KR_STROKE_PATHS[c.char] ? (
-                                        <HangulStrokeQuiz char={c.char} />
-                                    ) : isScriptItem && langId === 'lang-ru' && RU_STROKE_PATHS[c.char[0]] ? (
-                                        <RuStrokeQuiz upperChar={c.char[0]} />
-                                    ) : isScriptItem && ['lang-en', 'lang-de', 'lang-fr', 'lang-it', 'lang-es', 'lang-pt', 'lang-my'].includes(langId) && LATIN_STROKE_PATHS[c.char[0]] ? (
-                                        <LatinStrokeQuiz upperChar={c.char[0]} />
-                                    ) : isScriptItem && ['lang-de', 'lang-fr', 'lang-it', 'lang-es', 'lang-pt'].includes(langId) && LATIN_ACCENT_STROKE_PATHS[c.char[0]] ? (
-                                        <LatinStrokeQuiz upperChar={c.char[0]} pathsData={LATIN_ACCENT_STROKE_PATHS} />
-                                    ) : langId === 'lang-vn' && VN_STROKE_PATHS[c.char] ? (
-                                        <LatinStrokeQuiz upperChar={c.char} pathsData={VN_STROKE_PATHS} />
-                                    ) : (
-                                        <>
-                                            {langId === 'lang-kr' && <HangulStrokeDiagram char={c.char} />}
-                                            {langId === 'lang-in' && HI_STROKE_PATHS[c.char] && <HiStrokeDiagram char={c.char} />}
-                                            {langId === 'lang-ar' && AR_STROKE_PATHS[c.char] && <ArStrokeDiagram char={c.char} />}
-                                            {langId === 'lang-mm' && MM_STROKE_PATHS[c.char] && <MmStrokeDiagram char={c.char} />}
-                                            {langId === 'lang-kh' && KH_STROKE_PATHS[c.char] && <KhStrokeDiagram char={c.char} />}
-                                            {langId === 'lang-la' && LA_STROKE_PATHS[c.char] && <LaStrokeDiagram char={c.char} />}
-                                            <HandwritingCanvas height={280} />
-                                        </>
-                                    )}
-                                </div>
-                            </div>
                         )}
                     </div>
 
