@@ -34,6 +34,23 @@ const nearMonster = (page) => page.evaluate(() => {
 });
 const targetHp = (page) => page.evaluate(() => /** @type {any} */ (window).__target.hp);
 
+test('ระหว่างโหลดภาพ: เห็นตัวโหลด ไม่เห็น HUD ที่ยังไม่จัดวาง', async ({ page }) => {
+  let release; const gate = new Promise((ok) => { release = ok; });
+  await page.route(/\/assets\/rpg\/sprites\/(mon|shd)\//, async (r) => { await gate; await r.continue(); });
+  await page.goto('/rpg.html?debug=1');
+  await page.locator('#rpg-name').fill('ทดสอบ');
+  await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).tap();
+  await page.locator('.rpg-side').waitFor({ state: 'attached', timeout: 45000 });
+  await page.locator('#game-container canvas').waitFor({ state: 'attached', timeout: 45000 });
+  await expect(page.locator('#rpg-loading')).toBeVisible();
+  await expect(page.locator('#rpg-exit')).toBeVisible();
+  for (const q of ['.rpg-side', '.rpg-flask >> nth=0', '.rpg-open']) await expect(page.locator(q)).toBeHidden();
+  release();
+  await expect(page.locator('#t-atk')).toBeVisible({ timeout: 45000 });
+  await expect(page.locator('#rpg-loading')).toBeHidden(SLOW);
+  await expect(page.locator('body')).not.toHaveClass(/rpg-booting/);
+});
+
 test('จอย: เดินตามนิ้ว ปล่อยแล้วหยุด', async ({ page }) => {
   const errors = await play(page);
   const touch = await fingers(page);
