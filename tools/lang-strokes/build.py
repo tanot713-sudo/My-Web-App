@@ -8,6 +8,7 @@ import recipes as rc
 from hindi import hindi, CHARS as HI
 from arabic_lao import build as arabic_lao
 from myanmar import myanmar
+from khmer_lao import merge as khmer_lao
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'..','..'); SRC=sys.argv[1]
 SC,BASE=.0355,74 # กรอบของข้อมูลที่ส่งออก (สูตรใน recipes.py เขียนที่ .0365, 72)
 class G:
@@ -123,7 +124,7 @@ def write(path):
     own={'de':'äöüÄÖÜ','fr':'éèêàçœÉÈÊÀÇŒ','it':'àèéìòùÀÈÉÌÒÙ','es':'ñáéíóúÑÁÉÍÓÚ','pt':'ãõçâéóÃÕÇÂÉÓ'}
     acc=''.join(sorted({c for v in own.values() for c in v}))
     sets={'LATIN':pick(lat,AZ),'ACCENT':pick(lat,acc),'VN':pick(vn,rc.VN_OWN),'RU':pick(ru,sorted(ru)),'KR':pick(kr,kr)}
-    sets['IN']=pick(hindi(SRC,rdp,dot)[0],HI); ar,la,_=arabic_lao(SRC,G,run,dot); sets['AR']=pick(ar,ar); sets['LA']=pick(la,la); mm=myanmar(SRC,rdp); sets['MM']=pick(mm,mm)
+    sets['IN']=pick(hindi(SRC,rdp,dot)[0],HI); ar,la,_=arabic_lao(SRC,G,run,dot); kh,la2,ar2=khmer_lao(SRC,G,rdp,dot); ar.update(ar2); la.update(la2); sets['KH']=pick(kh,kh); sets['AR']=pick(ar,ar); sets['LA']=pick(la,la); mm=myanmar(SRC,rdp); sets['MM']=pick(mm,mm)
     J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
     L=['// ชุด IN (ฮินดี) ดัดแปลงจาก "Jayasree" by Sachin Nandakumar and contributors, https://github.com/sachn1/jayasree — CC BY-SA 4.0',
        '// ชุด MM (พม่า) ดัดแปลงจาก burmese-stroke-order, Copyright (c) 2026 Moarz, Myanmar Culture Club; รูปตัว Copyright (c) SIL Global — SIL OFL 1.1',
@@ -135,7 +136,7 @@ def write(path):
     L+=['    function pick(src, chars) {','        var out = {};','        Array.from(chars).forEach(function (c) { out[c] = src[c]; });','        return out;','    }',
         "    function latin(extra) { return Object.assign({}, LATIN, pick(ACCENT, extra)); }",'    root.LANG_STROKES = {',"        'lang-en': LATIN,","        'lang-my': LATIN,"]
     L+=[f"        'lang-{k}': latin('{v}')," for k,v in own.items()]
-    L+=[f"        'lang-vn': Object.assign(pick(LATIN, '{rc.VN_SHARED}'), VN),","        'lang-ru': RU,","        'lang-kr': KR,","        'lang-in': IN,","        'lang-ar': AR,","        'lang-la': LA,","        'lang-mm': MM"]
+    L+=[f"        'lang-vn': Object.assign(pick(LATIN, '{rc.VN_SHARED}'), VN),","        'lang-ru': RU,","        'lang-kr': KR,","        'lang-in': IN,","        'lang-ar': AR,","        'lang-la': LA,","        'lang-mm': MM,","        'lang-kh': KH"]
     L+=['    };',"})(typeof window !== 'undefined' ? window : globalThis);",'']
     open(path,'w').write('\n'.join(L))
 if __name__=='__main__': write(os.path.join(ROOT,'lang-strokes.js'))
