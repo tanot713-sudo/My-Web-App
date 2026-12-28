@@ -729,6 +729,12 @@
     "\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E37\u0E48\u0E19": "Other languages",
     "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E20\u0E32\u0E29\u0E32": "Choose a language"
   });
+  Object.assign(LP_EN, {
+    "\u0E40\u0E2D\u0E32\u0E04\u0E33\u0E0A\u0E38\u0E14\u0E43\u0E2B\u0E21\u0E48": "New words",
+    "\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19\u0E17\u0E35\u0E48\u0E1C\u0E48\u0E32\u0E19\u0E21\u0E32": "Past writing",
+    "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19": "No writing yet",
+    "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07": "Not correct yet"
+  });
   const LANG_EN = {
     "lang-en": "English",
     "lang-jp": "Japanese",
@@ -1041,7 +1047,7 @@
   const RESUME_SUBS = {
     practice: { translate: 1, dictation: 1, flashcard: 1 },
     pack: { flashcard: 1, translate: 1, dictation: 1, cloze: 1, scramble: 1, pairs: 1, picword: 1, picpick: 1, picpairs: 1 },
-    writing: { script: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", compose: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", srsCompose: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", dictation: "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19", translate: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32", spell: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14" },
+    writing: { script: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", compose: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", srsCompose: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", dictation: "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19", translate: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32", spell: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14", history: "\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19\u0E17\u0E35\u0E48\u0E1C\u0E48\u0E32\u0E19\u0E21\u0E32" },
     listen: { listening: "\u0E1F\u0E31\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E31\u0E49\u0E19", shadowing: "\u0E1E\u0E39\u0E14\u0E15\u0E32\u0E21", subs: "\u0E0B\u0E31\u0E1A\u0E44\u0E15\u0E40\u0E15\u0E34\u0E25", roleplay: "\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2A\u0E27\u0E21\u0E1A\u0E17\u0E1A\u0E32\u0E17", reader: "\u0E2D\u0E48\u0E32\u0E19\u0E08\u0E32\u0E01\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21", daily: "\u0E2A\u0E23\u0E38\u0E1B\u0E07\u0E32\u0E19\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49", reading: "\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E22\u0E32\u0E27", numbers: "\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02-\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48" }
   };
   function useSlot(id) {
@@ -1482,13 +1488,6 @@
       localStorage.setItem("tanot:learn:faces:lang", JSON.stringify({ v: 1, langs, cards }));
     } catch (e) {
     }
-  }
-  function dueVocab(langId, srs) {
-    const now = Date.now();
-    return vocabPool(langId).filter((item) => {
-      const rec = srs[item.key];
-      return !rec || (rec.dueAt || 0) <= now;
-    });
   }
   function scriptPool(langId) {
     return vocabPool(langId).filter((item) => item.key.includes("::script::"));
@@ -3038,7 +3037,10 @@
     ), status === "error" && /* @__PURE__ */ React.createElement(AiFeedbackErrorNote, null, txs(errMsg)), feedback && /* @__PURE__ */ React.createElement("div", { className: "mt-4 p-4 rounded-xl bg-gray-50 border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(feedback)));
   }
   function SrsComposePanel({ langId, lang, srs, recordSrs, awardXp, addWritingRecord }) {
-    const words = useMemo(() => dueVocab(langId, srs).slice(0, 5), [langId, srs]);
+    const [words, setWords] = useState(() => dueWord(langId, srs).slice(0, 5));
+    const seen = useRef(new Set(words.map((w) => w.key)));
+    const rewarded = useRef(/* @__PURE__ */ new Set());
+    const spelled = useRef(/* @__PURE__ */ new Set());
     const [text, setText] = useState("");
     const [checked, setChecked] = useState(null);
     const [aiFeedback, setAiFeedback] = useState("");
@@ -3046,14 +3048,6 @@
     const [inputMode, setInputMode] = useState("type");
     const [canvasEl, setCanvasEl] = useState(null);
     const [ocrStatus, setOcrStatus] = useState("");
-    useEffect(() => {
-      setText("");
-      setChecked(null);
-      setAiFeedback("");
-      setAiStatus("");
-      setInputMode("type");
-      setOcrStatus("");
-    }, [langId]);
     if (!words.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E2B\u0E49\u0E17\u0E27\u0E19\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49"));
     const runOcr = () => {
       if (!canvasEl) return;
@@ -3075,12 +3069,32 @@
       const norm = normalizeAnswer(text);
       const results = words.map((w) => ({ ...w, used: norm.includes(normalizeAnswer(w.word)) }));
       setChecked(results);
-      recordSpellPairs(langId, LangCalc.spell.nearIn(words.map((w) => w.word), text));
-      results.forEach((r) => {
-        if (r.used) recordSrs(r.key, 3);
+      const pairs = LangCalc.spell.nearIn(words.map((w) => w.word), text).filter((p) => !spelled.current.has(p.word + "|" + p.typed));
+      pairs.forEach((p) => spelled.current.add(p.word + "|" + p.typed));
+      recordSpellPairs(langId, pairs);
+      const fresh = results.filter((r) => r.used && !rewarded.current.has(r.key));
+      fresh.forEach((r) => {
+        rewarded.current.add(r.key);
+        recordSrs(r.key, 3);
       });
-      const usedCount = results.filter((r) => r.used).length;
-      if (usedCount > 0) awardXp(usedCount * 5);
+      if (fresh.length) awardXp(fresh.length * 5);
+    };
+    const newWords = () => {
+      const due = dueWord(langId, srs);
+      let pool = due.filter((w) => !seen.current.has(w.key));
+      if (!pool.length) {
+        seen.current = new Set(words.map((w) => w.key));
+        pool = due.filter((w) => !seen.current.has(w.key));
+      }
+      const picked = (pool.length ? pool : due).slice(0, 5);
+      picked.forEach((w) => seen.current.add(w.key));
+      setWords(picked);
+      setText("");
+      setChecked(null);
+      setAiFeedback("");
+      setAiStatus("");
+      setInputMode("type");
+      setOcrStatus("");
     };
     const checkWithAi = () => {
       if (isIOS() && !cloudChatOn()) {
@@ -3135,7 +3149,7 @@
     return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("h3", { className: "lp-ask sm" }, tx("\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32{l} \u0E42\u0E14\u0E22\u0E43\u0E0A\u0E49\u0E04\u0E33\u0E40\u0E2B\u0E25\u0E48\u0E32\u0E19\u0E35\u0E49\u0E43\u0E2B\u0E49\u0E44\u0E14\u0E49\u0E21\u0E32\u0E01\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-center gap-2" }, words.map((w) => {
       const used = checked && checked.find((c) => c.key === w.key);
       return /* @__PURE__ */ React.createElement("span", { key: w.key, className: `badge wrap ${used && used.used ? "ok" : "accent"}`, "data-i18n-skip": true }, w.word, " (", w.thai, ")");
-    }))), /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
+    })), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "newWords", onClick: newWords, disabled: aiStatus === "loading", className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(ShuffleIcon, null), " ", tx("\u0E40\u0E2D\u0E32\u0E04\u0E33\u0E0A\u0E38\u0E14\u0E43\u0E2B\u0E21\u0E48"))), /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -3185,22 +3199,15 @@
     )), checked && /* @__PURE__ */ React.createElement("p", { className: "text-sm mt-3 font-semibold text-gray-700" }, tx("\u0E43\u0E0A\u0E49\u0E04\u0E33\u0E04\u0E23\u0E1A {a}/{b} \u0E04\u0E33", { a: checked.filter((c) => c.used).length, b: checked.length }), " ", checked.every((c) => c.used) ? tx("\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E04\u0E33!") : ""), aiFeedback && /* @__PURE__ */ React.createElement("div", { className: "mt-3 p-4 rounded-xl bg-gray-50 border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(aiFeedback)));
   }
   function SrsDictationPanel({ langId, lang, srs, recordSrs, awardXp }) {
-    const words = useMemo(() => dueVocab(langId, srs), [langId, srs]);
+    const [words, setWords] = useState(() => dueWord(langId, srs));
     const [qIdx, setQIdx] = useState(0);
     const [typed, setTyped] = useState("");
     const [result, setResult] = useState(null);
     const [inputMode, setInputMode] = useState("type");
     const [canvasEl, setCanvasEl] = useState(null);
     const [ocrStatus, setOcrStatus] = useState("");
-    useEffect(() => {
-      setQIdx(0);
-      setTyped("");
-      setResult(null);
-      setInputMode("type");
-      setOcrStatus("");
-    }, [langId]);
     if (!words.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E2B\u0E49\u0E17\u0E27\u0E19\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49"));
-    const item = words[qIdx % words.length];
+    const item = words[qIdx];
     const runOcr = () => {
       if (!canvasEl) return;
       if (!window.Tesseract) {
@@ -3226,7 +3233,11 @@
       else if (grade === "almost") awardXp(8);
     };
     const next = () => {
-      setQIdx((i) => i + 1);
+      if (qIdx + 1 < words.length) setQIdx(qIdx + 1);
+      else {
+        setWords(dueWord(langId, srs));
+        setQIdx(0);
+      }
       setTyped("");
       setResult(null);
       setInputMode("type");
@@ -3263,6 +3274,9 @@
         onKeyDown: (e) => e.key === "Enter" && !result && check(),
         disabled: !!result,
         placeholder: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19..."),
+        autoCapitalize: "off",
+        autoCorrect: "off",
+        spellCheck: false,
         className: "input w-full"
       }
     ) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HandwritingCanvas, { onReady: setCanvasEl, height: 200 }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: runOcr, "data-k": "runOcr", className: "btn ghost sm" }, tx("\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), ocrStatus && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, txs(ocrStatus))), typed && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14:"), ' "', /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, typed), '"')), result && /* @__PURE__ */ React.createElement("div", { className: `mt-4 p-4 rounded-xl border ${result === "correct" ? "bg-green-50 border-green-100" : result === "almost" ? "bg-amber-50 border-amber-100" : "bg-red-50 border-red-100"}` }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700" }, tx("\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E04\u0E37\u0E2D"), " ", /* @__PURE__ */ React.createElement("strong", { "data-i18n-skip": true }, item.word), " (", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, item.thai), ")"), result !== "correct" && /* @__PURE__ */ React.createElement(SpellDiff, { typed, correct: item.word })), !result ? /* @__PURE__ */ React.createElement(
@@ -3510,6 +3524,16 @@
     if (!groups.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400", "data-k": "spell-empty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14"));
     return /* @__PURE__ */ React.createElement("div", { className: "space-y-5", "data-k": "spell-book" }, groups.map((g) => /* @__PURE__ */ React.createElement("section", { key: g.kind, "data-k": "spell-group", "data-kind": g.kind }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-2" }, /* @__PURE__ */ React.createElement("h3", { className: "text-base font-semibold text-gray-800" }, tx(SPELL_KIND_LABEL[g.kind]), " ", /* @__PURE__ */ React.createElement("span", { className: "badge", "data-k": "spell-count" }, tx("{w} \u0E04\u0E33 \xB7 {n} \u0E04\u0E23\u0E31\u0E49\u0E07", { w: g.n, n: g.total }))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "spell-drill-btn", onClick: () => setDrill(g.kind), className: "btn primary sm" }, tx("\u0E1D\u0E36\u0E01\u0E01\u0E25\u0E38\u0E48\u0E21\u0E19\u0E35\u0E49"))), /* @__PURE__ */ React.createElement("ul", { className: "list plain", "data-i18n-skip": true }, g.words.map((e) => /* @__PURE__ */ React.createElement("li", { key: e.lang + e.word, className: "list-row", "data-k": "spell-word" }, /* @__PURE__ */ React.createElement("span", { className: "flex-1 min-w-0 truncate font-mono" }, e.word), /* @__PURE__ */ React.createElement("span", { className: "badge" }, e.count, "\xD7"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "spell-del", onClick: () => remove(LangCalc.spell.keyOf(e.lang, e.word)), className: "btn ghost icon sm", "aria-label": tx("\u0E25\u0E1A") }, "\u2715")))))));
   }
+  const HISTORY_MODE_LABEL = { compose: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", srsCompose: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", translate: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32" };
+  function WritingHistoryPanel({ langId, writing }) {
+    const list = (Array.isArray(writing) ? writing : []).filter((r) => r && r.langId === langId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (!list.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400", "data-k": "history-empty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19"));
+    return /* @__PURE__ */ React.createElement("div", null, list.map((r, i) => {
+      const text = String(r.userText || "");
+      const ask = (String(r.prompt || "").match(/^(?:ประโยคไทยต้นฉบับ: (.*)|คำที่ต้องใช้: (.*?)\. ประโยคของฉัน:)/) || []).slice(1).find(Boolean);
+      return /* @__PURE__ */ React.createElement("details", { key: r.id || i, className: "lp-fold", "data-k": "history-item" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "block truncate", "data-i18n-skip": true }, text || "\u2014"), /* @__PURE__ */ React.createElement("span", { className: "block text-sm text-gray-500" }, tx(HISTORY_MODE_LABEL[r.subMode] || "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19"), r.createdAt ? " \xB7 " + fmtDateTime(r.createdAt) : "")), (r.grade === "correct" || r.grade === "wrong") && /* @__PURE__ */ React.createElement("span", { className: `badge ${r.grade === "correct" ? "ok" : "err"}` }, tx(r.grade === "correct" ? "\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07" : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2", "data-i18n-skip": true }, ask && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500" }, ask), /* @__PURE__ */ React.createElement("p", { className: "text-gray-800 whitespace-pre-wrap break-words", "data-k": "history-text" }, text), r.feedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-gray-50 border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap break-words leading-relaxed", "data-k": "history-feedback" }, String(r.feedback))));
+    }));
+  }
   function WritingView({ langId, setLangId, xp, setXp, srs, setSrs, writing, setWriting, startSub, onSub }) {
     const lang = LANGS[langId];
     const hasScript = langId === "lang-cn" || langId === "lang-jp" || langId === "lang-kr" || langId === "lang-en" || langId === "lang-yue" || langId === "lang-de" || langId === "lang-fr" || langId === "lang-it" || langId === "lang-es" || langId === "lang-pt" || langId === "lang-ru" || langId === "lang-in" || langId === "lang-ar" || langId === "lang-vn" || langId === "lang-my" || langId === "lang-mm" || langId === "lang-kh" || langId === "lang-la";
@@ -3519,7 +3543,8 @@
       { key: "srsCompose", label: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", Icon: ShuffleIcon, srsBased: true },
       { key: "dictation", label: "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19", Icon: EarIcon, srsBased: true },
       { key: "translate", label: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32", Icon: LanguagesSmallIcon },
-      ...LangCalc.spell.eligible(langId) ? [{ key: "spell", label: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14", Icon: SpellIcon }] : []
+      ...LangCalc.spell.eligible(langId) ? [{ key: "spell", label: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14", Icon: SpellIcon }] : [],
+      { key: "history", label: "\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19\u0E17\u0E35\u0E48\u0E1C\u0E48\u0E32\u0E19\u0E21\u0E32" }
     ];
     const [subMode, setSubMode] = useState(startSub || (hasScript ? "script" : "compose"));
     useSubReport(onSub, subMode);
@@ -3554,7 +3579,7 @@
         "aria-pressed": subMode === m.key
       },
       tx(m.label)
-    ))), /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-6" }, subMode === "script" && hasScript && (langId === "lang-kr" || langId === "lang-en" || langId === "lang-de" || langId === "lang-fr" || langId === "lang-it" || langId === "lang-es" || langId === "lang-pt" || langId === "lang-ru" || langId === "lang-in" || langId === "lang-ar" || langId === "lang-vn" || langId === "lang-my" || langId === "lang-mm" || langId === "lang-kh" || langId === "lang-la" ? /* @__PURE__ */ React.createElement(LetterPanel, { srs, recordSrs, awardXp, langId }) : /* @__PURE__ */ React.createElement(ScriptPanel, { srs, recordSrs, awardXp, langId })), subMode === "compose" && /* @__PURE__ */ React.createElement(ComposePanel, { langId, lang, awardXp, addWritingRecord }), subMode === "srsCompose" && /* @__PURE__ */ React.createElement(SrsComposePanel, { langId, lang, srs, recordSrs, awardXp, addWritingRecord }), subMode === "dictation" && /* @__PURE__ */ React.createElement(SrsDictationPanel, { langId, lang, srs, recordSrs, awardXp }), subMode === "translate" && /* @__PURE__ */ React.createElement(TranslatePanel, { langId, lang, awardXp, addWritingRecord }), subMode === "spell" && /* @__PURE__ */ React.createElement(SpellBookPanel, { langId, lang, awardXp }))));
+    ))), /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-6" }, subMode === "script" && hasScript && (langId === "lang-kr" || langId === "lang-en" || langId === "lang-de" || langId === "lang-fr" || langId === "lang-it" || langId === "lang-es" || langId === "lang-pt" || langId === "lang-ru" || langId === "lang-in" || langId === "lang-ar" || langId === "lang-vn" || langId === "lang-my" || langId === "lang-mm" || langId === "lang-kh" || langId === "lang-la" ? /* @__PURE__ */ React.createElement(LetterPanel, { srs, recordSrs, awardXp, langId }) : /* @__PURE__ */ React.createElement(ScriptPanel, { srs, recordSrs, awardXp, langId })), subMode === "compose" && /* @__PURE__ */ React.createElement(ComposePanel, { langId, lang, awardXp, addWritingRecord }), subMode === "srsCompose" && /* @__PURE__ */ React.createElement(SrsComposePanel, { key: langId, langId, lang, srs, recordSrs, awardXp, addWritingRecord }), subMode === "dictation" && /* @__PURE__ */ React.createElement(SrsDictationPanel, { key: langId, langId, lang, srs, recordSrs, awardXp }), subMode === "translate" && /* @__PURE__ */ React.createElement(TranslatePanel, { langId, lang, awardXp, addWritingRecord }), subMode === "spell" && /* @__PURE__ */ React.createElement(SpellBookPanel, { langId, lang, awardXp }), subMode === "history" && /* @__PURE__ */ React.createElement(WritingHistoryPanel, { langId, writing }))));
   }
   const BCT_VOCAB = [
     { word: "\u4F1A\u8BAE", pinyin: "hu\xECy\xEC", thai: "\u0E01\u0E32\u0E23\u0E1B\u0E23\u0E30\u0E0A\u0E38\u0E21" },
