@@ -6,15 +6,20 @@ const path = require('path');
 const { pen } = require('../lang-calc.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'languages.html'), 'utf8');
 const data = (id) => JSON.parse(html.match(new RegExp('<script id="' + id + '"[^>]*>([\\s\\S]*?)</script>'))[1]);
-const PATHS = { latin: data('latin-stroke-path-data'), accent: data('latin-accent-stroke-path-data'), vn: data('vn-stroke-path-data'), ru: data('ru-stroke-path-data') };
+// ช่องเขียนอ่าน window.LANG_STROKES จาก lang-strokes.js · เทสต์หน้าเว็บฉีดชุดตัวอย่างเล็กๆ แทนไฟล์จริง
+const SAMPLE = require('./lang-strokes-sample.json');
+const REAL = path.join(__dirname, '..', 'lang-strokes.js');
+if (fs.existsSync(REAL)) require(REAL);
+const ALL_STROKES = /** @type {any} */ (globalThis).LANG_STROKES || SAMPLE;
 const ALL = { 'lang-en': 'อังกฤษ', 'lang-jp': 'ญี่ปุ่น', 'lang-cn': 'จีนกลาง', 'lang-yue': 'จีนกวางตุ้ง', 'lang-kr': 'เกาหลี', 'lang-de': 'เยอรมัน', 'lang-in': 'อินเดีย (ฮินดี)', 'lang-fr': 'ฝรั่งเศส', 'lang-it': 'อิตาลี', 'lang-mm': 'พม่า', 'lang-kh': 'กัมพูชา', 'lang-la': 'ลาว', 'lang-vn': 'เวียดนาม', 'lang-my': 'มาเลเซีย', 'lang-ar': 'อาหรับ', 'lang-es': 'สเปน', 'lang-pt': 'โปรตุเกส (บราซิล)', 'lang-ru': 'รัสเซีย' };
 
 test.use({ hasTouch: true, viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
 
-async function open(page, lang, { srs, dark, word } = {}) {
+async function open(page, lang, { srs, dark, word, strokes = SAMPLE } = {}) {
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e)));
   await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort()); // ไม่มีข้อมูลขีดจาก CDN = เหมือนออฟไลน์
+  await page.route('**/lang-strokes.js', (r) => (strokes ? r.fulfill({ contentType: 'text/javascript', body: 'window.LANG_STROKES=' + JSON.stringify(strokes) }) : r.abort()));
   await page.addInitScript(([s, d]) => {
     if (s) localStorage.setItem('lang-practice:srs', JSON.stringify(s));
     if (d) localStorage.setItem('ome:theme', 'dark');
@@ -81,7 +86,7 @@ const dense = (pts, n = 12) => pts.flatMap((p, i) => (i ? Array.from({ length: n
 const strokePts = (s) => (pen.len(s.points) < 8 ? [s.points[0].map((v) => v / 100)] : dense(s.points.map((p) => [p[0] / 100, p[1] / 100])));
 const shaky = (pts, amp = 0.01) => pts.map((p, i) => [p[0] + Math.sin(i / 6) * amp, p[1] + Math.cos(i / 7) * amp]);
 async function writeAll(pad, ch, lang) {
-  for (const [i, s] of pen.strokesFor(ch, lang, PATHS).entries()) {
+  for (const [i, s] of pen.strokesFor(ch, lang, SAMPLE).strokes.entries()) {
     await draw(pad, shaky(strokePts(s)));
     await expect(pad.locator('[data-k="done"]')).toHaveCount(i + 1);
   }
@@ -96,7 +101,7 @@ test('อังกฤษ: เปิดแล้วลากได้ทันท
   await writeAll(pads.nth(1), 'a', 'lang-en');
   await expect(page.getByText('ถูกทุกขีดเลย!')).toHaveCount(2);
   await page.locator('[data-k="reveal"]').click(); // ดูคำอ่านแล้วเส้นที่เขียนไว้ไม่หาย
-  await expect(pads.nth(1).locator('[data-k="done"]')).toHaveCount(2);
+  await expect(pads.nth(1).locator('[data-k="done"]')).toHaveCount(1);
   expect(errs).toEqual([]);
 });
 
@@ -125,7 +130,7 @@ test('ดู = เล่นทีละขีดในกรอบเดิม�
   await writeAll(pad, 'А', 'lang-ru');
 });
 
-test('เกาหลี: ㅘ ครบ 4 ขีด และพยัญชนะคู่ตรวจทีละขีดได้', async ({ page }) => {
+test('เกาหลี: พยัญชนะคู่ตรวจทีละขีดได้', async ({ page }) => {
   const now = Date.now(), srs = {};
   for (let i = 0; i < 40; i++) if (i !== 14) srs[`lang-kr::script::${i}`] = { dueAt: now + 9e8 };
   await open(page, 'เกาหลี', { srs });
@@ -133,7 +138,24 @@ test('เกาหลี: ㅘ ครบ 4 ขีด และพยัญชน�
   await expect(page.locator('.lp-count')).toHaveText('15/40');
   await writeAll(page.locator('[data-k="stroke-pad"]'), 'ㄲ', 'lang-kr');
   await expect(page.getByText('ถูกทุกขีดเลย!')).toBeVisible();
-  expect(pen.hangul('ㅘ').length).toBe(4);
+});
+
+test('M N: เสาแรกลากขึ้นหรือลงก็ได้ แยกขีดหรือต่อเนื่องก็นับว่าถูก', async ({ page }) => {
+  const now = Date.now(), srs = {};
+  for (let i = 0; i < 26; i++) if (i !== 12) srs[`lang-en::script::${i}`] = { dueAt: now + 9e8 };
+  await open(page, 'อังกฤษ', { srs });
+  await expect(page.locator('.lp-word')).toHaveText('Mm');
+  const pad = page.locator('[data-k="stroke-pad"]').first(), msg = page.locator('[data-k="pad-msg"]').first();
+  const { strokes, alts } = pen.strokesFor('M', 'lang-en', SAMPLE), up = strokes[0].points.slice(0, 2);
+  const ways = [strokes, ...alts, [{ points: up }, alts[0][1]]];
+  for (const w of ways) {
+    await page.locator('[data-k="pad-write"]').first().click();
+    for (const s of w) await draw(pad, shaky(strokePts(s)));
+    await expect(msg).toHaveText('ถูกทุกขีดเลย!');
+  }
+  await page.locator('[data-k="pad-write"]').first().click();
+  await draw(pad, strokePts({ points: [...strokes[0].points].reverse() })); // ทั้งตัวย้อนจากขวา = ผิด
+  await expect(msg).toHaveText('ยังไม่ตรง ลากใหม่อีกครั้ง');
 });
 
 test('คำศัพท์: ให้คะแนนแล้วไปคำถัดไปทีละคำ ไม่ข้าม จำนวนข้อไม่ขยับ', async ({ page }) => {
@@ -187,6 +209,23 @@ test('ข้อมูลขีดโหลดไม่ได้ (ออฟไล
   await expect(page.locator('[data-k="trace-pad"]')).toBeVisible();
 });
 
+test('ภาษาที่ยังไม่มีชุดข้อมูลไม่มีปุ่ม "ดู" · เพิ่มคีย์ใน LANG_STROKES แล้วเป็นแบบทีละขีดเอง', async ({ page, context }) => {
+  await open(page, 'อาหรับ');
+  await expect(page.locator('[data-k="trace-pad"]')).toBeVisible();
+  await expect(page.locator('[data-k="pad-watch"]')).toHaveCount(0);
+  const later = await context.newPage(), strokes = { 'lang-ar': { 'ا': [{ points: [[50, 20], [50, 80]] }] } };
+  await open(later, 'อาหรับ', { strokes });
+  await expect(later.locator('[data-k="pad-watch"]')).toBeVisible();
+  await draw(later.locator('[data-k="stroke-pad"]'), strokePts(pen.strokesFor('ا', 'lang-ar', strokes).strokes[0]));
+  await expect(later.getByText('ถูกทุกขีดเลย!')).toBeVisible();
+});
+
+test('ไม่มีไฟล์ lang-strokes.js = ลากตามเงา หน้าไม่พัง', async ({ page }) => {
+  const errs = await open(page, 'อังกฤษ', { strokes: null });
+  await expect(page.locator('[data-k="trace-pad"]')).toHaveCount(2);
+  expect(errs).toEqual([]);
+});
+
 test('ทั้ง 18 ภาษา: ตัวอักษรและคำศัพท์มีช่องที่ตรวจได้ ไม่มีกระดานเปล่า ไม่ล้นจอ', async ({ page }) => {
   test.setTimeout(120000);
   const errs = await open(page, 'อังกฤษ');
@@ -213,7 +252,7 @@ test('ทั้ง 18 ภาษา: ตัวอักษรและคำศ�
 test('โหมดมืด: เงา ขีดปัจจุบัน และเส้นที่เขียนแล้วต่างจากพื้นชัดเจน', async ({ page }) => {
   await open(page, 'อังกฤษ', { dark: true });
   const pad = page.locator('[data-k="stroke-pad"]').first();
-  await draw(pad, strokePts(PATHS.latin.A[0]));
+  await draw(pad, strokePts(pen.strokesFor('A', 'lang-en', SAMPLE).strokes[0]));
   await expect(pad.locator('[data-k="done"]')).toHaveCount(1);
   const c = await pad.evaluate((el) => {
     const x = document.createElement('canvas').getContext('2d'), lum = (v) => {
@@ -228,30 +267,51 @@ test('โหมดมืด: เงา ขีดปัจจุบัน แล�
 });
 
 test.describe('LangCalc.pen', () => {
-  test('ทุกขีดของทุกตัวที่มีข้อมูล: ลากตามแบบมือสั่นผ่าน ลากย้อนทิศ/ลากขีดอื่นไม่ผ่าน', () => {
-    const scr = { 'lang-en': 'en', 'lang-de': 'de', 'lang-fr': 'fr', 'lang-ru': 'ru', 'lang-vn': 'vn', 'lang-kr': 'kr' };
-    let n = 0, back = 0, backOk = 0;
-    for (const [id, k] of Object.entries(scr)) {
-      const chars = data(k + '-script-data').characters.map((c) => c.char).join('');
-      for (const ch of new Set(chars)) {
-        const st = pen.strokesFor(ch, id, PATHS);
-        if (!st) continue;
-        st.forEach((s, i) => {
-          const p = dense(s.points), sh = p.map((q, j) => [q[0] + 1 + Math.sin(j / 5) * 2, q[1] - 1 + Math.cos(j / 6) * 2]);
-          expect(pen.match(pen.len(s.points) < 8 ? [sh[0]] : sh, st, i), `${id} ${ch} ขีด ${i + 1}`).toBe(true); n++;
-          if (pen.len(s.points) > 30 && Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]) > 25) { back++; if (pen.match([...p].reverse(), st, i)) backOk++; }
-        });
-        expect(pen.match(dense([[2, 2], [98, 2], [2, 98], [98, 98]]), st, 0), `${id} ${ch} มั่ว`).toBe(false);
-      }
-    }
-    expect(n).toBeGreaterThan(300);
-    expect(back).toBeGreaterThan(150);
-    expect(backOk).toBe(0);
+  const each = (sets, f) => { for (const id of Object.keys(sets)) for (const ch of Object.keys(sets[id])) f(id, ch, pen.strokesFor(ch, id, sets)); };
+  const ink = (s) => (pen.len(s.points) < 8 ? [s.points[0]] : dense(s.points));
+
+  test('ทุกขีดของทุกตัวที่มีข้อมูล: ลากตามแบบมือสั่นผ่าน ลากย้อนทิศไม่ผ่าน', () => {
+    let n = 0, back = 0;
+    each(ALL_STROKES, (id, ch, { strokes }) => strokes.forEach((s, i) => {
+      const sh = ink(s).map((q, j) => [q[0] + 1 + Math.sin(j / 5) * 2, q[1] - 1 + Math.cos(j / 6) * 2]);
+      expect(pen.match(sh, strokes, i), `${id} ${ch} ขีด ${i + 1}`).toBe(true); n++;
+      if (pen.len(s.points) > 16 && !s.both) { back++; expect(pen.match(ink(s).reverse(), strokes, i), `${id} ${ch} ขีด ${i + 1} ย้อนทิศ`).toBe(false); }
+    }));
+    expect(n).toBeGreaterThan(40);
+    expect(back).toBeGreaterThan(30);
   });
 
-  test('ตัวที่ไม่มีข้อมูลขีดที่เชื่อได้ ต้องไม่ถูกแต่งขึ้น', () => {
-    for (const [ch, l] of [['f', 'lang-en'], ['j', 'lang-de'], ['ф', 'lang-ru'], ['б', 'lang-ru'], ['ộ', 'lang-vn'], ['É', 'lang-fr'], ['ا', 'lang-ar'], ['अ', 'lang-in'], ['က', 'lang-mm'], ['ក', 'lang-kh'], ['ກ', 'lang-la'], ['안', 'lang-kr']]) expect(pen.strokesFor(ch, l, PATHS), ch).toBeNull();
-    expect('ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅒㅔㅖㅘㅙㅚㅝㅞㅟㅢ'.split('').filter((c) => !pen.hangul(c))).toEqual([]);
+  test('ขยายเต็มกรอบ: ทุกส่วนรวมจุด/เครื่องหมาย/หางอยู่ในช่อง และสัดส่วนไม่เพี้ยน', () => {
+    each(ALL_STROKES, (id, ch, f) => {
+      const p = f.strokes.flatMap((s) => s.points), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]), nib = f.width / 2;
+      expect(Math.min(...xs, ...ys) - nib, ch).toBeGreaterThanOrEqual(7);
+      expect(Math.max(...xs, ...ys) + nib, ch).toBeLessThanOrEqual(93);
+      const raw = ALL_STROKES[id][ch].flatMap((s) => s.points), k = f.width / 6.8;
+      p.forEach((q, i) => expect(Math.hypot(q[0] - p[0][0], q[1] - p[0][1])).toBeCloseTo(k * Math.hypot(raw[i][0] - raw[0][0], raw[i][1] - raw[0][1]), 5));
+    });
+    const tall = (c) => { const y = pen.strokesFor(c, 'lang-en', SAMPLE).strokes.flatMap((s) => s.points).map((q) => q[1]); return Math.max(...y) - Math.min(...y); };
+    expect(tall('a')).toBeGreaterThan(55); // เดิมราว 32
+    expect(tall('a')).toBeLessThan(tall('A'));
+  });
+
+  test('ตัวเล็ก: ขีดผิดตำแหน่งหรือลากเป็นตัวอื่นไม่ผ่าน', () => {
+    const one = 'acemnorsuvw'.split(''), of = (c) => pen.strokesFor(c, 'lang-en', SAMPLE).strokes;
+    for (const c of one) {
+      for (const [dx, dy] of [[15, 0], [-15, 0], [0, 15], [0, -15]]) expect(pen.match(ink(of(c)[0]).map((q) => [q[0] + dx, q[1] + dy]), of(c), 0), `${c} เลื่อน ${dx},${dy}`).toBe(false);
+      expect(pen.match(ink(of(c)[0]).map((q) => [50 + (q[0] - 50) * 0.55, 50 + (q[1] - 50) * 0.55]), of(c), 0), `${c} ย่อ`).toBe(false);
+      for (const d of one) if (d !== c) expect(pen.match(ink(of(d)[0]), of(c), 0), `ลาก ${d} บน ${c}`).toBe(false);
+    }
+  });
+
+  test('เครื่องหมาย ´ ลากขึ้นหรือลงก็ผ่าน ขีดอื่นต้องตามทิศ', () => {
+    const { strokes } = pen.strokesFor('é', 'lang-fr', SAMPLE);
+    expect(pen.match(ink(strokes[1]).reverse(), strokes, 1)).toBe(true);
+    expect(pen.match(ink(strokes[0]).reverse(), strokes, 0)).toBe(false);
+  });
+
+  test('ไม่มีไฟล์/ภาษา/ตัวนั้นในข้อมูลขีด = null ไม่ถอยไปแหล่งอื่น', () => {
+    for (const [ch, l] of [['ß', 'lang-de'], ['И', 'lang-ru'], ['ơ', 'lang-vn'], ['ا', 'lang-ar'], ['က', 'lang-mm'], ['ក', 'lang-kh'], ['ກ', 'lang-la'], ['안', 'lang-kr'], ['constructor', 'lang-en']]) expect(pen.strokesFor(ch, l, ALL_STROKES), ch).toBeNull();
+    expect(pen.strokesFor('a', 'lang-en', undefined)).toBeNull();
   });
 
   test('แยกคำเป็นช่อง: ต่อตัว, สระซ้อนไม่หลุด, อาหรับตัดเฉพาะหลังตัวที่ไม่เชื่อม', () => {
