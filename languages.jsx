@@ -18,50 +18,8 @@
         // รองรับ) แทนที่ด้วย "formedFrom" ซึ่งเป็นข้อเท็จจริงเชิงโครงสร้าง (ตัวคู่/สระประสมประกอบจาก
         // ตัวเดี่ยวจริง) — ดู LetterPanel ที่ใช้ข้อมูลนี้แทน ScriptPanel/StrokeOrderDiagram (HanziWriter)
         const KR_SCRIPT = JSON.parse(document.getElementById('kr-script-data').textContent);
-        const KR_STROKE_SVG = JSON.parse(document.getElementById('kr-stroke-svg-data').textContent);
-        // เส้นกลางรายขีดของจามอ (ลำดับ/ทิศตามเลขและลูกศรในภาพชุดนี้) อยู่ที่ LangCalc.pen.KR — แทน kr-stroke-path-data
-        // เดิมที่พิกัดวางบนลูกศรข้างตัวอักษร ไม่ใช่บนตัวอักษร และ ㅘ ขาดขีดที่ 4
-        // ── เส้นทางลากขีดตัวพิมพ์ใหญ่ซีริลลิก (รัสเซีย) 33 ตัว — ผ่านการแก้ไขมาหลายรอบ: (1) เดิมสร้างขึ้นเอง
-        //    จากหลักการเขียนตัวพิมพ์บล็อกมาตรฐานสากล (2) ผู้ใช้ส่งไฟล์ Russian_Alphabet_Blueprint.pptx
-        //    (มีภาพลำดับขีดแบบมีลูกศร+เลขกำกับ) มาให้ตรวจ แก้ไป 13 ตัวที่ลำดับ/ทิศทาง/รูปทรงไม่ตรง (3) ผู้ใช้
-        //    ทดลองแสดงเป็นภาพจริงที่ตัดจากไฟล์นั้นตรงๆ แต่พบว่าภาพแต่ละใบพื้นหลัง/สไตล์ไม่เข้ากัน (4) จึงเปลี่ยน
-        //    มาแสดงเป็น "เส้นวาดเคลื่อนไหว" (SVG stroke-dasharray) แทนภาพนิ่ง แล้วตรวจสอบพิกัดทุกตัวซ้ำหลายรอบ
-        //    ด้วยการวางทับ "ตัวอักษรจริงจากฟอนต์ระบบ" (DejaVu Sans) พบและแก้ทรง/จุดต่อที่คลาดเคลื่อนหลายตัว
-        //    รวมถึง Л ที่ลองมาแล้ว 2 แบบ (สามเหลี่ยมยอดแหลมตาม pptx / ทรงปิดหัวแบบ П ตามฟอนต์จริง) ก่อนผู้ใช้
-        //    ยืนยันว่าแบบหลัง (ปิดหัว ขาซ้ายโค้งบาน) คือของจริงที่ต้องการ (5) ตรวจซ้ำอีกรอบพบปัญหาจุดต่อ/
-        //    สัดส่วนกระจัดกระจาย (แต่ละตัวถูกแก้คนละรอบคนละสเกล) จึงปรับความสูงตัวอักษรทั้ง 33 ตัวให้เท่ากัน
-        //    เป็นมาตรฐานเดียว (linear rescale ต่อตัว คงสัดส่วนรูปทรงเดิมไว้) พร้อมแก้จุดต่อที่ขาด/เกินขอบเฟรม
-        //    ที่พบทีละตัว (Б/Д/М/Ц/Щ/Ъ/Я/Й) — ปัจจุบันพิกัดทุกตัวผ่านการตรวจสอบกับฟอนต์จริงและผู้ใช้ยืนยันแล้ว
-        //    เหลือแค่ "การแบ่งขีด/ลำดับ" ที่อิงจากไฟล์ pptx เดิม (สร้างด้วย AI) ซึ่งยังไม่ใช่แหล่งข้อมูลที่มนุษย์
-        //    ตรวจสอบแบบเดียวกับเกาหลี — ผู้ใช้ระบุให้เอาคำอธิบายนี้ออกจากหน้าเว็บ (ดูไม่เป็นทางการ) จึงเก็บ
-        //    หมายเหตุนี้ไว้แค่ในโค้ดแทน
-        const RU_STROKE_PATHS = JSON.parse(document.getElementById('ru-stroke-path-data').textContent);
-        // ── เส้นทางลากขีดตัวพิมพ์ใหญ่ละติน A-Z 26 ตัว ใช้ร่วมกันได้ทุกภาษาที่ใช้อักษรละติน
-        //    (อังกฤษ/เยอรมัน/ฝรั่งเศส/อิตาลี/สเปน/โปรตุเกส) เพราะรูปทรงตัวพิมพ์บล็อกเหมือนกันทุกภาษา —
-        //    ต่างจาก RU_STROKE_PATHS ตรงที่รูปแบบตัวพิมพ์บล็อกละตินเป็นความรู้สากลที่เป็นมาตรฐานเดียวกัน
-        //    ทั่วโลกจริงๆ (สอนเหมือนกันแทบทุกประเทศที่ใช้อักษรละติน) มั่นใจสูงกว่าซีริลลิกมาก บางตัวรูปทรง
-        //    เหมือนกับตัวซีริลลิกที่ทำไปแล้วเป๊ะ (A/К→K/М→M/Н→H/О→O/Р→P/С→C/Т→T/Х→X) จึงใช้พิกัดชุดเดียวกัน
-        //    ขอบเขต: เฉพาะ 26 ตัวพิมพ์ใหญ่พื้นฐานเท่านั้น ไม่รวมตัวเสริมเสียง (Ä/Ö/Ü/ß/é/ñ/ç ฯลฯ) หรือ
-        //    ภาษาเวียดนาม (ใช้ตัวพิมพ์เล็กล้วน ไม่มีคู่ใหญ่-เล็ก โครงสร้างข้อมูลต่างออกไป ทำแยกต่างหาก)
-        const LATIN_STROKE_PATHS = JSON.parse(document.getElementById('latin-stroke-path-data').textContent);
-        // ── เส้นทางลากขีดตัวอักษรพิเศษเฉพาะภาษา (เยอรมัน/ฝรั่งเศส/อิตาลี/สเปน/โปรตุเกส) 21 ตัว — ก่อนหน้านี้
-        //    ตัวพิเศษพวกนี้ (เช่น ñ,ü,ç,é) ไม่มีข้อมูลลำดับขีดเลย ตกไปใช้ HandwritingCanvas ลากมือเปล่า
-        //    ไม่มีระบบตรวจ — ตรวจสอบทุกตัวกับฟอนต์จริง (DejaVu Sans) เหมือนกันหมด: Ä/Ö/Ü ใช้ขีดของ A/O/U
-        //    เดิมจาก LATIN_STROKE_PATHS ตรงๆ (ยืนยันแล้วว่าถูกต้อง) บวกจุดสองจุด (Ää จับคู่ใหญ่ก่อนเล็ก
-        //    เหมือนภาษาอื่น จึงต้อง key เป็นตัวใหญ่) ส่วนฝรั่งเศส/อิตาลี/สเปน/โปรตุเกส จับคู่เล็กก่อนใหญ่ (เช่น
-        //    "éÉ") จึง key เป็นตัวเล็ก ต้องสร้างตัวพิมพ์เล็กฐาน 7 ตัว (a,e,i,o,u,n,c) ขึ้นใหม่ (ตรวจกับฟอนต์จริง
-        //    เช่นกัน คนละชุดกับ VN_STROKE_PATHS เพราะทรงตัวพิมพ์เล็กมาตรฐานสากล ไม่ใช่ทรงเวียดนาม) แล้วเติม
-        //    เครื่องหมาย (สระเสียง/เน้นเสียง) ตามชนิด: acute(é)/grave(è)/circumflex(ê,â)/tilde(ñ,ã,õ)/
-        //    cedilla(ç, อยู่ใต้ตัวอักษรจุดเดียวที่ไม่ใช่เหนือ) — ì/í ใช้ตัว i แบบไม่มีจุดเดิม (dotless) เพราะสระ
-        //    แทนที่จุดเดิมไปแล้ว ไม่ใช่มีทั้งจุดและสระพร้อมกัน — ß/œ เป็นทรงเฉพาะตัวไม่แชร์กับใคร
-        const LATIN_ACCENT_STROKE_PATHS = JSON.parse(document.getElementById('latin-accent-stroke-path-data').textContent);
-        // ── เส้นทางลากขีดตัวพิมพ์เล็กสำหรับเวียดนาม 29 ตัว (a,ă,â,b,c,d,đ,e,ê,g,h,i,k,l,m,n,o,ô,ơ,
-        //    p,q,r,s,t,u,ư,v,x,y — ไม่มี f/j/w/z) — แยกจาก LATIN_STROKE_PATHS เพราะ VN_SCRIPT ใช้
-        //    ตัวพิมพ์เล็กล้วนเป็น key (ไม่มีคู่ใหญ่-เล็กแบบ "Aa") จึงต้องเป็นชุดข้อมูลใหม่ (รูปทรงตัวพิมพ์เล็ก
-        //    ต่างจากตัวพิมพ์ใหญ่มาก ไม่ใช่แค่ย่อขนาด) ใช้หลักการเขียนตัวพิมพ์เล็กมาตรฐานสากลเช่นเดียวกับ
-        //    LATIN_STROKE_PATHS — 7 ตัวที่มีเครื่องหมายกำกับเสียง (ă,â,ê,ô,ơ,ư,đ) สร้างจากขีดของตัวฐาน
-        //    บวกขีดเล็กๆ เพิ่ม 1 ขีดสำหรับเครื่องหมาย (แพทเทิร์นเดียวกับ Ё/Й ของรัสเซีย)
-        const VN_STROKE_PATHS = JSON.parse(document.getElementById('vn-stroke-path-data').textContent);
+        // ลำดับขีดของละติน/ซีริลลิก/เวียดนาม/เกาหลี/ฮินดี มาจาก lang-strokes.js (window.LANG_STROKES) ที่เดียว
+        // *-stroke-path-data และ kr-stroke-svg-data ใน languages.html ไม่ใช้แล้ว: ทิศผิดหลายตัว (O Q B Ш อลิฟ ฯลฯ)
         // VN_TONE_DATA: กฎการวางตำแหน่งวรรณยุกต์ 6 เสียงของภาษาเวียดนาม (thanh điệu) — มาจากคู่มือที่ผู้ใช้
         // ให้มา (Vietnamese_Tone_Placement_Rules) สรุป 3 ขั้นตอนหลัก (สระพิเศษ ă/â/ê/ô/ơ/ư ก่อนเสมอ →
         // กึ่งกลางส่วนสัมผัส (rhyme) ถ้าไม่มีสระพิเศษ → จุดวางคงที่ในกลุ่มสระเดียวกัน) และ 2 ข้อยกเว้น (qu, gi
@@ -321,7 +279,6 @@
             "ดูผลสรุป": "See summary",
             "ดูผลสอบ": "See results",
             "ดูภาพลำดับขีดด้านบนเป็นตัวช่วย แล้วลองลากขีดที่ {i}/{n} ในกรอบนี้": "Use the stroke-order picture above as a guide, then draw stroke {i}/{n} in this box",
-            "โดย Adam Stone (CC BY-SA 4.0)": "By Adam Stone (CC BY-SA 4.0)",
             "ตรวจ": "Check",
             "ตรวจคำตอบ": "Check answer",
             "ตรวจด้วย AI (แม่นกว่า)": "Check with AI (more accurate)",
@@ -440,7 +397,6 @@
             "ฟีเจอร์ตรวจไวยากรณ์ด้วย AI ยังไม่รองรับ iPhone/iPad ในตอนนี้ (ปัญหาหน่วยความจำของเบราว์เซอร์ iOS)": "The AI grammar check is not available on iPhone/iPad yet (iOS browser memory limits)",
             "ฟีเจอร์ถอดเสียงอัตโนมัติยังไม่รองรับ iPhone/iPad — ลองฟังเสียงที่อัดเทียบกับต้นฉบับด้วยหูแทนได้": "Automatic transcription is not available on iPhone/iPad — compare your recording with the original by ear instead",
             "ฟีเจอร์เสริมสำหรับภาษา{l}": "Extras for {l}",
-            "ภาพลำดับขีดจาก": "Stroke-order image from",
             "ภาษา{l}ยังไม่มีโหมด \"ฝึกเขียนตัวอักษร\" (ตอนนี้มีแค่ภาษาจีน ญี่ปุ่น เกาหลี และอังกฤษ) — สลับไปโหมด \"แต่งประโยคอิสระ\" ให้แล้ว": "{l} has no \"Practise writing characters\" mode yet (only Chinese, Japanese, Korean and English for now) — switched to \"Free sentence writing\"",
             "(ไม่ได้ยินเสียงพูด)": "(no speech heard)",
             "ไม่ทราบสาเหตุ": "Unknown cause",
@@ -1261,7 +1217,7 @@
             }
             if (langId === 'lang-my') {
                 // ตัวอักษร A-Z มาตรฐาน 26 ตัว ไม่มีเครื่องหมายเสริมเสียง (ต่างจากเยอรมัน/ฝรั่งเศส) — ใช้
-                // field shape เดียวกับอังกฤษทุกประการ ใช้ LATIN_STROKE_PATHS ชุดเดียวกับอังกฤษ/เยอรมัน/
+                // field shape เดียวกับอังกฤษทุกประการ ใช้ชุดขีดละตินใน lang-strokes.js ชุดเดียวกับอังกฤษ/เยอรมัน/
                 // ฝรั่งเศส/อิตาลี/สเปน/โปรตุเกสตรงๆ (ไม่ต้องลอกลายฟอนต์ใหม่ รูปทรงตัวพิมพ์บล็อกละตินเหมือนกัน)
                 const script = MY_SCRIPT.characters.map((c, i) => ({
                     key: `lang-my::script::${i}`, word: c.char, thai: c.name || c.reading, extra: c,
@@ -2014,7 +1970,6 @@
         const PAD_INK = 'var(--lp-bright, var(--lp-accent))'; // --lp-bright มีเฉพาะโหมดมืด (สีหลักเข้มเกินไปบนพื้นมืด)
         const PAD_NOW = `color-mix(in srgb, ${PAD_INK} 45%, var(--lp-paper))`;
         const PAD_BOX = { background: 'var(--lp-paper)', borderColor: 'var(--lp-line)' };
-        const PEN_PATHS = { latin: LATIN_STROKE_PATHS, accent: LATIN_ACCENT_STROKE_PATHS, vn: VN_STROKE_PATHS, ru: RU_STROKE_PATHS };
         const HANZI_LANGS = ['lang-cn', 'lang-jp', 'lang-yue'];
 
         // เปลี่ยนธีมระหว่างเปิดหน้า: canvas และ hanzi-writer ใช้ var() ไม่ได้ ต้องอ่านสีใหม่
@@ -2053,13 +2008,19 @@
             );
         }
 
-        // จุดต่อจุด → เส้นโค้งเรียบ (Catmull-Rom → Bezier) · 2 จุด = เส้นตรง · จุดเดียว/สั้นมาก = จุดกลม
+        // จุดต่อจุด → เส้นโค้งเรียบ · มุมหัก (มากกว่า ~50°) คงเป็นมุม ไม่งั้นขีดที่ย้อนทางเดิม (b n r) บานเป็นห่วง
         function smoothPathD(pts) {
             if (pts.length < 2) return `M${pts[0]} l0.01,0`;
+            const dir = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+            const tan = pts.map((p, i) => {
+                if (!i || i === pts.length - 1) return null;
+                const a = dir(pts[i - 1], p), b = dir(p, pts[i + 1]);
+                return a[0] * b[0] + a[1] * b[1] < 0.64 ? null : dir([0, 0], [a[0] + b[0], a[1] + b[1]]);
+            });
             let d = `M${pts[0]} `;
-            for (let i = 0; i < pts.length - 1; i++) {
-                const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-                d += `C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]} `;
+            for (let i = 1; i < pts.length; i++) {
+                const p = pts[i - 1], q = pts[i], s = Math.hypot(q[0] - p[0], q[1] - p[1]) / 3, own = dir(p, q), u = tan[i - 1] || own, v = tan[i] || own;
+                d += `C${p[0] + u[0] * s},${p[1] + u[1] * s} ${q[0] - v[0] * s},${q[1] - v[1] * s} ${q[0]},${q[1]} `;
             }
             return d;
         }
@@ -2074,20 +2035,8 @@
         }
         const linePathD = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
 
-        // รูปตัวจามอจาก KR_STROKE_SVG (เฉพาะตัวอักษร ไม่เอาเลข/ลูกศร) เป็น [{d, transform}] ในพิกัด 0–100
-        function jamoShape(ch) {
-            const { KR_TWIN, TWIN_X } = LangCalc.pen;
-            const svg = KR_STROKE_SVG[KR_TWIN[ch] || ch];
-            if (!svg) return null;
-            const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
-            const one = [...doc.querySelectorAll('.jamo path')].map((p) => ({ d: p.getAttribute('d'), transform: `scale(.2) ${p.closest('.jamo').getAttribute('transform') || ''} ${p.getAttribute('transform') || ''}` }));
-            return !KR_TWIN[ch] ? one : TWIN_X.flatMap(([k, x]) => one.map((p) => ({ d: p.d, transform: `translate(${x} 0) scale(${k} 1) ${p.transform}` })));
-        }
-
-        let padSeq = 0;
-        function StrokePad({ char, strokes, shape, size, hide, onDone }) {
+        function StrokePad({ char, strokes, width, size, hide, onDone }) {
             const svgRef = useRef(null), liveRef = useRef(null), animRef = useRef(null), ptsRef = useRef([]), stop = useRef(null);
-            const [clip] = useState(() => 'pad-clip-' + (++padSeq));
             const [mode, setMode] = useState('quiz');   // 'view' | 'quiz'
             const [idx, setIdx] = useState(0);          // ขีดที่ต้องลากถัดไป
             const [run, setRun] = useState(null);       // ขีดที่กำลังวาดให้ดู {i, hint}
@@ -2095,7 +2044,6 @@
             const [wrong, setWrong] = useState(false);
             const [msg, setMsg] = useState('');
             const n = strokes.length, finished = mode === 'quiz' && idx >= n, quiz = mode === 'quiz' && !finished;
-            const wide = shape ? 15 : 8;
             const paths = useMemo(() => strokes.map((s) => smoothPathD(s.points)), [strokes]);
 
             const live = (pts) => { ptsRef.current = pts; if (liveRef.current) liveRef.current.setAttribute('d', pts.length ? linePathD(pts.length > 1 ? pts : [pts[0], pts[0]]) : ''); };
@@ -2148,20 +2096,15 @@
 
             const shown = mode === 'view' ? (run ? run.i : n) : idx;
             const now = quiz && !hide ? strokes[idx].points : null;
-            const ghost = { fill: shape ? PAD_GHOST : 'none', stroke: shape ? 'none' : PAD_GHOST };
-            const ink = { fill: 'none', strokeWidth: wide, strokeLinecap: 'round', strokeLinejoin: 'round' };
+            const ink = { fill: 'none', strokeWidth: width, strokeLinecap: 'round', strokeLinejoin: 'round' };
             return (
                 <div style={{ width: size }}>
                     <svg ref={svgRef} viewBox="0 0 100 100" data-k="stroke-pad" data-stroke={idx} data-of={n} role="img" aria-label={char}
                         className="mx-auto block rounded-xl border-2" style={{ width: size, height: size, ...PAD_BOX, ...(quiz ? PEN_BOX : {}) }}>
-                        {shape && <clipPath id={clip}>{shape.map((p, i) => <path key={i} d={p.d} transform={p.transform} />)}</clipPath>}
-                        {!hide && <g data-k="ghost">{shape ? shape.map((p, i) => <path key={i} d={p.d} transform={p.transform} style={ghost} />) : paths.map((d, i) => <path key={i} d={d} style={{ ...ink, ...ghost }} />)}</g>}
-                        <g clipPath={shape ? `url(#${clip})` : undefined}>
-                            {now && <path d={paths[idx]} style={{ ...ink, stroke: PAD_NOW }} />}
-                            {paths.slice(0, shown).map((d, i) => <path key={i} data-k="done" d={d} style={{ ...ink, stroke: PAD_INK }} />)}
-                            {run && <path ref={animRef} data-k="show" key={run.i} d={paths[run.i]} style={{ ...ink, stroke: PAD_INK }} />}
-                        </g>
-                        {finished && shape && shape.map((p, i) => <path key={i} d={p.d} transform={p.transform} style={{ fill: PAD_INK }} />)}
+                        {!hide && <g data-k="ghost">{paths.map((d, i) => <path key={i} d={d} style={{ ...ink, stroke: PAD_GHOST }} />)}</g>}
+                        {now && <path d={paths[idx]} style={{ ...ink, stroke: PAD_NOW }} />}
+                        {paths.slice(0, shown).map((d, i) => <path key={i} data-k="done" d={d} style={{ ...ink, stroke: PAD_INK }} />)}
+                        {run && <path ref={animRef} data-k="show" key={run.i} d={paths[run.i]} style={{ ...ink, stroke: PAD_INK }} />}
                         {now && !run && <StartMark pts={now} unit={1} />}
                         <path ref={liveRef} fill="none" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: wrong ? 'var(--ome-err-ink)' : 'var(--lp-ink)', opacity: wrong ? 0.55 : 1 }} />
                     </svg>
@@ -2173,16 +2116,15 @@
         // ลากทับเงาจากฟอนต์: ภาพที่เห็นกับภาพที่ใช้ตรวจวาดด้วยค่าชุดเดียวกัน (padText)
         const PAD_LATIN = /[A-Za-z\u00c0-\u024f\u0400-\u04ff\u1e00-\u1eff]/;
         function padText(ctx, t, w, h, family) {
-            const latin = PAD_LATIN.test(t), big = latin && t === t.toUpperCase();
+            const latin = PAD_LATIN.test(t);
             const set = (px) => { ctx.font = `500 ${px}px ${family}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; return ctx.measureText(t); };
-            let px = h * (!latin ? 0.62 : big ? 0.98 : 0.66), m = set(px);
+            // ละตินขยายเต็มกรอบเท่ากับ LangCalc.pen.fit (BOX/ZOOM) ให้ตัวที่ไม่มีข้อมูลขีดขนาดเท่าช่องข้างๆ
+            let px = h * (latin ? 1.15 : 0.62), m = set(px);
             const wide = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, tall = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-            const k = Math.min(1, w * 0.88 / wide, h * (latin ? 0.92 : 0.8) / tall);
+            const k = Math.min(1, w * (latin ? 0.84 : 0.88) / wide, h * (latin ? 0.84 : 0.8) / tall);
             if (k < 1) m = set(px *= k);
-            const x = (w - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft)) / 2;
-            const mid = (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-            // ละติน/ซีริลลิกวางบนบรรทัดเดียวกับข้อมูลขีด ตัวที่ล้นกรอบ (มีเครื่องหมายบน) จึงค่อยจัดกลาง
-            const y = latin && k === 1 && h * 0.84 + m.actualBoundingBoxDescent < h * 0.94 ? h * (big ? 0.88 : 0.84) : mid;
+            const x = (w + m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2;
+            const y = (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
             ctx.fillText(t, x, y);
         }
         function TracePad({ text, langId, w, h, hide, onDone }) {
@@ -2394,10 +2336,9 @@
 
         function UnitPad({ t, langId, size, wide, hide, onDone }) {
             const [noData, setNoData] = useState(false);
-            const strokes = useMemo(() => LangCalc.pen.strokesFor(t, langId, PEN_PATHS), [t, langId]);
-            const shape = useMemo(() => (langId === 'lang-kr' && strokes ? jamoShape(t) : null), [t, langId]);
+            const data = useMemo(() => LangCalc.pen.strokesFor(t, langId, window.LANG_STROKES), [t, langId]);
             if (HANZI_LANGS.includes(langId) && !noData) return <HanziPad char={t} size={size} langId={langId} hide={hide} onDone={onDone} onFail={() => setNoData(true)} />;
-            if (strokes) return <StrokePad char={t} strokes={strokes} shape={shape} size={size} hide={hide} onDone={onDone} />;
+            if (data) return <StrokePad char={t} strokes={data.strokes} width={data.width} size={size} hide={hide} onDone={onDone} />;
             return <TracePad text={t} langId={langId} w={wide || size} h={wide ? Math.min(size, Math.round(wide * 0.62)) : size} hide={hide} onDone={onDone} />;
         }
 
@@ -2437,11 +2378,6 @@
                         <button type="button" data-k="pad-hide" onClick={() => setHide(!hide)} className="chip" aria-pressed={hide}>{tx('ซ่อนเงา')}</button>
                         {!tiles && n > 1 && <button type="button" data-k="pad-next" onClick={() => go((at + 1) % n)} className="chip">{tx('ตัวถัดไป')}</button>}
                     </div>
-                    {langId === 'lang-kr' && script && (
-                        <p className="text-xs max-sm:text-sm text-gray-400 text-center mt-1 leading-relaxed">
-                            {tx('ภาพลำดับขีดจาก')} <a href="https://github.com/MagisterAdamus/hangeul-stroke-order" target="_blank" rel="noopener" className="underline">Hangeul Stroke Order</a> {tx('โดย Adam Stone (CC BY-SA 4.0)')}
-                        </p>
-                    )}
                 </div>
             );
         }
