@@ -16,9 +16,10 @@ const taught = (id, pair) => {
 };
 // ตัวที่ไม่มีหลักฐานลำดับขีด: ต้องไม่มีในไฟล์ (หน้าเว็บใช้แบบลากตามเงาแทน)
 const PAIRS = { en: '', my: '', de: 'ß', fr: '', it: '', es: '', pt: '', ru: 'ИЙбий' };
-const SINGLES = { kr: ['kr', ''], vn: ['vn', 'ơư'], in: ['hi', ''] };
+const AR_MISSING = ['ص', 'ض', 'م', 'هـ'];
+const SINGLES = { kr: ['kr', ''], vn: ['vn', 'ơư'], in: ['hi', ''], ar: ['ar', AR_MISSING], la: ['la', 'ກຂຄງຈສຊຍດຕຖທນບປຜພຟມຢຣລວຫອຮ'] };
 // ทั้งภาษายังไม่มีแหล่งรายตัว: ต้องไม่มีชุดข้อมูล
-const NO_SOURCE = ['ar', 'mm', 'kh', 'la'];
+const NO_SOURCE = ['mm', 'kh'];
 
 test('ทุกขีดเป็นเส้นในกรอบ 0–100 ไม่มีจุดซ้ำติดกัน', () => {
   const bad = [];
@@ -54,6 +55,8 @@ test('จำนวนขีดตรงกับแหล่งอ้างอ�
   n('ru', 'а1 в3 г2 д6 е1 ё3 ж3 з1 к3 л3 м3 н3 о1 п3 р2 с1 т2 у2 ф2 х2 ц3 ч2 ш4 щ4 ъ3 ы3 ь2 э2 ю3 я3');
   n('kr', 'ㄱ1 ㄴ1 ㄷ2 ㄹ3 ㅁ3 ㅂ4 ㅅ2 ㅇ1 ㅈ2 ㅊ3 ㅋ2 ㅌ3 ㅍ4 ㅎ3 ㄲ2 ㄸ4 ㅃ8 ㅆ4 ㅉ4 ㅏ2 ㅑ3 ㅓ2 ㅕ3 ㅗ2 ㅛ3 ㅜ2 ㅠ3 ㅡ1 ㅣ1 ㅐ3 ㅒ4 ㅔ3 ㅖ4 ㅘ4 ㅙ5 ㅚ3 ㅝ4 ㅞ5 ㅟ3 ㅢ2');
   n('in', 'अ3 आ4 इ2 ई3 उ2 ऊ3 ऋ4 ए3 ऐ4 ओ5 औ6 अं4 अः5 क3 ख3 ग3 घ2 ङ3 च3 छ3 ज4 झ4 ञ4 ट2 ठ2 ड2 ढ2 ण3 त3 थ3 द2 ध3 न3 प3 फ3 ब4 भ4 म3 य3 र2 ल4 व3 श3 ष4 स4 ह3');
+  n('ar', 'ا1 ب2 ت3 ث4 ج2 ح1 خ2 د1 ذ2 ر1 ز2 س1 ش4 ط2 ظ3 ع1 غ2 ف2 ق3 ك2 ل1 ن2 و1 ي3');
+  n('la', 'ຝ1');
 });
 
 test('ทิศขีดที่ข้อมูลเดิมผิด: วงกลมทวนเข็ม เสาลากลง ตัว T เริ่มต่างกันตามภาษา', () => {
@@ -64,9 +67,18 @@ test('ทิศขีดที่ข้อมูลเดิมผิด: วง
   const tall = (p) => Math.abs(p[0][1] - p.slice(-1)[0][1]) > 20;
   expect(tall(P('en', 'T'))).toBe(true);   // ละติน: เสาก่อน
   expect(tall(P('ru', 'Т'))).toBe(false);  // รัสเซีย: คานก่อน
-  const head = Object.keys(S['lang-in']).filter((c) => { // ฮินดี: เส้นบนเป็นขีดสุดท้าย ซ้ายไปขวา
-    const p = S['lang-in'][c].slice(-1)[0].points;
+  const dot = (q) => q.length === 2 && Math.abs(q[0][0] - q[1][0]) < 1 && Math.abs(q[0][1] - q[1][1]) < 1;
+  const head = Object.keys(S['lang-in']).filter((c) => { // ฮินดี: เส้นบนเป็นขีดสุดท้าย (ก่อนจุด) ซ้ายไปขวา
+    const p = S['lang-in'][c].map((s) => s.points).filter((q) => !dot(q)).slice(-1)[0];
     return !(p.length === 2 && p[0][1] === p[1][1] && p[1][0] - p[0][0] > 15);
   });
   expect(head).toEqual([]);
+  // จุดเขียนหลังตัวเสมอ (ฮินดี อาหรับ)
+  const early = ['in', 'ar'].flatMap((l) => Object.keys(S['lang-' + l]).filter((c) => {
+    const d = S['lang-' + l][c].map((s) => dot(s.points));
+    return d.includes(true) && d.slice(d.indexOf(true)).includes(false);
+  }));
+  expect(early).toEqual([]);
+  for (const c of 'فقو') expect(area(P('ar', c).slice(0, P('ar', c).length >> 1)), c).toBeGreaterThan(0); // หัวตามเข็ม
+  for (const c of 'بتثدرسلني') expect(P('ar', c)[0][0], c).toBeGreaterThan(P('ar', c).slice(-1)[0][0]); // ขวาไปซ้าย
 });
