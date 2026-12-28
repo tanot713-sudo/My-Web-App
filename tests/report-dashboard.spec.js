@@ -196,9 +196,11 @@ test('เมนูส่งออก: ดาวน์โหลด CSV จาก�
 const M = require('../report-dashboard.model.js');
 const { rdSheet, rdLitigation } = require('./eng-fixtures.js');
 const xl = (name, rows) => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows, { cellDates: true }), 'S'); return { name, mimeType: 'application/octet-stream', buffer: Buffer.from(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx', cellDates: true })) }; };
+// กล่องนำเข้าขึ้น หรือรายงานขึ้นจอแล้ว — เนื้อหาของรายงานก่อนหน้าที่ยังค้างแบบซ่อนไม่นับ
+const rdReady = () => { const v = document.querySelector('#rdView'); return document.querySelector('#importDlg[open]') || (v && v.offsetParent && v.children.length); };
 const openSheet = async (page, name, rows) => {
   await page.setInputFiles('#fileInput', xl(name + '.xlsx', rows));
-  await page.waitForFunction(() => document.querySelector('#importDlg[open]') || document.querySelector('#rdView').children.length);
+  await page.waitForFunction(rdReady);
   if (await page.locator('#importDlg[open]').count()) await page.click('#confirmHeaderBtn');
   await expect(page.locator('#rdView :is(.rv-kpi,.kp-gv)').first()).toBeVisible();
 };
@@ -1020,7 +1022,7 @@ test('แดชบอร์ดตัวชี้วัด: ช่วงสี �
   for (const en of [false, true]) { await openSheet(page, 'ตัวอย่าง', (await page.evaluate((e) => window.ReportKpi.sample(e).map((r) => r.map((v) => (v instanceof Date ? { $d: +v } : v))), en)).map((r) => r.map((v) => (v && v.$d ? new Date(v.$d + 324e5) : v)))); await page.click('#viewTabs [data-view="dashboard"]'); await expect(T.locator('button')).toHaveCount(4); await expect(V.locator('.kp-al')).toHaveCount(0); await expect(at.locator('option:checked')).toHaveText('ก.ย. 69'); }
   await page.goto('/report-dashboard.html'); await page.locator('#templateDlTitle').click(); const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.template-dl-btn').filter({ hasText: 'KPI' }).click()]); expect(await page.evaluate((b) => { const s = XLSX.read(b, { type: 'base64' }).Sheets['ตัวชี้วัด']; return [s.B1.v, s.C2.w]; }, require('fs').readFileSync(await dl.path()).toString('base64'))).toEqual(['หมวด', '01/06/2026']);
   /* วันที่ 1 เวลา 00:00 ในไฟล์จริงต้องไม่หล่นไปเดือนก่อน */
-  await page.setInputFiles('#fileInput', { name: 'แม่แบบ.xlsx', mimeType: 'application/octet-stream', buffer: require('fs').readFileSync(await dl.path()) }); await page.waitForFunction(() => document.querySelector('#importDlg[open]') || document.querySelector('#rdView').children.length); if (await page.locator('#importDlg[open]').count()) await page.click('#confirmHeaderBtn'); await expect(at.locator('option:checked')).toHaveText('ก.ย. 69'); await expect(at.locator('optgroup').nth(1).locator('option')).toHaveText(['ก.ย. 69', 'ส.ค. 69', 'ก.ค. 69', 'มิ.ย. 69']); expect(errs).toEqual([]);
+  await page.setInputFiles('#fileInput', { name: 'แม่แบบ.xlsx', mimeType: 'application/octet-stream', buffer: require('fs').readFileSync(await dl.path()) }); await page.waitForFunction(rdReady); if (await page.locator('#importDlg[open]').count()) await page.click('#confirmHeaderBtn'); await expect(at.locator('option:checked')).toHaveText('ก.ย. 69'); await expect(at.locator('optgroup').nth(1).locator('option')).toHaveText(['ก.ย. 69', 'ส.ค. 69', 'ก.ค. 69', 'มิ.ย. 69']); expect(errs).toEqual([]);
 });
 
 const RKH = ['ประเภทรายการ', 'รหัสความเสี่ยง', 'ความเสี่ยง', 'รายการ', 'ประเภทความเสี่ยง', 'ความรุนแรง', 'โอกาสเกิด', 'ความรุนแรงหลังมีมาตรการ', 'โอกาสหลังมีมาตรการ', 'มาตรการ', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่พบ', 'วันทบทวน', 'กำหนดเสร็จ', 'ความคืบหน้า', 'งบมาตรการ', 'มูลค่าความเสียหาย', 'ค่าปัจจุบัน', 'ค่าเฝ้าระวัง', 'ค่าที่รับได้'];

@@ -6,6 +6,8 @@ from scipy.ndimage import distance_transform_edt, label
 from glyph import Font, skeleton, geo, R
 import recipes as rc
 from hindi import hindi, CHARS as HI
+from arabic_lao import build as arabic_lao
+from myanmar import myanmar
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'..','..'); SRC=sys.argv[1]
 SC,BASE=.0355,74 # กรอบของข้อมูลที่ส่งออก (สูตรใน recipes.py เขียนที่ .0365, 72)
 class G:
@@ -42,10 +44,11 @@ def parse(t):
         else: cur+=c
     return out
 def dot(x,y): return [(x,y),(x+.6,y+.6)]
-def run(g,recipe,src=None,shift=0):
-    """src = กรอบของ glyph ต้นสูตร (แปลงสัดส่วนมาใส่ g)"""
+def run(g,recipe,src=None,shift=0,raw=False):
+    """src = กรอบของ glyph ต้นสูตร (แปลงสัดส่วนมาใส่ g) · raw = พิกัดในสูตรเป็นกรอบ 0–100 แล้ว"""
     k=SC/.0365
     def tr(x,y):
+        if raw: return x,y
         x=50+(x-50)*k; y=BASE+(y-72)*k
         if src: x=g.box[0]+(x-src[0])/(src[2]-src[0])*(g.box[2]-g.box[0]); y=g.box[1]+(y-src[1])/(src[3]-src[1])*(g.box[3]-g.box[1])
         return x+shift,y
@@ -53,8 +56,8 @@ def run(g,recipe,src=None,shift=0):
     for t in recipe.split(';'):
         if t.endswith('.'): x,y=map(float,t[:-1].split(',')); strokes.append(dot(*g.snap(*tr(x,y)))); continue
         pts=[]; seg=[]
-        for op,x,y,raw in parse(t):
-            q=tr(x,y); q=q if raw else g.snap(*q,far=9 if src else 4.5)
+        for op,x,y,free in parse(t):
+            q=tr(x,y); q=q if free else g.snap(*q,far=9 if src else 4.5)
             if op=='~': seg+=(g.walk(seg[-1] if seg else pts[-1],q))[1:] if seg else g.walk(pts[-1],q)
             else:
                 if seg: pts=pts[:-1]+rdp(smooth(seg)); seg=[]
@@ -120,9 +123,10 @@ def write(path):
     own={'de':'äöüÄÖÜ','fr':'éèêàçœÉÈÊÀÇŒ','it':'àèéìòùÀÈÉÌÒÙ','es':'ñáéíóúÑÁÉÍÓÚ','pt':'ãõçâéóÃÕÇÂÉÓ'}
     acc=''.join(sorted({c for v in own.values() for c in v}))
     sets={'LATIN':pick(lat,AZ),'ACCENT':pick(lat,acc),'VN':pick(vn,rc.VN_OWN),'RU':pick(ru,sorted(ru)),'KR':pick(kr,kr)}
-    sets['IN']=pick(hindi(SRC,rdp,dot)[0],HI)
+    sets['IN']=pick(hindi(SRC,rdp,dot)[0],HI); ar,la,_=arabic_lao(SRC,G,run,dot); sets['AR']=pick(ar,ar); sets['LA']=pick(la,la); mm=myanmar(SRC,rdp); sets['MM']=pick(mm,mm)
     J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
     L=['// ชุด IN (ฮินดี) ดัดแปลงจาก "Jayasree" by Sachin Nandakumar and contributors, https://github.com/sachn1/jayasree — CC BY-SA 4.0',
+       '// ชุด MM (พม่า) ดัดแปลงจาก burmese-stroke-order, Copyright (c) 2026 Moarz, Myanmar Culture Club; รูปตัว Copyright (c) SIL Global — SIL OFL 1.1',
        '// สร้างโดย tools/lang-strokes/build.py ห้ามแก้มือ — แหล่งอ้างอิงและสัญญาอนุญาต: docs/rules/languages.md, credits.html',
        '// LANG_STROKES[langId][ตัวอักษร] = [{ points: [[x, y], …] }, …] ลำดับขีดจริง พิกัด 0–100 · ตัวที่ไม่มีหลักฐานลำดับขีดจะไม่มีคีย์',
        '(function (root) {']
@@ -131,7 +135,7 @@ def write(path):
     L+=['    function pick(src, chars) {','        var out = {};','        Array.from(chars).forEach(function (c) { out[c] = src[c]; });','        return out;','    }',
         "    function latin(extra) { return Object.assign({}, LATIN, pick(ACCENT, extra)); }",'    root.LANG_STROKES = {',"        'lang-en': LATIN,","        'lang-my': LATIN,"]
     L+=[f"        'lang-{k}': latin('{v}')," for k,v in own.items()]
-    L+=[f"        'lang-vn': Object.assign(pick(LATIN, '{rc.VN_SHARED}'), VN),","        'lang-ru': RU,","        'lang-kr': KR,","        'lang-in': IN"]
+    L+=[f"        'lang-vn': Object.assign(pick(LATIN, '{rc.VN_SHARED}'), VN),","        'lang-ru': RU,","        'lang-kr': KR,","        'lang-in': IN,","        'lang-ar': AR,","        'lang-la': LA,","        'lang-mm': MM"]
     L+=['    };',"})(typeof window !== 'undefined' ? window : globalThis);",'']
     open(path,'w').write('\n'.join(L))
 if __name__=='__main__': write(os.path.join(ROOT,'lang-strokes.js'))

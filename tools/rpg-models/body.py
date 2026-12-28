@@ -1207,7 +1207,7 @@ def carried(p):
 def hold_bow(po, p):
     """มือซ้ายหันคันธนูไปทางเป้า สายกับลูกศรตามมือขวา คันงอตามระยะน้าว"""
     up, f = Vector((0, 0, 1)), Vector(p["aim"]).normalized()
-    left = up.cross(f)
+    left = up.cross(f).normalized()  # ยิงเงยขึ้นฟ้าได้
     if p["hold"]:
         rest = po.parent("hand.L").to_quaternion()
         po.aim("hand.L", f * math.cos(BOW_TURN) - left * math.sin(BOW_TURN), up, ARM_DIR, FWD)

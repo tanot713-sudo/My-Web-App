@@ -3,6 +3,8 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
+const { pen } = require('../lang-calc.js');
+const SAMPLE = require('./lang-strokes-sample.json');
 const LIB = fs.readFileSync(require.resolve('hanzi-writer/dist/hanzi-writer.min.js'), 'utf8');
 // 2 ขีดตั้ง (ระบบพิกัด 1024 ของ hanzi-writer แกน y ชี้ขึ้น)
 const CHAR = { strokes: ['M 280 700 L 320 700 L 320 100 L 280 100 Z', 'M 680 700 L 720 700 L 720 100 L 680 100 Z'], medians: [[[300, 700], [300, 400], [300, 100]], [[700, 700], [700, 400], [700, 100]]] };
@@ -18,6 +20,7 @@ async function open(page, lang) {
     if (/hanzi-writer-data/.test(u)) return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(CHAR) });
     return r.abort();
   });
+  await page.route('**/lang-strokes.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'window.LANG_STROKES=' + JSON.stringify(SAMPLE) }));
   await page.addInitScript(() => {
     Element.prototype.setPointerCapture = function () {}; // pointer จำลองไม่มีตัวจริงให้จับ
     // เล่นเส้น: รายการ [ชนิด, id, เหตุการณ์, x, y] พิกัด 0–1 ของช่อง → pointer + touch event แบบที่ iPad ส่ง
@@ -50,12 +53,7 @@ const line = (type, id, pts, palm) => {
   out.push([type, id, 'up', ...pts[pts.length - 1]]);
   return out;
 };
-const strokesOf = (page, ch) => page.evaluate((c) => {
-  for (const id of ['latin-stroke-path-data', 'latin-accent-stroke-path-data']) {
-    const d = JSON.parse(document.getElementById(id).textContent)[c];
-    if (d) return d.map((s) => s.points.map((p) => [p[0] / 100, p[1] / 100]));
-  }
-}, ch);
+const strokesOf = async (_page, ch) => pen.strokesFor(ch, ch === 'Ä' ? 'lang-de' : 'lang-en', SAMPLE).strokes.map((s) => s.points.map((p) => [p[0] / 100, p[1] / 100]));
 
 test('อังกฤษ: ฝ่ามือแตะระหว่างปากกาลาก เส้นยังผ่านครบทุกขีด', async ({ page }) => {
   const errs = await open(page, 'อังกฤษ');
