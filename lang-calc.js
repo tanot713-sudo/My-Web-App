@@ -1725,7 +1725,7 @@
       var set = sets && own(sets, langId) && sets[langId];
       if (!set || !own(set, ch) || !set[ch].length) return null;
       var f = fit(set[ch]);
-      if (/\u0301/.test(ch.normalize('NFD'))) f.strokes[f.strokes.length - 1].both = true; // ´ แหล่งสอนไม่ตรงกันว่าลากขึ้นหรือลง
+      if (/[\u0300-\u0304\u0306]/.test(ch.normalize('NFD'))) f.strokes[f.strokes.length - 1].both = true; // เครื่องหมายเหนือตัว (´ ` ^ ~ ˘): แหล่งสอนทิศต่างกัน
       // M N Ñ: ข้อมูลลากเสาแรกขึ้นแล้วไปต่อในขีดเดียว แต่ที่สอนกันทั่วไปลากเสาลงก่อนด้วย → alts = แบ่งขีดแบบอื่นของเส้นเดียวกันที่นับว่าถูก
       var p = f.strokes[0].points, rest = f.strokes.slice(1);
       if (/^[MN]/.test(ch.normalize('NFD')) && p.length > 2 && p[0][1] - p[1][1] > 20) {
@@ -1806,6 +1806,20 @@
       if (d > Math.min(tol, Math.max(tol * 0.6, refLen * 0.35)) || far > tol * FAR) return false;
       if (!strokes[i].both && gapOf(p, ref.slice().reverse()) <= d) return false; // ลากย้อนทิศ
       return !strokes.some(function (s, j) { return j > i && len(s.points) >= 8 && gapOf(p, s.points) < d * 0.6; }); // ลากข้ามไปขีดอื่น
+    }
+
+    // จุดหลายจุดที่ติดกันในลำดับ (ت ث ش ق ي ä) ไม่มีลำดับมาตรฐาน: แตะจุดไหนก่อนก็ได้ → ขีดชุดเดิมที่ย้ายจุดใกล้สุดมาเป็นขีดที่ i
+    // จุดที่ใกล้สุดเขียนไปแล้ว = null (แตะซ้ำจุดเดิมไม่นับเป็นจุดใหม่)
+    function dotFirst(drawn, strokes, i) {
+      var dot = function (k) { return strokes[k] && len(strokes[k].points) < 8; }, a = i, b = i, best = i;
+      if (!dot(i)) return strokes;
+      while (dot(a - 1)) a--;
+      while (dot(b + 1)) b++;
+      for (var k = a; k <= b; k++) if (dist(drawn[0], strokes[k].points[0]) < dist(drawn[0], strokes[best].points[0])) best = k;
+      if (best < i) return null;
+      var out = strokes.slice();
+      out.splice(i, 0, out.splice(best, 1)[0]);
+      return out;
     }
 
     // ── ลากตามเงา: mask = พิกเซลของตัวอักษร (1 = มีหมึก) กว้าง w สูง h ──
@@ -1902,7 +1916,7 @@
       });
       return { strokes: strokes, medians: medians };
     }
-    return { mergeParts: mergeParts, strokesFor: strokesFor, fit: fit, units: units, len: len, match: match, glyph: glyph, trace: trace, covered: covered };
+    return { mergeParts: mergeParts, strokesFor: strokesFor, fit: fit, dotFirst: dotFirst, units: units, len: len, match: match, glyph: glyph, trace: trace, covered: covered };
   })();
 
   return {
