@@ -4,7 +4,8 @@ const { test, expect } = require('@playwright/test');
 const lang = 'th';
 for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอสัมผัส 844×390' : 'จอคอม 1100×760', () => {
   test.use(mode === 'touch' ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true } : { viewport: { width: 1100, height: 760 } });
-  test('เล่นครบทุกระบบ: หินหลอม ยันต์ ตีบวก สร้างของ เส้นทางวิชา ฤๅษี บททดสอบสำนัก ม้วนแผนที่ 2 รอบ', async ({ page }) => {
+  // แบ่งสองช่วง: รวมกันแล้วเครื่อง CI (วาดด้วย CPU) ใช้เกือบเต็ม 8 นาที
+  for (const part of ['หินหลอม ยันต์ เส้นทางวิชา', 'ตีบวก สร้างของ ฤๅษี บททดสอบสำนัก ม้วนแผนที่ 2 รอบ']) test('เล่นครบทุกระบบ: ' + part, async ({ page }) => {
     test.setTimeout(480000);
     const errors = []; page.on('pageerror', (e) => errors.push(e.stack)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.addInitScript((l) => localStorage.setItem('ome:lang', l), lang);
@@ -38,6 +39,7 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
     // --- กระเป๋า + หิน
     await win('KeyI', 'bag');
     for (const [slot, base] of [['body', 'body_ar'], ['helm', 'helm_ar'], ['weapon', 'crystal_blade']]) { const i = await ev((b) => window.__rpgDebug.gear().inv.findIndex((x) => x.base === b || x.gid === b), base); await tap(`[data-k="bag:${i}"]`); await tap('[data-k="equip"]'); }
+    if (part.startsWith('หินหลอม')) {
     const si = await ev(() => window.__rpgDebug.gear().inv.findIndex((x) => x.base === 'sword' && x.rarity === 'normal')); await tap(`[data-k="bag:${si}"]`);
     await tap('[data-k="stone:awaken"]'); await small('offer'); await wide('offer'); await tap('[data-k="offer:0"]');
     for (let i = 0; i < 2; i++) { await tap('[data-k="stone:fill"]'); await tap('[data-k="offer:1"]'); }
@@ -51,6 +53,10 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
     // --- เส้นทางวิชา
     await win('KeyT', 'path'); await tap('[data-node="a1"]'); for (let i = 0; i < 8; i++) await tap('.tr-win [data-k="open"]'); await tap('[data-node="b1"]'); await tap('.tr-win [data-k="open"]'); await small('paths'); await wide('paths');
     await expect.poll(() => ev(() => window.__rpgDebug.paths())).toEqual({ a: 8, b: 1, c: 0 }); await close();
+    expect(errors).toEqual([]); return;
+    }
+    await close();
+    await win('KeyT', 'path'); await tap('[data-node="a1"]'); await tap('.tr-win [data-k="open"]'); await expect.poll(() => ev(() => window.__rpgDebug.paths())).toEqual({ a: 1, b: 0, c: 0 }); await close(); // มีแต้มให้ฤๅษีล้าง
     // --- แผงช่าง ร้าน ฤๅษี ค่ายฝึก
     await panel('smith'); await panel('forge'); await btn(/^\+1$/); await expect.poll(() => ev(() => window.__rpgDebug.chars().upgBest)).toBe(1);
     await panel('craft', 0); await btn(lang === 'th' ? /^สร้าง$/ : /^Craft$/); await panel('craft', 1); await panel('shop'); await btn(/^\d+💰$/); await panel('close');
@@ -97,7 +103,8 @@ for (const mode of ['touch', 'desk']) test.describe('G4 ' + (mode === 'touch' ? 
     const [shop, rishi, altar] = await Promise.all([texts(/^ร้านค้า$/), texts(/^ฤๅษี$/), texts(/^Map Shrine$/)]);
     expect([shop.length, rishi.length, altar.length]).toEqual([1, 1, 1]);
     expect(hit(shop[0], rishi[0]) || hit(shop[0], altar[0]) || hit(rishi[0], altar[0])).toBe(false);
-    expect(Math.hypot(shop[0].x - rishi[0].x, shop[0].y - rishi[0].y), 'ฤๅษีต้องยืนห่างร้านค้า').toBeGreaterThan(80);
+    const mid = (o) => [o.x + o.w / 2, o.y + o.h / 2], [sx, sy] = mid(shop[0]), [rx, ry] = mid(rishi[0]); // กึ่งกลางป้าย = จุดวาง ไม่ขึ้นกับความกว้างฟอนต์ของเครื่อง
+    expect(Math.hypot(sx - rx, sy - ry), 'ฤๅษีต้องยืนห่างร้านค้า').toBeGreaterThan(80);
 
     // ต้นไม้/อาคารที่อยู่หน้าตัวละครตรงศิลาแผนที่ต้องจางลง (กรอบภาพคลุมตัวและวาดทับ) · ภาพจาก assets/rpg/env ชื่ออยู่ที่เฟรม ไม่ใช่ texture
     await ev(() => window.__rpgDebug.tp(5.6, 23.4)); await frames();
