@@ -7,17 +7,11 @@
   const JP_SCRIPT = JSON.parse(document.getElementById("jp-script-data").textContent);
   const KR_SCRIPT = JSON.parse(document.getElementById("kr-script-data").textContent);
   const KR_STROKE_SVG = JSON.parse(document.getElementById("kr-stroke-svg-data").textContent);
-  const KR_STROKE_PATHS = JSON.parse(document.getElementById("kr-stroke-path-data").textContent);
   const RU_STROKE_PATHS = JSON.parse(document.getElementById("ru-stroke-path-data").textContent);
   const LATIN_STROKE_PATHS = JSON.parse(document.getElementById("latin-stroke-path-data").textContent);
   const LATIN_ACCENT_STROKE_PATHS = JSON.parse(document.getElementById("latin-accent-stroke-path-data").textContent);
   const VN_STROKE_PATHS = JSON.parse(document.getElementById("vn-stroke-path-data").textContent);
   const VN_TONE_DATA = JSON.parse(document.getElementById("vn-tone-data").textContent);
-  const HI_STROKE_PATHS = JSON.parse(document.getElementById("hi-stroke-path-data").textContent);
-  const AR_STROKE_PATHS = JSON.parse(document.getElementById("ar-stroke-path-data").textContent);
-  const MM_STROKE_PATHS = JSON.parse(document.getElementById("mm-stroke-path-data").textContent);
-  const KH_STROKE_PATHS = JSON.parse(document.getElementById("kh-stroke-path-data").textContent);
-  const LA_STROKE_PATHS = JSON.parse(document.getElementById("la-stroke-path-data").textContent);
   const EN_SCRIPT = JSON.parse(document.getElementById("en-script-data").textContent);
   const MY_SCRIPT = JSON.parse(document.getElementById("my-script-data").textContent);
   const YUE_SCRIPT = JSON.parse(document.getElementById("yue-script-data").textContent);
@@ -729,6 +723,12 @@
     "\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E37\u0E48\u0E19": "Other languages",
     "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E20\u0E32\u0E29\u0E32": "Choose a language"
   });
+  Object.assign(LP_EN, {
+    "\u0E40\u0E2D\u0E32\u0E04\u0E33\u0E0A\u0E38\u0E14\u0E43\u0E2B\u0E21\u0E48": "New words",
+    "\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19\u0E17\u0E35\u0E48\u0E1C\u0E48\u0E32\u0E19\u0E21\u0E32": "Past writing",
+    "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19": "No writing yet",
+    "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07": "Not correct yet"
+  });
   const LANG_EN = {
     "lang-en": "English",
     "lang-jp": "Japanese",
@@ -1041,7 +1041,7 @@
   const RESUME_SUBS = {
     practice: { translate: 1, dictation: 1, flashcard: 1 },
     pack: { flashcard: 1, translate: 1, dictation: 1, cloze: 1, scramble: 1, pairs: 1, picword: 1, picpick: 1, picpairs: 1 },
-    writing: { script: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", compose: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", srsCompose: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", dictation: "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19", translate: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32", spell: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14" },
+    writing: { script: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", compose: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", srsCompose: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", dictation: "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19", translate: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32", spell: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14", history: "\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19\u0E17\u0E35\u0E48\u0E1C\u0E48\u0E32\u0E19\u0E21\u0E32" },
     listen: { listening: "\u0E1F\u0E31\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E31\u0E49\u0E19", shadowing: "\u0E1E\u0E39\u0E14\u0E15\u0E32\u0E21", subs: "\u0E0B\u0E31\u0E1A\u0E44\u0E15\u0E40\u0E15\u0E34\u0E25", roleplay: "\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2A\u0E27\u0E21\u0E1A\u0E17\u0E1A\u0E32\u0E17", reader: "\u0E2D\u0E48\u0E32\u0E19\u0E08\u0E32\u0E01\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21", daily: "\u0E2A\u0E23\u0E38\u0E1B\u0E07\u0E32\u0E19\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49", reading: "\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E22\u0E32\u0E27", numbers: "\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02-\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48" }
   };
   function useSlot(id) {
@@ -1483,13 +1483,6 @@
     } catch (e) {
     }
   }
-  function dueVocab(langId, srs) {
-    const now = Date.now();
-    return vocabPool(langId).filter((item) => {
-      const rec = srs[item.key];
-      return !rec || (rec.dueAt || 0) <= now;
-    });
-  }
   function scriptPool(langId) {
     return vocabPool(langId).filter((item) => item.key.includes("::script::"));
   }
@@ -1872,749 +1865,363 @@
       }
     ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: clear, className: "btn ghost sm mt-1.5" }, tx("\u0E25\u0E49\u0E32\u0E07\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19")));
   }
-  function HangulStrokeDiagram({ char }) {
-    const svg = KR_STROKE_SVG[char];
+  Object.assign(LP_EN, {
+    "\u0E0B\u0E48\u0E2D\u0E19\u0E40\u0E07\u0E32": "Hide outline",
+    "\u0E15\u0E31\u0E27\u0E16\u0E31\u0E14\u0E44\u0E1B": "Next letter",
+    "\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49\u0E40\u0E23\u0E34\u0E48\u0E21\u0E41\u0E25\u0E30\u0E25\u0E32\u0E01\u0E41\u0E1A\u0E1A\u0E19\u0E35\u0E49": "This stroke goes like this",
+    "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07": "Not quite, trace it again",
+    "\u0E2D\u0E2D\u0E01\u0E19\u0E2D\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23 \u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07": "Outside the letter, trace it again",
+    "\u0E25\u0E32\u0E01\u0E17\u0E31\u0E1A\u0E41\u0E25\u0E49\u0E27 {p}%": "{p}% traced",
+    "\u0E25\u0E32\u0E01\u0E17\u0E31\u0E1A\u0E04\u0E23\u0E1A {p}%": "Traced {p}%",
+    "\u0E25\u0E32\u0E01\u0E17\u0E31\u0E1A\u0E04\u0E23\u0E1A {p}% \xB7 \u0E2D\u0E2D\u0E01\u0E19\u0E2D\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23 {n} \u0E04\u0E23\u0E31\u0E49\u0E07": "Traced {p}% \xB7 outside the letter {n} times"
+  });
+  const PAD_GHOST = "color-mix(in srgb, var(--lp-ink) 15%, var(--lp-paper))";
+  const PAD_INK = "var(--lp-bright, var(--lp-accent))";
+  const PAD_NOW = `color-mix(in srgb, ${PAD_INK} 45%, var(--lp-paper))`;
+  const PAD_BOX = { background: "var(--lp-paper)", borderColor: "var(--lp-line)" };
+  const PEN_PATHS = { latin: LATIN_STROKE_PATHS, accent: LATIN_ACCENT_STROKE_PATHS, vn: VN_STROKE_PATHS, ru: RU_STROKE_PATHS };
+  const HANZI_LANGS = ["lang-cn", "lang-jp", "lang-yue"];
+  function useThemeTick() {
+    const [n, setN] = useState(0);
+    useEffect(() => {
+      const o = new MutationObserver(() => setN((x) => x + 1));
+      o.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent", "data-line"] });
+      return () => o.disconnect();
+    }, []);
+    return n;
+  }
+  function padColor(el, css) {
+    const s = document.createElement("i");
+    s.style.color = css;
+    el.appendChild(s);
+    const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    c.fillStyle = getComputedStyle(s).color;
+    c.fillRect(0, 0, 1, 1);
+    s.remove();
+    const d = c.getImageData(0, 0, 1, 1).data;
+    return `rgb(${d[0]},${d[1]},${d[2]})`;
+  }
+  const calmMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function PadFoot({ mode, watch, write, msg, bad }) {
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-1.5 mt-1.5 flex-wrap" }, watch && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pad-watch", onClick: watch, className: "chip", "aria-pressed": mode === "view" }, tx("\u0E14\u0E39")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pad-write", onClick: write, className: "chip", "aria-pressed": mode === "quiz" }, tx("\u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19"))), /* @__PURE__ */ React.createElement("p", { "data-k": "pad-msg", "aria-live": "polite", className: `text-sm text-center mt-1 min-h-[1.5em] ${bad ? "text-err-ink" : "text-gray-500"}` }, txs(msg)));
+  }
+  function smoothPathD(pts) {
+    if (pts.length < 2) return `M${pts[0]} l0.01,0`;
+    let d = `M${pts[0]} `;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += `C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]} `;
+    }
+    return d;
+  }
+  function StartMark({ pts, unit }) {
+    const a = pts[0], far = (k) => pts.find((p) => Math.hypot(p[0] - a[0], p[1] - a[1]) >= k * unit), b = far(14) || far(5) && pts[pts.length - 1];
+    return /* @__PURE__ */ React.createElement("g", { "data-k": "start", transform: `translate(${a[0]} ${a[1]})${b ? ` rotate(${Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI})` : ""} scale(${unit})`, style: { fill: "var(--lp-ink)" } }, /* @__PURE__ */ React.createElement("circle", { r: "3" }), b && /* @__PURE__ */ React.createElement("path", { d: "M5 -3 L12.5 0 L5 3 Z" }));
+  }
+  const linePathD = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  function jamoShape(ch) {
+    const { KR_TWIN, TWIN_X } = LangCalc.pen;
+    const svg = KR_STROKE_SVG[KR_TWIN[ch] || ch];
     if (!svg) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement(
-      "div",
-      {
-        className: "hangul-stroke-svg mx-auto",
-        style: { width: 160, height: 160 },
-        dangerouslySetInnerHTML: { __html: svg }
-      }
-    ), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 text-center mt-1 leading-relaxed" }, tx("\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E08\u0E32\u0E01"), " ", /* @__PURE__ */ React.createElement("a", { href: "https://github.com/MagisterAdamus/hangeul-stroke-order", target: "_blank", rel: "noopener", className: "underline" }, "Hangeul Stroke Order"), " ", tx("\u0E42\u0E14\u0E22 Adam Stone (CC BY-SA 4.0)")));
+    const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+    const one = [...doc.querySelectorAll(".jamo path")].map((p) => ({ d: p.getAttribute("d"), transform: `scale(.2) ${p.closest(".jamo").getAttribute("transform") || ""} ${p.getAttribute("transform") || ""}` }));
+    return !KR_TWIN[ch] ? one : TWIN_X.flatMap(([k, x]) => one.map((p) => ({ d: p.d, transform: `translate(${x} 0) scale(${k} 1) ${p.transform}` })));
   }
-  function polylineLength(points) {
-    let len = 0;
-    for (let i = 1; i < points.length; i++) {
-      len += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
-    }
-    return len;
-  }
-  function resamplePolyline(points, n) {
-    const total = polylineLength(points);
-    if (total < 1e-6) return Array.from({ length: n }, () => points[0]);
-    const step = total / (n - 1);
-    const out = [points[0]];
-    let segIdx = 0, segStart = points[0], segAccum = 0;
-    for (let i = 1; i < n; i++) {
-      const targetDist = step * i;
-      while (segIdx < points.length - 1) {
-        const segLen = Math.hypot(points[segIdx + 1][0] - points[segIdx][0], points[segIdx + 1][1] - points[segIdx][1]);
-        if (segAccum + segLen >= targetDist - 1e-9 || segIdx === points.length - 2) {
-          const t = segLen < 1e-9 ? 0 : (targetDist - segAccum) / segLen;
-          const tt = Math.max(0, Math.min(1, t));
-          out.push([
-            points[segIdx][0] + (points[segIdx + 1][0] - points[segIdx][0]) * tt,
-            points[segIdx][1] + (points[segIdx + 1][1] - points[segIdx][1]) * tt
-          ]);
-          break;
-        }
-        segAccum += segLen;
-        segIdx++;
-      }
-    }
-    return out;
-  }
-  const STROKE_MATCH_TOLERANCE = 17;
-  function scoreStrokeMatch(drawnRaw, refPoints) {
-    const drawnLen = polylineLength(drawnRaw);
-    const refLen = polylineLength(refPoints) || 1;
-    if (refLen < 8) {
-      const avgDist2 = Math.hypot(drawnRaw[0][0] - refPoints[0][0], drawnRaw[0][1] - refPoints[0][1]);
-      return { ok: drawnLen < 20 && avgDist2 <= STROKE_MATCH_TOLERANCE, avgDist: avgDist2 };
-    }
-    if (drawnRaw.length < 2 || drawnLen < refLen * 0.35) {
-      return { ok: false, avgDist: null, reason: "\u0E2A\u0E31\u0E49\u0E19\u0E44\u0E1B" };
-    }
-    if (drawnLen > refLen * 3.5) {
-      return { ok: false, avgDist: null, reason: "\u0E22\u0E32\u0E27/\u0E27\u0E19\u0E44\u0E1B\u0E21\u0E32\u0E40\u0E01\u0E34\u0E19\u0E44\u0E1B" };
-    }
-    const N = 24;
-    const a = resamplePolyline(drawnRaw, N);
-    const b = resamplePolyline(refPoints, N);
-    let sum = 0;
-    for (let i = 0; i < N; i++) sum += Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1]);
-    const avgDist = sum / N;
-    return { ok: avgDist <= STROKE_MATCH_TOLERANCE, avgDist };
-  }
-  function StrokeQuizPad({ strokes, children }) {
-    const svgRef = useRef(null);
-    const liveRef = useRef(null);
-    const ptsRef = useRef([]);
-    const [strokeIdx, setStrokeIdx] = useState(0);
-    const [doneStrokes, setDoneStrokes] = useState([]);
+  let padSeq = 0;
+  function StrokePad({ char, strokes, shape, size, hide, onDone }) {
+    const svgRef = useRef(null), liveRef = useRef(null), animRef = useRef(null), ptsRef = useRef([]), stop = useRef(null);
+    const [clip] = useState(() => "pad-clip-" + ++padSeq);
+    const [mode, setMode] = useState("quiz");
+    const [idx, setIdx] = useState(0);
+    const [run, setRun] = useState(null);
+    const [slips, setSlips] = useState({ all: 0, here: 0 });
     const [wrong, setWrong] = useState(false);
-    const finished = strokeIdx >= strokes.length;
-    const toPath = (pts) => pts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+    const [msg, setMsg] = useState("");
+    const n = strokes.length, finished = mode === "quiz" && idx >= n, quiz = mode === "quiz" && !finished;
+    const wide = shape ? 15 : 8;
+    const paths = useMemo(() => strokes.map((s) => smoothPathD(s.points)), [strokes]);
     const live = (pts) => {
       ptsRef.current = pts;
-      if (liveRef.current) liveRef.current.setAttribute("d", toPath(pts));
+      if (liveRef.current) liveRef.current.setAttribute("d", pts.length ? linePathD(pts.length > 1 ? pts : [pts[0], pts[0]]) : "");
     };
-    const restart = () => {
-      setStrokeIdx(0);
-      setDoneStrokes([]);
+    const write = () => {
+      setMode("quiz");
+      setIdx(0);
+      setRun(null);
+      setSlips({ all: 0, here: 0 });
       setWrong(false);
+      setMsg("");
       live([]);
     };
-    useEffect(restart, [strokes]);
+    const watch = () => {
+      setMode("view");
+      setRun({ i: 0 });
+      setWrong(false);
+      setMsg("");
+      live([]);
+    };
+    useEffect(() => {
+      const p = animRef.current;
+      if (!run || !p) return;
+      const L = p.getTotalLength(), ms = calmMotion() || L < 1 ? 0 : Math.min(1100, 320 + L * 7);
+      let raf = 0, timer = 0, t0 = 0;
+      const end = () => {
+        timer = setTimeout(() => {
+          if (run.hint) setRun(null);
+          else if (run.i + 1 < n) setRun({ i: run.i + 1 });
+          else write();
+        }, run.hint || run.i + 1 >= n ? 650 : ms ? 200 : 550);
+      };
+      const step = (t) => {
+        t0 = t0 || t;
+        const k = Math.min(1, (t - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        p.style.strokeDashoffset = String(L * (1 - e));
+        if (k < 1) raf = requestAnimationFrame(step);
+        else end();
+      };
+      p.style.strokeDasharray = ms ? `${L} ${L + 20}` : "none";
+      p.style.strokeDashoffset = ms ? String(L) : "0";
+      if (ms) raf = requestAnimationFrame(step);
+      else end();
+      return () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(timer);
+      };
+    }, [run]);
     usePen(svgRef, {
       start: (p) => {
+        setRun(null);
         setWrong(false);
         live([[p.x * 100, p.y * 100]]);
       },
       move: (ps) => live(ptsRef.current.concat(ps.map((p) => [p.x * 100, p.y * 100]))),
       cancel: () => live([]),
       end: () => {
-        const pts = ptsRef.current, ref = strokes[strokeIdx].points;
-        if (scoreStrokeMatch(pts, ref).ok) {
-          setDoneStrokes((d) => [...d, pts.length > 1 ? pts : [pts[0], pts[0]]]);
-          setStrokeIdx((i) => i + 1);
+        const pts = ptsRef.current;
+        if (LangCalc.pen.match(pts, strokes, idx)) {
           live([]);
-        } else if (polylineLength(pts) < 3) live([]);
-        else setWrong(true);
+          setIdx(idx + 1);
+          setSlips({ all: slips.all, here: 0 });
+          if (idx + 1 < n) setMsg(["\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 (\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {n})", { n: idx + 1 }]);
+          else {
+            setMsg(slips.all ? ["\u0E1E\u0E25\u0E32\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07\u0E17\u0E32\u0E07", { n: slips.all }] : "\u0E16\u0E39\u0E01\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E40\u0E25\u0E22!");
+            if (onDone) onDone();
+          }
+          return;
+        }
+        if (LangCalc.pen.len(pts) < 3) return live([]);
+        const s = { all: slips.all + 1, here: slips.here + 1 };
+        setSlips(s);
+        setWrong(true);
+        setMsg(s.here >= 2 ? "\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49\u0E40\u0E23\u0E34\u0E48\u0E21\u0E41\u0E25\u0E30\u0E25\u0E32\u0E01\u0E41\u0E1A\u0E1A\u0E19\u0E35\u0E49" : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07");
+        if (s.here >= 2) setRun({ i: idx, hint: true });
       }
-    }, !finished);
-    const skipStroke = () => {
-      setStrokeIdx((i) => i + 1);
-      setWrong(false);
-      live([]);
-    };
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, children, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2" }, finished ? tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E41\u0E25\u0E49\u0E27") : tx("\u0E14\u0E39\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E0A\u0E48\u0E27\u0E22 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E25\u0E32\u0E01\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {i}/{n} \u0E43\u0E19\u0E01\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49", { i: strokeIdx + 1, n: strokes.length })), /* @__PURE__ */ React.createElement(
+    }, quiz);
+    const shown = mode === "view" ? run ? run.i : n : idx;
+    const now = quiz && !hide ? strokes[idx].points : null;
+    const ghost = { fill: shape ? PAD_GHOST : "none", stroke: shape ? "none" : PAD_GHOST };
+    const ink = { fill: "none", strokeWidth: wide, strokeLinecap: "round", strokeLinejoin: "round" };
+    return /* @__PURE__ */ React.createElement("div", { style: { width: size } }, /* @__PURE__ */ React.createElement(
       "svg",
       {
         ref: svgRef,
         viewBox: "0 0 100 100",
         "data-k": "stroke-pad",
-        "data-stroke": strokeIdx,
-        className: "mx-auto block rounded-xl border-2 touch-none",
-        style: { width: "100%", maxWidth: 280, aspectRatio: "1 / 1", background: "#fff", borderColor: wrong ? "#fca5a5" : "#e5e7eb", ...PEN_BOX }
+        "data-stroke": idx,
+        "data-of": n,
+        role: "img",
+        "aria-label": char,
+        className: "mx-auto block rounded-xl border-2",
+        style: { width: size, height: size, ...PAD_BOX, ...quiz ? PEN_BOX : {} }
       },
-      doneStrokes.map((pts, i) => /* @__PURE__ */ React.createElement("path", { key: i, d: toPath(pts), fill: "none", stroke: "#111827", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })),
-      /* @__PURE__ */ React.createElement("path", { ref: liveRef, fill: "none", stroke: wrong ? "#ef4444" : "#0f766e", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })
-    ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-3 mt-1.5" }, wrong && /* @__PURE__ */ React.createElement("span", { className: "text-xs max-sm:text-sm text-err-ink font-semibold" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")), !finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: skipStroke, className: "btn ghost sm" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49")), finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: restart, className: "btn ghost sm" }, tx("\u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E23\u0E2D\u0E1A"))));
+      shape && /* @__PURE__ */ React.createElement("clipPath", { id: clip }, shape.map((p, i) => /* @__PURE__ */ React.createElement("path", { key: i, d: p.d, transform: p.transform }))),
+      !hide && /* @__PURE__ */ React.createElement("g", { "data-k": "ghost" }, shape ? shape.map((p, i) => /* @__PURE__ */ React.createElement("path", { key: i, d: p.d, transform: p.transform, style: ghost })) : paths.map((d, i) => /* @__PURE__ */ React.createElement("path", { key: i, d, style: { ...ink, ...ghost } }))),
+      /* @__PURE__ */ React.createElement("g", { clipPath: shape ? `url(#${clip})` : void 0 }, now && /* @__PURE__ */ React.createElement("path", { d: paths[idx], style: { ...ink, stroke: PAD_NOW } }), paths.slice(0, shown).map((d, i) => /* @__PURE__ */ React.createElement("path", { key: i, "data-k": "done", d, style: { ...ink, stroke: PAD_INK } })), run && /* @__PURE__ */ React.createElement("path", { ref: animRef, "data-k": "show", key: run.i, d: paths[run.i], style: { ...ink, stroke: PAD_INK } })),
+      finished && shape && shape.map((p, i) => /* @__PURE__ */ React.createElement("path", { key: i, d: p.d, transform: p.transform, style: { fill: PAD_INK } })),
+      now && !run && /* @__PURE__ */ React.createElement(StartMark, { pts: now, unit: 1 }),
+      /* @__PURE__ */ React.createElement("path", { ref: liveRef, fill: "none", strokeWidth: "4", strokeLinecap: "round", strokeLinejoin: "round", style: { stroke: wrong ? "var(--ome-err-ink)" : "var(--lp-ink)", opacity: wrong ? 0.55 : 1 } })
+    ), /* @__PURE__ */ React.createElement(PadFoot, { mode, watch, write, msg, bad: wrong }));
   }
-  function HangulStrokeQuiz({ char }) {
-    const strokes = KR_STROKE_PATHS[char];
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement(StrokeQuizPad, { strokes }, /* @__PURE__ */ React.createElement(HangulStrokeDiagram, { char }));
+  const PAD_LATIN = /[A-Za-z\u00c0-\u024f\u0400-\u04ff\u1e00-\u1eff]/;
+  function padText(ctx, t, w, h, family) {
+    const latin = PAD_LATIN.test(t), big = latin && t === t.toUpperCase();
+    const set = (px2) => {
+      ctx.font = `500 ${px2}px ${family}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      return ctx.measureText(t);
+    };
+    let px = h * (!latin ? 0.62 : big ? 0.98 : 0.66), m = set(px);
+    const wide = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, tall = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    const k = Math.min(1, w * 0.88 / wide, h * (latin ? 0.92 : 0.8) / tall);
+    if (k < 1) m = set(px *= k);
+    const x = (w - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft)) / 2;
+    const mid = (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    const y = latin && k === 1 && h * 0.84 + m.actualBoundingBoxDescent < h * 0.94 ? h * (big ? 0.88 : 0.84) : mid;
+    ctx.fillText(t, x, y);
   }
-  function smoothPathD(pts) {
-    if (pts.length < 2) return "";
-    if (pts.length === 2) return `M${pts[0][0]},${pts[0][1]} L${pts[1][0]},${pts[1][1]}`;
-    let d = `M${pts[0][0]},${pts[0][1]} `;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[i - 1] || pts[i];
-      const p1 = pts[i];
-      const p2 = pts[i + 1];
-      const p3 = pts[i + 2] || p2;
-      const c1x = p1[0] + (p2[0] - p0[0]) / 6;
-      const c1y = p1[1] + (p2[1] - p0[1]) / 6;
-      const c2x = p2[0] - (p3[0] - p1[0]) / 6;
-      const c2y = p2[1] - (p3[1] - p1[1]) / 6;
-      d += `C${c1x},${c1y} ${c2x},${c2y} ${p2[0]},${p2[1]} `;
-    }
-    return d;
-  }
-  function RuStrokeDiagram({ upperChar }) {
-    const strokes = RU_STROKE_PATHS[upperChar];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
-    useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".ru-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
-      });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
+  function TracePad({ text, langId, w, h, hide, onDone }) {
+    const ref = useRef(null), g = useRef(null), inks = useRef([]), cur = useRef([]);
+    const theme = useThemeTick();
+    const [st, setSt] = useState({ done: false, bad: false, slips: 0, msg: "" });
+    const code = LANGS[langId].code;
+    const mask = () => {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      padText(x, text, w, h, getComputedStyle(ref.current).fontFamily);
+      const d = x.getImageData(0, 0, w, h).data, out = new Uint8Array(w * h);
+      for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+      g.current = LangCalc.pen.glyph(out, w, h, 8);
+    };
+    const paint = (s) => {
+      const cv = ref.current;
+      if (!cv) return;
+      const k = Math.min(window.devicePixelRatio || 1, 2), ctx = cv.getContext("2d"), fam = getComputedStyle(cv).fontFamily, box = cv.parentElement;
+      if (cv.width !== w * k) {
+        cv.width = w * k;
+        cv.height = h * k;
       }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
-          }
-        }
-        rafId = requestAnimationFrame(frame);
-      }
-      rafId = requestAnimationFrame(frame);
-      return () => {
-        if (rafId) cancelAnimationFrame(rafId);
+      const line = (c, pts, width) => {
+        c.lineWidth = width;
+        c.lineCap = c.lineJoin = "round";
+        c.beginPath();
+        c.moveTo(pts[0][0], pts[0][1]);
+        (pts.length > 1 ? pts : [[pts[0][0] + 0.01, pts[0][1]]]).forEach((p) => c.lineTo(p[0], p[1]));
+        c.stroke();
       };
-    }, [upperChar, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "24", x2: "96", y2: "24", stroke: "#e5e7eb", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "76", x2: "96", y2: "76", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
-      {
-        key: i,
-        className: "ru-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
+      const accent = padColor(box, PAD_INK);
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      if (!hide || s.done) {
+        ctx.fillStyle = s.done ? accent : padColor(box, PAD_GHOST);
+        padText(ctx, text, w, h, fam);
       }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "ru-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
-  }
-  function RuStrokeQuiz({ upperChar }) {
-    const strokes = RU_STROKE_PATHS[upperChar];
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement(StrokeQuizPad, { strokes }, /* @__PURE__ */ React.createElement(RuStrokeDiagram, { upperChar }));
-  }
-  function HiStrokeDiagram({ char }) {
-    const strokes = HI_STROKE_PATHS[char];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
-    useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".hi-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
-      });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
-      }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
-          }
+      if (!s.done && inks.current.length) {
+        if (hide || inks.current.free) {
+          ctx.strokeStyle = padColor(box, "var(--lp-ink)");
+          inks.current.forEach((p) => line(ctx, p, 5));
+        } else {
+          const o = document.createElement("canvas"), c = o.getContext("2d");
+          o.width = cv.width;
+          o.height = cv.height;
+          c.scale(k, k);
+          c.strokeStyle = accent;
+          inks.current.forEach((p) => line(c, p, g.current.stem + 2 * g.current.reach));
+          c.globalCompositeOperation = "destination-in";
+          padText(c, text, w, h, fam);
+          ctx.drawImage(o, 0, 0, w, h);
         }
-        rafId = requestAnimationFrame(frame);
       }
-      rafId = requestAnimationFrame(frame);
-      return () => {
-        if (rafId) cancelAnimationFrame(rafId);
-      };
-    }, [char, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "24", x2: "96", y2: "24", stroke: "#e5e7eb", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "76", x2: "96", y2: "76", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
-      {
-        key: i,
-        className: "hi-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
+      if (cur.current.length) {
+        ctx.strokeStyle = padColor(box, s.bad ? "var(--ome-err-ink)" : "var(--lp-ink)");
+        ctx.globalAlpha = s.bad ? 0.55 : 1;
+        line(ctx, cur.current, 5);
+        ctx.globalAlpha = 1;
       }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "hi-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
-  }
-  function ArStrokeDiagram({ char }) {
-    const strokes = AR_STROKE_PATHS[char];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
+    };
+    const restart = () => {
+      inks.current = [];
+      cur.current = [];
+      if (g.current) g.current.seen.fill(0);
+      setSt({ done: false, bad: false, slips: 0, msg: "" });
+    };
     useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".ar-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
-      });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
-      }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
-          }
-        }
-        rafId = requestAnimationFrame(frame);
-      }
-      rafId = requestAnimationFrame(frame);
-      return () => {
-        if (rafId) cancelAnimationFrame(rafId);
-      };
-    }, [char, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
-      {
-        key: i,
-        className: "ar-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
-      }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "ar-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
-  }
-  function MmStrokeDiagram({ char }) {
-    const strokes = MM_STROKE_PATHS[char];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
+      paint(st);
+    }, [st, theme, hide, text, w, h]);
     useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".mm-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
-      });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
-      }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
-          }
+      let on = true;
+      mask();
+      restart();
+      if (document.fonts && document.fonts.load) document.fonts.load(`500 40px ${getComputedStyle(ref.current).fontFamily}`, text).then(() => {
+        if (on && !inks.current.length && !cur.current.length) {
+          mask();
+          restart();
         }
-        rafId = requestAnimationFrame(frame);
-      }
-      rafId = requestAnimationFrame(frame);
-      return () => {
-        if (rafId) cancelAnimationFrame(rafId);
-      };
-    }, [char, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
-      {
-        key: i,
-        className: "mm-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
-      }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "mm-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
-  }
-  function KhStrokeDiagram({ char }) {
-    const strokes = KH_STROKE_PATHS[char];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
-    useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".kh-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
+      }).catch(() => {
       });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
-      }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
-          }
-        }
-        rafId = requestAnimationFrame(frame);
-      }
-      rafId = requestAnimationFrame(frame);
       return () => {
-        if (rafId) cancelAnimationFrame(rafId);
+        on = false;
       };
-    }, [char, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
-      {
-        key: i,
-        className: "kh-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
-      }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "kh-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
-  }
-  function LaStrokeDiagram({ char }) {
-    const strokes = LA_STROKE_PATHS[char];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
-    useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".la-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
-      });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
-      }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
-          }
+    }, [text, w, h]);
+    const at = (p) => [p.x * w, p.y * h];
+    usePen(ref, {
+      start: (p) => {
+        cur.current = [at(p)];
+        if (st.bad) setSt({ ...st, bad: false });
+        else paint(st);
+      },
+      move: (ps) => {
+        const ctx = ref.current.getContext("2d"), from = cur.current[cur.current.length - 1], add = ps.map(at);
+        cur.current = cur.current.concat(add);
+        ctx.strokeStyle = getComputedStyle(ref.current).color;
+        ctx.lineWidth = 5;
+        ctx.lineCap = ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(from[0], from[1]);
+        add.forEach((p) => ctx.lineTo(p[0], p[1]));
+        ctx.stroke();
+      },
+      cancel: () => {
+        cur.current = [];
+        paint(st);
+      },
+      end: () => {
+        const pts = cur.current;
+        if (hide || !g.current || inks.current.free) {
+          cur.current = [];
+          inks.current.push(pts);
+          inks.current.free = true;
+          return setSt({ ...st, msg: "" });
         }
-        rafId = requestAnimationFrame(frame);
-      }
-      rafId = requestAnimationFrame(frame);
-      return () => {
-        if (rafId) cancelAnimationFrame(rafId);
-      };
-    }, [char, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
-      {
-        key: i,
-        className: "la-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
-      }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "la-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
-  }
-  function LatinStrokeDiagram({ upperChar, pathsData }) {
-    const strokes = (pathsData || LATIN_STROKE_PATHS)[upperChar];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
-    useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".latin-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
-      });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
-      }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
+        if (!LangCalc.pen.trace(g.current, pts).ok) {
+          if (LangCalc.pen.len(pts) < 8) {
+            cur.current = [];
+            return paint(st);
           }
+          return setSt({ ...st, bad: true, slips: st.slips + 1, msg: "\u0E2D\u0E2D\u0E01\u0E19\u0E2D\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23 \u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07" });
         }
-        rafId = requestAnimationFrame(frame);
+        cur.current = [];
+        inks.current.push(pts);
+        const c = LangCalc.pen.covered(g.current), p = Math.floor(c.cover * 100);
+        setSt({ done: c.done, bad: false, slips: st.slips, msg: !c.done ? ["\u0E25\u0E32\u0E01\u0E17\u0E31\u0E1A\u0E41\u0E25\u0E49\u0E27 {p}%", { p }] : st.slips ? ["\u0E25\u0E32\u0E01\u0E17\u0E31\u0E1A\u0E04\u0E23\u0E1A {p}% \xB7 \u0E2D\u0E2D\u0E01\u0E19\u0E2D\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23 {n} \u0E04\u0E23\u0E31\u0E49\u0E07", { p, n: st.slips }] : ["\u0E25\u0E32\u0E01\u0E17\u0E31\u0E1A\u0E04\u0E23\u0E1A {p}%", { p }] });
+        if (c.done && onDone) onDone();
       }
-      rafId = requestAnimationFrame(frame);
-      return () => {
-        if (rafId) cancelAnimationFrame(rafId);
-      };
-    }, [upperChar, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "24", x2: "96", y2: "24", stroke: "#e5e7eb", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "76", x2: "96", y2: "76", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
+    }, !st.done);
+    return /* @__PURE__ */ React.createElement("div", { style: { width: w } }, /* @__PURE__ */ React.createElement(
+      "canvas",
       {
-        key: i,
-        className: "latin-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
+        ref,
+        "data-k": "trace-pad",
+        "data-done": st.done || void 0,
+        "data-i18n-skip": true,
+        lang: code,
+        role: "img",
+        "aria-label": text,
+        className: "mx-auto block rounded-xl border-2",
+        style: { width: w, height: h, boxSizing: "content-box", margin: -2, ...PAD_BOX, color: "var(--lp-ink)", ...st.done ? {} : PEN_BOX }
       }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "latin-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
-  }
-  function LatinStrokeQuiz({ upperChar, pathsData }) {
-    const strokes = (pathsData || LATIN_STROKE_PATHS)[upperChar];
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement(StrokeQuizPad, { strokes }, /* @__PURE__ */ React.createElement(LatinStrokeDiagram, { upperChar, pathsData }));
+    ), /* @__PURE__ */ React.createElement(PadFoot, { mode: "quiz", write: restart, msg: st.msg, bad: st.bad }));
   }
   const JP_HANZI_WRITER_DATA_VERSION = "0.8.0";
   function jpCharDataLoader(char, onLoad, onError) {
     fetch(`https://cdn.jsdelivr.net/npm/@k1low/hanzi-writer-data-jp@${JP_HANZI_WRITER_DATA_VERSION}/${encodeURIComponent(char)}.json`).then((res) => {
       if (!res.ok) throw new Error("char data not found");
       return res.json();
-    }).then(onLoad).catch(onError);
+    }).then((d) => onLoad(LangCalc.pen.mergeParts(char, d))).catch(onError);
   }
-  function SingleCharStrokeDiagram({ char, size, langId }) {
+  function HanziPad({ char, size, langId, hide, onDone, onFail }) {
     const containerRef = useRef(null);
     const writerRef = useRef(null);
-    const [mode, setMode] = useState("view");
+    const theme = useThemeTick();
+    const [mode, setMode] = useState("quiz");
     const [quizMsg, setQuizMsg] = useState("");
-    const [libErr, setLibErr] = useState(false);
+    const [bad, setBad] = useState(false);
     const [quizOn, setQuizOn] = useState(false);
-    const dim = size || 280;
+    const [starts, setStarts] = useState(null);
+    const [at, setAt] = useState(0);
+    const pad = Math.round(size * 0.06);
     const strokeOn = useRef(false);
     const send = (type, p) => {
       const svg = containerRef.current && containerRef.current.querySelector("svg");
@@ -2660,80 +2267,148 @@
         onDoc.forEach((t) => window.removeEventListener(t, blockDoc, true));
       };
     }, [quizOn]);
+    const colors = () => {
+      const el = containerRef.current.parentElement, c = (v) => padColor(el, v);
+      return { strokeColor: c(PAD_INK), outlineColor: c(PAD_GHOST), highlightColor: c(PAD_NOW), drawingColor: c("var(--lp-ink)") };
+    };
     useEffect(() => {
-      if (!containerRef.current) return;
       if (!window.HanziWriter) {
-        setLibErr(true);
+        onFail();
         return;
       }
       let live = true;
-      setLibErr(false);
-      containerRef.current.innerHTML = "";
-      setQuizMsg("");
-      setMode("view");
-      setQuizOn(false);
-      writerRef.current = window.HanziWriter.create(containerRef.current, char, {
-        width: dim,
-        height: dim,
-        padding: Math.round(dim * 0.06),
+      const el = containerRef.current;
+      el.innerHTML = "";
+      writerRef.current = window.HanziWriter.create(el, char, {
+        width: size,
+        height: size,
+        padding: pad,
         showOutline: true,
-        strokeColor: "#0f766e",
-        highlightColor: "#facc15",
-        drawingWidth: Math.max(18, Math.round(dim * 0.15)),
+        ...colors(),
+        drawingWidth: Math.max(18, Math.round(size * 0.15)),
         onLoadCharDataError: () => {
-          if (live) setLibErr(true);
+          if (live) onFail();
         },
         ...langId === "lang-jp" ? { charDataLoader: jpCharDataLoader } : {}
       });
+      startQuiz();
+      Promise.resolve(writerRef.current.getCharacterData()).then((c) => {
+        if (live && c && c.strokes) setStarts(c.strokes.map((s) => s.points.map((q) => [q.x, q.y])));
+      }).catch(() => {
+      });
       return () => {
         live = false;
+        if (writerRef.current) writerRef.current.cancelQuiz();
+        writerRef.current = null;
       };
-    }, [char, langId]);
+    }, []);
+    useEffect(() => {
+      const w = writerRef.current;
+      if (w && theme) Object.entries(colors()).forEach(([k, v]) => w.updateColor(k, v, { duration: 0 }));
+    }, [theme]);
+    useEffect(() => {
+      const w = writerRef.current;
+      if (w) w[hide ? "hideOutline" : "showOutline"]({ duration: 0 });
+    }, [hide]);
     const playAnimation = () => {
       setMode("view");
       setQuizOn(false);
       setQuizMsg("");
-      writerRef.current && writerRef.current.animateCharacter();
+      setBad(false);
+      const w = writerRef.current;
+      if (!w) return;
+      w.cancelQuiz();
+      w.animateCharacter({ onComplete: (r) => {
+        if (!(r && r.canceled) && writerRef.current === w) startQuiz();
+      } });
     };
     const startQuiz = () => {
       setMode("quiz");
       setQuizOn(true);
-      setQuizMsg(["\u0E25\u0E2D\u0E07\u0E25\u0E32\u0E01\u0E15\u0E32\u0E21 {c} \u0E14\u0E39\u0E2A\u0E34", { c: char }]);
-      writerRef.current && writerRef.current.quiz({
-        onCorrectStroke: (info) => setQuizMsg(["\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 (\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {n})", { n: info.strokeNum + 1 }]),
-        onMistake: () => setQuizMsg("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E2D\u0E07\u0E14\u0E39\u0E40\u0E2A\u0E49\u0E19\u0E08\u0E32\u0E07\u0E46 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E32\u0E01\u0E15\u0E32\u0E21\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"),
+      setAt(0);
+      setQuizMsg("");
+      setBad(false);
+      const w = writerRef.current;
+      if (w) w.quiz({
+        showHintAfterMisses: 2,
+        onCorrectStroke: (info) => {
+          setAt(info.strokeNum + 1);
+          setBad(false);
+          setQuizMsg(["\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 (\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {n})", { n: info.strokeNum + 1 }]);
+        },
+        onMistake: (info) => {
+          setBad(true);
+          setQuizMsg(info.mistakesOnStroke >= 2 ? "\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49\u0E40\u0E23\u0E34\u0E48\u0E21\u0E41\u0E25\u0E30\u0E25\u0E32\u0E01\u0E41\u0E1A\u0E1A\u0E19\u0E35\u0E49" : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07");
+        },
         onComplete: (summary) => {
           setQuizOn(false);
+          setBad(false);
           setQuizMsg(summary.totalMistakes === 0 ? "\u0E16\u0E39\u0E01\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E40\u0E25\u0E22!" : ["\u0E1E\u0E25\u0E32\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07\u0E17\u0E32\u0E07", { n: summary.totalMistakes }]);
+          if (onDone) onDone();
         }
       });
     };
-    if (libErr) return /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mt-2" }, tx("\u0E42\u0E2B\u0E25\u0E14\u0E41\u0E1C\u0E19\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48"));
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { ref: containerRef, "data-k": "hanzi-pad", className: "mx-auto rounded-xl border-2 border-gray-100 bg-white", style: { width: dim, height: dim, ...quizOn ? PEN_BOX : {} } }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-1.5 mt-1.5 flex-wrap" }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: playAnimation,
-        className: "chip",
-        "aria-pressed": mode === "view"
-      },
-      tx("\u0E14\u0E39")
-    ), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: startQuiz,
-        className: "chip",
-        "aria-pressed": mode === "quiz"
-      },
-      tx("\u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19")
-    )), quizMsg && /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-center text-gray-500 mt-1 max-w-[140px]" }, txs(quizMsg)));
+    const dot = quizOn && !hide && starts && starts[at];
+    const tf = dot && window.HanziWriter.getScalingTransform(size, size, pad);
+    return /* @__PURE__ */ React.createElement("div", { style: { width: size } }, /* @__PURE__ */ React.createElement("div", { className: "relative", style: { width: size, height: size } }, /* @__PURE__ */ React.createElement("div", { ref: containerRef, "data-k": "hanzi-pad", className: "rounded-xl border-2 border-gray-100 bg-white", style: { width: size, height: size, boxSizing: "content-box", margin: -2, ...PAD_BOX, ...quizOn ? PEN_BOX : {} } }), dot && /* @__PURE__ */ React.createElement("svg", { width: size, height: size, className: "absolute inset-0 pointer-events-none", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("g", { transform: tf.transform }, /* @__PURE__ */ React.createElement(StartMark, { pts: dot, unit: 10.24 })))), /* @__PURE__ */ React.createElement(PadFoot, { mode, watch: playAnimation, write: startQuiz, msg: quizMsg, bad }));
   }
-  function StrokeOrderDiagram({ char, langId }) {
-    const chars = useMemo(() => Array.from(char || ""), [char]);
-    if (!chars.length) return null;
-    const size = chars.length > 1 ? 150 : 280;
-    return /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex items-start justify-center gap-2 flex-wrap" }, chars.map((ch, i) => /* @__PURE__ */ React.createElement(SingleCharStrokeDiagram, { key: `${char}-${i}`, char: ch, size, langId })));
+  function UnitPad({ t, langId, size, wide, hide, onDone }) {
+    const [noData, setNoData] = useState(false);
+    const strokes = useMemo(() => LangCalc.pen.strokesFor(t, langId, PEN_PATHS), [t, langId]);
+    const shape = useMemo(() => langId === "lang-kr" && strokes ? jamoShape(t) : null, [t, langId]);
+    if (HANZI_LANGS.includes(langId) && !noData) return /* @__PURE__ */ React.createElement(HanziPad, { char: t, size, langId, hide, onDone, onFail: () => setNoData(true) });
+    if (strokes) return /* @__PURE__ */ React.createElement(StrokePad, { char: t, strokes, shape, size, hide, onDone });
+    return /* @__PURE__ */ React.createElement(TracePad, { text: t, langId, w: wide || size, h: wide ? Math.min(size, Math.round(wide * 0.62)) : size, hide, onDone });
+  }
+  function WritePad({ text, langId, script }) {
+    const { units, joined } = useMemo(() => LangCalc.pen.units(text, langId), [text, langId]);
+    const [at, setAt] = useState(0);
+    const [done, setDone] = useState({});
+    const [hide, setHide] = useState(false);
+    const timer = useRef(0);
+    const [room] = useState(() => Math.min(window.innerWidth - 44, 600));
+    useEffect(() => () => clearTimeout(timer.current), []);
+    if (!units.length) return null;
+    const n = units.length, tiles = n <= 4 && !joined;
+    const cols = room >= 560 && n === 3 ? 3 : 2;
+    const size = n > 1 && tiles ? Math.min(220, Math.floor((room - 8 * (cols - 1)) / cols)) : Math.min(280, room);
+    const finish = (i) => {
+      setDone((d) => ({ ...d, [i]: true }));
+      if (!tiles && i + 1 < n) timer.current = setTimeout(() => setAt(i + 1), 900);
+    };
+    const go = (i) => {
+      clearTimeout(timer.current);
+      setAt(i);
+    };
+    const pad = (i) => /* @__PURE__ */ React.createElement(UnitPad, { key: i, t: units[i].t, langId, size, wide: joined && !script ? Math.min(room, 440) : 0, hide, onDone: () => finish(i) });
+    return /* @__PURE__ */ React.createElement("div", { "data-k": "write-pad", "data-units": n }, !tiles && n > 1 && /* @__PURE__ */ React.createElement("p", { "data-k": "pad-word", "data-i18n-skip": true, dir: langId === "lang-ar" ? "rtl" : void 0, className: "text-center text-xl mb-2 break-words" }, units.map((u, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, text.normalize("NFC").slice(i ? units[i - 1].at + units[i - 1].t.length : 0, u.at), /* @__PURE__ */ React.createElement("span", { "aria-current": i === at || void 0, style: { color: done[i] || i === at ? PAD_INK : "var(--lp-ink-2)", fontWeight: i === at ? 700 : 400, textDecoration: i === at ? "underline" : "none", textUnderlineOffset: "0.25em" } }, u.t)))), /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-center gap-2 flex-wrap" }, tiles ? units.map((u, i) => pad(i)) : pad(at)), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-1.5 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pad-hide", onClick: () => setHide(!hide), className: "chip", "aria-pressed": hide }, tx("\u0E0B\u0E48\u0E2D\u0E19\u0E40\u0E07\u0E32")), !tiles && n > 1 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pad-next", onClick: () => go((at + 1) % n), className: "chip" }, tx("\u0E15\u0E31\u0E27\u0E16\u0E31\u0E14\u0E44\u0E1B"))), langId === "lang-kr" && script && /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 text-center mt-1 leading-relaxed" }, tx("\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E08\u0E32\u0E01"), " ", /* @__PURE__ */ React.createElement("a", { href: "https://github.com/MagisterAdamus/hangeul-stroke-order", target: "_blank", rel: "noopener", className: "underline" }, "Hangeul Stroke Order"), " ", tx("\u0E42\u0E14\u0E22 Adam Stone (CC BY-SA 4.0)")));
+  }
+  function useWriteQueue(srs, langId) {
+    const [poolMode, setPoolMode] = useState("script");
+    const [round, setRound] = useState(0);
+    const [step, setStep] = useState(0);
+    const srsRef = useRef(srs);
+    srsRef.current = srs;
+    const { queue, first } = useMemo(() => {
+      const now = Date.now(), cards = srsRef.current;
+      if (poolMode === "word") {
+        const due = dueWord(langId, cards);
+        return { queue: due.length ? due : wordPool(langId).slice(0, 10), first: 0 };
+      }
+      const all = scriptPool(langId);
+      return { queue: all, first: Math.max(0, all.findIndex((it) => !cards[it.key] || (cards[it.key].dueAt || 0) <= now)) };
+    }, [langId, poolMode, round]);
+    useEffect(() => {
+      setStep(0);
+    }, [langId, poolMode]);
+    const i = queue.length ? (first + step) % queue.length : 0;
+    const next = () => {
+      if (poolMode === "word" && step + 1 >= queue.length) {
+        setRound((r) => r + 1);
+        setStep(0);
+      } else setStep(step + 1);
+    };
+    return { poolMode, setPoolMode, queue, i, item: queue[i], next, turn: `${langId}:${poolMode}:${round}:${step}` };
   }
   function PoolModeToggle({ mode, setMode }) {
     return /* @__PURE__ */ React.createElement("div", { className: "segmented mb-3" }, /* @__PURE__ */ React.createElement(
@@ -2761,43 +2436,27 @@
     ));
   }
   function ScriptPanel({ srs, recordSrs, awardXp, langId }) {
-    const [poolMode, setPoolMode] = useState("script");
-    const queue = useMemo(() => {
-      if (poolMode === "word") {
-        const due = dueWord(langId, srs);
-        return due.length ? due : wordPool(langId).slice(0, 10);
-      }
-      return scriptPool(langId);
-    }, [srs, langId, poolMode]);
-    const [qIdx, setQIdx] = useState(0);
+    const { poolMode, setPoolMode, queue, i, item, next: nextItem, turn } = useWriteQueue(srs, langId);
     const [revealed, setRevealed] = useState(false);
     const [readingTyped, setReadingTyped] = useState("");
     const [readingResult, setReadingResult] = useState(null);
     useEffect(() => {
-      setQIdx(0);
       setRevealed(false);
       setReadingTyped("");
       setReadingResult(null);
-    }, [langId, poolMode]);
+    }, [turn]);
     if (!queue.length) return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(PoolModeToggle, { mode: poolMode, setMode: setPoolMode }), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400" }, poolMode === "word" ? tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E2B\u0E49\u0E1D\u0E36\u0E01") : tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23\u0E43\u0E2B\u0E49\u0E1D\u0E36\u0E01")));
-    const item = queue[qIdx % queue.length];
     const c = item.extra;
     const langCode = LANGS[langId].code;
     const reading = c.pinyin || c.reading;
     const readingLabel = langId === "lang-jp" ? tx("\u0E42\u0E23\u0E21\u0E32\u0E08\u0E34") : langId === "lang-yue" ? tx("\u0E08\u0E22\u0E38\u0E15\u0E1C\u0E34\u0E07") : "pinyin";
     const checkReading = () => setReadingResult(gradeAnswer(readingTyped, reading));
-    const next = () => {
-      setQIdx((i) => i + 1);
-      setRevealed(false);
-      setReadingTyped("");
-      setReadingResult(null);
-    };
     const rate = (rating) => {
       recordSrs(item.key, rating);
       if (rating >= 3) awardXp(10);
-      next();
+      nextItem();
     };
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx % queue.length + 1, n: queue.length }), /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, !revealed ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("p", { className: `lp-word${c.char.length > 14 ? " long" : ""}` }, c.char)), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HeadProgress, { i: i + 1, n: queue.length }), /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "lp-top" }, /* @__PURE__ */ React.createElement("p", { className: `lp-word small${c.char.length > 14 ? " long" : ""}` }, c.char), revealed && /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-i18n-skip": true }, reading), revealed && /* @__PURE__ */ React.createElement("button", { onClick: () => speak(c.char, langCode), className: "btn icon lp-say", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))), revealed && c.meaningTh && /* @__PURE__ */ React.createElement("p", { "data-i18n-skip": true, className: "text-gray-500" }, c.meaningTh), revealed && c.radical && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400 mt-2" }, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, tx("\u0E23\u0E32\u0E01: {r} ({m}) \xB7 {n} \u0E02\u0E35\u0E14", { r: c.radical, m: c.radicalMeaningTh, n: c.strokeCount }))), revealed && !c.radical && c.strokeCount && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400 mt-2" }, tx("{n} \u0E02\u0E35\u0E14", { n: c.strokeCount })), /* @__PURE__ */ React.createElement("div", { className: "lp-pad" }, /* @__PURE__ */ React.createElement(WritePad, { key: turn, text: c.char, langId, script: poolMode === "script" }))), !revealed && /* @__PURE__ */ React.createElement(
       "button",
       {
         "data-k": "reveal",
@@ -2808,7 +2467,7 @@
         className: "btn primary lg w-full"
       },
       tx("\u0E41\u0E15\u0E30\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19/\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22")
-    )) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "lp-top" }, /* @__PURE__ */ React.createElement("p", { className: "lp-word small" }, c.char), /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-i18n-skip": true }, reading), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(c.char, langCode), className: "btn icon lp-say", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))), c.meaningTh && /* @__PURE__ */ React.createElement("p", { "data-i18n-skip": true, className: "text-gray-500" }, c.meaningTh), c.radical && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400 mt-2" }, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, tx("\u0E23\u0E32\u0E01: {r} ({m}) \xB7 {n} \u0E02\u0E35\u0E14", { r: c.radical, m: c.radicalMeaningTh, n: c.strokeCount }))), !c.radical && c.strokeCount && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400 mt-2" }, tx("{n} \u0E02\u0E35\u0E14", { n: c.strokeCount })), /* @__PURE__ */ React.createElement(StrokeOrderDiagram, { char: c.char, langId }))), revealed && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-foot lp-rate", role: "group", "aria-label": tx("\u0E08\u0E33\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49\u0E41\u0E04\u0E48\u0E44\u0E2B\u0E19?") }, ["\u0E25\u0E37\u0E21", "\u0E22\u0E32\u0E01", "\u0E08\u0E33\u0E44\u0E14\u0E49", "\u0E07\u0E48\u0E32\u0E22"].map((t, n) => /* @__PURE__ */ React.createElement("button", { key: t, type: "button", "data-k": "rate" + (n + 1), onClick: () => rate(n + 1), className: "btn lp-grade" }, /* @__PURE__ */ React.createElement("span", null, tx(t)), /* @__PURE__ */ React.createElement("small", null, tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, Date.now()))))))), /* @__PURE__ */ React.createElement("details", { className: "lp-fold", "data-k": "readFold" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", null, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19"))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19 ({label}) \u0E02\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49:", { label: readingLabel })), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(
+    )), revealed && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-foot lp-rate", role: "group", "aria-label": tx("\u0E08\u0E33\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49\u0E41\u0E04\u0E48\u0E44\u0E2B\u0E19?") }, ["\u0E25\u0E37\u0E21", "\u0E22\u0E32\u0E01", "\u0E08\u0E33\u0E44\u0E14\u0E49", "\u0E07\u0E48\u0E32\u0E22"].map((t, n) => /* @__PURE__ */ React.createElement("button", { key: t, type: "button", "data-k": "rate" + (n + 1), onClick: () => rate(n + 1), className: "btn lp-grade" }, /* @__PURE__ */ React.createElement("span", null, tx(t)), /* @__PURE__ */ React.createElement("small", null, tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, Date.now()))))))), /* @__PURE__ */ React.createElement("details", { className: "lp-fold", "data-k": "readFold" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", null, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19"))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19 ({label}) \u0E02\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49:", { label: readingLabel })), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         "data-k": "reading",
@@ -2845,44 +2504,27 @@
     ), open && /* @__PURE__ */ React.createElement("div", { className: "p-4 space-y-5" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 gap-2" }, VN_TONE_DATA.tones.map((t) => /* @__PURE__ */ React.createElement("div", { key: t.id, className: "rounded-lg border border-gray-100 p-2.5 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-gray-800 text-sm" }, t.nameVn), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1" }, t.nameTh), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1" }, t.symbol), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-500 mb-1.5" }, t.desc), /* @__PURE__ */ React.createElement("p", { className: "text-brandStrong font-bold text-sm" }, t.examples.join(" \xB7 "))))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E15\u0E31\u0E14\u0E2A\u0E34\u0E19\u0E43\u0E08")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, VN_TONE_DATA.rules.map((r) => /* @__PURE__ */ React.createElement("div", { key: r.step, className: "flex gap-2.5 text-sm" }, /* @__PURE__ */ React.createElement("span", { className: "shrink-0 w-5 h-5 rounded-full bg-brand text-white text-xs max-sm:text-sm font-bold flex items-center justify-center" }, r.step), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-gray-700" }, r.titleTh), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-500" }, r.descTh), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mt-0.5" }, r.examples.join(" \xB7 "))))))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E02\u0E49\u0E2D\u0E22\u0E01\u0E40\u0E27\u0E49\u0E19 (\u0E15\u0E31\u0E27\u0E2B\u0E25\u0E2D\u0E01)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, VN_TONE_DATA.exceptions.map((ex, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "rounded-lg bg-amber-50 border border-amber-100 p-2.5" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-warn-ink text-sm" }, ex.titleTh), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-warn-ink mt-0.5" }, ex.descTh), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-warn-ink mt-1" }, ex.examples.join(" \xB7 "))))))));
   }
   function LetterPanel({ srs, recordSrs, awardXp, langId }) {
-    const [poolMode, setPoolMode] = useState("script");
-    const queue = useMemo(() => {
-      if (poolMode === "word") {
-        const due = dueWord(langId, srs);
-        return due.length ? due : wordPool(langId).slice(0, 10);
-      }
-      return scriptPool(langId);
-    }, [srs, langId, poolMode]);
-    const [qIdx, setQIdx] = useState(0);
+    const { poolMode, setPoolMode, queue, i, item, next: nextItem, turn } = useWriteQueue(srs, langId);
     const [revealed, setRevealed] = useState(false);
     const [readingTyped, setReadingTyped] = useState("");
     const [readingResult, setReadingResult] = useState(null);
     useEffect(() => {
-      setQIdx(0);
       setRevealed(false);
       setReadingTyped("");
       setReadingResult(null);
-    }, [langId, poolMode]);
+    }, [turn]);
     if (!queue.length) return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(PoolModeToggle, { mode: poolMode, setMode: setPoolMode }), langId === "lang-vn" && /* @__PURE__ */ React.createElement(VnToneGuide, null), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400" }, poolMode === "word" ? tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E2B\u0E49\u0E1D\u0E36\u0E01") : tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23\u0E43\u0E2B\u0E49\u0E1D\u0E36\u0E01")));
-    const item = queue[qIdx % queue.length];
     const c = item.extra;
     const langCode = LANGS[langId].code;
     const readingLabelSuffix = langId === "lang-kr" ? " (romaja)" : "";
     const readingPlaceholder = langId === "lang-kr" ? tx("\u0E40\u0E0A\u0E48\u0E19 g/k") : tx("\u0E40\u0E0A\u0E48\u0E19 ei");
     const checkReading = () => setReadingResult(gradeAnswer(readingTyped, c.reading));
-    const next = () => {
-      setQIdx((i) => i + 1);
-      setRevealed(false);
-      setReadingTyped("");
-      setReadingResult(null);
-    };
     const rate = (rating) => {
       recordSrs(item.key, rating);
       if (rating >= 3) awardXp(10);
-      next();
+      nextItem();
     };
-    const isScriptItem = item.key.includes("::script::");
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx % queue.length + 1, n: queue.length }), /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, !revealed ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("p", { className: `lp-word${c.char.length > 14 ? " long" : ""}` }, c.char)), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HeadProgress, { i: i + 1, n: queue.length }), /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "lp-top" }, /* @__PURE__ */ React.createElement("p", { className: `lp-word small${c.char.length > 14 ? " long" : ""}` }, c.char), revealed && /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-i18n-skip": true }, c.name), revealed && /* @__PURE__ */ React.createElement("button", { onClick: () => speak(c.char, langCode), className: "btn icon lp-say", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))), revealed && c.reading && /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 text-sm" }, tx("\u0E40\u0E2A\u0E35\u0E22\u0E07:"), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, c.reading)), revealed && c.note && /* @__PURE__ */ React.createElement("p", { "data-i18n-skip": true, className: "text-xs max-sm:text-sm text-gray-400 mt-1" }, c.note), revealed && c.formedFrom && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400 mt-2" }, tx("\u0E1B\u0E23\u0E30\u0E01\u0E2D\u0E1A\u0E08\u0E32\u0E01:"), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, c.formedFrom)), /* @__PURE__ */ React.createElement("div", { className: "lp-pad" }, /* @__PURE__ */ React.createElement(WritePad, { key: turn, text: c.char, langId, script: poolMode === "script" }))), !revealed && /* @__PURE__ */ React.createElement(
       "button",
       {
         "data-k": "reveal",
@@ -2893,7 +2535,7 @@
         className: "btn primary lg w-full"
       },
       tx("\u0E41\u0E15\u0E30\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E0A\u0E37\u0E48\u0E2D/\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19")
-    )) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "lp-top" }, /* @__PURE__ */ React.createElement("p", { className: "lp-word small" }, c.char), /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-i18n-skip": true }, c.name), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(c.char, langCode), className: "btn icon lp-say", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))), c.reading && /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 text-sm" }, tx("\u0E40\u0E2A\u0E35\u0E22\u0E07:"), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, c.reading)), c.note && /* @__PURE__ */ React.createElement("p", { "data-i18n-skip": true, className: "text-xs max-sm:text-sm text-gray-400 mt-1" }, c.note), c.formedFrom && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400 mt-2" }, tx("\u0E1B\u0E23\u0E30\u0E01\u0E2D\u0E1A\u0E08\u0E32\u0E01:"), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, c.formedFrom)), /* @__PURE__ */ React.createElement("div", { className: "lp-pad" }, langId === "lang-kr" && KR_STROKE_PATHS[c.char] ? /* @__PURE__ */ React.createElement(HangulStrokeQuiz, { char: c.char }) : isScriptItem && langId === "lang-ru" && RU_STROKE_PATHS[c.char[0]] ? /* @__PURE__ */ React.createElement(RuStrokeQuiz, { upperChar: c.char[0] }) : isScriptItem && ["lang-en", "lang-de", "lang-fr", "lang-it", "lang-es", "lang-pt", "lang-my"].includes(langId) && LATIN_STROKE_PATHS[c.char[0]] ? /* @__PURE__ */ React.createElement(LatinStrokeQuiz, { upperChar: c.char[0] }) : isScriptItem && ["lang-de", "lang-fr", "lang-it", "lang-es", "lang-pt"].includes(langId) && LATIN_ACCENT_STROKE_PATHS[c.char[0]] ? /* @__PURE__ */ React.createElement(LatinStrokeQuiz, { upperChar: c.char[0], pathsData: LATIN_ACCENT_STROKE_PATHS }) : langId === "lang-vn" && VN_STROKE_PATHS[c.char] ? /* @__PURE__ */ React.createElement(LatinStrokeQuiz, { upperChar: c.char, pathsData: VN_STROKE_PATHS }) : /* @__PURE__ */ React.createElement(React.Fragment, null, langId === "lang-kr" && /* @__PURE__ */ React.createElement(HangulStrokeDiagram, { char: c.char }), langId === "lang-in" && HI_STROKE_PATHS[c.char] && /* @__PURE__ */ React.createElement(HiStrokeDiagram, { char: c.char }), langId === "lang-ar" && AR_STROKE_PATHS[c.char] && /* @__PURE__ */ React.createElement(ArStrokeDiagram, { char: c.char }), langId === "lang-mm" && MM_STROKE_PATHS[c.char] && /* @__PURE__ */ React.createElement(MmStrokeDiagram, { char: c.char }), langId === "lang-kh" && KH_STROKE_PATHS[c.char] && /* @__PURE__ */ React.createElement(KhStrokeDiagram, { char: c.char }), langId === "lang-la" && LA_STROKE_PATHS[c.char] && /* @__PURE__ */ React.createElement(LaStrokeDiagram, { char: c.char }), /* @__PURE__ */ React.createElement(HandwritingCanvas, { height: 280 }))))), revealed && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-foot lp-rate", role: "group", "aria-label": tx("\u0E08\u0E33\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49\u0E41\u0E04\u0E48\u0E44\u0E2B\u0E19?") }, ["\u0E25\u0E37\u0E21", "\u0E22\u0E32\u0E01", "\u0E08\u0E33\u0E44\u0E14\u0E49", "\u0E07\u0E48\u0E32\u0E22"].map((t, n) => /* @__PURE__ */ React.createElement("button", { key: t, type: "button", "data-k": "rate" + (n + 1), onClick: () => rate(n + 1), className: "btn lp-grade" }, /* @__PURE__ */ React.createElement("span", null, tx(t)), /* @__PURE__ */ React.createElement("small", null, tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, Date.now()))))))), c.reading && /* @__PURE__ */ React.createElement("details", { className: "lp-fold", "data-k": "readFold" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", null, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19"))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19\u0E02\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49:"), readingLabelSuffix), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(
+    )), revealed && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-foot lp-rate", role: "group", "aria-label": tx("\u0E08\u0E33\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49\u0E41\u0E04\u0E48\u0E44\u0E2B\u0E19?") }, ["\u0E25\u0E37\u0E21", "\u0E22\u0E32\u0E01", "\u0E08\u0E33\u0E44\u0E14\u0E49", "\u0E07\u0E48\u0E32\u0E22"].map((t, n) => /* @__PURE__ */ React.createElement("button", { key: t, type: "button", "data-k": "rate" + (n + 1), onClick: () => rate(n + 1), className: "btn lp-grade" }, /* @__PURE__ */ React.createElement("span", null, tx(t)), /* @__PURE__ */ React.createElement("small", null, tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, Date.now()))))))), c.reading && /* @__PURE__ */ React.createElement("details", { className: "lp-fold", "data-k": "readFold" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", null, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19"))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19\u0E02\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49:"), readingLabelSuffix), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         "data-k": "reading",
@@ -3038,7 +2680,10 @@
     ), status === "error" && /* @__PURE__ */ React.createElement(AiFeedbackErrorNote, null, txs(errMsg)), feedback && /* @__PURE__ */ React.createElement("div", { className: "mt-4 p-4 rounded-xl bg-gray-50 border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(feedback)));
   }
   function SrsComposePanel({ langId, lang, srs, recordSrs, awardXp, addWritingRecord }) {
-    const words = useMemo(() => dueVocab(langId, srs).slice(0, 5), [langId, srs]);
+    const [words, setWords] = useState(() => dueWord(langId, srs).slice(0, 5));
+    const seen = useRef(new Set(words.map((w) => w.key)));
+    const rewarded = useRef(/* @__PURE__ */ new Set());
+    const spelled = useRef(/* @__PURE__ */ new Set());
     const [text, setText] = useState("");
     const [checked, setChecked] = useState(null);
     const [aiFeedback, setAiFeedback] = useState("");
@@ -3046,14 +2691,6 @@
     const [inputMode, setInputMode] = useState("type");
     const [canvasEl, setCanvasEl] = useState(null);
     const [ocrStatus, setOcrStatus] = useState("");
-    useEffect(() => {
-      setText("");
-      setChecked(null);
-      setAiFeedback("");
-      setAiStatus("");
-      setInputMode("type");
-      setOcrStatus("");
-    }, [langId]);
     if (!words.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E2B\u0E49\u0E17\u0E27\u0E19\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49"));
     const runOcr = () => {
       if (!canvasEl) return;
@@ -3075,12 +2712,32 @@
       const norm = normalizeAnswer(text);
       const results = words.map((w) => ({ ...w, used: norm.includes(normalizeAnswer(w.word)) }));
       setChecked(results);
-      recordSpellPairs(langId, LangCalc.spell.nearIn(words.map((w) => w.word), text));
-      results.forEach((r) => {
-        if (r.used) recordSrs(r.key, 3);
+      const pairs = LangCalc.spell.nearIn(words.map((w) => w.word), text).filter((p) => !spelled.current.has(p.word + "|" + p.typed));
+      pairs.forEach((p) => spelled.current.add(p.word + "|" + p.typed));
+      recordSpellPairs(langId, pairs);
+      const fresh = results.filter((r) => r.used && !rewarded.current.has(r.key));
+      fresh.forEach((r) => {
+        rewarded.current.add(r.key);
+        recordSrs(r.key, 3);
       });
-      const usedCount = results.filter((r) => r.used).length;
-      if (usedCount > 0) awardXp(usedCount * 5);
+      if (fresh.length) awardXp(fresh.length * 5);
+    };
+    const newWords = () => {
+      const due = dueWord(langId, srs);
+      let pool = due.filter((w) => !seen.current.has(w.key));
+      if (!pool.length) {
+        seen.current = new Set(words.map((w) => w.key));
+        pool = due.filter((w) => !seen.current.has(w.key));
+      }
+      const picked = (pool.length ? pool : due).slice(0, 5);
+      picked.forEach((w) => seen.current.add(w.key));
+      setWords(picked);
+      setText("");
+      setChecked(null);
+      setAiFeedback("");
+      setAiStatus("");
+      setInputMode("type");
+      setOcrStatus("");
     };
     const checkWithAi = () => {
       if (isIOS() && !cloudChatOn()) {
@@ -3135,7 +2792,7 @@
     return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("h3", { className: "lp-ask sm" }, tx("\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32{l} \u0E42\u0E14\u0E22\u0E43\u0E0A\u0E49\u0E04\u0E33\u0E40\u0E2B\u0E25\u0E48\u0E32\u0E19\u0E35\u0E49\u0E43\u0E2B\u0E49\u0E44\u0E14\u0E49\u0E21\u0E32\u0E01\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-center gap-2" }, words.map((w) => {
       const used = checked && checked.find((c) => c.key === w.key);
       return /* @__PURE__ */ React.createElement("span", { key: w.key, className: `badge wrap ${used && used.used ? "ok" : "accent"}`, "data-i18n-skip": true }, w.word, " (", w.thai, ")");
-    }))), /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
+    })), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "newWords", onClick: newWords, disabled: aiStatus === "loading", className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(ShuffleIcon, null), " ", tx("\u0E40\u0E2D\u0E32\u0E04\u0E33\u0E0A\u0E38\u0E14\u0E43\u0E2B\u0E21\u0E48"))), /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -3185,22 +2842,15 @@
     )), checked && /* @__PURE__ */ React.createElement("p", { className: "text-sm mt-3 font-semibold text-gray-700" }, tx("\u0E43\u0E0A\u0E49\u0E04\u0E33\u0E04\u0E23\u0E1A {a}/{b} \u0E04\u0E33", { a: checked.filter((c) => c.used).length, b: checked.length }), " ", checked.every((c) => c.used) ? tx("\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E04\u0E33!") : ""), aiFeedback && /* @__PURE__ */ React.createElement("div", { className: "mt-3 p-4 rounded-xl bg-gray-50 border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(aiFeedback)));
   }
   function SrsDictationPanel({ langId, lang, srs, recordSrs, awardXp }) {
-    const words = useMemo(() => dueVocab(langId, srs), [langId, srs]);
+    const [words, setWords] = useState(() => dueWord(langId, srs));
     const [qIdx, setQIdx] = useState(0);
     const [typed, setTyped] = useState("");
     const [result, setResult] = useState(null);
     const [inputMode, setInputMode] = useState("type");
     const [canvasEl, setCanvasEl] = useState(null);
     const [ocrStatus, setOcrStatus] = useState("");
-    useEffect(() => {
-      setQIdx(0);
-      setTyped("");
-      setResult(null);
-      setInputMode("type");
-      setOcrStatus("");
-    }, [langId]);
     if (!words.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E2B\u0E49\u0E17\u0E27\u0E19\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49"));
-    const item = words[qIdx % words.length];
+    const item = words[qIdx];
     const runOcr = () => {
       if (!canvasEl) return;
       if (!window.Tesseract) {
@@ -3226,7 +2876,11 @@
       else if (grade === "almost") awardXp(8);
     };
     const next = () => {
-      setQIdx((i) => i + 1);
+      if (qIdx + 1 < words.length) setQIdx(qIdx + 1);
+      else {
+        setWords(dueWord(langId, srs));
+        setQIdx(0);
+      }
       setTyped("");
       setResult(null);
       setInputMode("type");
@@ -3263,6 +2917,9 @@
         onKeyDown: (e) => e.key === "Enter" && !result && check(),
         disabled: !!result,
         placeholder: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19..."),
+        autoCapitalize: "off",
+        autoCorrect: "off",
+        spellCheck: false,
         className: "input w-full"
       }
     ) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HandwritingCanvas, { onReady: setCanvasEl, height: 200 }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: runOcr, "data-k": "runOcr", className: "btn ghost sm" }, tx("\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), ocrStatus && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, txs(ocrStatus))), typed && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14:"), ' "', /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, typed), '"')), result && /* @__PURE__ */ React.createElement("div", { className: `mt-4 p-4 rounded-xl border ${result === "correct" ? "bg-green-50 border-green-100" : result === "almost" ? "bg-amber-50 border-amber-100" : "bg-red-50 border-red-100"}` }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700" }, tx("\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E04\u0E37\u0E2D"), " ", /* @__PURE__ */ React.createElement("strong", { "data-i18n-skip": true }, item.word), " (", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, item.thai), ")"), result !== "correct" && /* @__PURE__ */ React.createElement(SpellDiff, { typed, correct: item.word })), !result ? /* @__PURE__ */ React.createElement(
@@ -3510,6 +3167,16 @@
     if (!groups.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400", "data-k": "spell-empty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14"));
     return /* @__PURE__ */ React.createElement("div", { className: "space-y-5", "data-k": "spell-book" }, groups.map((g) => /* @__PURE__ */ React.createElement("section", { key: g.kind, "data-k": "spell-group", "data-kind": g.kind }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-2" }, /* @__PURE__ */ React.createElement("h3", { className: "text-base font-semibold text-gray-800" }, tx(SPELL_KIND_LABEL[g.kind]), " ", /* @__PURE__ */ React.createElement("span", { className: "badge", "data-k": "spell-count" }, tx("{w} \u0E04\u0E33 \xB7 {n} \u0E04\u0E23\u0E31\u0E49\u0E07", { w: g.n, n: g.total }))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "spell-drill-btn", onClick: () => setDrill(g.kind), className: "btn primary sm" }, tx("\u0E1D\u0E36\u0E01\u0E01\u0E25\u0E38\u0E48\u0E21\u0E19\u0E35\u0E49"))), /* @__PURE__ */ React.createElement("ul", { className: "list plain", "data-i18n-skip": true }, g.words.map((e) => /* @__PURE__ */ React.createElement("li", { key: e.lang + e.word, className: "list-row", "data-k": "spell-word" }, /* @__PURE__ */ React.createElement("span", { className: "flex-1 min-w-0 truncate font-mono" }, e.word), /* @__PURE__ */ React.createElement("span", { className: "badge" }, e.count, "\xD7"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "spell-del", onClick: () => remove(LangCalc.spell.keyOf(e.lang, e.word)), className: "btn ghost icon sm", "aria-label": tx("\u0E25\u0E1A") }, "\u2715")))))));
   }
+  const HISTORY_MODE_LABEL = { compose: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", srsCompose: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", translate: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32" };
+  function WritingHistoryPanel({ langId, writing }) {
+    const list = (Array.isArray(writing) ? writing : []).filter((r) => r && r.langId === langId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (!list.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400", "data-k": "history-empty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19"));
+    return /* @__PURE__ */ React.createElement("div", null, list.map((r, i) => {
+      const text = String(r.userText || "");
+      const ask = (String(r.prompt || "").match(/^(?:ประโยคไทยต้นฉบับ: (.*)|คำที่ต้องใช้: (.*?)\. ประโยคของฉัน:)/) || []).slice(1).find(Boolean);
+      return /* @__PURE__ */ React.createElement("details", { key: r.id || i, className: "lp-fold", "data-k": "history-item" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "block truncate", "data-i18n-skip": true }, text || "\u2014"), /* @__PURE__ */ React.createElement("span", { className: "block text-sm text-gray-500" }, tx(HISTORY_MODE_LABEL[r.subMode] || "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19"), r.createdAt ? " \xB7 " + fmtDateTime(r.createdAt) : "")), (r.grade === "correct" || r.grade === "wrong") && /* @__PURE__ */ React.createElement("span", { className: `badge ${r.grade === "correct" ? "ok" : "err"}` }, tx(r.grade === "correct" ? "\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07" : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2", "data-i18n-skip": true }, ask && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500" }, ask), /* @__PURE__ */ React.createElement("p", { className: "text-gray-800 whitespace-pre-wrap break-words", "data-k": "history-text" }, text), r.feedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-gray-50 border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap break-words leading-relaxed", "data-k": "history-feedback" }, String(r.feedback))));
+    }));
+  }
   function WritingView({ langId, setLangId, xp, setXp, srs, setSrs, writing, setWriting, startSub, onSub }) {
     const lang = LANGS[langId];
     const hasScript = langId === "lang-cn" || langId === "lang-jp" || langId === "lang-kr" || langId === "lang-en" || langId === "lang-yue" || langId === "lang-de" || langId === "lang-fr" || langId === "lang-it" || langId === "lang-es" || langId === "lang-pt" || langId === "lang-ru" || langId === "lang-in" || langId === "lang-ar" || langId === "lang-vn" || langId === "lang-my" || langId === "lang-mm" || langId === "lang-kh" || langId === "lang-la";
@@ -3519,7 +3186,8 @@
       { key: "srsCompose", label: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", Icon: ShuffleIcon, srsBased: true },
       { key: "dictation", label: "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19", Icon: EarIcon, srsBased: true },
       { key: "translate", label: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32", Icon: LanguagesSmallIcon },
-      ...LangCalc.spell.eligible(langId) ? [{ key: "spell", label: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14", Icon: SpellIcon }] : []
+      ...LangCalc.spell.eligible(langId) ? [{ key: "spell", label: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14", Icon: SpellIcon }] : [],
+      { key: "history", label: "\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19\u0E17\u0E35\u0E48\u0E1C\u0E48\u0E32\u0E19\u0E21\u0E32" }
     ];
     const [subMode, setSubMode] = useState(startSub || (hasScript ? "script" : "compose"));
     useSubReport(onSub, subMode);
@@ -3554,7 +3222,7 @@
         "aria-pressed": subMode === m.key
       },
       tx(m.label)
-    ))), /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-6" }, subMode === "script" && hasScript && (langId === "lang-kr" || langId === "lang-en" || langId === "lang-de" || langId === "lang-fr" || langId === "lang-it" || langId === "lang-es" || langId === "lang-pt" || langId === "lang-ru" || langId === "lang-in" || langId === "lang-ar" || langId === "lang-vn" || langId === "lang-my" || langId === "lang-mm" || langId === "lang-kh" || langId === "lang-la" ? /* @__PURE__ */ React.createElement(LetterPanel, { srs, recordSrs, awardXp, langId }) : /* @__PURE__ */ React.createElement(ScriptPanel, { srs, recordSrs, awardXp, langId })), subMode === "compose" && /* @__PURE__ */ React.createElement(ComposePanel, { langId, lang, awardXp, addWritingRecord }), subMode === "srsCompose" && /* @__PURE__ */ React.createElement(SrsComposePanel, { langId, lang, srs, recordSrs, awardXp, addWritingRecord }), subMode === "dictation" && /* @__PURE__ */ React.createElement(SrsDictationPanel, { langId, lang, srs, recordSrs, awardXp }), subMode === "translate" && /* @__PURE__ */ React.createElement(TranslatePanel, { langId, lang, awardXp, addWritingRecord }), subMode === "spell" && /* @__PURE__ */ React.createElement(SpellBookPanel, { langId, lang, awardXp }))));
+    ))), /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-6" }, subMode === "script" && hasScript && (langId === "lang-kr" || langId === "lang-en" || langId === "lang-de" || langId === "lang-fr" || langId === "lang-it" || langId === "lang-es" || langId === "lang-pt" || langId === "lang-ru" || langId === "lang-in" || langId === "lang-ar" || langId === "lang-vn" || langId === "lang-my" || langId === "lang-mm" || langId === "lang-kh" || langId === "lang-la" ? /* @__PURE__ */ React.createElement(LetterPanel, { srs, recordSrs, awardXp, langId }) : /* @__PURE__ */ React.createElement(ScriptPanel, { srs, recordSrs, awardXp, langId })), subMode === "compose" && /* @__PURE__ */ React.createElement(ComposePanel, { langId, lang, awardXp, addWritingRecord }), subMode === "srsCompose" && /* @__PURE__ */ React.createElement(SrsComposePanel, { key: langId, langId, lang, srs, recordSrs, awardXp, addWritingRecord }), subMode === "dictation" && /* @__PURE__ */ React.createElement(SrsDictationPanel, { key: langId, langId, lang, srs, recordSrs, awardXp }), subMode === "translate" && /* @__PURE__ */ React.createElement(TranslatePanel, { langId, lang, awardXp, addWritingRecord }), subMode === "spell" && /* @__PURE__ */ React.createElement(SpellBookPanel, { langId, lang, awardXp }), subMode === "history" && /* @__PURE__ */ React.createElement(WritingHistoryPanel, { langId, writing }))));
   }
   const BCT_VOCAB = [
     { word: "\u4F1A\u8BAE", pinyin: "hu\xECy\xEC", thai: "\u0E01\u0E32\u0E23\u0E1B\u0E23\u0E30\u0E0A\u0E38\u0E21" },

@@ -767,6 +767,13 @@
             'ภาษาอื่น': 'Other languages',
             'เลือกภาษา': 'Choose a language'
         });
+        // ── ฝึกเขียน: ชุดคำใหม่ + ประวัติงานเขียน
+        Object.assign(LP_EN, {
+            'เอาคำชุดใหม่': 'New words',
+            'งานเขียนที่ผ่านมา': 'Past writing',
+            'ยังไม่มีงานเขียน': 'No writing yet',
+            'ยังไม่ถูกต้อง': 'Not correct yet'
+        });
         const LANG_EN = { 'lang-en': 'English', 'lang-jp': 'Japanese', 'lang-cn': 'Mandarin Chinese', 'lang-yue': 'Cantonese', 'lang-kr': 'Korean',
             'lang-de': 'German', 'lang-in': 'Hindi', 'lang-fr': 'French', 'lang-it': 'Italian', 'lang-mm': 'Burmese', 'lang-kh': 'Khmer',
             'lang-la': 'Lao', 'lang-vn': 'Vietnamese', 'lang-my': 'Malay', 'lang-ar': 'Arabic', 'lang-es': 'Spanish', 'lang-pt': 'Portuguese (Brazil)',
@@ -1068,7 +1075,7 @@
         const RESUME_SUBS = {
             practice: { translate: 1, dictation: 1, flashcard: 1 },
             pack: { flashcard: 1, translate: 1, dictation: 1, cloze: 1, scramble: 1, pairs: 1, picword: 1, picpick: 1, picpairs: 1 },
-            writing: { script: 'ฝึกเขียนตัวอักษร', compose: 'แต่งประโยคอิสระ', srsCompose: 'แต่งจากคำที่ทวน', dictation: 'ฟังแล้วเขียน', translate: 'แปลไทย→ภาษา', spell: 'คำที่สะกดผิด' },
+            writing: { script: 'ฝึกเขียนตัวอักษร', compose: 'แต่งประโยคอิสระ', srsCompose: 'แต่งจากคำที่ทวน', dictation: 'ฟังแล้วเขียน', translate: 'แปลไทย→ภาษา', spell: 'คำที่สะกดผิด', history: 'งานเขียนที่ผ่านมา' },
             listen: { listening: 'ฟังเรื่องสั้น', shadowing: 'พูดตาม', subs: 'ซับไตเติล', roleplay: 'สนทนาสวมบทบาท', reader: 'อ่านจากข้อความ', daily: 'สรุปงานวันนี้', reading: 'อ่านเรื่องยาว', numbers: 'ตัวเลข-วันที่' },
         };
         // หน้าลูกแจ้งโหมดย่อยให้ App จดจุดล่าสุด (picked = ผู้ใช้เปลี่ยนโหมด ไม่ใช่ค่าตอนเปิดหน้า)
@@ -1543,21 +1550,14 @@
             });
             try { localStorage.setItem('tanot:learn:faces:lang', JSON.stringify({ v: 1, langs, cards })); } catch (e) {}
         }
-        function dueVocab(langId, srs) {
-            const now = Date.now();
-            return vocabPool(langId).filter(item => {
-                const rec = srs[item.key];
-                return !rec || (rec.dueAt || 0) <= now;
-            });
-        }
         // แยก vocabPool รวมออกเป็น 2 กอง — ใช้ใน ScriptPanel/LetterPanel (โหมด "ฝึกเขียน" ตัวอักษร/คำศัพท์
         // มีไอคอนสลับ 2 โหมดนี้ในตัว): (1) scriptPool = เฉพาะ "ตัวอักษร" (คีย์ลงท้าย ::script::) — โหมดนี้
         // ไม่กรองด้วยวันครบทวน (due date) เลย แสดงครบทุกตัวเสมอวนตามลำดับตัวอักษร เพราะเป็นชุดปิด/จำนวนจำกัด
         // ที่ผู้ใช้ต้องเขียนให้ครบ/คล่องก่อนตามที่ระบุ (ถ้ากรองด้วย due แบบ FSRS ปกติ พอ self-rate ไปสักตัว
         // ระบบจะเลื่อน due ออกไปอย่างน้อย 1 ชม. ทำให้ตัวอักษรหายจากคิวเร็วเกินไปในเซสชันเดียว ไม่ตรงจุดประสงค์
         // "เห็น/เขียนให้ครบทุกตัว") (2) wordPool = ส่วนที่เหลือ (คำศัพท์ทั่วไป ไม่รวมตัวอักษร) — โหมดนี้ยัง
-        // ใช้ due-based SRS ตามปกติ (เหมาะกับคำศัพท์ที่มีจำนวนมาก ต้องทวนแบบเว้นช่วง) — โหมดอื่นนอก
-        // ScriptPanel/LetterPanel (dictation/แต่งประโยค) ยังใช้ vocabPool/dueVocab เดิม (รวมทุกอย่าง) เหมือนเดิม
+        // ใช้ due-based SRS ตามปกติ (เหมาะกับคำศัพท์ที่มีจำนวนมาก ต้องทวนแบบเว้นช่วง) — "ฟังแล้วเขียน"
+        // และ "แต่งจากคำที่ทวน" ใช้ dueWord (เฉพาะคำศัพท์) เช่นกัน
         function scriptPool(langId) {
             return vocabPool(langId).filter(item => item.key.includes('::script::'));
         }
@@ -2770,7 +2770,11 @@
 
         // ── โหมด 3: แต่งประโยคจากคำศัพท์ที่กำลังทวน ────────────────────────────────────────
         function SrsComposePanel({ langId, lang, srs, recordSrs, awardXp, addWritingRecord }) {
-            const words = useMemo(() => dueVocab(langId, srs).slice(0, 5), [langId, srs]);
+            // ชุดคำตรึงไว้จนกว่าจะกดเอาชุดใหม่ — คะแนนที่ให้แล้วไม่เปลี่ยนคำบนจอ (WritingView ให้ key ตามภาษา)
+            const [words, setWords] = useState(() => dueWord(langId, srs).slice(0, 5));
+            const seen = useRef(new Set(words.map(w => w.key))); // คำที่ขึ้นจอแล้ว — ชุดใหม่เลือกคำที่ยังไม่ขึ้นก่อน
+            const rewarded = useRef(new Set()); // คำที่ได้ XP/คะแนนการ์ดแล้ว — ตรวจซ้ำไม่ได้ซ้ำ
+            const spelled = useRef(new Set()); // คำสะกดผิดที่จดเข้าสมุดแล้ว
             const [text, setText] = useState('');
             const [checked, setChecked] = useState(null);
             const [aiFeedback, setAiFeedback] = useState('');
@@ -2781,8 +2785,6 @@
             const [inputMode, setInputMode] = useState('type'); // 'type' | 'write'
             const [canvasEl, setCanvasEl] = useState(null);
             const [ocrStatus, setOcrStatus] = useState('');
-
-            useEffect(() => { setText(''); setChecked(null); setAiFeedback(''); setAiStatus(''); setInputMode('type'); setOcrStatus(''); }, [langId]);
 
             if (!words.length) return <p className="text-sm text-gray-400">{tx('ยังไม่มีคำศัพท์ให้ทวนตอนนี้')}</p>;
 
@@ -2806,10 +2808,21 @@
                 const norm = normalizeAnswer(text);
                 const results = words.map(w => ({ ...w, used: norm.includes(normalizeAnswer(w.word)) }));
                 setChecked(results);
-                recordSpellPairs(langId, LangCalc.spell.nearIn(words.map(w => w.word), text));
-                results.forEach(r => { if (r.used) recordSrs(r.key, 3); });
-                const usedCount = results.filter(r => r.used).length;
-                if (usedCount > 0) awardXp(usedCount * 5);
+                const pairs = LangCalc.spell.nearIn(words.map(w => w.word), text).filter(p => !spelled.current.has(p.word + '|' + p.typed));
+                pairs.forEach(p => spelled.current.add(p.word + '|' + p.typed));
+                recordSpellPairs(langId, pairs);
+                const fresh = results.filter(r => r.used && !rewarded.current.has(r.key));
+                fresh.forEach(r => { rewarded.current.add(r.key); recordSrs(r.key, 3); });
+                if (fresh.length) awardXp(fresh.length * 5);
+            };
+
+            const newWords = () => {
+                const due = dueWord(langId, srs);
+                let pool = due.filter(w => !seen.current.has(w.key));
+                if (!pool.length) { seen.current = new Set(words.map(w => w.key)); pool = due.filter(w => !seen.current.has(w.key)); }
+                const picked = (pool.length ? pool : due).slice(0, 5);
+                picked.forEach(w => seen.current.add(w.key));
+                setWords(picked); setText(''); setChecked(null); setAiFeedback(''); setAiStatus(''); setInputMode('type'); setOcrStatus('');
             };
 
             const checkWithAi = () => {
@@ -2856,6 +2869,7 @@
                             );
                         })}
                     </div>
+                    <button type="button" data-k="newWords" onClick={newWords} disabled={aiStatus === 'loading'} className="btn ghost sm"><ShuffleIcon /> {tx('เอาคำชุดใหม่')}</button>
                     </div>
                     <div className="segmented mb-2">
                         <button type="button" onClick={() => setInputMode('type')} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
@@ -2898,7 +2912,8 @@
 
         // ── โหมด 4: เขียนตามคำบอกจากคำที่กำลังทวน (Dictation, SRS-sourced) ─────────────────
         function SrsDictationPanel({ langId, lang, srs, recordSrs, awardXp }) {
-            const words = useMemo(() => dueVocab(langId, srs), [langId, srs]);
+            // คิวตรึงต่อรอบ: เฉลยต้องเป็นคำที่เพิ่งได้ยิน และไม่ข้ามคำ — หมดคิวแล้วจึงดึงใหม่ (WritingView ให้ key ตามภาษา)
+            const [words, setWords] = useState(() => dueWord(langId, srs));
             const [qIdx, setQIdx] = useState(0);
             const [typed, setTyped] = useState('');
             const [result, setResult] = useState(null);
@@ -2908,10 +2923,8 @@
             const [canvasEl, setCanvasEl] = useState(null);
             const [ocrStatus, setOcrStatus] = useState('');
 
-            useEffect(() => { setQIdx(0); setTyped(''); setResult(null); setInputMode('type'); setOcrStatus(''); }, [langId]);
-
             if (!words.length) return <p className="text-sm text-gray-400">{tx('ยังไม่มีคำศัพท์ให้ทวนตอนนี้')}</p>;
-            const item = words[qIdx % words.length];
+            const item = words[qIdx];
 
             const runOcr = () => {
                 if (!canvasEl) return;
@@ -2937,7 +2950,11 @@
                 if (grade === 'correct') awardXp(15);
                 else if (grade === 'almost') awardXp(8);
             };
-            const next = () => { setQIdx(i => i + 1); setTyped(''); setResult(null); setInputMode('type'); setOcrStatus(''); };
+            const next = () => {
+                if (qIdx + 1 < words.length) setQIdx(qIdx + 1);
+                else { setWords(dueWord(langId, srs)); setQIdx(0); }
+                setTyped(''); setResult(null); setInputMode('type'); setOcrStatus('');
+            };
 
             return (
                 <div className="lp-stage">
@@ -2954,7 +2971,7 @@
 
                     {inputMode === 'type' ? (
                         <input data-k="dictInput" value={typed} onChange={e => setTyped(e.target.value)} onKeyDown={e => e.key === 'Enter' && !result && check()}
-                            disabled={!!result} placeholder={tx('พิมพ์คำที่ได้ยิน...')}
+                            disabled={!!result} placeholder={tx('พิมพ์คำที่ได้ยิน...')} autoCapitalize="off" autoCorrect="off" spellCheck={false}
                             className="input w-full" />
                     ) : (
                         <div>
@@ -3207,13 +3224,45 @@
             );
         }
 
+        // ── งานเขียนที่ผ่านมา: อ่านจาก writing เดิม (lang-practice:writing) เฉพาะภาษานี้ ล่าสุดก่อน · ระเบียนเก่าอาจขาดฟิลด์ ──
+        const HISTORY_MODE_LABEL = { compose: 'แต่งประโยคอิสระ', srsCompose: 'แต่งจากคำที่ทวน', translate: 'แปลไทย→ภาษา' };
+        function WritingHistoryPanel({ langId, writing }) {
+            const list = (Array.isArray(writing) ? writing : [])
+                .filter(r => r && r.langId === langId)
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (!list.length) return <p className="text-sm text-gray-400" data-k="history-empty">{tx('ยังไม่มีงานเขียน')}</p>;
+            return (
+                <div>
+                    {list.map((r, i) => {
+                        const text = String(r.userText || '');
+                        // โจทย์ของรายการ (ประโยคไทยต้นฉบับ / คำที่ต้องใช้) อยู่ในบรรทัดแรกของ prompt ที่ส่ง AI
+                        const ask = (String(r.prompt || '').match(/^(?:ประโยคไทยต้นฉบับ: (.*)|คำที่ต้องใช้: (.*?)\. ประโยคของฉัน:)/) || []).slice(1).find(Boolean);
+                        return (
+                            <details key={r.id || i} className="lp-fold" data-k="history-item">
+                                <summary>
+                                    <span className="flex-1 min-w-0">
+                                        <span className="block truncate" data-i18n-skip>{text || '—'}</span>
+                                        <span className="block text-sm text-gray-500">{tx(HISTORY_MODE_LABEL[r.subMode] || 'ฝึกเขียน')}{r.createdAt ? ' · ' + fmtDateTime(r.createdAt) : ''}</span>
+                                    </span>
+                                    {(r.grade === 'correct' || r.grade === 'wrong') && <span className={`badge ${r.grade === 'correct' ? 'ok' : 'err'}`}>{tx(r.grade === 'correct' ? 'ถูกต้อง' : 'ยังไม่ถูกต้อง')}</span>}
+                                </summary>
+                                <div className="space-y-2" data-i18n-skip>
+                                    {ask && <p className="text-sm text-gray-500">{ask}</p>}
+                                    <p className="text-gray-800 whitespace-pre-wrap break-words" data-k="history-text">{text}</p>
+                                    {r.feedback && <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap break-words leading-relaxed" data-k="history-feedback">{String(r.feedback)}</div>}
+                                </div>
+                            </details>
+                        );
+                    })}
+                </div>
+            );
+        }
+
         // ── shell ของหน้า "ฝึกเขียน" — เลือกภาษา + สลับโหมดย่อย 5 แบบ ──────────────────────
         function WritingView({ langId, setLangId, xp, setXp, srs, setSrs, writing, setWriting, startSub, onSub }) {
             const lang = LANGS[langId];
             const hasScript = langId === 'lang-cn' || langId === 'lang-jp' || langId === 'lang-kr' || langId === 'lang-en' || langId === 'lang-yue' || langId === 'lang-de' || langId === 'lang-fr' || langId === 'lang-it' || langId === 'lang-es' || langId === 'lang-pt' || langId === 'lang-ru' || langId === 'lang-in' || langId === 'lang-ar' || langId === 'lang-vn' || langId === 'lang-my' || langId === 'lang-mm' || langId === 'lang-kh' || langId === 'lang-la';
-            // srsBased: true = โหมดนี้ดึงคิวจาก dueVocab(langId, srs) เหมือนกันหมด (ใช้ pool เดียวกันจริงๆ
-            // ไม่ได้แยกคิวกันคนละโหมด — ทวนคำไหนในโหมดไหนก็ตัดออกจากคิวของอีก 2 โหมดด้วย) เลยโชว์
-            // due-badge ตัวเลขเดียวกันได้ทั้ง 3 ปุ่มอย่างถูกต้อง ไม่ใช่ค่าคนละชุดที่บังเอิญเท่ากัน
+            // srsBased: โหมดที่ให้คะแนนการ์ด FSRS
             const SUB_MODES = [
                 ...(hasScript ? [{ key: 'script', label: 'ฝึกเขียนตัวอักษร', Icon: BrushIcon, srsBased: true }] : []),
                 { key: 'compose', label: 'แต่งประโยคอิสระ', Icon: PenToolIcon },
@@ -3221,6 +3270,7 @@
                 { key: 'dictation', label: 'ฟังแล้วเขียน', Icon: EarIcon, srsBased: true },
                 { key: 'translate', label: 'แปลไทย→ภาษา', Icon: LanguagesSmallIcon },
                 ...(LangCalc.spell.eligible(langId) ? [{ key: 'spell', label: 'คำที่สะกดผิด', Icon: SpellIcon }] : []),
+                { key: 'history', label: 'งานเขียนที่ผ่านมา' },
             ];
             const [subMode, setSubMode] = useState(startSub || (hasScript ? 'script' : 'compose'));
             useSubReport(onSub, subMode);
@@ -3277,10 +3327,11 @@
                                     : <ScriptPanel srs={srs} recordSrs={recordSrs} awardXp={awardXp} langId={langId} />
                             )}
                             {subMode === 'compose' && <ComposePanel langId={langId} lang={lang} awardXp={awardXp} addWritingRecord={addWritingRecord} />}
-                            {subMode === 'srsCompose' && <SrsComposePanel langId={langId} lang={lang} srs={srs} recordSrs={recordSrs} awardXp={awardXp} addWritingRecord={addWritingRecord} />}
-                            {subMode === 'dictation' && <SrsDictationPanel langId={langId} lang={lang} srs={srs} recordSrs={recordSrs} awardXp={awardXp} />}
+                            {subMode === 'srsCompose' && <SrsComposePanel key={langId} langId={langId} lang={lang} srs={srs} recordSrs={recordSrs} awardXp={awardXp} addWritingRecord={addWritingRecord} />}
+                            {subMode === 'dictation' && <SrsDictationPanel key={langId} langId={langId} lang={lang} srs={srs} recordSrs={recordSrs} awardXp={awardXp} />}
                             {subMode === 'translate' && <TranslatePanel langId={langId} lang={lang} awardXp={awardXp} addWritingRecord={addWritingRecord} />}
                             {subMode === 'spell' && <SpellBookPanel langId={langId} lang={lang} awardXp={awardXp} />}
+                            {subMode === 'history' && <WritingHistoryPanel langId={langId} writing={writing} />}
                         </div>
                     </div>
                 </div>
