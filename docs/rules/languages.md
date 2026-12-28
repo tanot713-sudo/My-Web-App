@@ -107,3 +107,21 @@
 - **hanzi-writer** (จีน/ญี่ปุ่น/กวางตุ้ง) ฟัง touch เองและพังเมื่อมีฝ่ามือหรือ `touchcancel` → ตอนลองเขียนกันอีเวนต์จริงไว้ แล้วส่งเส้นเป็น `MouseEvent` ที่มี `tanotPen` เข้าไปแทน; ใช้ `_quiz._userStroke` ภายในของ 3.5 — อัปเดตไลบรารีต้องรันเทสต์นี้
 - เส้นที่กำลังลากวาดลง DOM/canvas ตรงๆ ไม่ผ่าน state · โน้ตลายมือบันทึก 0.6 วิ หลังหยุดเขียน และทันทีเมื่อออกจากช่อง/หน้า/พับจอ
 - ขีดที่สั้นกว่า 8 หน่วย (จุดของ Ä Ö Ü i Ё) แตะตรงตำแหน่งก็ผ่าน
+
+### ลำดับขีด (`lang-strokes.js` → `window.LANG_STROKES`, `tools/lang-strokes/`, `tests/lang-strokes.spec.js`)
+- `LANG_STROKES[langId][ตัวอักษรเดี่ยว] = [{ points: [[x,y],…] }, …]` พิกัด 0–100 ลำดับในรายการ = ลำดับขีด, จุดแรก = จุดเริ่ม, จุด (ของ i ä ё) = ขีดยาวไม่ถึง 1 หน่วย · ภาษาละตินใช้ตัวเดียวกันอ้างชุดเดียวกัน
+- **ไม่มีคีย์ = ไม่มีหลักฐานลำดับขีด** → ใช้แบบลากตามเงา ห้ามเติมจากการเดา (เคยเดาแล้วผิด 32 จาก 60) · รายชื่อ: `MISSING` ใน `recipes.py`
+- ไฟล์นี้สร้างจาก `tools/lang-strokes/build.py` (วิธีรันใน README ของโฟลเดอร์) ห้ามแก้ด้วยมือ
+- ทรงตัวละติน/ซีริลลิก = เส้นกลางของฟอนต์ **Andika** (a, g ชั้นเดียวแบบลายมือ ไม่ใช่ทรง Overpass ของหน้า) เงาในช่องเขียนต้องวาดจาก `points` เส้นหนา (~6.8 หน่วยสำหรับละติน/รัสเซีย) หรือจาก Andika กรอบ `x = 50 + (ux − กึ่งกลาง)·0.0355`, `y = 74 − uy·0.0355` ไม่งั้นเงากับจุดตรวจไม่ตรงกัน
+- ข้อมูลเดิมใน `languages.html` (`*-stroke-path-data`) ยังอยู่แต่มีที่ผิด: O/Q/О และ o ของเวียดนามวนตามเข็ม, B/Б/В ลากเสาขึ้น, Ш ลากฐานขวาไปซ้าย, ㅘ ขาดขีดสั้น 1 ขีด, เส้นเกาหลีเป็นลูกศรกำกับ (ต่อกันไม่เป็นรูปตัว) → ใช้ `LANG_STROKES` ก่อนเสมอ
+
+| กลุ่ม | แหล่งลำดับ/ทิศ | ระดับหลักฐาน |
+|---|---|---|
+| ละติน A–Z a–z จุดเริ่มและทิศของขีดแรก | ฟอนต์ **Edu AU VIC WA NT Arrows** (OFL, ลายมือโรงเรียนรัฐออสเตรเลีย มีจุดเริ่มและลูกศรใน glyph) [@fontsource/edu-au-vic-wa-nt-arrows](https://www.npmjs.com/package/@fontsource/edu-au-vic-wa-nt-arrows) | เปิดดูเองทุกตัว |
+| ละติน ขีดถัดไป (f i j k t x y, A B D–H K P–R T Y) | "Verbal Path for the Formation of Letters" [Smekens](https://www.smekenseducation.com/wp-content/uploads/bsk-pdf-manager/2020/06/Verbal_Directions_for_Letter_Formation_2.pdf), Appendix Q [Scholastic](https://www.scholastic.com/content/dam/PostPurchase/The_Next_Step_Forward_in_Word_Study_and_Phonics/Verbal_Directions_for_Teaching_Letter_Formation.pdf) + หลัก "ซ้ายไปขวา บนลงล่าง" ของ [Grundschulverband](https://grundschulverband.de/wp-content/uploads/2017/03/grundschrift-spezial.pdf) | อ่านจากข้อความที่ตัวค้นเว็บดึงมา (โฮสต์ถูกบล็อก ไม่ได้เปิดไฟล์เอง) |
+| เครื่องหมายเหนือ/ใต้ตัว (é ñ ä ç …) | ตัวฐานก่อน แล้วเครื่องหมาย: [แผ่นฝึก é è ê](https://www.lessoncraftstudio.com/fr/worksheets/ecriture-des-minuscules-accentuees) · ทิศตามหลักของ Grundschulverband | ข้อความจากตัวค้น · ทิศของ acute ขัดกัน (แผ่นฝรั่งเศสว่าลากขึ้น) เลือกบนลงล่าง · ขีดสั้นมาก ตัวตรวจผ่านทั้งสองทิศ |
+| เวียดนาม a ă â d đ g q (วงปิด + เสา = คนละขีด) | [Nét Việt](https://www.trungtamnetviet.edu.vn/post/cach-viet-chu-q-thuong-cao-4-o-ly), [ChuDep](https://chudep.com.vn/cach-viet-chu-d-thuong-va-hoa.html) · ตัวอื่นใช้ชุดละติน | ข้อความจากตัวค้น |
+| รัสเซีย (ตัวใหญ่ และตัวเล็กที่ทรงเดียวกัน) | ตารางลำดับเส้นรายตัวและกฎ "เส้นตรงบนลงล่าง คานซ้ายไปขวา วงเริ่มบน" ของ [natalirepik.ru](https://natalirepik.ru/blog/pechatnye-bukvy-dlya-doshkolnikov/) · а е о с х у = ชุดละติน | ข้อความจากตัวค้น แหล่งเดียว |
+| เกาหลี 40 ตัว | [hangul-writer](https://www.npmjs.com/package/hangul-writer) (MIT, เทียบกับ Adam Stone แล้ว) · ㅈ ㅊ ㅉ ลากหัวกับขาซ้ายเป็นขีดเดียวตามภาพ Adam Stone ที่หน้านี้แสดง | เปิดดูเองทุกตัว |
+- ขาด: เยอรมัน `ß` · รัสเซีย `И Й и й` (ลำดับมี แต่ทิศเส้นทแยงไม่มีแหล่งระบุ) `б` (แหล่งขัดกัน: วงก่อน กับเสาก่อน) · เวียดนาม `ơ ư` (ทิศหางไม่มีแหล่งระบุ)
+- ㅈ ㅊ ㅉ แบบสามขีด (หัวแยก) ก็มีสอน — ถ้าเปลี่ยนต้องเปลี่ยนภาพ Adam Stone ด้วย
