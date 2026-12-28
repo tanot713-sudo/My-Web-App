@@ -77,6 +77,10 @@ function loadPipeline(modelId, device, onProgress, jobId) {
       configureOnnxWasmPaths(r[0].env);
       if (self.TanotMediaModels) self.TanotMediaModels.useHfProxy(r[0].env); // โมเดลของ Tanotfin โหลดผ่าน /api/hf/ (media-models.js)
       return r[0].pipeline('text-to-speech', modelId, r[1]);
+    }).then(function (synth) {
+      var tok = synth && synth.tokenizer && synth.tokenizer._tokenizerJSON;
+      if (tok && self.TanotMediaModels) self.TanotMediaModels.fixTokenizerRegex(tok.normalizer);
+      return synth;
     });
     pipelinePromiseByModel[key].then(function () {
       self.postMessage({ type: 'pipeline-ready', jobId: jobId, modelId: modelId, device: device });
