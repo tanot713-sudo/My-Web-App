@@ -32,9 +32,9 @@ class Strike extends Game {
     if (id === 'guard') { if (this.duel) { if (d) this.me.gt = this.t - (this.me.gu0 || -9) < .28 ? -9 : this.t; else this.me.gu0 = this.t; } this.me.grd = d; return; } if (id === 'slip') { if (d && !this.me.act && this.t > (this.me.ls || 0)) { this.me.slip = this.t + .42; this.me.ls = this.t + .75; this.me.to('slip', .1); this.after(.4, () => { if (!this.me.act) this.me.to(this.gd, .16); }); } return; } if (this.duel) { if (d) this.want1(id === 'power' ? FIN : this.mv.find((m) => m[0] === id)); return; } if (d) this.go(this.me, this.mv.find((m) => m[0] === id));
   }
   /* ── คอมโบ การ์ดเป๊ะ หมัดเด็ด (มวยสากล) ── */
-  /** กดระหว่างออกหมัดหรือเซ: จำไว้หนึ่งหมัดแล้วออกทันทีที่ว่าง (ดู step) */
+  /** กดระหว่างออกหมัด: จำไว้หนึ่งหมัดแล้วออกทันทีที่ว่าง (ดู step) · ตอนเซไม่จำ ไม่งั้นหมัดที่กดรัวจะสวนทันทีที่หายเซและตัดคอมโบคู่ชกทุกครั้ง */
   get finisher() { return FIN; }
-  want1(m) { const a = this.me; if (m === FIN && !this.full(0)) return; if (a.act || a.stun > this.t) this.buf = { m, t: this.t + .6 }; else this.go(a, m); }
+  want1(m) { const a = this.me; if (m === FIN && !this.full(0)) return; if (a.act) this.buf = { m, t: this.t + .6 }; else this.go(a, m); }
   powerTip() { this.tip('power', 'เกจเต็มแล้ว กดหมัดเด็ดตอนคู่ชกพลาดหรือเซ', 'Meter full. Throw the finisher when they miss or stagger'); }
   /** เริ่มง้างหมัดเด็ด: เสียเกจทันที · คู่แข่งที่ว่างอยู่มีสิทธิ์อ่านออก */
   windup(f, o) {
@@ -42,7 +42,7 @@ class Strike extends Game {
     const q = Math.random(), a = LV(this.lv, .12, .2, .28); if (q < a) { o.fr = this.t + 1; o.grd = true; o.gu = this.t + 1; } else if (q < a + LV(this.lv, .22, .32, .42)) { o.grd = true; o.gu = this.t + 1; }
   }
   /** ป้ายคำเด้งอยู่ข้างไหล่ด้านนอก ไม่บังหัวและไม่ไปซ้อนป้ายคะแนนบนจอเตี้ย */
-  pop(v, s, k) { if (this.duel) { v = v.clone(); v.x += v.x < (this.me.x + this.ai.x) / 2 ? -.5 : .5; v.y -= .5; } super.pop(v, s, k); }
+  pop(v, s, k) { if (this.duel) { v = v.clone(); v.x += v.x < (this.me.x + this.ai.x) / 2 ? -.5 : .5; v.y -= .5; if (this.tl && this.tl.m === FIN) v.x = this.me.x - .5; } super.pop(v, s, k); }
   /** หมัดไม่เข้าเป้าเต็มๆ · คืน true = จบแล้ว ไม่ต้องคิดแรง */
   parry(f, o, m) {
     const my = !f.i, at = o.headTop().add(new T.Vector3(0, .25, 0)), fin = m === FIN; const kd = my ? 'bad' : 'ok';
@@ -92,8 +92,8 @@ class Strike extends Game {
     this.stepMen(dt); const m = (me.x + ai.x) / 2, g = Math.max(1.2, this.gap()); this.cx = lerp(this.cx, m, 1 - Math.exp(-dt * 5)); this.stage.aim([this.cx, 1.55, 3.15 + g * .55], [this.cx, .98, 0]);
   }
   brain(dt, g) {
-    const a = this.ai, me = this.me; a.vx = 0; if (a.stun > this.t) { if (this.tl) { this.tl = null; this.cue(null); } return; } if (a.act && !this.tl) return; if (this.tl) { const k = (this.tl.t - this.t) / this.tl.d; this.cue(a.headTop().add(new T.Vector3(-.1, .1, 0)), Math.max(0, k) * 1.4, null, this.tl.m === FIN ? 'danger big' : 'danger'); if (this.tl.m === FIN) this.tip('block', 'วงแดงใหญ่คือหมัดเด็ด กดการ์ดก่อนวงหดถึงกลาง หรือกดหลบ', 'The big red ring is a finisher. Guard just before it closes, or slip'); if (this.tl.go) { if (k <= 0 || !a.act) { this.tl = null; this.cue(null); } } else if (this.tl.t - this.t <= a.hitTime(this.tl.m[0])) { const m = this.tl.m; this.tl.go = 1; this.go(a, m); if (!a.act) { this.tl = null; this.cue(null); } this.nx = this.t + rnd(...LV(this.lv, [1.1, 2.1], [.75, 1.5], [.45, 1.05])); if (Math.random() < LV(this.lv, .1, .3, .45)) this.nx = this.t + .5; } return; }
-    const w = this.duel && this.full(1) ? FIN : this.want || (this.want = this.mv[Math.floor(Math.random() * this.mv.length)]), far = w[3] - .1; if (g > far) a.vx = -LV(this.lv, .9, 1.15, 1.35); else if (g < .7 && w[3] > 1.2) a.vx = .9; if (me.open > this.t + 1 && g < 1 && Math.random() < dt) a.vx = 1.2; if (this.t > this.nx && g <= far && a.st > 25) { const d = (w === FIN ? LV(this.lv, .5, .4, .32) : LV(this.lv, .5, .38, .28)) + a.hitTime(w[0]); this.tl = { t: this.t + d, d, m: w }; this.want = null; }
+    const a = this.ai, me = this.me; a.vx = 0; if (a.stun > this.t) { if (this.tl) { this.tl = null; this.cue(null); } return; } if (a.act && !this.tl) return; if (this.tl) { const k = (this.tl.t - this.t) / this.tl.d; const at = a.headTop().add(new T.Vector3(-.1, .1, 0)); if (this.duel) at.set(a.x + .12, 1.02, 0); this.cue(at, Math.max(0, k) * (this.tl.m === FIN ? .8 : 1.4), null, this.tl.m === FIN ? 'danger big' : 'danger'); if (this.tl.m === FIN) this.tip('block', 'วงแดงใหญ่คือหมัดเด็ด กดการ์ดก่อนวงหดถึงกลาง หรือกดหลบ', 'The big red ring is a finisher. Guard just before it closes, or slip'); if (this.tl.go) { if (k <= 0 || !a.act) { this.tl = null; this.cue(null); } } else if (this.tl.t - this.t <= a.hitTime(this.tl.m[0])) { const m = this.tl.m; this.tl.go = 1; this.go(a, m); if (!a.act) { this.tl = null; this.cue(null); } this.nx = this.t + rnd(...LV(this.lv, [1.1, 2.1], [.75, 1.5], [.45, 1.05])); if (Math.random() < LV(this.lv, .1, .3, .45)) this.nx = this.t + .5; } return; }
+    const w = this.duel && this.full(1) ? FIN : this.want || (this.want = this.mv[Math.floor(Math.random() * this.mv.length)]), far = w[3] - .1; if (g > far) a.vx = -LV(this.lv, .9, 1.15, 1.35); else if (g < .7 && w[3] > 1.2) a.vx = .9; if (me.open > this.t + 1 && g < 1 && Math.random() < dt) a.vx = 1.2; if (this.t > this.nx && g <= far && a.st > 25) { const d = (w === FIN ? LV(this.lv, .5, .4, .32) : LV(this.lv, .5, .38, .28)) + a.hitTime(w[0]); this.tl = { t: this.t + d, d, m: w }; this.want = null; if (w === FIN) this.duel.pop = null; }
   }
 }
 
