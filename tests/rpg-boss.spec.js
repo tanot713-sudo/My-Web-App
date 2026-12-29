@@ -161,3 +161,54 @@ test('มอนธรรมดา 5 ชนิด: ตีปกติกับท
   }
   expect(errors).toEqual([]);
 });
+
+test('เปิดหน้าต่างระหว่างง้าง: จังหวะฟาดกับเอฟเฟกต์หยุดนิ่ง ปิดแล้วเดินต่อจนฟาดครบเวลาเดิม (บอสและตัวแรร์)', async ({ page }) => {
+  test.setTimeout(150000);
+  /** @type {string[]} */ const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.setViewportSize({ width: 1100, height: 760 });
+  await page.goto('/rpg.html?debug=1');
+  await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
+  await page.waitForFunction(() => !/** @type {any} */ (window).__rpgDebug.scene().load.isLoading());
+  await page.addScriptTag({ path: path.join(__dirname, 'fixtures', 'rpg-driver.js') });
+  await page.waitForFunction(() => /** @type {any} */ (window).T.ready);
+  await page.evaluate(() => {
+    const T = /** @type {any} */ (window).T, D = T.D; T.target(null); T.pics = []; T.hurt = 0;
+    const add = T.scene.add, image = add.image, text = add.text;
+    add.image = function (/** @type {any[]} */ ...a) { const o = image.apply(this, a); if (/^fx_/.test(a[2])) T.pics.push(o); return o; };
+    add.text = function (/** @type {any[]} */ ...a) { if (/^-\d/.test(a[2])) T.hurt++; return text.apply(this, a); };
+    T.fresh = (/** @type {any} */ m) => {
+      m.nextAtk = 1e18; T.run(3000, 50); for (const o of D.monsters()) if (o !== m) { o.alive = false; o.respawnAt = 1e18; }
+      Object.assign(m, { alive: true, hp: 1e6, maxHp: 1e6, x: m.homeX, y: m.homeY, nextAtk: 1e18, atkUntil: 0, stunUntil: 0, stunRes: 0, telegraphing: false }); D.tp(m.x + 0.9, m.y); T.run(300);
+      Object.assign(m, { x: m.homeX, y: m.homeY }); D.tp(m.x + 0.9, m.y); D.chars().hp = 1e4; T.pics.length = 0; T.hurt = 0;
+    };
+    T.B = D.monsters().find((/** @type {any} */ m) => m.art === 'boss_badlands'); T.M = D.monsters().find((/** @type {any} */ m) => m.kind === 'naga' && !m.boss);
+    T.fresh(T.B);
+  });
+  await page.waitForFunction(() => { const T = /** @type {any} */ (window).T; T.step(16); return T.B.artOn && T.scene.textures.exists('fx_boss_badlands'); });
+  const r = await page.evaluate(() => {
+    const T = /** @type {any} */ (window).T, D = T.D, out = /** @type {any} */ ({});
+    const live = () => T.pics.filter((/** @type {any} */ o) => o.scene), snap = () => JSON.stringify(live().map((/** @type {any} */ o) => [o.frame.name, o.x, o.y, o.alpha, o.scaleX, o.scaleY, o.rotation]));
+    const wins = /** @type {any} */ ({ panel: [() => D.panels.shop(), () => D.panels.close()], bag: [() => /** @type {any} */ (document.querySelector('.rpg-open')).click(), () => /** @type {any} */ (document.querySelector('.hw.open [data-k="close"]')).click()] });
+    for (const [id, m, p, win, wind] of /** @type {any[]} */ ([['boss slam', T.B, 'slam', 'panel', 1000], ['boss sweep', T.B, 'sweep', 'bag', 1000], ['rare slam', T.M, 'slam', 'panel', 850]])) {
+      T.fresh(m); const t0 = T.now(); D.telegraph(m, p); m.nextAtk = 1e18; T.run(400); // ไม่ให้ตีปกติครั้งถัดไปมาปนกับการนับ
+      const o = /** @type {any} */ ({ wind }); wins[win][0](); T.step(16); o.pics = live().length; const a = snap(), t1 = T.now(), left = m.strikeAt - t1;
+      T.run(5000); o.still = snap() === a; o.hurtHeld = T.hurt; o.tele = m.telegraphing; o.clock = Math.round(m.strikeAt - T.now() - left); const held = T.now() - t1;
+      wins[win][1](); T.run(100); o.moves = snap() !== a; T.until(() => T.hurt, 2000, 8); o.hitAt = T.now() - t0 - held;
+      T.run(3000); o.hits = T.hurt; o.after = live().filter((/** @type {any} */ q) => /^(warn|yak|rent|cliff|score|reap|maul|coal)|_[ptsu]\d?_/.test(q.frame.name)).length;
+      out[id] = o;
+    }
+    return out;
+  });
+  for (const [k, o] of Object.entries(r)) {
+    expect(o.pics, k + ' มีวงเตือนอยู่').toBeGreaterThan(0);
+    expect([o.still, o.hurtHeld, o.tele], k + ' ระหว่างเปิดหน้าต่าง').toEqual([true, 0, true]);
+    expect(Math.abs(o.clock), k + ' เวลาฟาดเลื่อนตาม').toBeLessThanOrEqual(1);
+    expect(o.moves, k + ' ปิดแล้วเอฟเฟกต์เดินต่อ').toBe(true);
+    expect(o.hitAt, k + ' ง้างครบเวลาเดิม').toBeGreaterThanOrEqual(o.wind - 20); expect(o.hitAt, k).toBeLessThan(o.wind + 80);
+    expect([o.hits, o.after], k + ' ฟาดครั้งเดียว ภาพคืนหมด').toEqual([1, 0]);
+  }
+  expect(errors).toEqual([]);
+});
