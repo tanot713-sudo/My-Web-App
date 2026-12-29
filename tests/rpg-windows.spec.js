@@ -107,7 +107,11 @@ for (const mode of ['touch', 'desk']) test.describe('G4 ' + (mode === 'touch' ? 
     expect(Math.hypot(sx - rx, sy - ry), 'ฤๅษีต้องยืนห่างร้านค้า').toBeGreaterThan(80);
 
     // ต้นไม้/อาคารที่อยู่หน้าตัวละครตรงศิลาแผนที่ต้องจางลง (กรอบภาพคลุมตัวและวาดทับ) · ภาพจาก assets/rpg/env ชื่ออยู่ที่เฟรม ไม่ใช่ texture
-    await ev(() => window.__rpgDebug.tp(5.6, 23.4)); await frames();
+    await ev(() => { // ยืนหลังต้นใหญ่ต้นแรกที่เดินไปถึงได้
+      const D = window.__rpgDebug, o = D.iso(0, 0), t = D.scene().children.list.concat(D.parked()).filter((i) => i.type === 'Image' && i.frame.name === 'tree_large')
+        .map((i) => { const a = (i.x - o.x) / 32, b = (i.y - o.y) / 16; return [(a + b) / 2 - 1.4, (b - a) / 2 - 1.4]; }).find(([x, y]) => x > 2 && y > 2 && !D.solid(x, y));
+      D.tp(t[0], t[1]);
+    }); await frames();
     const covering = () => ev(() => { const D = window.__rpgDebug, [gx, gy] = D.me(), p = D.iso(gx, gy), px = p.x, py = p.y - 8, depth = (gx + gy) * 10;
       return D.scene().children.list.concat(D.parked()).filter((o) => o.type === 'Image' && o.visible && [o.texture.key, o.frame.name].some((k) => /^(tree_|house|home|blacksmith|stables|barracks|archery)/.test(k)) && o.depth > depth && o.getBounds().contains(px, py)).map((o) => o.alpha); });
     expect((await covering()).length).toBeGreaterThan(0);

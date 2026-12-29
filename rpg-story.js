@@ -94,6 +94,14 @@
     l_forge: {"choices":[{"to":null,"set":["a1_forge"]}]},
     l_forge_done: {"choices":[{"to":null,"claim":"q10_forge"}]},
     t_mat: {"choices":[{"to":null,"claim":"q9_collect"}]},
+    // ก้อน C (docs/rpg-act1-c.json) — แก่นผลึกที่ก้นถ้ำชั้น 2
+    v_go_core: {"choices":[{"to":null},{"to":"v_end_ask"}]},
+    c_arrive: {"choices":[{"to":null,"set":["core_near"]}]},
+    c_core: {"choices":[{"to":"c_touch"},{"to":null,"set":["core_heard"]}]},
+    c_touch: {"choices":[{"to":null,"set":["core_heard"]}]},
+    c_again: {"choices":[{"to":null}]},
+    c_sealed: {"choices":[{"to":null}]},
+    c_used: {"choices":[{"to":null}]},
   };
 
   // เลือกโหนดเริ่มต้นตาม NPC และสถานะ (ลำดับก่อนมีสิทธิ์ก่อน) — null = ไม่มีเรื่องราว ให้ใช้บทพูดทั่วไป
@@ -102,6 +110,7 @@
       { node: "k_m01", if: { done: ["q1_hunt"], unclaimed: ["q1_hunt"] } },
       { node: "v_done", if: { flag: ["ending_seal"] } },
       { node: "v_done", if: { flag: ["ending_use"] } },
+      { node: "v_go_core", if: { flag: ["story_on"], cave: 2, noflag: ["core_heard"] } },
       { node: "v_end_ask", if: { flag: ["story_on"], cave: 2 } },
       { node: "v_wait_cave", if: { flag: ["story_on"] } },
       { node: "v_intro", if: { lvl: 5 } },
@@ -149,6 +158,15 @@
       { node: "l_forge_done", if: { done: ["q10_forge"], unclaimed: ["q10_forge"] } },
       { node: "l_gear", if: { undone: ["q5_gear"], noflag: ["a1_lek"] } },
       { node: "l_forge", if: { done: ["q5_gear"], undone: ["q10_forge"], noflag: ["a1_forge"] } },
+    ],
+    cave_deep: [
+      { node: "c_arrive", if: { noflag: ["core_near", "core_heard", "ending_seal", "ending_use"] } },
+    ],
+    cave_core: [
+      { node: "c_sealed", if: { flag: ["ending_seal"] } },
+      { node: "c_used", if: { flag: ["ending_use"] } },
+      { node: "c_again", if: { flag: ["core_heard"] } },
+      { node: "c_core" },
     ],
   };
 

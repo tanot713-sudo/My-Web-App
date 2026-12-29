@@ -33,8 +33,11 @@ test("เรื่องหลัก: เริ่ม → ถ้ำ → จบ�
   assert.strictEqual(S.entry("npc_villager", st, ctx), "v_wait_cave");
   assert.strictEqual(S.entry("npc_explorer", st, ctx), "e_intro");
   ctx.caveBest = 2;
-  assert.strictEqual(S.entry("npc_villager", st, ctx), "v_end_ask");
-  const r = play(st, ctx, "npc_villager", [0, 0]);
+  assert.strictEqual(S.entry("npc_villager", st, ctx), "v_go_core");
+  assert.strictEqual(S.choose("v_go_core", 0, st, ctx).next, null);
+  assert.strictEqual(S.choose("v_go_core", 1, st, ctx).next, "v_end_ask"); // ไม่บังคับให้ไปฟังแก่นก่อน
+  assert.strictEqual(S.entry("npc_villager", S.applyFlags(st, ["core_heard"]), ctx), "v_end_ask");
+  const r = play(st, ctx, "npc_villager", [1, 0, 0]);
   assert.ok(r.st.flags.ending_seal);
   assert.strictEqual(S.entry("npc_villager", r.st, ctx), "v_done");
 });
@@ -83,10 +86,10 @@ test("ชาวนา: ลงทุน 200 ได้คืน 450 ตอนเ�
 
 // ----- องก์ 1 (docs/rpg-act1-a.json) -----
 const DATA = require("../rpg-content.js").DATA;
-const A = require("../docs/rpg-act1-a.json");
+const A = require("../docs/rpg-act1-a.json"), CC = require("../docs/rpg-act1-c.json");
 const q = (o) => ({ level: 1, quests: o });
-test("องก์ 1: บทใหม่ตรงกับก้อน A และพอดีกล่องทั้งสองภาษา", () => {
-  for (const [id, n] of Object.entries(A.nodes)) {
+test("องก์ 1: บทใหม่ตรงกับก้อน A และ C และพอดีกล่องทั้งสองภาษา", () => {
+  for (const [id, n] of Object.entries(A.nodes).concat(Object.entries(CC.nodes))) {
     const tx = DATA.story[id];
     assert.deepStrictEqual([tx.who.th, tx.who.en], A.who[n.who], id);
     assert.deepStrictEqual(tx.text.map((x) => [x.th, x.en]), n.text, id);
@@ -132,14 +135,14 @@ test("ผนึกหรือใช้: ฉากต่อจนจบองก
     [0, "ending_seal", 300, 400, ["v_end_ask", "n_seal", "v_seal", "v_night_seal", "a1_end"]],
     [1, "ending_use", 150, 900, ["v_end_ask", "n_use", "v_use", "v_night_use", "a1_end"]],
   ]) {
-    let st = { flags: { story_on: true } }, id = S.entry("npc_villager", st, ctx), g = 0, x = 0; const seen = [];
+    let st = { flags: { core_heard: true, story_on: true } }, id = S.entry("npc_villager", st, ctx), g = 0, x = 0; const seen = [];
     while (id) {
       seen.push(id); const r = S.choose(id, id === "v_end_ask" ? pick : 0, st, ctx);
       g += r.effects.gold; x += r.effects.xp; st = S.applyFlags(st, r.effects.set); id = r.next;
     }
     assert.deepStrictEqual(seen, path);
     assert.deepStrictEqual([g, x], [gold, xp]);
-    assert.deepStrictEqual(Object.keys(st.flags).sort(), ["a1_end", end, "story_on"].sort());
+    assert.deepStrictEqual(Object.keys(st.flags).sort(), ["a1_end", "core_heard", end, "story_on"].sort());
     assert.equal(S.entry("npc_villager", st, ctx), "v_done");
   }
 });
@@ -149,4 +152,11 @@ test("ending(): เซฟว่าง ผนึก ใช้ และมีส�
   assert.equal(S.ending({ flags: { ending_seal: true } }), "seal");
   assert.equal(S.ending({ flags: { ending_use: true } }), "use");
   assert.equal(S.ending({ flags: { ending_seal: true, ending_use: true } }), "seal");
+});
+test("แก่นผลึก: ฉากได้ยินเสียงขึ้นครั้งเดียว บทที่แก่นตามทางที่เลือก และไม่มีบทไหนให้ทองหรือ XP", () => {
+  const E = (npc, ...f) => S.entry(npc, { flags: Object.fromEntries(f.map((k) => [k, true])) }, { level: 6, caveBest: 2 });
+  assert.equal(E("cave_deep"), "c_arrive");
+  for (const f of ["core_near", "core_heard", "ending_seal", "ending_use"]) assert.equal(E("cave_deep", f), null, f);
+  assert.deepStrictEqual([E("cave_core"), E("cave_core", "core_heard"), E("cave_core", "core_heard", "ending_seal"), E("cave_core", "ending_use")], ["c_core", "c_again", "c_sealed", "c_used"]);
+  Object.keys(CC.nodes).forEach((id) => S.NODES[id].choices.forEach((c) => assert.ok(!c.gold && !c.xp && !c.claim && !c.cost, id)));
 });

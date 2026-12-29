@@ -14,7 +14,12 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/rpg.html?debug=1');
   await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).click();
   await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
-  await page.waitForFunction(() => !/** @type {any} */ (window).__rpgDebug.scene().load.isLoading()); // ภาพบอสใกล้จุดเกิดโหลดหลังเริ่มเกม ตัวขับหยุดลูปแล้วโหลดต่อไม่ได้
+  // ไปทุ่งโล่งกลางแผนที่ (จุดเริ่มจริงอยู่ในหมู่บ้าน กลิ้งแล้วชนของ) แล้วรอภาพบอสแถวนั้นขึ้นครบ: ตัวขับหยุดลูปแล้วโหลดต่อไม่ได้
+  await page.waitForFunction(() => {
+    const D = /** @type {any} */ (window).__rpgDebug, s = D.scene(); D.tp(18, 13);
+    const near = D.monsters().filter((/** @type {any} */ m) => m.boss && !m.area && !m.dungeon && m.art && Math.hypot(m.x - 18, m.y - 13) < 17);
+    return !s.load.isLoading() && D.monsters().every((/** @type {any} */ m) => !m.artLoading) && near.length > 0 && near.every((/** @type {any} */ m) => m.artOn);
+  });
   await page.addScriptTag({ path: path.join(__dirname, 'fixtures', 'rpg-driver.js') });
   await page.waitForFunction(() => /** @type {any} */ (window).T.ready);
 });

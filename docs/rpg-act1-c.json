@@ -1,0 +1,18 @@
+{
+"who": {"khem":["Khem · ชาวบ้าน","Khem · Villager"],"thong":["Thong · ชาวนา","Thong · Farmer"],"fai":["Fai · เด็กหญิง","Fai · Girl"],"sing":["Singkhon · นักสำรวจ","Singkhon · Explorer"],"krai":["Krai · ครูฝึก","Krai · Trainer"],"prik":["Prik · แม่ครัว","Prik · Cook"],"lek":["Lek · ช่างตีเหล็ก","Lek · Blacksmith"],"cave":["เสียงในถ้ำ","Voices in the Cave"],"core":["แก่นผลึก","The Crystal Core"],"end":["องก์ 1 · The Waking Core","Act 1 · The Waking Core"]},
+"nodes": {
+ "v_go_core": {"who":"khem","text":[["ถึงก้นถ้ำแล้วหรือ... แล้วได้เข้าไปใกล้แก่นมันไหม","You reached the bottom? Did you get close to the core?"]],"choices":[{"t":["ยัง จะกลับไปดู","Not yet. I'll go back"],"to":null},{"t":["ขอเล่าเท่าที่เห็น","I'll tell you what I saw"],"to":"v_end_ask"}]},
+ "c_arrive": {"who":"cave","text":[["เสียงเหมือนน้ำไหลอยู่ข้างหน้า... ไม่ใช่น้ำ เป็นเสียงคน","It sounds like water ahead. No, not water. People."]],"choices":[{"t":["เดินตามเสียงไป","Follow the voices"],"to":null,"set":["core_near"]}]},
+ "c_core": {"who":"core","text":[["\"ใครลืมปิดประตูเล้า\" \"พรุ่งนี้แขวนโคมตรงไหนดี\"","\"Who left the coop open?\" \"Where do we hang the lanterns?\""],["ในแก่นที่สูงกว่าบ้าน คนทั้งเมืองกำลังคุยกันอยู่","Inside a core taller than a house, a whole town is talking."]],"choices":[{"t":["แตะผลึก","Touch the crystal"],"to":"c_touch"},{"t":["ถอยออกมา","Step back"],"to":null,"set":["core_heard"]}]},
+ "c_touch": {"who":"core","text":[["กวางตัวหนึ่งตายริมลำธารในวันที่แดดดี เจ้ารู้แม้กลิ่นหญ้า","A deer died by a stream on a sunny day. You know the grass's smell."],["เจ้าชักมือกลับ รอบตัวมีผลึกเป็นพันก้อน","You pull your hand back. A thousand crystals stand around you."]],"choices":[{"t":["กลับไปบอก Khem","Go back and tell Khem"],"to":null,"set":["core_heard"]}]},
+ "c_again": {"who":"core","text":[["พวกเขายังคุยกันอยู่ ไม่มีใครรู้ตัวว่าอยู่ในนี้","They are still talking. None of them knows they are in here."]],"choices":[{"t":["เดินจากไป","Walk away"],"to":null}]},
+ "c_sealed": {"who":"core","text":[["หินปิดอยู่ครบทุกก้อน ข้างในเงียบ","Every stone is in place. It is quiet inside."]],"choices":[{"t":["เดินจากไป","Walk away"],"to":null}]},
+ "c_used": {"who":"core","text":[["แก่นมืดแล้ว เสียงพวกนั้นอยู่กับเจ้าแทน","The core is dark. The voices are with you now."]],"choices":[{"t":["เดินจากไป","Walk away"],"to":null}]}
+},
+"entries": {
+ "cave_deep": {"top":[{"node":"c_arrive","if":{"noflag":["core_near","core_heard","ending_seal","ending_use"]}}]},
+ "cave_core": {"top":[{"node":"c_sealed","if":{"flag":["ending_seal"]}},{"node":"c_used","if":{"flag":["ending_use"]}},{"node":"c_again","if":{"flag":["core_heard"]}},{"node":"c_core"}]},
+ "npc_villager": {"before":{"v_end_ask":[{"node":"v_go_core","if":{"flag":["story_on"],"cave":2,"noflag":["core_heard"]}}]}}
+},
+"relink": {}
+}

@@ -657,7 +657,7 @@
   }
 
   window.__rpgDebug = { iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), cook: () => openCookNpc(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
-  window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.solid = (x, y) => collidesWithTree(x, y); window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
+  window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.solid = (x, y) => collidesWithTree(x, y); window.__rpgDebug.goArea = (id, x, y) => enterArea(id, x, y); window.__rpgDebug.core = { sync: () => syncCore(), art: () => coreArt }; window.__rpgDebug.die = () => playerDie(); window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
   // ปิดหน้าระหว่างท่าล้ม = เซฟค้าง HP 0 และไม่มีใครเรียกฟื้น (ทองหักไปแล้วตอนตาย)
@@ -705,6 +705,7 @@
   const ISO_OY = 60;
   const TEX_W = ISO_OX + (GRID_W - 1) * (TILE_W / 2) + 40;
   const TEX_H = ISO_OY + (GRID_W + GRID_H - 2) * (TILE_H / 2) + 40;
+  const HOME = { x: 3.6, y: 23.6 }; // จุดเริ่มของตัวละครใหม่ จุดเกิดใหม่ และปลายทาง "หมู่บ้าน" (ข้าง Khem)
   const WORLD_CENTER = { x: 18, y: 13 }; // จุดศูนย์กลางดินแดนเริ่มต้น: ยิ่งไกลจากจุดนี้ มอนสเตอร์ยิ่งแรง
   const TIER_COLORS = [0x22c55e, 0xeab308, 0xf97316, 0xdc2626, 0xa855f7, 0x7f1d1d];
 
@@ -927,6 +928,7 @@
       const seed = Math.sin(gx * 91.345 + gy * 47.853) * 12543.789, rnd = seed - Math.floor(seed);
       const dens = 0.008 + 0.15 * sstep(0.5, 0.72, fbm(gx + 7, gy - 3, 5));
       if (rnd >= dens) continue;
+      if (gx === 8 && gy === 25) continue; // ต้นนี้บัง Khem ทั้งตัวเมื่อมองจากจุดเริ่ม (HOME)
       const bio = biomeAt(gx, gy);
       if (LM.some((q) => Math.hypot(gx - q[0], gy - q[1]) < 2.8) || bio === "desert" || bio === "snow" || bio === "badlands" || bio === "volcano" || bio === "abyss" || (gx >= POND.x0 - 1 && gx <= POND.x0 + POND.w && gy >= POND.y0 - 1 && gy <= POND.y0 + POND.h) || poolAt(gx, gy) || trailStr(gx, gy) > 0.2 || elevAt(gx, gy) > 0.14) continue;
       const pick = (rnd / dens) % 1; let acc = 0, key = TREE_KEYS[0];
@@ -1269,8 +1271,8 @@
   new Phaser.Game(config);
 
   let scene, cursors, keys, myBody, myLabel;
-  let myX = (typeof myChar.x === "number" && myChar.x >= 0 && myChar.x <= GRID_W) ? myChar.x : WORLD_CENTER.x;
-  let myY = (typeof myChar.y === "number" && myChar.y >= 0 && myChar.y <= GRID_H) ? myChar.y : WORLD_CENTER.y;
+  const savedSpot = typeof myChar.x === "number" && typeof myChar.y === "number" && myChar.x >= 0 && myChar.x <= GRID_W && myChar.y >= 0 && myChar.y <= GRID_H;
+  let myX = savedSpot ? myChar.x : HOME.x, myY = savedSpot ? myChar.y : HOME.y;
   let skillCooldownUntil = 0;
 
   const QUEST_GIVER = { x: 3, y: 3, range: 1.5 };
@@ -1870,7 +1872,11 @@
       if (currentArea.caveFloor && currentArea.caveFloor > (myChar.caveBest || 0)) saveChar({ caveBest: currentArea.caveFloor });
       toast(areaId === "world" ? RT("m.backToWorld") : currentArea.isMap ? RT("m.enterMap", { p1: currentArea.name, p2: mapRun ? mapRun.way.tier : "?" }) : currentArea.caveFloor ? RT("m.enterCave", { p1: currentArea.name, p2: currentArea.caveFloor }) : currentArea.floor ? RT("m.enterKeep", { p1: currentArea.name, p2: currentArea.floor }) : `🏠 ${currentArea.name}`);
       flushSave();
-      scene.tweens.add({ targets: uiFade, alpha: 0, duration: 320, onComplete: () => { transitioning = false; } });
+      scene.tweens.add({ targets: uiFade, alpha: 0, duration: 320, onComplete: () => {
+        transitioning = false;
+        // ถึงถ้ำชั้น 2 ครั้งแรก: ได้ยินเสียง · ตั้งธงตั้งแต่บทเปิด ปิดหน้าต่างเองก็ไม่เล่นซ้ำ
+        if (areaId === "c2" && !uiLocked() && openStoryDialogue("cave_deep")) saveChar({ story: window.RpgStory.applyFlags(storyState(), ["core_near"]) });
+      } });
     } });
   }
 
@@ -2539,7 +2545,7 @@
     ]);
   }
   const TRAVEL_SPOTS = [
-    { icon: "🏡", name: C.place.village, x: 4.3, y: 20.7 }, { icon: "❄️", name: C.biome.snow, x: 14, y: 16.5 }, { icon: "🏜️", name: C.biome.desert, x: 29, y: 14.5 },
+    { icon: "🏡", name: C.place.village, x: HOME.x, y: HOME.y }, { icon: "❄️", name: C.biome.snow, x: 14, y: 16.5 }, { icon: "🏜️", name: C.biome.desert, x: 29, y: 14.5 },
     { icon: "🌲", name: C.place.north, x: 14, y: 7.5 }, { icon: "🏰", name: C.place.castle, x: DOOR_POS.x + 0.9, y: DOOR_POS.y + 1.4 },
   ];
   function openStableNpc() {
@@ -2723,16 +2729,16 @@
     for (const [bio, pal] of Object.entries(CRYSTAL_PAL)) { const k = "cv_crystal_" + bio; if (!sc.textures.exists(k)) sc.textures.addCanvas(k, draw(pal)); }
     sc.textures.addCanvas("cv_crystal", draw(CRYSTAL_PAL.start)); // ชื่อเดิม (ถ้ามีที่อื่นอ้าง)
   }
-  function addGlow(sc, x, y, color, rad) {
-    return softGlow(sc, x, y, rad || 22, color, 0.5, 0.2, 1.25, 900 + Math.random() * 700);
+  function addGlow(sc, x, y, color, rad, dur) {
+    return softGlow(sc, x, y, rad || 22, color, 0.5, 0.2, 1.25, dur || 900 + Math.random() * 700);
   }
   const crystalArt = (sc, p, bio, k, flip) => RpgSprites.prop(sc, "way", "crystal_" + (bio === "frost" ? "snow" : CRYSTAL_PAL[bio] ? bio : "start"), p.x, p.y, k, flip);
-  function addCrystal(sc, gx, gy, area, bio) {
+  function addCrystal(sc, gx, gy, area, bio, dur) {
     const p = toIso(gx, gy), pal = CRYSTAL_PAL[bio] || CRYSTAL_PAL.start, flip = ((gx * 7 + gy * 3) | 0) % 2 === 0, art = crystalArt(sc, p, bio, 0.62, flip);
-    if (art) { treePositions.push({ x: gx, y: gy, r: 0.5, area }); art.setDepth(isoDepth(gx, gy)); return [art, addGlow(sc, p.x, p.y - 16, pal[3], 18)]; }
+    if (art) { treePositions.push({ x: gx, y: gy, r: 0.5, area }); art.setDepth(isoDepth(gx, gy)); return [art, addGlow(sc, p.x, p.y - 16, pal[3], 18, dur)]; }
     const img = sc.add.image(p.x, p.y + 6, crystalKey(bio)).setOrigin(0.5, 0.96).setDepth(isoDepth(gx, gy)).setFlipX(flip);
     treePositions.push({ x: gx, y: gy, r: 0.5, area });
-    return [img, addGlow(sc, p.x, p.y - 16, pal[3], 18)];
+    return [img, addGlow(sc, p.x, p.y - 16, pal[3], 18, dur)];
   }
   // พื้น กำแพง ผลึกของถ้ำ 1 แห่ง · spots = จุดสำคัญที่ห้ามมีผลึกทับ · คืนภาพทุกชิ้นที่สร้าง (แมพของม้วนลบทิ้งแล้วสร้างใหม่)
   function buildCaveArea(sc, def, spots) {
@@ -2760,6 +2766,32 @@
       if (slotHash(def.seed * 131 + x * 17 + y * 7) < 0.045) objs.push(...addCrystal(sc, def.ox + x, def.oy + y, def.id));
     }
     return objs;
+  }
+  // แก่นผลึกที่ก้นถ้ำชั้น 2: ผลึก 3 ก้อนซ้อนกัน แสงเต้นรอบละ 4 วินาที ปากถ้ำในโลกนอกเต้นจังหวะเดียวกัน
+  // ผนึก = หินปิด ไม่มีแสง · ใช้ = ผลึกมืด ไม่มีแสง
+  const CORE_BEAT = 2000, CORE_POS = { x: 21.5, y: 1 }, coreArt = { crystals: [], stones: [], glows: [] };
+  function buildCore(sc, def) {
+    const gx = def.ox + CORE_POS.x, gy = def.oy + CORE_POS.y, bio = "start", color = CRYSTAL_PAL[bio][3];
+    [[-0.35, 0.25, 1.1, true], [0.4, -0.2, 1.2, false], [0, 0, 1.6, false]].forEach(([dx, dy, k, flip]) => {
+      const p = toIso(gx + dx, gy + dy);
+      const art = crystalArt(sc, p, bio, k, flip) || sc.add.image(p.x, p.y + 6, crystalKey(bio)).setOrigin(0.5, 0.96).setScale(k).setFlipX(flip);
+      coreArt.crystals.push(art.setDepth(isoDepth(gx + dx, gy + dy)));
+    });
+    [["rock_c", -0.5, 0.1, 1.1], ["rock_c", 0.2, -0.5, 1.1], ["rock_c", 0, 0, 1.5], ["rock_a", -0.2, 0.7, 1.1], ["rock_a", 0.7, -0.1, 1.1], ["rock_b", 0.5, 0.6, 1.2]].forEach(([name, dx, dy, k], i) => {
+      const p = toIso(gx + dx, gy + dy);
+      const art = RpgSprites.prop(sc, "start", name, p.x, p.y, k, i % 2 === 1) || sc.add.image(p.x, p.y, "cv_wall").setOrigin(0.5, 51 / 68).setScale(0.6);
+      coreArt.stones.push(art.setTint(def.tint).setDepth(isoDepth(gx + dx, gy + dy) + 0.1));
+    });
+    const p = toIso(gx, gy);
+    coreArt.glows.push(softGlow(sc, p.x, p.y - 46, 58, color, 0.75, 0.2, 1.2, CORE_BEAT));
+    treePositions.push({ x: gx, y: gy, r: 0.7, area: def.id });
+    interactables.push({ area: def.id, x: gx, y: gy, r: 2.2, k: "talk", label: RT("m.coreListen"), action: () => openStoryDialogue("cave_core") });
+  }
+  function syncCore() {
+    const end = window.RpgStory.ending(storyState());
+    coreArt.glows.forEach((o) => o.setVisible(!end));
+    coreArt.stones.forEach((o) => o.setVisible(end === "seal"));
+    coreArt.crystals.forEach((o) => { if (end === "use") o.setTint(0x2b3350); else o.clearTint(); o.setVisible(end !== "seal"); });
   }
   // ผังของม้วนที่เปิด: ลบของแมพก่อนหน้าแล้วสร้างใหม่ทั้งพื้นที่
   let mapObjs = [];
@@ -2796,9 +2828,12 @@
         interactables.push({ area: def.id, x: gx, y: gy, r: 1.5, k: "chest", label: RT("m.chestCrystal"), disabled: () => ch.opened && Date.now() < ch.reopenAt, action: () => openChest(ch) });
         treePositions.push({ x: gx, y: gy, r: 0.4 });
       });
+      if (def.id === "c2") buildCore(sc, def);
     });
     // ทางเข้าถ้ำในโลกภายนอก: รอยแยกเรืองแสงข้างแนวภูเขาด้านตะวันตก
-    [[-0.5, -1.1], [0.9, -1.4], [-0.6, 1.0]].forEach(([dx, dy]) => addCrystal(sc, CAVE_ENTRANCE.x + dx, CAVE_ENTRANCE.y + dy, "world", biomeAt(Math.round(CAVE_ENTRANCE.x), Math.round(CAVE_ENTRANCE.y))));
+    const mouthBio = biomeAt(Math.round(CAVE_ENTRANCE.x), Math.round(CAVE_ENTRANCE.y));
+    [[-0.5, -1.1], [0.9, -1.4], [-0.6, 1.0]].forEach(([dx, dy]) => coreArt.glows.push(addCrystal(sc, CAVE_ENTRANCE.x + dx, CAVE_ENTRANCE.y + dy, "world", mouthBio, CORE_BEAT)[1]));
+    syncCore();
     addPortal(sc, "world", MAP_DEVICE, "🗺️", RT("m.mapAltar"), 0xc4a0e8, () => { if (mapsUi) mapsUi.toggle(true); });
     const c1 = CAVE_DEFS[0];
     addPortal(sc, "world", CAVE_ENTRANCE, "🕳️", RT("m.enterCaves"), 0x38bdf8, () => {
@@ -3689,7 +3724,7 @@
     // ตายในดันเจี้ยน/ถ้ำ/อาคาร: ต้องกลับมาที่โลกภายนอกจริงๆ (ไม่งั้นขอบเขตพื้นที่จะดึงตัวไปติดในห้อง)
     if (currentArea.id !== "world") { currentArea = WORLD_AREA; mapRun = null; applyAreaCamera(); }
     transitioning = false;
-    myX = SHOP_POS.x + 1.3; myY = SHOP_POS.y - 1.3; velX = 0; velY = 0;
+    myX = HOME.x; myY = HOME.y; velX = 0; velY = 0;
     { const rp = toIso(myX, myY); scene.cameras.main.centerOn(rp.x, rp.y - 20); }
     sp.setAngle(0); sp.y = 0; sp.setAlpha(1); myBody.attackUntil = 0; if (myBody.shd) { myBody.shd.setVisible(true); myBody.list[0].setVisible(false); }
     esNow = gearStats.es;
@@ -5586,7 +5621,7 @@
   // ข้อความเป้าหมายของเควสต์หลัก (r = แถวจาก RpgQuests)
   function mainText(r) {
     if (r.id === "end") return RT("q.end");
-    const st = r.state === "report" ? "report" : r.state === "locked" && r.id === "M05" ? "locked" : "go";
+    const st = r.state === "report" || r.state === "core" ? r.state : r.state === "locked" && r.id === "M05" ? "locked" : "go";
     return RT(`q.${r.id}.${st}`, { n: r.n });
   }
   function questRows(page) {
@@ -5595,7 +5630,7 @@
     return RpgQuests.mainList(myChar).map((r, i) => {
       const q = r.quest && QUEST_CHAIN.find((o) => o.id === r.quest), over = r.state === "done";
       if (!q) return { q: null, no: i + 1, title: RT("q.M06.title"), desc: over ? RT("q.end") : mainText(r), dim: r.state === "locked", over };
-      return { ...rowOf(q, i + 1), desc: over ? q.desc : r.id === "M01" || r.state === "report" || (r.id === "M05" && r.state === "locked") ? mainText(r) : `${mainText(r)}  (${r.n}/${r.need})`, dim: r.state === "locked" };
+      return { ...rowOf(q, i + 1), desc: over ? q.desc : r.id === "M01" || r.state === "report" || r.state === "core" || (r.id === "M05" && r.state === "locked") ? mainText(r) : `${mainText(r)}  (${r.n}/${r.need})`, dim: r.state === "locked" };
     });
   }
   function openQuestUI(page) {
@@ -5759,7 +5794,7 @@
         if (!r) { toast(RT("m.shop.noGold"), true); return; }
         sfx.quest();
         const e = r.effects, st = S.applyFlags(storyState(), e.set);
-        saveChar({ story: st });
+        saveChar({ story: st }); syncCore();
         if (e.gold < 0) saveChar({ gold: myChar.gold + e.gold });
         if (e.xp || e.gold > 0) gainReward(e.xp, Math.max(0, e.gold), `📖 ${e.xp ? "+" + e.xp + " XP " : ""}${e.gold > 0 ? "+" + e.gold + " Gold" : ""}`);
         else if (e.gold < 0) toast(RT("m.pay", { p1: -e.gold }));

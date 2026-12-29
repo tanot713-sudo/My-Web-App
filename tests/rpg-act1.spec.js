@@ -77,3 +77,95 @@ test('คำพูดบอสลอยเหนือตัว ไม่ใช�
   for (const [k, l] of Object.entries(r)) for (const x of l) expect([x.above, x.left], k).toEqual([true, 0]);
   expect(errors).toEqual([]);
 });
+
+test.describe('จอ iPhone แนวนอน', () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  const SLOW = { timeout: 30000 };
+  /** @param {import('@playwright/test').Page} page @param {(a: any) => any} fn @param {any} [arg] */
+  const ev = (page, fn, arg) => page.evaluate(fn, arg);
+  const state = (/** @type {any} */ page) => ev(page, () => { const D = /** @type {any} */ (window).__rpgDebug; return { at: D.me().map((/** @type {number} */ v) => +v.toFixed(1)), area: D.areaId(), moving: D.moving() }; });
+  const goArea = async (/** @type {any} */ page, /** @type {string} */ id, /** @type {number} */ x, /** @type {number} */ y) => {
+    await ev(page, ([a, b, c]) => /** @type {any} */ (window).__rpgDebug.goArea(a, b, c), [id, x, y]);
+    await expect.poll(async () => { const s = await state(page); return s.area + s.moving; }, SLOW).toBe(id + 'false');
+  };
+  // มอนสเตอร์ธรรมดาไม่รบกวน (บอสยังอยู่ให้ปราบ)
+  const calm = (/** @type {any} */ page) => ev(page, () => { for (const m of /** @type {any} */ (window).__rpgDebug.monsters()) { m.nextAtk = 1e18; if (!m.boss) { m.alive = false; m.respawnAt = 1e18; m.gfx.setVisible(false); } } });
+
+  test('จุดเริ่มอยู่ข้าง Khem ไม่มีต้นไม้บัง · ตายในโลกและในถ้ำกลับมาจุดเดียวกัน · เซฟเดิมอยู่ที่เดิม', async ({ page }) => {
+    test.setTimeout(120000);
+    const errors = await play(page);
+    const HOME = { at: [3.6, 23.6], area: 'world', moving: false };
+    expect(await state(page)).toEqual(HOME);
+    expect(await ev(page, () => { const D = /** @type {any} */ (window).__rpgDebug; return D.solid(3.6, 23.6); })).toBe(false);
+    await expect(page.locator('#t-talk')).toHaveText('คุยกับ Khem', SLOW);
+    const hide = await ev(page, () => { // ภาพต้นไม้/อาคารที่อยู่หน้าและทับตัว Khem กับตัวเรา
+      const D = /** @type {any} */ (window).__rpgDebug, all = D.scene().children.list.concat(D.parked());
+      return [[4.6, 22.4], [3.6, 23.6]].map(([x, y]) => { const p = D.iso(x, y); return all.filter((/** @type {any} */ o) => o.type === 'Image' && o.visible && o.alpha > 0.5 && o.depth > (x + y) * 10 + 3 && o.depth < 90000 && /^(tree_|house|bld|hut)/.test(o.frame.name) && o.getBounds().contains(p.x, p.y - 20)).map((/** @type {any} */ o) => o.frame.name); });
+    });
+    expect(hide).toEqual([[], []]);
+    await calm(page);
+    for (const [id, x, y] of /** @type {[string, number, number][]} */ ([['world', 14, 16.5], ['c1', 422, 13]])) {
+      await goArea(page, id, x, y); await ev(page, () => /** @type {any} */ (window).__rpgDebug.die());
+      await expect.poll(() => state(page), SLOW).toEqual(HOME);
+    }
+    await ev(page, () => Object.assign(/** @type {any} */ (window).__rpgDebug.chars(), { x: 20, y: 15 })); await goArea(page, 'world', 20, 15); await page.reload();
+    await page.locator('.btn.primary').last().tap();
+    await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
+    expect((await state(page)).at).toEqual([20, 15]);
+    expect(errors).toEqual([]);
+  });
+
+  for (const [pick, flag, look, line] of /** @type {[number, string, any, string][]} */ ([
+    [0, 'ending_seal', { crystals: false, stones: true, glow: false, dark: false }, 'หินปิดอยู่ครบทุกก้อน'],
+    [1, 'ending_use', { crystals: true, stones: false, glow: false, dark: true }, 'แก่นมืดแล้ว'],
+  ])) test('เล่น M01–M06 รวดเดียว: ' + flag + ' แก่นผลึกเปลี่ยนตามทางที่เลือก', async ({ page }) => {
+    test.setTimeout(150000);
+    const errors = await play(page); await calm(page);
+    const panel = page.locator('#t-panel'), answers = panel.locator('.t-body button');
+    const core = () => ev(page, () => {
+      const a = /** @type {any} */ (window).__rpgDebug.core.art(), vis = (/** @type {any[]} */ l) => l.every((o) => o.visible);
+      return { crystals: vis(a.crystals), stones: vis(a.stones), glow: a.glows.some((/** @type {any} */ o) => o.visible), dark: a.crystals[0].tintTopLeft !== 0xffffff };
+    });
+    const hero = () => ev(page, () => { const c = /** @type {any} */ (window).__rpgDebug.chars(); return { gold: c.gold, claimed: c.questClaimed.join(), flags: Object.keys(c.story ? c.story.flags : {}).sort() }; });
+    const main = () => ev(page, () => { const w = /** @type {any} */ (window), r = w.RpgQuests.mainState(w.__rpgDebug.chars()); return r.id + ' ' + r.state; });
+    const talk = async (/** @type {string} */ npc, /** @type {number[]} */ picks) => {
+      await ev(page, (n) => { /** @type {any} */ (window).__rpgDebug.talk(n); }, npc);
+      for (const p of picks) { await expect(panel).toBeVisible(); await answers.nth(p).tap(); }
+      await expect(panel).toBeHidden();
+    };
+    const kill = (/** @type {string} */ kind) => ev(page, (k) => {
+      const D = /** @type {any} */ (window).__rpgDebug, m = D.monsters().find((/** @type {any} */ q) => q.boss && !q.dungeon && !q.bossKey && q.kind === k);
+      m.alive = true; m.hp = 1; D.applyDamage({ type: 'monster', ref: m }, 50, 't'); m.respawnAt = 1e18;
+    }, kind);
+    expect(await core()).toEqual({ crystals: true, stones: false, glow: true, dark: false });
+    await talk('npc_villager', [0]);
+    await ev(page, () => { const c = /** @type {any} */ (window).__rpgDebug.chars(); c.questNagaKills = 3; c.level = 6; });
+    await talk('npc_villager', [0, 0]);
+    for (const [id, kind, npc] of [['M02', 'pret', 'npc_farmer'], ['M03', 'kumbhan', 'npc_trainer'], ['M04', 'hera', 'npc_cook']]) {
+      expect(await main()).toBe(id + ' go'); await kill(kind); expect(await main()).toBe(id + ' report');
+      await talk(npc, [0, 0]);
+    }
+    expect((await hero()).claimed).toBe('q1_hunt,q8_forest,q6_snow,q7_desert');
+    await talk('npc_villager', [0, 0]); expect(await main()).toBe('M05 go');
+    // ถึงชั้น 2 ครั้งแรก: ได้ยินเสียง ปิดหน้าต่างเองก็ไม่เล่นซ้ำ
+    await goArea(page, 'c2', 422, 53); await expect(panel).toContainText('ไม่ใช่น้ำ เป็นเสียงคน', SLOW);
+    await panel.locator('header button').tap(); await expect(panel).toBeHidden();
+    expect(await main()).toBe('M05 core'); expect((await hero()).flags).toContain('core_near');
+    await expect.poll(() => ev(page, () => { const D = /** @type {any} */ (window).__rpgDebug, t = D.scene().children.list.find((/** @type {any} */ o) => o.type === 'Text' && o.visible && /^✦/.test(o.text)); return t && t.text; }), SLOW).toBe('✦ ตามเสียงไปที่สุดถ้ำชั้น 2');
+    await goArea(page, 'world', 3.6, 23.6); await talk('npc_villager', [0]); // ยัง จะกลับไปดู
+    // แตะแก่น → เล่าให้ Khem → เลือก
+    await goArea(page, 'c2', 440, 41.6); await expect(page.locator('#t-talk')).toHaveText('ฟังเสียงในแก่น', SLOW); await expect(panel).toBeHidden();
+    await page.locator('#t-talk').tap(); await expect(panel).toContainText('แก่นผลึก'); await answers.nth(0).tap(); await answers.nth(0).tap(); await expect(panel).toBeHidden();
+    expect((await hero()).flags).toContain('core_heard'); expect(await main()).toBe('M06 go');
+    const before = (await hero()).gold;
+    await goArea(page, 'world', 3.6, 23.6); await talk('npc_villager', [pick, 0, 0, 0, 0]);
+    expect((await hero()).gold - before).toBe(pick ? 150 : 300);
+    expect(await main()).toBe('end done'); expect(await core()).toEqual(look);
+    await goArea(page, 'c2', 440, 41.6); await expect(page.locator('#t-talk')).toHaveText('ฟังเสียงในแก่น', SLOW);
+    await page.locator('#t-talk').tap(); await expect(panel).toContainText(line); await answers.first().tap(); await expect(panel).toBeHidden();
+    // เซฟที่เลือกไปก่อนมีฉากนี้ (ไม่มี core_near) ไม่ได้ยินเสียงซ้ำ และไม่มีธงใหม่
+    await ev(page, (f) => { /** @type {any} */ (window).__rpgDebug.chars().story = { flags: { story_on: true, [f]: true } }; }, flag);
+    await goArea(page, 'c2', 422, 53); await expect(panel).toBeHidden(); expect((await hero()).flags).toEqual([flag, 'story_on']);
+    expect(errors).toEqual([]);
+  });
+});

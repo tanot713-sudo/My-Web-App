@@ -49,16 +49,16 @@
     { id: "M05", quest: "q13_cave", go: AT.cave, report: null },
     { id: "M06", quest: null, go: AT.khem, report: null },
   ];
-  // สถานะทีละข้อ: locked | go | report | done · target = จุดหมาย (null = ไม่มีจุดเดียว) · n/need = ความคืบหน้า
+  // สถานะทีละข้อ: locked | go | core | report | done (core = ถึงชั้น 2 แล้วแต่ยังไม่ได้ฟังแก่นผลึก ไม่บังคับ) · target = จุดหมาย (null = ไม่มีจุดเดียว) · n/need = ความคืบหน้า
   function mainRow(m, c) {
     const st = c.story || { flags: {} }, flags = st.flags || {}, q = m.quest && BY_ID[m.quest], end = S.ending(st), deep = BY_ID.q13_cave.done(c);
     let state;
     if (m.id === "M06") state = end ? "done" : flags.story_on && deep ? "go" : "locked";
-    else if (m.id === "M05") state = deep ? "done" : flags.story_on ? "go" : "locked"; // ไม่มี NPC รับรายงาน รับรางวัลในสมุด
+    else if (m.id === "M05") state = deep ? (flags.story_on && !flags.core_heard && !end ? "core" : "done") : flags.story_on ? "go" : "locked"; // ไม่มี NPC รับรายงาน รับรางวัลในสมุด
     else if (claimed(c, q.id)) state = "done";
     else if (q.done(c)) state = "report";
     else state = m.id === "M01" || claimed(c, "q1_hunt") ? "go" : "locked";
-    let target = state === "go" ? m.go : state === "report" ? m.report : null;
+    let target = state === "go" || state === "core" ? m.go : state === "report" ? m.report : null;
     if (m.id === "M05" && state === "locked" && (c.level || 1) >= 5) target = AT.khem;
     return { id: m.id, quest: m.quest, state, target, n: q ? q.progress(c) : 0, need: q ? q.need : 0 };
   }
@@ -67,7 +67,7 @@
   function mainState(c) {
     const L = mainList(c), first = L[0], end = L[5], cave = L[4];
     if (first.state !== "done") return first;
-    const pick = L.find((r) => r.state === "report") || (end.state === "go" ? end : null) || L.find((r) => r.state === "go" && r.id !== "M05");
+    const pick = L.find((r) => r.state === "report") || L.find((r) => r.state === "core") || (end.state === "go" ? end : null) || L.find((r) => r.state === "go" && r.id !== "M05");
     if (pick) return pick;
     if (end.state === "done") return { id: "end", quest: null, state: "done", target: null, n: 0, need: 0 };
     // ลงถ้ำมาแล้วแต่ยังไม่เคยคุยเรื่องผลึก: ยังต้องไปหา Khem ก่อน
