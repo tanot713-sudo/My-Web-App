@@ -28,7 +28,8 @@ function sleeve(g) {
   for (let i = 0; i < P.count; i++) { const l = P.getX(i) < 0 ? -1 : 1, x = P.getX(i) * l - SX[0], y = P.getY(i) - .475, t = x * ux + y * uy, f = (t - HEM[0]) / n; if (f <= 0 || Math.abs(x * uy - y * ux) > .11) continue; const d = (HEM[1] - HEM[2]) * f * Math.min(1, f + .3); P.setXYZ(i, P.getX(i) - d * ux * l, P.getY(i) - d * uy, P.getZ(i)); }
 }
 /* ผิวไหล่ใต้ผ้า: เหลือเฉพาะวงที่อยู่ใกล้ชายแขนเสื้อ (ที่เหลือทะลุผ้าหลังรักแร้) */
-function cuff(g) { const P = g.attributes.position, I = g.index.array, ok = (i) => (Math.abs(P.getX(i)) - SX[0]) * Math.sin(A36) - (P.getY(i) - .475) * Math.cos(A36) > HEM[2] - .034, k = []; for (let t = 0; t < I.length; t += 3) if (ok(I[t]) && ok(I[t + 1]) && ok(I[t + 2])) k.push(I[t], I[t + 1], I[t + 2]); g.setIndex(k); }
+const CUFF = [.08, .036]; // ลึกจากชายผ้า [ด้านบน, ด้านรักแร้] (ม.) · มองเข้าแขนเสื้อแล้วไม่เห็นปลายขาด
+function cuff(g) { const P = g.attributes.position, I = g.index.array, ux = Math.sin(A36), uy = -Math.cos(A36), ok = (i) => { const x = Math.abs(P.getX(i)) - SX[0], y = P.getY(i) - .475; return x * ux + y * uy > HEM[2] - CUFF[1] - (CUFF[0] - CUFF[1]) * ss(-.045, -.005, y * ux - x * uy); }, k = []; for (let t = 0; t < I.length; t += 3) if (ok(I[t]) && ok(I[t + 1]) && ok(I[t + 2])) k.push(I[t], I[t + 1], I[t + 2]); g.setIndex(k); }
 /* รูปทรงแขนชาย: เนื้อแขนในไฟล์เยื้องจากแกนกระดูกถึง 3 ซม. หนาที่รักแร้ คอดก่อนถึงศอก และท่อนแขนไม่เรียว → เลื่อนเข้าแกนแล้วคูณความหนาทีละทิศ
    [ระยะตามแขน, เลื่อนออกข้าง, เลื่อนไปหน้า (ม.), คูณด้านนอก, ด้านใน, ด้านหน้า, ด้านหลัง] · เทียบกับคลิป male-arms-hair-hands */
 const SHAPE = [[0.03, 0, 0, 1, 1, 1, 1], [0.1, 0.0199, 0.018, 0.96, 0.96, 0.86, 0.86], [0.16, 0.0265, 0.024, 0.95, 0.95, 0.81, 0.81], [0.2, 0.0275, 0.017, 0.93, 0.93, 0.8, 0.82], [0.24, 0.0235, 0.008, 0.95, 0.94, 0.85, 0.88], [0.28, 0.016, 0.002, 1.02, 1.02, 0.97, 0.98], [0.32, 0.0145, 0.0045, 1.11, 1.11, 1.01, 1.01], [0.36, 0.0105, 0.0085, 1.09, 1.09, 0.96, 0.97], [0.42, 0.007, 0.011, 0.97, 0.97, 0.83, 0.86], [0.48, 0.0, 0.012, 1.07, 1.07, 0.79, 0.81], [0.53, 0, 0, 1, 1, 1, 1]];
@@ -62,6 +63,7 @@ function spread(g, map) { // แปลงเลขกระดูกเป็น
       const t = (P.getX(i) * (h ? -1 : 1) - SX[0]) * ux + (P.getY(i) - .475) * uy, m = (1 - v) * ss(SH[0], SH[1], t) * ss(.2, .6, v); if (m) { Object.keys(w).forEach((k) => { w[k] *= 1 - m / (1 - v); }); v += m; }
       const b = h ? 7 : 4, fr = ss(-.02, .02, P.getZ(i)), e4 = E.map((x, q) => x * fr + EB[q] * (1 - fr)), up = 1 - ss(e4[0], e4[1], t), fo = (1 - up) * ss(e4[2], e4[3], t), f = Math.max(0, Math.min(1, (t - T0) / (T1 - T0))) * TW, j = Math.min(TW - 1, f | 0), c = (q) => q === TW ? b : 24 + h * TW + q;
       w[c(j)] = v * up * (1 - f + j); w[c(j + 1)] = v * up * (f - j); if (h) { const f = Math.max(0, Math.min(1, (t - F0) / (F1 - F0))) * FW, j = Math.min(FW - 1, f | 0); w[j ? 35 + j : 8] = v * fo * (1 - f + j); w[36 + j] = v * fo * (f - j); } else w[b + 1] = v * fo; w[18 + h] = v * (1 - up - fo) * fr; w[39 + h] = v * (1 - up - fo) * (1 - fr); });
+    const h = P.getX(i) < 0 ? 1 : 0, v = r[h], pk = PIT.k * (1 - ss(PIT.r[0], PIT.r[1], Math.hypot(Math.abs(P.getX(i)) - PIT.at[0], P.getY(i) - PIT.at[1], P.getZ(i) * .6))) * ss(0, .7, 1 - v); if (pk > 0) { let m = 0; [0, 1, 2, 3, 16 + h].forEach((b) => { if (w[b]) { m += w[b] * pk; w[b] *= 1 - pk; } }); if (m) w[41 + h] = m; }
     const L = Object.entries(w).sort((x, y) => y[1] - x[1]).slice(0, 4), s = L.reduce((x, y) => x + y[1], 0); L.forEach(([b, v], k) => { I[i * 4 + k] = +b; W[i * 4 + k] = v / s; });
   }
   g.setAttribute('skinIndex', new T.BufferAttribute(I, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(W, 4));
@@ -72,6 +74,8 @@ const LIFT = [.02, .045], HALFLIFT = .9, CARRY = .14; // CARRY = หักมุ
 const RISE = [.03, .045, .05, .035, .015, 0, 0];
 /* หัวไหล่หนาขึ้นตามองศาที่ยกแขน (สัดส่วน) */
 const FULL = .04;
+/* รักแร้ยกตามแขน (กระดูกเสริม 41 ซ้าย 42 ขวา): อกและสีข้างยืดขึ้น ไม่ค้างเป็นพังผืดกว้างใต้แขน · จุดรักแร้ [x, y], รัศมี [เต็ม, หมด], น้ำหนัก, ระยะ [ออกข้าง, ขึ้น] (ม.), ยกแขนไปหน้า/หลังขึ้นน้อยลง (สัดส่วน) และเลื่อนตามแขน (ม.) */
+const PIT = { at: [.185, .315], r: [0, .14], k: .7, up: [.005, .08], fwd: .65, z: .025 };
 const Z = new T.Vector3(0, 0, 1), e = new T.Vector3(), S = new T.Quaternion(), q = new T.Quaternion();
 export class Twist {
   constructor(a, bones, rest) { // ต่อท้าย bones/rest ของ Athlete
@@ -79,6 +83,7 @@ export class Twist {
       return { up, l, x, p: up.position.clone(), el: a.half[2 + h], half: a.half[h][0], d: new T.Vector3(l * Math.sin(A36), -Math.cos(A36), 0), z: new T.Quaternion().setFromAxisAngle(Z, l * A36), h: new T.Quaternion().setFromAxisAngle(Z, l * A36 / 2) }; });
     this.hand = a.arm.R.hand; this.f = []; for (let k = 0; k < FW; k++) { const b = new T.Group(); a.arm.R.el.add(b); bones.push(b); rest.push(rest[8]); this.f.push(b); }
     this.s.forEach((o, h) => { o.b = new T.Group(); o.up.add(o.b); bones.push(o.b); rest.push(rest[18 + h]); });
+    this.s.forEach((o, h) => { o.pit = new T.Group(); a.spine.add(o.pit); bones.push(o.pit); rest.push(rest[h ? 7 : 4]); });
   }
   pose() {
     this.s.forEach((o) => { // แขน = เหวี่ยง S (ทางสั้นที่สุดจากท่าพัก) × บิดรอบแนวแขน
@@ -87,6 +92,7 @@ export class Twist {
       let t = 2 * Math.atan2(q.x * o.d.x + q.y * o.d.y, q.w) * o.l; t -= Math.PI * 2 * Math.floor((t + Math.PI * 1.5) / (Math.PI * 2)); // นับ −270°…90° ทุกท่าในเกมอยู่ในช่วงนี้ แขนจึงไม่สะบัดระหว่างท่า
       o.x.forEach((b, k) => b.quaternion.setFromAxisAngle(o.d, t * o.l * k / TW).premultiply(S).multiply(o.z)); o.half.quaternion.identity().slerp(S, .5).multiply(o.h);
       const g = ss(-.7, .5, e.y); o.half.scale.setScalar(1 + FULL * g); [o.half, ...o.x].forEach((b, k) => { const r = RISE[k] * g; b.position.x -= r * e.y * e.x; b.position.y += r * (1 - e.y * e.y); b.position.z -= r * e.y * e.z; });
+      const pu = ss(-.55, .6, e.y) * (1 - PIT.fwd * e.z * e.z); o.pit.quaternion.copy(o.z); o.pit.position.set(o.p.x + o.l * PIT.up[0] * pu, o.p.y + PIT.up[1] * pu, o.p.z + PIT.z * e.z);
       const [m, el] = o.el; el.rotation.z = -o.l * CARRY * u; m.quaternion.identity().slerp(el.quaternion, .5); const v = -el.rotation.x / 2, k = -Math.min(TIP[1], TIP[0] * (1 / Math.cos(v) - 1)); m.scale.y = 1 - TIP[2] * Math.sin(v); m.position.set(0, el.position.y - k * Math.sin(v), -k * Math.cos(v)); const j = BACK * Math.sin(v); o.b.quaternion.copy(m.quaternion); o.b.position.set(0, el.position.y - j * Math.sin(v), -j * Math.cos(v));
     });
     this.f.forEach((b, k) => { b.rotation.y = this.hand.rotation.y * (k + 1) / FW; });

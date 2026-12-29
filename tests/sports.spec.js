@@ -101,7 +101,7 @@ test('โมเดล Blender ชุดฟุตบอลชาย: ใช้จ
     const q = M.POSES.idle.slice(); q[7] = 170; q[8] = 10; a.set(q, 0, 0, 0, 0); const x = a.glb.s[0].x.concat(a.arm.L.up).map((b) => b.quaternion); for (let i = 1; i < 7; i++) out.move.push(Math.round(x[i - 1].angleTo(x[i]) * 180 / Math.PI));
     return out;
   });
-  expect(r.glb).toBe(true); expect(r.bones).toBe(41); expect(r.bad).toBe(0); expect(r.hi).toBeLessThan(32000); expect(r.lo).toBeLessThan(6000);
+  expect(r.glb).toBe(true); expect(r.bones).toBe(43); expect(r.bad).toBe(0); expect(r.hi).toBeLessThan(32000); expect(r.lo).toBeLessThan(6000);
   expect(Math.max(...r.move) - Math.min(...r.move)).toBeLessThanOrEqual(1); expect(r.move[0]).toBeGreaterThan(15); expect(r.move[0]).toBeLessThan(38); expect(errors).toEqual([]);
   await page.route('**/*.glb', (q) => q.abort()); await page.goto('/sport-lab.html');
   expect(await page.evaluate(async () => { const M = await import('/sport-3d.js'); await M.bodyReady(['football-m']); const a = new M.Athlete(M.kitOf('football', 'a', 0, 'm')); a.set(M.POSES.idle, 0, 0, 0, 0); return !!a.glb; })).toBe(false);
@@ -243,6 +243,17 @@ test('ต้นแขนยกกางข้าง: เนื้ออยู่
     return { z, up: lift(95), down: lift(10) };
   });
   expect(r.z[0], JSON.stringify(r)).toBeGreaterThan(-.06); expect(r.z[1]).toBeGreaterThan(.036); expect(r.up).toBeGreaterThan(.03); expect(r.down).toBeLessThan(.005); expect(errors).toEqual([]);
+});
+
+test('รอยต่อแขนกับอก: รักแร้ยกตามแขน และมองเข้าแขนเสื้อไม่เห็นปลายแขนขาด', async ({ page }) => {
+  const errors = await prepare(page); await lab(page);
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), T = M.T, H = await import('/sport-human.js'); await M.bodyReady(['badminton-m']); const a = new M.Athlete(M.kitOf('badminton', 'a', 0, 'm')), s = Math.sin(H.A36), c = -Math.cos(H.A36), v = new T.Vector3(); let shirt, near = [], deep = 1;
+    a.root.traverse((o) => { if (!o.isSkinnedMesh) return; const k = o.material.customProgramCacheKey(), P = o.geometry.attributes.position; if (k === 'sport-glb-cloth' && !shirt) { shirt = o; for (let i = 0; i < P.count; i++) if (P.getX(i) < 0 && Math.hypot(-P.getX(i) - .185, P.getY(i) - .315, P.getZ(i)) < .04) near.push(i); } if (k === 'sport-glb-skin') for (const i of new Set(o.geometry.index.array)) { const x = -P.getX(i) - H.SX[0], y = P.getY(i) - .475, t = x * s + y * c, w = y * s - x * c; if (w > 0 && w < .08 && t > .05) deep = Math.min(deep, t); } });
+    const pit = (ab) => { const q = M.POSES.idle.slice(); q[11] = 0; q[12] = ab; q[13] = 0; a.set(q, 0, 0, 0, 0); a.root.updateMatrixWorld(true); shirt.skeleton.update(); let y = 0; near.forEach((i) => { y += a.spine.worldToLocal(shirt.localToWorld(shirt.getVertexPosition(i, v))).y / near.length; }); return y; };
+    return { n: near.length, up: pit(100) - pit(10), deep };
+  });
+  expect(r.n, JSON.stringify(r)).toBeGreaterThan(3); expect(r.up, JSON.stringify(r)).toBeGreaterThan(.059); expect(r.deep, JSON.stringify(r)).toBeLessThan(.13); expect(errors).toEqual([]);
 });
 
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
