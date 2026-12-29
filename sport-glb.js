@@ -173,6 +173,7 @@ function mat(kind, map, main, base) {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float pull;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,pull,0.));gl_Position.z=q.z/q.w*gl_Position.w;}');
     if (kind === 'cloth') s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uMain;uniform vec3 uBase;').replace('#include <map_fragment>', 'vec3 bt=texture2D(map,vMapUv).rgb;float n=min(bt.r,min(bt.g,bt.b)),rd=max(0.,bt.r-max(bt.g,bt.b));diffuseColor.rgb=n*uBase*1.2+rd*uMain*1.4+(bt-vec3(n+rd,n,n));'); // แดง = สีทีม ขาว = สีพื้น
+    if (kind === 'skin') { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vCave;').replace('#include <skinbase_vertex>', 'vCave=length(objectNormal);\n#include <skinbase_vertex>'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCave;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=pow(vec3(clamp(vCave,.5,1.2)),vec3(.75,1.,1.12));'); } // CAVE
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,vec3(0.,.25,.97),.38));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.2;'); // แสงนุ่มแบบเดียวกับ bodyMat
   };
   m.customProgramCacheKey = () => 'sport-glb-' + kind; return m;
@@ -194,11 +195,13 @@ const SNUG = [.1, .15, .003]; // แขนเสื้อตอนยกแข�
 function mix(out, at, h, x, e, t) { const g = at.map(([a, b, c, r]) => Math.exp(-((x - a) ** 2 + (e.y - b) ** 2 + (e.z - c) ** 2 + ((t - r) / Math.PI) ** 2) / NEAR[0])), f = ss(-.5, -.05, e.y) / (g.reduce((a, b) => a + b, 0) + NEAR[1]); g.forEach((v, k) => { out[k * 2 + h] = v * f; }); }
 /* สะบักของแขนเปล่า: นูนจริงบนแผ่นหลังและหมุนตามองศายกแขน (มุมล่างเลื่อนออกข้าง) · พิกัดท่าพัก x = ห่างกลางหลัง
    BLADE = จุดของสะบักตอนแขนลง: มุมบน ต้นสันสะบัก มุมล่าง ใต้หัวไหล่ ปลายสันสะบัก · SPIN = [จุดหมุน x, y, เริ่มหมุนที่ยกแขน (องศา), หมุนต่อองศายก, หมุนมากสุด] · RISEB = สูง (ม.) [แผ่น, ขอบใน, ร่องข้างขอบใน, สันสะบัก, ร่องใต้ขอบล่าง] */
-const BLADE = [[.066, .452], [.062, .428], [.078, .318], [.140, .412], [.138, .462]], SPIN = [.108, .418, 30, .3, 38], RISEB = [.005, .004, .005, .0015, .004].map((v) => v * 1.8);
+const BLADE = [[.066, .452], [.062, .428], [.078, .318], [.140, .412], [.138, .462]], SPIN = [.108, .418, 30, .3, 38], RISEB = [.005, .004, .005, .0015, .004].map((v) => v * 1.2);
+/* ความเข้มในร่องและความสว่างบนสันของสะบัก [ร่อง, สัน] ฝากไว้ในความยาวเส้นตั้งฉาก (1 = สีเดิม) จึงเลื่อนตาม morph และเท่ากันสองข้างไม่ว่าแสงมาทางไหน */
+const CAVE = [.32, .05];
 const seg = (x, y, a, b) => { const ex = b[0] - a[0], ey = b[1] - a[1], n = Math.hypot(ex, ey), px = x - a[0], py = y - a[1], u = Math.max(0, Math.min(1, (px * ex + py * ey) / (n * n))); return [Math.hypot(px - u * ex, py - u * ey), (ex * py - ey * px) / n]; }, bell = (d, w) => Math.exp(-d * d / (2 * w * w));
 function blade(deg) { // → ความสูงของสะบักที่ (x, y) เมื่อยกแขน deg องศา
   const r = Math.max(0, Math.min(SPIN[4], (deg - SPIN[2]) * SPIN[3])) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), [A, M, I, G, S] = BLADE.map(([x, y]) => { x -= SPIN[0]; y -= SPIN[1]; return [SPIN[0] + x * c - y * s, SPIN[1] + x * s + y * c]; });
-  return (x, y) => { const [d, k] = seg(x, y, A, I), [e, j] = seg(x, y, I, G), [f] = seg(x, y, M, S), [, t] = seg(x, y, S, A), inn = Math.min(k, j, t * .5), h = RISEB[0] * ss(-.012, .014, inn) + RISEB[1] * bell(d, .009) - RISEB[2] * bell(Math.hypot(Math.max(0, d - Math.abs(k)), k + .017), .009) + RISEB[3] * bell(f, .016) - RISEB[4] * bell(Math.hypot(Math.max(0, e - Math.abs(j)), j + .016), .009); return h * ss(.012, .035, x) * (1 - ss(.145, .175, x)) * ss(.24, .28, y) * (1 - ss(.45, .495, y)); };
+  return (x, y) => { const [d, k] = seg(x, y, A, I), [e, j] = seg(x, y, I, G), [f] = seg(x, y, M, S), [, t] = seg(x, y, S, A), inn = Math.min(k, j, t * .5), g1 = bell(Math.hypot(Math.max(0, d - Math.abs(k)), k + .017), .009), g2 = bell(Math.hypot(Math.max(0, e - Math.abs(j)), j + .016), .009), top = bell(d, .009), h = RISEB[0] * ss(-.012, .014, inn) + RISEB[1] * top - RISEB[2] * g1 + RISEB[3] * bell(f, .016) - RISEB[4] * g2, f0 = ss(.012, .035, x) * (1 - ss(.145, .175, x)) * ss(.24, .28, y) * (1 - ss(.45, .495, y)); return [h * f0, 1 - (CAVE[0] * Math.max(g1, g2 * .8) - CAVE[1] * top) * f0]; };
 }
 /* ตาข่ายแผ่นหลังห่างจุดละ ~2.4 ซม. → แบ่งขอบครึ่งหนึ่งเฉพาะแผ่นหลัง (สามเหลี่ยมข้างเคียงแบ่งตาม จึงไม่มีรอยแยก) */
 function refine(g) {
@@ -215,11 +218,11 @@ function scapula(g, at) {
   for (let i = 0; i < n; i++) { const k = [0, 1, 2].map((q) => Math.round(Q[i * 3 + q] * 1e4)).join(); if (!key.has(k)) key.set(k, c++); id[i] = key.get(k); }
   const zone = []; for (let i = 0; i < n; i++) if (Math.abs(Q[i * 3]) < .19 && Q[i * 3 + 1] > .2 && Q[i * 3 + 1] < .54 && Q[i * 3 + 2] < -.03) zone.push(i); const inz = new Uint8Array(n); zone.forEach((i) => { inz[i] = 1; });
   const tri = []; for (let t = 0; t < I.length; t += 3) if (inz[I[t]] && inz[I[t + 1]] && inz[I[t + 2]]) tri.push(t);
-  const high = (deg) => { const f = blade(deg), h = new Float32Array(n); zone.forEach((i) => { h[i] = f(Math.abs(Q[i * 3]), Q[i * 3 + 1]); }); return h; }, a = new T.Vector3(), b = new T.Vector3(), d = new T.Vector3();
+  const high = (deg) => { const f = blade(deg), h = new Float32Array(n); h.c = new Float32Array(n).fill(1); zone.forEach((i) => { [h[i], h.c[i]] = f(Math.abs(Q[i * 3]), Q[i * 3 + 1]); }); return h; }, a = new T.Vector3(), b = new T.Vector3(), d = new T.Vector3();
   const face = (h) => { const F = new Float32Array(c * 3), v = (o, i) => o.set(Q[i * 3] + N.getX(i) * h[i], Q[i * 3 + 1] + N.getY(i) * h[i], Q[i * 3 + 2] + N.getZ(i) * h[i]); tri.forEach((t) => { v(a, I[t]); v(b, I[t + 1]).sub(a); v(d, I[t + 2]).sub(a); b.cross(d); for (let k = 0; k < 3; k++) { const j = id[I[t + k]] * 3; F[j] += b.x; F[j + 1] += b.y; F[j + 2] += b.z; } }); for (let j = 0; j < c * 3; j += 3) { const l = Math.hypot(F[j], F[j + 1], F[j + 2]) || 1; F[j] /= l; F[j + 1] /= l; F[j + 2] /= l; } return F; };
-  const flat = face(new Float32Array(n)), h0 = high(0), n0 = face(h0), N0 = N.array.slice(); M.normal = M.position.map(() => new T.BufferAttribute(new Float32Array(n * 3), 3));
-  at.forEach((e, k) => { const h = high(Math.acos(Math.max(-1, Math.min(1, -e[1]))) * 180 / Math.PI), f = face(h); zone.forEach((i) => { const s = Q[i * 3] > 0 ? 0 : 1, D = M.position[k * 2 + s].array, E = M.normal[k * 2 + s].array; for (let q = 0; q < 3; q++) { D[i * 3 + q] += N0[i * 3 + q] * (h[i] - h0[i]); E[i * 3 + q] = f[id[i] * 3 + q] - n0[id[i] * 3 + q]; } }); });
-  zone.forEach((i) => { a.set(0, 0, 0).fromArray(N0, i * 3); P.setXYZ(i, Q[i * 3] + a.x * h0[i], Q[i * 3 + 1] + a.y * h0[i], Q[i * 3 + 2] + a.z * h0[i]); N.setXYZ(i, ...[0, 1, 2].map((q) => N0[i * 3 + q] + n0[id[i] * 3 + q] - flat[id[i] * 3 + q])); });
+  const flat = face(new Float32Array(n)), h0 = high(0), n0 = face(h0), N0 = N.array.slice(), tilt = (h, F) => { const o = new Float32Array(n * 3); zone.forEach((i) => { a.set(...[0, 1, 2].map((q) => N0[i * 3 + q] + F[id[i] * 3 + q] - flat[id[i] * 3 + q])).setLength(h.c[i]).toArray(o, i * 3); }); return o; }, t0 = tilt(h0, n0); M.normal = M.position.map(() => new T.BufferAttribute(new Float32Array(n * 3), 3));
+  at.forEach((e, k) => { const h = high(Math.acos(Math.max(-1, Math.min(1, -e[1]))) * 180 / Math.PI), f = tilt(h, face(h)); zone.forEach((i) => { const s = Q[i * 3] > 0 ? 0 : 1, D = M.position[k * 2 + s].array, E = M.normal[k * 2 + s].array; for (let q = i * 3; q < i * 3 + 3; q++) { D[q] += N0[q] * (h[i] - h0[i]); E[q] = f[q] - t0[q]; } }); });
+  zone.forEach((i) => { for (let q = i * 3; q < i * 3 + 3; q++) { P.array[q] = Q[q] + N0[q] * h0[i]; N.array[q] = t0[q]; } });
 }
 export function puff(a, meshes) {
   const todo = []; meshes.forEach((m) => { const L = m.userData.lod; if (!L.hi.morphAttributes.position) todo.push({ g: L.hi, lo: L.lo, m }); const S = L.hi.attributes.pull.getX(0) > 0 ? CLOTH : BARE; let x = a.glb.mix.find((x) => x[0] === S); if (!x) a.glb.mix.push(x = [S, new Array(S.p.length * 2).fill(0)]); m.morphTargetInfluences = x[1]; });
@@ -265,7 +268,7 @@ export function puff(a, meshes) {
     put(g, Ds.map((D) => (i, k) => D[id[i] * 3 + k])); if (bare) scapula(g, L0.at); if (lo === g) return;
     const L = lo.attributes.position, near = [], Fs = Ds.map(() => new Float32Array(L.count * 3)); for (let j = 0; j < N; j++) if (Math.abs(P.getX(rep[j])) > .05 && P.getY(rep[j]) > .2) near.push(j); // แบบหยาบจุดห่างเกินกว่าจะวัดขอบ → เฉลี่ยระยะขยับจากจุดของแบบละเอียดในรัศมี 2.5 ซม.
     for (let i = 0; i < L.count; i++) { const x = L.getX(i), y = L.getY(i), z = L.getZ(i); if (Math.abs(x) < .05 || y < .2) continue; let m = 0; near.forEach((j) => { const q = rep[j], d = (P.getX(q) - x) ** 2 + (P.getY(q) - y) ** 2 + (P.getZ(q) - z) ** 2; if (d > .000625) return; const f = 1 / (d + 1e-5); m += f; Fs.forEach((F, q) => { for (let k = 0; k < 3; k++) F[i * 3 + k] += Ds[q][j * 3 + k] * f; }); }); if (m) Fs.forEach((F) => { for (let k = 0; k < 3; k++) F[i * 3 + k] /= m; }); }
-    put(lo, Fs.map((F) => (i, k) => F[i * 3 + k])); if (bare) lo.morphAttributes.normal = lo.morphAttributes.position.map((A) => new T.BufferAttribute(new Float32Array(A.count * 3), 3));
+    put(lo, Fs.map((F) => (i, k) => F[i * 3 + k])); if (bare) scapula(lo, L0.at);
   });
 }
 
