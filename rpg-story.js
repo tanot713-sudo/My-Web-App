@@ -117,11 +117,11 @@
       { node: "x_hub", if: { lvl: 15 } },
     ],
     npc_farmer: [
-      { node: "f_done", if: { flag: ["f_paid"] } },
       { node: "f_return", if: { flag: ["f_invest"], lvl: 20, noflag: ["f_paid"] } },
       { node: "t_pret_done", if: { done: ["q8_forest"], unclaimed: ["q8_forest"] } },
       { node: "t_mat", if: { done: ["q9_collect"], unclaimed: ["q9_collect"] } },
       { node: "t_pret", if: { done: ["q1_hunt"], undone: ["q8_forest"], noflag: ["a1_thong"] } },
+      { node: "f_done", if: { flag: ["f_paid"] } },
       { node: "f_wait", if: { flag: ["f_invest"], noflag: ["f_paid"] } },
       { node: "f_intro", if: { lvl: 8 } },
     ],
@@ -156,6 +156,12 @@
     const list = ENTRIES[npc]; if (!list) return null;
     for (const e of list) if (check(e.if, st, ctx)) return e.node;
     return null;
+  }
+
+  // NPC มีเรื่องใหม่ = บทที่จะเปิดมีตัวเลือกที่มองเห็นและเปลี่ยนเรื่อง (ตั้งธงหรือจ่ายเควสต์)
+  function hasNews(npc, st, ctx) {
+    const id = entry(npc, st, ctx); if (!id) return false;
+    return view(id, st, ctx).choices.some((c) => { const o = NODES[id].choices[c.i]; return !!(o.set || o.claim); });
   }
 
   // มุมมองโหนด: ตัวเลือกที่ไม่ผ่านเงื่อนไขจะถูกซ่อน (ยกเว้นที่ติด "ทอง" จะโชว์เป็นปิดใช้งาน)
@@ -203,7 +209,7 @@
     return out;
   }
 
-  const api = { NODES, ENTRIES, check, entry, view, choose, applyFlags, ending, journal };
+  const api = { NODES, ENTRIES, check, entry, hasNews, view, choose, applyFlags, ending, journal };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.RpgStory = api;
 })(typeof window !== "undefined" ? window : globalThis);
