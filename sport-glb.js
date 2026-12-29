@@ -139,7 +139,7 @@ function file(k) {
     const maps = {}; g.scene.traverse((o) => {
       if (o.userData.hide) F.hide = o.userData.hide.split(',').filter((k) => k !== 'body-shoulder'); if (!o.isSkinnedMesh) return;
       const map = o.skeleton.bones.map((b) => BONES.indexOf(b.name.replace(/\./g, ''))); if (map.includes(-1)) throw Error('bone ' + k);
-      const n = o.name.replace(/_\d+$/, ''); F.m[n] = o.geometry; maps[n] = map; if (o.material.map) { o.material.map.anisotropy = 8; F.tex[n] = o.material.map; } // ชื่อซ้ำกับกระดูก (head) ตัวโหลดเติม _1
+      const n = o.name.replace(/_\d+$/, ''); F.m[n] = o.geometry; o.geometry.name = n; maps[n] = map; if (o.material.map) { o.material.map.anisotropy = 8; F.tex[n] = o.material.map; } // ชื่อซ้ำกับกระดูก (head) ตัวโหลดเติม _1
     });
     ['', '-lo'].forEach((lo) => { const N = ARMS.map((k) => k + lo).filter((k) => F.m[k]), G = N.map((k) => F.m[k]), old = G.map((g) => g.attributes.position.clone()); if (F.m['body-arm'] && !lo) smooth(G); N.forEach((k) => { if (/^shirt/.test(k)) sleeve(F.m[k]); }); Object.keys(F.m).forEach((k) => { if (/-lo$/.test(k) === !!lo) spread(F.m[k], maps[k]); }); ['body-arm', 'body-shoulder', 'body-torso'].forEach((k) => { if (F.m[k + lo]) bulk(F.m[k + lo], lo); }); if (G.length && !lo) blend([...ARMS, 'body-neck', 'collar'].map((k) => F.m[k]).filter(Boolean)); N.forEach((k) => { if (/^shirt/.test(k)) fit(F.m[k], skin.girth); }); if (F.m['body-arm'] && !lo) F.girth = girth([F.m['body-arm'], F.m['body-shoulder']]); relight(G, old); if (F.m['body-shoulder' + lo]) { cuff(F.m['body-shoulder' + lo]); if (!lo) { tuck(F.m['body-shoulder']); tuck(F.m['body-arm']); } } });
     F.ok = true;
@@ -155,6 +155,7 @@ const KEEP = ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'];
 function part(g, hands, pull) { // hands = [ขวา, ซ้าย] 0 คลาย 1 กำปั้น 2 จับด้าม (ลำดับ morph ในไฟล์ + 1)
   const q = new T.BufferGeometry(), n = g.attributes.position.count, f = g.morphAttributes.position; q.setIndex(g.index);
   KEEP.forEach((k) => q.setAttribute(k, g.attributes[k] || new T.BufferAttribute(new Float32Array(n * 2), 2)));
+  if (/^hair/.test(g.name)) q.setAttribute('strand', g.attributes._strand || new T.BufferAttribute(new Float32Array(n * 4), 4));
   q.setAttribute('pull', new T.BufferAttribute(new Float32Array(n).fill(pull), 1));
   if (f && (hands[0] || hands[1])) { const P = g.attributes.position.clone(); for (let i = 0; i < n; i++) { const d = f[hands[P.getX(i) > 0 ? 1 : 0] - 1]; if (d) P.setXYZ(i, P.getX(i) + d.getX(i), P.getY(i) + d.getY(i), P.getZ(i) + d.getZ(i)); } q.setAttribute('position', P); q.setAttribute('normal', bend(q, g)); }
   return q;
@@ -167,14 +168,25 @@ function bend(q, g) { // เส้นตั้งฉากใหม่เฉพ�
 
 function mat(kind, map, main, base) {
   const k = [kind, map.uuid, main, base].join(); if (mats[k]) return mats[k];
-  const m = mats[k] = new T.MeshStandardMaterial({ map, roughness: kind === 'hair' ? .6 : .85, side: T.DoubleSide }), U = { uMain: { value: new T.Color(main) }, uBase: { value: new T.Color(base) } };
+  const m = mats[k] = new T.MeshStandardMaterial({ map, roughness: kind === 'hair' ? .6 : .85, side: T.DoubleSide, alphaToCoverage: kind === 'hair' }), U = { uMain: { value: new T.Color(main) }, uBase: { value: new T.Color(base) } };
   if (kind === 'skin' || kind === 'hair') { const c = new T.Color(main), z = new T.Color(kind === 'skin' ? SKIN0 : HAIR0); m.color.setRGB(c.r / z.r, c.g / z.g, c.b / z.b); }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float pull;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,pull,0.));gl_Position.z=q.z/q.w*gl_Position.w;}');
     if (kind === 'cloth') s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uMain;uniform vec3 uBase;').replace('#include <map_fragment>', 'vec3 bt=texture2D(map,vMapUv).rgb;float n=min(bt.r,min(bt.g,bt.b)),rd=max(0.,bt.r-max(bt.g,bt.b));diffuseColor.rgb=n*uBase*1.2+rd*uMain*1.4+(bt-vec3(n+rd,n,n));'); // แดง = สีทีม ขาว = สีพื้น
     if (kind === 'skin') { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vCave;').replace('#include <skinbase_vertex>', 'vCave=length(objectNormal);\n#include <skinbase_vertex>'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCave;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=pow(vec3(clamp(vCave,.5,1.2)),vec3(.75,1.,1.12));').replace('#include <opaque_fragment>', `vec3 sl=outgoingLight/max(diffuseColor.rgb,vec3(.02));float sy=dot(sl,vec3(.3,.59,.11));sl=mix(sl,vec3(sy),${TONE[0].toFixed(3)})*pow(max(sy,.001)/${TONE[1].toFixed(3)},${(TONE[2] - 1).toFixed(3)});float dy=dot(diffuseColor.rgb,vec3(.3,.59,.11));outgoingLight=mix(diffuseColor.rgb,vec3(dy),${TONE[3].toFixed(3)})*sl;\n#include <opaque_fragment>`); } // CAVE, TONE
-    if (kind === 'hair') s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float hy=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=vec3(1.04,1.,.93)*${GLOSS[0].toFixed(3)}*pow(hy,${GLOSS[1].toFixed(3)});\n#include <opaque_fragment>`);
+    if (kind === 'skin') { // เงามันบางๆ แบบไฟนุ่มด้านหน้า: แก้ม จมูก หน้าผากมากกว่าลำตัว
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest=position;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;float h3(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 o=vec2(0.,1.);return mix(mix(mix(h3(i),h3(i+o.yxx),f.x),mix(h3(i+o.xyx),h3(i+o.yyx),f.x),f.y),mix(mix(h3(i+o.xxy),h3(i+o.yxy),f.x),mix(h3(i+o.xyy),h3(i+o.yyy),f.x),f.y),f.z);}')
+        .replace('#include <opaque_fragment>', `vec3 r=vRest;float fc=smoothstep(.57,.6,r.y)*smoothstep(.02,.06,r.z),ax=abs(r.x),ck=exp(-pow((ax-.045)/.018,2.)-pow((r.y-.668)/.02,2.)),ns=exp(-pow(ax/.009,2.)-pow((r.y-.672)/.024,2.)),fh=exp(-pow(ax/.04,2.)-pow((r.y-.728)/.018,2.)),lp=exp(-pow(ax/.018,2.)-pow((r.y-.607)/.005,2.));float oil=mix(${OIL[1]},${OIL[1]}+${OIL[2]}*clamp(ck+ns*1.3+fh*.6+lp,0.,1.4),fc),px=fwidth(r.x)+fwidth(r.y),po=mix(n3(r*1400.),.5,smoothstep(.0004,.0011,px));vec3 kh=normalize(normalize(vViewPosition)+normalize(vec3(.55,.75,.7)));float kd=max(0.,dot(geometryNormal,kh));outgoingLight+=vec3(1.,.95,.88)*${OIL[0]}*oil*(pow(kd,18.)*.6+pow(kd,60.)*.6)*(.55+.9*po);
+#include <opaque_fragment>`); }
+    if (kind === 'hair') { // ปลายช่อแตกเป็นเส้น (strand = ขวางช่อ, ตามยาว, เลขช่อ, กว้าง) + เงานุ่มพาดขวางเส้นผม
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 strand;varying vec4 vStrand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvStrand=strand;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vStrand;float hs(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}`)
+        .replace('#include <map_fragment>', `#include <map_fragment>\nfloat hk=0.,ha=1.;if(vStrand.w>0.){float n=floor(vStrand.w/${LOCK[0]}+.5),x=(vStrand.x*.5+.5)*n,k=min(floor(x),n-1.),e=mix(${LOCK[1]},1.,hs(vec2(k,vStrand.z))),d=min(max((e-vStrand.y)/${LOCK[2]},.4)-abs(x-k-.5)*2.,(e-vStrand.y)*20.);ha=clamp(d/(fwidth(x)*2.+fwidth(vStrand.y)/${LOCK[2]}+1e-4)+.5,0.,1.);if(ha<.02)discard;hk=hs(vec2(floor((vStrand.x*.5+.5)*n*3.),vStrand.z+7.));diffuseColor.rgb*=mix(1.,.7+.6*hk,1.-smoothstep(.3,1.,fwidth(x*3.)));}diffuseColor.a=ha;`)
+        .replace('#include <opaque_fragment>', `float hy=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=vec3(1.04,1.,.93)*${GLOSS[0].toFixed(3)}*pow(hy,${GLOSS[1].toFixed(3)});
+if(vStrand.w>0.){vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition),t=cross(b,geometryNormal)*dFdx(vStrand.y)+cross(geometryNormal,a)*dFdy(vStrand.y);t/=max(length(t),1e-9);vec3 h=normalize(normalize(vViewPosition)+normalize((viewMatrix*vec4(.25,1.,.35,0.)).xyz));float q=dot(t,h)+(hk-.5)*.22;outgoingLight+=vec3(1.,.98,.95)*${SHINE[0]}*pow(max(0.,1.-q*q),${SHINE[1]})*(.35+hk)*smoothstep(.02,.35,vStrand.y)*smoothstep(-.1,.6,dot(geometryNormal,h));}
+#include <opaque_fragment>`); }
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,vec3(0.,.25,.97),.38));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.2;'); // แสงนุ่มแบบเดียวกับ bodyMat
   };
   m.customProgramCacheKey = () => 'sport-glb-' + kind; return m;
@@ -191,6 +203,8 @@ const CLOTH = { p: [FULLUP, [180, 0, 0, 0], [137, 70, 17, 63], [107, 78, 3, 91],
 const DELT = [.072, .034, .022]; // หัวไหล่นูนที่ขอบบนของแขนเปล่าตอนยก [กลาง, กว้าง (ม. ตามแนวแขน), สูง (ม.)]
 /* แขนเปล่าตอนแขนเกือบตั้งตรง: ผิวหน้าไหล่พับทับกันเอง → คลี่ด้วยการเกลี่ยแรงเฉพาะรอบรอยพับ แล้วเกลี่ยแนวไหล่ทั้งวงโดยไม่ให้หด [เริ่ม, เต็ม (แกนตั้งของทิศแขน), มุมที่นับว่าพับ (cos), วงจุดรอบรอยพับ, รอบคลี่, รอบเกลี่ยแนวไหล่] */
 const OPEN = [.6, .85, .1, 2, 20, 30];
+/* ยื่นแขนไปข้างหน้า: ผ้าหน้าอกไม่ถูกแขนดึงลง ลายแนวนอนจึงตรง · FLAT = [แขนชี้หน้าเริ่ม, เต็ม, ห่างกลางตัวเริ่มปล่อย, ปล่อยหมด (ม.), คอเสื้อเริ่มปล่อย, ปล่อยหมด] */
+const FLAT = [.35, .8, .16, .2, .1, .15];
 const NEAR = [.09, .03], AXIS = [[.04, .13, .24, .32], [-.06, .03, .24, .32]]; // AXIS = ช่วงที่ดึงเข้าแกน (ม. ตามแนวแขน) [ผ้า, ผิว]
 /* ถอดเสื้อ ชูแขนเกือบตั้ง: TRAP = กล้ามบ่ายกขึ้นชิดคอ [สูง, ห่างกลางตัว, กว้าง (ม.)] · INNER = เติมหัวไหล่ด้านในฝั่งคอ [หนา, กลาง, กว้าง (ม. ตามแนวแขน)] */
 const TRAP = [.09, .09, .05], INNER = [.025, .07, .05];
@@ -202,6 +216,10 @@ const BLADE = [[.066, .452], [.062, .428], [.078, .318], [.140, .412], [.138, .4
 /* ความเข้มในร่องและความสว่างบนสันของสะบัก [ร่อง, สัน] ฝากไว้ในความยาวเส้นตั้งฉาก (1 = สีเดิม) จึงเลื่อนตาม morph และเท่ากันสองข้างไม่ว่าแสงมาทางไหน */
 /* แสงบนผิวแบบคลิปต้นแบบ (นุ่ม เป็นกลาง) ไม่แตะแสงของสนาม: [ลดสีของแสงที่ตกบนผิว, ความสว่างกลาง, ความต่างมืดสว่าง (1 = ตามแสงจริง), ลดความสดของสีผิว] */
 /* ผมดำแบบคลิป: [ความสว่าง, ความต่างมืดสว่าง] กดเงาสะท้อนสีเทาและขอบฟ้า */
+/* ปลายผม: [กว้างต่อเส้น (ม.), เส้นสั้นสุดจบที่ส่วนไหนของช่อ, ช่วงที่เรียวแหลม] · เงาผม: [ความสว่าง, ความแคบ] */
+const LOCK = ['.0046', '.74', '.2'], SHINE = ['.042', '34.'];
+/* เงามันบนผิว: [ความสว่าง, ทั้งตัว, เพิ่มที่แก้ม จมูก หน้าผาก ปาก] */
+const OIL = ['.12', '.22', '.8'];
 const GLOSS = [.42, .85];
 const TONE = [.9, .55, .6, .06];
 const CAVE = [.32, .05];
@@ -332,6 +350,7 @@ export function puff(a, meshes) {
         for (let r = 0; r < OPEN[3]; r++) { const G = F.slice(); use.forEach((j) => nb[j].forEach((b) => { G[j] = Math.max(G[j], F[b] - 1 / (OPEN[3] + 1)); })); F = G; }
         use.forEach((j) => { F[j] *= zone[j] * amt; if (F[j]) K[j] = 1; }); for (let r = 0; r < OPEN[4]; r++) relax(F, .6); }
       use.forEach((j) => { zone[j] *= amt; if (zone[j]) K[j] = 1; }); for (let r = 0; r < OPEN[5]; r++) { relax(zone, .6); relax(zone, -.62); } } }
+    if (!bare) { a.arm.L.up.getWorldPosition(o); a.arm.L.el.getWorldPosition(u).sub(o).normalize(); const f = ss(FLAT[0], FLAT[1], u.z); M.fromArray(Q, 16); if (f) use.forEach((j) => { const i = rep[j], x = Math.abs(P.getX(i)), y = P.getY(i); v.fromBufferAttribute(P, i).applyMatrix4(M); const m = ss(.03, .08, x), h = m * f * ss(-.02, .04, P.getZ(i)) * (1 - ss(FLAT[2], FLAT[3], x)), c = m * f * ss(.42, .47, y) * (1 - ss(FLAT[4], FLAT[5], x)); if (!h && !c) return; X[j * 3] += (v.x - X[j * 3]) * c; X[j * 3 + 1] += (v.y - X[j * 3 + 1]) * Math.max(h, c); X[j * 3 + 2] += (v.z - X[j * 3 + 2]) * c; K[j] = 1; }); }
     const D = new Float32Array(N * 3); for (let j = 0; j < N; j++) { if (!K[j]) continue; A.elements = inv[j]; v.set(X[j * 3] - X0[j * 3], X[j * 3 + 1] - X0[j * 3 + 1], X[j * 3 + 2] - X0[j * 3 + 2]).applyMatrix3(A).toArray(D, j * 3); } return D; });
     const put = (g, Ds) => { const P = g.attributes.position; g.morphAttributes.position = Ds.flatMap((D) => [1, -1].map((l) => { const E = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) if (P.getX(i) * l > 0) for (let k = 0; k < 3; k++) E[i * 3 + k] = D(i, k); return new T.BufferAttribute(E, 3); })); g.morphTargetsRelative = true; };
     put(g, Ds.map((D) => (i, k) => D[id[i] * 3 + k])); if (bare) { muscle(g, .02, true, mats); soften(g, mats); scapula(g, L0.at); } if (lo === g) return;
