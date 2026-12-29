@@ -131,6 +131,7 @@ body.game.sport{
   --game-gold:#ffd21f; --game-gold-hi:#ffe275; --game-gold-lo:#ffd21f; --game-on-gold:#171300; --game-gold-top:#fff0b0;
   --game-jade:#4be08d; --game-jade-soft:#143a2b; --game-shade:rgba(6,12,24,.74); --game-clear:rgba(11,20,36,0);
   --pl-bg:#0b1424; --pl-ink:#ffffff; --pl-dim:#c9d3e8; --pl-shade:rgba(6,12,24,.76); --pl-btn:rgba(20,33,59,.88); --pl-line:rgba(255,255,255,.34); --pl-red:#d5202f; --pl-blue:#1c55c4; --pl-ok:#4be08d; --pl-ok-ink:#04240f; --pl-hot:#ffd21f; --pl-err:#ff5a5a;
+  --pl-glass:color-mix(in srgb,var(--pl-bg) 78%,transparent); --pl-red-lo:color-mix(in srgb,var(--pl-red) 62%,var(--pl-bg)); --pl-blue-lo:color-mix(in srgb,var(--pl-blue) 62%,var(--pl-bg)); --pl-ok-lo:color-mix(in srgb,var(--pl-ok) 72%,var(--pl-bg));
 }
 html[data-theme="light"]:has(> body.game.sport){background:#eef2f8;color-scheme:light}
 [data-theme="light"] body.game.sport{
@@ -152,10 +153,14 @@ html[data-theme="light"]:has(> body.game.sport){background:#eef2f8;color-scheme:
 @media (hover:hover){.sport .sp-game .btn:not(.primary,[aria-pressed="true"]):hover,.sport .sp-mid .btn:not(.primary):hover{background:var(--pl-blue)}}
 .sport .sp-game .sp-lv .btn[aria-pressed="true"]{background:var(--pl-ink);color:var(--pl-bg)}
 .sport .sp-game .btn{justify-content:center}
-.sport .pl-btns .btn{direction:ltr;pointer-events:auto;min-width:76px;min-height:70px;padding:0 10px;font-size:17px;font-weight:700;touch-action:none}
-.sport .pl-btns:has(> :only-child) .btn{min-width:112px;min-height:92px;font-size:20px}
-@media (max-width:640px){.sport .pl-btns .btn{min-width:66px;min-height:62px;font-size:15px;padding:0 6px}}
-@media (max-height:480px){.sport .pl-btns .btn{min-height:54px}}
+.sport .sp-game :is(.sp-pause,.sp-say){background:var(--pl-glass)}
+.sport .pl-btns .btn{direction:ltr;pointer-events:auto;width:78px;height:78px;padding:0 4px;border:2px solid var(--pl-line);border-radius:50%;background:radial-gradient(circle at 50% 28%,var(--pl-btn),var(--pl-glass) 72%);font-size:16px;font-weight:700;line-height:1.25;white-space:normal;touch-action:none;box-shadow:0 5px 16px var(--pl-shade);transition:transform .08s,border-color .08s}
+.sport .pl-btns .btn.primary{border-color:var(--game-gold-top);background:radial-gradient(circle at 50% 22%,var(--game-gold-top),var(--game-gold) 62%);color:var(--game-on-gold)}
+.sport .pl-btns .btn:active{transform:scale(.92);border-color:var(--pl-hot)}
+.sport .pl-btns:has(> :only-child) .btn{width:108px;height:108px;font-size:19px}
+@media (max-width:640px){.sport .pl-btns .btn{width:68px;height:68px;font-size:15px}}
+@media (max-width:480px) and (orientation:portrait){.sport .pl-btns:has(.left1) .btn{justify-self:center;width:min(100%,70px);height:min(calc((100vw - 160px) / 3),70px);min-width:0;min-height:0;padding:0;font-size:13px} .sport .pl-btns:has(.left1) :is(.left1,.left2){width:50px;height:50px}}
+@media (max-height:480px){.sport .pl-btns .btn{width:64px;height:64px;font-size:14px}.sport .pl-btns:has(> :only-child) .btn{width:96px;height:96px}}
 
 /* พื้นดาวของหน้าบทเรียน (coding.html) */
 body.space.sky{background:

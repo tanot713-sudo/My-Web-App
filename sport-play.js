@@ -8,11 +8,13 @@ const icon = (n) => '<svg class="ome-icon" aria-hidden="true"><use href="icons.s
 export const rnd = (a, b) => a + Math.random() * (b - a);
 export const LV = (lv, a, b, c) => [a, b, c][lv];
 
+/* มุมมองบนมือถือ (ดู Stage.draw): [ความกว้างที่ต้องเห็นบนจอแนวตั้ง, เลื่อนฉากขึ้น, เลื่อนซ้ายบนจอแนวนอน] */
+const VIEW = { football: [.9, .05], basketball: [.74, .06], volleyball: [1.4, .08], tennis: [1.12, .08], badminton: [1.12, .06], 'table-tennis': [1.24, .1], boxing: [1.02, .08, .05], 'muay-thai': [1.02, .08, .05], taekwondo: [1.02, .08, .05], judo: [.78, .06], bjj: [.82, .06], wrestling: [.78, .06], swimming: [.95, .05], athletics: [.9, .06], cycling: [.8, .06], golf: [.85, .08], shooting: [1.055, .04], weightlifting: [.86, .08], gymnastics: [1.055, .06], dance: [.85, .06], baseball: [1.055, .06] };
 export class Game {
   /** o: { lang, level 0-2, sound(name), end(result), reduce } */
   constructor(stage, root, sport, o) {
-    this.stage = stage; this.root = root; this.sport = sport; this.o = o; this.lang = o.lang; this.lv = o.level; this.t = 0; this.jobs = []; this.men = []; this.over = false; this.keys = {}; this.seen = {}; this.paused = false;
-    stage.court(sport); stage.clear(); this.w = stage.world; root.innerHTML = '';
+    this.stage = stage; this.root = root; this.sport = sport; this.o = o; this.lang = o.lang; this.lv = o.level; this.t = 0; this.jobs = []; this.men = []; this.over = false; this.keys = {}; this.paused = false;
+    stage.court(sport); stage.clear(); const V = VIEW[sport]; stage.view = V ? { fit: V[0], up: V[1], left: V[2] } : null; this.w = stage.world; root.innerHTML = '';
     const el = (cls, tag, html) => { const e = document.createElement(tag || 'div'); e.className = cls; if (html) e.innerHTML = html; root.appendChild(e); return e; };
     this.$score = el('pl-score'); this.$call = el('pl-call'); this.$call.setAttribute('role', 'status'); this.$tip = el('pl-tip'); this.$cue = el('pl-cue', 'div', '<i></i><b></b>'); this.$meter = el('pl-meter', 'div', '<i></i><b></b>'); this.$pad = el('pl-pad', 'div', '<i></i>'); this.$btns = el('pl-btns');
     [this.$cue, this.$meter, this.$pad, this.$tip].forEach((e) => { e.hidden = true; });
@@ -31,11 +33,13 @@ export class Game {
   /** ทำท่าให้จังหวะปะทะเกิดในอีก d วินาที */
   hitIn(a, move, d, f) { a.play(move); a.rate = clamp(a.hitTime(move) / Math.max(.05, d), .35, 4); a.onHit = f || null; }
   /* ── จอ ── */
-  score(l, r, mid, sub) { const n = [this.tx('เรา', 'You'), this.tx('คู่แข่ง', 'Rival')], h = '<span class="n a">' + n[0] + '</span><b>' + esc(l) + '</b><span class="m">' + (mid ? '<em>' + esc(mid) + '</em>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span><b>' + esc(r) + '</b><span class="n b">' + n[1] + '</span>'; if (h !== this._sc) { this._sc = h; this.$score.innerHTML = h; } }
+  score(l, r, mid, sub) { const n = [this.tx('เรา', 'You'), this.tx('คู่แข่ง', 'Rival')], h = '<span class="n a">' + n[0] + '</span><b>' + esc(l) + '</b><span class="m">' + (mid ? '<em>' + esc(mid) + '</em>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span><b>' + esc(r) + '</b><span class="n b">' + n[1] + '</span>'; if (h !== this._sc) { const o = this._lr, q = [String(l), String(r)]; this._sc = h; this._lr = q; this.$score.innerHTML = h; if (o) this.$score.querySelectorAll(':scope > b').forEach((b, i) => { if (o[i] !== q[i]) b.classList.add('up'); }); } }
   /** คำตัดสินของกรรมการ · kind: ok | bad | '' */
   call(th, en, kind, d) { this.$call.textContent = this.tx(th, en); this.$call.className = 'pl-call on ' + (kind || ''); const n = this._cn = (this._cn || 0) + 1; this.last = this.tx(th, en); this.after(d || 2.1, () => { if (this._cn === n) this.$call.classList.remove('on'); }); }
-  /** บอกสิ่งที่รอให้ทำ แสดงเฉพาะ 2 ครั้งแรกของแต่ละอย่าง */
-  tip(key, th, en) { if (!key) { this.$tip.hidden = true; return; } if (key === this._tk && !this.$tip.hidden) return; if ((this.seen[key] || 0) >= 2) return; this.seen[key] = (this.seen[key] || 0) + 1; this._tk = key; this.$tip.textContent = this.tx(th, en); this.$tip.hidden = false; }
+  /** สิ่งที่รอให้ทำตอนนี้: ไม่ขึ้นข้อความบนจอ เก็บไว้ให้ปุ่มลำโพง (#gSay) อ่านเมื่อผู้เล่นกด · tip() = หมดเรื่องที่รอ แต่ยังกดฟังเรื่องล่าสุดซ้ำได้ */
+  tip(key, th, en) { this.root.dataset.tip = key || ''; if (key) this.hint = this.tx(th, en); }
+  /** เครื่องที่อ่านออกเสียงไม่ได้: ขึ้นข้อความชั่วครู่หลังกดปุ่มลำโพง */
+  showTip() { this.$tip.textContent = this.hint; this.$tip.hidden = false; const n = this._tn = (this._tn || 0) + 1; this.after(6, () => { if (this._tn === n) this.$tip.hidden = true; }); }
   /** วงบอกจังหวะที่จุดในสนาม · k 1→0 วงหดเข้าหาเป้า · dir = มุมลูกศร หรือ null */
   cue(v, k, dir, cls) { const c = this.$cue; if (!v) { c.hidden = true; return; } const s = v.isVector3 ? this.stage.screen(v) : v; c.hidden = false; c.className = 'pl-cue ' + (cls || '') + (dir == null ? '' : ' arrow'); c.style.transform = 'translate(' + clamp(s[0], 44, this.stage.w - 44) + 'px,' + clamp(s[1], 96, this.stage.h - 60) + 'px)'; c.style.setProperty('--k', clamp(k, 0, 1.6)); if (dir != null) c.style.setProperty('--dir', dir + 'deg'); }
   /** แท่งจังหวะ: v ตำแหน่งเข็ม 0-1 · a-b ช่วงเขียว */
@@ -55,16 +59,18 @@ export class Game {
     const r = this.root; let p = null; this.stick = { x: 0, y: 0 };
     const pos = (e) => { const b = r.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
     this.un = []; const on = (t, n, f, o) => { t.addEventListener(n, f, o); this.un.push(() => t.removeEventListener(n, f, o)); };
-    on(r, 'pointerdown', (e) => { if (e.target.closest('button') || this.paused) return; const [x, y] = pos(e); if (this.useStick && x < this.stage.w * .5 && !this.js) { this.js = { id: e.pointerId, x, y }; this.$pad.hidden = false; this.$pad.style.transform = 'translate(' + x + 'px,' + y + 'px)'; this.$pad.firstChild.style.transform = ''; return; } p = { id: e.pointerId, x, y, t: this.t, sent: 0 }; this.aimAt(x, y, 'down'); });
+    on(r, 'pointerdown', (e) => { if (e.target.closest('button') || this.paused) return; const [x, y] = pos(e); if (this.useStick && x < this.stage.w * .5 && !this.js) { this.js = { id: e.pointerId, x, y }; this.$pad.hidden = false; this.$pad.classList.remove('rest'); this.$pad.style.transform = 'translate(' + x + 'px,' + y + 'px)'; this.$pad.firstChild.style.transform = ''; return; } p = { id: e.pointerId, x, y, t: this.t, sent: 0 }; this.aimAt(x, y, 'down'); });
     on(window, 'pointermove', (e) => { const [x, y] = pos(e); if (this.js && this.js.id === e.pointerId) { let dx = (x - this.js.x) / 46, dy = (y - this.js.y) / 46; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } this.stick.x = dx; this.stick.y = dy; this.$pad.firstChild.style.transform = 'translate(' + dx * 34 + 'px,' + dy * 34 + 'px)'; return; }
       if (!p || p.id !== e.pointerId) return; p.lx = x; p.ly = y; this.aimAt(x, y, 'move'); if (!p.sent && Math.hypot(x - p.x, y - p.y) > 26) { p.sent = 1; const q = p; this.swipeStart(); this.after(.09, () => { if (q.done) return; q.done = 1; this.fling(q); }); } });
-    const up = (e) => { if (this.js && this.js.id === e.pointerId) { this.js = null; this.stick.x = this.stick.y = 0; this.$pad.hidden = true; return; } if (!p || p.id !== e.pointerId) return; const q = p, [x, y] = pos(e); p = null; q.lx = x; q.ly = y; this.aimAt(x, y, 'up'); if (q.sent) { if (!q.done) { q.done = 1; this.fling(q); } } else if (!this.paused && !this.over) this.tap(x, y); };
+    const up = (e) => { if (this.js && this.js.id === e.pointerId) { this.js = null; this.stick.x = this.stick.y = 0; this.padRest(); return; } if (!p || p.id !== e.pointerId) return; const q = p, [x, y] = pos(e); p = null; q.lx = x; q.ly = y; this.aimAt(x, y, 'up'); if (q.sent) { if (!q.done) { q.done = 1; this.fling(q); } } else if (!this.paused && !this.over) this.tap(x, y); };
     on(window, 'pointerup', up); on(window, 'pointercancel', up);
     const K = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd' };
     on(window, 'keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey || this.paused || this.over || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; const k = K[e.code]; if (k) { e.preventDefault(); if (!this.keys[k]) { this.keys[k] = 1; this.arrow(k, true); } return; } const b = (this.bl || []).find((q) => q.key === e.code); if (b) { e.preventDefault(); if (!e.repeat) this.act(b.id, true); } else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) this.space(true); } });
     on(window, 'keyup', (e) => { const k = K[e.code]; if (k) { this.keys[k] = 0; this.arrow(k, false); return; } const b = (this.bl || []).find((q) => q.key === e.code); if (b) this.act(b.id, false); else if (e.code === 'Space') this.space(false); });
     on(window, 'blur', () => { this.keys = {}; });
   }
+  /** คันบังคับตอนไม่ได้แตะ: จอสัมผัสวางรอไว้มุมล่างซ้าย เมาส์/คีย์บอร์ดซ่อน */
+  padRest() { const p = this.$pad; p.hidden = !this.useStick || !matchMedia('(pointer: coarse)').matches; p.classList.add('rest'); p.style.transform = p.firstChild.style.transform = ''; }
   fling(q) { if (this.paused || this.over) return; const s = Math.min(this.stage.w, this.stage.h, 620); this.swipe((q.lx - q.x) / s, (q.ly - q.y) / s); }
   swipeStart() { /* จังหวะที่เริ่มปัด */ } arrow() { /* ปุ่มลูกศร */ } space() { /* เว้นวรรค */ }
   axis() { const k = this.keys; return { x: clamp(this.stick.x + (k.r ? 1 : 0) - (k.l ? 1 : 0), -1, 1), y: clamp(this.stick.y + (k.d ? 1 : 0) - (k.u ? 1 : 0), -1, 1) }; }
@@ -213,5 +219,5 @@ class Hoops extends Game {
 const KIND = { football: Penalty, basketball: Hoops }, MORE = 'swimming athletics cycling golf shooting weightlifting wrestling gymnastics dance baseball'.split(' ');
 export async function createGame(stage, root, sport, o) {
   if (!KIND[sport]) { const m = MORE.includes(sport) ? await import('./sport-play-more.js') : COURTS[sport].ball ? await import('./sport-play-rally.js') : await import('./sport-play-fight.js'); Object.assign(KIND, m.GAMES); }
-  return new KIND[sport](stage, root, sport, o);
+  const g = new KIND[sport](stage, root, sport, o); g.padRest(); return g;
 }

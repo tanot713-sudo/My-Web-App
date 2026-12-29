@@ -28,7 +28,7 @@ export class View {
   /** o: { screen, gameBox, hud, mute(), onTime(t,len), onCap(text), onEnd(), onState(playing) } */
   constructor(o) {
     this.o = o; this.cv = document.createElement('canvas'); this.cv.setAttribute('aria-hidden', 'true'); this.stage = new Stage(this.cv); this.rate = 1; this.t = 0; this.playing = false; this.clip = null; this.game = null; this.reduce = matchMedia('(prefers-reduced-motion:reduce)').matches; this.last = 0; this.on = false;
-    this.loop = (n) => { if (!this.on) return; const dt = Math.min(.05, (n - this.last) / 1000 || 0); this.last = n; this.tick(dt); requestAnimationFrame(this.loop); };
+    this.loop = (n) => { if (!this.on) return; const dt = Math.max(0, Math.min(.05, (n - this.last) / 1000 || 0)); this.last = n; this.tick(dt); requestAnimationFrame(this.loop); };
     window.addEventListener('resize', () => { if (!this.playing) this.dirty = true; });
   }
   /** เลือกนักกีฬา ('m'/'f'/'' = ตามกีฬา) แล้วโหลดชุดของกีฬานี้ก่อนวาดเฟรมแรก → คืนเพศที่ใช้จริง */

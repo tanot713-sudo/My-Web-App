@@ -4,6 +4,8 @@
    กฎเต็ม: docs/rules/sports.md */
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { surfMat, venue, surround, tickArena, crowd, boards } from './sport-arena.js';
+export { crowd, boards, crownGeo } from './sport-arena.js';
 import { buildHuman, buildShell, bodyMat, bodyReady as oldReady, glove, shoe, hat, pony, crop, HALF, A36, SX, HX } from './sport-human.js';
 import { glbReady, hasGlb, buildGlb, puff, Twist } from './sport-glb.js';
 /** โหลดร่างเดิม + โมเดล Blender ของชุดที่ใช้ (โหลดโมเดลไม่ได้ = ใช้ร่างเดิม) */
@@ -192,7 +194,7 @@ export const MOVES = {
 
 /* ───────── ตัวนักกีฬา ───────── */
 const mats = new Map();
-export const mat = (c, o) => { const k = c + JSON.stringify(o || 0); if (!mats.has(k)) mats.set(k, new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .72, metalness: 0 }, o))); return mats.get(k); };
+export const mat = (c, o) => { const k = c + JSON.stringify(o || 0); if (!mats.has(k)) mats.set(k, o && o.s ? surfMat(c, o) : new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .72, metalness: 0 }, o))); return mats.get(k); };
 /* แท่งเรียวปลายมน จาก y=0 ลงไป -len */
 function limb(r0, r1, len, seg) {
   const pts = [], n = 5;
@@ -370,35 +372,20 @@ export function netMesh(w, h, y, cell, o) {
 }
 export const boxM = (w, h, d, c, x, y, z, o) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(c, o)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m; };
 export const post = (x, z, h, c, r) => { const m = new T.Mesh(new T.CylinderGeometry(r || .05, r || .05, h, 12), mat(c || '#e8ebf0')); m.position.set(x, h / 2, z); m.castShadow = true; return m; };
-export function crowd(g, W, D, rows, y0, side) { // side = เฉพาะสองข้าง (มีถนนผ่านหัวท้าย)
-  const cols = ['#d94b45', '#e9e6dd', '#2f6fb7', '#e0a83a', '#3b4258', '#7a879c', '#31855a'], pts = [];
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let r = 0; r < rows; r++) {
-    const y = y0 + r * .55, ex = W / 2 + r * .85, ez = D / 2 + r * .85;
-    for (let x = -ex; x < ex && !side; x += .72) { if (rnd() < .86) pts.push([x, y, -ez]); if (rnd() < .86) pts.push([x, y, ez]); }
-    for (let z = -ez; z < ez; z += .72) { if (rnd() < .86) pts.push([-ex, y, z]); if (rnd() < .86) pts.push([ex, y, z]); }
-  }
-  const body = new T.InstancedMesh(new T.CapsuleGeometry(.19, .32, 2, 6), new T.MeshLambertMaterial(), pts.length), hd = new T.InstancedMesh(new T.SphereGeometry(.13, 7, 6), new T.MeshLambertMaterial(), pts.length);
-  const m = new T.Matrix4(), c = new T.Color(), dim = new T.Color('#4a5570');
-  pts.forEach((p, i) => { const j = rnd() * .14; m.makeTranslation(p[0] + j, p[1] + j, p[2]); body.setMatrixAt(i, m); body.setColorAt(i, c.set(cols[(rnd() * cols.length) | 0]).lerp(dim, .45).multiplyScalar(.3)); m.makeTranslation(p[0] + j, p[1] + j + .43, p[2]); hd.setMatrixAt(i, m); hd.setColorAt(i, c.set(SKINS[(rnd() * 5) | 0]).multiplyScalar(.3)); });
-  g.add(body, hd); g.userData.crowd = [body, hd];
-  for (let r = 0; r < rows; r++) { const y = y0 + r * .55 - .42, ex = W / 2 + r * .85, ez = D / 2 + r * .85; [[ex * 2 + .85, .5, .85, 0, -ez], [ex * 2 + .85, .5, .85, 0, ez], [.85, .5, ez * 2 + .85, -ex, 0], [.85, .5, ez * 2 + .85, ex, 0]].slice(side ? 2 : 0).forEach((b) => { const s = new T.Mesh(new T.BoxGeometry(b[0], b[1], b[2]), mat('#1a2233')); s.position.set(b[3], y, b[4]); g.add(s); }); }
-}
-export function boards(g, W, D, cs) { [[W, 0, -D / 2], [W, 0, D / 2], [D, 1, -W / 2], [D, 1, W / 2]].forEach(([len, side, p]) => { const n = Math.max(3, Math.round(len / 5)); for (let i = 0; i < n; i++) { const m = boxM(len / n - .06, .75, .1, cs[i % cs.length], 0, .375, 0, { roughness: .6 }); const o = -len / 2 + (i + .5) * len / n; if (side) { m.rotation.y = Math.PI / 2; m.position.set(p, .375, o); } else m.position.set(o, .375, p); g.add(m); } }); }
-
 /** สนามที่ลงทะเบียนจากไฟล์อื่น: BUILD[กีฬา] = (group, A) */
 export const BUILD = {};
+const LIT = { basketball: [15, 28], volleyball: [12, 20], badminton: [10, 16], tennis: [18, 30], 'table-tennis': [8, 10], swimming: [24, 50], gymnastics: [34, 40], shooting: [12, 14] };
 export function buildCourt(kind) {
-  const g = new T.Group(); g.name = kind; const A = (...m) => g.add(...m); const PI = Math.PI;
+  const g = new T.Group(); g.name = kind; venue(kind); surround(g, kind, COURTS[kind].bg, LIT[kind] || [9, 9]); const A = (...m) => g.add(...m); const PI = Math.PI;
   if (BUILD[kind]) { BUILD[kind](g, A); return g; }
   if (kind === 'football') {
-    for (let i = 0; i < 12; i++) { const s = plane(72, 113 / 12, i % 2 ? '#2b7a3d' : '#256d36'); s.position.z = -113 / 2 + (i + .5) * 113 / 12; A(s); }
+    for (let i = 0; i < 12; i++) { const s = plane(72, 113 / 12, i % 2 ? '#3a8a44' : '#2a6f35', 0, { s: 'grass' }); s.position.z = -113 / 2 + (i + .5) * 113 / 12; A(s); }
     A(lines(.012, .13, [['box', -34, -52.5, 34, 52.5], [-34, 0, 34, 0], ['arc', 0, 0, 9.15], ...[1, -1].flatMap((s) => [['box', -20.16, Math.min(s * 52.5, s * 36), 20.16, Math.max(s * 52.5, s * 36)], ['box', -9.16, Math.min(s * 52.5, s * 47), 9.16, Math.max(s * 52.5, s * 47)], ['arc', 0, s * 41.5, .16], ['arc', 0, s * 41.5, 9.15, s > 0 ? PI / 2 - .925 : -PI / 2 - .925, 1.85]])]));
     [1, -1].forEach((s) => { const z = s * 52.5; A(post(-3.66, z, 2.44, '#ffffff', .06), post(3.66, z, 2.44, '#ffffff', .06)); A(boxM(7.44, .12, .12, '#ffffff', 0, 2.44, z)); const b = netMesh(7.32, 2.44, 0, .16); b.position.z = z + s * 1.6; A(b); [-3.66, 3.66].forEach((x) => { const n = netMesh(1.6, 2.44, 0, .16); n.rotation.y = PI / 2; n.position.set(x, 1.22, z + s * .8); A(n); }); const t = netMesh(7.32, 1.6, 0, .16); t.rotation.x = PI / 2; t.position.set(0, 2.44, z + s * .8); A(t); });
     [[-34, -52.5], [34, -52.5], [-34, 52.5], [34, 52.5]].forEach(([x, z]) => { A(post(x, z, 1.5, '#ffd21f', .025)); const f = boxM(.36, .26, .02, '#e5383b', x + .19, 1.36, z); A(f); });
     boards(g, 76, 116, ['#123a6b', '#e5383b', '#f4f1e8', '#ffd21f']); crowd(g, 82, 122, 7, 1.2);
   } else if (kind === 'basketball') {
-    A(plane(22, 35, '#24476e')); A(plane(15, 28, '#d9a066', .004, { roughness: .75 })); [1, -1].forEach((s) => { const k = plane(4.9, 5.8, '#b8402f', .007, { roughness: .75 }); k.position.z = s * 11.1; A(k); }); { const c = new T.Mesh(new T.CircleGeometry(1.8, 40), mat('#b8402f', { roughness: .75 })); c.rotation.x = -PI / 2; c.position.y = .007; c.receiveShadow = true; A(c); }
+    A(plane(22, 35, '#24476e', 0, { s: 'hard', f: 24 })); A(plane(15, 28, '#d9a066', .004, { s: 'wood', f: 26 })); [1, -1].forEach((s) => { const k = plane(4.9, 5.8, '#b8402f', .007, { s: 'wood', f: 26 }); k.position.z = s * 11.1; A(k); }); { const c = new T.Mesh(new T.CircleGeometry(1.8, 40), mat('#b8402f', { s: 'wood', f: 26 })); c.rotation.x = -PI / 2; c.position.y = .007; c.receiveShadow = true; A(c); }
     const th = Math.asin(6.6 / 6.75);
     A(lines(.012, .06, [['box', -7.5, -14, 7.5, 14], [-7.5, 0, 7.5, 0], ['arc', 0, 0, 1.8], ...[1, -1].flatMap((s) => [['box', -2.45, Math.min(s * 14, s * 8.2), 2.45, Math.max(s * 14, s * 8.2)], ['arc', 0, s * 8.2, 1.8], ['arc', 0, s * 12.425, 6.75, s > 0 ? PI / 2 - th : -PI / 2 - th, th * 2], [-6.6, Math.min(s * 14, s * 11), -6.6, Math.max(s * 14, s * 11)], [6.6, Math.min(s * 14, s * 11), 6.6, Math.max(s * 14, s * 11)]])]));
     [1, -1].forEach((s) => {
@@ -411,31 +398,31 @@ export function buildCourt(kind) {
     });
     boards(g, 21, 35, ['#1f3f66', '#f4f1e8', '#e5383b']); crowd(g, 24.5, 39, 7, 1.1);
   } else if (kind === 'volleyball') {
-    A(plane(19, 30, '#2f7f78')); A(plane(9, 18, '#e2813c', .004)); A(lines(.012, .06, [['box', -4.5, -9, 4.5, 9], [-4.5, 0, 4.5, 0], [-4.5, 3, 4.5, 3], [-4.5, -3, 4.5, -3]]));
+    A(plane(19, 30, '#2a746e', 0, { s: 'hard', f: 21 })); A(plane(9, 18, '#dd7c38', .004, { s: 'hard' })); A(lines(.012, .06, [['box', -4.5, -9, 4.5, 9], [-4.5, 0, 4.5, 0], [-4.5, 3, 4.5, 3], [-4.5, -3, 4.5, -3]]));
     A(post(-5.2, 0, 2.55, '#24344f', .06), post(5.2, 0, 2.55, '#24344f', .06)); A(netMesh(9.6, 1, 1.43, .12)); A(boxM(9.8, .07, .02, '#ffffff', 0, 2.41, 0), boxM(9.8, .05, .02, '#ffffff', 0, 1.45, 0)); [-4.5, 4.5].forEach((x) => { for (let i = 0; i < 6; i++) A(boxM(.025, .3, .025, i % 2 ? '#ffffff' : '#e5383b', x, 1.6 + i * .3, 0)); });
     boards(g, 20, 31, ['#17324f', '#ffd21f', '#e5383b']); crowd(g, 23, 35, 7, 1.1);
   } else if (kind === 'badminton') {
-    A(plane(18, 24, '#6b4a34')); A(plane(8.6, 16, '#1f8a5f', .004)); A(lines(.012, .045, [['box', -3.05, -6.7, 3.05, 6.7], [-2.59, -6.7, -2.59, 6.7], [2.59, -6.7, 2.59, 6.7], [-3.05, 1.98, 3.05, 1.98], [-3.05, -1.98, 3.05, -1.98], [-3.05, 5.94, 3.05, 5.94], [-3.05, -5.94, 3.05, -5.94], [0, 1.98, 0, 6.7], [0, -6.7, 0, -1.98]]));
+    A(plane(18, 24, '#8a6240', 0, { s: 'wood', f: 17 })); A(plane(8.6, 16, '#1f8a5f', .004, { s: 'hard' })); A(lines(.012, .045, [['box', -3.05, -6.7, 3.05, 6.7], [-2.59, -6.7, -2.59, 6.7], [2.59, -6.7, 2.59, 6.7], [-3.05, 1.98, 3.05, 1.98], [-3.05, -1.98, 3.05, -1.98], [-3.05, 5.94, 3.05, 5.94], [-3.05, -5.94, 3.05, -5.94], [0, 1.98, 0, 6.7], [0, -6.7, 0, -1.98]]));
     A(post(-3.1, 0, 1.55, '#20293a', .04), post(3.1, 0, 1.55, '#20293a', .04)); A(netMesh(6.1, .76, .78, .06, { op: .8 }), boxM(6.1, .06, .02, '#ffffff', 0, 1.53, 0));
     boards(g, 16.5, 23, ['#17324f', '#f4f1e8', '#e5383b']); crowd(g, 20, 27, 6, 1.1);
   } else if (kind === 'tennis') {
-    A(plane(24, 42, '#24734f')); A(plane(10.97, 23.77, '#2b62ad', .004)); A(lines(.012, .06, [['box', -5.485, -11.885, 5.485, 11.885], [-4.115, -11.885, -4.115, 11.885], [4.115, -11.885, 4.115, 11.885], [-4.115, 6.4, 4.115, 6.4], [-4.115, -6.4, 4.115, -6.4], [0, -6.4, 0, 6.4], [0, 11.6, 0, 11.885], [0, -11.885, 0, -11.6]]));
+    A(plane(24, 42, '#24734f', 0, { s: 'hard', f: 30 })); A(plane(10.97, 23.77, '#2b62ad', .004, { s: 'hard' })); A(lines(.012, .06, [['box', -5.485, -11.885, 5.485, 11.885], [-4.115, -11.885, -4.115, 11.885], [4.115, -11.885, 4.115, 11.885], [-4.115, 6.4, 4.115, 6.4], [-4.115, -6.4, 4.115, -6.4], [0, -6.4, 0, 6.4], [0, 11.6, 0, 11.885], [0, -11.885, 0, -11.6]]));
     A(post(-6.4, 0, 1.07, '#1a2233', .05), post(6.4, 0, 1.07, '#1a2233', .05)); A(netMesh(12.8, .92, 0, .09), boxM(12.8, .08, .03, '#ffffff', 0, .93, 0), boxM(.06, .9, .03, '#ffffff', 0, .45, 0));
     boards(g, 23, 41, ['#123a6b', '#f4f1e8', '#1f6b45']); crowd(g, 26, 45, 7, 1.1);
   } else if (kind === 'table-tennis') {
-    A(plane(16, 18, '#7a2430')); A(boxM(1.525, .05, 2.74, '#1d5fa8', 0, .735, 0, { roughness: .4 })); A(lines(.7625, .02, [['box', -.7525, -1.36, .7525, 1.36], [0, -1.36, 0, 1.36]]));
+    A(plane(16, 18, '#8a2836', 0, { s: 'hard', f: 11 })); A(boxM(1.525, .05, 2.74, '#1d5fa8', 0, .735, 0, { roughness: .4 })); A(lines(.7625, .02, [['box', -.7525, -1.36, .7525, 1.36], [0, -1.36, 0, 1.36]]));
     A(netMesh(1.83, .1525, .76, .025, { op: .8 }), boxM(1.83, .016, .012, '#ffffff', 0, .912, 0), boxM(.03, .17, .03, '#20293a', -.92, .84, 0), boxM(.03, .17, .03, '#20293a', .92, .84, 0)); [[-.6, -1.1], [.6, -1.1], [-.6, 1.1], [.6, 1.1]].forEach(([x, z]) => A(boxM(.06, .71, .06, '#20293a', x, .355, z)));
     boards(g, 9, 13, ['#22315a', '#f4f1e8', '#e5383b']); crowd(g, 14, 18, 6, 1.1);
   } else if (kind === 'boxing' || kind === 'muay-thai') {
-    const thai = kind === 'muay-thai'; A(plane(30, 30, '#161b29', -1.02)); A(boxM(7.4, 1, 7.4, thai ? '#8d1f2a' : '#1d3f7a', 0, -.505, 0)); A(plane(7.4, 7.4, thai ? '#c9d3da' : '#8fb3d6', 0)); { const c = new T.Mesh(new T.RingGeometry(1.05, 1.35, 48), mat(thai ? '#a92733' : '#1d3f7a')); c.rotation.x = -PI / 2; c.position.y = .006; c.receiveShadow = true; A(c); }
+    const thai = kind === 'muay-thai'; A(plane(30, 30, '#161b29', -1.02)); A(boxM(7.4, 1, 7.4, thai ? '#8d1f2a' : '#1d3f7a', 0, -.505, 0)); A(plane(7.4, 7.4, thai ? '#c9d3da' : '#8fb3d6', 0, { s: 'cloth', f: 6.5 })); { const c = new T.Mesh(new T.RingGeometry(1.05, 1.35, 48), mat(thai ? '#a92733' : '#1d3f7a', { s: 'cloth' })); c.rotation.x = -PI / 2; c.position.y = .006; c.receiveShadow = true; A(c); }
     [[-3.05, -3.05, '#d62f36'], [3.05, 3.05, '#2563c9'], [-3.05, 3.05, '#f2f2f0'], [3.05, -3.05, '#f2f2f0']].forEach(([x, z, c]) => { A(post(x, z, 1.5, '#20263a', .06)); const pad = boxM(.26, 1.15, .26, c, x * .955, .85, z * .955); pad.rotation.y = PI / 4; A(pad); });
     const rc = ['#d62f36', '#f2f2f0', '#2563c9', '#f2f2f0']; [.42, .74, 1.06, 1.38].forEach((y, i) => [[0, -3.05, 0], [0, 3.05, 0], [-3.05, 0, 1], [3.05, 0, 1]].forEach(([x, z, r]) => { const m = new T.Mesh(new T.CylinderGeometry(.022, .022, 6.1, 8), mat(rc[i])); m.rotation.z = PI / 2; if (r) m.rotation.set(PI / 2, 0, 0); m.position.set(x, y, z); if (z === 3.05) m.name = 'nearRope'; A(m); }));
     crowd(g, 11, 11, 9, -.3);
   } else {
     const c = { taekwondo: ['#2b5fae', '#c8353b'], judo: ['#e7c65a', '#c0392f'], bjj: ['#3a4a63', '#25324a'] }[kind];
-    A(plane(18, 18, '#20293b', -.01)); const n = kind === 'judo' ? 14 : 12, gs = [[], []];
+    A(plane(18, 18, '#20293b', -.01, { s: 'hard', f: 12 })); const n = kind === 'judo' ? 14 : 12, gs = [[], []];
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = i - n / 2 + .5, z = j - n / 2 + .5, inn = kind === 'taekwondo' ? Math.abs(x) + Math.abs(z) < 5.7 && Math.abs(x) < 4 && Math.abs(z) < 4 : Math.max(Math.abs(x), Math.abs(z)) < 4; const p = new T.PlaneGeometry(.985, .985); p.rotateX(-PI / 2); p.translate(x, .003, z); gs[inn ? 0 : 1].push(p); }
-    gs.forEach((a, i) => { const m = new T.Mesh(mergeGeometries(a), mat(c[i], { roughness: .9 })); m.receiveShadow = true; A(m); });
+    gs.forEach((a, i) => { const m = new T.Mesh(mergeGeometries(a), mat(c[i], { s: 'mat', f: 11 })); m.receiveShadow = true; A(m); });
     boards(g, 17, 17, ['#17324f', '#f4f1e8', '#e5383b', '#17324f']); crowd(g, 20, 20, 7, 1.1);
   }
   return g;
@@ -469,7 +456,7 @@ export class Stage {
     this.world = new T.Group(); this.scene.add(this.world); this.courts = {}; this.fov = 42; this.ok = true;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.ok = false; }); canvas.addEventListener('webglcontextrestored', () => { this.ok = true; });
   }
-  court(kind) { this.fov = 42;
+  court(kind) { this.fov = 42; this.view = null;
     if (this.kind === kind) return; if (this.kind) this.scene.remove(this.courts[this.kind]);
     this.kind = kind; const c = this.courts[kind] || (this.courts[kind] = buildCourt(kind)); this.scene.add(c);
     const bg = COURTS[kind].bg; this.scene.background = new T.Color(bg); this.scene.fog = new T.Fog(bg, ...(COURTS[kind].fog || [26, 62]));
@@ -480,10 +467,13 @@ export class Stage {
     if (this.w === w && this.h === h && this.dpr === dpr) return; this.w = w; this.h = h; this.dpr = dpr;
     this.r.setPixelRatio(dpr); this.r.setSize(w, h, false); this.cam.aspect = w / h;
   }
-  /** จอแคบกว่า 1.5:1 ขยายมุมกล้องแนวตั้งให้เห็นความกว้างเท่าเดิม (ไม่เกิน 78°) */
+  /** จอแคบกว่า 1.5:1 ขยายมุมกล้องแนวตั้งให้เห็นความกว้างเท่าเดิม (ไม่เกิน 78°)
+      view = { fit: ความกว้างที่ต้องเห็นบนจอแนวตั้ง (เทียบความสูงเดิม), up: เลื่อนฉากขึ้นบนจอแนวตั้ง, left: เลื่อนฉากไปซ้ายบนมือถือแนวนอน (สัดส่วนจอ) } เกมเป็นคนตั้ง */
   draw() {
-    if (!this.ok) return; this.size(); const a = this.cam.aspect;
-    this.cam.fov = Math.min(78, 2 * Math.atan(Math.tan(this.fov * R / 2) * Math.max(1, 1.5 / a)) / R); this.cam.updateProjectionMatrix();
+    if (!this.ok) return; tickArena(); this.size(); const a = this.cam.aspect;
+    const V = this.view, tall = V ? clamp((1.1 - a) / .4, 0, 1) : 0, fit = V ? lerp(1.5, V.fit, tall) : 1.5, dx = V && this.h <= 480 && a > 1.4 ? V.left || 0 : 0, dy = V ? V.up * tall : 0;
+    this.cam.fov = Math.min(78, 2 * Math.atan(Math.tan(this.fov * R / 2) * Math.max(1, fit / a)) / R);
+    if (dx || dy) this.cam.setViewOffset(this.w, this.h, this.w * dx, this.h * dy, this.w, this.h); else if (this.cam.view && this.cam.view.enabled) this.cam.clearViewOffset(); this.cam.updateProjectionMatrix();
     const nr = this.courts[this.kind]; if (nr) nr.children.forEach((c) => { if (c.name === 'nearRope') c.visible = this.pos.z < 2.9; });
     this.cam.position.copy(this.pos); if (this.shake > .001) { this.cam.position.x += (Math.random() - .5) * this.shake; this.cam.position.y += (Math.random() - .5) * this.shake; this.shake *= .86; }
     this.cam.lookAt(this.look); const L = this.look, rg = clamp(this.pos.distanceTo(L) * .9, 4, 24), sc = this.sun.shadow.camera;

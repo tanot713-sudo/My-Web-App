@@ -110,6 +110,8 @@ const THICK = [.1, .2, .2, .12, .06, .03];
 /* รักแร้ยกตามแขน (กระดูกเสริม 41 ซ้าย 42 ขวา): อกและสีข้างยืดขึ้น ไม่ค้างเป็นพังผืดกว้างใต้แขน · จุดรักแร้ [x, y], รัศมี [เต็ม, หมด], น้ำหนัก, ระยะ [ออกข้าง, ขึ้น] (ม.), ยกแขนไปหน้า/หลังขึ้นน้อยลง (สัดส่วน) และเลื่อนตามแขน (ม.) */
 const PIT = { at: [.185, .315], r: [0, .14], k: .7, up: [.005, .08], fwd: .65, z: .025 };
 const Z = new T.Vector3(0, 0, 1), e = new T.Vector3(), S = new T.Quaternion(), q = new T.Quaternion();
+/* ขากางเกงเกาะกระดูกของตัวเอง (LEGB: ต้นขา → เลขกระดูก) รัดเข้าหาแกนขาตอนย่อ/ก้าว ปลายไม่บานพอง · SLIM = [รัดเข้ามากสุด (สัดส่วน), เริ่ม, เต็ม (เรเดียนจากขาตรง), แกนขา x, z (ม.)] */
+const LEGB = {}, SLIM = [.17, .12, .6, .004, .012];
 export class Twist {
   constructor(a, bones, rest) { // ต่อท้าย bones/rest ของ Athlete
     this.mix = []; // [รายการท่า, น้ำหนัก morph] ผ้า/ผิว ใช้ร่วมกันทุก mesh ของคนนี้
@@ -118,6 +120,7 @@ export class Twist {
     this.hand = a.arm.R.hand; this.f = []; for (let k = 0; k < FW; k++) { const b = new T.Group(); a.arm.R.el.add(b); bones.push(b); rest.push(rest[8]); this.f.push(b); }
     this.s.forEach((o, h) => { o.b = new T.Group(); o.up.add(o.b); bones.push(o.b); rest.push(rest[18 + h]); });
     this.s.forEach((o, h) => { o.pit = new T.Group(); a.spine.add(o.pit); bones.push(o.pit); rest.push(rest[h ? 7 : 4]); });
+    this.hem = [[a.leg.l.th, 1, 10], [a.leg.r.th, -1, 13]].map(([th, l, n]) => { const b = new T.Group(); th.add(b); LEGB[n] = bones.length; bones.push(b); rest.push(rest[n]); return [b, th, l]; });
   }
   pose() {
     this.s.forEach((o, h) => { // แขน = เหวี่ยง S (ทางสั้นที่สุดจากท่าพัก) × บิดรอบแนวแขน
@@ -129,6 +132,7 @@ export class Twist {
       const pu = ss(-.55, .6, e.y) * (1 - PIT.fwd * e.z * e.z); o.pit.quaternion.copy(o.z); o.pit.position.set(o.p.x + o.l * PIT.up[0] * pu, o.p.y + PIT.up[1] * pu, o.p.z + PIT.z * e.z);
       const [m, el] = o.el; el.rotation.z = -o.l * CARRY * u; m.quaternion.identity().slerp(el.quaternion, .5); const v = -el.rotation.x / 2, k = -Math.min(TIP[1], TIP[0] * (1 / Math.cos(v) - 1)); m.scale.y = 1 - TIP[2] * Math.sin(v); m.position.set(0, el.position.y - k * Math.sin(v), -k * Math.cos(v)); const j = BACK * Math.sin(v); o.b.quaternion.copy(m.quaternion); o.b.position.set(0, el.position.y - j * Math.sin(v), -j * Math.cos(v));
     });
+    this.hem.forEach(([b, th, l]) => { e.set(0, -1, 0).applyQuaternion(th.quaternion); const k = 1 - SLIM[0] * ss(SLIM[1], SLIM[2], Math.acos(Math.max(-1, Math.min(1, -e.y)))); b.scale.set(k, 1, k); b.position.set(l * SLIM[3] * (1 - k), 0, SLIM[4] * (1 - k)); });
     this.f.forEach((b, k) => { b.rotation.y = this.hand.rotation.y * (k + 1) / FW; });
   }
 }
@@ -150,12 +154,13 @@ export const glbReady = (wear) => Promise.all(wear.flatMap((w) => SETS[w] || [])
 export const hasGlb = (o) => !!SETS[o.wear] && SETS[o.wear].every((k) => files[k] && files[k].ok) && !o.helmet && !o.cap && !o.band;
 
 /* ระยะดึงเข้าหากล้องเฉพาะความลึก (ม.): เสื้อทับกางเกงเสมอ ผิวอยู่หลังผ้า */
-const PULL = { shirt: .02, collar: .028, sock: .004, band: .004 };
+const PULL = { shirt: .02, collar: .028, sock: .004, band: .004, hair: .006 };
 const KEEP = ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'];
 function part(g, hands, pull) { // hands = [ขวา, ซ้าย] 0 คลาย 1 กำปั้น 2 จับด้าม (ลำดับ morph ในไฟล์ + 1)
   const q = new T.BufferGeometry(), n = g.attributes.position.count, f = g.morphAttributes.position; q.setIndex(g.index);
   KEEP.forEach((k) => q.setAttribute(k, g.attributes[k] || new T.BufferAttribute(new Float32Array(n * 2), 2)));
   if (/^hair/.test(g.name)) q.setAttribute('strand', g.attributes._strand || new T.BufferAttribute(new Float32Array(n * 4), 4));
+  if (/^shorts/.test(g.name)) { const I = g.attributes.skinIndex.clone(); for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const b = LEGB[I.getComponent(i, k)]; if (b) I.setComponent(i, k, b); } q.setAttribute('skinIndex', I); }
   q.setAttribute('pull', new T.BufferAttribute(new Float32Array(n).fill(pull), 1));
   if (f && (hands[0] || hands[1])) { const P = g.attributes.position.clone(); for (let i = 0; i < n; i++) { const d = f[hands[P.getX(i) > 0 ? 1 : 0] - 1]; if (d) P.setXYZ(i, P.getX(i) + d.getX(i), P.getY(i) + d.getY(i), P.getZ(i) + d.getZ(i)); } q.setAttribute('position', P); q.setAttribute('normal', bend(q, g)); }
   return q;
@@ -173,12 +178,12 @@ function mat(kind, map, main, base) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float pull;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,pull,0.));gl_Position.z=q.z/q.w*gl_Position.w;}');
-    if (kind === 'cloth') s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uMain;uniform vec3 uBase;').replace('#include <map_fragment>', 'vec3 bt=texture2D(map,vMapUv).rgb;float n=min(bt.r,min(bt.g,bt.b)),rd=max(0.,bt.r-max(bt.g,bt.b));diffuseColor.rgb=n*uBase*1.2+rd*uMain*1.4+(bt-vec3(n+rd,n,n));'); // แดง = สีทีม ขาว = สีพื้น
+    if (kind === 'cloth') s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uMain;uniform vec3 uBase;').replace('#include <map_fragment>', 'vec3 bt=texture2D(map,vMapUv).rgb;float n=min(bt.r,min(bt.g,bt.b)),rd=max(0.,bt.r-max(bt.g,bt.b));float rk=rd*smoothstep(.15,.4,rd/max(bt.r,.01));diffuseColor.rgb=(n+rd-rk)*uBase*1.2+rk*uMain*1.4+(bt-vec3(n+rd,n,n));'); // แดง = สีทีม ขาว = สีพื้น
     if (kind === 'skin') { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vCave;').replace('#include <skinbase_vertex>', 'vCave=length(objectNormal);\n#include <skinbase_vertex>'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCave;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=pow(vec3(clamp(vCave,.5,1.2)),vec3(.75,1.,1.12));').replace('#include <opaque_fragment>', `vec3 sl=outgoingLight/max(diffuseColor.rgb,vec3(.02));float sy=dot(sl,vec3(.3,.59,.11));sl=mix(sl,vec3(sy),${TONE[0].toFixed(3)})*pow(max(sy,.001)/${TONE[1].toFixed(3)},${(TONE[2] - 1).toFixed(3)});float dy=dot(diffuseColor.rgb,vec3(.3,.59,.11));outgoingLight=mix(diffuseColor.rgb,vec3(dy),${TONE[3].toFixed(3)})*sl;\n#include <opaque_fragment>`); } // CAVE, TONE
     if (kind === 'skin') { // เงามันบางๆ แบบไฟนุ่มด้านหน้า: แก้ม จมูก หน้าผากมากกว่าลำตัว
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest=position;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;float h3(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 o=vec2(0.,1.);return mix(mix(mix(h3(i),h3(i+o.yxx),f.x),mix(h3(i+o.xyx),h3(i+o.yyx),f.x),f.y),mix(mix(h3(i+o.xxy),h3(i+o.yxy),f.x),mix(h3(i+o.xyy),h3(i+o.yyy),f.x),f.y),f.z);}')
-        .replace('#include <opaque_fragment>', `vec3 r=vRest;float fc=smoothstep(.57,.6,r.y)*smoothstep(.02,.06,r.z),ax=abs(r.x),ck=exp(-pow((ax-.045)/.018,2.)-pow((r.y-.668)/.02,2.)),ns=exp(-pow(ax/.009,2.)-pow((r.y-.672)/.024,2.)),fh=exp(-pow(ax/.04,2.)-pow((r.y-.728)/.018,2.)),lp=exp(-pow(ax/.018,2.)-pow((r.y-.607)/.005,2.));float oil=mix(${OIL[1]},${OIL[1]}+${OIL[2]}*clamp(ck+ns*1.3+fh*.6+lp,0.,1.4),fc),px=fwidth(r.x)+fwidth(r.y),po=mix(n3(r*1400.),.5,smoothstep(.0004,.0011,px));vec3 kh=normalize(normalize(vViewPosition)+normalize(vec3(.55,.75,.7)));float kd=max(0.,dot(geometryNormal,kh));outgoingLight+=vec3(1.,.95,.88)*${OIL[0]}*oil*(pow(kd,18.)*.6+pow(kd,60.)*.6)*(.55+.9*po);
+        .replace('#include <opaque_fragment>', `vec3 r=vRest;float hm=(1.-smoothstep(.03,.09,dot(diffuseColor.rgb,vec3(.3,.59,.11))))*(1.-smoothstep(.03,.05,r.z))*smoothstep(.55,.6,r.y);outgoingLight=mix(outgoingLight,vec3(1.04,1.,.93)*dot(outgoingLight,vec3(.3,.59,.11))*.62,hm);float fc=smoothstep(.57,.6,r.y)*smoothstep(.02,.06,r.z),ax=abs(r.x),ck=exp(-pow((ax-.045)/.018,2.)-pow((r.y-.668)/.02,2.)),ns=exp(-pow(ax/.009,2.)-pow((r.y-.672)/.024,2.)),fh=exp(-pow(ax/.04,2.)-pow((r.y-.728)/.018,2.)),lp=exp(-pow(ax/.018,2.)-pow((r.y-.607)/.005,2.));float oil=mix(${OIL[1]},${OIL[1]}+${OIL[2]}*clamp(ck+ns*1.3+fh*.6+lp,0.,1.4),fc),px=fwidth(r.x)+fwidth(r.y),po=mix(n3(r*1400.),.5,smoothstep(.0004,.0011,px));vec3 kh=normalize(normalize(vViewPosition)+normalize(vec3(.55,.75,.7)));float kd=max(0.,dot(geometryNormal,kh));outgoingLight+=vec3(1.,.95,.88)*${OIL[0]}*oil*(pow(kd,18.)*.6+pow(kd,60.)*.6)*(.55+.9*po)*(1.-hm);
 #include <opaque_fragment>`); }
     if (kind === 'hair') { // ปลายช่อแตกเป็นเส้น (strand = ขวางช่อ, ตามยาว, เลขช่อ, กว้าง) + เงานุ่มพาดขวางเส้นผม
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 strand;varying vec2 vStrand;flat varying vec2 vLock;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvStrand=strand.xy;vLock=strand.zw;');

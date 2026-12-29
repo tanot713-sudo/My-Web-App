@@ -8,10 +8,10 @@ function pick(o) { return o ? (getUILang() === 'en' ? o.en : o.th) : ''; }
 var I18N = {
   th: { pageTitle: 'เรียนกีฬา', crumbResp: 'งานที่รับผิดชอบ', markReadBtn: 'เข้าใจแล้ว', playGame: 'เล่นเกม', restart: 'เริ่มใหม่', exit: 'ออกจากเกม', back: 'กลับไปรายการกีฬา',
     play: 'เล่น', pause: 'หยุด', seek: 'ตำแหน่งในคลิป', rate: 'ความเร็ว', soundOn: 'เปิดเสียง', soundOff: 'ปิดเสียง', max: 'ขยายเต็มจอ', min: 'ย่อจอ', replay: 'ดูซ้ำ', next: 'ต่อไป: {x}', fullText: 'อ่านฉบับเต็ม', trackDone: 'ดูครบทุกบทของ{x}แล้ว', wins: 'ชนะ {n}',
-    lv: ['ง่าย', 'กลาง', 'ยาก'], level: 'ระดับ', who: 'นักกีฬา', male: 'ชาย', female: 'หญิง', start: 'เริ่ม', resume: 'เล่นต่อ', paused: 'หยุดพัก', won: 'ชนะ', lost: 'แพ้', draw: 'เสมอ', again: 'เล่นอีกครั้ง', clips: 'กลับไปดูคลิป', loading: 'กำลังโหลด', noGl: 'เครื่องนี้เปิดภาพ 3 มิติไม่ได้ อ่านฉบับเต็มได้ด้านล่าง' },
+    lv: ['ง่าย', 'กลาง', 'ยาก'], level: 'ระดับ', who: 'นักกีฬา', male: 'ชาย', female: 'หญิง', start: 'เริ่ม', resume: 'เล่นต่อ', paused: 'หยุดพัก', say: 'ฟังคำอธิบาย', won: 'ชนะ', lost: 'แพ้', draw: 'เสมอ', again: 'เล่นอีกครั้ง', clips: 'กลับไปดูคลิป', loading: 'กำลังโหลด', noGl: 'เครื่องนี้เปิดภาพ 3 มิติไม่ได้ อ่านฉบับเต็มได้ด้านล่าง' },
   en: { pageTitle: 'Sports', crumbResp: 'Responsibilities', markReadBtn: 'Got it', playGame: 'Play the game', restart: 'Restart', exit: 'Leave game', back: 'Back to all sports',
     play: 'Play', pause: 'Pause', seek: 'Position in clip', rate: 'Speed', soundOn: 'Sound on', soundOff: 'Mute', max: 'Full screen', min: 'Exit full screen', replay: 'Watch again', next: 'Next: {x}', fullText: 'Read the full text', trackDone: 'All {x} lessons watched', wins: '{n} won',
-    lv: ['Easy', 'Medium', 'Hard'], level: 'Level', who: 'Athlete', male: 'Men', female: 'Women', start: 'Start', resume: 'Resume', paused: 'Paused', won: 'You win', lost: 'You lose', draw: 'Draw', again: 'Play again', clips: 'Back to clips', loading: 'Loading', noGl: 'This device cannot show 3D. The full text is below' }
+    lv: ['Easy', 'Medium', 'Hard'], level: 'Level', who: 'Athlete', male: 'Men', female: 'Women', start: 'Start', resume: 'Resume', paused: 'Paused', say: 'Listen to the instructions', won: 'You win', lost: 'You lose', draw: 'Draw', again: 'Play again', clips: 'Back to clips', loading: 'Loading', noGl: 'This device cannot show 3D. The full text is below' }
 };
 function t(k, v) { var s = I18N[getUILang()][k]; if (v) Object.keys(v).forEach(function (n) { s = s.replace('{' + n + '}', v[n]); }); return s; }
 
@@ -123,7 +123,7 @@ function toast(msg) { var w = document.getElementById('toastWrap'), e = document
 
   /* ── เกม ── */
   function panel(kind, r) {
-    var g = $('gPanel'); g.hidden = !kind; $('gPause').hidden = !!kind; $('hud').hidden = kind === 'start'; if (!kind) return; g.dataset.kind = kind; label($('gPause'), 'pause', 'pause');
+    var g = $('gPanel'); hush(); g.hidden = !kind; $('gPause').hidden = $('gSay').hidden = !!kind; $('gSay').setAttribute('aria-label', t('say')); $('hud').hidden = kind === 'start'; if (!kind) return; g.dataset.kind = kind; label($('gPause'), 'pause', 'pause');
     $('gTitle').textContent = kind === 'start' ? pick(cur.group) : kind === 'pause' ? t('paused') : r.win === null ? t('draw') : r.win ? t('won') : t('lost'); $('gRes').textContent = r ? r.line : ''; $('gWhy').textContent = r && r.last !== $('gTitle').textContent && r.last !== r.line ? r.last : '';
     $('gLv').hidden = kind === 'pause'; $('gLv').setAttribute('aria-label', t('level')); $('gLv').innerHTML = t('lv').map(function (n, i) { return '<button type="button" class="btn" data-lv="' + i + '" aria-pressed="' + (i === level) + '">' + esc(n) + '</button>'; }).join('');
     $('gGo').textContent = t(kind === 'start' ? 'start' : kind === 'pause' ? 'resume' : 'again'); $('gGo').disabled = false; $('gAgain').hidden = kind !== 'pause'; $('gExit').textContent = t(kind === 'pause' ? 'exit' : 'clips'); $('gMute').innerHTML = icon(muted() ? 'volume-x' : 'volume-2') + '<span>' + esc(t(muted() ? 'soundOn' : 'soundOff')) + '</span>'; $('gGo').focus({ preventScroll: true });
@@ -135,8 +135,20 @@ function toast(msg) { var w = document.getElementById('toastWrap'), e = document
   function startGame() {
     var my = ++seq; $('gGo').disabled = true; if (window.__spUnlock) window.__spUnlock(); getView().then(ready).then(function (v) { if (my !== seq || !inGame) return; return v.start(sid(cur), level, getUILang(), function (r) { if (!inGame) return; saveGame(sid(cur), r, level); panel('end', r); }); }).then(function () { if (my !== seq || !inGame) return; panel(null); if (document.activeElement) document.activeElement.blur(); });
   }
+  /* ── ฟังคำอธิบาย: เสียงของเครื่อง พูดช้า เว้นช่วงระหว่างวลี · เครื่องที่ไม่มีเสียงภาษานั้นขึ้นข้อความแทน ── */
+  var talk = 0;
+  function hush() { talk++; $('gSay').setAttribute('aria-pressed', 'false'); if (window.speechSynthesis) speechSynthesis.cancel(); }
+  function say() {
+    var on = $('gSay').getAttribute('aria-pressed') === 'true', g = view && view.game; hush(); if (on || !g || !g.hint) return;
+    var S = window.speechSynthesis, en = getUILang() === 'en', my = talk, vs = S ? S.getVoices() : [], v = vs.filter(function (x) { return x.lang.slice(0, 2).toLowerCase() === (en ? 'en' : 'th'); })[0], begun = false;
+    function text() { if (my !== talk) return; hush(); if (view && view.game === g) g.showTip(); }
+    if (!S || !window.SpeechSynthesisUtterance || (vs.length && !v)) { text(); return; }
+    var s = g.hint.replace(/ = /g, en ? ' means ' : ' คือ ').replace(/(\d) m\b/g, '$1 meters').replace(/([ก-๙]) (?=[ก-๙])/g, '$1, '), u = new SpeechSynthesisUtterance(s);
+    u.lang = en ? 'en-US' : 'th-TH'; if (v) u.voice = v; u.rate = .8; u.onstart = function () { begun = true; }; u.onend = function () { if (my === talk) hush(); }; u.onerror = text;
+    $('gSay').setAttribute('aria-pressed', 'true'); S.speak(u); setTimeout(function () { if (!begun) text(); }, 3000);
+  }
   function pause() { if (!inGame || !view || !view.game || !$('gPanel').hidden) return; view.pause(true); panel('pause'); }
-  function closeGame() { inGame = false; seq++; if (view) view.quit(); $('game').hidden = true; document.documentElement.style.overflow = ''; $('sportsRoot').inert = false; if (opener && opener.focus) opener.focus({ preventScroll: true }); }
+  function closeGame() { hush(); inGame = false; seq++; if (view) view.quit(); $('game').hidden = true; document.documentElement.style.overflow = ''; $('sportsRoot').inert = false; if (opener && opener.focus) opener.focus({ preventScroll: true }); }
   function leaveGame() { if (history.state && history.state.g) history.back(); else location.replace('#' + sid(cur)); }
 
   /* ── เส้นทาง ── */
@@ -163,7 +175,7 @@ function toast(msg) { var w = document.getElementById('toastWrap'), e = document
   $('playBtn').addEventListener('click', function () { setMax(false); history.pushState({ g: 1 }, '', '#' + sid(cur) + '/play'); route(); });
   $('gLv').addEventListener('click', function (e) { var b = e.target.closest('[data-lv]'); if (!b) return; level = +b.dataset.lv; this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
   $('gGo').addEventListener('click', function () { if ($('gPanel').dataset.kind === 'pause') { panel(null); view.pause(false); this.blur(); } else startGame(); });
-  $('gAgain').addEventListener('click', startGame); $('gExit').addEventListener('click', leaveGame); $('gPause').addEventListener('click', pause);
+  $('gAgain').addEventListener('click', startGame); $('gExit').addEventListener('click', leaveGame); $('gPause').addEventListener('click', pause); $('gSay').addEventListener('click', function () { this.blur(); say(); });
   $('gMute').addEventListener('click', function () { toggleMute(); this.innerHTML = icon(muted() ? 'volume-x' : 'volume-2') + '<span>' + esc(t(muted() ? 'soundOn' : 'soundOff')) + '</span>'; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (inGame) { if ($('gPanel').hidden) pause(); else if ($('gPanel').dataset.kind === 'pause') $('gGo').click(); } else setMax(false); } });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { pause(); if (view && view.playing) { view.play(false); } } });

@@ -101,7 +101,7 @@ test('โมเดล Blender ชุดฟุตบอลชาย: ใช้จ
     const q = M.POSES.idle.slice(); q[7] = 170; q[8] = 10; a.set(q, 0, 0, 0, 0); const x = a.glb.s[0].x.concat(a.arm.L.up).map((b) => b.quaternion); for (let i = 1; i < 7; i++) out.move.push(Math.round(x[i - 1].angleTo(x[i]) * 180 / Math.PI));
     return out;
   });
-  expect(r.glb).toBe(true); expect(r.bones).toBe(43); expect(r.bad).toBe(0); expect(r.hi).toBeLessThan(32000); expect(r.lo).toBeLessThan(6000);
+  expect(r.glb).toBe(true); expect(r.bones).toBe(45); expect(r.bad).toBe(0); expect(r.hi).toBeLessThan(32000); expect(r.lo).toBeLessThan(6000);
   expect(Math.max(...r.move) - Math.min(...r.move)).toBeLessThanOrEqual(1); expect(r.move[0]).toBeGreaterThan(15); expect(r.move[0]).toBeLessThan(38); expect(errors).toEqual([]);
   await page.route('**/*.glb', (q) => q.abort()); await page.goto('/sport-lab.html');
   expect(await page.evaluate(async () => { const M = await import('/sport-3d.js'); await M.bodyReady(['football-m']); const a = new M.Athlete(M.kitOf('football', 'a', 0, 'm')); a.set(M.POSES.idle, 0, 0, 0, 0); return !!a.glb; })).toBe(false);
@@ -330,14 +330,22 @@ test('จอเกม: ระดับ หยุดพัก ปุ่มย้�
 
 test('คีย์บอร์ดและนิ้ว: มวยกดปุ่ม J · แบดมินตันปัดเสิร์ฟบนมือถือ', async ({ browser }) => {
   const c = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }), page = await c.newPage(), errors = await prepare(page);
-  await page.goto('/sports.html#badminton/play'); await page.locator('#gGo').tap(); await expect(page.locator('.pl-tip')).toBeVisible(); await page.waitForTimeout(1200);
+  await page.goto('/sports.html#badminton/play'); await page.locator('#gGo').tap(); await expect(page.locator('#hud')).toHaveAttribute('data-tip', 'serve'); await expect(page.locator('.pl-tip')).toBeHidden(); await page.waitForTimeout(1200);
   const cd = await c.newCDPSession(page), T = (type, x, y) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-  await expect(async () => { await T('touchStart', 200, 560); await T('touchMove', 196, 500); await T('touchMove', 192, 430); await T('touchEnd'); await expect(page.locator('.pl-tip')).toBeHidden({ timeout: 700 }); }).toPass({ timeout: 15000 });
+  await expect(async () => { await T('touchStart', 200, 560); await T('touchMove', 196, 500); await T('touchMove', 192, 430); await T('touchEnd'); await expect(page.locator('#hud')).not.toHaveAttribute('data-tip', 'serve', { timeout: 700 }); }).toPass({ timeout: 15000 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.goto('/sports.html#boxing/play'); await page.reload(); await page.locator('#gGo').tap(); await expect(page.locator('.pl-btns [data-act="jab"]')).toBeVisible();
   const boxes = await page.locator('.pl-btns .btn').evaluateAll((n) => n.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, e.dataset.act]; }));
   for (const a of boxes) { expect(a[0] >= 0 && a[2] <= 390 && a[3] <= 780 && a[2] - a[0] >= 44 && a[3] - a[1] >= 44, a[4]).toBe(true); for (const b of boxes) if (a !== b) expect(a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], a[4] + '×' + b[4]).toBe(false); }
-  await expect(async () => { await page.keyboard.press('KeyJ'); expect(await page.locator('.pl-score .bars i.st').first().getAttribute('style')).not.toContain('--p:100%'); }).toPass({ timeout: 15000 }); expect(errors).toEqual([]); await c.close();
+  await expect(async () => { await page.keyboard.press('KeyJ'); await expect(page.locator('.pl-score .bars i.st').first()).not.toHaveAttribute('style', /--p:100%/, { timeout: 700 }); }).toPass({ timeout: 15000 }); expect(errors).toEqual([]); await c.close();
+});
+
+test('ปุ่มฟังคำอธิบาย: พูดช้า กดซ้ำหยุด · ไม่มีเสียงไทยขึ้นข้อความแทน', async ({ page }) => {
+  await page.addInitScript(() => { const log = (window.__say = []); let v = [{ lang: 'th-TH', name: 'x' }]; window.__noThai = () => { v = [{ lang: 'en-US', name: 'y' }]; }; Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => v, cancel: () => log.push('cancel'), speak: (u) => { log.push([u.text, u.lang, u.rate]); setTimeout(() => u.onstart && u.onstart(), 0); } } }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; });
+  const errors = await prepare(page); await page.goto('/sports.html#badminton/play'); await expect(page.locator('#gSay')).toBeHidden(); await page.locator('#gGo').click(); await expect(page.locator('#hud')).toHaveAttribute('data-tip', 'serve');
+  const b = page.locator('#gSay'); await b.click(); await expect(b).toHaveAttribute('aria-pressed', 'true'); expect(await page.evaluate(() => window.__say.filter(Array.isArray))).toEqual([['ปัดขึ้นเพื่อเสิร์ฟลงช่องสีเหลือง', 'th-TH', .8]]); await expect(page.locator('.pl-tip')).toBeHidden();
+  await b.click(); await expect(b).toHaveAttribute('aria-pressed', 'false'); expect(await page.evaluate(() => window.__say.at(-1))).toBe('cancel');
+  await page.evaluate(() => window.__noThai()); await b.click(); await expect(page.locator('.pl-tip')).toHaveText('ปัดขึ้นเพื่อเสิร์ฟลงช่องสีเหลือง'); await expect(b).toHaveAttribute('aria-pressed', 'false'); expect(errors).toEqual([]);
 });
 
 test('เครื่องที่ไม่มี WebGL อ่านฉบับเต็มและผ่านบทได้', async ({ page }) => {
