@@ -72,6 +72,7 @@
   const IRON = [["triangle", 1480, 1380, 0.6, 0.09, 0.14], ["triangle", 2210, 2050, 0.5, 0.06, 0.24], ["triangle", 1130, 1080, 0.7, 0.07, 0.33]];
   Object.assign(MOVES, {
     foe_slam: charge(0.7, 62, 120, 190, 600, 14), foe_slam_hit: thud(0.8, 1, [], [["bandpass", 900, 260, 0.7, 0.35, 0.14, 1.1, 19]]),
+    mob_slam: charge(0.4, 96, 160, 300, 900, 16), mob_slam_hit: thud(0.45, 0, [], [["bandpass", 900, 320, 0.4, 0.3, 0.06, 1.1]]), // ทุบวงของมอนแรร์ เบากว่าบอส
     boss_snow_slam: charge(0.7, 66, 124, 700, 1500, 11), boss_snow_slam_hit: thud(0.7, 0, ICE, CRACK), boss_snow_sweep: charge(0.85, 90, 70, 380, 1100, 15), boss_snow_sweep_hit: thud(0.66, 1, ICE, [...WHOOSH, ...CRACK]),
     boss_desert_slam: charge(0.75, 104, 172, 900, 1900, 26), boss_desert_slam_hit: thud(0.85, 0, [["sawtooth", 320, 130, 0.3, 0.12, 0.03, 31]], FEATHER), boss_desert_sweep: charge(0.85, 120, 196, 420, 1400, 9), boss_desert_sweep_hit: thud(0.78, 1, [["triangle", 880, 860, 0.7, 0.06, 0.1, 6]], [...WHOOSH, ...FEATHER]),
     boss_north_slam: charge(0.8, 74, 98, 260, 520, 6), boss_north_slam_hit: thud(0.85, 0, MOAN, [["bandpass", 600, 300, 0.9, 0.4, 0.1, 1.4, 8]]), boss_north_sweep: charge(0.9, 88, 116, 300, 800, 5), boss_north_sweep_hit: thud(0.8, 1, [...MOAN, ["sine", 349, 262, 1.1, 0.07, 0.3, 6]], [["bandpass", 340, 1300, 0.4, 0.6, 0, 1.2, 9], ["bandpass", 1300, 300, 0.6, 0.45, 0.36, 1.4, 9]]),

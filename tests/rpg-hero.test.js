@@ -51,6 +51,7 @@ test("เอฟเฟกต์บอส: ทุกแผ่นมีเฟรม
   const n = (k, c) => Array.from({ length: c }, (_, i) => `${k}_${i}`), own = { snow: [...n("rime", 4), "reap_0"], desert: ["wing_0", ...n("plume", 2)], north: [...n("arm", 5), ...n("hand", 4)], swamp: ["coil_0", ...n("wave", 6), ...n("jet", 6)], volcano: [...n("wave", 6), ...n("jet", 6), ...n("fury", 6)], frost: [...n("floe", 4), ...n("wave", 6), "reap_0"], wastes: ["wing_0", ...n("plume", 2)], abyss: ["maw_0", "chak_0", "reap_0"], badlands: ["yak_0", "yak_1"] };
   for (const [k, list] of Object.entries(own)) { const f = JSON.parse(fs.readFileSync(path.join(__dirname, `../assets/rpg/fx/boss_${k}.json`), "utf8")).frames; for (const x of [...list, ...(k === "badlands" ? [] : ["seal_0", "seal_1", "ring_0", "ring_1"]), "guard_0", ...[0, 1, 2, 6, 7].map((d) => "warden_" + d), ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((d) => n("maul" + d, 4))]) assert.ok(f[x], `${k} ${x}`); }
   const foe = JSON.parse(fs.readFileSync(path.join(__dirname, "../assets/rpg/fx/foe.json"), "utf8")).frames; for (const x of ["quake_0", "quake_1", "score_0", "score_1", "reap_0", ...n("blade", 3), "ice_0"]) assert.ok(foe[x], x);
+  const mob = JSON.parse(fs.readFileSync(path.join(__dirname, "../assets/rpg/fx/mob.json"), "utf8")).frames; for (const k of ["naga", "kumbhan", "pret", "kochasi", "hera"]) for (const x of ["p_0", "p_1", "s_0", "s_1", "u_0", "u_1", "t0_0", "t7_3"]) assert.ok(mob[`${k}_${x}`], `${k} ${x}`);
   for (const s of Object.values(globalThis.RpgFx.AREA)) assert.ok(globalThis.RpgFx.SETS.includes(s), s);
 });
 test("ชื่อท่าและชื่ออาชีพ: ครบสองภาษา ไม่ซ้ำกัน · เสียงประจำท่าของท่าที่มีภาพแล้วครบ", () => {
@@ -58,6 +59,7 @@ test("ชื่อท่าและชื่ออาชีพ: ครบสอ
   assert.equal(Object.keys(D.skill).length, 16);
   for (const g of [Object.values(D.skill).map((s) => s.name), Object.values(D.cls)]) for (const l of ["th", "en"]) { const n = g.map((x) => x[l]); assert.ok(n.every(Boolean)); assert.equal(new Set(n).size, n.length, l); }
   for (const k of ["foe", ...globalThis.RpgFx.SETS.filter((x) => /^boss_/.test(x))]) for (const id of ["slam", "slam_hit", "sweep", "sweep_hit"]) assert.ok(globalThis.RpgSfx.MOVES[k + "_" + id], k + id);
+  assert.ok(globalThis.RpgSfx.MOVES.mob_slam && globalThis.RpgSfx.MOVES.mob_slam_hit);
   for (const id of ["d1_slam", "d2_slam", "c1_sweep", "c2_slam", "d3_slam"]) assert.ok(globalThis.RpgSfx.MOVES[id] && globalThis.RpgSfx.MOVES[id + "_hit"], id);
   for (const id of Object.keys(globalThis.RpgSprites.SKILL_POSE)) { const m = globalThis.RpgSfx.MOVES[id]; assert.ok(m && m.v > 0 && m.t.length + m.n.length > 2, id); }
 });

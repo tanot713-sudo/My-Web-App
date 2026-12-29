@@ -1277,7 +1277,7 @@
     const failed = [];
     this.load.on("loaderror", (f) => { failed.push(f.key + " → " + f.src); console.error("[asset] failed to load:", f.key, f.src); });
     this.load.on("complete", () => { window.__dbg("load complete, failed " + failed.length + " files"); });
-    RpgSprites.preload(this); RpgSprites.loadHero(this, wantedLook()); RpgFx.load(this, "hit"); RpgFx.load(this, "foe");
+    RpgSprites.preload(this); RpgSprites.loadHero(this, wantedLook()); RpgFx.load(this, "hit"); RpgFx.load(this, "foe"); RpgFx.load(this, "mob");
   }
 
 
@@ -3784,6 +3784,7 @@
     groundBlast(myX, myY, 1.3, 1100, 0xfb923c, raw, "fire", myChar.level + mapRun.way.tier, myX, myY, 0);
   }
   // บอสในสายตาของเอฟเฟกต์: เท้า ความลึก ทิศที่หัน และการยืด/ยุบของตัวตอนง้าง
+  const HERA_TINT = [0xb9a0dc, 0xe6b060, 0x9ccbe8], mobTint = (m) => m.kind === "hera" ? HERA_TINT[m.variant || 0] : 0; // ครีบของเหรา: ป่าและหนอง ทราย หิมะ
   function bossPos(m) { const p = toIso(m.x, m.y), g = m.gfx && m.gfx.scene ? m.gfx : null; return { x: p.x, y: p.y, d: isoDepth(m.x, m.y), dir: m.dir == null ? 2 : m.dir, sx: g ? g.scaleX / m.baseScale : 1, sy: g ? g.scaleY / m.baseScale : 1, soil: groundDust(m.x, m.y).soil }; }
   // ท่าใหญ่ประจำบอสใช้ชื่อของตัวเอง ท่าอื่นใช้ชื่อกลาง
   function bossMoveName(m, pattern) { const big = C.bossMove.big[m.art ? m.art.slice(5) : m.area]; return big && big.at === pattern ? big.name : C.bossMove.shared[pattern]; }
@@ -3797,8 +3798,9 @@
     const W = R * FEEL.RING, H = W / 2; // วงที่เห็น = วงจริง (โดนที่ 0.9 ของวง)
     m.telegraphing = true; m.strikeAt = Date.now() + WIND; m.atkUntil = Date.now() + WIND + 300; m.nextAtk = Date.now() + WIND + 1800;
     monsterWindAnim(m, WIND);
-    const art = boss && fx.boss(m.art || m.area, pattern, () => bossPos(m), { ...cp, d: isoDepth(cx, cy), soil: groundDust(cx, cy).soil }, R, WIND), rings = art ? [fx.warn(cp.x, cp.y, R, WIND)] : [];
-    if (art) sfx.skill(art.id);
+    const spot = { ...cp, d: isoDepth(cx, cy), soil: groundDust(cx, cy).soil }, who = () => bossPos(m), snd = boss ? "" : "mob_slam";
+    const art = boss ? fx.boss(m.art || m.area, pattern, who, spot, R, WIND) : fx.mobSlam(m.kind, who, spot, R, WIND, col, mobTint(m)), rings = art && boss ? [fx.warn(cp.x, cp.y, R, WIND)] : [];
+    if (art) sfx.skill(snd || art.id);
     else {
       const ring = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.12).setStrokeStyle(3, col, 0.95).setDepth(99990);
       const fill = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.38).setDepth(99991).setScale(0.05);
@@ -3806,7 +3808,7 @@
       rings.push({ stop() { ring.destroy(); fill.destroy(); } });
     }
     const mp0 = toIso(m.x, m.y);
-    if (boss) callMove(bossMoveName(m, pattern), m); else floatDamage(mp0.x, mp0.y - m.barY0 - 10, "⚠️", "#f87171", true);
+    if (boss) callMove(bossMoveName(m, pattern), m); else if (!art) floatDamage(mp0.x, mp0.y - m.barY0 - 10, "⚠️", "#f87171", true);
     scene.tweens.add({ targets: m.gfx, scaleX: m.baseScale * 1.12, scaleY: m.baseScale * 0.84, duration: WIND * 0.9, ease: "Sine.easeIn" });
     scene.time.delayedCall(WIND, () => {
       rings.forEach((r) => r.stop()); m.telegraphing = false;
@@ -3814,7 +3816,7 @@
       if (!m.alive) { if (art) art.stop(); return; }
       if (Date.now() < (m.stunUntil || 0)) { if (art) art.stop(); floatDamage(mp0.x, mp0.y - 30, RT("m.interrupted"), "#fde047", true); return; } // สตั๊น/แข็ง ขัดท่าได้
       monsterAttackAnim(m, true);
-      if (art) { art.strike(); sfx.skill(art.id + "_hit"); } else { ringEffect(cp.x, cp.y + 8, col); burst(cp.x, cp.y, col); }
+      if (art) { art.strike(); sfx.skill((snd || art.id) + "_hit"); } else { ringEffect(cp.x, cp.y + 8, col); burst(cp.x, cp.y, col); }
       shakeCam(190, 0.01);
       if (playerDead) return;
       if (Math.hypot(myX - cx, myY - cy) > R * 0.9) return; // หนีพ้นวงทัน
@@ -3830,7 +3832,7 @@
 
   function monsterHitsPlayer(m) {
     monsterAttackAnim(m);
-    if (m.boss) fx.boss(m.art || m.area, "hit", () => m.alive && bossPos(m));
+    const at = () => m.alive && bossPos(m); if (m.boss) fx.boss(m.art || m.area, "hit", at); else fx.mob(m.kind, at, mobTint(m));
     const cfg = MONSTER_TYPES[m.kind];
     // เตือนก่อนโจมตี: เครื่องหมาย ! + ตัวย่อรวบแรง
     const w0 = toIso(m.x, m.y);

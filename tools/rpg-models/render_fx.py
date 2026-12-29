@@ -1416,8 +1416,9 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     import fx_bosses  # ไฟล์นั้นใช้พู่กันจากไฟล์นี้ จึงโหลดตอนรัน
+    import fx_mobs
 
-    for name, make in {**SETS, **fx_bosses.SETS}.items():
+    for name, make in {**SETS, **fx_bosses.SETS, **fx_mobs.SETS}.items():
         if a.only and name not in a.only.split(","):
             continue
         items = {}

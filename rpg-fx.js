@@ -6,8 +6,10 @@
   "use strict";
   const FRAMES = { spin_b: 8, spin_f: 8, shock: 6, hit: 5, boom: 5, dust: 6, tongue: 8, pyre: 8, ripple: 5, lotus_b: 5, lotus_f: 5, bloom: 4, star: 4, gust: 4, bolt: 4, ring: 5, gale_b: 8, gale_f: 8, splash: 4, cut: 4, sever: 5, fang: 5, venom: 4, puff: 7, wave: 6, jet: 6, fury: 6, arm: 5 };
   for (let d = 0; d < 8; d++) { FRAMES["slash" + d] = 5; FRAMES["chop" + d] = FRAMES["scoop" + d] = FRAMES["doom" + d] = FRAMES["maul" + d] = 4; }
+  for (const k of ["naga", "kumbhan", "pret", "kochasi", "hera"]) for (let d = 0; d < 8; d++) FRAMES[k + "_t" + d] = 4;
+  FRAMES.naga_u = 6;
   const BOSSES = ["snow", "north", "desert", "swamp", "badlands", "volcano", "frost", "wastes", "abyss"].map((k) => "boss_" + k);
-  const SETS = ["hit", "foe", ...BOSSES, "knight", "mage", "archer", "rogue"], BY_CLASS = { knight: "knight", mage: "mage", archer: "archer", rogue: "rogue" };
+  const SETS = ["hit", "foe", "mob", ...BOSSES, "knight", "mage", "archer", "rogue"], BY_CLASS = { knight: "knight", mage: "mage", archer: "archer", rogue: "rogue" };
   const DIR = [[1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]]; // เหมือน DIR_VEC ของ rpg-main.js
   const GROUND = -18850, FLASH = 99100.5, FALL = 99000, UNIT = 0.5; // บนพื้น ใต้เงาตัวละคร (-18800) และใต้ของทุกชิ้น
   // ภาพบวกแสงบนพื้นอยู่ชั้น GROUND+1…+6 ติดกันทั้งหมด: สลับกับภาพปกติทุกครั้ง = ส่งงานวาดเพิ่มหนึ่งก้อน
@@ -34,6 +36,11 @@
     boss_desert: HELD([[58, 0, 30], [49, 0, 35], [34, 0, 40]]), boss_swamp: HELD([[23, 0, 42], [17, -1, 44], [9, -1, 47]]), boss_frost: HELD([[46, 0, 45], [39, 0, 58], [22, 0, 73]]),
     boss_volcano: HELD([[29, -12, 2], [32, -13, 14], [36, -13, 31]], [[21, 12, 2], [25, 13, 11], [29, 13, 26]]), boss_north: ARMS, boss_wastes: ARMS,
   }, CHEST = HELD([[10, 0, 40], [8, 0, 46], [4, 0, 58]]);
+  // มอนธรรมดา (วัดจาก <ชนิด>.blend): PREY = ปลายเขี้ยว/อาวุธตอนง้าง · MOB = far ระยะที่ฟาดถึงพื้น, c สีเศษ
+  const PREY = {
+    naga: HELD([[14, 0, 19], [11, 0, 20], [6, -1, 22]]), kumbhan: HELD([[19, 28, 36], [0, 19, 50], [-22, 4, 53]]), hera: HELD([[36, 0, 19], [31, 0, 22], [21, 0, 25]]),
+    pret: HELD([[14, -11, 14], [11, -12, 27], [0, -13, 69]], [[10, 11, 13], [7, 13, 26], [0, 13, 69]]), kochasi: HELD([[42, -5, 34], [36, -5, 45], [22, -5, 59]], [[42, 5, 34], [36, 5, 45], [22, 5, 59]]),
+  }, MOB = { naga: { far: 28, c: 0x6fb098 }, kumbhan: { far: 41, c: 0xc09068 }, pret: { far: 38, c: 0x86a894 }, kochasi: { far: 44, c: 0xe0c090 }, hera: { far: 44 } };
   // ท่าใหญ่ของบอสในปราสาทกับถ้ำยืมแผ่นของบอสโลกที่ใกล้เคียง (โหลดตอนเข้าชั้นนั้น)
   const AREA = { d1: "boss_north", d3: "boss_abyss", c1: "boss_wastes", c2: "boss_snow" }, TILE = 45.25; // รัศมีบนพื้นต่อหนึ่งช่อง (FEEL.RING ครึ่งหนึ่ง)
   const has = (sc, set) => sc.textures.exists("fx_" + set);
@@ -102,7 +109,7 @@
     const soot = (g, x, y, k, d) => play("hit", "dust", x, y - 6, 80, k).setTint(g.soil).setDepth(d);
     // ถ่านแดงรวมที่อาวุธระหว่างง้าง สะเก็ดลอยเข้าหา · who() = บอสตอนนี้ {x, y, d, dir, sx, sy: ยืด/ยุบของตัวตอนง้าง}
     function gather(set, who, ms) {
-      const T = { t: 0 }, n = lite() ? 0 : 7, hot = (GRIP[set] || CHEST).map((path) => ({ path, o: pic("foe", "coal_0", 0, 0).setBlendMode(ADD).setDepth(FLASH) }));
+      const T = { t: 0 }, n = lite() ? 0 : 7, hot = (GRIP[set] || PREY[set] || CHEST).map((path) => ({ path, o: pic("foe", "coal_0", 0, 0).setBlendMode(ADD).setDepth(FLASH) }));
       const bits = Array.from({ length: n }, (_, i) => ({ o: pic("hit", "spark_0", 0, 0, 0.9).setTint(RED).setBlendMode(ADD).setDepth(FLASH).setAlpha(0), h: hot[i % hot.length], a: i * 2.4, at: 330 + i * 70 }));
       const put = () => {
         const w = who(), v = DIR[w.dir], u = T.t / ms;
@@ -118,10 +125,11 @@
     // ค่าระหว่างจุดของตาราง [ms, ...]
     function lerp(P, t) { let i = 1; while (i < P.length - 1 && P[i][0] < t) i++; const a = P[i - 1], b = P[i], u = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))); return a.slice(1).map((v, j) => v + (b[j + 1] - v) * u); }
     const maul = (set, w) => { if (GRIP[set]) play(set, "maul" + w.dir, w.x, w.y, 30, 2).setDepth(w.d + (DIR[w.dir][1] < 0 ? -1 : 1)); };
+    const rake = (kind, w) => play("mob", kind + "_t" + w.dir, w.x, w.y, 30, 2).setDepth(w.d + (DIR[w.dir][1] < 0 ? -1 : 1));
     // ดาวเพดานลงสีค่อยๆ ปรากฏบนพื้นใต้เนื้อแดงของวงเตือน
     function omen(set, name, x, y, k, ms) { const o = pic(set, name, x, y, k).setDepth(GROUND + 0.1).setAlpha(0); sc.tweens.add({ targets: o, alpha: 0.85, duration: ms, ease: "Quad.easeIn" }); return o; }
     // ดาวเพดานหลังฟาด: เนื้อสีหลุดก่อน ร่องในดินค้างต่อ
-    const inlaid = ([set, name], x, y, k, hold, gone) => { fade(pic(set, name + "_0", x, y, k).setDepth(GROUND), gone, hold); fade(pic(set, name + "_1", x, y, k).setDepth(GROUND + 0.1), gone * 0.67, hold * 0.72); };
+    const inlaid = ([set, name], x, y, k, hold, gone, tint) => { fade(pic(set, name + "_0", x, y, k).setDepth(GROUND), gone, hold); fade(pic(set, name + "_1", x, y, k).setTint(tint || 0xffffff).setDepth(GROUND + 0.1), gone * 0.67, hold * 0.72); };
     // โครงของทุกท่า: ลายขึ้นในวง ถ่านรวมที่อาวุธ → ฟาดตามทางอาวุธจริงแล้ว blow(บอสตอนนี้, กลางวง, ขอบที่โดนจริง, ขนาดลายที่พอดีวง) · seal = [แผ่น, ชื่อลาย, รัศมีของลาย]
     const move = (set, seal, blow, late) => (who, to, R, ms) => {
       const rim = R * TILE * 0.9, k = rim / seal[2], w0 = who(), rune = omen(seal[0], seal[1] + "_1", to.x, to.y, k, ms), hush = gather(set, who, ms); soot(to, w0.x, w0.y + 2, 1, w0.d - 1);
@@ -736,6 +744,31 @@
         if (!has(sc, "foe")) return null;
         const set = AREA[key] || (key in GRIP ? key : "foe"), own = has(sc, set) && FOE[key] && FOE[key][move], m = own || FOE.foe[move]; if (!m) return null;
         const art = m(who, to, R, ms); if (art) art.id = (own ? key : "foe") + "_" + move; return art || true;
+      },
+      // ตีปกติของมอนธรรมดา: ทางเขี้ยว/อาวุธจริงแล้วรอยประจำชนิดบนพื้นหน้าเท้า เล็กและจางเร็วเพราะมีหลายตัวในจอ · tint = สีของเหรา
+      mob(kind, who, tint) {
+        const q = MOB[kind]; if (!q || !has(sc, "mob")) return;
+        wait(200, () => { const w = who(); if (w) rake(kind, w); });
+        wait(258, () => {
+          const w = who(); if (!w) return; const v = DIR[w.dir], x = w.x + v[0] * q.far, dy = v[1] * q.far * 0.5, y = w.y + dy;
+          inlaid(["mob", kind + "_p"], x, y, 0.9, 240, 380, tint); if (!lite()) soot(w, x, y + 3, 0.6, w.d + dy + 1); boulders(x, y, w.d + dy + 2, 2, 22, 16, 340, tint || q.c);
+        });
+      },
+      // ทุบวงของตัวแรร์: ลายประจำชนิดในวงเตือน แล้วของประจำชนิดผุดรอบวง · hue = สีธาตุของดาเมจ
+      mobSlam(kind, who, to, R, ms, hue, tint) {
+        const q = MOB[kind]; if (!q || !has(sc, "mob") || !has(sc, "foe")) return null;
+        const rim = R * TILE * 0.9, k = rim / 80, seal = ["mob", kind + "_s"], ring = this.warn(to.x, to.y, R, ms), rune = omen("mob", kind + "_s_1", to.x, to.y, k, ms), hush = gather(kind, who, ms);
+        if (tint) rune.setTint(tint);
+        const stop = () => { ring.stop(); hush(); rune.destroy(); };
+        return { stop, strike() {
+          stop(); rake(kind, who());
+          wait(48, () => {
+            inlaid(seal, to.x, to.y, k, 620, 620, tint); glow(to.x, to.y, 1.1, 0.3, 380, 40, hue); shock(to, rim); soot(to, to.x, to.y + 4, 1, to.d + 1); boulders(to.x, to.y, to.d + 2, 5, rim, 34, 560, tint || q.c);
+            const list = around(lite() ? 3 : 5, 0.35, (a, i) => { const p = spot(to, a, rim * 0.68); return { ...p, y: p.y + 3, k: p.k * 1.25, i: i % 2, at: 18 * i }; });
+            if (kind === "naga") return list.forEach((p) => wait(p.at, () => play("mob", "naga_u", p.x, p.y - 12, 62, p.k * 1.5).setDepth(p.d)));
+            erupt("mob", kind + "_u", list, 380, kind === "pret" ? 0.53 : 0.8); if (tint) list.forEach((p) => p.o.setTint(tint));
+          });
+        } };
       },
       // ระเบิดเล็กของบอสแมพและพื้นไหม้: วงเตือนเดียวกับทุกตัว · tint = สีธาตุ
       blast(x, y, d, R, ms, tint, soil) {

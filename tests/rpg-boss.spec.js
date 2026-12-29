@@ -120,3 +120,44 @@ test('บอสทุกตัว: วงเตือนตรงระยะโ
   expect(r.lane).toEqual([true, false]); expect(r.after).toBe(0);
   expect(errors).toEqual([]);
 });
+
+test('มอนธรรมดา 5 ชนิด: ตีปกติกับทุบวงของตัวแรร์มีภาพประจำชนิด จังหวะและระยะเดิม ภาพคืนหมด', async ({ page }) => {
+  test.setTimeout(150000);
+  /** @type {string[]} */ const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.setViewportSize({ width: 1100, height: 760 });
+  await page.goto('/rpg.html?debug=1');
+  await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
+  await page.waitForFunction(() => !/** @type {any} */ (window).__rpgDebug.scene().load.isLoading());
+  await page.addScriptTag({ path: path.join(__dirname, 'fixtures', 'rpg-driver.js') });
+  await page.waitForFunction(() => /** @type {any} */ (window).T.ready);
+  const r = await page.evaluate(() => {
+    const T = /** @type {any} */ (window).T, D = T.D, out = /** @type {any} */ ({}); T.target(null);
+    /** @type {any[]} */ const pics = []; let hurt = 0; const add = T.scene.add, image = add.image, text = add.text;
+    add.image = function (/** @type {any[]} */ ...a) { const o = image.apply(this, a); if (/^fx_/.test(a[2])) pics.push(o); return o; };
+    add.text = function (/** @type {any[]} */ ...a) { if (/^-\d/.test(a[2])) hurt++; return text.apply(this, a); };
+    for (const k of ['naga', 'kumbhan', 'pret', 'kochasi', 'hera']) {
+      const m = D.monsters().find((/** @type {any} */ q) => q.kind === k && !q.boss), seen = (/** @type {string} */ x) => pics.filter((o) => o.frame && o.frame.name.startsWith(k + '_' + x)).length;
+      const fresh = (/** @type {number} */ d) => { m.nextAtk = 1e18; T.run(1500, 50); for (const o of D.monsters()) if (o !== m) { o.alive = false; o.respawnAt = 1e18; } Object.assign(m, { alive: true, hp: 1e6, maxHp: 1e6, x: m.homeX, y: m.homeY, nextAtk: 1e18, atkUntil: 0, stunUntil: 0, ail: null, telegraphing: false, fleeUntil: 0 }); m.rar = Object.assign({}, m.rar, { rarity: 'normal' }); D.tp(m.x + d, m.y); D.chars().hp = 1e4; pics.length = 0; hurt = 0; };
+      const o = /** @type {any} */ ({});
+      fresh(0.9); let t0 = T.now(); m.nextAtk = 0; T.until(() => hurt, 1500, 8); o.hit = T.now() - t0; m.nextAtk = 1e18; T.run(120); o.print = seen('p_0'); o.trail = seen('t');
+      T.run(2000, 40); o.left = pics.filter((q) => q.scene && /_[ptsu]\d?_/.test(q.frame.name)).length;
+      fresh(0.9); t0 = T.now(); D.telegraph(m); T.step(16); const w = pics.find((q) => /^warn_0/.test(q.frame.name)); o.edge = w.scaleX * 160 / (1.5 * 0.9 * 45.2548);
+      T.until(() => hurt, 1500, 8); o.slam = T.now() - t0; T.run(200); o.seal = seen('s_0'); o.up = seen('u'); T.run(2500, 40); o.after = pics.filter((q) => q.scene && /(_[ptsu]\d?_|^warn|^coal)/.test(q.frame.name)).length;
+      fresh(0.9); D.telegraph(m); T.run(150); D.tp(m.homeX + 0.9 + 1.5, m.homeY); T.run(900); o.out = hurt; // เดินออกจากวงแล้วไม่โดน
+      fresh(0.9); D.telegraph(m); T.run(150); m.stunUntil = T.now() + 5000; T.run(1000); o.stun = seen('u') + seen('s_0') + hurt; // ถูกขัดท่า = ไม่มีภาพฟาด
+      out[k] = o;
+    }
+    return out;
+  });
+  for (const [k, o] of Object.entries(r)) {
+    expect(o.hit, k).toBeGreaterThanOrEqual(260); expect(o.hit, k).toBeLessThan(310);
+    expect(o.slam, k).toBeGreaterThanOrEqual(850); expect(o.slam, k).toBeLessThan(900);
+    expect(o.edge, k + ' ขอบวง = ระยะโดนจริง').toBeCloseTo(1, 2);
+    for (const x of ['print', 'trail', 'seal', 'up']) expect(o[x], `${k} ${x}`).toBeGreaterThan(0);
+    expect([o.left, o.after, o.out, o.stun], k + ' ภาพคืนหมด/หนีพ้น/ถูกขัด').toEqual([0, 0, 0, 0]);
+  }
+  expect(errors).toEqual([]);
+});
