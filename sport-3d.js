@@ -459,7 +459,7 @@ export class Stage {
   court(kind) { this.fov = 42; this.view = null;
     if (this.kind === kind) return; if (this.kind) this.scene.remove(this.courts[this.kind]);
     this.kind = kind; const c = this.courts[kind] || (this.courts[kind] = buildCourt(kind)); this.scene.add(c);
-    const bg = COURTS[kind].bg; this.scene.background = new T.Color(bg); this.scene.fog = new T.Fog(bg, ...(COURTS[kind].fog || [26, 62]));
+    this.cam.far = COURTS[kind].far || 260; const bg = COURTS[kind].bg; this.scene.background = new T.Color(bg); this.scene.fog = new T.Fog(bg, ...(COURTS[kind].fog || [26, 62]));
   }
   clear() { this.world.traverse((o) => { if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); } }); this.world.clear(); }
   size() {

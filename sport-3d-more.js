@@ -1,5 +1,6 @@
 /* sport-3d-more.js — สนาม อุปกรณ์ และท่าของว่ายน้ำ กรีฑา จักรยาน กอล์ฟ ยิงปืน ยกน้ำหนัก มวยปล้ำ ยิมนาสติก ลีลาศ เบสบอล
    ใช้ร่วมกันโดย sport-clips-more.js และ sport-play-more.js · หน่วยเมตร แกนเดียวกับ sport-3d.js · กฎ: docs/rules/sports.md */
+import { propBike, propTrees, hasRoad, roadside } from './sport-props.js';
 import { T, COURTS, BUILD, POSES, MOVES, addPoses, mix, mat, lines, plane, netMesh, boxM, post, crowd, boards, crownGeo, lerp, clamp, smooth } from './sport-3d.js';
 
 export const WATER = -.12;
@@ -10,7 +11,7 @@ const rod = (a, b, r, c, o) => { const p = new T.Vector3(...a), q = new T.Vector
 const disc = (r, c, y, x, z, sx, o) => { const m = new T.Mesh(new T.CircleGeometry(r, 48), mat(c, Object.assign({ roughness: .95 }, o))); m.rotation.x = -PI / 2; m.position.set(x || 0, y, z || 0); m.scale.x = sx || 1; m.receiveShadow = true; return m; };
 /** ของชิ้นเดียวกันหลายที่ (ต้นไม้ เสา) */
 function many(g, geo, c, list, o) { const m = new T.InstancedMesh(geo, mat(c, o), list.length), q = new T.Matrix4(); list.forEach(([x, y, z, s], i) => m.setMatrixAt(i, q.makeScale(s || 1, s || 1, s || 1).setPosition(x, y, z))); m.castShadow = true; g.add(m); return m; }
-function trees(g, list) { many(g, new T.CylinderGeometry(.16, .24, 2.4, 7), '#5b4430', list.map(([x, z, s]) => [x, 1.2 * s, z, s])); many(g, crownGeo(), '#4b8a3f', list.map(([x, z, s]) => [x, 3.6 * s, z, s]), { s: 'leaf' }); }
+function trees(g, list) { if (propTrees(g, list)) return; many(g, new T.CylinderGeometry(.16, .24, 2.4, 7), '#5b4430', list.map(([x, z, s]) => [x, 1.2 * s, z, s])); many(g, crownGeo(), '#4b8a3f', list.map(([x, z, s]) => [x, 3.6 * s, z, s]), { s: 'leaf' }); }
 
 /* ───────── ท่า ───────── */
 addPoses({
@@ -171,6 +172,7 @@ export function barbell(kg, bar) {
 export function barAt(g, m) { m.hand('L', _a); m.hand('R', _b); g.position.copy(_a).add(_b).multiplyScalar(.5); g.position.y = Math.max(.225, g.position.y); g.rotation.set(0, Math.atan2(_b.z - _a.z, _a.x - _b.x) * 1, 0); }
 /** จักรยานถนน: หน้า = +z จุดกำเนิดใต้กะโหลก-อาน · wheels หมุนได้ใน userData */
 export function bike(c) {
+  const pb = propBike(c); if (pb) return pb;
   const g = new T.Group(), w = [], k = { roughness: .35 }, F = [0, .27, .13], S = [0, .84, -.04], H = [0, .84, .5], RW = [0, .335, -.28], FW = [0, .335, .7];
   [RW, FW].forEach((p) => { const q = new T.Group(); q.position.set(...p); const t = new T.Mesh(new T.TorusGeometry(.32, .014, 8, 36), mat('#15181e')), rim = new T.Mesh(new T.TorusGeometry(.292, .016, 6, 36), mat('#2a2f39', k)); [t, rim].forEach((m) => { m.rotation.y = PI / 2; m.castShadow = true; q.add(m); }); for (let i = 0; i < 6; i++) { const a = i / 6 * PI; q.add(rod([0, Math.cos(a) * .29, Math.sin(a) * .29], [0, -Math.cos(a) * .29, -Math.sin(a) * .29], .0022, '#c9d0d8')); } g.add(q); w.push(q); });
   g.add(rod(F, S, .018, c), rod([0, .8, -.03], [0, .8, .5], .017, c), rod(F, [0, .7, .53], .022, c), rod(H, [0, .66, .55], .019, c), rod([0, .66, .55], FW, .013, '#1b1f27'), rod(F, RW, .01, c), rod([0, .78, -.03], RW, .009, c), rod(S, [0, .93, -.06], .013, '#1b1f27'), boxM(.13, .035, .25, '#15181e', 0, .945, -.03), rod(H, [0, .9, .49], .015, '#1b1f27'), rod([0, .9, .49], [0, .91, .57], .014, '#1b1f27'), rod([-.2, .91, .57], [.2, .91, .57], .013, '#1b1f27'));
@@ -185,7 +187,7 @@ export function flag(x, z, h) { const g = new T.Group(); g.add(post(0, 0, h || 2
 
 /* ───────── สนาม ───────── */
 Object.assign(COURTS, {
-  swimming: { bg: '#0b2436', cam: [[6, 4, 30], [0, 0, 18]], fog: [45, 120] }, athletics: { bg: '#8fb9d8', cam: [[6, 2.4, 8], [0, 1, -2]], fog: [90, 260] }, cycling: { bg: '#9cc3dc', cam: [[4, 2, 6], [0, 1, -2]], fog: [70, 260] }, golf: { bg: '#a9cfe2', cam: [[5, 2.4, 5], [0, .9, -4]], fog: [140, 520] },
+  swimming: { bg: '#0b2436', cam: [[6, 4, 30], [0, 0, 18]], fog: [45, 120] }, athletics: { bg: '#8fb9d8', cam: [[6, 2.4, 8], [0, 1, -2]], fog: [90, 260] }, cycling: { bg: '#9cc3dc', cam: [[4, 2, 6], [0, 1, -2]], fog: [90, 900], far: 1100 }, golf: { bg: '#a9cfe2', cam: [[5, 2.4, 5], [0, .9, -4]], fog: [140, 520] },
   shooting: { bg: '#141a24', cam: [[3.4, 1.9, 2.6], [0, 1.3, -1.5]] }, weightlifting: { bg: '#141526', cam: [[0, 1.5, 5], [0, 1.05, 0]] }, wrestling: { bg: '#171a2c', cam: [[0, 2, 5.4], [0, .9, 0]] }, gymnastics: { bg: '#131d33', cam: [[7, 2.4, 3], [0, 1.4, 0]], fog: [30, 90] }, dance: { bg: '#1d1228', cam: [[0, 1.9, 6], [0, 1.05, 0]] }, baseball: { bg: '#8db6d4', cam: [[3, 2, 6], [0, 1, -8]], fog: [120, 320] }
 });
 /** สระ: ผิวน้ำ y = -.12 เลนกว้าง 2.5 ม. x กลางเลน 4 = -1.25 · ว่ายจาก z 25 ไป -25 */
@@ -208,9 +210,12 @@ Object.assign(BUILD, {
     boards(g, 34, 150, ['#123a6b', '#f4f1e8', '#e5383b', '#ffd21f']); { const c = new T.Group(); crowd(c, 40, 156, 4, 1.2); A(c); }
   },
   cycling(g, A) {
-    for (let i = 0; i < 28; i++) { const z = -675 + i * 50, a = plane(400, 50, '#6a9a52', -.08, { s: 'grass' }), b = plane(7.4, 50, '#5c6067', 0, { s: 'road' }); a.position.z = b.position.z = z; A(a, b); } { const L = [[-3.4, -700, -3.4, 700], [3.4, -700, 3.4, 700]]; for (let z = -700; z < 700; z += 9) L.push([0, z, 0, z + 3.4]); A(lines(.012, .12, L)); }
+    const real = hasRoad();
+    for (let i = 0; i < 28; i++) { const z = -675 + i * 50, a = real ? plane(10.4, 50, '#8f8468', -.03, { s: 'clay' }) : plane(400, 50, '#6a9a52', -.08, { s: 'grass' }), b = plane(7.4, 50, '#5c6067', 0, { s: 'road' }); a.position.z = b.position.z = z; A(a, b); } { const L = [[-3.4, -700, -3.4, 700], [3.4, -700, 3.4, 700]]; for (let z = -700; z < 700; z += 9) L.push([0, z, 0, z + 3.4]); A(lines(.012, .12, L)); }
+    if (real) roadside(g, -300); else {
     const tr = []; for (let i = 0; i < 260; i++) { const s = i % 2 ? 1 : -1; tr.push([s * (9 + (i * 37 % 100) / 100 * 26), -690 + i * 5.3, .8 + (i * 53 % 60) / 100]); } trees(g, tr); const fl = []; for (let z = -300; z < -120; z += 2.5) fl.push([-4.4, .5, z], [4.4, .5, z]); many(g, new T.BoxGeometry(.06, 1, 2.4), '#e8ebf0', fl);
-    A(boxM(.3, 5, .3, '#e5383b', -4.2, 2.5, -300), boxM(.3, 5, .3, '#e5383b', 4.2, 2.5, -300), boxM(8.7, 1, .4, '#e5383b', 0, 5, -300)); for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) { const m = plane(.62, .4, (i + j) % 2 ? '#ffffff' : '#111111', .014); m.position.set(-3.4 + i * .62, .014, -300 - j * .4); A(m); }
+    A(boxM(.3, 5, .3, '#e5383b', -4.2, 2.5, -300), boxM(.3, 5, .3, '#e5383b', 4.2, 2.5, -300), boxM(8.7, 1, .4, '#e5383b', 0, 5, -300)); }
+    for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) { const m = plane(.62, .4, (i + j) % 2 ? '#ffffff' : '#111111', .014); m.position.set(-3.4 + i * .62, .014, -300 - j * .4); A(m); }
     const c = new T.Group(); crowd(c, 11, 90, 3, .55, 1); c.position.z = -290; A(c);
   },
   golf(g, A) { A(plane(700, 900, '#4b8a42', -.05, { s: 'grass' })); const tr = []; for (let i = 0; i < 230; i++) { const s = i % 2 ? 1 : -1, z = 40 - i * 2.2; tr.push([s * (34 + (i * 37 % 100) / 100 * 60), z, 1.3 + (i * 53 % 80) / 100]); } trees(g, tr); },

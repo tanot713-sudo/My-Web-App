@@ -3,7 +3,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const DAY = /^(athletics|cycling|golf|baseball)$/, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const U = { t: { value: 0 } }; // เวลาของคนดู (วินาที)
+export const U = { t: { value: 0 } }; // เวลาของคนดู (วินาที)
 let day = false;
 /** เรียกก่อนสร้างสนามแต่ละกีฬา */
 export const venue = (kind) => { day = DAY.test(kind); };
@@ -75,12 +75,12 @@ export function crowd(g, W, D, rows, y0, side) {
 
 /* ── ป้ายไฟข้างสนาม ── */
 const ads = {}, TXT = ['TANOT SPORTS', 'FAIR PLAY', 'GAME DAY', 'TANOT'];
-function ad(c, i) {
+export function ad(c, i) {
   const k = c + i % TXT.length; if (ads[k]) return ads[k]; const W = 512, H = 76, v = document.createElement('canvas'); v.width = W; v.height = H; const x = v.getContext('2d'), a = new T.Color(c), l = a.r * .3 + a.g * .59 + a.b * .11 > .45, hx = (f) => '#' + a.clone().multiplyScalar(f).getHexString(), g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, hx(.55)); g.addColorStop(.5, hx(1)); g.addColorStop(1, hx(.55)); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = l ? 'rgba(16,26,46,.12)' : 'rgba(255,255,255,.12)'; [40, 400].forEach((q) => { x.beginPath(); x.moveTo(q + 30, 0); x.lineTo(q + 74, 0); x.lineTo(q + 44, H); x.lineTo(q, H); x.fill(); }); x.fillStyle = l ? '#101a2e' : '#ffffff'; x.font = 'italic 800 46px "IBM Plex Sans Thai",system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(TXT[i % TXT.length], W / 2, H / 2 + 3); x.fillStyle = 'rgba(0,0,0,.16)'; for (let q = 0; q < H; q += 4) x.fillRect(0, q, W, 1);
   const t = new T.CanvasTexture(v); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return (ads[k] = new T.MeshBasicMaterial({ map: t, color: new T.Color(.78, .78, .78) }));
 }
-const frame = new T.MeshStandardMaterial({ color: '#10141d', roughness: .6 });
+export const frame = new T.MeshStandardMaterial({ color: '#10141d', roughness: .6 });
 export function boards(g, W, D, cs) { // รวมชิ้นตามวัสดุ เหลือ mesh เดียวต่อป้ายแบบเดียวกัน
   const F = [], M = new Map(); [[W, 0, -D / 2], [W, 0, D / 2], [D, 1, -W / 2], [D, 1, W / 2]].forEach(([len, side, p]) => { const n = Math.max(2, Math.round(len / 5)), w = len / n; for (let i = 0; i < n; i++) { const a = ad(cs[i % cs.length], i + side), o = -len / 2 + (i + .5) * w, put = (q) => { if (side) q.rotateY(Math.PI / 2); return side ? q.translate(p, .4, o) : q.translate(o, .4, p); }; F.push(put(new T.BoxGeometry(w - .03, .75, .12))); if (!M.has(a)) M.set(a, []); M.get(a).push(put(new T.PlaneGeometry(w - .07, .69).translate(0, 0, .063)), put(new T.PlaneGeometry(w - .07, .69).rotateY(Math.PI).translate(0, 0, -.063))); } });
   const f = new T.Mesh(mergeGeometries(F), frame); f.castShadow = true; g.add(f); M.forEach((q, a) => g.add(new T.Mesh(mergeGeometries(q), a)));

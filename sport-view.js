@@ -1,5 +1,6 @@
 /* sport-view.js — จอคลิป + จอเกมของหน้ากีฬา (ES module โหลดเมื่อเปิดกีฬาครั้งแรกโดย sports.js)
    ใช้ WebGL ตัวเดียว: canvas ย้ายไปมาระหว่างจอคลิปกับจอเกม · กฎ: docs/rules/sports.md */
+import { propsReady } from './sport-props.js';
 import { Stage, bodyReady, kitOf, setWho, whoOf } from './sport-3d.js';
 import { Clip } from './sport-clip.js';
 import * as ball from './sport-clips-ball.js';
@@ -32,7 +33,7 @@ export class View {
     window.addEventListener('resize', () => { if (!this.playing) this.dirty = true; });
   }
   /** เลือกนักกีฬา ('m'/'f'/'' = ตามกีฬา) แล้วโหลดชุดของกีฬานี้ก่อนวาดเฟรมแรก → คืนเพศที่ใช้จริง */
-  async ready(sport, who) { setWho(who); await bodyReady(sport === 'dance' ? ['m', 'f'].map((g) => kitOf(sport, 'a', 0, g).wear) : [kitOf(sport, 'a').wear]); return whoOf(sport); }
+  async ready(sport, who) { setWho(who); const pr = propsReady(sport); await bodyReady(sport === 'dance' ? ['m', 'f'].map((g) => kitOf(sport, 'a', 0, g).wear) : [kitOf(sport, 'a').wear]); await pr; return whoOf(sport); }
   run() { if (!this.on) { this.on = true; this.last = performance.now(); requestAnimationFrame(this.loop); } }
   stop() { this.on = false; this.playing = false; }
   load(sport, i, lang) {

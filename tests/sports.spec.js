@@ -348,6 +348,12 @@ test('ปุ่มฟังคำอธิบาย: พูดช้า กด�
   await page.evaluate(() => window.__noThai()); await b.click(); await expect(page.locator('.pl-tip')).toHaveText('ปัดขึ้นเพื่อเสิร์ฟลงช่องสีเหลือง'); await expect(b).toHaveAttribute('aria-pressed', 'false'); expect(errors).toEqual([]);
 });
 
+test('จักรยานและวิวจาก Blender: ใช้จริง ไม่เกินงบ · โหลดไม่ได้กลับไปของเดิม', async ({ page }) => {
+  const errors = await prepare(page); await page.goto('/sports.html'); const run = () => page.evaluate(async () => { const P = await import('/sport-props.js'), X = await import('/sport-3d-more.js'), M = await import('/sport-3d.js'); await P.propsReady('cycling'); let tri = 0, mesh = 0; const b = X.bike('#2563c9'); b.traverse((o) => { if (o.isMesh) { mesh++; tri += (o.geometry.index || o.geometry.attributes.position).count / 3; } }); const c = M.buildCourt('cycling'); return { road: P.hasRoad(), mesh, tri, w: b.userData.w.length, cr: !!b.userData.cr, calls: c.children.length }; });
+  const r = await run(); expect(r).toMatchObject({ road: true, mesh: 4, w: 2, cr: true }); expect(r.tri).toBeLessThan(11000); expect(r.calls).toBeLessThan(130); expect(errors).toEqual([]);
+  await page.route('**/glb/{bike,road}.glb', (q) => q.abort()); await page.reload(); expect(await run()).toMatchObject({ road: false, w: 2, cr: true });
+});
+
 test('เครื่องที่ไม่มี WebGL อ่านฉบับเต็มและผ่านบทได้', async ({ page }) => {
   await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments); }; });
   await prepare(page); await page.goto('/sports.html#tennis'); await expect(page.locator('#fullBody p').first()).toBeVisible(); await expect(page.locator('#playBtn')).toBeHidden(); await page.locator('#readBtn').click(); expect(await store(page, 'tanot:sports:progress')).toEqual({ 'tennis-basics::0': true });
