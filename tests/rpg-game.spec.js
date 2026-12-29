@@ -156,7 +156,7 @@ test('เกมรันครบเส้นทางหลักด้วย P
     return out;
   });
   if (Object.values(mp).some((v) => v !== true)) errs.push("map check failed: " + JSON.stringify(mp));
-  await pg.keyboard.press("KeyN"); await pg.evaluate(() => window.__tick());
+  await G(() => window.__rpgDebug.tp(18, 13)); await pg.keyboard.press("KeyN"); await pg.evaluate(() => window.__tick());
   await expect(pg.locator(".mp-win.open")).toHaveCount(1); await pg.locator(".mp-card").first().click(); await pg.locator(".mp-go").click({ force: true });
   expect(await G(() => window.__rpgDebug.area())).toBe("world"); await expect(pg.locator(".mp-win.open .hw-note")).not.toBeEmpty(); await pg.keyboard.press("Escape"); // ไกลจาก Map Shrine
   const as = await pg.evaluate(() => {

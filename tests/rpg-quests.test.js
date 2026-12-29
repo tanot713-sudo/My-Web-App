@@ -28,22 +28,24 @@ test("ตัวใหม่เดินตามแถบนำทางได�
   assert.equal(at(), "M05 locked"); assert.equal(Q.mainState(c).target, null);
   c.level = 5; assert.equal(at(), "M05 locked"); assert.ok(Q.mainState(c).target, "เลเวลถึงแล้วชี้ไปหา Khem");
   c.story = S.applyFlags(c.story, S.choose(S.entry("npc_villager", c.story, ctxOf(c)), 0, c.story, ctxOf(c)).effects.set);
-  assert.equal(at(), "M05 go"); c.caveBest = 2; assert.equal(at(), "M06 go");
-  assert.equal(S.entry("npc_villager", c.story, ctxOf(c)), "v_end_ask");
+  assert.equal(at(), "M05 go"); c.caveBest = 2; assert.equal(at(), "M05 core"); assert.ok(Q.mainState(c).target);
+  assert.equal(Q.mainList(c)[5].state, "go", "ยังไม่ได้ฟังแก่นก็เลือกชะตาได้"); assert.equal(S.entry("npc_villager", c.story, ctxOf(c)), "v_go_core");
+  c.story = S.applyFlags(c.story, ["core_heard"]); assert.equal(at(), "M06 go"); assert.equal(S.entry("npc_villager", c.story, ctxOf(c)), "v_end_ask");
   c.story = S.applyFlags(c.story, ["ending_seal"]); assert.equal(at(), "end done");
 });
 test("M02–M04 ทำลำดับไหนก็ได้ · M05 เปิดคู่กันได้ · เรื่องที่รอรายงานขึ้นก่อน", () => {
   const c = hero({ level: 6, questNagaKills: 3, questClaimed: ["q1_hunt"], story: { flags: { story_on: true } }, zoneBossKills: { hera: 1 } });
   assert.deepStrictEqual(Q.mainList(c).map((r) => r.state), ["done", "go", "go", "report", "go", "locked"]);
   assert.equal(Q.mainState(c).id, "M04");
-  c.caveBest = 2; c.questClaimed.push("q7_desert"); assert.equal(Q.mainState(c).id, "M06");
+  c.caveBest = 2; c.questClaimed.push("q7_desert"); assert.equal(Q.mainState(c).state, "core");
+  c.story.flags.core_heard = true; assert.equal(Q.mainState(c).id, "M06");
 });
 test("เซฟแบบต่างๆ มีข้อให้ทำต่อเสมอจนกว่าจะจบองก์ 1", () => {
   const seen = new Set();
   for (const lv of [1, 5, 20]) for (const kills of [0, 3]) for (const bosses of [{}, { pret: 1 }, ALL_BOSS]) for (const n of [0, 1, 2, 4]) for (const cave of [0, 1, 2]) for (const flags of [{}, { story_on: true }, { story_on: true, ending_use: true }]) {
     const c = hero({ level: lv, questNagaKills: kills, zoneBossKills: bosses, questClaimed: M4.slice(0, n), caveBest: cave, story: { flags } });
     const r = Q.mainState(c); seen.add(r.id + " " + r.state);
-    assert.ok(r && r.id && /^(go|report|locked|done)$/.test(r.state));
+    assert.ok(r && r.id && /^(go|core|report|locked|done)$/.test(r.state));
     const over = !!flags.ending_use && M4.every((q) => c.questClaimed.includes(q));
     assert.equal(r.id === "end", over, JSON.stringify(c));
     if (r.state === "report") assert.ok(Q.questMap(c)[r.quest].done && !c.questClaimed.includes(r.quest));
