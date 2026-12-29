@@ -138,3 +138,21 @@ for (const mode of ['picword', 'picpick']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
+
+test('picpick 375×667: ทุกคำที่มีภาพทุกภาษา ตัวเลือกครบในจอ (ไม่พึ่งคำที่สุ่มได้)', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await open(page, 'picpick');
+  await expect(k(page, 'quizOpt')).toHaveCount(4);
+  const words = Object.keys(INDEX).flatMap((l) => P.withPics(pack(l).words, ALL, l).map((h) => (h.item || h).t));
+  expect(words.length).toBeGreaterThan(200);
+  expect(words.every((t) => typeof t === 'string' && t)).toBe(true);
+  const over = await page.evaluate((ws) => {
+    const w = /** @type {HTMLElement} */ (document.querySelector('[data-k="quizWord"]'));
+    const last = [...document.querySelectorAll('[data-k="quizOpt"]')].pop();
+    return ws.filter((t) => {
+      w.textContent = t;
+      return last.getBoundingClientRect().bottom > innerHeight || document.documentElement.scrollWidth > innerWidth;
+    });
+  }, words);
+  expect(over).toEqual([]);
+});

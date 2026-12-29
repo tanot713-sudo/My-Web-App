@@ -256,7 +256,8 @@ test('หน้า: เลือก "คำที่ใช้บ่อย" → �
   await expect(page.locator('[data-k="packWord"]')).toHaveText('cat');
   await page.click('[data-k="packFlip"]');
   await expect(page.locator('[data-k="packSent"]')).toHaveCount(2);
-  await expect(page.locator('[data-k="packSent"] button svg')).toHaveCount(2);
+  await expect(page.locator('[data-k="packSent"] button[aria-label="ฟังเสียง"] svg')).toHaveCount(2);
+  await expect(page.locator('[data-k="packSent"] [data-k="saySlow"] svg')).toHaveCount(2);
   await expect(page.locator('[data-k="packSent"]').first()).toContainText('The cat sleeps.');
   // สลับระดับกลับมาโหมดเดิมไม่โหลดซ้ำ
   await page.selectOption('[data-k="packLevel"]', '2');
