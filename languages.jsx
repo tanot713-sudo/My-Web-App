@@ -390,6 +390,7 @@
             "ฟังแล้วพิมพ์": "Listen & type",
             "ฟังเสียง": "Play audio",
             "ฟังแบบช้า": "Play slowly",
+            "เครื่องมือ": "Tools",
             "ฟังเสียง (ฟังซ้ำได้)": "Play the audio (replay any time)",
             "ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:": "Listen and type what you hear in {l}:",
             "ฟังอีกครั้ง": "Listen again",
@@ -1091,7 +1092,12 @@
             React.useLayoutEffect(() => { setEl(document.getElementById(id)); }, [id]);
             return el;
         }
-        function HeadModes({ children }) { const el = useSlot('lpModes'); return el ? ReactDOM.createPortal(children, el) : null; }
+        // name = ชื่อโหมดย่อยที่เปิดอยู่ ขึ้นแทนชื่อหมวดบนปุ่มเมนู (languages.html #lpModeName)
+        function HeadModes({ name, children }) {
+            const el = useSlot('lpModes'), title = useSlot('lpModeName');
+            return <>{el && ReactDOM.createPortal(children, el)}{title && name && ReactDOM.createPortal(tx(name), title)}</>;
+        }
+        const PMODE_NAMES = { flashcard: 'การ์ดคำ', translate: 'พิมพ์คำแปล', dictation: 'ฟังแล้วพิมพ์', cloze: 'เติมคำ', scramble: 'เรียงประโยค', pairs: 'จับคู่', picword: 'ภาพ → คำ', picpick: 'คำ → ภาพ', picpairs: 'จับคู่ภาพ' };
         function HeadProgress({ i, n }) {
             const el = useSlot('lpProgress');
             return el && n > 0 ? ReactDOM.createPortal(
@@ -3164,7 +3170,6 @@
             const list = (Array.isArray(writing) ? writing : [])
                 .filter(r => r && r.langId === langId)
                 .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            if (!list.length) return <p className="text-sm text-gray-400" data-k="history-empty">{tx('ยังไม่มีงานเขียน')}</p>;
             return (
                 <div>
                     {list.map((r, i) => {
@@ -3196,6 +3201,7 @@
         function WritingView({ langId, setLangId, xp, setXp, srs, setSrs, writing, setWriting, startSub, onSub }) {
             const lang = LANGS[langId];
             const hasScript = langId === 'lang-cn' || langId === 'lang-jp' || langId === 'lang-kr' || langId === 'lang-en' || langId === 'lang-yue' || langId === 'lang-de' || langId === 'lang-fr' || langId === 'lang-it' || langId === 'lang-es' || langId === 'lang-pt' || langId === 'lang-ru' || langId === 'lang-in' || langId === 'lang-ar' || langId === 'lang-vn' || langId === 'lang-my' || langId === 'lang-mm' || langId === 'lang-kh' || langId === 'lang-la';
+            const hasHistory = (Array.isArray(writing) ? writing : []).some(r => r && r.langId === langId);
             // srsBased: โหมดที่ให้คะแนนการ์ด FSRS
             const SUB_MODES = [
                 ...(hasScript ? [{ key: 'script', label: 'ฝึกเขียนตัวอักษร', Icon: BrushIcon, srsBased: true }] : []),
@@ -3204,7 +3210,7 @@
                 { key: 'dictation', label: 'ฟังแล้วเขียน', Icon: EarIcon, srsBased: true },
                 { key: 'translate', label: 'แปลไทย→ภาษา', Icon: LanguagesSmallIcon },
                 ...(LangCalc.spell.eligible(langId) ? [{ key: 'spell', label: 'คำที่สะกดผิด', Icon: SpellIcon }] : []),
-                { key: 'history', label: 'งานเขียนที่ผ่านมา' },
+                ...(hasHistory ? [{ key: 'history', label: 'งานเขียนที่ผ่านมา' }] : []),
             ];
             const [subMode, setSubMode] = useState(startSub || (hasScript ? 'script' : 'compose'));
             useSubReport(onSub, subMode);
@@ -3221,6 +3227,7 @@
             }, [langId]);
 
             useEffect(() => { if (subMode === 'spell' && !LangCalc.spell.eligible(langId)) setSubMode('compose'); }, [langId]);
+            useEffect(() => { if (subMode === 'history' && !hasHistory) setSubMode('compose'); }, [langId, hasHistory]);
 
             useEffect(() => {
                 if (!modeNotice) return;
@@ -3245,7 +3252,7 @@
                             </div>
                         )}
 
-                        <HeadModes>
+                        <HeadModes name={(SUB_MODES.find(m => m.key === subMode) || {}).label}>
                             {SUB_MODES.map(m => (
                                 <button key={m.key} data-k={'sub-' + m.key} onClick={() => setSubMode(m.key)}
                                     aria-pressed={subMode === m.key}>
@@ -17923,33 +17930,34 @@
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
                     <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-5">
-                        <HeadModes>
+                        <HeadModes name={RESUME_SUBS.listen[subMode]}>
                                 <button data-k="lsub-listening" onClick={() => setSubMode('listening')} aria-pressed={subMode === 'listening'}>
                                     {tx('ฟังเรื่องสั้น')}
+                                </button>
+                                <button data-k="lsub-reading" onClick={() => setSubMode('reading')} aria-pressed={subMode === 'reading'}>
+                                    {tx('อ่านเรื่องยาว')}
                                 </button>
                                 <button data-k="lsub-shadowing" onClick={() => setSubMode('shadowing')} aria-pressed={subMode === 'shadowing'}>
                                     {tx('พูดตาม')}
                                 </button>
-                                <button data-k="lsub-subs" onClick={() => setSubMode('subs')} aria-pressed={subMode === 'subs'}>
-                                    {tx('ซับไตเติล')}
-                                </button>
                                 <button data-k="lsub-roleplay" onClick={() => setSubMode('roleplay')} aria-pressed={subMode === 'roleplay'}>
                                     {tx('สนทนาสวมบทบาท')}
                                 </button>
+                                <button data-k="lsub-numbers" onClick={() => setSubMode('numbers')} aria-pressed={subMode === 'numbers'}>
+                                    {tx('ตัวเลข-วันที่')}
+                                </button>
+                                <p className="lp-view" data-k="lsub-tools">{tx('เครื่องมือ')}</p>
                                 <button data-k="lsub-reader" onClick={() => setSubMode('reader')} aria-pressed={subMode === 'reader'}>
                                     {tx('อ่านจากข้อความ')}
+                                </button>
+                                <button data-k="lsub-subs" onClick={() => setSubMode('subs')} aria-pressed={subMode === 'subs'}>
+                                    {tx('ซับไตเติล')}
                                 </button>
                                 {dailyMicOk() && (
                                     <button data-k="lsub-daily" onClick={() => setSubMode('daily')} aria-pressed={subMode === 'daily'}>
                                         {tx('สรุปงานวันนี้')}
                                     </button>
                                 )}
-                                <button data-k="lsub-reading" onClick={() => setSubMode('reading')} aria-pressed={subMode === 'reading'}>
-                                    {tx('อ่านเรื่องยาว')}
-                                </button>
-                                <button data-k="lsub-numbers" onClick={() => setSubMode('numbers')} aria-pressed={subMode === 'numbers'}>
-                                    {tx('ตัวเลข-วันที่')}
-                                </button>
                         </HeadModes>
                         <div>
                             {subMode === 'listening' && <ListeningPanel awardXp={awardXp} langId={langId} />}
@@ -18459,7 +18467,7 @@
 
                         {prep && (
                             <>
-                                <HeadModes>
+                                <HeadModes name={PMODE_NAMES[pmode]}>
                                         <button type="button" data-k="pmode-flashcard" onClick={() => setPmode('flashcard')} aria-pressed={pmode === 'flashcard'}>{tx('การ์ดคำ')}</button>
                                         <button type="button" data-k="pmode-translate" onClick={() => setPmode('translate')} aria-pressed={pmode === 'translate'}>{tx('พิมพ์คำแปล')}</button>
                                         <button type="button" data-k="pmode-dictation" onClick={() => setPmode('dictation')} aria-pressed={pmode === 'dictation'}>{tx('ฟังแล้วพิมพ์')}</button>
@@ -18847,6 +18855,9 @@
 
         function TtsFallbackToast() {
             const [msg, setMsg] = useState(null);
+            const box = useRef(null);
+            // popover = อยู่เหนือการ์ดคำเต็มจอ (<dialog> modal) ด้วย · เบราว์เซอร์ที่ไม่มี popover ยังเห็นเป็นกล่อง fixed ธรรมดา
+            useEffect(() => { try { if (msg) box.current.showPopover(); } catch (e) {} }, [!!msg]);
             useEffect(() => {
                 const fn = () => {
                     setMsg('เบราว์เซอร์/อุปกรณ์นี้ไม่มีเสียงอ่านสำหรับภาษานี้ติดตั้งไว้ (ข้อจำกัดของอุปกรณ์ ไม่ใช่เว็บพัง) ลองเปิดด้วย Chrome บนคอมพิวเตอร์ หรือเพิ่มเสียงอ่านในตั้งค่าระบบดูครับ');
@@ -18870,7 +18881,7 @@
             }, [msg]);
             if (!msg) return null;
             return (
-                <div className="toast-region" role="status" aria-live="polite">
+                <div ref={box} popover="manual" className="toast-region lp-toast" role="status" aria-live="polite">
                     <div className="toast" data-k="ttsToast">{txs(msg)}</div>
                 </div>
             );
@@ -19360,7 +19371,7 @@
                                 <button type="button" data-k="tab-stream" onClick={() => setView('stream')} className="btn ghost icon" aria-label={tx('กลับเส้นทาง')}><Spr i="x" /></button>
                                 <div id="lpProgress"></div>
                                 <details ref={modeMenu} className="lp-menu" data-k="modeMenu">
-                                    <summary aria-label={tx('เปลี่ยนโหมด')}><span>{tx(MODES.find(m => m.on).t)}</span><Spr i="chevron-down" /></summary>
+                                    <summary aria-label={tx('เปลี่ยนโหมด')}><span id="lpModeName"></span><span>{tx(MODES.find(m => m.on).t)}</span><Spr i="chevron-down" /></summary>
                                     <div>
                                         {MODES.map(m => (
                                             <React.Fragment key={m.k}>
@@ -19407,7 +19418,7 @@
                         <div className="flex-1 overflow-y-auto"><div className="lp-col">
                             <div>
                                 <div className="lp-stage">
-                                    <HeadModes>
+                                    <HeadModes name={{ translate: 'พิมพ์คำแปล', dictation: 'ฟังแล้วพิมพ์', flashcard: 'การ์ดคำ' }[mode]}>
                                         <button data-k="mode-translate" onClick={() => selectMode('translate')} aria-pressed={mode === 'translate'}>{tx('พิมพ์คำแปล')}</button>
                                         <button data-k="mode-dictation" onClick={() => selectMode('dictation')} aria-pressed={mode === 'dictation'}>{tx('ฟังแล้วพิมพ์')}</button>
                                         <button data-k="mode-flashcard" onClick={() => selectMode('flashcard')} aria-pressed={mode === 'flashcard'}>{tx('การ์ดคำ')}</button>

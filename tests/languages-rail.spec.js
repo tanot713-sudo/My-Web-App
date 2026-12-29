@@ -157,3 +157,31 @@ test('พื้นหลังตอนเรียนจางกว่าห�
   expect(await bg('.lp-app')).toBe('rgb(234, 247, 241)');
   await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute('content', /EAF7F1/i);
 });
+
+test('เมนูโหมด: ปุ่มขึ้นชื่อโหมดที่เปิดอยู่ (ไทย/อังกฤษ) · เครื่องมือแยกกลุ่มท้ายฟัง-พูด · แถบบนไม่ล้นจอ 320', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/languages.html#lang-en');
+  const menu = page.locator('[data-k="modeMenu"]'), title = menu.locator('summary');
+  const go = async (key) => { await title.click(); await page.locator(`[data-k="modeMenu"] [data-k="${key}"]`).click(); };
+  const shown = () => title.evaluate((e) => /** @type {HTMLElement} */ (e).innerText.trim());
+  await expect.poll(shown).toBe('พิมพ์คำแปล');
+  await go('mode-dictation');
+  await expect.poll(shown).toBe('ฟังแล้วพิมพ์');
+  await go('tab-writing');
+  await expect.poll(shown).toBe('ฝึกเขียนตัวอักษร');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.locator('[data-k="tab-stream"]')).toBeInViewport({ ratio: 1 });
+  await expect(title).toBeInViewport({ ratio: 1 });
+  await go('tab-exam');
+  await expect.poll(shown).toBe('ข้อสอบ');
+  await go('tab-listen');
+  await expect.poll(shown).toBe('ฟังเรื่องสั้น');
+  const order = await page.locator('#lpModes > *').evaluateAll((es) => es.map((e) => /** @type {HTMLElement} */ (e).dataset.k.replace('lsub-', '')));
+  expect(order.slice(0, 8)).toEqual(['listening', 'reading', 'shadowing', 'roleplay', 'numbers', 'tools', 'reader', 'subs']);
+  await go('lsub-subs');
+  await expect.poll(shown).toBe('ซับไตเติล');
+  await page.evaluate(() => localStorage.setItem('ome:lang', 'en'));
+  await page.reload();
+  await go('tab-listen');
+  await expect(page.locator('[data-k="lsub-tools"]')).toHaveText('Tools');
+});

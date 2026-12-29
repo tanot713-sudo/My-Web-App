@@ -140,11 +140,11 @@ test('แต่งจากคำที่ทวน: ตรวจแล้วค
   expect(errors).toEqual([]);
 });
 
-test('งานเขียนที่ผ่านมา: ว่าง', async ({ page }) => {
-  const errors = await open(page);
-  await sub(page, 'history');
-  await expect(k(page, 'history-empty')).toHaveText('ยังไม่มีงานเขียน');
-  await expect(k(page, 'history-item')).toHaveCount(0);
+test('งานเขียนที่ผ่านมา: ไม่มีงานของภาษานี้ = ไม่ขึ้นในเมนู', async ({ page }) => {
+  const errors = await open(page, { seed: { 'lang-practice:writing': [{ id: 'x', createdAt: 1, langId: 'lang-jp', userText: 'a' }] } });
+  await menu(page);
+  await expect(k(page, 'sub-compose')).toBeVisible();
+  await expect(k(page, 'sub-history')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
