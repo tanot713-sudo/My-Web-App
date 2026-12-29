@@ -131,7 +131,7 @@ const SPY = (voices) => `(() => {
   let VOICES = mk(${JSON.stringify(voices)});
   window.__spoken = [];
   const ls = [];
-  const synth = { getVoices: () => VOICES.slice(), speak: (u) => window.__spoken.push({ text: u.text, lang: u.lang }), cancel() {}, pause() {}, resume() {}, speaking: false, pending: false, onvoiceschanged: null,
+  const synth = { getVoices: () => VOICES.slice(), speak: (u) => (window.__spoken.push({ text: u.text, lang: u.lang }), (window.__rates = window.__rates || []).push(u.rate)), cancel() {}, pause() {}, resume() {}, speaking: false, pending: false, onvoiceschanged: null,
     addEventListener(t, f) { if (t === 'voiceschanged') ls.push(f); }, removeEventListener() {} };
   /* จำลอง Chrome: รายชื่อเสียงมาทีหลังพร้อม voiceschanged */
   window.__setVoices = (l) => { VOICES = mk(l); ls.forEach((f) => f({})); if (synth.onvoiceschanged) synth.onvoiceschanged({}); };
@@ -148,7 +148,7 @@ const SPY = (voices) => `(() => {
   Spy.prototype = W.prototype; window.Worker = Spy;
   window.__played = 0;
   const st = AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start = function () { window.__played++; return st.apply(this, arguments); };
+  AudioBufferSourceNode.prototype.start = function () { window.__played++; (window.__durs = window.__durs || []).push(this.buffer.duration); return st.apply(this, arguments); };
 })();`;
 
 async function setup(context, page, { cfg, voices = [], init = '' } = {}) {
@@ -278,6 +278,32 @@ test.describe('B) หน้า languages — เลือกเสียงเ�
     await expect(page.locator('[data-k="ttsToast"]')).toBeVisible();
     expect(await page.evaluate(() => window.__workers.filter((u) => /tts-worker/.test(u)))).toEqual([]);
     expect(await page.evaluate(() => window.__spoken.length)).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('ฟังแบบช้า: เสียงเครื่อง rate 0.6 · เสียงโมเดลยาวขึ้น 1/0.6 โดยระดับเสียงคงเดิม · ปุ่มปกติยังเร็วเท่าเดิม', async ({ context, page }) => {
+    const { errors } = await setup(context, page, { voices: ['km-KH', 'en-US'] });
+    await page.goto('/languages.html#lang-kh');
+    const slow = page.locator('[data-k="saySlow"]:visible').first();
+    await expect(slow).toHaveAttribute('aria-label', 'ฟังแบบช้า');
+    await slow.click();
+    expect(await page.evaluate(() => window.__rates.at(-1))).toBeCloseTo(0.6, 5);
+    await page.evaluate(() => TanotLangTts.setPref('km', 'model'));
+    await slow.click();
+    await expect.poll(() => page.evaluate(() => (window.__durs || []).length)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.__durs[0])).toBeCloseTo(0.1 / 0.6, 2);
+    const r = await page.evaluate(() => {
+      const sr = 16000, x = new Float32Array(sr), hz = (a) => { let n = 0; for (let i = 1601; i < a.length - 1600; i++) if (a[i - 1] < 0 && a[i] >= 0) n++; return n * sr / (a.length - 3200); };
+      for (let i = 0; i < x.length; i++) x[i] = 0.5 * Math.sin(2 * Math.PI * 220 * i / sr + 0.3);
+      const y = TanotLangTts.stretch(x, sr, 0.6);
+      let peak = 0, bad = 0; for (const v of y) { peak = Math.max(peak, Math.abs(v)); if (v !== v) bad++; }
+      return { len: y.length / x.length, hx: hz(x), hy: hz(y), peak, bad, same: TanotLangTts.stretch(x, sr, 1) === x };
+    });
+    expect(r.len).toBeCloseTo(1 / 0.6, 3);
+    expect(Math.abs(r.hy - r.hx)).toBeLessThan(4);
+    expect(r.peak).toBeLessThan(0.52);
+    expect(r.bad).toBe(0);
+    expect(r.same).toBe(true);
     expect(errors).toEqual([]);
   });
 });
