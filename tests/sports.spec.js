@@ -234,6 +234,17 @@ test('เนื้อแขนตอนงอ: หลังศอกเป็น
   expect(r[90].far, JSON.stringify(r)).toBeGreaterThan(.05); expect(r[125].far).toBeGreaterThan(.05); expect(r[125].far).toBeLessThan(.08); expect(r[5].B).toBeLessThan(r[5].A * .82); expect(errors).toEqual([]);
 });
 
+test('ต้นแขนยกกางข้าง: เนื้ออยู่รอบแกนแขน รักแร้ไม่ห้อย ผิวไม่เป็นสันร่อง', async ({ page }) => {
+  const errors = await prepare(page); await lab(page);
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), H = await import('/sport-human.js'); await M.bodyReady(['badminton-m']); const a = new M.Athlete(M.kitOf('badminton', 'a', 0, 'm')), s = Math.sin(H.A36), c = -Math.cos(H.A36), z = [0, 0]; a.set(M.POSES.idle, 0, 0, 0, 0);
+    a.root.traverse((o) => { if (!o.isSkinnedMesh || o.material.customProgramCacheKey() !== 'sport-glb-skin') return; const P = o.geometry.attributes.position; for (const i of new Set(o.geometry.index.array)) { const x = Math.abs(P.getX(i)) - H.SX[0], y = P.getY(i) - .475, t = x * s + y * c; if (t < .184 || t > .21 || Math.abs(y * s - x * c) > .07) continue; z[0] = Math.min(z[0], P.getZ(i)); z[1] = Math.max(z[1], P.getZ(i)); } });
+    const lift = (ab) => { const q = M.POSES.idle.slice(); q[11] = 0; q[12] = ab; q[13] = 0; a.set(q, 0, 0, 0, 0); const b = a.arm.R.up.position; let m = 0; a.spine.children.forEach((g) => { if (g.type === 'Group' && Math.abs(g.position.x - b.x) < .04 && g.position.y - b.y > m) m = g.position.y - b.y; }); return m; };
+    return { z, up: lift(95), down: lift(10) };
+  });
+  expect(r.z[0], JSON.stringify(r)).toBeGreaterThan(-.06); expect(r.z[1]).toBeGreaterThan(.036); expect(r.up).toBeGreaterThan(.03); expect(r.down).toBeLessThan(.005); expect(errors).toEqual([]);
+});
+
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
   const errors = await prepare(page); await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible();
   await page.locator('#playBtn').click(); await expect(page.locator('#gTitle')).toHaveText('ฟุตบอล'); await page.locator('[data-lv="2"]').click(); await page.locator('#gGo').click(); await expect(page.locator('.pl-score')).toBeVisible(); await expect(page.locator('#gPanel')).toBeHidden();

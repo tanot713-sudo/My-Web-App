@@ -9,6 +9,7 @@ import { A36, SX } from './sport-human.js';
 const SETS = Object.fromEntries('football-m badminton-m table-tennis-m tennis-m'.split(' ').map((k) => [k, ['athlete-m', 'kit-' + k]]));
 const BONES = 'pelvis spine neck head upperArmL foreArmL handL upperArmR foreArmR handR thighL shinL footL thighR shinR footR halfshoulderL halfshoulderR halfelbowL halfelbowR halfhipL halfhipR halfkneeL halfkneeR'.split(' ');
 const SKIN0 = '#d8a07a', HAIR0 = '#1b1512'; // สีผิว/ผมที่อบมาในลาย
+const ARMS = ['body-arm', 'body-shoulder', 'body-torso', 'shirt'];
 const files = {}, geos = {}, mats = {};
 
 /* กระดูกต้นแขนเสริม (ลำดับ 24–29 ซ้าย, 30–35 ขวา): เหวี่ยงเท่าแขน แต่บิด 0 ถึง ⅚ ของแขน
@@ -28,23 +29,36 @@ function sleeve(g) {
 }
 /* ผิวไหล่ใต้ผ้า: เหลือเฉพาะวงที่อยู่ใกล้ชายแขนเสื้อ (ที่เหลือทะลุผ้าหลังรักแร้) */
 function cuff(g) { const P = g.attributes.position, I = g.index.array, ok = (i) => (Math.abs(P.getX(i)) - SX[0]) * Math.sin(A36) - (P.getY(i) - .475) * Math.cos(A36) > HEM[2] - .034, k = []; for (let t = 0; t < I.length; t += 3) if (ok(I[t]) && ok(I[t + 1]) && ok(I[t + 2])) k.push(I[t], I[t + 1], I[t + 2]); g.setIndex(k); }
-/* ข้อพับศอกด้านหน้า: กล้ามต้นแขนในไฟล์นูนลงมาถึงรอยพับ พองอหรือบิดแล้วเป็นปุ่ม → เกลี่ยให้ลาดเข้าปลายแขน · [จาก, ลึกสุด, ถึง (ม. ตามแนวแขน), สัดส่วนที่ยุบ] */
-const FOS = [.1, .24, .36, .22];
-function fossa(g) { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)) - SX[0], y = P.getY(i) - .475, t = x * Math.sin(A36) - y * Math.cos(A36), z = P.getZ(i) + .012; if (z > 0 && t > FOS[0] && t < FOS[2] && x * Math.cos(A36) + y * Math.sin(A36) > -.09) P.setZ(i, z * (1 - FOS[3] * ss(FOS[0], FOS[1], t) * (1 - ss(FOS[1], FOS[2], t))) - .012); } }
-/* เนื้อแขนในไฟล์เยื้องจากแกนกระดูกถึง 3 ซม. (ยก/บิดแขนแล้วเนื้อหักคนละทางกับกระดูก) → เลื่อนเข้าแกน · [ระยะตามแขน, ออกข้าง, ไปหน้า] (ม.) */
-const AXIS = [[.03, 0, 0], [.14, .02, .015], [.2, .02, .013], [.25, .014, .004], [.31, .008, .011], [.44, .004, .012], [.53, 0, 0]];
-function axis(t, k, A = AXIS) { let i = 1; while (i < A.length - 1 && t > A[i][0]) i++; const a = A[i - 1], b = A[i]; return a[k] + (b[k] - a[k]) * ss(a[0], b[0], t); }
-/* ต้นแขนในไฟล์หนาไปทางรักแร้และคอดด้านหลังก่อนถึงศอก → ยุบด้านใน เติมด้านหลัง ใต้แขนจึงเรียวตรงถึงศอก · [จาก, มากสุด, ถึง (ม. ตามแนวแขน), ด้านใน (สัดส่วนที่ยุบ)] · BK = ด้านหลัง [ระยะตามแขน, คูณความหนา] */
-/* ท่อนแขนในไฟล์หนาเท่ากันเกือบถึงข้อมือ → เรียวลง · [จาก, เต็ม, เริ่มคืน, ถึง (ม.), สัดส่วน] */
-const TAPER = [.32, .42, .46, .53, .1];
-const ROUND = [.12, .21, .28, .3], BK = [[.08, 1], [.12, .97], [.14, .86], [.16, .81], [.18, .79], [.2, .87], [.22, 1.01], [.24, 1.08], [.26, 1.1], [.28, 1.02], [.3, 1]];
+/* รูปทรงแขนชาย: เนื้อแขนในไฟล์เยื้องจากแกนกระดูกถึง 3 ซม. หนาที่รักแร้ คอดก่อนถึงศอก และท่อนแขนไม่เรียว → เลื่อนเข้าแกนแล้วคูณความหนาทีละทิศ
+   [ระยะตามแขน, เลื่อนออกข้าง, เลื่อนไปหน้า (ม.), คูณด้านนอก, ด้านใน, ด้านหน้า, ด้านหลัง] · เทียบกับคลิป male-arms-hair-hands */
+const SHAPE = [[0.03, 0, 0, 1, 1, 1, 1], [0.1, 0.0199, 0.018, 0.96, 0.96, 0.86, 0.86], [0.16, 0.0265, 0.024, 0.95, 0.95, 0.81, 0.81], [0.2, 0.0275, 0.017, 0.93, 0.93, 0.8, 0.82], [0.24, 0.0235, 0.008, 0.95, 0.94, 0.85, 0.88], [0.28, 0.016, 0.002, 1.02, 1.02, 0.97, 0.98], [0.32, 0.0145, 0.0045, 1.11, 1.11, 1.01, 1.01], [0.36, 0.0105, 0.0085, 1.09, 1.09, 0.96, 0.97], [0.42, 0.007, 0.011, 0.97, 0.97, 0.83, 0.86], [0.48, 0.0, 0.012, 1.07, 1.07, 0.79, 0.81], [0.53, 0, 0, 1, 1, 1, 1]];
+function shape(t, k) { let i = 1; while (i < SHAPE.length - 1 && t > SHAPE[i][0]) i++; const a = SHAPE[i - 1], b = SHAPE[i]; return a[k] + (b[k] - a[k]) * Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))); }
+/* จุดที่ตำแหน่งเดียวกันในทุกชิ้น = จุดเดียว (รอยต่อผิวจึงไม่แยกและไม่ขึ้นเส้น) */
+const weld = (Q) => { const m = {}; let n = 0; const id = Q.map((P) => Array.from({ length: P.count }, (_, i) => { const k = [P.getX(i), P.getY(i), P.getZ(i)].map((v) => Math.round(v * 1e5)).join(); return k in m ? m[k] : (m[k] = n++); })); return { id, n }; };
+/* กล้ามต้นแขนในไฟล์เป็นสันและร่องลึก ยกแขนแล้วเป็นลอน → เกลี่ยผิวช่วงต้นแขนถึงใต้ศอก · [จาก, เต็ม, เริ่มจาง, ถึง (ม. ตามแนวแขน), จำนวนรอบ] · แบบหยาบไม่เกลี่ย (จุดน้อย แขนจะลีบ) */
+const SMOOTH = [.05, .1, .34, .42, 24];
+/* ผิวใต้แขนเสื้อหุบเข้าแกนแขน ไม่ล้นผ้าตอนยกแขน · [ห่างจากชายแขนเสื้อ: เริ่ม, เต็ม (ม.), สัดส่วน] */
+const TUCK = [.002, .022, .3];
+function tuck(g) { const P = g.attributes.position, ux = Math.sin(A36), uy = -Math.cos(A36); for (let i = 0; i < P.count; i++) { const l = P.getX(i) < 0 ? -1 : 1, x = P.getX(i) * l - SX[0], y = P.getY(i) - .475, t = x * ux + y * uy, a = y * ux - x * uy, f = 1 - TUCK[2] * ss(TUCK[0], TUCK[1], HEM[2] - t); if (f === 1 || t < .1 || Math.abs(a) > .11) continue; P.setXYZ(i, (SX[0] + t * ux - a * f * uy) * l, .475 + t * uy + a * f * ux, P.getZ(i) * f); } }
+function smooth(gs) {
+  const Q = gs.map((g) => g.attributes.position), { id, n } = weld(Q), X = new Float64Array(n * 3), k = new Float64Array(n), nb = Array.from({ length: n }, () => new Set());
+  Q.forEach((P, m) => { for (let i = 0; i < P.count; i++) { const j = id[m][i], x = Math.abs(P.getX(i)) - SX[0], y = P.getY(i) - .475, t = x * Math.sin(A36) - y * Math.cos(A36); X[j * 3] = P.getX(i); X[j * 3 + 1] = P.getY(i); X[j * 3 + 2] = P.getZ(i); k[j] = Math.abs(x * Math.cos(A36) + y * Math.sin(A36) + .02) > .09 ? 0 : ss(SMOOTH[0], SMOOTH[1], t) * (1 - ss(SMOOTH[2], SMOOTH[3], t)); } const I = gs[m].index.array; for (let t = 0; t < I.length; t += 3) for (let q = 0; q < 3; q++) { const a = id[m][I[t + q]], b = id[m][I[t + (q + 1) % 3]]; nb[a].add(b); nb[b].add(a); } });
+  for (let r = 0; r < SMOOTH[4]; r++) { const Y = X.slice(); for (let j = 0; j < n; j++) if (k[j]) for (let c = 0; c < 3; c++) { let v = 0; nb[j].forEach((b) => { v += Y[b * 3 + c]; }); X[j * 3 + c] += (v / nb[j].size - Y[j * 3 + c]) * .5 * k[j]; } }
+  Q.forEach((P, m) => { for (let i = 0; i < P.count; i++) { const j = id[m][i] * 3; if (k[j / 3]) P.setXYZ(i, X[j], X[j + 1], X[j + 2]); } });
+}
+/* แสงเงาตามรูปทรงใหม่: บวกเฉพาะส่วนต่างของเส้นตั้งฉาก */
+function relight(gs, old) {
+  const { id, n } = weld(old), a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
+  const sum = (Q) => { const m = Array.from({ length: n }, () => new T.Vector3()); Q.forEach((P, g) => { const I = gs[g].index.array; for (let t = 0; t < I.length; t += 3) { a.fromBufferAttribute(P, I[t]); b.fromBufferAttribute(P, I[t + 1]).sub(a); c.fromBufferAttribute(P, I[t + 2]).sub(a); b.cross(c); for (let k = 0; k < 3; k++) m[id[g][I[t + k]]].add(b); } }); return m.map((v) => v.normalize()); }, A = sum(old), B = sum(gs.map((g) => g.attributes.position));
+  gs.forEach((g, m) => { const N = g.attributes.normal; for (let i = 0; i < N.count; i++) { a.copy(B[id[m][i]]).sub(A[id[m][i]]); if (a.lengthSq() < 1e-6) continue; a.add(b.fromBufferAttribute(N, i)).normalize(); N.setXYZ(i, a.x, a.y, a.z); } });
+}
 function spread(g, map) { // แปลงเลขกระดูกเป็นของเกม + แบ่งน้ำหนักต้นแขนให้กระดูกเสริม
   const P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = P.count, I = new Uint8Array(n * 4), W = new Float32Array(n * 4), ux = Math.sin(A36), uy = -Math.cos(A36);
   for (let i = 0; i < n; i++) {
     const w = {}, r = [0, 0]; for (let k = 0; k < 4; k++) { const v = sw.getComponent(i, k), b = map[si.getComponent(i, k)]; if (!v) continue; if (b in ARM) r[ARM[b]] += v; else w[b] = (w[b] || 0) + v; }
     r.forEach((v, h) => { if (!v) return;
-      const l = h ? -1 : 1, x0 = P.getX(i) * l - SX[0], y0 = P.getY(i) - .475, t0 = x0 * ux + y0 * uy, k0 = v * ss(ROUND[0], ROUND[1], t0) * (1 - ss(ROUND[1], ROUND[2], t0));
-      let a0 = y0 * ux - x0 * uy + v * axis(t0, 1), z0 = P.getZ(i) + v * axis(t0, 2); if (a0 < 0) a0 *= 1 - ROUND[3] * k0; if (z0 < 0) z0 *= 1 + v * (axis(t0, 1, BK) - 1); const tp = 1 - v * TAPER[4] * ss(TAPER[0], TAPER[1], t0) * (1 - ss(TAPER[2], TAPER[3], t0)); a0 *= tp; z0 *= tp; P.setXYZ(i, (SX[0] + t0 * ux - a0 * uy) * l, .475 + t0 * uy + a0 * ux, z0);
+      const l = h ? -1 : 1, x0 = P.getX(i) * l - SX[0], y0 = P.getY(i) - .475, t0 = x0 * ux + y0 * uy, by = (k) => 1 + v * (shape(t0, k) - 1);
+      let a0 = y0 * ux - x0 * uy + v * shape(t0, 1), z0 = P.getZ(i) + v * shape(t0, 2); a0 *= by(a0 > 0 ? 3 : 4); z0 *= by(z0 > 0 ? 5 : 6); P.setXYZ(i, (SX[0] + t0 * ux - a0 * uy) * l, .475 + t0 * uy + a0 * ux, z0);
       const t = (P.getX(i) * (h ? -1 : 1) - SX[0]) * ux + (P.getY(i) - .475) * uy, m = (1 - v) * ss(SH[0], SH[1], t) * ss(.2, .6, v); if (m) { Object.keys(w).forEach((k) => { w[k] *= 1 - m / (1 - v); }); v += m; }
       const b = h ? 7 : 4, fr = ss(-.02, .02, P.getZ(i)), e4 = E.map((x, q) => x * fr + EB[q] * (1 - fr)), up = 1 - ss(e4[0], e4[1], t), fo = (1 - up) * ss(e4[2], e4[3], t), f = Math.max(0, Math.min(1, (t - T0) / (T1 - T0))) * TW, j = Math.min(TW - 1, f | 0), c = (q) => q === TW ? b : 24 + h * TW + q;
       w[c(j)] = v * up * (1 - f + j); w[c(j + 1)] = v * up * (f - j); if (h) { const f = Math.max(0, Math.min(1, (t - F0) / (F1 - F0))) * FW, j = Math.min(FW - 1, f | 0); w[j ? 35 + j : 8] = v * fo * (1 - f + j); w[36 + j] = v * fo * (f - j); } else w[b + 1] = v * fo; w[18 + h] = v * (1 - up - fo) * fr; w[39 + h] = v * (1 - up - fo) * (1 - fr); });
@@ -54,8 +68,10 @@ function spread(g, map) { // แปลงเลขกระดูกเป็น
 }
 /* ไหล่ยกตามแขน (สะบัก/ไหปลาร้า): แขนเลยแนวราบ ข้อไหล่หุบเข้าหาคอและยกขึ้น (ม.) */
 const LIFT = [.02, .045], HALFLIFT = .9, CARRY = .14; // CARRY = หักมุมกางของศอกคืนตอนยกแขน (เรเดียน)
-/* กล้ามไหล่หนาขึ้นตามองศาที่ยกแขน: หัวไหล่, ต้นแขนทีละปล้อง (สัดส่วน) */
-const FULL = .12, DELT = [.1, .1, .08, .04, 0, 0];
+/* กล้ามไหล่ยกขึ้นตั้งฉากกับแขนตอนกางแขน (ด้านบนไม่เว้า รักแร้ไม่ห้อย): หัวไหล่, ต้นแขนทีละปล้อง (ม.) */
+const RISE = [.03, .045, .05, .035, .015, 0, 0];
+/* หัวไหล่หนาขึ้นตามองศาที่ยกแขน (สัดส่วน) */
+const FULL = .04;
 const Z = new T.Vector3(0, 0, 1), e = new T.Vector3(), S = new T.Quaternion(), q = new T.Quaternion();
 export class Twist {
   constructor(a, bones, rest) { // ต่อท้าย bones/rest ของ Athlete
@@ -70,7 +86,7 @@ export class Twist {
       const u = ss(-.25, .95, e.y), mv = (b, k) => b.position.set(o.p.x - o.l * LIFT[0] * u * k, o.p.y + LIFT[1] * u * k, o.p.z); mv(o.up, 1); mv(o.half, HALFLIFT); o.x.forEach((b) => mv(b, 1));
       let t = 2 * Math.atan2(q.x * o.d.x + q.y * o.d.y, q.w) * o.l; t -= Math.PI * 2 * Math.floor((t + Math.PI * 1.5) / (Math.PI * 2)); // นับ −270°…90° ทุกท่าในเกมอยู่ในช่วงนี้ แขนจึงไม่สะบัดระหว่างท่า
       o.x.forEach((b, k) => b.quaternion.setFromAxisAngle(o.d, t * o.l * k / TW).premultiply(S).multiply(o.z)); o.half.quaternion.identity().slerp(S, .5).multiply(o.h);
-      const g = ss(-.7, .5, e.y); o.half.scale.setScalar(1 + FULL * g); o.x.forEach((b, k) => { const w = 1 + DELT[k] * g; b.scale.set(w, 1, w); });
+      const g = ss(-.7, .5, e.y); o.half.scale.setScalar(1 + FULL * g); [o.half, ...o.x].forEach((b, k) => { const r = RISE[k] * g; b.position.x -= r * e.y * e.x; b.position.y += r * (1 - e.y * e.y); b.position.z -= r * e.y * e.z; });
       const [m, el] = o.el; el.rotation.z = -o.l * CARRY * u; m.quaternion.identity().slerp(el.quaternion, .5); const v = -el.rotation.x / 2, k = -Math.min(TIP[1], TIP[0] * (1 / Math.cos(v) - 1)); m.scale.y = 1 - TIP[2] * Math.sin(v); m.position.set(0, el.position.y - k * Math.sin(v), -k * Math.cos(v)); const j = BACK * Math.sin(v); o.b.quaternion.copy(m.quaternion); o.b.position.set(0, el.position.y - j * Math.sin(v), -j * Math.cos(v));
     });
     this.f.forEach((b, k) => { b.rotation.y = this.hand.rotation.y * (k + 1) / FW; });
@@ -80,11 +96,12 @@ export class Twist {
 function file(k) {
   if (files[k]) return files[k].p; const F = files[k] = { m: {}, tex: {}, hide: [] };
   return (F.p = new GLTFLoader().loadAsync('assets/sports/glb/' + k + '.glb').then((g) => {
-    g.scene.traverse((o) => {
+    const maps = {}; g.scene.traverse((o) => {
       if (o.userData.hide) F.hide = o.userData.hide.split(',').filter((k) => k !== 'body-shoulder'); if (!o.isSkinnedMesh) return;
       const map = o.skeleton.bones.map((b) => BONES.indexOf(b.name.replace(/\./g, ''))); if (map.includes(-1)) throw Error('bone ' + k);
-      const n = o.name.replace(/_\d+$/, ''); if (/^shirt/.test(n)) sleeve(o.geometry); if (/^body-(arm|shoulder)/.test(n)) fossa(o.geometry); if (/^body-shoulder/.test(n)) cuff(o.geometry); spread(o.geometry, map); F.m[n] = o.geometry; if (o.material.map) { o.material.map.anisotropy = 8; F.tex[n] = o.material.map; } // ชื่อซ้ำกับกระดูก (head) ตัวโหลดเติม _1
+      const n = o.name.replace(/_\d+$/, ''); F.m[n] = o.geometry; maps[n] = map; if (o.material.map) { o.material.map.anisotropy = 8; F.tex[n] = o.material.map; } // ชื่อซ้ำกับกระดูก (head) ตัวโหลดเติม _1
     });
+    ['', '-lo'].forEach((lo) => { const N = ARMS.map((k) => k + lo).filter((k) => F.m[k]), G = N.map((k) => F.m[k]), old = G.map((g) => g.attributes.position.clone()); if (F.m['body-arm'] && !lo) smooth(G); N.forEach((k) => { if (/^shirt/.test(k)) sleeve(F.m[k]); }); Object.keys(F.m).forEach((k) => { if (/-lo$/.test(k) === !!lo) spread(F.m[k], maps[k]); }); relight(G, old); if (F.m['body-shoulder' + lo]) { cuff(F.m['body-shoulder' + lo]); if (!lo) { tuck(F.m['body-shoulder']); tuck(F.m['body-arm']); } } });
     F.ok = true;
   }).catch((e) => { delete files[k]; throw e; }));
 }
