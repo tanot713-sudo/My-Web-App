@@ -68,6 +68,17 @@ function spread(g, map) { // แปลงเลขกระดูกเป็น
   }
   g.setAttribute('skinIndex', new T.BufferAttribute(I, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(W, 4));
 }
+/* เกลี่ยน้ำหนักกระดูกรอบไหล่และรักแร้ (ผิวเฉลี่ยกับจุดข้างเคียง) เนื้อจึงไม่พับเป็นสันตอนยกแขน · [รอบ, รัศมีเต็ม, รัศมีหมด (ม. จากกลางรอยต่อ)] · หยุดก่อนถึงชายแขนเสื้อ ไม่งั้นผ้าขยับตามศอก · ต้องรวมชิ้นคอ/ปก ไม่งั้นรอยต่อแยก · แบบหยาบไม่เกลี่ย (จุดห่าง แขนเสื้อจะยุบ) */
+const BLEND = [8, .1, .15];
+function blend(gs) {
+  const Q = gs.map((g) => g.attributes.position), { id, n } = weld(Q), B = 43, k = new Float32Array(n), seen = new Uint8Array(n), nb = Array(n), J = []; let w = new Float32Array(n * B);
+  gs.forEach((g, m) => { const P = Q[m], si = g.attributes.skinIndex, sw = g.attributes.skinWeight; for (let i = 0; i < P.count; i++) { const j = id[m][i]; if (seen[j]) continue; seen[j] = 1; const x = Math.abs(P.getX(i)), y = P.getY(i); k[j] = (1 - ss(BLEND[1], BLEND[2], Math.hypot(x - .2, y - .39, P.getZ(i) * .7))) * (1 - ss(.1, .16, (x - SX[0]) * Math.sin(A36) - (y - .475) * Math.cos(A36))); if (k[j]) { nb[j] = []; J.push(j); } for (let q = 0; q < 4; q++) w[j * B + si.getComponent(i, q)] += sw.getComponent(i, q); } });
+  const add = (a, b) => { if (k[a] && !nb[a].includes(b)) nb[a].push(b); };
+  gs.forEach((g, m) => { const I = g.index.array; for (let t = 0; t < I.length; t += 3) for (let q = 0; q < 3; q++) { const a = id[m][I[t + q]], b = id[m][I[t + (q + 1) % 3]]; add(a, b); add(b, a); } });
+  for (let r = 0; r < BLEND[0]; r++) { const o = w; w = o.slice(); for (const j of J) { const N = nb[j], f = .5 * k[j], c = f / (N.length || 1); for (let b = 0; b < B; b++) { let v = 0; for (let q = 0; q < N.length; q++) v += o[N[q] * B + b]; w[j * B + b] = o[j * B + b] * (1 - f) + v * c; } } }
+  const top = Array(n); J.forEach((j) => { const L = []; for (let b = 0; b < B; b++) if (w[j * B + b]) L.push([b, w[j * B + b]]); L.sort((a, b) => b[1] - a[1]); L.length = Math.min(4, L.length); const s = L.reduce((a, b) => a + b[1], 0); top[j] = L.map(([b, v]) => [b, v / s]); });
+  gs.forEach((g, m) => { const si = g.attributes.skinIndex, sw = g.attributes.skinWeight; for (let i = 0; i < si.count; i++) { const L = top[id[m][i]]; if (L) for (let q = 0; q < 4; q++) { si.setComponent(i, q, L[q] ? L[q][0] : 0); sw.setComponent(i, q, L[q] ? L[q][1] : 0); } } });
+}
 /* ไหล่ยกตามแขน (สะบัก/ไหปลาร้า): แขนเลยแนวราบ ข้อไหล่หุบเข้าหาคอและยกขึ้น (ม.) */
 const LIFT = [.02, .045], HALFLIFT = .9, CARRY = .14; // CARRY = หักมุมกางของศอกคืนตอนยกแขน (เรเดียน)
 /* กล้ามไหล่ยกขึ้นตั้งฉากกับแขนตอนกางแขน (ด้านบนไม่เว้า รักแร้ไม่ห้อย): หัวไหล่, ต้นแขนทีละปล้อง (ม.) */
@@ -107,7 +118,7 @@ function file(k) {
       const map = o.skeleton.bones.map((b) => BONES.indexOf(b.name.replace(/\./g, ''))); if (map.includes(-1)) throw Error('bone ' + k);
       const n = o.name.replace(/_\d+$/, ''); F.m[n] = o.geometry; maps[n] = map; if (o.material.map) { o.material.map.anisotropy = 8; F.tex[n] = o.material.map; } // ชื่อซ้ำกับกระดูก (head) ตัวโหลดเติม _1
     });
-    ['', '-lo'].forEach((lo) => { const N = ARMS.map((k) => k + lo).filter((k) => F.m[k]), G = N.map((k) => F.m[k]), old = G.map((g) => g.attributes.position.clone()); if (F.m['body-arm'] && !lo) smooth(G); N.forEach((k) => { if (/^shirt/.test(k)) sleeve(F.m[k]); }); Object.keys(F.m).forEach((k) => { if (/-lo$/.test(k) === !!lo) spread(F.m[k], maps[k]); }); relight(G, old); if (F.m['body-shoulder' + lo]) { cuff(F.m['body-shoulder' + lo]); if (!lo) { tuck(F.m['body-shoulder']); tuck(F.m['body-arm']); } } });
+    ['', '-lo'].forEach((lo) => { const N = ARMS.map((k) => k + lo).filter((k) => F.m[k]), G = N.map((k) => F.m[k]), old = G.map((g) => g.attributes.position.clone()); if (F.m['body-arm'] && !lo) smooth(G); N.forEach((k) => { if (/^shirt/.test(k)) sleeve(F.m[k]); }); Object.keys(F.m).forEach((k) => { if (/-lo$/.test(k) === !!lo) spread(F.m[k], maps[k]); }); if (G.length && !lo) blend([...ARMS, 'body-neck', 'collar'].map((k) => F.m[k]).filter(Boolean)); relight(G, old); if (F.m['body-shoulder' + lo]) { cuff(F.m['body-shoulder' + lo]); if (!lo) { tuck(F.m['body-shoulder']); tuck(F.m['body-arm']); } } });
     F.ok = true;
   }).catch((e) => { delete files[k]; throw e; }));
 }

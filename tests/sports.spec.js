@@ -256,6 +256,20 @@ test('รอยต่อแขนกับอก: รักแร้ยกตา
   expect(r.n, JSON.stringify(r)).toBeGreaterThan(3); expect(r.up, JSON.stringify(r)).toBeGreaterThan(.059); expect(r.deep, JSON.stringify(r)).toBeLessThan(.13); expect(errors).toEqual([]);
 });
 
+test('ผิวไหล่กับคอไม่แยกและน้ำหนักกระดูกต่อเนื่อง (เนื้อไม่พับตอนยกแขน)', async ({ page }) => {
+  const errors = await prepare(page); await lab(page);
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'); await M.bodyReady(['tennis-m']); const a = new M.Athlete(M.kitOf('tennis', 'a', 0, 'm')), out = [];
+    a.root.traverse((o) => { if (!o.isSkinnedMesh || !/skin|cloth/.test(o.material.customProgramCacheKey())) return; const g = o.geometry, P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, m = {}; if (P.count < 6000 && /skin/.test(o.material.customProgramCacheKey())) return; let gap = 0, jump = 0;
+      const w = (i) => { const u = {}; for (let k = 0; k < 4; k++) { const b = si.getComponent(i, k); u[b] = (u[b] || 0) + sw.getComponent(i, k); } return u; }, diff = (i, j) => { const A = w(i), B = w(j); let d = 0; new Set([...Object.keys(A), ...Object.keys(B)]).forEach((b) => { d += Math.abs((A[b] || 0) - (B[b] || 0)) / 2; }); return d; }, near = (i) => Math.hypot(Math.abs(P.getX(i)) - .2, P.getY(i) - .39, P.getZ(i) * .7) < .15;
+      for (let i = 0; i < P.count; i++) { if (!near(i)) continue; const k = [P.getX(i), P.getY(i), P.getZ(i)].map((v) => Math.round(v * 1e5)).join(); if (k in m) gap = Math.max(gap, diff(i, m[k])); else m[k] = i; }
+      const I = g.index.array; for (let t = 0; t < I.length; t++) { const i = I[t], j = I[t % 3 === 2 ? t - 2 : t + 1]; if (!near(i) || !near(j)) continue; const d = Math.hypot(P.getX(i) - P.getX(j), P.getY(i) - P.getY(j), P.getZ(i) - P.getZ(j)); if (d > .004) jump = Math.max(jump, diff(i, j) / d); }
+      out.push({ k: o.material.customProgramCacheKey(), n: P.count, gap: +gap.toFixed(3), jump: +jump.toFixed(1) }); });
+    return out;
+  });
+  expect(r.length).toBeGreaterThan(1); r.forEach((q) => { expect(q.gap, JSON.stringify(r)).toBeLessThan(.02); expect(q.jump, JSON.stringify(r)).toBeLessThan(/skin/.test(q.k) ? 37 : 48); }); expect(errors).toEqual([]);
+});
+
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
   const errors = await prepare(page); await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible();
   await page.locator('#playBtn').click(); await expect(page.locator('#gTitle')).toHaveText('ฟุตบอล'); await page.locator('[data-lv="2"]').click(); await page.locator('#gGo').click(); await expect(page.locator('.pl-score')).toBeVisible(); await expect(page.locator('#gPanel')).toBeHidden();
