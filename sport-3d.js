@@ -5,7 +5,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildHuman, buildShell, bodyMat, bodyReady as oldReady, glove, shoe, hat, pony, crop, HALF, A36, SX, HX } from './sport-human.js';
-import { glbReady, hasGlb, buildGlb, Twist } from './sport-glb.js';
+import { glbReady, hasGlb, buildGlb, puff, Twist } from './sport-glb.js';
 /** โหลดร่างเดิม + โมเดล Blender ของชุดที่ใช้ (โหลดโมเดลไม่ได้ = ใช้ร่างเดิม) */
 export const bodyReady = (wear) => Promise.all([oldReady(wear), glbReady(wear || []).catch((e) => { console.warn('sport-glb', e); })]);
 
@@ -228,7 +228,7 @@ export class Athlete {
     // ร่างพักของตาข่าย: แขนกาง A36 ขาตรง (ดู tools/sports/human.py)
     const rest = bones.map((b, i) => { const m = new T.Matrix4(), l = i >= 4 && i < 7 || i === 16 || i === 18 ? 1 : i >= 7 && i < 10 || i === 17 || i === 19 ? -1 : 0, d = [0, .28, .55], P = (n) => m.makeRotationZ(l * A36 * (i === 16 || i === 17 ? .5 : 1)).setPosition(l * (sx + Math.sin(A36) * d[n]), .475 - Math.cos(A36) * d[n], 0); if (l) return (i < 10 ? P((i - 4) % 3) : P(i < 18 ? 0 : 1)).invert(); const v = new T.Vector3(); for (let q = b; q !== this.tilt; q = q.parent) v.add(q.position); return m.makeTranslation(-v.x, -v.y, -v.z); });
     let sk = null; const skinned = (g, m) => { const x = new T.SkinnedMesh(g.hi || g, m); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; if (g.hi) x.userData.lod = g; this.tilt.add(x); x.bind(sk || (sk = new T.Skeleton(bones, rest)), new T.Matrix4()); return x; };
-    if (hasGlb(o)) { this.glb = new Twist(this, bones, rest); buildGlb(o).forEach((q) => skinned(q.g, q.m)); if (o.gloves) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } } else {
+    if (hasGlb(o)) { this.glb = new Twist(this, bones, rest); const G = buildGlb(o).map((q) => [q.arm, skinned(q.g, q.m)]); this.arms = G.filter((q) => q[0]).map((q) => q[1]); if (o.gloves) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } } else {
     skinned(geo('body' + key, () => buildHuman(o)), bodyMat(o.f)); const sh = geo('wear' + key, () => buildShell(o)); skinned(sh, bodyMat(o.wear)).castShadow = false; if (sh.skirt) skinned(sh.skirt, bodyMat(o.wear));
     if (o.gloves) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } if (o.shoe) { shoe(this.leg.l.ft, 1, o.shoe, o); shoe(this.leg.r.ft, -1, o.shoe, o); }
     if (o.f && o.helmet !== 'full') pony(this.head, o.hair, !o.helmet && !o.cap); if (!o.f && !o.helmet && !o.cap) crop(this.head, o.hair, !!o.band); if (o.helmet) hat(this.head, 'guard', o.helmet, o.f); if (o.cap) hat(this.head, o.capKind || 'cap', o.cap, o.f, o.brim);
@@ -237,6 +237,7 @@ export class Athlete {
     this.cock = this.glb && o.tool ? .42 : 0; if (o.tool) { const h = this.arm.R.hand; const t = racket(o.tool); h.add(t); this.tool = t; if (this.glb) { const c = o.tool === 'tt' ? .025 : .035; t.rotation.x = -GRIP[3]; t.position.set(GRIP[0], GRIP[1] + Math.cos(GRIP[3]) * c, GRIP[2] - Math.sin(GRIP[3]) * c); } } // ด้ามอยู่ในกำมือ ข้อมือหักชดเชยให้แนวไม้เท่าเดิม
     this.cur = POSES.idle.slice(); this.q = []; this.x = 0; this.z = 0; this.yaw = 0; this.air = 0; this.cycle = 0; this.pose = 'idle';
     this._a = new Array(N); this._v = new T.Vector3();
+    if (this.glb) puff(this, this.arms);
   }
   /** ใส่ค่าท่า (อาร์เรย์มุม) + วางให้แตะพื้น · ตั้ง this.hip = ความสูงเชิงกราน (ม.) เมื่อตัวไม่ได้ยืนบนพื้น (จักรยาน บาร์ ตีลังกา) */
   set(a, x, z, yaw, air) {

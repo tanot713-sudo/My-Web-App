@@ -100,6 +100,7 @@ const PIT = { at: [.185, .315], r: [0, .14], k: .7, up: [.005, .08], fwd: .65, z
 const Z = new T.Vector3(0, 0, 1), e = new T.Vector3(), S = new T.Quaternion(), q = new T.Quaternion();
 export class Twist {
   constructor(a, bones, rest) { // ต่อท้าย bones/rest ของ Athlete
+    this.puff = [0, 0]; // ใช้ร่วมกันทุก mesh ของคนนี้
     this.s = [[a.arm.L.up, 1, 0], [a.arm.R.up, -1, 1]].map(([up, l, h]) => { const x = []; for (let k = 0; k < TW; k++) { const b = new T.Group(); b.position.copy(up.position); a.spine.add(b); bones.push(b); rest.push(rest[l > 0 ? 4 : 7]); x.push(b); }
       return { up, l, x, p: up.position.clone(), el: a.half[2 + h], half: a.half[h][0], d: new T.Vector3(l * Math.sin(A36), -Math.cos(A36), 0), z: new T.Quaternion().setFromAxisAngle(Z, l * A36), h: new T.Quaternion().setFromAxisAngle(Z, l * A36 / 2) }; });
     this.hand = a.arm.R.hand; this.f = []; for (let k = 0; k < FW; k++) { const b = new T.Group(); a.arm.R.el.add(b); bones.push(b); rest.push(rest[8]); this.f.push(b); }
@@ -107,12 +108,12 @@ export class Twist {
     this.s.forEach((o, h) => { o.pit = new T.Group(); a.spine.add(o.pit); bones.push(o.pit); rest.push(rest[h ? 7 : 4]); });
   }
   pose() {
-    this.s.forEach((o) => { // แขน = เหวี่ยง S (ทางสั้นที่สุดจากท่าพัก) × บิดรอบแนวแขน
+    this.s.forEach((o, h) => { // แขน = เหวี่ยง S (ทางสั้นที่สุดจากท่าพัก) × บิดรอบแนวแขน
       q.copy(o.z).invert().premultiply(o.up.quaternion); S.setFromUnitVectors(o.d, e.copy(o.d).applyQuaternion(q)); q.premultiply(o.half.quaternion.copy(S).invert());
       const u = ss(-.25, .95, e.y), mv = (b, k) => b.position.set(o.p.x - o.l * LIFT[0] * u * k, o.p.y + LIFT[1] * u * k, o.p.z); mv(o.up, 1); mv(o.half, HALFLIFT); o.x.forEach((b) => mv(b, 1));
       let t = 2 * Math.atan2(q.x * o.d.x + q.y * o.d.y, q.w) * o.l; t -= Math.PI * 2 * Math.floor((t + Math.PI * 1.5) / (Math.PI * 2)); // นับ −270°…90° ทุกท่าในเกมอยู่ในช่วงนี้ แขนจึงไม่สะบัดระหว่างท่า
       o.x.forEach((b, k) => b.quaternion.setFromAxisAngle(o.d, t * o.l * k / TW).premultiply(S).multiply(o.z)); o.half.quaternion.identity().slerp(S, .5).multiply(o.h);
-      const g = ss(-.7, .5, e.y), hi = ss(.45, .95, e.y); o.half.scale.setScalar(1 + FULL * g); o.x.forEach((b, k) => { b.scale.x = b.scale.z = 1 + THICK[k] * g; }); [o.half, ...o.x].forEach((b, k) => { const r = RISE[k] * g + HIGH[k] * hi; b.position.x -= r * e.y * e.x; b.position.y += r * (1 - e.y * e.y); b.position.z -= r * e.y * e.z; });
+      const g = ss(-.7, .5, e.y), hi = ss(.45, .95, e.y); this.puff[h] = ss(.1, .75, e.y); o.half.scale.setScalar(1 + FULL * g); o.x.forEach((b, k) => { b.scale.x = b.scale.z = 1 + THICK[k] * g; }); [o.half, ...o.x].forEach((b, k) => { const r = RISE[k] * g + HIGH[k] * hi; b.position.x -= r * e.y * e.x; b.position.y += r * (1 - e.y * e.y); b.position.z -= r * e.y * e.z; });
       const pu = ss(-.55, .6, e.y) * (1 - PIT.fwd * e.z * e.z); o.pit.quaternion.copy(o.z); o.pit.position.set(o.p.x + o.l * PIT.up[0] * pu, o.p.y + PIT.up[1] * pu, o.p.z + PIT.z * e.z);
       const [m, el] = o.el; el.rotation.z = -o.l * CARRY * u; m.quaternion.identity().slerp(el.quaternion, .5); const v = -el.rotation.x / 2, k = -Math.min(TIP[1], TIP[0] * (1 / Math.cos(v) - 1)); m.scale.y = 1 - TIP[2] * Math.sin(v); m.position.set(0, el.position.y - k * Math.sin(v), -k * Math.cos(v)); const j = BACK * Math.sin(v); o.b.quaternion.copy(m.quaternion); o.b.position.set(0, el.position.y - j * Math.sin(v), -j * Math.cos(v));
     });
@@ -165,12 +166,41 @@ function mat(kind, map, main, base) {
   m.customProgramCacheKey = () => 'sport-glb-' + kind; return m;
 }
 
+/* ผิวไหล่ตอนชูแขน: จัดท่าเหยียดแขนตีลูก (FULLUP) ตอนสร้างชุดครั้งแรก ยกผิวด้านบนของไหล่ที่ยุบเว้าขึ้นถึงเส้นระหว่างบ่ากับกล้ามหน้าแขน แล้วเกลี่ย แล้วแปลงกลับเป็น morph [ซ้าย, ขวา] ที่เปิดตามองศายกแขน (Twist.puff)
+   FILL = [รอบเกลี่ย ละเอียด, หยาบ, ยุบได้มากสุดต่อจุด (ม.), เริ่ม, เต็ม, เริ่มจาง, หมด (ม. ตามแนวแขน), เริ่ม, เต็ม (ม. เหนือแกนแขนในท่านั้น), ผ้าเริ่มตรึง, ตรึงสุด (ม. ก่อนชายแขนเสื้อ)] · LINE = [ปลายฝั่งบ่า, ปลายฝั่งแขน (ม. ตามแนวแขน), หย่อนกลางเส้น, หนาที่ยกตาม, ครึ่งกว้าง (ม.), ทิศที่ยก (เรเดียนรอบแขน), รอบเกลี่ยเส้น] */
+const FULLUP = [166, 44, 38, 6], FILL = [30, 6, .004, -.12, -.04, .19, .25, -.04, .01, .13, .16], LINE = [-.03, .17, .008, .07, .05, [-.6, 0, .6], 8];
+export function puff(a, meshes) {
+  const todo = []; meshes.forEach((m) => { const L = m.userData.lod; [L.hi, L.lo].forEach((g, k) => { if (!g.morphAttributes.position && !todo.some((q) => q.g === g)) todo.push({ g, m, n: FILL[k], off: k && L.lo !== L.hi && !(g.attributes.pull.array.some((v) => v > 0)) }); }); m.morphTargetInfluences = a.glb.puff; });
+  if (!todo.length) return; const c = new Array(a.cur.length).fill(0); FULLUP.forEach((v, k) => { c[7 + k] = c[11 + k] = v; }); a.set(c, 0, 0, 0, 0);
+  const u = new T.Vector3(), w = new T.Vector3(), o = new T.Vector3(), v = new T.Vector3(), M = new T.Matrix4(), A = new T.Matrix3(), ux = Math.sin(A36), uy = -Math.cos(A36);
+  todo.forEach(({ g, m, n, off }) => {
+    if (off) { const z = new T.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3); g.morphAttributes.position = [z, z]; g.morphTargetsRelative = true; return; } // แบบหยาบพองเฉพาะผ้า ไม่งั้นผิวทะลุแขนเสื้อ
+    const P = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight, ix = g.index.array, B = m.skeleton; B.update(); const Q = B.boneMatrices, id = new Int32Array(P.count), at = new Map(), rep = [];
+    for (let i = 0; i < P.count; i++) { const k = Math.round(P.getX(i) * 1e4) + ',' + Math.round(P.getY(i) * 1e4) + ',' + Math.round(P.getZ(i) * 1e4); let j = at.get(k); if (j === undefined) { at.set(k, j = rep.length); rep.push(i); } id[i] = j; }
+    const d = new T.Vector3(), N = rep.length, X = new Float32Array(N * 3), K = new Float32Array(N), inv = [], nb = rep.map(() => new Set()), nr = new Float32Array(N * 3);
+    for (let t = 0; t < ix.length; t += 3) for (let k = 0; k < 3; k++) { const p = id[ix[t + k]], q = id[ix[t + (k + 1) % 3]]; if (p !== q) { nb[p].add(q); nb[q].add(p); } }
+    rep.forEach((i, j) => { M.elements.fill(0); for (let k = 0; k < 4; k++) { const f = W.getComponent(i, k), b = I.getComponent(i, k) * 16; if (f) for (let e = 0; e < 16; e++) M.elements[e] += Q[b + e] * f; } v.fromBufferAttribute(P, i).applyMatrix4(M); X[j * 3] = v.x; X[j * 3 + 1] = v.y; X[j * 3 + 2] = v.z; inv[j] = A.setFromMatrix4(M).invert().elements.slice(); }); const X0 = X.slice();
+    [['L', 1], ['R', -1]].forEach(([s, l]) => { a.arm[s].up.getWorldPosition(o); a.arm[s].el.getWorldPosition(u).sub(o).normalize(); w.set(-l, .4, 0); w.addScaledVector(u, -w.dot(u)).normalize(); // w = ด้านบนของแขนที่ชู (ฝั่งศีรษะ)
+      rep.forEach((i, j) => { const x = P.getX(i) * l - SX[0], y = P.getY(i) - .475, t = x * ux + y * uy; if (P.getX(i) * l < .06 || t > FILL[6] || t < FILL[3] || Math.abs(P.getZ(i)) > .12) return; v.set(X[j * 3], X[j * 3 + 1], X[j * 3 + 2]).sub(o); K[j] = ss(FILL[3], FILL[4], t) * (1 - ss(FILL[5], FILL[6], t)) * ss(FILL[7], FILL[8], v.dot(w)); });
+      LINE[5].forEach((q) => { w.set(-l, .4, 0); w.addScaledVector(u, -w.dot(u)).normalize().applyAxisAngle(u, q * l); d.crossVectors(u, w); const S = 12, top = new Array(S + 1).fill(-1), step = (LINE[1] - LINE[0]) / S, near = []; // ขอบบนของผิวทีละช่วงตามแนวแขน
+      rep.forEach((i, j) => { if (P.getX(i) * l < .06) return; v.set(X[j * 3], X[j * 3 + 1], X[j * 3 + 2]).sub(o); const x = (v.dot(u) - LINE[0]) / step, h = v.dot(w), e = Math.abs(v.dot(d)); if (x < -1 || x > S + 1 || h > .09 || h < -.12 || e > LINE[4] * 1.6) return; near.push([j, x, h, e]); if (e < LINE[4]) for (let k = Math.max(0, Math.ceil(x - 1)); k <= Math.min(S, x + 1); k++) top[k] = Math.max(top[k], h); });
+      const up = top.map((y, k) => Math.max(0, top[0] + (top[S] - top[0]) * k / S - LINE[2] * 4 * k / S * (1 - k / S) - y)); for (let r = 0; r < LINE[6]; r++) { const q = up.slice(); for (let k = 1; k < S; k++) up[k] = (q[k - 1] + 2 * q[k] + q[k + 1]) / 4; }
+      near.forEach(([j, x, h, e]) => { const c = Math.max(0, Math.min(S, x)), k = Math.min(S - 1, c | 0), y = top[k] + (top[k + 1] - top[k]) * (c - k), f = (up[k] + (up[k + 1] - up[k]) * (c - k)) * ss(-LINE[3], 0, h - y) * (1 - ss(LINE[4] * .5, LINE[4] * 1.6, e)); X[j * 3] += w.x * f; X[j * 3 + 1] += w.y * f; X[j * 3 + 2] += w.z * f; K[j] = Math.max(K[j], ss(0, .004, f)); }); }); });
+    const p = new T.Vector3(), q = new T.Vector3(), R = X.slice(), on = []; for (let j = 0; j < N; j++) { if (g.attributes.pull.getX(rep[j]) > 0) K[j] *= 1 - ss(FILL[9], FILL[10], (Math.abs(P.getX(rep[j])) - SX[0]) * ux + (P.getY(rep[j]) - .475) * uy); if (K[j]) on.push(j); }
+    for (let t = 0; t < ix.length; t += 3) { const f = [id[ix[t]], id[ix[t + 1]], id[ix[t + 2]]]; if (!K[f[0]] && !K[f[1]] && !K[f[2]]) continue; v.fromArray(X, f[0] * 3); p.fromArray(X, f[1] * 3).sub(v); q.fromArray(X, f[2] * 3).sub(v); p.cross(q); f.forEach((j) => { nr[j * 3] += p.x; nr[j * 3 + 1] += p.y; nr[j * 3 + 2] += p.z; }); }
+    on.forEach((j) => { v.fromArray(nr, j * 3).normalize().toArray(nr, j * 3); });
+    for (let r = 0; r < n; r++) { const Y = X.slice(); on.forEach((j) => { let x = 0, y = 0, z = 0; nb[j].forEach((k) => { x += X[k * 3]; y += X[k * 3 + 1]; z += X[k * 3 + 2]; }); const c = nb[j].size, f = K[j] * .6; v.set(X[j * 3] + (x / c - X[j * 3]) * f - R[j * 3], X[j * 3 + 1] + (y / c - X[j * 3 + 1]) * f - R[j * 3 + 1], X[j * 3 + 2] + (z / c - X[j * 3 + 2]) * f - R[j * 3 + 2]); const h = v.dot(p.fromArray(nr, j * 3)); if (h < -FILL[2]) v.addScaledVector(p, -FILL[2] - h); Y[j * 3] = R[j * 3] + v.x; Y[j * 3 + 1] = R[j * 3 + 1] + v.y; Y[j * 3 + 2] = R[j * 3 + 2] + v.z; }); X.set(Y); }
+    const D = new Float32Array(N * 3); on.forEach((j) => { A.elements = inv[j]; v.set(X[j * 3] - X0[j * 3], X[j * 3 + 1] - X0[j * 3 + 1], X[j * 3 + 2] - X0[j * 3 + 2]).applyMatrix3(A).toArray(D, j * 3); });
+    g.morphAttributes.position = [1, -1].map((l) => { const E = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) if (P.getX(i) * l > 0) for (let k = 0; k < 3; k++) E[i * 3 + k] = D[id[i] * 3 + k]; return new T.BufferAttribute(E, 3); }); g.morphTargetsRelative = true;
+  });
+}
+
 /** คนหนึ่งคน → [{ g: { hi, lo }, m }] วัสดุละชิ้น */
 export function buildGlb(o) {
   const [bk, kk] = SETS[o.wear], B = files[bk], K = files[kk], fist = o.fist || o.gloves ? 1 : 0, hands = [o.tool ? 2 : fist, fist], out = [];
   const make = (F, kind, ok, m) => {
     const key = [bk, kk, kind, kind === 'skin' ? hands.join() : ''].join(); if (!geos[key]) { const get = (lo) => { const L = Object.keys(F.m).filter((n) => /-lo$/.test(n) === lo && ok(n.replace(/-lo$/, ''))); return L.length ? mergeGeometries(L.map((n) => part(F.m[n], hands, PULL[n.replace(/-lo$/, '')] || (kind === 'skin' ? -.006 : 0)))) : null; }, hi = get(false); geos[key] = { hi, lo: get(true) || hi }; }
-    out.push({ g: geos[key], m });
+    out.push({ g: geos[key], m, arm: kind === 'skin' || kind === 'cloth' });
   };
   make(B, 'skin', (n) => n === 'head' || (/^body-/.test(n) && !K.hide.includes(n)), mat('skin', B.tex.head, o.skin, ''));
   make(B, 'hair', (n) => n === 'hair', mat('hair', B.tex.hair, o.hair, ''));
