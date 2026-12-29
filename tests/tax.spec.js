@@ -10,6 +10,7 @@ const ROOT = path.join(__dirname, '..');
 const T = require(path.join(ROOT, 'tax-calc.js'));
 const R68 = JSON.parse(fs.readFileSync(path.join(ROOT, 'tax-rules', '2568.json'), 'utf8'));
 const R69 = JSON.parse(fs.readFileSync(path.join(ROOT, 'tax-rules', '2569.json'), 'utf8'));
+const readRule = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'tax-rules', f), 'utf8'));
 
 test.describe('ไฟล์กฎ', () => {
   test('index.json ชี้ทุกไฟล์ปีที่มี และปีในไฟล์ตรงชื่อไฟล์', () => {
@@ -189,6 +190,101 @@ test.describe('สูตร: ถ้าซื้อเพิ่ม', () => {
   });
 });
 
+test.describe('สูตร: ประกันสังคม ม.33', () => {
+  const SSO = () => readRule('sso.json');
+  test('เพดานเลือกตามวันที่จ่าย (ขอบช่วงทุกช่วง)', () => {
+    const max = (d) => T.ssoMonth(SSO(), 100000, d);
+    expect(max('2025-12-31')).toEqual({ base: 15000, amount: 750 });
+    expect(max('2026-01-01')).toEqual({ base: 17500, amount: 875 });
+    expect(max('2028-12-31')).toEqual({ base: 17500, amount: 875 });
+    expect(max('2029-01-01')).toEqual({ base: 20000, amount: 1000 });
+    expect(max('2031-12-31')).toEqual({ base: 20000, amount: 1000 });
+    expect(max('2032-01-01')).toEqual({ base: 23000, amount: 1150 });
+    expect(max('2040-06-01')).toEqual({ base: 23000, amount: 1150 });
+  });
+  test('ช่วงวันที่ในไฟล์ต่อกันสนิท ไม่เว้นไม่ซ้อน', () => {
+    const p = SSO().periods;
+    expect(p[0].from).toBeNull();
+    expect(p[p.length - 1].to).toBeNull();
+    for (let i = 1; i < p.length; i++) expect(Date.parse(p[i].from) - Date.parse(p[i - 1].to)).toBe(86400000);
+  });
+  test('ต่ำกว่าเพดาน = 5% · ฐานขั้นต่ำ 1,650 · เศษ 50 สตางค์ขึ้นไปปัดเป็น 1 บาท', () => {
+    expect(T.ssoMonth(SSO(), 12000, '2026-06-30').amount).toBe(600);
+    expect(T.ssoMonth(SSO(), 1000, '2026-06-30')).toEqual({ base: 1650, amount: 83 }); // 82.50
+    expect(T.ssoMonth(SSO(), 10009, '2026-06-30').amount).toBe(500); // 500.45
+    expect(T.ssoMonth(SSO(), 0, '2026-06-30')).toEqual({ base: 0, amount: 0 });
+  });
+  test('ทั้งปี: รวมรายเดือน เดือนที่ไม่มีเงินเดือนไม่นับ', () => {
+    expect(T.ssoYear(SSO(), Array(12).fill(50000), 2025)).toBe(9000);
+    expect(T.ssoYear(SSO(), Array(12).fill(50000), 2026)).toBe(10500);
+    expect(T.ssoYear(SSO(), [10000, 0, 30000], 2026)).toBe(500 + 875);
+  });
+});
+
+test.describe('สูตร: เงินเดือนสุทธิ', () => {
+  const SSO = () => readRule('sso.json');
+  test('50,000/เดือน ปี 2569 → ประกันสังคม 875 ภาษี 1,704.17 เหลือ 47,420.83', () => {
+    // 600,000 − 100,000 − 60,000 − 10,500 = 429,500 → 7,500 + 12,950 = 20,450 ต่อปี ÷ 12
+    const r = T.netPay(R69, SSO(), { monthly: 50000, date: '2026-06-30' });
+    expect(r).toEqual({ monthly: 50000, ssoBase: 17500, sso: 875, ssoYear: 10500, taxYear: 20450, tax: 1704.17, net: 47420.83 });
+  });
+  test('ไม่อยู่ใน ม.33 → ไม่หักและไม่ลดหย่อนประกันสังคม', () => {
+    // 440,000 → 7,500 + 14,000 = 21,500
+    const r = T.netPay(R69, SSO(), { monthly: 50000, date: '2026-06-30', noSso: true });
+    expect([r.sso, r.ssoYear, r.taxYear, r.tax, r.net]).toEqual([0, 0, 21500, 1791.67, 48208.33]);
+  });
+  test('ใช้ลดหย่อนที่กรอก แต่ไม่เอาเงินได้/ภาษีหัก/ประกันสังคมของช่องทั้งปีมาปน', () => {
+    // คู่สมรส 60,000 → 369,500 → 7,500 + 6,950 = 14,450
+    const r = T.netPay(R69, SSO(), { monthly: 50000, date: '2026-06-30', deductions: { salary: 1, service: 500000, other: 9e6, withheld: 5000, socialSecurity: 1, spouse: 1 } });
+    expect(r.taxYear).toBe(14450);
+  });
+  test('เงินเดือนไม่ถึงเกณฑ์เสียภาษี · ไม่กรอก = 0', () => {
+    expect(T.netPay(R69, SSO(), { monthly: 15000, date: '2026-06-30' }).net).toBe(14250);
+    expect(T.netPay(R69, SSO(), { monthly: 0, date: '2026-06-30' }).net).toBe(0);
+  });
+});
+
+test.describe('สูตร: VAT และหัก ณ ที่จ่าย', () => {
+  const BIZ = () => readRule('biz-2569.json');
+  const D = '2026-12-01';
+  const pay = (o) => T.bizPay(BIZ(), { date: D, vat: 'add', ...o });
+  test('ค่าบริการ 10,000 + VAT → VAT 700 หัก 300 โอน 10,400', () => {
+    expect(pay({ amount: 10000, type: 'service' })).toMatchObject({ base: 10000, vat: 700, vatRate: 0.07, total: 10700, whtRate: 0.03, wht: 300, transfer: 10400, vatExpired: false, belowMin: false });
+  });
+  test('ราคารวม VAT ถอดด้วย 7/107 · หักจากยอดก่อน VAT', () => {
+    expect(pay({ amount: 10700, type: 'service', vat: 'incl' })).toMatchObject({ base: 10000, vat: 700, wht: 300, transfer: 10400 });
+    // 1,000 × 7 ÷ 107 = 65.4206
+    expect(pay({ amount: 1000, type: 'none', vat: 'incl' })).toMatchObject({ base: 934.58, vat: 65.42, total: 1000, transfer: 1000 });
+  });
+  test('ผู้รับไม่จด VAT', () => {
+    expect(pay({ amount: 10000, type: 'rent', vat: 'none' })).toMatchObject({ base: 10000, vat: 0, wht: 500, transfer: 9500 });
+  });
+  test('อัตราทุกประเภท: ปกติ / ผ่าน e-Withholding', () => {
+    const want = { rent: [500, 100], professional: [300, 100], hire: [300, 100], service: [300, 100], promo: [300, 100], ads: [200, 100], transport: [100, 100] };
+    expect(BIZ().wht.map((w) => w.key)).toEqual(Object.keys(want));
+    for (const k of Object.keys(want)) {
+      expect([pay({ amount: 10000, type: k }).wht, pay({ amount: 10000, type: k, ewht: true }).wht], k).toEqual(want[k]);
+    }
+  });
+  test('ขั้นต่ำ 1,000 ดูจากมูลค่าสัญญา ไม่ใช่งวดที่จ่าย', () => {
+    expect(pay({ amount: 999.99, type: 'service' })).toMatchObject({ wht: 0, belowMin: true });
+    expect(pay({ amount: 1000, type: 'service' })).toMatchObject({ wht: 30, belowMin: false });
+    expect(pay({ amount: 500, type: 'service', contract: 6000 })).toMatchObject({ wht: 15, belowMin: false });
+    expect(pay({ amount: 5000, type: 'service', contract: 200 }).wht).toBe(150); // สัญญาน้อยกว่างวด = กรอกผิด ใช้งวด
+  });
+  test('วันหมดอายุ: VAT 7% ถึง 30 ก.ย. 2570 แล้วใช้อัตราตามกฎหมาย 10% พร้อมธง', () => {
+    expect(pay({ amount: 100, type: 'none', date: '2027-09-30' })).toMatchObject({ vat: 7, vatExpired: false });
+    expect(pay({ amount: 100, type: 'none', date: '2027-10-01' })).toMatchObject({ vat: 10, vatRate: 0.1, vatExpired: true });
+  });
+  test('วันหมดอายุ: e-Withholding 1% เฉพาะ 1 ม.ค. 2569 – 31 ธ.ค. 2570 นอกช่วงใช้อัตราปกติพร้อมธง', () => {
+    const at = (date) => pay({ amount: 10000, type: 'service', ewht: true, date });
+    expect(at('2025-12-31')).toMatchObject({ wht: 300, ewhtOut: true });
+    expect(at('2026-01-01')).toMatchObject({ wht: 100, ewhtOut: false });
+    expect(at('2027-12-31')).toMatchObject({ wht: 100, ewhtOut: false });
+    expect(at('2028-01-01')).toMatchObject({ wht: 300, ewhtOut: true });
+  });
+});
+
 /* ══════ หน้าจริง ══════ */
 const seed = (ex) => {
     const recs = [];
@@ -297,14 +393,90 @@ test.describe('หน้า tax.html', () => {
     expect(errors).toEqual([]);
   });
 
-  test('ภาษาอังกฤษ + จอ 390px ไม่ล้น ทั้ง 2 แท็บ', async ({ page }) => {
+  test('ประกันสังคมเติมจากเงินเดือน · ค่าที่พิมพ์เอง (รวม 0) ไม่ถูกทับ', async ({ page }) => {
+    const errors = await prepare(page);
+    await page.addInitScript(seed, null);
+    await page.goto('/tax.html', { waitUntil: 'load' });
+    const f = page.locator('#tx_socialSecurity'), src = page.locator('[data-src="socialSecurity"]');
+    await expect(f).toHaveAttribute('placeholder', '7,875'); // 9 เดือน × 875
+    await expect(src).toBeVisible();
+    await page.click('#txProj [data-proj="1"]');
+    await expect(f).toHaveAttribute('placeholder', '10,500');
+    await page.click('#txProj [data-proj="0"]');
+    await page.fill('#tx_salary', '120000'); // 10,000/เดือน
+    await expect(f).toHaveAttribute('placeholder', '6,000');
+    await f.fill('0');
+    await expect(src).toBeHidden();
+    await page.fill('#tx_salary', '600000');
+    await page.click('[data-tab="net"]');
+    await page.fill('#txn_salary', '30000');
+    await page.click('[data-tab="calc"]');
+    await expect(f).toHaveValue('0');
+    const v = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:tax:years') || '{}')['2569'].v);
+    expect(v.socialSecurity).toBe('0');
+    expect(errors).toEqual([]);
+  });
+
+  test('แท็บเงินเดือนสุทธิ: เริ่มจากเงินเดือนล่าสุดใน budget พิมพ์ทับได้ จำค่า', async ({ page }) => {
+    const errors = await prepare(page);
+    await page.addInitScript(seed, null);
+    await page.goto('/tax.html#net', { waitUntil: 'load' });
+    await expect(page.locator('#txn_salary')).toHaveAttribute('placeholder', '80,000');
+    await page.fill('#txn_salary', '50000');
+    await page.click('#txnDed [data-ded="basic"]');
+    await expect(page.locator('#txKpi')).toContainText('47,420.83');
+    await expect(page.locator('#txKpi')).toContainText('1,704.17');
+    await page.click('#txnSso [data-sso="0"]');
+    await expect(page.locator('#txKpi')).toContainText('48,208.33');
+    await page.click('[data-tab="calc"]');
+    await expect(page.locator('#tx_socialSecurity')).toHaveAttribute('placeholder', '0');
+    await page.click('[data-tab="net"]');
+    await page.reload({ waitUntil: 'load' });
+    await expect(page.locator('#txn_salary')).toHaveValue('50000');
+    await expect(page.locator('#txKpi')).toContainText('48,208.33');
+    expect(errors).toEqual([]);
+  });
+
+  test('แท็บ VAT/หัก ณ ที่จ่าย: คำนวณ เตือนเมื่อพ้นวันหมดอายุ จำค่า', async ({ page }) => {
+    const errors = await prepare(page);
+    await page.goto('/tax.html#biz', { waitUntil: 'load' });
+    await expect(page.locator('#txb_date')).toHaveValue('2026-10-01');
+    await page.fill('#txb_amount', '10000');
+    await page.selectOption('#txb_type', 'service');
+    await expect(page.locator('#txKpi')).toContainText('10,400');
+    await page.click('#txbEwht [data-ewht="1"]');
+    await expect(page.locator('#txKpi')).toContainText('10,600');
+    await expect(page.locator('#txAlerts')).toBeHidden();
+    await page.fill('#txb_date', '2028-01-01');
+    await expect(page.locator('#txAlerts .callout')).toHaveCount(2);
+    await expect(page.locator('#txKpi')).toContainText('10,700'); // VAT 10% − หัก 3%
+    await page.reload({ waitUntil: 'load' });
+    await expect(page.locator('#txb_amount')).toHaveValue('10000');
+    await expect(page.locator('#txb_date')).toHaveValue('2026-10-01');
+    expect(errors).toEqual([]);
+  });
+
+  test('โหลด sso.json / biz-2569.json ไม่ได้ → ภาษีทั้งปียังคำนวณได้ แท็บนั้นแจ้ง', async ({ page }) => {
+    await prepare(page);
+    await page.route(/tax-rules\/(sso|biz-2569)\.json/, (r) => r.fulfill({ status: 404, body: '' }));
+    await page.addInitScript(seed, null);
+    await page.goto('/tax.html', { waitUntil: 'load' });
+    await expect(page.locator('#txKpi .kpi').first()).toContainText('฿');
+    for (const tab of ['net', 'biz']) {
+      await page.click(`[data-tab="${tab}"]`);
+      await expect(page.locator('#txAlerts .callout.err')).toBeVisible();
+      await expect(page.locator('#txKpi .kpi')).toHaveCount(0);
+    }
+  });
+
+  test('ภาษาอังกฤษ + จอ 390px ไม่ล้น ทุกแท็บ', async ({ page }) => {
     const errors = await prepare(page);
     await page.addInitScript(seed, { 'ome:lang': 'en' });
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto('/tax.html', { waitUntil: 'load' });
     await page.waitForSelector('#txKpi .kpi');
     await expect(page.locator('h1')).toHaveText('Personal Income Tax');
-    for (const tab of ['calc', 'sim']) {
+    for (const tab of ['calc', 'sim', 'net', 'biz']) {
       await page.click(`[data-tab="${tab}"]`);
       await expect(page.locator(`[data-panel="${tab}"]`)).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

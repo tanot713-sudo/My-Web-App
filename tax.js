@@ -1,6 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════
    Tanot — ภาษีเงินได้บุคคลธรรมดา (tax.html) · ส่วนแสดงผล
    ลำดับคำนวณอยู่ใน tax-calc.js (window.TaxCalc) · ตัวเลขกฎแยกปีอยู่ใน tax-rules/<ปี พ.ศ.>.json (+ index.json = รายการปี)
+   แท็บ "เงินเดือนสุทธิ" ใช้ tax-rules/sso.json (ช่วงวันที่) · แท็บ "VAT / หัก ณ ที่จ่าย" ใช้ tax-rules/biz-<ปี>.json — โหลดไม่ได้ก็ไม่กระทบภาษีทั้งปี
 
    ข้อมูลที่อ่าน (ผ่าน TanotData.read — ไม่นับว่าหน้านี้ "อ่านแล้ว" จึงไม่เด้งแถบรีโหลดเมื่อข้อมูลมาจากเครื่องอื่น):
      budget:records / budget:categories  → เงินได้ตามหมวด (type 'income', date 'YYYY-MM-DD') จับคู่หมวด → 40(1)/40(2)/40(8) ด้วย tanot:tax:catmap
@@ -8,9 +9,10 @@
      tanot:invest:thaifund               → ยอดซื้อ RMF/SSF/ThaiESG ในปี (cat 'rmf'|'ssf'|'esg', amt, ts)
      tanot:receipts:taxsummary           → { v:1, years:{ ค.ศ.: { eReceipt, eReceiptOtop, politic, donationEdu, donation } } } ป้ายลดหย่อนจากคลังใบเสร็จ (เติมเฉพาะช่องที่กฎของปีนั้นไม่ใช่ null)
    ข้อมูลที่เขียน:
-     tanot:tax:years  (sync map)  { '<ปี พ.ศ.>': { v: { ช่อง: 'ค่าที่พิมพ์' }, sim: { ช่อง: 'ซื้อเพิ่ม' } } } — ช่องว่าง = ใช้ค่าที่ดึงมา
+     tanot:tax:years  (sync map)  { '<ปี พ.ศ.>': { v: { ช่อง: 'ค่าที่พิมพ์' }, sim: { ช่อง: 'ซื้อเพิ่ม' },
+                                     net: { salary: 'บาท/เดือน', noSso: 1, basic: 1 } } } — ช่องว่าง = ใช้ค่าที่ดึงมา
      tanot:tax:catmap (sync blob) { categoryId: 'salary'|'service'|'other'|'none' }
-     tanot:tax:ui     (local)     { year, tab, proj }
+     tanot:tax:ui     (local)     { year, tab, proj, biz: { amount, vat, type, ewht, contract } }
    ══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -32,7 +34,16 @@
   function getUILang() { try { return localStorage.getItem('ome:lang') === 'en' ? 'en' : 'th'; } catch (e) { return 'th'; } }
   var I18N = {
     th: {
-      title: 'ภาษีเงินได้บุคคลธรรมดา', tabCalc: 'รายได้และลดหย่อน', tabSim: 'ถ้าซื้อเพิ่ม',
+      title: 'ภาษีเงินได้บุคคลธรรมดา', tabCalc: 'รายได้และลดหย่อน', tabSim: 'ถ้าซื้อเพิ่ม', tabNet: 'เงินเดือนสุทธิ', tabBiz: 'VAT / หัก ณ ที่จ่าย',
+      cardSalary: 'เงินเดือน', n_salary: 'เงินเดือนต่อเดือน', n_sso: 'ประกันสังคม ม.33', ssoOn: 'หัก', ssoOff: 'ไม่หัก',
+      n_ded: 'ลดหย่อนที่ใช้คิดภาษี', dedFilled: 'ตามที่กรอก', dedBasic: 'ส่วนตัวเท่านั้น',
+      nNet: 'เงินที่ได้จริง', nPerYear: '{v} ต่อปี', nSso: 'ประกันสังคม', nSsoBase: 'ฐานค่าจ้าง {v}', nTax: 'ภาษีรายเดือน (ประมาณ)', nSsoYear: 'ประกันสังคมทั้งปี', nTaxYear: 'ภาษีทั้งปี',
+      cardBiz: 'รายการจ่าย', b_amount: 'ยอดเงิน', b_vat: 'VAT ของยอดนี้', vatAdd: 'ก่อน VAT', vatIncl: 'รวม VAT', vatNone: 'ไม่มี VAT',
+      b_type: 'ประเภทเงินได้', b_ewht: 'วิธีนำส่งภาษีหัก ณ ที่จ่าย', ewhtNo: 'ปกติ', b_contract: 'มูลค่าสัญญาก่อน VAT', b_date: 'วันที่จ่าย',
+      w_none: 'ไม่หัก (เช่น ซื้อสินค้า)', w_rent: 'ค่าเช่า', w_professional: 'ค่าวิชาชีพ', w_hire: 'จ้างทำของ', w_service: 'ค่าบริการ', w_promo: 'รางวัล/ส่วนลดส่งเสริมการขาย', w_ads: 'ค่าโฆษณา', w_transport: 'ค่าขนส่ง',
+      bTransfer: 'ยอดโอนจริง', bWht: 'ภาษีที่หัก', bBase: 'ยอดก่อน VAT', bTotal: 'ยอดรวม VAT', bRate: '{r}%',
+      bBelow: 'สัญญาไม่ถึง {v} ไม่ต้องหัก', bVatExpired: 'VAT {r}% มีผลถึง {d} — วันที่เลือกใช้อัตราตามกฎหมาย {s}%', bEwhtOut: 'e-Withholding Tax {r}% ใช้ได้ {a} – {b} — วันที่เลือกใช้อัตราปกติ',
+      srcSalary: 'เงินเดือน',
       cardIncome: 'เงินได้', projRecorded: 'ที่บันทึก', projYear: 'ทั้งปี (ประมาณ)', catTitle: 'หมวดรายได้ใน budget',
       cardFamily: 'ส่วนตัวและครอบครัว', cardInsurance: 'ประกัน', cardFunds: 'กองทุนและการออม', cardOther: 'อื่นๆ และเงินบริจาค',
       cardSummary: 'สรุปการคำนวณ', cardRetire: 'กลุ่มเกษียณ', cardBrackets: 'ขั้นภาษี', cardSim: 'ซื้อเพิ่มก่อนสิ้นปี', btnClear: 'ล้าง',
@@ -63,7 +74,16 @@
       alertMin: 'ใช้ภาษีขั้นต่ำ {v} เพราะสูงกว่าภาษีตามขั้น', alertRules: 'โหลดกฎภาษีไม่ได้'
     },
     en: {
-      title: 'Personal Income Tax', tabCalc: 'Income & deductions', tabSim: 'What if I buy more',
+      title: 'Personal Income Tax', tabCalc: 'Income & deductions', tabSim: 'What if I buy more', tabNet: 'Take-home pay', tabBiz: 'VAT / withholding',
+      cardSalary: 'Salary', n_salary: 'Monthly salary', n_sso: 'Social security (s.33)', ssoOn: 'Deduct', ssoOff: 'None',
+      n_ded: 'Deductions used for tax', dedFilled: 'As filled in', dedBasic: 'Personal only',
+      nNet: 'Take-home pay', nPerYear: '{v} per year', nSso: 'Social security', nSsoBase: 'Wage base {v}', nTax: 'Monthly tax (est.)', nSsoYear: 'Social security, full year', nTaxYear: 'Tax, full year',
+      cardBiz: 'Payment', b_amount: 'Amount', b_vat: 'VAT on this amount', vatAdd: 'Before VAT', vatIncl: 'Incl. VAT', vatNone: 'No VAT',
+      b_type: 'Income type', b_ewht: 'Withholding filing', ewhtNo: 'Standard', b_contract: 'Contract before VAT', b_date: 'Payment date',
+      w_none: 'None (e.g. goods)', w_rent: 'Rent', w_professional: 'Professional fee', w_hire: 'Hire of work', w_service: 'Service', w_promo: 'Sales promotion prize/discount', w_ads: 'Advertising', w_transport: 'Transport',
+      bTransfer: 'Amount to transfer', bWht: 'Tax withheld', bBase: 'Before VAT', bTotal: 'Including VAT', bRate: '{r}%',
+      bBelow: 'Contract under {v}, nothing to withhold', bVatExpired: 'The {r}% VAT rate runs to {d}. The statutory {s}% applies on this date', bEwhtOut: 'The {r}% e-Withholding rate covers {a} – {b}. Standard rates apply on this date',
+      srcSalary: 'salary',
       cardIncome: 'Income', projRecorded: 'Recorded', projYear: 'Full year (est.)', catTitle: 'Budget income categories',
       cardFamily: 'Personal & family', cardInsurance: 'Insurance', cardFunds: 'Funds & savings', cardOther: 'Other & donations',
       cardSummary: 'Calculation', cardRetire: 'Retirement group', cardBrackets: 'Tax brackets', cardSim: 'Buy more before year end', btnClear: 'Clear',
@@ -138,10 +158,10 @@
   var SIM_KEYS = ['rmf', 'thaiEsg', 'annuity', 'lifeIns', 'healthIns', 'parentsHealth', 'nsf', 'donationEdu', 'donation'];
   var CAT_TYPES = ['salary', 'service', 'other', 'none'];
   var CAT_LABEL = { salary: 'catSalary', service: 'catService', other: 'catOther', none: 'catNone' };
-  var SRC_LABEL = { budget: 'srcBudget', ins: 'srcIns', fund: 'srcFund', receipts: 'srcReceipts' };
+  var SRC_LABEL = { budget: 'srcBudget', ins: 'srcIns', fund: 'srcFund', receipts: 'srcReceipts', salary: 'srcSalary' };
 
   /* ══════ สถานะ ══════ */
-  var years = [], rules = {}, ui = loadUi();
+  var years = [], rules = {}, sso = null, biz = null, extraReady = false, ui = loadUi();
   function loadUi() {
     var u = null;
     try { u = JSON.parse(localStorage.getItem(UI_KEY) || 'null'); } catch (e) {}
@@ -157,6 +177,7 @@
     if (!isObj(d)) d = {};
     if (!isObj(d.v)) d.v = {};
     if (!isObj(d.sim)) d.sim = {};
+    if (!isObj(d.net)) d.net = {};
     return d;
   }
   function saveYearData(d) {
@@ -173,11 +194,13 @@
   }
   function catType(map, id) { return CAT_TYPES.indexOf(map[id]) >= 0 ? map[id] : id === 'cat-salary' ? 'salary' : 'none'; }
 
+  function zeros() { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; }
+
   function budgetIncome() {
     var recs = rd(REC_KEY, []), cats = rd(CAT_KEY, []), map = catMap(), y = String(adYear());
     if (!Array.isArray(recs)) recs = [];
     if (!Array.isArray(cats)) cats = [];
-    var out = { salary: 0, service: 0, other: 0, cats: [] }, byCat = {}, lastMonth = 0;
+    var out = { salary: 0, service: 0, other: 0, cats: [], months: zeros() }, byCat = {}, lastMonth = 0;
     recs.forEach(function (r) {
       if (!r || r.type !== 'income' || typeof r.date !== 'string' || r.date.slice(0, 4) !== y) return;
       var amt = Number(r.amount) || 0;
@@ -185,10 +208,18 @@
       var tt = catType(map, r.categoryId);
       if (tt === 'none') return;
       out[tt] += amt;
-      if (tt === 'salary') lastMonth = Math.max(lastMonth, parseInt(r.date.slice(5, 7), 10) || 0);
+      if (tt === 'salary') {
+        var mo = parseInt(r.date.slice(5, 7), 10) || 0;
+        lastMonth = Math.max(lastMonth, mo);
+        if (mo >= 1 && mo <= 12) out.months[mo - 1] += amt;
+      }
     });
     // ทั้งปี (ประมาณ): เงินเดือนเฉลี่ยต่อเดือนถึงเดือนล่าสุดที่บันทึก × 12 — เฉพาะ 40(1) ที่เข้าเป็นประจำ
-    if (ui.proj && isCurrentYear() && lastMonth > 0 && lastMonth < 12) out.salary = out.salary / lastMonth * 12;
+    out.monthly = lastMonth > 0 ? out.months[lastMonth - 1] : 0; // เงินเดือนเดือนล่าสุด → แท็บเงินเดือนสุทธิ
+    if (ui.proj && isCurrentYear() && lastMonth > 0 && lastMonth < 12) {
+      out.salary = out.salary / lastMonth * 12;
+      out.months = zeros().map(function () { return out.salary / 12; });
+    }
     var seen = {};
     cats.forEach(function (c) {
       if (!c || c.type !== 'income') return;
@@ -243,7 +274,7 @@
   }
 
   /** ค่าที่ดึงมา { key: { v, src } } */
-  function pulled() {
+  function pulled(d) {
     var p = {}, b = budgetIncome();
     function set(k, v, src) { if (v > 0) p[k] = { v: Math.round(v * 100) / 100, src: src }; }
     set('salary', b.salary, 'budget'); set('service', b.service, 'budget'); set('other', b.other, 'budget');
@@ -256,6 +287,13 @@
     set('rmf', f.rmf, 'fund'); set('ssf', f.ssf, 'fund'); set('thaiEsg', f.thaiEsg, 'fund');
     var rt = receiptTags();
     Object.keys(rt).forEach(function (k) { set(k, rt[k], 'receipts'); });
+    /* ประกันสังคมจากเงินเดือน: ช่องเงินเดือนทั้งปีที่พิมพ์ ÷ 12 > รายเดือนใน budget > เงินเดือนที่พิมพ์ในแท็บเงินเดือนสุทธิ */
+    var annual = typedNum(d.v.salary), mine = typedNum(d.net.salary);
+    if (sso && !d.net.noSso) {
+      var each = annual != null ? annual / 12 : b.salary > 0 ? null : mine;
+      set('socialSecurity', C.ssoYear(sso, each == null ? b.months : zeros().map(function () { return each; }), adYear()), 'salary');
+    }
+    p._monthly = annual != null ? Math.round(annual / 12 * 100) / 100 : b.monthly;
     p._cats = b.cats;
     return p;
   }
@@ -350,9 +388,9 @@
     $('txKpi').innerHTML = html;
     var alerts = [];
     if (res.minTaxApplied) alerts.push(callout('info', t('alertMin', { v: baht(res.minTax) })));
-    $('txAlerts').innerHTML = alerts.join('');
-    $('txAlerts').hidden = !alerts.length;
+    setAlerts(alerts);
   }
+  function setAlerts(list) { $('txAlerts').innerHTML = list.join(''); $('txAlerts').hidden = !list.length; }
 
   function kvRow(k, v, cls, kcls) { return '<div class="k' + (kcls ? ' ' + kcls : '') + '">' + k + '</div><div class="v' + (cls ? ' ' + cls : '') + '">' + v + '</div>'; }
   function renderSummary(res) {
@@ -456,26 +494,102 @@
     } else badge.hidden = true;
   }
 
+  /* ══════ เงินเดือนสุทธิ / VAT + หัก ณ ที่จ่าย — ใช้ #txKpi, #txAlerts ร่วมกัน วาดเฉพาะตอนแท็บนั้นเปิด ══════ */
+  function ymd(d) { var p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+  function press(box, attr, val) {
+    [].forEach.call($(box).querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === val)); });
+  }
+  function setVal(id, v) { var el = $(id); if (el !== document.activeElement) el.value = v != null ? v : ''; }
+  /** ไฟล์กฎของแท็บโหลดไม่ได้ → แจ้งแทนผล */
+  function noRules(tab, kv) {
+    $(kv).innerHTML = '';
+    if (ui.tab !== tab) return;
+    $('txKpi').innerHTML = '';
+    setAlerts(extraReady ? [callout('err', t('alertRules'))] : []);
+  }
+
+  function renderNet(d, pl, inp) {
+    press('txnSso', 'data-sso', d.net.noSso ? '0' : '1');
+    press('txnDed', 'data-ded', d.net.basic ? 'basic' : 'filled');
+    setVal('txn_salary', d.net.salary);
+    $('txn_salary').placeholder = fmt(pl._monthly || 0, pl._monthly % 1 ? 2 : 0);
+    if (!sso) return noRules('net', 'txnKv');
+    var typed = typedNum(d.net.salary);
+    var r = C.netPay(R(), sso, {
+      monthly: typed != null ? typed : pl._monthly, noSso: !!d.net.noSso, deductions: d.net.basic ? {} : inp,
+      date: isCurrentYear() ? ymd(new Date()) : adYear() + '-12-31'
+    });
+    $('txnKv').innerHTML = kvRow(t('n_salary'), baht(r.monthly)) + kvRow(t('nSso'), '−' + baht(r.sso), '', 'sub') + kvRow(t('nTax'), '−' + baht(r.tax), '', 'sub') +
+      '<div class="sep"></div>' + kvRow(t('nNet'), baht(r.net), 'total') + kvRow(t('nSsoYear'), baht(r.ssoYear)) + kvRow(t('nTaxYear'), baht(r.taxYear));
+    if (ui.tab !== 'net') return;
+    $('txKpi').innerHTML = kpi(t('nNet'), baht(r.net), '', t('nPerYear', { v: baht(r.net * 12) }), true) +
+      kpi(t('nSso'), baht(r.sso), '', r.ssoBase ? t('nSsoBase', { v: baht(r.ssoBase) }) : '') + kpi(t('nTax'), baht(r.tax), '', t('nPerYear', { v: baht(r.taxYear) }));
+    setAlerts([]);
+  }
+
+  function bizUi() { if (!isObj(ui.biz)) ui.biz = {}; return ui.biz; }
+  function buildBiz() {
+    var keys = ['none'].concat(biz ? biz.wht.map(function (w) { return w.key; }) : []);
+    $('txb_type').innerHTML = keys.map(function (k) {
+      var w = biz && biz.wht.filter(function (x) { return x.key === k; })[0];
+      return '<option value="' + k + '">' + esc(t('w_' + k)) + (w ? ' ' + pct(w.rate) + '%' : '') + '</option>';
+    }).join('');
+    if (!$('txb_date').value) $('txb_date').value = ymd(new Date());
+  }
+  function renderBiz() {
+    var b = bizUi(), mode = b.vat === 'incl' || b.vat === 'none' ? b.vat : 'add';
+    press('txbVat', 'data-vat', mode);
+    press('txbEwht', 'data-ewht', b.ewht ? '1' : '0');
+    setVal('txb_amount', b.amount); setVal('txb_contract', b.contract);
+    if (!biz) return noRules('biz', 'txbKv');
+    var type = biz.wht.some(function (w) { return w.key === b.type; }) ? b.type : 'none';
+    $('txb_type').value = type;
+    var r = C.bizPay(biz, { amount: b.amount, vat: mode, type: type, ewht: !!b.ewht, contract: b.contract, date: $('txb_date').value || ymd(new Date()) });
+    $('txb_contract').placeholder = fmt(r.base, r.base % 1 ? 2 : 0);
+    $('txbKv').innerHTML = kvRow(t('bBase'), baht(r.base)) + (mode === 'none' ? '' : kvRow('VAT ' + pct(r.vatRate) + '%', '+' + baht(r.vat), '', 'sub') + kvRow(t('bTotal'), baht(r.total))) +
+      (type === 'none' ? '' : kvRow(t('bWht') + (r.belowMin ? '' : ' ' + pct(r.whtRate) + '%'), '−' + baht(r.wht), '', 'sub')) +
+      '<div class="sep"></div>' + kvRow(t('bTransfer'), baht(r.transfer), 'total');
+    if (ui.tab !== 'biz') return;
+    $('txKpi').innerHTML = kpi(t('bTransfer'), baht(r.transfer), '', '', true) +
+      kpi('VAT', baht(r.vat), '', mode === 'none' ? '' : t('bRate', { r: pct(r.vatRate) })) +
+      kpi(t('bWht'), baht(r.wht), '', type === 'none' || r.belowMin ? '' : t('bRate', { r: pct(r.whtRate) }));
+    var day = function (s) { return fmtDate(parseYmd(s)); }, al = [];
+    if (r.belowMin) al.push(callout('info', t('bBelow', { v: baht(biz.whtMin.amount) })));
+    if (r.vatExpired) al.push(callout('warn', t('bVatExpired', { r: pct(biz.vat.rate), d: day(biz.vat.to), s: pct(biz.vat.statutoryRate) })));
+    if (r.ewhtOut) al.push(callout('warn', t('bEwhtOut', { r: pct(biz.ewht.rate), a: day(biz.ewht.from), b: day(biz.ewht.to) })));
+    setAlerts(al);
+  }
+
   /* ══════ รวม ══════ */
   function render() {
     if (!R()) return;
-    var d = yearData(), pl = pulled(), inp = inputs(d, pl), res = C.compute(R(), inp);
+    var d = yearData(), pl = pulled(d), inp = inputs(d, pl), res = C.compute(R(), inp);
     renderYearSeg();
     fillForm(d, pl);
     renderCats(pl);
     renderFieldNotes(d, pl, res);
-    renderKpi(res);
     renderSummary(res);
     renderSim(d, inp, res);
+    renderNet(d, pl, inp);
+    renderBiz();
+    if (ui.tab !== 'net' && ui.tab !== 'biz') renderKpi(res);
   }
-  function rebuild() { buildForm(); buildSim(); render(); }
+  function rebuild() { buildForm(); buildSim(); buildBiz(); render(); }
   function refresh() { render(); }
 
+  var TABS = ['calc', 'sim', 'net', 'biz'];
+  function hashTab() { var h = location.hash.slice(1); return TABS.indexOf(h) >= 0 ? h : null; }
   function showTab(tab) {
-    if (tab !== 'sim') tab = 'calc';
+    if (TABS.indexOf(tab) < 0) tab = 'calc';
     ui.tab = tab;
-    [].forEach.call(document.querySelectorAll('#txTabs .tab'), function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === tab)); });
+    [].forEach.call(document.querySelectorAll('#txTabs .tab'), function (b) {
+      var on = b.getAttribute('data-tab') === tab, box = b.parentNode;
+      b.setAttribute('aria-selected', String(on));
+      if (on) box.scrollLeft = b.offsetLeft - box.offsetLeft - (box.clientWidth - b.offsetWidth) / 2; // จอแคบ: แท็บที่เปิดอยู่ต้องมองเห็น
+    });
     [].forEach.call(document.querySelectorAll('.tx-page [data-panel]'), function (p) { p.hidden = p.getAttribute('data-panel') !== tab; });
+    $('txYear').hidden = tab === 'biz'; // VAT/หัก ณ ที่จ่ายขึ้นกับวันที่จ่าย ไม่ใช่ปีภาษี
+    render();
   }
 
   function onFormInput(e) {
@@ -526,6 +640,25 @@
     });
     $('txSimClear').addEventListener('click', function () { var d = yearData(); d.sim = {}; saveYearData(d); render(); });
 
+    function onNet(fn) { var d = yearData(); fn(d.net); saveYearData(d); render(); }
+    $('txn_salary').addEventListener('input', function () { var v = this.value; onNet(function (n) { if (v === '') delete n.salary; else n.salary = v; }); });
+    $('txnSso').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sso]'); if (!b) return;
+      onNet(function (n) { if (b.getAttribute('data-sso') === '1') delete n.noSso; else n.noSso = 1; });
+    });
+    $('txnDed').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ded]'); if (!b) return;
+      onNet(function (n) { if (b.getAttribute('data-ded') === 'filled') delete n.basic; else n.basic = 1; });
+    });
+    function onBiz(fn) { fn(bizUi()); saveUi(); render(); }
+    $('txbForm').addEventListener('input', function (e) {
+      var k = e.target.getAttribute('data-biz');
+      if (k) onBiz(function (b) { b[k] = e.target.value; });
+      else if (e.target.id === 'txb_date') render();
+    });
+    $('txbVat').addEventListener('click', function (e) { var b = e.target.closest('[data-vat]'); if (b) onBiz(function (u) { u.vat = b.getAttribute('data-vat'); }); });
+    $('txbEwht').addEventListener('click', function (e) { var b = e.target.closest('[data-ewht]'); if (b) onBiz(function (u) { u.ewht = b.getAttribute('data-ewht') === '1'; }); });
+
     var RELEVANT = /^(budget:|tanot:insurance:|tanot:invest:thaifund$|tanot:receipts:|tanot:tax:)/;
     if (TD && TD.onChange) TD.onChange(function (keys) {
       if (!keys.length || keys.some(function (k) { return RELEVANT.test(k); })) render();
@@ -542,15 +675,19 @@
 
   function init() {
     applyStaticI18n();
-    showTab(/^#sim$/.test(location.hash) ? 'sim' : ui.tab); // tax.html#sim = แท็บ "ถ้าซื้อเพิ่ม" (ลิงก์จาก invest-fund.html)
+    showTab(hashTab() || ui.tab); // tax.html#sim = แท็บ "ถ้าซื้อเพิ่ม" (ลิงก์จาก invest-fund.html)
     bind();
-    window.addEventListener('hashchange', function () { if (/^#sim$/.test(location.hash)) showTab('sim'); else if (/^#calc$/.test(location.hash)) showTab('calc'); });
+    window.addEventListener('hashchange', function () { if (hashTab()) showTab(hashTab()); });
+    var extras = Promise.all([
+      getJSON('tax-rules/sso.json').then(function (r) { sso = r; }, function () {}),
+      getJSON('tax-rules/biz-2569.json').then(function (r) { biz = r; }, function () {})
+    ]).then(function () { extraReady = true; });
     getJSON('tax-rules/index.json').then(function (idx) {
       var ys = (idx && idx.years || []).filter(function (y) { return isFinite(y); });
       return Promise.all(ys.map(function (y) {
         return getJSON('tax-rules/' + y + '.json').then(function (r) { rules[y] = r; return y; }, function () { return null; });
       }));
-    }).then(function (ys) {
+    }).then(function (ys) { return extras.then(function () { return ys; }); }).then(function (ys) {
       years = ys.filter(function (y) { return y != null; }).sort(function (a, b) { return a - b; });
       if (!years.length) throw new Error('no rules');
       if (years.indexOf(ui.year) < 0) ui.year = C.defaultTaxYear(new Date(), years);
