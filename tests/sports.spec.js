@@ -304,6 +304,19 @@ test('ผิวไหล่กับคอไม่แยกและน้ำ�
   expect(r.length).toBeGreaterThan(1); r.forEach((q) => { expect(q.gap, JSON.stringify(r)).toBeLessThan(.02); expect(q.jump, JSON.stringify(r)).toBeLessThan(/skin/.test(q.k) ? 37 : 48); }); expect(errors).toEqual([]);
 });
 
+test('หมุนตัว: หัวหันนำ อกตาม สะโพกตามหลังสุด ไม่หันทันที · ตีอยู่หันทันจังหวะ · กอดรัดหันพร้อมกัน', async ({ page }) => {
+  const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), T = M.T, q = new T.Quaternion(), f = (g) => { const v = new T.Vector3(0, 0, 1).applyQuaternion(g.getWorldQuaternion(q)); return Math.atan2(v.x, v.z) * 180 / Math.PI; };
+    await M.bodyReady(); const make = () => { const a = new M.Athlete(M.kitOf('boxing', 'a')); a.x = a.z = 0; a.yaw = 0; for (let i = 0; i < 30; i++) a.step(1 / 60, 'idle'); return a; }, at = (a) => { const s = f(a.root); return [s, f(a.spine), f(a.head)]; };
+    const a = make(), b0 = at(a); a.yaw = 120; const L = []; for (let i = 0; i < 60; i++) { a.step(1 / 60, 'idle'); L.push(at(a).map((v, k) => v - b0[k])); }
+    const h = make(); h.yaw = 120; h.play('jab'); for (let i = 0; i < 9; i++) h.step(1 / 60, 'idle'); const g = make(); g.tw = {}; g.yaw = 120; g.step(1 / 60, 'idle'); const slow = make(); slow.yaw = 120; let max = 0; for (let i = 0; i < 40; i++) { slow.step(1 / 15, 'idle'); max = Math.max(max, ...at(slow)); }
+    return { first: L[0], mid: L[7], end: L[59], hit: f(h.root), tw: f(g.root), max };
+  });
+  expect(r.first[0]).toBeLessThan(15); expect(r.mid[1]).toBeGreaterThan(r.mid[0] + 8); expect(r.mid[2]).toBeGreaterThan(r.mid[1] + 8);
+  r.end.forEach((v) => expect(Math.abs(v - 120)).toBeLessThan(4)); expect(Math.abs(r.hit - 120)).toBeLessThan(6); expect(Math.abs(r.tw - 120)).toBeLessThan(.1); expect(r.max).toBeLessThan(126); expect(errors).toEqual([]);
+});
+
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
   const errors = await prepare(page); await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible();
   await page.locator('#playBtn').click(); await expect(page.locator('#gTitle')).toHaveText('ฟุตบอล'); await page.locator('[data-lv="2"]').click(); await page.locator('#gGo').click(); await expect(page.locator('.pl-score')).toBeVisible(); await expect(page.locator('#gPanel')).toBeHidden();

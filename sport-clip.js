@@ -1,6 +1,6 @@
 /* sport-clip.js — ตัวสร้าง/ตัวเล่นคลิปสอนกีฬา: ทุกอย่างเป็นฟังก์ชันของเวลา จึงหยุด เลื่อน และเปลี่ยนความเร็วได้เหมือนวิดีโอ
    บทของแต่ละคลิปอยู่ใน sport-clips-ball.js (ลูกบอล/ไม้) และ sport-clips-fight.js (ต่อสู้) · กฎ: docs/rules/sports.md */
-import { T, Athlete, makeBall, label3d, zone3d, ring3d, path3d, kitOf, POSES, MOVES, COURTS, REF, glide, gait, lerp, clamp, smooth } from './sport-3d.js';
+import { T, Athlete, makeBall, label3d, zone3d, ring3d, path3d, kitOf, POSES, MOVES, COURTS, REF, glide, gait, lerp, clamp, smooth, TURN } from './sport-3d.js';
 
 export const Y = '#ffd21f', RED = '#ff4d4d', BLUE = '#4da3ff', GREEN = '#35d07f', WHITE = '#ffffff';
 const N = POSES.idle.length;
@@ -38,7 +38,8 @@ class Act {
     else { const b = this.b2 || (this.b2 = new Array(N)); for (let j = 0; j < N; j++) b[j] = a[j]; b[2] += Math.sin(t * 2.4 + this.x) * 1.3; a = b; }
     let air = 0; this.jp.forEach((j) => { const u = (t - j[0]) / j[2] + .5; if (u > 0 && u < 1) air = Math.max(air, 4 * u * (1 - u) * j[1]); });
     this.sp.forEach((s) => { if (t > s[0] && t < s[1]) yaw += 360 * smooth((t - s[0]) / (s[1] - s[0])); });
-    this.a.set(a, x, z, yaw, air + (this.lift ? val(this.lift, t) : 0));
+    const y0 = val(this.yw, t), chest = this.lift ? 0 : clamp(val(this.yw, t + .07) - y0, -TURN.max[0], TURN.max[0]), head = this.lift ? 0 : clamp(val(this.yw, t + .18) - y0 - chest, -TURN.max[1], TURN.max[1]); // หัวหันก่อน อกตาม
+    this.a.set(a, x, z, yaw, air + (this.lift ? val(this.lift, t) : 0), chest, head);
   }
   /** ยกตัวค้าง (เช่น ตอนถูกทุ่มอยู่บนหลัง) */
   up(t, h, d) { if (!this.lift) this.lift = [{ t: 0, v: 0 }]; const l = this.lift[this.lift.length - 1]; this.lift.push({ t, v: l.v }, { t: t + (d || .2), v: h }); return this; }

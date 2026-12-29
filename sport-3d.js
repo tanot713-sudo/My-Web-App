@@ -210,6 +210,9 @@ export const SKINS = ['#d8a07a', '#c08a63', '#e0ac88', '#8d5a3b', '#ad7550'];
 export const HAIRS = ['#1b1512', '#20170f', '#15110f', '#261a12', '#1b1512'];
 
 const GRIP = [.0415, -.08, -.004, .8]; // แกนด้ามในกำมือขวา (ม.) + มุมเอียง ตรงกับท่าจับด้ามใน athlete-m.glb
+/* หมุนตัวแบบคนจริง (เทียบคลิป): หัวหันนำ อกตาม สะโพกกับเท้าตามหลังสุด · ความเร็วไล่ตาม [สะโพก, อก, หัว] (ต่อวินาที), มุมนำมากสุด [อกจากสะโพก, หัวจากอก] (องศา), เร่งกี่เท่าตอนกำลังตี (จังหวะโดนลูกต้องตรง) */
+export const TURN = { k: [13, 17, 26], max: [28, 42], hit: 3 };
+const turnTo = (d) => ((d + 540) % 360 + 360) % 360 - 180;
 export class Athlete {
   /** o: { f (หญิง), wear (ชื่อชุด), main, base (สีทีม/สีพื้น), skin, hair, gloves, tool:'tennis|badminton|tt', fist, helmet, cap, capKind, brim, band, shoe, size · kit/shorts = ย้อมชุดเดิม }
       ร่าง + เปลือกชุดหุ้มกระดูก (sport-human.js) · กลุ่มข้างล่างคือกระดูก · ของแข็ง (หมวก เข็มขัด ไม้) เกาะกระดูกตรงๆ */
@@ -241,12 +244,12 @@ export class Athlete {
     if (this.glb) puff(this, this.arms);
   }
   /** ใส่ค่าท่า (อาร์เรย์มุม) + วางให้แตะพื้น · ตั้ง this.hip = ความสูงเชิงกราน (ม.) เมื่อตัวไม่ได้ยืนบนพื้น (จักรยาน บาร์ ตีลังกา) */
-  set(a, x, z, yaw, air) {
+  set(a, x, z, yaw, air, chest, head) { // chest, head = อก/หัวหันนำกี่องศา (อกจากสะโพก, หัวจากอก)
     this.root.position.set(x, 0, z); this.root.rotation.y = yaw * R;
     this.tilt.rotation.set(a[0] * R, 0, a[1] * R);
     this.pel.rotation.y = a[25] * R; this.pel.position.set(a[26] / 100, 0, a[27] / 100); // w: สะโพกหมุน (องศา) + ถ่ายน้ำหนัก (ซม.) · เอว (s) บิดต่อจากสะโพก
-    this.spine.rotation.set(a[2] * R, a[4] * R, a[3] * R, 'YXZ');
-    this.neck.rotation.set(a[5] * .4 * R, a[6] * .5 * R, 0); this.head.rotation.set(a[5] * .6 * R, a[6] * .5 * R, 0);
+    this.spine.rotation.set(a[2] * R, (a[4] + (chest || 0)) * R, a[3] * R, 'YXZ'); const hy = (a[6] + (head || 0)) * .5 * R;
+    this.neck.rotation.set(a[5] * .4 * R, hy, 0); this.head.rotation.set(a[5] * .6 * R, hy, 0);
     const J = (g, i, s) => g.rotation.set(-a[i] * R, -s * a[i + 2] * R, s * a[i + 1] * R);
     J(this.arm.L.up, 7, 1); this.arm.L.el.rotation.x = -a[10] * R;
     J(this.arm.R.up, 11, -1); this.arm.R.el.rotation.x = -a[14] * R; this.arm.R.hand.rotation.set(this.cock - a[29] * R, a[28] * R, a[30] * R, 'YXZ'); // k: พลิกท่อนแขนขวา, หักข้อมือ, เอียงข้อมือ
@@ -276,12 +279,15 @@ export class Athlete {
     } else if (rest) { const k = 1 - Math.exp(-dt * 10); mix(this.cur, POSES[rest], k, this.cur); }
     const vx = this.vx || 0, vz = this.vz || 0, sp = Math.hypot(vx, vz);
     this.x += vx * dt; this.z += vz * dt;
-    let a = this.cur; this.gait = lerp(this.gait || 0, this.busy && !this.past ? 0 : Math.min(1, sp / 2.4), 1 - Math.exp(-dt * 12));
+    const Y = this.tw || this.hip != null || !this.yb || Math.hypot(this.x - this.root.position.x, this.z - this.root.position.z) > .8 ? (this.yb = [this.yaw, this.yaw, this.yaw, 0, 0, 0]) : this.yb; // กอดรัด/ลอยตัว/ย้ายที่ = หันทันที
+    TURN.k.forEach((k, i) => { k = Math.min(k * (this.busy ? TURN.hit : 1), .6 / Math.max(dt, .001)); Y[i + 3] += (turnTo(this.yaw - Y[i]) * k * k - 2 * k * Y[i + 3]) * dt; Y[i] += Y[i + 3] * dt; }); // ค่อยๆ เร่งแล้วค่อยๆ หยุด
+    const chest = clamp(turnTo(Y[1] - Y[0]), -TURN.max[0], TURN.max[0]), head = clamp(turnTo(Y[2] - Y[0]) - chest, -TURN.max[1], TURN.max[1]);
+    let a = this.cur; this.gait = lerp(this.gait || 0, this.busy && !this.past ? 0 : Math.max(Math.min(1, sp / 2.4), Math.min(.5, Math.abs(turnTo(this.yaw - Y[0])) / 120)), 1 - Math.exp(-dt * 12));
     this.cycle += dt * (2.2 + sp * 1.15) * 2; this.breath = (this.breath || Math.random() * 6) + dt * 2.4;
-    a = gait(a, this.cycle, this.gait * clamp(sp / 5, .45, 1), sp > 0 ? Math.cos(Math.atan2(vx, vz) - this.yaw * R) : 1, this._a);
+    a = gait(a, this.cycle, this.gait * clamp(sp / 5, .45, 1), sp > 0 ? Math.cos(Math.atan2(vx, vz) - Y[0] * R) : 1, this._a);
     if (!this.gait || this.gait < .3) { a = a === this._a ? a : Object.assign(this._a, a); a[2] += Math.sin(this.breath) * 1.4; }
     const sy = this.spin && this.q.length ? smooth(this.moveT / this.moveD) * this.spin : 0;
-    this.set(a, this.x, this.z, this.yaw + sy, this.air);
+    this.set(a, this.x, this.z, Y[0] + sy, this.air, chest, head);
   }
   hand(k, v) { return (v || new T.Vector3()).set(0, -.06, 0).applyMatrix4(this.arm[k || 'R'].hand.matrixWorld); }
   toolHead(v) { return (v || new T.Vector3()).set(0, this.tool ? this.tool.userData.head : -.06, 0).applyMatrix4(this.tool ? this.tool.matrixWorld : this.arm.R.hand.matrixWorld); }
