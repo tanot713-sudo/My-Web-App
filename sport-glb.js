@@ -192,6 +192,35 @@ const OPEN = [.6, .85, .1, 2, 20, 30];
 const NEAR = [.09, .03], AXIS = [.04, .13, .24, .32]; // AXIS = ช่วงที่ดึงเข้าแกน (ม. ตามแนวแขน)
 const SNUG = [.1, .15, .003]; // แขนเสื้อตอนยกแขนห่างแกนแขนเท่าท่าพัก [เริ่ม, เต็ม (ม. ตามแนวแขน), หลวมเพิ่มได้ (ม.)]
 function mix(out, at, h, x, e, t) { const g = at.map(([a, b, c, r]) => Math.exp(-((x - a) ** 2 + (e.y - b) ** 2 + (e.z - c) ** 2 + ((t - r) / Math.PI) ** 2) / NEAR[0])), f = ss(-.5, -.05, e.y) / (g.reduce((a, b) => a + b, 0) + NEAR[1]); g.forEach((v, k) => { out[k * 2 + h] = v * f; }); }
+/* สะบักของแขนเปล่า: นูนจริงบนแผ่นหลังและหมุนตามองศายกแขน (มุมล่างเลื่อนออกข้าง) · พิกัดท่าพัก x = ห่างกลางหลัง
+   BLADE = จุดของสะบักตอนแขนลง: มุมบน ต้นสันสะบัก มุมล่าง ใต้หัวไหล่ ปลายสันสะบัก · SPIN = [จุดหมุน x, y, เริ่มหมุนที่ยกแขน (องศา), หมุนต่อองศายก, หมุนมากสุด] · RISEB = สูง (ม.) [แผ่น, ขอบใน, ร่องข้างขอบใน, สันสะบัก, ร่องใต้ขอบล่าง] */
+const BLADE = [[.066, .452], [.062, .428], [.078, .318], [.140, .412], [.138, .462]], SPIN = [.108, .418, 30, .3, 38], RISEB = [.005, .004, .005, .0015, .004].map((v) => v * 1.8);
+const seg = (x, y, a, b) => { const ex = b[0] - a[0], ey = b[1] - a[1], n = Math.hypot(ex, ey), px = x - a[0], py = y - a[1], u = Math.max(0, Math.min(1, (px * ex + py * ey) / (n * n))); return [Math.hypot(px - u * ex, py - u * ey), (ex * py - ey * px) / n]; }, bell = (d, w) => Math.exp(-d * d / (2 * w * w));
+function blade(deg) { // → ความสูงของสะบักที่ (x, y) เมื่อยกแขน deg องศา
+  const r = Math.max(0, Math.min(SPIN[4], (deg - SPIN[2]) * SPIN[3])) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), [A, M, I, G, S] = BLADE.map(([x, y]) => { x -= SPIN[0]; y -= SPIN[1]; return [SPIN[0] + x * c - y * s, SPIN[1] + x * s + y * c]; });
+  return (x, y) => { const [d, k] = seg(x, y, A, I), [e, j] = seg(x, y, I, G), [f] = seg(x, y, M, S), [, t] = seg(x, y, S, A), inn = Math.min(k, j, t * .5), h = RISEB[0] * ss(-.012, .014, inn) + RISEB[1] * bell(d, .009) - RISEB[2] * bell(Math.hypot(Math.max(0, d - Math.abs(k)), k + .017), .009) + RISEB[3] * bell(f, .016) - RISEB[4] * bell(Math.hypot(Math.max(0, e - Math.abs(j)), j + .016), .009); return h * ss(.012, .035, x) * (1 - ss(.145, .175, x)) * ss(.24, .28, y) * (1 - ss(.45, .495, y)); };
+}
+/* ตาข่ายแผ่นหลังห่างจุดละ ~2.4 ซม. → แบ่งขอบครึ่งหนึ่งเฉพาะแผ่นหลัง (สามเหลี่ยมข้างเคียงแบ่งตาม จึงไม่มีรอยแยก) */
+function refine(g) {
+  const P = g.attributes.position, I = g.index.array, on = (i) => Math.abs(P.getX(i)) < .185 && P.getY(i) > .22 && P.getY(i) < .52 && P.getZ(i) < -.03, z = Array.from({ length: P.count }, (_, i) => on(i)), mid = new Map(), pair = [], out = [], n = P.count;
+  const m = (a, b) => { if (!z[a] || !z[b]) return -1; const k = Math.min(a, b) * n + Math.max(a, b); let v = mid.get(k); if (v === undefined) { mid.set(k, v = n + pair.length); pair.push([a, b]); } return v; };
+  for (let t = 0; t < I.length; t += 3) { let a = I[t], b = I[t + 1], c = I[t + 2]; for (let r = 0; r < 2 && !(m(a, b) >= 0 && (m(b, c) >= 0 || m(c, a) < 0)); r++) [a, b, c] = [b, c, a]; const x = m(a, b), y = m(b, c), w = m(c, a); if (x < 0) out.push(a, b, c); else if (y < 0) out.push(a, x, c, x, b, c); else if (w < 0) out.push(a, x, c, x, y, c, x, b, y); else out.push(a, x, w, x, b, y, w, y, c, x, y, w); }
+  const grow = (A) => { const s = A.itemSize, B = new Float32Array((n + pair.length) * s); for (let i = 0; i < n; i++) for (let k = 0; k < s; k++) B[i * s + k] = A.getComponent(i, k); pair.forEach(([a, b], i) => { for (let k = 0; k < s; k++) B[(n + i) * s + k] = (A.getComponent(a, k) + A.getComponent(b, k)) / 2; }); return new T.BufferAttribute(B, s); };
+  const J = g.attributes.skinIndex, W = g.attributes.skinWeight, X = new Uint16Array((n + pair.length) * 4), Y = new Float32Array((n + pair.length) * 4), bone = (o, f, i) => { for (let k = 0; k < 4; k++) { const w = W.getComponent(i, k); if (w) o[J.getComponent(i, k)] = (o[J.getComponent(i, k)] || 0) + w * f; } };
+  for (let i = 0; i < n + pair.length; i++) { const o = {}; if (i < n) bone(o, 1, i); else pair[i - n].forEach((j) => bone(o, .5, j)); const L = Object.entries(o).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 4), q = L.reduce((a, b) => a + b[1], 0) || 1; L.forEach(([b, w], k) => { X[i * 4 + k] = b; Y[i * 4 + k] = w / q; }); }
+  ['position', 'normal', 'uv', 'pull'].forEach((k) => g.setAttribute(k, grow(g.attributes[k]))); g.setAttribute('skinIndex', new T.BufferAttribute(X, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(Y, 4)); g.morphAttributes.position = g.morphAttributes.position.map(grow); g.setIndex(new T.BufferAttribute(new Uint32Array(out), 1));
+}
+function scapula(g, at) {
+  refine(g); refine(g); const P = g.attributes.position, N = g.attributes.normal, I = g.index.array, n = P.count, key = new Map(), id = new Int32Array(n), Q = P.array.slice(), M = g.morphAttributes; let c = 0;
+  for (let i = 0; i < n; i++) { const k = [0, 1, 2].map((q) => Math.round(Q[i * 3 + q] * 1e4)).join(); if (!key.has(k)) key.set(k, c++); id[i] = key.get(k); }
+  const zone = []; for (let i = 0; i < n; i++) if (Math.abs(Q[i * 3]) < .19 && Q[i * 3 + 1] > .2 && Q[i * 3 + 1] < .54 && Q[i * 3 + 2] < -.03) zone.push(i); const inz = new Uint8Array(n); zone.forEach((i) => { inz[i] = 1; });
+  const tri = []; for (let t = 0; t < I.length; t += 3) if (inz[I[t]] && inz[I[t + 1]] && inz[I[t + 2]]) tri.push(t);
+  const high = (deg) => { const f = blade(deg), h = new Float32Array(n); zone.forEach((i) => { h[i] = f(Math.abs(Q[i * 3]), Q[i * 3 + 1]); }); return h; }, a = new T.Vector3(), b = new T.Vector3(), d = new T.Vector3();
+  const face = (h) => { const F = new Float32Array(c * 3), v = (o, i) => o.set(Q[i * 3] + N.getX(i) * h[i], Q[i * 3 + 1] + N.getY(i) * h[i], Q[i * 3 + 2] + N.getZ(i) * h[i]); tri.forEach((t) => { v(a, I[t]); v(b, I[t + 1]).sub(a); v(d, I[t + 2]).sub(a); b.cross(d); for (let k = 0; k < 3; k++) { const j = id[I[t + k]] * 3; F[j] += b.x; F[j + 1] += b.y; F[j + 2] += b.z; } }); for (let j = 0; j < c * 3; j += 3) { const l = Math.hypot(F[j], F[j + 1], F[j + 2]) || 1; F[j] /= l; F[j + 1] /= l; F[j + 2] /= l; } return F; };
+  const flat = face(new Float32Array(n)), h0 = high(0), n0 = face(h0), N0 = N.array.slice(); M.normal = M.position.map(() => new T.BufferAttribute(new Float32Array(n * 3), 3));
+  at.forEach((e, k) => { const h = high(Math.acos(Math.max(-1, Math.min(1, -e[1]))) * 180 / Math.PI), f = face(h); zone.forEach((i) => { const s = Q[i * 3] > 0 ? 0 : 1, D = M.position[k * 2 + s].array, E = M.normal[k * 2 + s].array; for (let q = 0; q < 3; q++) { D[i * 3 + q] += N0[i * 3 + q] * (h[i] - h0[i]); E[i * 3 + q] = f[id[i] * 3 + q] - n0[id[i] * 3 + q]; } }); });
+  zone.forEach((i) => { a.set(0, 0, 0).fromArray(N0, i * 3); P.setXYZ(i, Q[i * 3] + a.x * h0[i], Q[i * 3 + 1] + a.y * h0[i], Q[i * 3 + 2] + a.z * h0[i]); N.setXYZ(i, ...[0, 1, 2].map((q) => N0[i * 3 + q] + n0[id[i] * 3 + q] - flat[id[i] * 3 + q])); });
+}
 export function puff(a, meshes) {
   const todo = []; meshes.forEach((m) => { const L = m.userData.lod; if (!L.hi.morphAttributes.position) todo.push({ g: L.hi, lo: L.lo, m }); const S = L.hi.attributes.pull.getX(0) > 0 ? CLOTH : BARE; let x = a.glb.mix.find((x) => x[0] === S); if (!x) a.glb.mix.push(x = [S, new Array(S.p.length * 2).fill(0)]); m.morphTargetInfluences = x[1]; });
   if (!todo.length) return; const c = new Array(a.cur.length).fill(0);
@@ -233,10 +262,10 @@ export function puff(a, meshes) {
       use.forEach((j) => { zone[j] *= amt; if (zone[j]) K[j] = 1; }); for (let r = 0; r < OPEN[5]; r++) { relax(zone, .6); relax(zone, -.62); } } }
     const D = new Float32Array(N * 3); for (let j = 0; j < N; j++) { if (!K[j]) continue; A.elements = inv[j]; v.set(X[j * 3] - X0[j * 3], X[j * 3 + 1] - X0[j * 3 + 1], X[j * 3 + 2] - X0[j * 3 + 2]).applyMatrix3(A).toArray(D, j * 3); } return D; });
     const put = (g, Ds) => { const P = g.attributes.position; g.morphAttributes.position = Ds.flatMap((D) => [1, -1].map((l) => { const E = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) if (P.getX(i) * l > 0) for (let k = 0; k < 3; k++) E[i * 3 + k] = D(i, k); return new T.BufferAttribute(E, 3); })); g.morphTargetsRelative = true; };
-    put(g, Ds.map((D) => (i, k) => D[id[i] * 3 + k])); if (lo === g) return;
+    put(g, Ds.map((D) => (i, k) => D[id[i] * 3 + k])); if (bare) scapula(g, L0.at); if (lo === g) return;
     const L = lo.attributes.position, near = [], Fs = Ds.map(() => new Float32Array(L.count * 3)); for (let j = 0; j < N; j++) if (Math.abs(P.getX(rep[j])) > .05 && P.getY(rep[j]) > .2) near.push(j); // แบบหยาบจุดห่างเกินกว่าจะวัดขอบ → เฉลี่ยระยะขยับจากจุดของแบบละเอียดในรัศมี 2.5 ซม.
     for (let i = 0; i < L.count; i++) { const x = L.getX(i), y = L.getY(i), z = L.getZ(i); if (Math.abs(x) < .05 || y < .2) continue; let m = 0; near.forEach((j) => { const q = rep[j], d = (P.getX(q) - x) ** 2 + (P.getY(q) - y) ** 2 + (P.getZ(q) - z) ** 2; if (d > .000625) return; const f = 1 / (d + 1e-5); m += f; Fs.forEach((F, q) => { for (let k = 0; k < 3; k++) F[i * 3 + k] += Ds[q][j * 3 + k] * f; }); }); if (m) Fs.forEach((F) => { for (let k = 0; k < 3; k++) F[i * 3 + k] /= m; }); }
-    put(lo, Fs.map((F) => (i, k) => F[i * 3 + k]));
+    put(lo, Fs.map((F) => (i, k) => F[i * 3 + k])); if (bare) lo.morphAttributes.normal = lo.morphAttributes.position.map((A) => new T.BufferAttribute(new Float32Array(A.count * 3), 3));
   });
 }
 
