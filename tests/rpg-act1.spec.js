@@ -231,3 +231,39 @@ for (const [mode, use] of /** @type {[string, any][]} */ ([
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('นิยายภาษาอังกฤษ จอ iPhone 844×390', () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  test('ทุกบทไม่มีไทยหลุด ไม่ล้นจอ เลื่อนถึงท้าย · บทที่ 6 มีแต่ทางที่เลือก', async ({ page }) => {
+    test.setTimeout(120000);
+    /** @type {string[]} */ const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.addInitScript(() => localStorage.setItem('ome:lang', 'en'));
+    await page.goto('/rpg.html?debug=1'); await page.getByRole('button', { name: 'Create and play' }).click();
+    await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
+    const win = page.locator('.nv-win.open'), panel = page.locator('#t-panel');
+    for (const [flag, has, not] of [['ending_seal', 'rolled the stones', 'Blue light runs'], ['ending_use', 'Blue light runs', 'rolled the stones']]) {
+      await page.evaluate((f) => {
+        const D = /** @type {any} */ (window).__rpgDebug;
+        Object.assign(D.chars(), { level: 6, caveBest: 2, novelRead: [], questClaimed: ['q1_hunt', 'q8_forest', 'q6_snow', 'q7_desert'], story: { flags: { story_on: true, [f]: true } } }); D.panels.quest();
+      }, flag);
+      await panel.locator('button').filter({ hasText: 'Story ●' }).tap(); await panel.locator('button').filter({ hasText: 'Read the novel ●' }).tap();
+      const check = async (/** @type {string} */ at) => {
+        const m = await win.evaluate((e) => {
+          e.scrollTop = 1e6; const f = e.querySelector('.nv-foot'), p = e.querySelector('.nv-text p:last-child');
+          const cut = [...e.querySelectorAll('button, .g, h2, p')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').length;
+          return { thai: /[ก-๙]/.test(e.innerText + e.getAttribute('aria-label')), wide: e.scrollWidth - e.clientWidth, cut, clear: f && p ? f.getBoundingClientRect().top - p.getBoundingClientRect().bottom : 0 };
+        });
+        expect(m, at).toMatchObject({ thai: false, cut: 0 }); expect(m.wide, at).toBeLessThanOrEqual(0); expect(m.clear, at).toBeGreaterThanOrEqual(0);
+      };
+      await expect(win.locator('.hw-row')).toHaveCount(7); await check('สารบัญ'); await win.locator('[data-k="ch:0"]').tap();
+      for (let i = 0; i <= 6; i++) {
+        await expect(win.locator('h2')).toHaveText(i ? new RegExp('^' + i + '\\. ') : /^Prologue — /); await check('บท ' + i);
+        if (process.env.NOVEL_SHOT) { await win.evaluate((e) => { e.scrollTop = 0; }); await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `en-${flag}-${i}.png`) }); }
+        if (i < 6) await win.locator('[data-k=next]').tap();
+      }
+      await expect(win).toContainText(has); await expect(win).not.toContainText(not); await expect(win).toContainText('It stays dark for seven nights.');
+      await win.locator('[data-k=close]').tap(); await expect(win).toHaveCount(0);
+    }
+    expect(errors).toEqual([]);
+  });
+});

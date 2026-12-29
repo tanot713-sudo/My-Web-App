@@ -12,11 +12,13 @@ test("ไทยตรงกับ docs/rpg-novel.md บทนำถึงบท�
   const got = N.CHAPTERS.map((h) => [`## ${h.id === "0" ? "บทนำ — " : h.id + ". "}${h.title.th}`, ...h.text.map((p) => (p.when ? mark[p.when] : "") + p.th)].join("\n\n")).join("\n\n");
   assert.equal(got, want);
 });
-test("อังกฤษมีครบทุกย่อหน้า หรือยังไม่มีเลย (รอเจ้าของอนุมัติ) · ไม่มี = แสดงไทย", () => {
-  const all = N.CHAPTERS.flatMap((h) => [h.title, ...h.text]), en = all.filter((p) => p.en).length;
-  assert.ok(en === 0 || en === all.length, en + "/" + all.length);
-  N.CHAPTERS.forEach((h) => h.text.forEach((p) => assert.ok(!/[ก-๙]/.test(p.en))));
-  N.open(over("ending_use"), "en").forEach((h) => { assert.ok(h.title); assert.ok(h.text.every(Boolean)); });
+test("อังกฤษมีครบทุกชื่อบทและทุกย่อหน้า ไม่มีไทยปน · จำนวนที่แสดงเท่ากับไทย", () => {
+  for (const p of N.CHAPTERS.flatMap((h) => [h.title, ...h.text])) { assert.ok(p.en && p.en.trim(), p.th); assert.ok(!/[ก-๙]/.test(p.en), p.en); }
+  for (const f of ["ending_seal", "ending_use"]) {
+    const en = N.open(over(f), "en"), th = N.open(over(f), "th");
+    assert.deepStrictEqual(en.map((h) => h.text.length), th.map((h) => h.text.length));
+    const last = en[6].text.join(); assert.deepStrictEqual([/rolled the stones/.test(last), /Blue light runs/.test(last)], [f === "ending_seal", f === "ending_use"]);
+  }
 });
 test("เซฟใหม่เห็นแค่บทนำ · บทเปิดเมื่อเควสต์หลักของบทนั้นจบ ไม่ใช่แค่ทำครบ", () => {
   assert.equal(ids(hero()), "0");
