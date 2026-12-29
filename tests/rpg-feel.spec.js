@@ -292,3 +292,33 @@ test('จอสั่นปิดได้และจำค่าไว้ · �
   // เมนู Esc มีปุ่มสลับ (มีทั้งสองภาษา)
   expect(await run(page, () => { const w = /** @type {any} */ (window); return w.RpgText.T('t.shake'); })).toMatch(/\S/);
 });
+
+test('เปิดหน้าต่าง = โลกหยุดทั้งมอน ท่าที่ง้างอยู่ และเวลาต่างๆ · ปิดแล้วเดินต่อจากเดิม', async ({ page }) => {
+  const r = await run(page, () => {
+    const T = /** @type {any} */ (window).T, D = T.D, out = {};
+    const wins = {
+      panel: [() => D.panels.shop(), () => D.panels.close()],
+      talk: [() => D.talk('npc_villager'), () => D.panels.close()],
+      bag: [() => T.scene.game.canvas.ownerDocument.querySelector('.rpg-open').click(), () => document.querySelector('.hw.open [data-k="close"]').click()],
+    };
+    for (const [k, [open, close]] of Object.entries(wins)) {
+      T.reset(); const m = T.target(0.7, 0), c = D.chars(); m.stunUntil = 0; m.nextAtk = 0;
+      T.until(() => m.atkUntil > T.now(), 300); // มอนเริ่มง้างแล้ว ดาเมจจะออกใน 260 ms
+      m.ail = { ignite: { until: T.now() + 3000, next: T.now() + 500, dps: 7 } };
+      const pail = D.pAil(); pail.ignite = { until: T.now() + 3000, next: T.now() + 500, dps: 7 };
+      open(); T.step();
+      const s0 = [c.hp, m.hp, m.x, m.y, m.atkUntil - T.now(), (pail.ignite || { until: 0 }).until - T.now()].map(Math.round), at = D.me().join();
+      T.down('D'); T.tap('SPACE'); T.tap('SHIFT'); T.run(8000); T.up('D');
+      const s1 = [c.hp, m.hp, m.x, m.y, m.atkUntil - T.now(), (pail.ignite || { until: 0 }).until - T.now()].map(Math.round);
+      const still = D.me().join() === at; close(); const hp = c.hp, back = T.until(() => c.hp < hp, 1500); T.run(700);
+      out[k] = { s0, s1, still, back, burn: m.hp < 1e6 };
+    }
+    return out;
+  });
+  for (const [k, w] of Object.entries(r)) {
+    expect(w.s1, k + ' ค่าทุกอย่างต้องนิ่ง').toEqual(w.s0);
+    expect(w.still, k + ' ตัวเราไม่เดิน').toBe(true);
+    expect(w.back, k + ' ปิดแล้วมอนที่ง้างไว้ตีต่อ').toBeLessThanOrEqual(600);
+    expect(w.burn, k + ' ไฟลุกเดินต่อ').toBe(true);
+  }
+});
