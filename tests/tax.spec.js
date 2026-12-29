@@ -260,7 +260,7 @@ test.describe('สูตร: VAT และหัก ณ ที่จ่าย', 
     expect(pay({ amount: 10000, type: 'rent', vat: 'none' })).toMatchObject({ base: 10000, vat: 0, wht: 500, transfer: 9500 });
   });
   test('อัตราทุกประเภท: ปกติ / ผ่าน e-Withholding', () => {
-    const want = { rent: [500, 100], professional: [300, 100], hire: [300, 100], service: [300, 100], promo: [300, 100], ads: [200, 100], transport: [100, 100] };
+    const want = { rent: [500, 100], professional: [300, 100], hire: [300, 100], service: [300, 100], promo: [300, 100], contest: [500, 100], ads: [200, 100], transport: [100, 100] };
     expect(BIZ().wht.map((w) => w.key)).toEqual(Object.keys(want));
     for (const k of Object.keys(want)) {
       expect([pay({ amount: 10000, type: k }).wht, pay({ amount: 10000, type: k, ewht: true }).wht], k).toEqual(want[k]);

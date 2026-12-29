@@ -3,7 +3,7 @@
   "review": [
     "from/to = ช่วงวันที่จ่ายที่ใช้รายการนั้นได้ (null = ไม่มีกำหนด) — ต่ออายุมาตรการแล้วแก้ to ในไฟล์นี้",
     "VAT: พ้นวัน to แล้วหน้าใช้ statutoryRate (มาตรา 80) พร้อมคำเตือน",
-    "promo = รางวัล/ส่วนลดจากการส่งเสริมการขาย (ท.ป.4/2528 ข้อ 12/2) เท่านั้น — รางวัลประกวด แข่งขัน ชิงโชค หัก 5% (ข้อ 9) ยังไม่มีในรายการ",
+    "promo = รางวัล/ส่วนลดจากการส่งเสริมการขาย (ท.ป.4/2528 ข้อ 12/2) หัก 3% · contest = รางวัลประกวด แข่งขัน ชิงโชค (ข้อ 9) หัก 5% — คนละรายการ",
     "ขั้นต่ำ 1,000 บาทดูจากมูลค่าทั้งสัญญา ไม่ใช่งวดที่จ่าย (ข้อ 12/7)",
     "อัตราใช้กรณีผู้จ่ายเป็นนิติบุคคลและผู้รับอยู่ในไทย"
   ],
@@ -18,6 +18,7 @@
     { "key": "hire", "rate": 0.03, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" },
     { "key": "service", "rate": 0.03, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" },
     { "key": "promo", "rate": 0.03, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" },
+    { "key": "contest", "rate": 0.05, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" },
     { "key": "ads", "rate": 0.02, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" },
     { "key": "transport", "rate": 0.01, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" }
   ],
