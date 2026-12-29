@@ -113,8 +113,33 @@
     if (m.peak > 0) g = Math.min(g, Math.pow(10, G.PEAK_DB / 20) / m.peak);
     if (g !== 1) for (var i = 0; i < samples.length; i++) samples[i] *= g;
   }
+  /* ยืดเวลาโดยเสียงไม่ทุ้มลง (WSOLA): k < 1 = ช้าลง · เฟรม 40 ms ซ้อน 50% (Hann) เลื่อนหาจุดต่อที่คลื่นตรงกันที่สุดใน ±12 ms */
+  function stretch(x, rate, k) {
+    if (!(k > 0) || k === 1 || !x.length) return x;
+    var H = Math.round(rate * 0.02), N = H * 2, S = Math.round(rate * 0.012);
+    var out = new Float32Array(Math.ceil(x.length / k)), prev = 0;
+    for (var m = 0; m * H < out.length; m++) {
+      var pos = Math.round(m * H * k);
+      if (m) {
+        var ref = prev + H, best = -Infinity, at = pos;
+        for (var p = Math.max(0, pos - S); p <= pos + S && p + H <= x.length; p++) {
+          var c = 0, e = 1e-9;
+          for (var i = 0; i < H && ref + i < x.length; i += 2) { c += x[p + i] * x[ref + i]; e += x[p + i] * x[p + i]; }
+          c /= Math.sqrt(e);
+          if (c > best) { best = c; at = p; }
+        }
+        pos = at;
+      }
+      for (var j = 0; j < N && m * H + j < out.length && pos + j < x.length; j++) {
+        out[m * H + j] += x[pos + j] * (!m && j < H ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * j / H));
+      }
+      prev = pos;
+    }
+    return out;
+  }
   function play(samples, rate) {
     level(samples, rate, job);
+    if (job) samples = stretch(samples, rate, job.rate);
     var ctx = unlockAudio();
     if (!ctx) return;
     var buf = ctx.createBuffer(1, samples.length, rate);
@@ -181,7 +206,7 @@
       fail({ name: (err && err.name) || 'Error', message: (err && err.message) || 'no worker', code: 'crash' }, 'worker', true);
       return true;
     }
-    job = { id: ++jobSeq, key: i.key, model: i.model, n: chunks.length, done: 0, fallback: opts && opts.fallback };
+    job = { id: ++jobSeq, key: i.key, model: i.model, n: chunks.length, done: 0, rate: (opts && opts.rate) || 1, fallback: opts && opts.fallback };
     busy = true;
     emit({ type: 'loading', code: i.key, progress: null });
     w.postMessage({ type: 'synthesize-batch', jobId: job.id, modelId: i.model, items: chunks.map(function (t, k) { return { i: k, text: t }; }) });
@@ -205,6 +230,7 @@
     setPref: setPref,
     speak: speak,
     stop: stop,
+    stretch: stretch,
     on: function (fn) { subs.push(fn); return function () { subs = subs.filter(function (f) { return f !== fn; }); }; }
   };
 })();

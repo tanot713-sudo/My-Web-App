@@ -68,6 +68,7 @@
         const Brain = icon('brain', 'w-5 h-5');
         const BookOpen = icon('book-open', 'w-5 h-5');
         const Volume2 = icon('volume-2', 'w-4 h-4');
+        const Turtle = icon('turtle', 'w-4 h-4');
         const CheckCircle = icon('check-circle-2', 'w-5 h-5 text-ok-ink');
         const XCircle = icon('x-circle', 'w-5 h-5 text-err-ink');
         const NotebookIcon = icon('notebook-pen', 'w-4 h-4');
@@ -388,6 +389,7 @@
             "ฟังแล้วเขียน": "Listen & write",
             "ฟังแล้วพิมพ์": "Listen & type",
             "ฟังเสียง": "Play audio",
+            "ฟังแบบช้า": "Play slowly",
             "ฟังเสียง (ฟังซ้ำได้)": "Play the audio (replay any time)",
             "ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:": "Listen and type what you hear in {l}:",
             "ฟังอีกครั้ง": "Listen again",
@@ -819,25 +821,30 @@
         }
 
         // ── L6 เสียงอ่าน: เครื่องไม่มีเสียงของภาษานี้ หรือผู้ใช้เลือก "เสียงโมเดล" → MMS-TTS ใน lang-tts.js (ล้ม = กลับมาที่เสียงเครื่องผ่าน fallback)
-        function speak(text, langCode) {
+        const SLOW_RATE = 0.6;
+        function speak(text, langCode, slow) {
             const LT = window.TanotLangTts;
             const m = LT ? LT.useModel(langCode) : false;
-            if (m === null) { LT.unlock(); LT.whenVoices().then(() => speak(text, langCode)); return; } // รายชื่อเสียงยังโหลดไม่เสร็จ — รอแล้วตัดสินใหม่ (ไม่โหลดโมเดลก่อนรู้)
+            if (m === null) { LT.unlock(); LT.whenVoices().then(() => speak(text, langCode, slow)); return; } // รายชื่อเสียงยังโหลดไม่เสร็จ — รอแล้วตัดสินใหม่ (ไม่โหลดโมเดลก่อนรู้)
             if (m) {
                 try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
-                if (LT.speak(text, langCode, { fallback: () => speakDevice(text, langCode, true) })) return;
+                if (LT.speak(text, langCode, { rate: slow ? SLOW_RATE : 1, fallback: () => speakDevice(text, langCode, true, slow) })) return;
             } else if (LT) LT.stop();
-            speakDevice(text, langCode);
+            speakDevice(text, langCode, false, slow);
         }
-        function speakDevice(text, langCode, quiet) {
+        function speakDevice(text, langCode, quiet, slow) {
             try {
                 window.speechSynthesis.cancel();
                 const u = new SpeechSynthesisUtterance(text);
                 u.lang = langCode;
+                if (slow) u.rate = SLOW_RATE;
                 window.speechSynthesis.speak(u);
                 if (!quiet) checkVoiceAndNotify(langCode); // quiet = ทางถอยของเสียงโมเดล (หน้าแจ้งเหตุที่ล้มไปแล้ว)
             } catch (e) {}
         }
+
+        // ปุ่มฟังแบบช้า วางคู่ปุ่มลำโพงใน .lp-says (ไม่ใส่ในข้อสอบจำลอง — ข้อสอบจริงฟังความเร็วปกติ)
+        const SaySlow = ({ text, code, cls }) => <button type="button" data-k="saySlow" onClick={() => speak(text, code, true)} className={`btn icon ${cls || 'lp-say'}`} aria-label={tx('ฟังแบบช้า')}><Turtle /></button>;
 
         // ── หลายเสียงพูดสำหรับข้อสอบฟัง TOEIC/IELTS — ข้อสอบจริงสลับผู้พูดหลายคน/หลายสำเนียงเพื่อ
         //    เพิ่มความยาก (ไม่ใช่เสียงเดียวซ้ำทุกข้อแบบ speak() ปกติที่ใช้ทั่วเว็บ) เลือกจากรายชื่อ
@@ -2460,7 +2467,7 @@
                             <div className="lp-top">
                                 <p className={`lp-word small${c.char.length > 14 ? ' long' : ''}`}>{c.char}</p>
                                 {revealed && <p className="lp-read" data-i18n-skip>{reading}</p>}
-                                {revealed && <button onClick={() => speak(c.char, langCode)} className="btn icon lp-say" aria-label={tx('ฟังอีกครั้ง')}><Volume2 /></button>}
+                                {revealed && <span className="lp-says"><button onClick={() => speak(c.char, langCode)} className="btn icon lp-say" aria-label={tx('ฟังอีกครั้ง')}><Volume2 /></button><SaySlow text={c.char} code={langCode} /></span>}
                             </div>
                             {revealed && c.meaningTh && <p data-i18n-skip className="text-gray-500">{c.meaningTh}</p>}
                             {revealed && c.radical && <p className="text-sm text-gray-400 mt-2"><span data-i18n-skip>{tx('ราก: {r} ({m}) · {n} ขีด', { r: c.radical, m: c.radicalMeaningTh, n: c.strokeCount })}</span></p>}
@@ -2608,7 +2615,7 @@
                             <div className="lp-top">
                                 <p className={`lp-word small${c.char.length > 14 ? ' long' : ''}`}>{c.char}</p>
                                 {revealed && <p className="lp-read" data-i18n-skip>{c.name}</p>}
-                                {revealed && <button onClick={() => speak(c.char, langCode)} className="btn icon lp-say" aria-label={tx('ฟังอีกครั้ง')}><Volume2 /></button>}
+                                {revealed && <span className="lp-says"><button onClick={() => speak(c.char, langCode)} className="btn icon lp-say" aria-label={tx('ฟังอีกครั้ง')}><Volume2 /></button><SaySlow text={c.char} code={langCode} /></span>}
                             </div>
                             {revealed && c.reading && <p className="text-gray-500 text-sm">{tx('เสียง:')} <span data-i18n-skip>{c.reading}</span></p>}
                             {revealed && c.note && <p data-i18n-skip className="text-xs max-sm:text-sm text-gray-400 mt-1">{c.note}</p>}
@@ -2938,7 +2945,7 @@
                 <div className="lp-stage">
                     <div className="lp-mid">
                     <h3 className="sr-only">{tx('ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:', { l: langTitle(langId) })}</h3>
-                    <button onClick={() => speak(item.word, lang.code)} className="btn icon lp-hear" aria-label={tx('กดฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button>
+                    <span className="lp-says"><button onClick={() => speak(item.word, lang.code)} className="btn icon lp-hear" aria-label={tx('กดฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button><SaySlow text={item.word} code={lang.code} /></span>
                     </div>
                     <HandInput key={round} langId={langId} value={typed} onChange={setTyped} disabled={!!result} doneMsg="แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจคำตอบ">
                         <input data-k="dictInput" value={typed} onChange={e => setTyped(e.target.value)} onKeyDown={e => e.key === 'Enter' && !result && check()}
@@ -3096,7 +3103,7 @@
                         <span className="text-sm text-gray-500">{i + 1} / {words.length}</span>
                     </div>
                     <div className="mb-3">
-                        <button type="button" data-k="spell-hear" onClick={() => speak(item.word, lang.code)} className="btn"><Volume2 /> {tx('กดฟังเสียง (ฟังซ้ำได้)')}</button>
+                        <span className="lp-says"><button type="button" data-k="spell-hear" onClick={() => speak(item.word, lang.code)} className="btn"><Volume2 /> {tx('กดฟังเสียง (ฟังซ้ำได้)')}</button><SaySlow text={item.word} code={lang.code} /></span>
                     </div>
                     <input data-k="spell-input" value={typed} onChange={e => setTyped(e.target.value)} onKeyDown={e => e.key === 'Enter' && !result && check()}
                         disabled={!!result} placeholder={tx('พิมพ์คำที่ได้ยิน...')} autoCapitalize="off" autoCorrect="off" spellCheck={false} className="input w-full" />
@@ -12710,7 +12717,7 @@
                                 <img data-k="comicPic" src={comicSrc(comic.id, panel)} alt="" width="793" height="1000" draggable="false" />
                             </figure>
                             <div className="flex items-center gap-3">
-                                <button data-k="comicSay" onClick={() => speak(l.target, langCode)} className="btn lp-say icon" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
+                                <span className="lp-says"><button data-k="comicSay" onClick={() => speak(l.target, langCode)} className="btn lp-say icon" aria-label={tx('ฟังเสียง')}><Volume2 /></button><SaySlow text={l.target} code={langCode} /></span>
                                 <button data-k="comicThaiBtn" onClick={() => setShowThai(v => !v)} className="btn ghost">{showThai ? tx('ซ่อน') : tx('แปล')}</button>
                             </div>
                         </div>
@@ -12901,7 +12908,7 @@
                     <div className="lp-mid">
                         <div className="lp-ask" data-i18n-skip>{current.target}</div>
                         <div className="lp-read" data-i18n-skip>{current.thai}</div>
-                        <button onClick={() => speak(current.target, langCode)} className="btn icon lp-say" aria-label={tx('ฟังต้นฉบับ')}><Volume2 /></button>
+                        <span className="lp-says"><button onClick={() => speak(current.target, langCode)} className="btn icon lp-say" aria-label={tx('ฟังต้นฉบับ')}><Volume2 /></button><SaySlow text={current.target} code={langCode} /></span>
                     </div>
 
                     <div className="flex flex-col items-center gap-3 mb-4">
@@ -13781,7 +13788,7 @@
                                     <div className="font-medium text-gray-800 text-base" data-i18n-skip>{l.target}</div>
                                     {revealedLines.includes(i) && <div className="text-sm text-gray-500 mt-0.5" data-i18n-skip>{l.thai}</div>}
                                 </div>
-                                <button onClick={() => speak(l.target, langCode)} className="btn ghost icon sm shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
+                                <button onClick={() => speak(l.target, langCode)} className="btn ghost icon sm shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button><SaySlow text={l.target} code={langCode} cls="ghost sm shrink-0" />
                                 <button onClick={() => toggleReveal(i)} className="btn ghost sm shrink-0">{revealedLines.includes(i) ? tx('ซ่อน') : tx('แปล')}</button>
                             </div>
                         ))}
@@ -18481,7 +18488,7 @@
                                                             {flipped && (item.of || item.forms) && <p className="lp-read" data-k="packForms" data-i18n-skip lang={lang.code}>{item.of || item.forms.slice(0, 4).join(' · ')}</p>}
                                                             {!flipped && prep.spans && item.lv >= 3 && sents[0] && <p className="lp-ask sm mt-4" data-k="packHint" data-i18n-skip lang={lang.code}>{sents[0].t}</p>}
                                                         </div>
-                                                        <button type="button" onClick={() => speak(item.t, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
+                                                        <span className="lp-says"><button type="button" onClick={() => speak(item.t, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button><SaySlow text={item.t} code={lang.code} /></span>
                                                     </div>
                                                 )}
                                                 {!flipped && <button type="button" data-k="packFlip" onClick={flip} className="btn primary lg w-full">{tx(pmode === 'picword' ? 'ดูคำ' : 'ดูคำแปล')}</button>}
@@ -18491,7 +18498,7 @@
                                                 {pmode === 'translate' ? (
                                                     <div className="lp-mid"><p className="lp-ask" data-k="packPrompt" data-i18n-skip>{promptOf(item)}</p></div>
                                                 ) : (
-                                                    <div className="lp-mid"><button type="button" data-k="packListen" onClick={() => speak(item.t, lang.code)} className="btn icon lp-hear" aria-label={tx('กดฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button></div>
+                                                    <div className="lp-mid"><span className="lp-says"><button type="button" data-k="packListen" onClick={() => speak(item.t, lang.code)} className="btn icon lp-hear" aria-label={tx('กดฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button><SaySlow text={item.t} code={lang.code} /></span></div>
                                                 )}
                                                 <input data-k="packAnswer" ref={inputRef} type="text" value={typed} onChange={e => setTyped(e.target.value)}
                                                     onKeyDown={e => e.key === 'Enter' && !result && check()} disabled={result !== null}
@@ -18526,7 +18533,7 @@
                                                                     <div className="meta">{thaiLine(s, 'packSentThai')}</div>
                                                                 </div>
                                                                 <div className="end">
-                                                                    <button type="button" onClick={() => speak(s.t, lang.code)} className="btn ghost icon sm" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
+                                                                    <button type="button" onClick={() => speak(s.t, lang.code)} className="btn ghost icon sm" aria-label={tx('ฟังเสียง')}><Volume2 /></button><SaySlow text={s.t} code={lang.code} cls="ghost sm shrink-0" />
                                                                 </div>
                                                             </li>
                                                         ))}
@@ -18684,7 +18691,7 @@
                 const { g, item } = q;
                 const answered = picked !== null, ok = picked === g.correct;
                 const img = (src, size) => <img src={src} alt="" width={size} height={size} draggable="false" onError={() => setBroken(true)} />;
-                const say = <button type="button" data-k="quizSay" onClick={() => speak(item.t, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>;
+                const say = <span className="lp-says"><button type="button" data-k="quizSay" onClick={() => speak(item.t, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button><SaySlow text={item.t} code={lang.code} /></span>;
                 const shown = g.options.map((o, i) => i).filter(i => !answered || i === picked || i === g.correct);
                 return (
                     <div className="lp-stage" data-k="gameCard">
@@ -18925,7 +18932,7 @@
                         <>
                             <div className="lp-mid">
                                 <p className={`lp-word${item.word.length > 14 ? ' long' : ''}`} data-k="railWord" data-i18n-skip lang={code}>{item.word}</p>
-                                <button type="button" className="btn icon lp-say" onClick={() => speak(item.word, code)} aria-label={tx('ฟังเสียง')}><Spr i="volume-2" /></button>
+                                <span className="lp-says"><button type="button" className="btn icon lp-say" onClick={() => speak(item.word, code)} aria-label={tx('ฟังเสียง')}><Spr i="volume-2" /></button><SaySlow text={item.word} code={code} /></span>
                             </div>
                             <div className="lp-foot"><button type="button" className="btn lg lp-main" data-k="railShow" onClick={() => setOpen(true)}>{tx('ดูคำแปล')}</button></div>
                         </>
@@ -18933,7 +18940,7 @@
                         <>
                             <div className="lp-top">
                                 <p className="lp-word small" data-i18n-skip lang={code}>{item.word}</p>
-                                <button type="button" className="btn icon lp-say" onClick={() => speak(item.word, code)} aria-label={tx('ฟังเสียง')}><Spr i="volume-2" /></button>
+                                <span className="lp-says"><button type="button" className="btn icon lp-say" onClick={() => speak(item.word, code)} aria-label={tx('ฟังเสียง')}><Spr i="volume-2" /></button><SaySlow text={item.word} code={code} /></span>
                             </div>
                             <div className="lp-mid">
                                 {pic && <img src={LP_PICS.urlOf(pic.id)} alt="" width="180" height="180" />}
@@ -19427,8 +19434,8 @@
                                                 )}
                                             </button>
                                             {flashFlipped && (
-                                                <div className="flex items-center gap-3">
-                                                    <button onClick={() => speak(current.target, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
+                                                <div className="flex flex-wrap items-center gap-3">
+                                                    <span className="lp-says max-sm:w-full"><button onClick={() => speak(current.target, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button><SaySlow text={current.target} code={lang.code} /></span>
                                                     <button data-k="remembered" onClick={() => markFlashcard(true)} className="btn primary lg flex-1">{tx('จำได้ (+10 XP)')}</button>
                                                     <button data-k="notyet" onClick={() => markFlashcard(false)} className="btn lg flex-1">{tx('ยังไม่ได้')}</button>
                                                 </div>
@@ -19445,7 +19452,7 @@
                                                 ) : (
                                                     <>
                                                         <h3 className="sr-only">{tx('ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:', { l: langTitle(langId) })}</h3>
-                                                        <button onClick={() => speak(current.target, lang.code)} className="btn icon lp-hear" aria-label={tx('กดฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button>
+                                                        <span className="lp-says"><button onClick={() => speak(current.target, lang.code)} className="btn icon lp-hear" aria-label={tx('กดฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button><SaySlow text={current.target} code={lang.code} /></span>
                                                     </>
                                                 )}
                                             </div>
@@ -19464,9 +19471,9 @@
                                                     className="input flex-1"
                                                 />
                                                 {mode === 'translate' && (
-                                                    <button onClick={() => speak(current.target, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}>
+                                                    <span className="lp-says"><button onClick={() => speak(current.target, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}>
                                                         <Volume2 />
-                                                    </button>
+                                                    </button><SaySlow text={current.target} code={lang.code} /></span>
                                                 )}
                                             </div>
 
@@ -19550,9 +19557,9 @@
                                                     <div className="text-sm text-gray-500" data-i18n-skip>{p.thai}</div>
                                                     {p.note && <div className="text-sm text-gray-500 mt-1" data-i18n-skip>{p.note}</div>}
                                                 </div>
-                                                <button onClick={() => speak(p.target, lang.code)} className="btn ghost icon sm shrink-0" aria-label={tx('ฟังเสียง')}>
+                                                <span className="lp-says"><button onClick={() => speak(p.target, lang.code)} className="btn ghost icon sm shrink-0" aria-label={tx('ฟังเสียง')}>
                                                     <Volume2 />
-                                                </button>
+                                                </button><SaySlow text={p.target} code={lang.code} cls="ghost sm shrink-0" /></span>
                                             </div>
                                         ))}
                                     </div>
