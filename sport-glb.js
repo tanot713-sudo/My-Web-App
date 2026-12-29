@@ -27,6 +27,12 @@ function sleeve(g) {
   const P = g.attributes.position, ux = Math.sin(A36), uy = -Math.cos(A36), n = HEM[1] - HEM[0];
   for (let i = 0; i < P.count; i++) { const l = P.getX(i) < 0 ? -1 : 1, x = P.getX(i) * l - SX[0], y = P.getY(i) - .475, t = x * ux + y * uy, f = (t - HEM[0]) / n; if (f <= 0 || Math.abs(x * uy - y * ux) > .11) continue; const d = (HEM[1] - HEM[2]) * f * Math.min(1, f + .3); P.setXYZ(i, P.getX(i) - d * ux * l, P.getY(i) - d * uy, P.getZ(i)); }
 }
+/* ชายแขนเสื้อในไฟล์กางห่างผิวด้านหน้าเกือบ 4 ซม. (ด้านในแทบติดผิว) ยกแขนแล้วกระดก → รัดด้านหน้า/ด้านนอกเข้าแกนแขน · [เริ่ม, เต็ม (ม. ตามแนวแขน), รัศมีที่ไม่แตะ, สัดส่วนส่วนเกินที่เหลือ] */
+const FIT = [.11, .16, .052, .25];
+function fit(g) {
+  const P = g.attributes.position, ux = Math.sin(A36), uy = -Math.cos(A36);
+  for (let i = 0; i < P.count; i++) { const l = P.getX(i) < 0 ? -1 : 1, x = P.getX(i) * l - SX[0], y = P.getY(i) - .475, z = P.getZ(i), t = x * ux + y * uy, a = y * ux - x * uy, r = Math.hypot(a, z), k = ss(FIT[0], FIT[1], t) * ss(-.3, .3, (a * .3 + z * .95) / r); if (r <= FIT[2] || r > .11 || !k) continue; const f = 1 - k * (1 - FIT[3]) * (r - FIT[2]) / r; P.setXYZ(i, (SX[0] + t * ux - a * f * uy) * l, .475 + t * uy + a * f * ux, z * f); }
+}
 /* ผิวไหล่ใต้ผ้า: เหลือเฉพาะวงที่อยู่ใกล้ชายแขนเสื้อ (ที่เหลือทะลุผ้าหลังรักแร้) */
 const CUFF = [.08, .036]; // ลึกจากชายผ้า [ด้านบน, ด้านรักแร้] (ม.) · มองเข้าแขนเสื้อแล้วไม่เห็นปลายขาด
 function cuff(g) { const P = g.attributes.position, I = g.index.array, ux = Math.sin(A36), uy = -Math.cos(A36), ok = (i) => { const x = Math.abs(P.getX(i)) - SX[0], y = P.getY(i) - .475; return x * ux + y * uy > HEM[2] - CUFF[1] - (CUFF[0] - CUFF[1]) * ss(-.075, -.03, y * ux - x * uy); }, k = []; for (let t = 0; t < I.length; t += 3) if (ok(I[t]) && ok(I[t + 1]) && ok(I[t + 2])) k.push(I[t], I[t + 1], I[t + 2]); g.setIndex(k); }
@@ -83,6 +89,8 @@ function blend(gs) {
 const LIFT = [.02, .045], HALFLIFT = .9, CARRY = .14; // CARRY = หักมุมกางของศอกคืนตอนยกแขน (เรเดียน)
 /* กล้ามไหล่ยกขึ้นตั้งฉากกับแขนตอนกางแขน (ด้านบนไม่เว้า รักแร้ไม่ห้อย): หัวไหล่, ต้นแขนทีละปล้อง (ม.) */
 const RISE = [.03, .045, .055, .045, .025, .006, 0];
+/* แขนชูเกือบตั้ง: เติมเนื้อระหว่างหัวไหล่กับกล้ามหน้าแขน (ม. บวกเพิ่มจาก RISE) */
+const HIGH = [.015, .04, .065, .035, -.01, -.018, 0];
 /* หัวไหล่หนาขึ้นตามองศาที่ยกแขน (สัดส่วน) */
 const FULL = .04;
 /* ต้นแขนหนาขึ้นรอบแกนตอนยกแขน ทีละปล้องจากไหล่ถึงศอก (สัดส่วน) · ผ้าหนาตามเพราะเกาะกระดูกเดียวกัน ท่าปล่อยแขนไม่เปลี่ยน */
@@ -104,7 +112,7 @@ export class Twist {
       const u = ss(-.25, .95, e.y), mv = (b, k) => b.position.set(o.p.x - o.l * LIFT[0] * u * k, o.p.y + LIFT[1] * u * k, o.p.z); mv(o.up, 1); mv(o.half, HALFLIFT); o.x.forEach((b) => mv(b, 1));
       let t = 2 * Math.atan2(q.x * o.d.x + q.y * o.d.y, q.w) * o.l; t -= Math.PI * 2 * Math.floor((t + Math.PI * 1.5) / (Math.PI * 2)); // นับ −270°…90° ทุกท่าในเกมอยู่ในช่วงนี้ แขนจึงไม่สะบัดระหว่างท่า
       o.x.forEach((b, k) => b.quaternion.setFromAxisAngle(o.d, t * o.l * k / TW).premultiply(S).multiply(o.z)); o.half.quaternion.identity().slerp(S, .5).multiply(o.h);
-      const g = ss(-.7, .5, e.y); o.half.scale.setScalar(1 + FULL * g); o.x.forEach((b, k) => { b.scale.x = b.scale.z = 1 + THICK[k] * g; }); [o.half, ...o.x].forEach((b, k) => { const r = RISE[k] * g; b.position.x -= r * e.y * e.x; b.position.y += r * (1 - e.y * e.y); b.position.z -= r * e.y * e.z; });
+      const g = ss(-.7, .5, e.y), hi = ss(.45, .95, e.y); o.half.scale.setScalar(1 + FULL * g); o.x.forEach((b, k) => { b.scale.x = b.scale.z = 1 + THICK[k] * g; }); [o.half, ...o.x].forEach((b, k) => { const r = RISE[k] * g + HIGH[k] * hi; b.position.x -= r * e.y * e.x; b.position.y += r * (1 - e.y * e.y); b.position.z -= r * e.y * e.z; });
       const pu = ss(-.55, .6, e.y) * (1 - PIT.fwd * e.z * e.z); o.pit.quaternion.copy(o.z); o.pit.position.set(o.p.x + o.l * PIT.up[0] * pu, o.p.y + PIT.up[1] * pu, o.p.z + PIT.z * e.z);
       const [m, el] = o.el; el.rotation.z = -o.l * CARRY * u; m.quaternion.identity().slerp(el.quaternion, .5); const v = -el.rotation.x / 2, k = -Math.min(TIP[1], TIP[0] * (1 / Math.cos(v) - 1)); m.scale.y = 1 - TIP[2] * Math.sin(v); m.position.set(0, el.position.y - k * Math.sin(v), -k * Math.cos(v)); const j = BACK * Math.sin(v); o.b.quaternion.copy(m.quaternion); o.b.position.set(0, el.position.y - j * Math.sin(v), -j * Math.cos(v));
     });
@@ -120,7 +128,7 @@ function file(k) {
       const map = o.skeleton.bones.map((b) => BONES.indexOf(b.name.replace(/\./g, ''))); if (map.includes(-1)) throw Error('bone ' + k);
       const n = o.name.replace(/_\d+$/, ''); F.m[n] = o.geometry; maps[n] = map; if (o.material.map) { o.material.map.anisotropy = 8; F.tex[n] = o.material.map; } // ชื่อซ้ำกับกระดูก (head) ตัวโหลดเติม _1
     });
-    ['', '-lo'].forEach((lo) => { const N = ARMS.map((k) => k + lo).filter((k) => F.m[k]), G = N.map((k) => F.m[k]), old = G.map((g) => g.attributes.position.clone()); if (F.m['body-arm'] && !lo) smooth(G); N.forEach((k) => { if (/^shirt/.test(k)) sleeve(F.m[k]); }); Object.keys(F.m).forEach((k) => { if (/-lo$/.test(k) === !!lo) spread(F.m[k], maps[k]); }); if (G.length && !lo) blend([...ARMS, 'body-neck', 'collar'].map((k) => F.m[k]).filter(Boolean)); relight(G, old); if (F.m['body-shoulder' + lo]) { cuff(F.m['body-shoulder' + lo]); if (!lo) { tuck(F.m['body-shoulder']); tuck(F.m['body-arm']); } } });
+    ['', '-lo'].forEach((lo) => { const N = ARMS.map((k) => k + lo).filter((k) => F.m[k]), G = N.map((k) => F.m[k]), old = G.map((g) => g.attributes.position.clone()); if (F.m['body-arm'] && !lo) smooth(G); N.forEach((k) => { if (/^shirt/.test(k)) sleeve(F.m[k]); }); Object.keys(F.m).forEach((k) => { if (/-lo$/.test(k) === !!lo) spread(F.m[k], maps[k]); }); if (G.length && !lo) blend([...ARMS, 'body-neck', 'collar'].map((k) => F.m[k]).filter(Boolean)); N.forEach((k) => { if (/^shirt/.test(k)) fit(F.m[k]); }); relight(G, old); if (F.m['body-shoulder' + lo]) { cuff(F.m['body-shoulder' + lo]); if (!lo) { tuck(F.m['body-shoulder']); tuck(F.m['body-arm']); } } });
     F.ok = true;
   }).catch((e) => { delete files[k]; throw e; }));
 }
