@@ -256,21 +256,25 @@ test('ต้นแขนใกล้ไหล่หนาขึ้นตอน�
   expect(r.up / r.idle, JSON.stringify(r)).toBeGreaterThan(.98); expect(r.hem, JSON.stringify(r)).toBeLessThan(.066); expect(r.step, JSON.stringify(r)).toBeLessThan(.035); expect(errors).toEqual([]);
 });
 
-test('ชูแขน: ผิวและเสื้อเหนือไหล่ไม่ยุบเว้าทั้งสองแขน แขนลงแล้วรูปเดิม · แบบหยาบพองเฉพาะผ้า', async ({ page }) => {
+test('ชูแขน: เสื้อเหนือไหล่ไม่ยุบเว้าและขอบไม่เป็นคลื่นทั้งสองแขน แขนลงแล้วรูปเดิม · ผิวใต้เสื้อไม่พอง', async ({ page }) => {
   const errors = await prepare(page); await lab(page);
   const r = await page.evaluate(async () => {
-    const M = await import('/sport-3d.js'), T = M.T, out = []; await M.bodyReady(['badminton-m', 'tennis-m']);
+    const M = await import('/sport-3d.js'), T = M.T, out = [], wave = []; await M.bodyReady(['badminton-m', 'tennis-m']);
     for (const kit of ['badminton', 'tennis']) {
       const a = new M.Athlete(M.kitOf(kit, 'a', 0, 'm')), c = M.POSES.idle.slice(), s = new T.Vector3(), u = new T.Vector3(), w = new T.Vector3(), v = new T.Vector3(); [166, 44, 38, 6].forEach((x, k) => { c[7 + k] = c[11 + k] = x; });
       const ms = []; a.root.traverse((m) => { if (m.isSkinnedMesh && m.userData.lod && m.material.customProgramCacheKey() === 'sport-glb-cloth') ms.push(m); }); const o = ms[0]; a.set(c, 0, 0, 0, 0); o.skeleton.update();
       [['L', 1], ['R', -1]].forEach(([k, l]) => { // ขอบบนของแขนเทียบเส้นตรงจากบ่าถึงกล้ามหน้าแขน (ม.)
         a.arm[k].up.getWorldPosition(s); a.arm[k].el.getWorldPosition(u).sub(s).normalize(); w.set(-l, .4, 0); w.addScaledVector(u, -w.dot(u)).normalize(); const top = {}, P = o.geometry.attributes.position;
         for (const i of new Set(o.geometry.index.array)) { if (P.getX(i) * l < .06) continue; o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld).sub(s); const q = Math.round(v.dot(u) / .02), h = v.dot(w); if (q >= -2 && q <= 8 && h < .09 && Math.abs(v.addScaledVector(w, -h).addScaledVector(u, -v.dot(u)).length()) < .05) top[q] = Math.max(top[q] === undefined ? -1 : top[q], h); }
-        out.push(Math.max(...[1, 2, 3, 4, 5].map((q) => top[-2] + (top[8] - top[-2]) * (q + 2) / 10 - top[q]))); });
+        out.push(Math.max(...[1, 2, 3, 4, 5].map((q) => top[-2] + (top[8] - top[-2]) * (q + 2) / 10 - top[q])));
+        const V = [], ix = o.geometry.index.array, line = Array(61).fill(-1); for (let i = 0; i < P.count; i++) { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld).sub(s); V.push([v.dot(u), v.dot(w), P.getX(i) * l]); }
+        for (let t = 0; t < ix.length; t++) { const A = V[ix[t]], B = V[ix[t % 3 === 2 ? t - 2 : t + 1]]; if (A[2] < .06 || B[2] < .06) continue; for (let q = 0; q < 61; q++) { const x = -.02 + q * .003; if ((A[0] - x) * (B[0] - x) > 0 || A[0] === B[0]) continue; const y = A[1] + (B[1] - A[1]) * (x - A[0]) / (B[0] - A[0]); if (y < .12) line[q] = Math.max(line[q], y); } }
+        let e = 0; for (let q = 5; q <= 45; q++) e += Math.abs(line[q - 5] + line[q + 5] - 2 * line[q]) / 41; wave.push(e); }); // ความหยักเฉลี่ยของเส้นขอบ (ม.)
+      const near = o.userData.lod.hi, lo = o.userData.lod.lo, size = (g, k) => { const d = g.morphAttributes.position[k].array; let m = 0; for (let i = 0; i < d.length; i += 3) m = Math.max(m, Math.hypot(d[i], d[i + 1], d[i + 2])); return m; }; if (near.morphAttributes.position) [0, 1].forEach((k) => { out.lo = Math.max(out.lo || 0, size(lo, k) - size(near, k), size(lo, k) ? 0 : 1); }); // แบบไกลขยับไม่เกินแบบใกล้
       a.set(M.POSES.idle, 0, 0, 0, 0); out.idle = Math.max(out.idle || 0, ...(a.glb.puff || [0])); let far = 0; a.root.traverse((m) => { if (m.isSkinnedMesh && m.userData.lod && m.material.customProgramCacheKey() === 'sport-glb-skin') (m.userData.lod.lo.morphAttributes.position || []).forEach((q) => q.array.forEach((x) => { far = Math.max(far, Math.abs(x)); })); }); out.far = Math.max(out.far || 0, far);
-    } return { sag: out.slice(), idle: out.idle, far: out.far };
+    } return { wave, sag: out.slice(), idle: out.idle, lo: out.lo, far: out.far };
   });
-  expect(Math.max(...r.sag), JSON.stringify(r)).toBeLessThan(.045); expect(r.idle).toBe(0); expect(r.far).toBe(0); expect(errors).toEqual([]);
+  expect(Math.max(...r.sag), JSON.stringify(r)).toBeLessThan(.045); expect(r.lo, JSON.stringify(r)).toBeLessThan(.012); expect(Math.max(...r.wave), JSON.stringify(r)).toBeLessThan(.0025); expect(r.idle).toBe(0); expect(r.far).toBe(0); expect(errors).toEqual([]);
 });
 
 test('รอยต่อแขนกับอก: รักแร้ยกตามแขน และมองเข้าแขนเสื้อไม่เห็นปลายแขนขาด', async ({ page }) => {
