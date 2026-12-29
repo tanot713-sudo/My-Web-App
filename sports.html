@@ -123,6 +123,17 @@
 .pl-score .bars{display:grid;gap:3px;width:clamp(56px,15vw,190px)}
 .pl-score .bars i{height:11px;border-radius:2px;background:linear-gradient(90deg,var(--pl-ok) var(--p),var(--pl-line) 0);transition:background .2s}
 .pl-score .bars i.st{height:4px;background:linear-gradient(90deg,var(--pl-hot) var(--p),var(--pl-line) 0)}
+/* เกจพลังสองฝ่าย ใต้ป้ายคะแนน (เฉพาะเกมที่มี duel) · --w/--h = ขนาดป้ายคะแนน ตั้งโดย duelUI() */
+.pl-pow{position:absolute;top:calc(16px + var(--h,44px) + env(safe-area-inset-top));left:50%;width:var(--w,300px);transform:translateX(-50%) skewX(-9deg);display:grid;grid-template-columns:1fr 1fr;gap:6px;pointer-events:none}
+.pl-pow > div{position:relative;height:12px;border-radius:3px;border:1px solid var(--pl-line);background:var(--pl-glass)}
+.pl-pow i{position:absolute;inset:1px;border-radius:2px;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),var(--pl-bg) 0 25%),linear-gradient(90deg,var(--pl-dim) var(--p,0%),transparent 0);transition:background .2s}
+.pl-pow > :last-child i{transform:scaleX(-1)}
+.pl-pow .ome-icon{position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-11px;transform:skewX(9deg);display:none;fill:var(--pl-bg);color:var(--pl-bg)}
+.pl-pow .full{height:16px;margin:-2px 0;border-color:var(--pl-ink);background:var(--pl-hot)}
+.pl-pow .full i{background:repeating-linear-gradient(115deg,var(--pl-hot) 0 8px,var(--game-gold) 0 16px);animation:plRun .7s linear infinite}
+.pl-pow .full .ome-icon{display:block}
+@keyframes plRun{to{background-position:17.65px 0}}
+.sp-hud.pow .pl-call{top:calc(34px + var(--ph,50px) + env(safe-area-inset-top))}
 .pl-call{position:absolute;top:calc(74px + env(safe-area-inset-top));left:50%;max-width:calc(100% - 28px);transform:translate(-50%,0) skewX(-9deg);opacity:0;clip-path:inset(0 50%);padding:8px 30px 10px;border-radius:4px;background:linear-gradient(100deg,var(--pl-ink),var(--pl-dim));color:var(--pl-bg);font-size:clamp(20px,3vw,32px);line-height:1.4;font-weight:700;text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .18s,clip-path .32s cubic-bezier(.2,.8,.2,1)}
 .pl-call.on{opacity:1;clip-path:inset(0 0)}
 .pl-call.ok{background:linear-gradient(100deg,var(--pl-ok),var(--pl-ok-lo));color:var(--pl-ok-ink)} .pl-call.bad{background:linear-gradient(100deg,var(--pl-red),var(--pl-red-lo));color:var(--pl-ink)}
@@ -133,6 +144,7 @@
 .pl-cue i{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:4px solid var(--c)}
 .pl-cue b{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:4px solid var(--c);transform:scale(calc(1 + var(--k) * 1.5));opacity:.85}
 .pl-cue.hot{--c:var(--pl-ok)} .pl-cue.danger{--c:var(--pl-err)} .pl-cue.go{--c:var(--pl-hot)}
+.pl-cue.perf i{background:color-mix(in srgb,var(--c) 45%,transparent)} .pl-cue.big :is(i,b){width:76px;height:76px;left:-38px;top:-38px;border-width:7px} .pl-cue.big i{border-style:double;border-width:12px}
 .pl-cue.arrow i{width:84px;height:84px;left:-42px;top:-42px;border:0;border-radius:0;background:var(--c);clip-path:polygon(0 34%,52% 34%,52% 8%,100% 50%,52% 92%,52% 66%,0 66%);transform:rotate(var(--dir))}
 .pl-cue.arrow b{width:104px;height:104px;left:-52px;top:-52px;transform:scale(calc(1 + var(--k) * .55))}
 .pl-meter{position:absolute;left:50%;bottom:calc(190px + env(safe-area-inset-bottom));transform:translateX(-50%) skewX(-14deg);width:min(320px,72vw);height:18px;border-radius:3px;border:1px solid var(--pl-line);background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--pl-shade) 0 10%),linear-gradient(90deg,var(--pl-glass) calc(var(--a) * 100%),var(--pl-ok) 0 calc(var(--b) * 100%),var(--pl-glass) 0);box-shadow:0 4px 16px var(--pl-shade);pointer-events:none}
@@ -145,20 +157,22 @@
 .pl-btns{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,auto);gap:10px;direction:rtl;pointer-events:none}
 .sport .pl-btns .left1,.sport .pl-btns .left2{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));min-width:70px}
 .sport .pl-btns .left1{left:calc(14px + env(safe-area-inset-left))} .sport .pl-btns .left2{left:calc(94px + env(safe-area-inset-left))}
+.sport .pl-btns .left3{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(106px + env(safe-area-inset-bottom))}
 @media (max-width:640px){
-  .pl-score{left:16px;transform:skewX(-9deg);max-width:calc(100% - 76px)}
+  .pl-score,.pl-pow{left:16px;transform:skewX(-9deg)} .pl-score{max-width:calc(100% - 76px)}
   .pl-score .n{padding:0 9px;font-size:14px} .pl-score > b{font-size:21px;min-width:36px;padding:0 6px} .pl-score .m{padding:4px;min-width:50px}
   .pl-btns{gap:8px;grid-template-columns:repeat(3,auto)} .sport .pl-btns .left1,.sport .pl-btns .left2{min-width:58px} .sport .pl-btns .left2{left:calc(80px + env(safe-area-inset-left))}
 }
 /* มือถือแนวตั้ง ปุ่มมวย: เดิน 2 ปุ่มซ้าย ท่า 3 คอลัมน์ขวา กว้างเท่ากัน */
 @media (max-width:480px) and (orientation:portrait){
   .pl-btns:has(.left1){grid-template-columns:repeat(3,calc((100vw - 160px) / 3))}
-  .sport .pl-btns .left2{left:calc(72px + env(safe-area-inset-left))}
+  .sport .pl-btns .left2{left:calc(72px + env(safe-area-inset-left))} .sport .pl-btns .left3{bottom:calc(76px + env(safe-area-inset-bottom))}
 }
 @media (max-width:420px){.pl-score .n{display:none}.pl-score > b:first-of-type{border-left:7px solid var(--pl-red);border-radius:5px 0 0 5px}.pl-score > b:last-of-type{border-right:7px solid var(--pl-blue);border-radius:0 5px 5px 0}}
 @media (max-height:480px){.pl-tip{font-size:15px}.pl-meter{bottom:150px}.sp-hud.met:has(.pl-btns:not(:empty)) .pl-tip{bottom:182px}}
 /* มือถือแนวนอน: ข้อความบอกสิ่งที่ต้องทำอยู่ซ้ายบน ไม่บังตัวคนกลางจอ */
-@media (max-height:480px) and (orientation:landscape){.sp-hud .pl-tip.pl-tip.pl-tip.pl-tip.pl-tip{left:calc(14px + env(safe-area-inset-left));top:calc(66px + env(safe-area-inset-top));bottom:auto;transform:none;max-width:min(230px,28vw);padding:6px 12px 8px;text-align:left}}
+@media (max-height:480px) and (orientation:landscape){.sp-hud .pl-tip.pl-tip.pl-tip.pl-tip.pl-tip{left:calc(14px + env(safe-area-inset-left));top:calc(66px + env(safe-area-inset-top));bottom:auto;transform:none;max-width:min(230px,28vw);padding:6px 12px 8px;text-align:left}
+  .sp-hud.pow .pl-call{left:calc(14px + env(safe-area-inset-left));max-width:min(230px,30vw);padding:5px 16px 7px;font-size:17px;transform:skewX(-9deg);text-align:left}}
 
 /* ── บันทึกออกกำลังกาย (sports-log.js) ── */
 .sp-log{margin-top:var(--ome-sp-4)}
@@ -171,7 +185,7 @@
 .sport .sp-log{margin-top:var(--ome-sp-6)}
 .sp-toast-wrap{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1300;display:grid;gap:8px;pointer-events:none}
 .sp-toast{padding:10px 18px;border-radius:8px;background:var(--game-ink);color:var(--game-night);font-weight:600;text-align:center}
-@media (prefers-reduced-motion:reduce){.sp-card img,.pl-call{transition:none}}
+@media (prefers-reduced-motion:reduce){.sp-card img,.pl-call{transition:none}.pl-pow .full i{animation:none}}
 </style>
 </head>
 <body class="game sport" data-layout="hub">

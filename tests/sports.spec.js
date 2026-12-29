@@ -340,6 +340,62 @@ test('คีย์บอร์ดและนิ้ว: มวยกดปุ่
   await expect(async () => { await page.keyboard.press('KeyJ'); await expect(page.locator('.pl-score .bars i.st').first()).not.toHaveAttribute('style', /--p:100%/, { timeout: 700 }); }).toPass({ timeout: 15000 }); expect(errors).toEqual([]); await c.close();
 });
 
+// เกมในหน้าเปล่า เดินเวลาเองทีละเฟรม: fn(G, step, log)
+const lab2 = async (page, sport, level, fn, reduce) => { await lab(page); return page.evaluate(async ([sport, level, src, reduce]) => {
+  const M = await import('/sport-3d.js'), K = await import('/sport-play.js'), log = []; await M.bodyReady([M.kitOf(sport, 'a').wear]); const st = new M.Stage(document.getElementById('c'));
+  const G = await K.createGame(st, document.getElementById('r'), sport, { lang: 'en', level, reduce, sound(k) { log.push(k); }, end() {} }), call = G.call.bind(G), pop = G.pop.bind(G); G.call = (a, e, k, d) => { log.push(e); call(a, e, k, d); }; G.pop = (v, s, k) => { log.push(s); pop(v, s, k); };
+  const step = (ok, max) => { for (let i = 0; i < (max || 3000); i++) { if (ok && ok()) return true; G.frame(1 / 120); } return !ok; }; return (0, eval)('(' + src + ')')(G, step, log); }, [sport, level, fn.toString(), !!reduce]); };
+
+test('แบดมินตัน: เป๊ะเพิ่มเกจ พลาดไม่เพิ่ม · ไม้ตายใช้แล้วเกจหมด · กันได้ทั้งสองฝ่าย', async ({ page }) => {
+  const errors = await prepare(page), r = await lab2(page, 'badminton', 1, (G, step, log) => {
+    const D = G.duel, R = Math.random, o = {}, btn = () => document.querySelector('.pl-btns [data-act="power"]');
+    // ลูกจากคู่แข่งมาหาเรา แล้วตีห่างจากจังหวะจริง d วินาที
+    const feed = (d, sup) => { G.sh = null; G.ph = 'play'; G.jobs = []; Object.assign(G.me, { x: 0, z: 3.6, goal: null }); G.ball.position.set(0, 1.6, -3); G.launch(G.ai, [0, 1.6, -3], [.4, 0, 5], 'clear', false, sup && { sup: true, T: .8 }); const s = G.sh; step(() => G.t >= s.c.t + Math.min(d, 0) - .001); if (d > 0) step(() => G.t >= s.c.t + d - .001); G.ts = s.c.t + d; log.length = 0; G.swipe(0, -.33); step(() => s.used, 60); return s; };
+    o.btn0 = !!btn(); feed(-.25); o.miss = D.g[0]; feed(.13); o.good = D.g[0]; feed(0); o.one = D.g[0]; o.word = log.includes('Perfect!'); feed(.03); feed(-.03); o.three = D.g[0]; feed(0); o.four = D.g[0]; o.btn = !!btn(); o.now = document.querySelector('.pl-pow > div').getAttribute('aria-valuenow');
+    G.press('power', true); o.arm = D.arm; Math.random = () => .01; feed(0); o.sup = G.sh.sup && G.sh.by === G.me && G.sh.good; o.after = D.g[0]; o.gone = !btn(); const mine = G.sh; G.ai.x = mine.c.x; G.ai.z = mine.c.z; step(() => G.sh !== mine || mine.dead, 400); o.aiBlock = log.includes('Rival returns the power shot'); Math.random = R;
+    // จังหวะไม่ดี: เสียเกจ ได้ลูกธรรมดา
+    D.g[0] = 99; G.gain(0, 5); G.press('power', true); feed(.16); o.waste = [D.g[0], !!G.sh.sup, D.arm];
+    // คู่แข่งใช้ไม้ตาย: เห็นวงแดงก่อน ลูกตกในระยะที่วิ่งถึง
+    D.g[1] = 100; G.sh = null; G.ph = 'play'; G.jobs = []; Object.assign(G.ai, { x: 0, z: -3.6, goal: null }); Math.random = () => .3; G.launch(G.me, [0, 1.6, 3], [.3, 0, -5], 'clear', false); Math.random = R; const s = G.sh; o.chg = s.chg; o.red = step(() => /danger big/.test(G.$cue.className) && !G.$cue.hidden, 400); o.rival = step(() => G.sh !== s && G.sh.sup && G.sh.by === G.ai, 600); o.g1 = D.g[1]; const q = G.sh; o.reach = step(() => G.t >= q.c.t, 600) && G.reach(G.me, q.c); G.ts = q.c.t; G.swipe(0, -.33); step(() => q.used, 60); o.blocked = log.includes('Blocked') && G.sh.by === G.me && !G.sh.net;
+    feed(-.17, true); o.late = G.sh.net && log.includes('Too strong'); return o;
+  });
+  expect(r).toMatchObject({ btn0: false, miss: 0, word: true, btn: true, now: '100', four: 100, arm: true, sup: true, after: 0, gone: true, aiBlock: true, waste: [0, false, false], chg: true, red: true, rival: true, g1: 0, reach: true, blocked: true, late: true });
+  expect(r.good).toBeLessThan(10); expect(r.one).toBeGreaterThan(r.good + 15); expect(r.three).toBeLessThan(100); expect(errors).toEqual([]);
+});
+
+test('มวย: จำหมัดที่กดซ้อน คอมโบเติมเกจ การ์ดเป๊ะ หมัดเด็ด กันได้ทั้งสองฝ่าย', async ({ page }) => {
+  const errors = await prepare(page), r = await lab2(page, 'boxing', 1, (G, step, log) => {
+    const D = G.duel, me = G.me, ai = G.ai, o = {}, R = Math.random; G.brain = () => {}; step(() => G.ph === 'fight');
+    const near = () => { step(null, 200); [me, ai].forEach((f) => Object.assign(f, { act: null, stun: 0, slip: 0, grd: false, hp: 100, st: 100, ctr: 0, open: 0, fr: 0, cb: 0 })); G.buf = null; me.x = -.4; ai.x = .4; log.length = 0; }, land = (f) => step(() => !f.act || f.onHit === null, 200), hit = (f, m) => { G.go(f, m); const t = f.hitTime(m[0]); const t0 = G.t; step(() => G.t > t0 + t + .05, 400); }, fin = () => { D.g[0] = 100; G.press('power', true); }; void land;
+    const btn = document.querySelector('.pl-btns [data-act="power"]'), pos = () => [...document.querySelectorAll('.pl-btns .btn')].map((e) => { const b = e.getBoundingClientRect(); return [e.dataset.act, b.left, b.top].join(); }).join('|'), p0 = pos(); o.lock = btn.getAttribute('aria-disabled'); G.press('power', true); o.no = !me.act;
+    Math.random = () => .99; near(); G.press('jab', true); step(null, 6); G.press('cross', true); o.buf = me.act[0] + '>' + (G.buf && G.buf.m[0]); o.chain = step(() => me.act && me.act[0] === 'cross', 200); step(() => log.includes('Combo ×2'), 200); o.combo = log.includes('Combo ×2'); o.gain = D.g[0]; o.hits = G.r.hits[0];
+    D.g[0] = 95; G.gain(0, 20); o.open = [btn.getAttribute('aria-disabled'), pos() === p0]; near(); fin(); o.spent = D.g[0]; o.wind = me.act[0]; step(() => log.includes('Flush!'), 300); o.fin = 100 - ai.hp; o.still = pos() === p0;
+    // คู่แข่งการ์ดธรรมดา / การ์ดเป๊ะ
+    near(); Math.random = () => .3; fin(); step(() => ai.hp < 100, 300); o.aiGuard = 100 - ai.hp; near(); Math.random = () => .01; fin(); step(() => log.includes('Perfect guard!'), 300); o.aiPerfect = [ai.hp, log.includes('Perfect guard!')]; Math.random = () => .99;
+    // เรา: การ์ดเป๊ะ การ์ดค้าง หลบ และกดรัว
+    const F = [...'x']; void F; const rival = (lead, act) => { near(); D.g[0] = 0; D.g[1] = 100; const M = G.finisher; G.go(ai, M); const t0 = G.t, T = ai.hitTime(M[0]); step(() => G.t > t0 + T - lead, 400); act(); step(() => G.t > t0 + T + .05, 400); const h = 100 - me.hp, g = D.g[0], c = me.ctr > G.t; G.press('guard', false); return [+h.toFixed(1), g, c]; };
+    o.pg = rival(.1, () => G.press('guard', true)); step(null, 60); o.hg = rival(.4, () => G.press('guard', true)); step(null, 60); o.sl = rival(.1, () => G.press('slip', true)); o.none = rival(.1, () => {}); step(null, 60); o.mash = rival(.12, () => { G.press('guard', true); G.press('guard', false); G.press('guard', true); }); o.g1 = D.g[1]; Math.random = R; return o;
+  });
+  expect(r).toMatchObject({ lock: 'true', no: true, buf: 'jab>cross', chain: true, combo: true, hits: 2, open: ['false', true], spent: 0, wind: 'finish', still: true, aiPerfect: [100, true], pg: [0, 18, true], sl: [0, 12, true], g1: 0 });
+  expect(r.gain).toBeGreaterThan(10); expect(r.fin).toBeGreaterThan(20); expect(r.aiGuard).toBeGreaterThan(5); expect(r.aiGuard).toBeLessThan(r.fin * .7); expect(r.hg[0]).toBeGreaterThan(5); expect(r.hg[0]).toBeLessThan(r.none[0] * .7); expect(r.mash[0]).toBeGreaterThan(5); expect(errors).toEqual([]);
+});
+
+test('หยุดภาพสั้นๆ แล้วเวลาเดินต่อ อินพุตไม่หาย · ลดการเคลื่อนไหวไม่สั่น · กีฬาอื่นไม่มีเกจ', async ({ page }) => {
+  const errors = await prepare(page), run = (reduce) => lab2(page, 'boxing', 1, (G, step) => {
+    const o = {}; G.brain = () => {}; step(() => G.ph === 'fight'); step(null, 60); const kids = G.w.children.length, v = G.ai.headTop(); G.stage.shake = 0; G.impact(3, v, 'ok'); o.shake = G.stage.shake; o.fx = G.duel.fxm.visible; const t = G.t; for (let i = 0; i < 6; i++) G.frame(1 / 60); o.held = G.t - t; G.impact(1, v, 'bad'); o.same = G.w.children.length === kids; G.duel.stop = 0; G.press('jab', true); o.act = !!G.me.act; const t1 = G.t; for (let i = 0; i < 30; i++) G.frame(1 / 60); o.ran = G.t - t1; o.off = !G.duel.fxm.visible; G.slow(.2, .4); const t2 = G.t; for (let i = 0; i < 12; i++) G.frame(1 / 60); o.slow = G.t - t2; return o; }, reduce);
+  const a = await run(false), b = await run(true); expect(a.held).toBeLessThan(.02); expect(a.ran).toBeGreaterThan(.44); expect(a.slow).toBeGreaterThan(.07); expect(a.slow).toBeLessThan(.09); expect(a.shake).toBeGreaterThan(.05); expect(a).toMatchObject({ fx: true, act: true, same: true, off: true }); expect(b).toMatchObject({ shake: 0, fx: false, act: true });
+  for (const s of ['tennis', 'table-tennis', 'muay-thai', 'taekwondo', 'swimming']) expect(await lab2(page, s, 1, (G, step) => { step(null, 200); return [G.duel, document.querySelectorAll('.pl-pow,[data-act="power"]').length, document.getElementById('r').classList.contains('pow')]; }), s).toEqual([null, 0, false]);
+  expect(errors).toEqual([]);
+});
+
+test('ปุ่มไม้ตายและเกจไม่ทับปุ่มอื่น หยุดพัก หรือลำโพง ทั้งแนวตั้งและแนวนอน', async ({ page }) => {
+  const errors = await prepare(page); await page.route('**/sport-play.js', async (q) => { const f = await q.fetch(); await q.fulfill({ response: f, body: (await f.text()).replace('  frame(dt) {', '  frame(dt) { window.__g = this;') }); });
+  for (const id of ['badminton', 'boxing']) { await page.setViewportSize({ width: 390, height: 780 }); await page.goto('/sports.html#' + id + '/play'); await page.reload(); await page.locator('#gGo').click(); await page.waitForFunction(() => window.__g && window.__g.sport === location.hash.slice(1).split('/')[0]); await page.evaluate(() => { const G = window.__g; G.duel.g[0] = 99; G.gain(0, 5); }); await expect(page.locator('[data-act="power"]')).toHaveClass(/full/);
+    for (const [width, height] of [[390, 780], [360, 740], [780, 360]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150); const n = await page.locator('.pl-btns .btn, #gPause, #gSay, .pl-pow').evaluateAll((x) => x.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, e.dataset.act || e.id || 'pow']; })); expect(n.length).toBe(id === 'boxing' ? 12 : 4);
+      for (const a of n) { const w = [id, width, a[4]].join(' '); expect(a[0] >= 0 && a[1] >= 0 && a[2] <= width && a[3] <= height, w).toBe(true); if (a[4] !== 'pow') expect(Math.min(a[2] - a[0], a[3] - a[1]), w).toBeGreaterThanOrEqual(44); for (const b of n) if (a !== b) expect(a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], w + ' × ' + b[4]).toBe(false); } } }
+  expect(errors).toEqual([]);
+});
+
 test('ปุ่มฟังคำอธิบาย: พูดช้า กดซ้ำหยุด · ไม่มีเสียงไทยขึ้นข้อความแทน', async ({ page }) => {
   await page.addInitScript(() => { const log = (window.__say = []); let v = [{ lang: 'th-TH', name: 'x' }]; window.__noThai = () => { v = [{ lang: 'en-US', name: 'y' }]; }; Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => v, cancel: () => log.push('cancel'), speak: (u) => { log.push([u.text, u.lang, u.rate]); setTimeout(() => u.onstart && u.onstart(), 0); } } }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; });
   const errors = await prepare(page); await page.goto('/sports.html#badminton/play'); await expect(page.locator('#gSay')).toBeHidden(); await page.locator('#gGo').click(); await expect(page.locator('#hud')).toHaveAttribute('data-tip', 'serve');

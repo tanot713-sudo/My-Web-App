@@ -10,6 +10,13 @@ export const LV = (lv, a, b, c) => [a, b, c][lv];
 
 /* มุมมองบนมือถือ (ดู Stage.draw): [ความกว้างที่ต้องเห็นบนจอแนวตั้ง, เลื่อนฉากขึ้น, เลื่อนซ้ายบนจอแนวนอน] */
 const VIEW = { football: [.9, .05], basketball: [.74, .06], volleyball: [1.4, .08], tennis: [1.12, .08], badminton: [1.12, .06], 'table-tennis': [1.24, .1], boxing: [1.02, .08, .05], 'muay-thai': [1.02, .08, .05], taekwondo: [1.02, .08, .05], judo: [.78, .06], bjj: [.82, .06], wrestling: [.78, .06], swimming: [.95, .05], athletics: [.9, .06], cycling: [.8, .06], golf: [.85, .08], shooting: [1.055, .04], weightlifting: [.86, .08], gymnastics: [1.055, .06], dance: [.85, .06], baseball: [1.055, .06] };
+/* จังหวะเป๊ะ + เกจพลัง + ท่าไม้ตาย: เปิดเฉพาะกีฬาในตารางนี้ (ธงเดียว) กีฬาอื่น this.duel = null และเดินทางเดิมทุกอย่าง
+   ท่าไม้ตาย [ไทย, อังกฤษ] */
+const DUEL = { badminton: ['ไม้ตาย', 'Power'], boxing: ['หมัดเด็ด', 'Finisher'] };
+/** แรงปะทะ 3 ระดับ: [หยุดภาพ (วินาทีจริง), กล้องสั่น, ขนาดประกาย] */
+const HIT = [[.05, .03, .55], [.085, .06, .85], [.12, .11, 1.35]];
+/** แฉกประกาย: รูปเดียวใช้ซ้ำทั้งเกม */
+function burst() { const v = []; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, r0 = i % 2 ? .34 : .28, r1 = i % 2 ? .72 : 1, w = .05, c = Math.cos(a), s = Math.sin(a), m = (r0 + r1) * .42; v.push(c * r0, s * r0, 0, c * m - s * w, s * m + c * w, 0, c * m + s * w, s * m - c * w, 0, c * r1, s * r1, 0, c * m + s * w, s * m - c * w, 0, c * m - s * w, s * m + c * w, 0); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); const m = new T.Mesh(g, new T.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, toneMapped: false })); m.renderOrder = 9; m.visible = false; return m; }
 export class Game {
   /** o: { lang, level 0-2, sound(name), end(result), reduce } */
   constructor(stage, root, sport, o) {
@@ -18,12 +25,37 @@ export class Game {
     const el = (cls, tag, html) => { const e = document.createElement(tag || 'div'); e.className = cls; if (html) e.innerHTML = html; root.appendChild(e); return e; };
     this.$score = el('pl-score'); this.$call = el('pl-call'); this.$call.setAttribute('role', 'status'); this.$tip = el('pl-tip'); this.$cue = el('pl-cue', 'div', '<i></i><b></b>'); this.$meter = el('pl-meter', 'div', '<i></i><b></b>'); this.$pad = el('pl-pad', 'div', '<i></i>'); this.$btns = el('pl-btns');
     [this.$cue, this.$meter, this.$pad, this.$tip].forEach((e) => { e.hidden = true; });
+    this.duel = DUEL[sport] ? { g: [0, 0], run: 0, arm: false, stop: 0, slow: 0, rate: 1, fx: 0, fd: .3 } : null; root.classList.toggle('pow', !!this.duel); if (this.duel) this.duelUI(el);
     this.bind();
   }
   tx(th, en) { return this.lang === 'en' ? en : th; }
   /* ── เวลา ── */
   after(d, f) { this.jobs.push({ t: this.t + d, f }); }
-  frame(dt) { if (this.paused || this.over) return; this.t += dt; const j = this.jobs.filter((x) => x.t <= this.t); if (j.length) { this.jobs = this.jobs.filter((x) => x.t > this.t); j.forEach((x) => x.f()); } if (!this.over) this.step(dt); }
+  frame(dt) { if (this.paused || this.over) return; if (this.duel) dt = this.warp(dt); this.t += dt; const j = this.jobs.filter((x) => x.t <= this.t); if (j.length) { this.jobs = this.jobs.filter((x) => x.t > this.t); j.forEach((x) => x.f()); } if (!this.over) this.step(dt); }
+  /* ── จังหวะเป๊ะ เกจพลัง ไม้ตาย (เฉพาะ DUEL) ── */
+  duelUI(el) {
+    const d = this.duel, b = d.el = el('pl-pow'); [['เกจพลังเรา', 'Your power'], ['เกจพลังคู่แข่ง', 'Rival power']].forEach((n) => { const e = document.createElement('div'); e.setAttribute('role', 'meter'); e.setAttribute('aria-label', this.tx(...n)); e.setAttribute('aria-valuemin', 0); e.setAttribute('aria-valuemax', 100); e.setAttribute('aria-valuenow', 0); e.innerHTML = '<i></i>' + icon('zap'); b.appendChild(e); });
+    const fit = () => { b.style.setProperty('--w', this.$score.offsetWidth + 'px'); this.root.style.setProperty('--ph', this.$score.offsetHeight + 'px'); b.style.setProperty('--h', this.$score.offsetHeight + 'px'); }; d.ro = new ResizeObserver(fit); d.ro.observe(this.$score); // กว้างเท่าป้ายคะแนนเสมอ อยู่นอก $score เพราะ score() เขียน innerHTML ทับ
+    d.fxm = burst(); this.w.add(d.fxm);
+  }
+  /** เวลาจริง → เวลาเกม: หยุดภาพแวบ แล้วภาพช้า ทั้งคู่นับด้วยเวลาจริง อินพุตยังเข้าได้ตลอด */
+  warp(dt) { const d = this.duel, m = d.fxm; if (m.visible) { d.fx += dt; const k = d.fx / d.fd; if (k >= 1) m.visible = false; else { m.scale.setScalar(d.fs * (.35 + .65 * (1 - (1 - k) * (1 - k)))); m.material.opacity = 1 - k * k; m.quaternion.copy(this.stage.cam.quaternion); m.rotateZ(d.fr); } }
+    let out = 0; const a = Math.min(dt, d.stop); d.stop -= a; out += a * .05; dt -= a; const b = Math.min(dt, d.slow); d.slow -= b; return out + b * d.rate + dt - b; }
+  slow(sec, rate) { const d = this.duel; d.slow = Math.max(d.slow, sec); d.rate = rate; }
+  /** แรงปะทะระดับ n 1–3 ที่จุด v · kind: ok | bad | '' · ลดการเคลื่อนไหว = ไม่สั่น ไม่มีประกาย */
+  impact(n, v, kind) {
+    const d = this.duel, h = HIT[n - 1]; d.stop = Math.max(d.stop, h[0]); this.o.sound('impact' + n); if (n === 3) this.o.sound('cheer'); if (this.o.reduce) return;
+    this.stage.shake = Math.max(this.stage.shake, h[1]); d.fx = 0; d.fs = h[2]; d.fr = rnd(0, 1); const m = d.fxm; m.position.copy(v); m.material.color.set(kind === 'bad' ? '#ff6a5a' : kind === 'ok' ? '#8dffc0' : '#fff0a8'); m.material.opacity = 1; m.scale.setScalar(h[2] * .35); m.quaternion.copy(this.stage.cam.quaternion); m.visible = true;
+  }
+  full(i) { return !!this.duel && this.duel.g[i] >= 100; }
+  /** เติมเกจฝ่าย i (0 = เรา) */
+  gain(i, n) { const d = this.duel, a = d.g[i]; if (this.done || a >= 100) return; d.g[i] = Math.min(100, a + n); if (d.g[i] >= 100) { this.o.sound('ready'); if (!i) this.powerTip(); } this.duelShow(i); }
+  spend(i) { this.duel.g[i] = 0; this.duelShow(i); }
+  duelShow(i) { const d = this.duel, e = d.el.children[i], v = Math.round(d.g[i]); e.style.setProperty('--p', v + '%'); e.classList.toggle('full', v >= 100); e.setAttribute('aria-valuenow', v); if (!i) this.powerBtn(); }
+  powerTip() { /* ลูกคลาสกำหนด */ }
+  /** ปุ่มไม้ตาย: pos = ที่วาง (มวยวางตายตัวตั้งแต่ต้น) */
+  powerDef(pos) { const n = DUEL[this.sport]; return { id: 'power', th: n[0], en: n[1], key: 'KeyP', pos: 'pow ' + (pos || '') }; }
+  powerBtn() { const b = this.$btns.querySelector('[data-act="power"]'); if (!b) return; const f = this.full(0); b.classList.toggle('full', f); b.classList.toggle('arm', this.duel.arm); b.setAttribute('aria-disabled', String(!f)); }
   /* ── คน ── */
   man(o, x, z, yaw, rest) { const a = new Athlete(typeof o === 'string' ? kitOf(this.sport, o, this.men.length) : o); this.w.add(a.root); a.x = x; a.z = z; a.yaw = yaw; a.rest = rest || 'idle'; a.vx = a.vz = 0; a.set(a.cur, x, z, yaw, 0); this.men.push(a); return a; }
   stepMen(dt) { this.men.forEach((a) => { if (!a.root.visible) return; if (a.goal) this.walk(a, dt); a.step(dt * (a.rate || 1), a.rest); if (a.rate && !a.busy) a.rate = 0; }); }
@@ -74,9 +106,9 @@ export class Game {
   fling(q) { if (this.paused || this.over) return; const s = Math.min(this.stage.w, this.stage.h, 620); this.swipe((q.lx - q.x) / s, (q.ly - q.y) / s); }
   swipeStart() { /* จังหวะที่เริ่มปัด */ } arrow() { /* ปุ่มลูกศร */ } space() { /* เว้นวรรค */ }
   axis() { const k = this.keys; return { x: clamp(this.stick.x + (k.r ? 1 : 0) - (k.l ? 1 : 0), -1, 1), y: clamp(this.stick.y + (k.d ? 1 : 0) - (k.u ? 1 : 0), -1, 1) }; }
-  pop(v, s, kind) { const l = label3d(s, { size: .3, bg: kind === 'bad' ? '#ff4d4d' : kind === 'ok' ? '#35d07f' : '#ffd21f', color: kind === 'bad' ? '#ffffff' : '#101a2e' }); l.position.copy(v); this.w.add(l); const t0 = this.t, up = () => { const k = (this.t - t0) / 1.1; if (k >= 1 || this.over) { l.removeFromParent(); l.material.map.dispose(); l.material.dispose(); return; } l.position.y = v.y + k * .35; l.material.opacity = 1 - k * k; this.after(0, up); }; const y = v.y; v = { y }; up(); }
+  pop(v, s, kind) { const D = this.duel, me = {}; if (D) D.pop = me; const l = label3d(s, { size: D && this.sport === 'badminton' ? .5 : .3, bg: kind === 'bad' ? '#ff4d4d' : kind === 'ok' ? '#35d07f' : '#ffd21f', color: kind === 'bad' ? '#ffffff' : '#101a2e' }); l.position.copy(v); this.w.add(l); const t0 = this.t, up = () => { const k = (this.t - t0) / 1.1; if (k >= 1 || this.over || (D && D.pop !== me)) { l.removeFromParent(); l.material.map.dispose(); l.material.dispose(); return; } l.position.y = v.y + k * .35; l.material.opacity = 1 - k * k; this.after(0, up); }; const y = v.y; v = { y }; up(); }
   finish(win, line) { if (this.over) return; this.after(1.7, () => { this.over = true; this.o.end({ win, line, last: this.last }); }); this.done = true; this.buttons([]); this.cue(null); this.meter(null); this.tip(null); }
-  dispose() { this.over = true; this.root.classList.remove('met'); this.un.forEach((f) => f()); this.root.innerHTML = ''; this.stage.clear(); }
+  dispose() { this.over = true; this.root.classList.remove('met', 'pow'); if (this.duel) { this.duel.ro.disconnect(); this.duel.fxm.geometry.dispose(); this.duel.fxm.material.dispose(); } this.un.forEach((f) => f()); this.root.innerHTML = ''; this.stage.clear(); }
 }
 
 /* ═════════ ฟุตบอล: ดวลจุดโทษ ═════════ */

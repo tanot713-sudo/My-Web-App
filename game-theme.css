@@ -158,8 +158,12 @@ html[data-theme="light"]:has(> body.game.sport){background:#eef2f8;color-scheme:
 .sport .pl-btns .btn.primary{border-color:var(--game-gold-top);background:radial-gradient(circle at 50% 22%,var(--game-gold-top),var(--game-gold) 62%);color:var(--game-on-gold)}
 .sport .pl-btns .btn:active{transform:scale(.92);border-color:var(--pl-hot)}
 .sport .pl-btns:has(> :only-child) .btn{width:108px;height:108px;font-size:19px}
+/* ปุ่มไม้ตาย: ยังไม่เต็ม = ขอบประ จาง · เต็ม = ทองขอบขาวหนา · เตรียมแล้ว = วงขาวซ้อน */
+.sport .pl-btns .btn.pow{border-style:dashed;color:var(--pl-dim)}
+.sport .pl-btns .btn.pow.full{border:4px solid var(--pl-ink);background:radial-gradient(circle at 50% 22%,var(--game-gold-top),var(--game-gold) 62%);color:var(--game-on-gold)}
+.sport .pl-btns .btn.pow.arm{box-shadow:0 0 0 5px var(--pl-bg),0 0 0 10px var(--pl-hot)}
 @media (max-width:640px){.sport .pl-btns .btn{width:68px;height:68px;font-size:15px}}
-@media (max-width:480px) and (orientation:portrait){.sport .pl-btns:has(.left1) .btn{justify-self:center;width:min(100%,70px);height:min(calc((100vw - 160px) / 3),70px);min-width:0;min-height:0;padding:0;font-size:13px} .sport .pl-btns:has(.left1) :is(.left1,.left2){width:50px;height:50px}}
+@media (max-width:480px) and (orientation:portrait){.sport .pl-btns:has(.left1) .btn{justify-self:center;width:min(100%,70px);height:min(calc((100vw - 160px) / 3),70px);min-width:0;min-height:0;padding:0;font-size:13px} .sport .pl-btns:has(.left1) :is(.left1,.left2){width:50px;height:50px}.sport .pl-btns:has(.left1) .left3{width:66px;height:66px}}
 @media (max-height:480px){.sport .pl-btns .btn{width:64px;height:64px;font-size:14px}.sport .pl-btns:has(> :only-child) .btn{width:96px;height:96px}}
 
 /* พื้นดาวของหน้าบทเรียน (coding.html) */

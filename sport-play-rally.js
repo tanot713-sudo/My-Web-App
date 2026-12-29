@@ -45,13 +45,14 @@ export class Rally extends Game {
     this.ph = 'play'; this.srv = null; if (this.zn) { this.zn.removeFromParent(); this.zn = null; } const s = this.sport, h = by.toolHead(new T.Vector3()).toArray(); if (s === 'tennis') h[1] = Math.max(h[1], 2.5); if (s === 'badminton') h[1] = Math.min(h[1], 1.12); this.o.sound(s === 'tennis' ? 'hit' : 'tap'); this.isServe = true; this.launch(by, h, t, 'serve', net);
   }
   /* ── ตีลูกออกไป ── */
-  launch(by, from, to, kind, net) {
+  /** o (เฉพาะไม้ตาย/เป๊ะ): { sup: ลูกไม้ตาย, T: เวลาลอย, k: ตัวคูณเวลา } */
+  launch(by, from, to, kind, net, o) {
     const c = this.c, R = this.R, s = this.sport, sz = by === this.me ? 1 : -1, tt = s === 'table-tennis', serve = kind === 'serve', segs = []; const isIn = SR.inCourt(s, to[0], to[2], c.r); const good = serve ? SR.serveIn(s, this.side, sz, to[0], to[2], c.r) : isIn && to[2] * sz < 0; let a = from.slice(), t0 = this.t; const b = [to[0], tt && !isIn ? .03 : c.y0, to[2]];
     if (serve && tt) { const p = [lerp(a[0], b[0], .3), c.y0, sz * .85]; segs.push({ a, b: p, T: .24, h: .05, t0, own: 1 }); t0 += .24; a = p; }
-    const D = Math.hypot(b[0] - a[0], b[2] - a[2]), T0 = c.v ? D / c.v[kind] : c.T[kind]; let h = overNet(a, b, R.net, kind === 'smash' ? .1 : .16, c.h[kind]); const let_ = serve && good && !net && s !== 'badminton' && Math.random() < .05;
+    const D = Math.hypot(b[0] - a[0], b[2] - a[2]), T0 = (o && o.T) || (c.v ? D / c.v[kind] : c.T[kind]) * ((o && o.k) || 1); let h = overNet(a, b, R.net, kind === 'smash' ? .1 : .16, c.h[kind]); const let_ = serve && good && !net && s !== 'badminton' && Math.random() < .05;
     if (net) { const u = Math.abs(a[2]) / Math.abs(a[2] - b[2]); const n = [lerp(a[0], b[0], u), R.net - (tt ? .06 : rnd(.1, .3)), sz * .04]; segs.push({ a, b: n, T: T0 * u, h: .05, t0 }); segs.push({ a: n, b: [n[0], tt ? .79 : c.y0, sz * (tt ? .15 : .35)], T: .4, h: .02, t0: t0 + T0 * u, drop: 1 }); }
     else { if (let_) h = Math.max(.02, overNet(a, b, R.net, .03, 0)); segs.push({ a, b, T: T0, h, t0 }); }
-    const sh = this.sh = { by, segs, i: 0, net, good, let: let_, serve, kind, to: b, out: !good && !net }; this.hits++; if (!net) this.plan(sh, sz); this.mk.visible = false; if (by === this.ai && !net && this.lv < 2) { this.mk.visible = true; this.mk.position.set(b[0], tt ? (isIn ? .772 : .03) : .025, b[2]); }
+    const sh = this.sh = { by, segs, i: 0, net, good, let: let_, serve, kind, to: b, out: !good && !net, sup: !!(o && o.sup) }; this.hits++; if (!net) this.plan(sh, sz); this.mk.visible = false; if (by === this.ai && !net && this.lv < 2) { this.mk.visible = true; this.mk.position.set(b[0], tt ? (isIn ? .772 : .03) : .025, b[2]); }
     const back = by === this.me ? this.me : this.ai; this.after(.35, () => { if (this.sh === sh) back.goal = { x: tt ? back.x * .4 : 0, z: sz * c.me, v: 4 }; });
   }
   /** จุดและเวลาที่ฝ่ายรับจะตี */
@@ -60,17 +61,30 @@ export class Rally extends Game {
     if (c.bounce) { const D = Math.hypot(g.b[0] - g.a[0], g.b[2] - g.a[2]), k = sh.kind === 'drop' ? .22 : c.bd, d = D * k, ux = (g.b[0] - g.a[0]) / D, uz = (g.b[2] - g.a[2]) / D, tt = this.sport === 'table-tennis', n = { a: g.b, b: [g.b[0] + ux * d * (tt ? 1.5 : 1), .055, g.b[2] + uz * d * (tt ? 1.5 : 1)], T: c.bT * (sh.kind === 'smash' ? .7 : sh.kind === 'drop' ? .85 : 1), h: c.bh * (sh.kind === 'drop' ? .7 : sh.kind === 'slice' ? .55 : 1), t0: g.t0 + g.T }; sh.next = n; let u = .58; if (tt) { const z = 1.37 + .28; for (u = .25; u < .75 && Math.abs(at(n, u)[2]) < z; u += .03); } p = at(n, u); t = n.t0 + n.T * u; }
     else { const hi = sh.kind === 'clear' || (sh.kind === 'serve' && Math.abs(g.b[2]) > 4.6), y = hi ? 2.45 : .95; let u = .97; for (; u > .5 && at(g, u)[1] < y; u -= .01); p = at(g, u); t = g.t0 + g.T * u; }
     const hi = p[1] > c.up, fwd = rec === this.me ? 1 : -1, fore = hi || (p[0] - rec.x) * fwd > -.15, x = p[0] - (hi ? .34 : fore ? c.off : -c.off) * fwd, z = p[2] + sz * -1 * (this.sport === 'table-tennis' ? .28 : .35); sh.c = { p, t, hi, fore, x, z: this.sport === 'table-tennis' ? -sz * Math.max(1.72, Math.abs(z)) : z };
-    const go = () => { if (this.sh === sh && !sh.leave) rec.goal = { x: sh.c.x, z: sh.c.z, v: rec === this.me ? c.run : c.ai[this.lv] }; }; if (rec === this.me) this.after(.12, go);
-    else { sh.leave = sh.out && !c.bounce && Math.random() < .88; this.after(LV(this.lv, .34, .24, .16), go); this.after(Math.max(.02, t - this.t - .02), () => this.aiHit(sh)); }
+    const far = Math.hypot(rec.x - x, rec.z - sh.c.z); if (this.duel && rec === this.ai) { if (sh.sup) sh.blk = Math.random() < Math.max(.08, LV(this.lv, .42, .58, .72) - far * .09); else sh.chg = this.full(1) && !sh.out && Math.random() < .75; }
+    const go = () => { if (this.sh === sh && !sh.leave) rec.goal = { x: sh.c.x, z: sh.c.z, v: rec === this.me ? c.run : sh.blk ? 9 : c.ai[this.lv] }; }; if (rec === this.me) this.after(.12, go);
+    else { sh.leave = sh.out && !c.bounce && Math.random() < .88; this.after(sh.blk ? .06 : LV(this.lv, .34, .24, .16), go); this.after(Math.max(.02, t - this.t - .02), () => this.aiHit(sh)); }
   }
   reach(a, c) { return Math.hypot(a.x - c.x, a.z - c.z) < this.c.near; }
   aiHit(sh) {
-    if (this.sh !== sh || sh.leave || sh.dead || this.ph !== 'play') return; const c = sh.c, s = this.sport, w = this.R.w, l = this.R.l, a = this.ai, st = Math.hypot(a.x - c.x, a.z - c.z) / this.c.near; if (st > 1) return; const p = this.ball.position.toArray();
+    if (this.sh !== sh || sh.leave || sh.dead || this.ph !== 'play') return; const c = sh.c, s = this.sport, w = this.R.w, l = this.R.l, a = this.ai, st = Math.hypot(a.x - c.x, a.z - c.z) / this.c.near; if (st > 1) return; const p = this.ball.position.toArray(); if (this.duel && (sh.sup || sh.chg)) { this.aiPower(sh, c, p); return; }
     const err = Math.random() < LV(this.lv, .13, .08, .045) + st * LV(this.lv, .26, .18, .12) + (sh.kind === 'smash' ? LV(this.lv, .3, .22, .15) : 0), away = -Math.sign(this.me.x || rnd(-1, 1)), x = (Math.random() < LV(this.lv, .4, .6, .75) ? away : -away) * rnd(.25, LV(this.lv, .6, .75, .88)) * w; let k, z;
     if (s === 'badminton') { const u = Math.random(); if (c.hi) { k = u < LV(this.lv, .18, .32, .42) ? 'smash' : u < .6 ? 'drop' : 'clear'; } else k = u < .3 ? 'net' : u < .5 ? 'drive' : 'clear'; z = { smash: rnd(3.6, 5.6), drop: rnd(1.4, 2.6), net: rnd(.7, 1.7), drive: rnd(3.5, 5.4), clear: rnd(5.4, 6.4) }[k]; }
     else if (s === 'tennis') { k = Math.random() < .1 ? 'drop' : Math.random() < .2 ? 'slice' : 'drive'; z = k === 'drop' ? rnd(3, 5) : rnd(7.4, 11.2); } else { k = Math.random() < .3 ? 'push' : 'drive'; z = rnd(.6, 1.22); }
-    let net = false; const t = [x, 0, z]; if (err) { if (Math.random() < .5) net = true; else if (Math.random() < .5) t[2] = l + rnd(.12, .7) * (s === 'table-tennis' ? .4 : 1); else t[0] = Math.sign(x) * (w + rnd(.1, .6) * (s === 'table-tennis' ? .4 : 1)); } this.swing(a, c, s === 'table-tennis' && k === 'push' ? 'push' : null); this.sfx(k); this.isServe = false; this.launch(a, p, t, k, net);
+    let net = false; const t = [x, 0, z]; if (err) { if (Math.random() < .5) net = true; else if (Math.random() < .5) t[2] = l + rnd(.12, .7) * (s === 'table-tennis' ? .4 : 1); else t[0] = Math.sign(x) * (w + rnd(.1, .6) * (s === 'table-tennis' ? .4 : 1)); } this.swing(a, c, s === 'table-tennis' && k === 'push' ? 'push' : null); this.sfx(k); this.isServe = false; if (this.duel && !err) this.gain(1, Math.random() < LV(this.lv, .22, .32, .42) ? 22 : 6); this.launch(a, p, t, k, net);
   }
+  /* ── ไม้ตาย (แบดมินตัน) ── */
+  /** คู่แข่งกันไม้ตายของเรา หรือปล่อยไม้ตายของเขา */
+  aiPower(sh, c, p) {
+    const a = this.ai, w = this.R.w; this.isServe = false; if (sh.sup) { this.swing(a, c); if (!sh.blk) return; this.call('คู่แข่งกันไม้ตายได้', 'Rival returns the power shot', 'bad', 1.2); this.gain(1, 15); this.impact(2, V(p), 'bad'); this.launch(a, p, [rnd(-.6, .6) * w, 0, rnd(3.4, 5.2)], 'clear'); return; }
+    const T = LV(this.lv, .86, .76, .67), r = Math.min(1.9, this.c.run * (T - .3) * .8), s = this.me.x > w * .4 ? -1 : this.me.x < -w * .4 ? 1 : Math.random() < .5 ? -1 : 1; this.spend(1); this.call('ไม้ตายคู่แข่ง', 'Rival power shot', 'bad', 1.1); this.swing(a, c); this.sfx('smash'); this.impact(2, V(p), 'bad'); this.slow(.4, .4);
+    this.launch(a, p, [clamp(this.me.x + s * rnd(.4, r), -w * .86, w * .86), 0, clamp(this.me.z + rnd(.5, 1.1), 3.4, 5.6)], c.hi ? 'smash' : 'drive', false, { sup: true, T });
+  }
+  press(id, d) { if (id !== 'power' || !d || !this.full(0) || this.duel.arm || this.done) return; this.duel.arm = true; this.o.sound('charge'); this.powerBtn(); this.powerTip(); }
+  powerBtn() { if (this.done) return; this.buttons(this.full(0) ? [this.powerDef()] : []); super.powerBtn(); }
+  powerTip() { if (this.duel.arm) this.tip('armed', 'ลูกถัดไปปัดตอนวงเป็นสีเขียว จะเป็นไม้ตาย', 'Swipe in the green on the next shot to unleash it'); else this.tip('power', 'เกจเต็มแล้ว กดปุ่มไม้ตาย แล้วตีลูกถัดไปให้ตรงจังหวะ', 'Meter full. Press Power, then time the next shot'); }
+  /** ช่วงเป๊ะ (วินาที ก่อน/หลังจังหวะจริง) */
+  perfect() { return LV(this.lv, .075, .06, .05); }
   /** ปัดกระชั้น = ตีจากท่าง้างที่รออยู่แล้ว (ข้ามท่าย่อยที่ไม่ทัน) · โดนลูกแล้ววงจบใช้ความเร็วปกติ */
   hitIn(a, move, d, f) { a.play(move); let h = a.hitTime(move); while (a.q.length > 1 && !a.q[0].hit && h > d * 1.7) h -= a.q.shift().d; a.rate = clamp(h / Math.max(.05, d), .35, 4); a.onHit = () => { a.rate = 0; if (f) f(); }; }
   /** หันตัวง้างรอตอนลูกใกล้ถึง */
@@ -81,12 +95,29 @@ export class Rally extends Game {
   swing(a, c, mv) { this.hitIn(a, mv || (c.hi ? 'over' : c.fore ? 'fore' : 'back'), .05); }
   sfx(k) { this.o.sound(k === 'smash' ? 'smash' : this.sport === 'tennis' ? 'hit' : 'tap'); }
   myHit(sh) {
-    const s = sh.sw, c = sh.c, W = this.c.win[this.lv], sp = this.sport, w = this.R.w, l = this.R.l; sh.used = 1; if (!this.reach(this.me, c)) { this.call('ไปไม่ถึงลูก', 'Out of reach', 'bad', 1); return; } const p = this.ball.position.toArray(), q = clamp(1 - Math.abs(s.d) / W, 0, 1), e = 1 - q, L = s.up; let k, z, net = false; const lim = LV(this.lv, .94, 1.03, 1.06), dep = clamp(L / .42, .1, lim);
+    const s = sh.sw, c = sh.c, W = this.c.win[this.lv], sp = this.sport, w = this.R.w, l = this.R.l; sh.used = 1; if (!this.reach(this.me, c)) { if (this.duel) this.duel.run = 0; this.call('ไปไม่ถึงลูก', 'Out of reach', 'bad', 1); return; } const p = this.ball.position.toArray(), q = clamp(1 - Math.abs(s.d) / W, 0, 1), e = 1 - q, L = s.up; let k, z, net = false; const lim = LV(this.lv, .94, 1.03, 1.06), dep = clamp(L / .42, .1, lim);
     if (sp === 'badminton') { if (c.hi && L < -.03) { k = 'smash'; z = 5.2; } else if (L < .13) { k = c.hi ? 'drop' : 'net'; z = c.hi ? 2 : 1.3; } else if (!c.hi && L < .24) { k = 'drive'; z = 4.6; } else { k = 'clear'; z = 6.6 * Math.max(.78, dep); } if (!c.hi && L < -.03) { net = true; k = 'drive'; z = 4; } }
     else if (sp === 'tennis') { if (L < -.03) { k = p[1] > 1.7 ? 'smash' : 'slice'; z = 8; } else if (L < .11) { k = 'drop'; z = 4; } else { k = 'drive'; z = 5 + 7 * dep; } } else { k = L < -.03 ? 'push' : L > .4 ? 'smash' : 'drive'; z = k === 'push' ? .8 : .3 + 1.08 * dep; }
-    const x = clamp(s.dx / .3, -lim * 1.02, lim * 1.02) * w * .98 + s.d / W * w * .22 * (c.fore ? 1 : -1) + rnd(-1, 1) * e * w * .16; z += rnd(-1, 1) * e * l * .08; if (Math.abs(s.d) > W) { net = s.d < 0; if (!net) z = l * 1.15; this.call(s.d < 0 ? 'ตีเร็วไป' : 'ตีช้าไป', s.d < 0 ? 'Too early' : 'Too late', 'bad', 1); } else if (this.hits < 4 || q > .8) this.pop(V(p).add(new T.Vector3(0, .35, 0)), q > .7 ? this.tx('จังหวะดี', 'Clean') : s.d < 0 ? this.tx('เร็วไปนิด', 'Early') : this.tx('ช้าไปนิด', 'Late'), q > .7 ? 'ok' : '');
-    this.tip(null); this.swing(this.me, c, sp === 'table-tennis' && k === 'push' ? 'push' : null); this.sfx(k); this.isServe = false; this.launch(this.me, p, [x, 0, -z], k, net);
+    let x = clamp(s.dx / .3, -lim * 1.02, lim * 1.02) * w * .98 + s.d / W * w * .22 * (c.fore ? 1 : -1) + rnd(-1, 1) * e * w * .16; z += rnd(-1, 1) * e * l * .08; if (Math.abs(s.d) > W) { net = s.d < 0; if (!net) z = l * 1.15; this.call(s.d < 0 ? 'ตีเร็วไป' : 'ตีช้าไป', s.d < 0 ? 'Too early' : 'Too late', 'bad', 1); } else if (!this.duel && (this.hits < 4 || q > .8)) this.pop(V(p).add(new T.Vector3(0, .35, 0)), q > .7 ? this.tx('จังหวะดี', 'Clean') : s.d < 0 ? this.tx('เร็วไปนิด', 'Early') : this.tx('ช้าไปนิด', 'Late'), q > .7 ? 'ok' : '');
+    let ex; if (this.duel) { const r = this.judge(sh, c, p, k, q, net); net = r.net; ex = r.o; if (ex && ex.sup) { k = c.hi ? 'smash' : 'drive'; x = clamp(s.dx / .3, -.88, .88) * w; z = c.hi ? 5.1 : 4.8; } }
+    this.tip(null); this.swing(this.me, c, sp === 'table-tennis' && k === 'push' ? 'push' : null); this.sfx(k); this.isServe = false; this.launch(this.me, p, [x, 0, -z], k, net, ex);
   }
+  /** จังหวะของเรา: เป๊ะ/ดี/พลาด → เกจ แรงปะทะ และไม้ตายที่เตรียมไว้ · คืน { net, o: ตัวเลือกของ launch } */
+  judge(sh, c, p, k, q, net) {
+    const D = this.duel, d = sh.sw.d, a = Math.abs(d), P = this.perfect(), at = V(p), up = V(p).add(new T.Vector3(0, .35, 0)); let o = null;
+    if (sh.sup) { if (a <= P * 1.8) { this.call('กันได้', 'Blocked', 'ok', 1.1); this.gain(0, 20); this.impact(2, at, 'ok'); } else { net = true; this.call('กันไม่อยู่', 'Too strong', 'bad', 1.1); } }
+    const arm = D.arm; if (arm) { D.arm = false; this.spend(0); if (a <= P * 1.5) { net = false; o = { sup: true, T: c.hi ? .46 : .54 }; this.call('ไม้ตาย', 'Power shot', 'ok', 1.1); this.impact(3, at, 'ok'); this.slow(.35, .35); return { net, o }; } this.pop(up, this.tx('ไม้ตายหลุด', 'Power lost'), 'bad'); }
+    if (a <= P && !net) { D.run++; if (!arm) this.gain(0, 18 + 5 * Math.min(D.run, 4)); this.pop(up, this.tx('เป๊ะ!', 'Perfect!') + (D.run > 1 ? ' ×' + D.run : ''), 'ok'); if (!sh.sup) this.impact(1, at, 'ok'); this.o.sound('perfect'); o = { k: .92 }; }
+    else if (q > .6 && !net) { if (!arm) this.gain(0, 6); this.pop(up, this.tx('จังหวะดี', 'Clean'), ''); } else { D.run = 0; if (q > 0 && !net) this.pop(up, d < 0 ? this.tx('เร็วไปนิด', 'Early') : this.tx('ช้าไปนิด', 'Late'), ''); }
+    return { net, o };
+  }
+  /** วงจังหวะของแบดมินตัน: หดถึงกลางตรงจังหวะจริง เขียว = ช่วงเป๊ะ เหลือง = ยังตีได้ แดงใหญ่ = ไม้ตายคู่แข่ง */
+  ring(s, c, d, W) {
+    const a = Math.abs(d), g = a <= this.perfect() * (s.sup ? 1.8 : this.duel.arm ? 1.5 : 1); this.cue(V(c.p), Math.max(0, d) * 1.75, null, g ? 'hot perf' : s.sup ? 'danger big' : a < W ? 'go' : '');
+    if (s.sup) this.tip('block', 'ไม้ตายคู่แข่ง ปัดตอนวงเป็นสีเขียวเพื่อกัน', 'Rival power shot. Swipe in the green to block it'); else if (this.full(0)) this.powerTip(); else this.tip('hit', 'ปัดตอนวงหดถึงกลางเป็นสีเขียว ทิศที่ปัดคือทิศลูก', 'Swipe when the ring closes and turns green. Swipe direction aims the shot');
+  }
+  /** คู่แข่งเตรียมไม้ตาย: วงแดงที่ตัวเขาก่อนตี + ภาพช้า */
+  warn(s) { const d = s.c.t - this.t; if (d < .7 && !s.cs) { s.cs = 1; this.o.sound('charge'); } if (d < .24 && s.cs === 1 && this.reach(this.ai, s.c)) { s.cs = 2; this.slow(.35, .4); } if (d < .7) this.cue(this.ai.headTop().add(new T.Vector3(0, .15, 0)), Math.max(0, d) * 1.75, null, 'danger big'); else this.cue(null); }
   /* ── ตัดสิน ── */
   point(w, th, en) { const s = this.sh; if (s) s.dead = 1; this.ph = 'dead'; this.faults = 0; const ok = w === 0, k = this.r.point(w); this.call(th, en, ok ? 'ok' : 'bad', 1.9); this.o.sound(ok ? 'cheer' : 'net'); this.board(); this.mk.visible = false; this.me.rest = 'racket'; this.wrap(k, w); }
   wrap(k, w) {
@@ -105,7 +136,7 @@ export class Rally extends Game {
   step(dt) {
     const b = this.ball, s = this.sh; if (s) { const g = s.segs[s.i], u = clamp((this.t - g.t0) / g.T, 0, 1), p = at(g, u); if (b.userData.shuttle && u < 1) { const q = at(g, Math.min(1, u + .02)), d = V(q).sub(V(p)); if (d.lengthSq() > 1e-7) b.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), d.normalize()); } b.position.fromArray(p); if (u >= 1 && !s.end) { if (this.ph === 'play' && !s.dead) this.landed(s, g); if (this.sh === s) { if (s.i < s.segs.length - 1) s.i++; else s.end = 1; } } }
     else if (this.tossT) { const u = (this.t - this.tossT) / 1.44; if (u > 1) { this.tossT = 0; this.me.rest = 'racket'; this.call('โยนแล้วไม่ตี โยนใหม่ได้', 'Not struck: you may toss again', '', 1.2); } b.position.set(this.me.x + .12, 1.3 + 4 * u * (1 - u) * 1.75, this.me.z - .42); } else if (this.ph === 'serve') { const a = this.srv || this.me; a.hand('L', b.position); b.position.y += .05; }
-    if (s && this.ph === 'play' && s.by === this.ai && s.c && !s.net && !s.dead) { const c = s.c, W = this.c.win[this.lv], d = c.t - this.t; if (s.sw && !s.used && this.t >= Math.max(c.t - .02, this.ts + .05)) this.myHit(s); else if (!s.sw && d > -W && d < .9) { this.cue(V(c.p), 1 + Math.max(-1, d) / .9 * 1.4, null, Math.abs(d) < W ? 'hot' : ''); this.tip('hit', 'ปัดตอนวงหดถึงกลาง ทิศที่ปัดคือทิศลูก', 'Swipe when the ring closes. Swipe direction aims the shot'); } else this.cue(null); } else if (this.tossT) { const d = .72 - (this.t - this.tossT); this.cue(new T.Vector3(this.me.x + .12, 3.05, this.me.z - .42), 1 + d / .72 * 1.4, null, Math.abs(d) < .2 ? 'hot' : ''); } else this.cue(null);
+    if (s && this.ph === 'play' && s.by === this.ai && s.c && !s.net && !s.dead) { const c = s.c, W = this.c.win[this.lv], d = c.t - this.t; if (s.sw && !s.used && this.t >= Math.max(c.t - .02, this.ts + .05)) this.myHit(s); else if (!s.sw && d > -W && d < .9 && this.duel) this.ring(s, c, d, W); else if (!s.sw && d > -W && d < .9) { this.cue(V(c.p), 1 + Math.max(-1, d) / .9 * 1.4, null, Math.abs(d) < W ? 'hot' : ''); this.tip('hit', 'ปัดตอนวงหดถึงกลาง ทิศที่ปัดคือทิศลูก', 'Swipe when the ring closes. Swipe direction aims the shot'); } else this.cue(null); } else if (s && s.chg && this.ph === 'play' && s.by === this.me && !s.dead && !s.net) this.warn(s); else if (this.tossT) { const d = .72 - (this.t - this.tossT); this.cue(new T.Vector3(this.me.x + .12, 3.05, this.me.z - .42), 1 + d / .72 * 1.4, null, Math.abs(d) < .2 ? 'hot' : ''); } else this.cue(null);
     this.coil(); this.stepMen(dt); this.cx = lerp(this.cx, this.me.x * (this.stage.w < this.stage.h ? .8 : .45), 1 - Math.exp(-dt * 3)); const c = this.c.cam; this.stage.aim([this.cx, c[0][1], c[0][2]], [this.cx * .6, c[1][1], c[1][2]]);
   }
 }
