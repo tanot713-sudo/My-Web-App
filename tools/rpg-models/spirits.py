@@ -77,6 +77,77 @@ def gold_light(front, back):
     return m
 
 
+# สีของร่างหินทวารบาลฝ่ายศัตรู: ร่องลึก เนื้อ สัน (สีฝุ่นไทย ไม่มีทองสว่าง)
+STONE = {
+    "badlands": ((0.05, 0.006, 0.005), (0.34, 0.05, 0.026), (0.72, 0.3, 0.17)),
+    "snow": ((0.012, 0.02, 0.05), (0.09, 0.17, 0.3), (0.62, 0.72, 0.78)),
+    "desert": ((0.06, 0.012, 0.004), (0.42, 0.13, 0.03), (0.82, 0.5, 0.2)),
+    "north": ((0.008, 0.024, 0.02), (0.06, 0.2, 0.15), (0.5, 0.66, 0.52)),
+    "swamp": ((0.004, 0.026, 0.03), (0.02, 0.2, 0.19), (0.4, 0.66, 0.5)),
+    "volcano": ((0.06, 0.004, 0.002), (0.46, 0.045, 0.012), (0.95, 0.36, 0.1)),
+    "frost": ((0.005, 0.02, 0.06), (0.025, 0.15, 0.32), (0.5, 0.72, 0.76)),
+    "wastes": ((0.02, 0.008, 0.035), (0.16, 0.08, 0.24), (0.6, 0.5, 0.64)),
+    "abyss": ((0.026, 0.002, 0.02), (0.22, 0.022, 0.085), (0.74, 0.36, 0.3)),
+}
+
+
+def stone(tone, waist):
+    """รูปหินทวารบาลลงสี: ร่องลึกเข้ม สันสว่าง ผิวกะเทาะ · ตัดใต้ waist (เมตร) เหมือนผุดจากดิน โคนอมแดง"""
+    deep, body, ridge = tone
+    m = bpy.data.materials.new("stone")
+    m.use_nodes = True
+    nt = m.node_tree
+    b, add, ln = nt.nodes["Principled BSDF"], nt.nodes.new, nt.links.new
+    geo, sep = add("ShaderNodeNewGeometry"), add("ShaderNodeSeparateXYZ")
+    ln(geo.outputs["Position"], sep.inputs[0])
+    grit = add("ShaderNodeTexNoise")
+    grit.inputs["Scale"].default_value, grit.inputs["Detail"].default_value = 9.0, 6.0
+    ln(geo.outputs["Position"], grit.inputs["Vector"])
+    ao = add("ShaderNodeAmbientOcclusion")
+    ao.inputs["Distance"].default_value = 0.16
+    k = add("ShaderNodeMath")
+    k.operation = "MULTIPLY_ADD"
+    ln(grit.outputs[0], k.inputs[0])
+    k.inputs[1].default_value = 0.5
+    ln(ao.outputs["AO"], k.inputs[2])
+    ramp = add("ShaderNodeValToRGB")
+    el = ramp.color_ramp.elements
+    el[0].position, el[0].color = 0.46, (*deep, 1)
+    el[1].position, el[1].color = 1.0, (*[v * 0.7 for v in ridge], 1)
+    el.new(0.8).color = (*[v * 0.62 for v in body], 1)
+    span = add("ShaderNodeMath")
+    span.operation = "MULTIPLY"
+    span.inputs[1].default_value = 0.69
+    ln(k.outputs[0], span.inputs[0])
+    ln(span.outputs[0], ramp.inputs[0])
+    low = add("ShaderNodeMapRange")
+    low.interpolation_type = "SMOOTHSTEP"
+    for i, v in ((1, waist), (2, waist + 0.34), (3, 1.0), (4, 0.0)):
+        low.inputs[i].default_value = v
+    ln(sep.outputs[2], low.inputs[0])
+    mix = add("ShaderNodeMixRGB")
+    ln(low.outputs[0], mix.inputs[0])
+    ln(ramp.outputs[0], mix.inputs[1])
+    mix.inputs[2].default_value = (0.1, 0.008, 0.008, 1)
+    ln(mix.outputs[0], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.62
+    bump = add("ShaderNodeBump")
+    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.5, 0.02
+    ln(grit.outputs[0], bump.inputs["Height"])
+    ln(bump.outputs[0], b.inputs["Normal"])
+    cut = add("ShaderNodeMath")
+    cut.operation = "MULTIPLY_ADD"
+    ln(grit.outputs[0], cut.inputs[0])
+    cut.inputs[1].default_value = 0.3
+    ln(sep.outputs[2], cut.inputs[2])
+    edge = add("ShaderNodeMapRange")
+    for i, v in ((1, waist + 0.12), (2, waist + 0.2), (3, 0.0), (4, 1.0)):
+        edge.inputs[i].default_value = v
+    ln(cut.outputs[0], edge.inputs[0])
+    ln(edge.outputs[0], b.inputs["Alpha"])
+    return m
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True)
@@ -86,6 +157,8 @@ def main():
     ap.add_argument("--front", type=float, default=-0.3)
     ap.add_argument("--back", type=float, default=0.75)
     ap.add_argument("--zoom", type=float, default=1.0, help="ใหญ่กว่าตัวจริงกี่เท่า")
+    ap.add_argument("--stone", choices=STONE, help="ร่างหินทวารบาลของบอส แทนร่างทองโปร่ง")
+    ap.add_argument("--waist", type=float, default=0.0, help="ตัดใต้ความสูงนี้ (เมตร) จุดบนพื้นของภาพย้ายมาที่นี่")
     ap.add_argument("--samples", type=int, default=48)
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     rig = next(o for o in bpy.data.objects if o.type == "ARMATURE" and "himavanta_anims" in o)
@@ -94,14 +167,14 @@ def main():
     sc.cycles.transparent_max_bounces = 96  # แผงคอซ้อนกันหลายสิบชั้น น้อยกว่านี้ดำ
     rs.studio()
     cam.data.type, cam.data.ortho_scale = "ORTHO", SPAN / a.zoom
-    up = Vector((0, 0, (FOOT - 0.5) * SPAN / a.zoom / math.cos(rs.TILT)))
+    up = Vector((0, 0, a.waist + (FOOT - 0.5) * SPAN / a.zoom / math.cos(rs.TILT)))
     rs.aim(cam, Vector((0, -math.cos(rs.TILT), math.sin(rs.TILT))) * 12 + up, up)
     pivot = bpy.data.objects.new("pivot", None)
     sc.collection.objects.link(pivot)
     for o in [cam, *(o for o in sc.objects if o.type == "LIGHT" and o.name in ("key", "fill", "rim_warm", "rim_cool"))]:
         o.parent = pivot
     rs.face(rig, 2)
-    bpy.context.view_layer.material_override = gold_light(a.front, a.back)
+    bpy.context.view_layer.material_override = stone(STONE[a.stone], a.waist) if a.stone else gold_light(a.front, a.back)
     out = Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     for i, s in enumerate(a.shots.split(",")):
