@@ -245,6 +245,16 @@ test('ต้นแขนยกกางข้าง: เนื้ออยู่
   expect(r.z[0], JSON.stringify(r)).toBeGreaterThan(-.06); expect(r.z[1]).toBeGreaterThan(.036); expect(r.up).toBeGreaterThan(.03); expect(r.down).toBeLessThan(.005); expect(errors).toEqual([]);
 });
 
+test('ต้นแขนใกล้ไหล่หนาขึ้นตอนง้างตบ ท่ายืนหนาเท่าเดิม', async ({ page }) => {
+  const errors = await prepare(page); await lab(page);
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), T = M.T; await M.bodyReady(['badminton-m']); const a = new M.Athlete(M.kitOf('badminton', 'a', 0, 'm')), s = new T.Vector3(), e = new T.Vector3(), h = new T.Vector3(), v = new T.Vector3(); let o; a.root.traverse((m) => { if (m.isSkinnedMesh && m.material.customProgramCacheKey() === 'sport-glb-cloth' && !o) o = m; });
+    const P = o.geometry.attributes.position, I = o.geometry.attributes.skinIndex, W = o.geometry.attributes.skinWeight, wide = (pose) => { a.set(pose, 0, 0, 0, 0); a.root.updateMatrixWorld(true); o.skeleton.update(); a.arm.R.up.getWorldPosition(s); a.arm.R.el.getWorldPosition(e); a.arm.R.hand.getWorldPosition(h); const u = e.clone().sub(s).normalize(), w = u.clone().cross(h.sub(e)).normalize().cross(u), q = [9, -9]; for (let i = 0; i < P.count; i++) { let m = 0; for (let k = 0; k < 4; k++) if (I.getComponent(i, k) >= 30 && I.getComponent(i, k) < 36) m += W.getComponent(i, k); if (m < .6) continue; o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld).sub(s); if (Math.abs(v.dot(u) - .13) > .015) continue; const d = v.dot(w); q[0] = Math.min(q[0], d); q[1] = Math.max(q[1], d); } return q[1] - q[0]; };
+    return { up: wide(M.POSES.overBack), idle: wide(M.POSES.idle) };
+  });
+  expect(r.up, JSON.stringify(r)).toBeGreaterThan(.163); expect(Math.abs(r.idle - .1687)).toBeLessThan(.003); expect(errors).toEqual([]);
+});
+
 test('รอยต่อแขนกับอก: รักแร้ยกตามแขน และมองเข้าแขนเสื้อไม่เห็นปลายแขนขาด', async ({ page }) => {
   const errors = await prepare(page); await lab(page);
   const r = await page.evaluate(async () => {

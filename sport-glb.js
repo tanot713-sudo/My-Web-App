@@ -82,9 +82,11 @@ function blend(gs) {
 /* ไหล่ยกตามแขน (สะบัก/ไหปลาร้า): แขนเลยแนวราบ ข้อไหล่หุบเข้าหาคอและยกขึ้น (ม.) */
 const LIFT = [.02, .045], HALFLIFT = .9, CARRY = .14; // CARRY = หักมุมกางของศอกคืนตอนยกแขน (เรเดียน)
 /* กล้ามไหล่ยกขึ้นตั้งฉากกับแขนตอนกางแขน (ด้านบนไม่เว้า รักแร้ไม่ห้อย): หัวไหล่, ต้นแขนทีละปล้อง (ม.) */
-const RISE = [.03, .045, .05, .035, .015, 0, 0];
+const RISE = [.03, .045, .055, .045, .025, .006, 0];
 /* หัวไหล่หนาขึ้นตามองศาที่ยกแขน (สัดส่วน) */
 const FULL = .04;
+/* ต้นแขนหนาขึ้นรอบแกนตอนยกแขน ทีละปล้องจากไหล่ถึงศอก (สัดส่วน) · ผ้าหนาตามเพราะเกาะกระดูกเดียวกัน ท่าปล่อยแขนไม่เปลี่ยน */
+const THICK = [.1, .2, .2, .12, .06, .03];
 /* รักแร้ยกตามแขน (กระดูกเสริม 41 ซ้าย 42 ขวา): อกและสีข้างยืดขึ้น ไม่ค้างเป็นพังผืดกว้างใต้แขน · จุดรักแร้ [x, y], รัศมี [เต็ม, หมด], น้ำหนัก, ระยะ [ออกข้าง, ขึ้น] (ม.), ยกแขนไปหน้า/หลังขึ้นน้อยลง (สัดส่วน) และเลื่อนตามแขน (ม.) */
 const PIT = { at: [.185, .315], r: [0, .14], k: .7, up: [.005, .08], fwd: .65, z: .025 };
 const Z = new T.Vector3(0, 0, 1), e = new T.Vector3(), S = new T.Quaternion(), q = new T.Quaternion();
@@ -102,7 +104,7 @@ export class Twist {
       const u = ss(-.25, .95, e.y), mv = (b, k) => b.position.set(o.p.x - o.l * LIFT[0] * u * k, o.p.y + LIFT[1] * u * k, o.p.z); mv(o.up, 1); mv(o.half, HALFLIFT); o.x.forEach((b) => mv(b, 1));
       let t = 2 * Math.atan2(q.x * o.d.x + q.y * o.d.y, q.w) * o.l; t -= Math.PI * 2 * Math.floor((t + Math.PI * 1.5) / (Math.PI * 2)); // นับ −270°…90° ทุกท่าในเกมอยู่ในช่วงนี้ แขนจึงไม่สะบัดระหว่างท่า
       o.x.forEach((b, k) => b.quaternion.setFromAxisAngle(o.d, t * o.l * k / TW).premultiply(S).multiply(o.z)); o.half.quaternion.identity().slerp(S, .5).multiply(o.h);
-      const g = ss(-.7, .5, e.y); o.half.scale.setScalar(1 + FULL * g); [o.half, ...o.x].forEach((b, k) => { const r = RISE[k] * g; b.position.x -= r * e.y * e.x; b.position.y += r * (1 - e.y * e.y); b.position.z -= r * e.y * e.z; });
+      const g = ss(-.7, .5, e.y); o.half.scale.setScalar(1 + FULL * g); o.x.forEach((b, k) => { b.scale.x = b.scale.z = 1 + THICK[k] * g; }); [o.half, ...o.x].forEach((b, k) => { const r = RISE[k] * g; b.position.x -= r * e.y * e.x; b.position.y += r * (1 - e.y * e.y); b.position.z -= r * e.y * e.z; });
       const pu = ss(-.55, .6, e.y) * (1 - PIT.fwd * e.z * e.z); o.pit.quaternion.copy(o.z); o.pit.position.set(o.p.x + o.l * PIT.up[0] * pu, o.p.y + PIT.up[1] * pu, o.p.z + PIT.z * e.z);
       const [m, el] = o.el; el.rotation.z = -o.l * CARRY * u; m.quaternion.identity().slerp(el.quaternion, .5); const v = -el.rotation.x / 2, k = -Math.min(TIP[1], TIP[0] * (1 / Math.cos(v) - 1)); m.scale.y = 1 - TIP[2] * Math.sin(v); m.position.set(0, el.position.y - k * Math.sin(v), -k * Math.cos(v)); const j = BACK * Math.sin(v); o.b.quaternion.copy(m.quaternion); o.b.position.set(0, el.position.y - j * Math.sin(v), -j * Math.cos(v));
     });
