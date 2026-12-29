@@ -420,3 +420,54 @@ test.describe('doc-check-file — อ่านแบบใหม่ (ทดล�
     await expect(page.locator('#legacyRow')).toBeHidden();
   });
 });
+
+/* ── ตัวอ่านลายมือ (HAND_RECS): Worker ตัวจริง + โมดูล/ไฟล์หลอก ── */
+test.describe('ลายมือ — rec + boxes', () => {
+  const REC = Buffer.alloc(5000, 7), DICT = Buffer.from('ก\n一\n投\n资\na\nb\nc\nd\ne\nf\ng\n');
+  const sha = (b) => require('crypto').createHash('sha256').update(b).digest('hex');
+  async function pad(context, page, { badSha = false } = {}) {
+    await setup(context, page);
+    const cdn = [];
+    // ตัวหากล่อง = ล้มทันทีถ้าถูกเรียก · ตัวอ่านตอบ ตัวอักษรจาก dict + พิกัดกรอบที่ได้รับ
+    await context.route('**/vendor/paddleocr/paddleocr.mjs', (r) => r.fulfill({ contentType: 'text/javascript', body: fakePaddle().replace(
+      /return boxes\.map\([^\n]*/, "return boxes.map((b) => ({ text: d[2] + d[3] + d.length + '@' + [b.x, b.y, b.width, b.height].join(','), confidence: 0.9, box: b }));")
+      .replace("if (FAIL === 'memory')", "throw new Error('det called'); if (FAIL === 'memory')") }));
+    await context.route('**/ocr-paddle-calc.js', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, '..', 'ocr-paddle-calc.js'), 'utf8')
+      .replace(C.HAND_RECS['rec:cjk'].sha256, badSha ? '0'.repeat(64) : sha(REC)).replace(C.HAND_RECS['dict:cjk'].sha256, sha(DICT)) }));
+    await context.route('https://cdn.jsdelivr.net/**/*.{onnx,txt}', (r) => { cdn.push(r.request().url()); return r.fulfill({ body: /\.txt$/.test(r.request().url()) ? DICT : REC, headers: { 'Access-Control-Allow-Origin': '*' } }); });
+    await page.goto('/extract-text.html');
+    const read = () => page.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 700; c.height = 400; c.getContext('2d').fillRect(0, 0, 9, 9);
+      return TanotFileReader.readHandwriting(c, { engine: 'paddle', rec: 'cjk' }, [{ x: 10, y: 200, width: 300, height: 60 }, { x: 20, y: 30, width: 200, height: 50 }])
+        .then((lines) => ({ lines }), (e) => ({ paddle: e.paddle, message: String(e.message) }));
+    });
+    return { cdn, read, cached: () => page.evaluate(async () => (await (await caches.open('tanot-paddle-models')).keys()).map((q) => q.url)) };
+  }
+
+  test('อ่านตามกรอบที่ส่ง (ไม่เรียกตัวหากล่อง) เรียงบน→ล่าง · dict .txt + ช่องว่างท้าย · โหลดเฉพาะ rec/dict ครั้งเดียว', async ({ context, page }) => {
+    const { cdn, read, cached } = await pad(context, page);
+    expect(await read()).toEqual({ lines: ['投资12@20,30,200,50', '投资12@10,200,300,60'] });
+    await read();
+    const urls = [C.HAND_RECS['rec:cjk'].url, C.HAND_RECS['dict:cjk'].url].sort();
+    expect(cdn.slice().sort()).toEqual(urls);
+    expect((await cached()).sort()).toEqual(urls);
+  });
+
+  test('sha256 ของโมเดลไม่ตรง = error ไม่ใช้ ไม่แคช', async ({ context, page }) => {
+    const { read, cached } = await pad(context, page, { badSha: true });
+    const r = await read();
+    expect(r.lines).toBeUndefined();
+    expect(r.paddle).toBe(true);
+    expect(await cached()).toEqual([]);
+  });
+
+  test('ตาราง HAND_RECS: jsDelivr ล็อกเวอร์ชัน + sha256 · พจนานุกรม cjk ไม่ใช่ไฟล์ที่มีบรรทัดว่างเกิน (ตัวอักษรเลื่อน 1 ช่อง)', () => {
+    Object.values(C.HAND_RECS).forEach((m) => {
+      expect(m.url).toMatch(/^https:\/\/cdn\.jsdelivr\.net\/npm\/(@[a-z-]+\/)?[a-z0-9-]+@\d+\.\d+\.\d+\//);
+      expect(m.sha256).toMatch(/^[0-9a-f]{64}$/);
+      expect(C.modelUrl(m)).toBe(m.url);
+    });
+    expect(C.HAND_RECS['dict:cjk'].sha256).not.toBe('9dfc80c50b6cb07399a47a7cf25d11db475fb4ad0e1fc96b2eff6467c8166ff3');
+    expect(C.HAND_RECS['dict:cjk'].bytes).toBe(74012);
+  });
+});

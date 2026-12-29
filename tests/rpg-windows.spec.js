@@ -100,7 +100,7 @@ for (const mode of ['touch', 'desk']) test.describe('G4 ' + (mode === 'touch' ? 
 
     // ป้ายชื่อในหมู่บ้าน: ฤๅษี ร้านค้า ศิลาแผนที่ ไม่ทับกัน
     await ev(() => window.__rpgDebug.tp(5.6, 24.4)); await frames();
-    const [shop, rishi, altar] = await Promise.all([texts(/^ร้านค้า$/), texts(/^ฤๅษี$/), texts(/^Map Shrine$/)]);
+    const [shop, rishi, altar] = await Promise.all([texts(/^ร้านค้า$/), texts(/^Muni · ฤๅษี$/), texts(/^Map Shrine$/)]);
     expect([shop.length, rishi.length, altar.length]).toEqual([1, 1, 1]);
     expect(hit(shop[0], rishi[0]) || hit(shop[0], altar[0]) || hit(rishi[0], altar[0])).toBe(false);
     const mid = (o) => [o.x + o.w / 2, o.y + o.h / 2], [sx, sy] = mid(shop[0]), [rx, ry] = mid(rishi[0]); // กึ่งกลางป้าย = จุดวาง ไม่ขึ้นกับความกว้างฟอนต์ของเครื่อง

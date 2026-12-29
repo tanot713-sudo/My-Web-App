@@ -175,15 +175,19 @@
   async function play() {
     if (state.playing) return;
     state.playing = true;
-    document.body.classList.add("rpg-playing");
+    document.body.classList.add("rpg-playing", "rpg-booting");
     $("rpg-start").hidden = true; $("rpg-stage").hidden = false; $("rpg-loading").hidden = false;
     try {
       for (const src of GAME_SCRIPTS) await loadScript(src);
-      $("rpg-loading").hidden = true;
+      // สคริปต์ครบแล้ว Phaser ยังโหลดภาพอีกหลาย MB: รอเฟรมแรกของเกมก่อนเอาตัวโหลดออกและโชว์ HUD
+      const booted = setInterval(() => {
+        if (!root.__updStarted) return;
+        clearInterval(booted); $("rpg-loading").hidden = true; document.body.classList.remove("rpg-booting");
+      }, 100);
     } catch (e) {
       console.warn(e);
       state.playing = false;
-      document.body.classList.remove("rpg-playing");
+      document.body.classList.remove("rpg-playing", "rpg-booting");
       $("rpg-start").hidden = false; $("rpg-stage").hidden = true; $("rpg-loading").hidden = true;
       toast(RT("st.loadError"), "err");
       render();
