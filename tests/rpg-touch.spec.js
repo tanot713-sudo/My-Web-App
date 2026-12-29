@@ -21,9 +21,10 @@ async function fingers(page) {
   const cdp = await page.context().newCDPSession(page);
   return (type, points = []) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
 }
-// ย้ายมอนสเตอร์ธรรมดาตัวหนึ่งมาประชิดตัวเรา (จุดเกิดเดินได้โล่ง) แล้วเติมเลือดให้ตัวนั้น
+// ออกไปทุ่งโล่งนอกหมู่บ้าน (ในรั้วเป็นเขตปลอดภัย) แล้วย้ายมอนสเตอร์ธรรมดาตัวหนึ่งมาประชิดตัวเรา แล้วเติมเลือดให้ตัวนั้น
 const nearMonster = (page) => page.evaluate(() => {
   const d = /** @type {any} */ (window).__rpgDebug, w = /** @type {any} */ (window);
+  if (d.inVillage(...d.me())) d.tp(18, 13);
   const m = w.__target || d.monsters().find((x) => x.alive && !x.boss && !x.dungeon), [x, y] = d.me();
   for (const o of d.monsters()) if (o !== m && Math.hypot(o.x - x, o.y - y) < 6) { o.alive = false; o.respawnAt = 1e15; o.gfx.setVisible(false); } // ตัวอื่นไม่แย่งเป้า
   m.x = m.patrolOX = m.patrolTX = m.homeX = x + 0.6; m.y = m.patrolOY = m.patrolTY = m.homeY = y;
