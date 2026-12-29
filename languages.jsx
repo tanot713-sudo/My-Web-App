@@ -18701,7 +18701,7 @@
                                 {game === 'picword' && <div className={`lp-pic${answered ? ' small' : ''}`} data-k="quizPic">{img(g.options[g.correct].pic, 512)}</div>}
                                 {(game === 'picpick' || answered) && (
                                     <div className="flex items-center gap-3">
-                                        <p className={`lp-word${answered || item.t.length > 6 ? ' small' : ''}`} data-k="quizWord" data-i18n-skip lang={lang.code}>{item.t}</p>
+                                        <p className="lp-word small" data-k="quizWord" data-i18n-skip lang={lang.code}>{item.t}</p>
                                         {say}
                                     </div>
                                 )}
