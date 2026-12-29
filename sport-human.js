@@ -62,6 +62,8 @@ function normals(P) { // เรียบข้ามรอยต่อลาย:
   }
   for (let i = 0; i < V.length; i++) { const w = V[i] * 3, l = Math.hypot(A[w], A[w + 1], A[w + 2]) || 1; N[i * 3] = A[w] / l; N[i * 3 + 1] = A[w + 1] / l; N[i * 3 + 2] = A[w + 2] / l; } return N;
 }
+/** ให้ sport-face.js ทำ morph บนตาข่ายเดียวกัน */
+export const headMesh = () => ({ weld: H.weld, normals });
 const tri = {}; // ดัชนีสามเหลี่ยมเฉพาะบางส่วน
 function pick(src, key, ok) { const k = src + key; if (tri[k]) return tri[k]; const I = H[src], out = []; for (let t = 0; t < I.length; t += 3) if (ok(H.part[I[t]] & 7, I[t], I[t + 1], I[t + 2])) out.push(I[t], I[t + 1], I[t + 2]); return (tri[k] = new T.BufferAttribute(new Uint16Array(out), 1)); }
 const base = {}; // ตำแหน่ง/เส้นตั้งฉาก/ลาย ต่อเพศ × ท่ามือ

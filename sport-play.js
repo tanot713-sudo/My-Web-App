@@ -1,6 +1,7 @@
 /* sport-play.js — แกนของเกมกีฬา (จอคะแนน เสียงกรรมการ การแตะ/ปัด/คีย์บอร์ด) + ดวลจุดโทษ + บาสตัวต่อตัว
    ตีโต้ข้ามเน็ตอยู่ที่ sport-play-rally.js · ยืนชก/จับทุ่มอยู่ที่ sport-play-fight.js · แต้มทุกแต้มนับด้วย sport-rules.js · กฎ: docs/rules/sports.md */
-import { T, Athlete, makeBall, COURTS, kitOf, REF, ring3d, label3d, lerp, clamp } from './sport-3d.js';
+import { faceReady } from './sport-face.js';
+import { T, Athlete, makeBall, COURTS, kitOf, whoOf, REF, ring3d, label3d, lerp, clamp } from './sport-3d.js';
 const SR = window.SportRules;
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -251,5 +252,5 @@ class Hoops extends Game {
 const KIND = { football: Penalty, basketball: Hoops }, MORE = 'swimming athletics cycling golf shooting weightlifting wrestling gymnastics dance baseball'.split(' ');
 export async function createGame(stage, root, sport, o) {
   if (!KIND[sport]) { const m = MORE.includes(sport) ? await import('./sport-play-more.js') : COURTS[sport].ball ? await import('./sport-play-rally.js') : await import('./sport-play-fight.js'); Object.assign(KIND, m.GAMES); }
-  const g = new KIND[sport](stage, root, sport, o); g.padRest(); return g;
+  if (sport === 'boxing') await faceReady(whoOf(sport)); const g = new KIND[sport](stage, root, sport, o); g.padRest(); return g;
 }

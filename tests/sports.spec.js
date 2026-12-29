@@ -408,6 +408,28 @@ test('มวย: วงแดงของคู่ชกไม่ทับคะ
   expect(errors).toEqual([]);
 });
 
+test('สีหน้านักมวย: ง้าง/หมัดเด็ด โดนชก ล้ม ชนะ ถูกอารมณ์และไล่น้ำหนัก · กะพริบไม่พร้อมกัน · ลดการเคลื่อนไหวไม่กะพริบ', async ({ page }) => {
+  const errors = await prepare(page), run = (reduce) => lab2(page, 'boxing', 1, (G, step) => {
+    const { me, ai } = G, o = { face: [!!me.face, !!ai.face, !!G.ref.face] }, w = (f) => f.face.w.slice(0, 3).map((x) => +x.toFixed(2)), max = [0, 0]; let jump = 0, both = 0, n = [0, 0], was = [0, 0], p = [me, ai].map((f) => f.face.w.slice());
+    const fr = G.frame.bind(G); G.frame = (dt) => { fr(dt); [me, ai].forEach((f, i) => { f.face.w.forEach((x, k) => { if (k < 3) jump = Math.max(jump, Math.abs(x - p[i][k])); if (x < 0 || x > 1) max[i]++; }); p[i] = f.face.w.slice(); const b = f.face.blinking; if (b && !was[i]) n[i]++; was[i] = b; }); if (me.face.w[3] > 0 && ai.face.w[3] > 0) both++; };
+    G.brain = () => {}; Math.random = () => .99; step(() => G.ph === 'fight'); const near = () => { step(null, 360); [me, ai].forEach((f) => Object.assign(f, { act: null, stun: 0, hp: 100, st: 100 })); G.buf = null; me.x = -.4; ai.x = .4; };
+    near(); o.rest = [w(me), w(ai)]; G.press('jab', true); step(null, 20); o.jab = w(me); near(); G.duel.g[0] = 100; G.press('power', true); step(null, 50); o.fin = w(me); o.wind = ai.hp; step(() => ai.hp < 100, 300); step(null, 40); o.hit = w(ai); near(); o.back = [w(me), w(ai)];
+    G.go(ai, G.mv[1]); step(() => me.hp < 100, 300); step(null, 40); o.mine = w(me); near(); G.tl = { t: G.t + 1, d: 1, m: G.finisher }; step(null, 50); o.tele = w(ai); G.tl = null; near(); G.clock = 60; step(null, 3600); o.n = n; o.both = both;
+    G.down(ai); ai.kd = 0; step(null, 60); o.down = w(ai); G.over_(1, 'x: x', 'x: x'); step(null, 120); o.win = w(me); o.lose = w(ai); o.jump = jump; o.out = max; o.inf = [...me.face.mesh.morphTargetInfluences].slice(0, 3).map((x) => +x.toFixed(2)); return o;
+  }, reduce);
+  const got = new Set(); page.on('request', (q) => got.add(q.url().split('/').pop()));
+  for (const g of ['m', 'f']) { await page.addInitScript((g) => { window.__who = g; }, g); await page.unroute('**/sport-play.js'); await page.route('**/sport-play.js', async (q) => { const f = await q.fetch(); await q.fulfill({ response: f, body: (await f.text()).replace("if (sport === 'boxing') await faceReady(whoOf(sport));", "(await import('./sport-3d.js')).setWho(window.__who); await (await import('./sport-human.js')).bodyReady(); if (sport === 'boxing') await faceReady(whoOf(sport));") }); });
+    for (const reduce of [false, true]) { const r = await run(reduce), s = g + (reduce ? ' reduce' : ''); expect(r, s).toMatchObject({ face: [true, true, false], rest: [[0, 0, 0], [0, 0, 0]], back: [[0, 0, 0], [0, 0, 0]], wind: 100, both: 0, out: [0, 0], win: [0, 1, 0], inf: [0, 1, 0] });
+      expect(r.jab[0], s).toBeGreaterThan(.4); expect(r.jab[0], s).toBeLessThan(.8); expect(r.fin[0], s).toBeGreaterThan(.95); expect(r.tele[0], s).toBeGreaterThan(.95); for (const k of ['hit', 'mine', 'down', 'lose']) { expect(r[k][2], s + ' ' + k).toBeGreaterThan(.8); expect(r[k][1], s + ' ' + k).toBe(0); } expect(r.jump, s).toBeLessThan(.15); if (reduce) expect(r.n, s).toEqual([0, 0]); else for (const n of r.n) { expect(n, s).toBeGreaterThan(5); expect(n, s).toBeLessThan(40); } } expect(got.has('face-' + g + '.webp'), g).toBe(true); }
+  expect(errors).toEqual([]);
+});
+
+test('สีหน้าเปิดเฉพาะมวยสากล · ไฟล์สีหน้าโหลดไม่ได้ยังเล่นได้ด้วยหน้านิ่ง', async ({ page }) => {
+  const errors = await prepare(page), n = () => lab2(page, 'boxing', 1, (G, step) => { step(() => G.ph === 'fight'); G.press('jab', true); step(null, 30); return [G.men.filter((m) => m.face).length, !!G.me.act]; }); expect(await n()).toEqual([2, true]);
+  for (const s of ['muay-thai', 'taekwondo', 'judo', 'badminton', 'football', 'swimming']) expect(await lab2(page, s, 1, (G, step) => { step(null, 60); let f = 0, k = 0; G.w.traverse((o) => { if (o.isSkinnedMesh) { k++; if (o.material.userData.w) f++; } }); return [k > 0, f]; }), s).toEqual([true, 0]);
+  await page.route('**/assets/sports/face.bin', (q) => q.abort()); expect(await n()).toEqual([0, true]); expect(errors.filter((e) => !/face\.bin|ERR_FAILED/.test(String(e)))).toEqual([]);
+});
+
 test('ปุ่มฟังคำอธิบาย: พูดช้า กดซ้ำหยุด · ไม่มีเสียงไทยขึ้นข้อความแทน', async ({ page }) => {
   await page.addInitScript(() => { const log = (window.__say = []); let v = [{ lang: 'th-TH', name: 'x' }]; window.__noThai = () => { v = [{ lang: 'en-US', name: 'y' }]; }; Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => v, cancel: () => log.push('cancel'), speak: (u) => { log.push([u.text, u.lang, u.rate]); setTimeout(() => u.onstart && u.onstart(), 0); } } }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; });
   const errors = await prepare(page); await page.goto('/sports.html#badminton/play'); await expect(page.locator('#gSay')).toBeHidden(); await page.locator('#gGo').click(); await expect(page.locator('#hud')).toHaveAttribute('data-tip', 'serve');

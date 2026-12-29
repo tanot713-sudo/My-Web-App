@@ -1,7 +1,7 @@
 /* sport-play-fight.js — เกมต่อสู้: ยืนชก (มวยไทย มวยสากล เทควันโด) และจับทุ่ม (ยูโด BJJ)
    ท่าคู่ของการจับใช้ตาราง GRIPS เดียวกับคลิป · แต้มนับด้วย sport-rules.js */
 import { Game, rnd, LV } from './sport-play.js';
-import { T, REF, lerp, clamp, smooth } from './sport-3d.js';
+import { T, REF, kitOf, lerp, clamp, smooth } from './sport-3d.js';
 import { GRIPS } from './sport-clips-fight.js';
 const SR = window.SportRules;
 
@@ -19,7 +19,7 @@ const FIN = ['finish', 'หมัดเด็ด', 'Finisher', 1.16, 30, 8];
 class Strike extends Game {
   constructor(...a) {
     super(...a); const s = this.sport; this.tkd = s === 'taekwondo'; this.r = this.tkd ? SR.taekwondo() : SR.boxing(3); this.mv = M[s]; this.gd = s === 'muay-thai' ? 'guardThai' : this.tkd ? 'stance' : 'guard'; this.lim = this.tkd ? 4 : 2.45;
-    this.me = this.man('a', -.8, 0, 90, this.gd); this.ai = this.man('b', .8, 0, -90, this.gd); this.ref = this.man(REF, 0, -1.7, 0, 'idle'); this.F = [this.me, this.ai]; this.F.forEach((f, i) => { f.i = i; f.hp = 100; f.kd = 0; }); this.cx = 0; this.rn = 0; this.round();
+    const who = (k, i) => s === 'boxing' ? Object.assign(kitOf(s, k, i), { face: i + 1 }) : k; this.me = this.man(who('a', 0), -.8, 0, 90, this.gd); this.ai = this.man(who('b', 1), .8, 0, -90, this.gd); this.ref = this.man(REF, 0, -1.7, 0, 'idle'); this.F = [this.me, this.ai]; this.F.forEach((f, i) => { f.i = i; f.hp = 100; f.kd = 0; }); this.cx = 0; this.rn = 0; this.round();
   }
   board() { const r = this.r, t = Math.max(0, Math.ceil(this.clock || 0)), c = '0:' + (t < 10 ? '0' : '') + t; let l, q; if (this.tkd) { l = r.pts[0]; q = r.pts[1]; } else { const z = r.total(); l = z[0]; q = z[1]; } const bar = (f) => '<span class="bars"><i style="--p:' + (this.tkd ? f.st : f.hp) + '%"></i>' + (this.tkd ? '' : '<i class="st" style="--p:' + f.st + '%"></i>') + '</span>'; this.score(l, q, c, bar(this.me) + '<span>' + (this.tkd ? this.tx('ยก ', 'R') + this.rn + ' · ' + r.wins.join('–') : this.tx('ยก ', 'R') + this.rn + '/3') + '</span>' + bar(this.ai)); }
   btns() { this.buttons(this.mv.map((m, i) => ({ id: m[0], th: m[1], en: m[2], key: KEYS[i], main: i === (this.tkd ? 1 : 0) })).concat([{ id: 'guard', th: 'การ์ด', en: 'Guard', key: 'Space' }], this.sport === 'boxing' ? [{ id: 'slip', th: 'หลบ', en: 'Slip', key: 'KeyO' }] : [], [{ id: 'bk', th: 'ถอย', en: 'Back', icon: 'arrow-left', pos: 'left1' }, { id: 'fw', th: 'เข้า', en: 'Forward', icon: 'arrow-right', pos: 'left2' }], this.duel ? [this.powerDef('left3')] : [])); if (this.duel) this.powerBtn(); }
@@ -89,7 +89,11 @@ class Strike extends Game {
       else this.F.forEach((f) => { f.x = clamp(f.x, -this.lim, this.lim); }); if (this.gap() < .6) { if (me.x <= -this.lim + .01) ai.x = me.x + .62; else me.x = ai.x - .62; }
       if (this.clock <= 0 && this.ph === 'fight') this.end(); else if (this.t > (this.bt || 0)) { this.bt = this.t + .12; this.board(); }
     } else if (!me.goal) { me.vx = 0; if (!ai.goal) ai.vx = 0; }
-    this.stepMen(dt); const m = (me.x + ai.x) / 2, g = Math.max(1.2, this.gap()); this.cx = lerp(this.cx, m, 1 - Math.exp(-dt * 5)); this.stage.aim([this.cx, 1.55, 3.15 + g * .55], [this.cx, .98, 0]);
+    if (me.face) this.moods(dt); this.stepMen(dt); const m = (me.x + ai.x) / 2, g = Math.max(1.2, this.gap()); this.cx = lerp(this.cx, m, 1 - Math.exp(-dt * 5)); this.stage.aim([this.cx, 1.55, 3.15 + g * .55], [this.cx, .98, 0]);
+  }
+  /** สีหน้าตามเหตุการณ์ (มวยสากล): ล้ม/โดนชก = เจ็บ · ชนะ = ดีใจ · ง้างและชก = ออกแรงตามน้ำหนักหมัด */
+  moods(dt) {
+    this.F.forEach((f, i) => { const c = f.face, m = f.act || (f === this.ai && this.tl && this.tl.m); if (f.rest === 'down') c.want('hurt', 1, .3); else if (f.rest === 'cheer') c.want('happy', 1); else if (f.pose === 'hurt' && !f.act) c.want('hurt', .95, .4); else if (m) c.want('effort', m === FIN ? 1 : .45 + m[4] * .025, .12); else c.want(''); c.step(dt, this.o.reduce, this.F[1 - i].face.blinking); });
   }
   brain(dt, g) {
     const a = this.ai, me = this.me; a.vx = 0; if (a.stun > this.t) { if (this.tl) { this.tl = null; this.cue(null); } return; } if (a.act && !this.tl) return; if (this.tl) { const k = (this.tl.t - this.t) / this.tl.d; const at = a.headTop().add(new T.Vector3(-.1, .1, 0)); if (this.duel) at.set(a.x + .12, 1.02, 0); this.cue(at, Math.max(0, k) * (this.tl.m === FIN ? .8 : 1.4), null, this.tl.m === FIN ? 'danger big' : 'danger'); if (this.tl.m === FIN) this.tip('block', 'วงแดงใหญ่คือหมัดเด็ด กดการ์ดก่อนวงหดถึงกลาง หรือกดหลบ', 'The big red ring is a finisher. Guard just before it closes, or slip'); if (this.tl.go) { if (k <= 0 || !a.act) { this.tl = null; this.cue(null); } } else if (this.tl.t - this.t <= a.hitTime(this.tl.m[0])) { const m = this.tl.m; this.tl.go = 1; this.go(a, m); if (!a.act) { this.tl = null; this.cue(null); } this.nx = this.t + rnd(...LV(this.lv, [1.1, 2.1], [.75, 1.5], [.45, 1.05])); if (Math.random() < LV(this.lv, .1, .3, .45)) this.nx = this.t + .5; } return; }
