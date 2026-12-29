@@ -56,14 +56,17 @@ test('คำพูดบอสลอยเหนือตัว ไม่ใช�
     add.text = function (/** @type {any[]} */ ...a) { const o = text.apply(this, a); if (/อีกแล้วหรือ|เจ้าเคยฆ่า|ข้านับผิด|หันกลับไปมอง|เศษผลึก/.test(a[2])) said.push(o); return o; };
     const words = () => said.map((o) => o.text.replace(/\n/g, ''));
     const boss = (/** @type {string} */ k) => D.monsters().find((/** @type {any} */ m) => m.boss && !m.dungeon && !m.bossKey && m.kind === k);
-    const fight = (/** @type {string} */ k) => {
+    const view = T.scene.cameras.main.worldView; // ตัวขับเวลาไม่วาด กล้องไม่ตาม: ตั้งกรอบที่กล้องเห็นเอง
+    const fight = (/** @type {string} */ k, /** @type {number} */ drop) => {
       const m = boss(k); said.length = 0; D.tp(m.homeX + 0.9, m.homeY);
       Object.assign(m, { x: m.homeX, y: m.homeY, alive: true, engaged: false, spoke: false, respawnAt: 1e18, stunUntil: 0, nextAtk: 1e18, hp: 5, maxHp: 5, ail: null }); D.chars().hp = 1e4;
-      T.run(300); const start = words(); let above = !said[0] || said[0].getBounds().bottom < m.bar.y;
-      D.applyDamage({ type: 'monster', ref: m }, 50, 't'); T.run(300); above = above && said[said.length - 1].getBounds().bottom < m.bar.y;
+      const p = D.iso(m.homeX, m.homeY); view.x = p.x - view.width / 2; view.y = p.y - drop;
+      const ok = () => { const b = said[said.length - 1].getBounds(); return drop > 200 ? b.bottom < m.bar.y && Math.abs(b.centerX - m.gfx.x) < 1 : b.y > view.y + 60 && b.x > view.x && b.right < view.right; };
+      T.run(300); const start = words(); let above = !said[0] || ok();
+      D.applyDamage({ type: 'monster', ref: m }, 50, 't'); T.run(300); above = above && ok();
       T.run(6000, 40); m.respawnAt = 1e18; const o = { start, all: words(), above, left: said.filter((q) => q.scene).length }; return o;
     };
-    for (const k of ['pret', 'kumbhan', 'hera']) out[k] = [fight(k), fight(k)];
+    for (const k of ['pret', 'kumbhan', 'hera']) out[k] = [fight(k, 400), fight(k, 90)];
     return out;
   });
   const shard = 'เศษผลึกเต้นจังหวะเดียวกับแสงบนเขา', ask = 'เจ้าเคยฆ่าข้าหรือยัง';

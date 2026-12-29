@@ -3245,10 +3245,14 @@
   function bossSay(m, line) {
     const L = !m.dungeon && !m.map && !m.bossKey && C.bossSay[m.kind]; if (!L || !L[line]) return false;
     if (m.sayText) m.sayText.destroy();
-    const at = () => { const p = toIso(m.x, m.y); return [p.x, p.y - m.barY0 - 32]; };
-    const t = m.sayText = scene.add.text(...at(), L[line], { fontSize: "17px", color: "#fff4d6", fontStyle: "bold", align: "center", stroke: "#000000", strokeThickness: 5, wordWrap: { width: 260, useAdvancedWrap: true } }).setOrigin(0.5, 1).setDepth(99998).setAlpha(0);
+    const t = m.sayText = scene.add.text(0, 0, L[line], { fontSize: "17px", color: "#fff4d6", fontStyle: "bold", align: "center", stroke: "#000000", strokeThickness: 5, wordWrap: { width: 236, useAdvancedWrap: true } }).setOrigin(0.5, 1).setDepth(99998).setAlpha(0);
+    const place = () => { // สูงเกิน = เลื่อนลงใต้ช่องชื่อท่า (ตอนล้ม = ใต้ข้อความเด้ง) ให้อยู่ระหว่างแถบเควสต์กับมินิแมพ
+      const p = toIso(m.x, m.y), c = scene.cameras.main, k = RES / c.zoom, top = line === "start" ? hudRoof() + 30 * hud.U * k : c.worldView.y + (uiToastText.y + 18 * hud.U) * k, y = p.y - m.barY0 - 32, low = y - t.height < top, half = t.width / 2;
+      t.setPosition(low ? Phaser.Math.Clamp(p.x, c.worldView.x + hud.tgtGeom.fx * k + half, c.worldView.x + (hud.mapX - 10) * k - half) : p.x, low ? top + t.height : y);
+    };
+    place();
     pushLog(L[line]);
-    scene.tweens.add({ targets: t, alpha: 1, duration: 180, hold: 2300 + L[line].length * 14, yoyo: true, onUpdate: () => t.setPosition(...at()), onComplete: () => { t.destroy(); if (m.sayText === t) m.sayText = null; } });
+    scene.tweens.add({ targets: t, alpha: 1, duration: 180, hold: 2300 + L[line].length * 14, yoyo: true, onUpdate: place, onComplete: () => { t.destroy(); if (m.sayText === t) m.sayText = null; } });
     return true;
   }
   // หลังนับยอดแล้ว: ล้มครั้งแรก = ต่อด้วยบรรทัดเศษผลึก
