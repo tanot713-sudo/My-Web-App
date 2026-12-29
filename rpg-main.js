@@ -1850,7 +1850,9 @@
 
   // ================= ดันเจี้ยนปราสาท: ระบบพื้นที่ / พอร์ทัล / หีบ / กำแพง =================
   let transitioning = false;
-  function uiLocked() { return pauses.size > 0 || playerDead || transitioning || !!rg || gearOpen; }
+  function uiLocked() { return pauses.size > 0 || playerDead || transitioning || !!rg || worldStopped(); }
+  // หน้าต่างใดเปิดอยู่ = โลกหยุด (แผงอยู่ในฉากเดียวกับเกม จึงใช้ scene.pause() ไม่ได้ ปุ่มในแผงจะกดไม่ติด)
+  function worldStopped() { return gearOpen || sheetOpen || !!(uiPanelDim && uiPanelDim.visible) || !!(touchUi && hud.big); }
   function actLockUntil() { return Math.max(rollUntil, pAil.frozenUntil || 0); } // กลิ้ง/ถูกแช่แข็ง: ล็อกตามเวลา ปุ่มที่กดช่วงท้ายถูกจำไว้
   function controlsLocked() { return uiLocked() || Date.now() < actLockUntil(); }
   // ---- จำปุ่มล่วงหน้า: เก็บคำสั่งเดียว อันใหม่ทับอันเก่า ทำงานในเฟรมแรกที่พร้อม (update) ----
@@ -2960,7 +2962,7 @@
     // ปุ่มลัดแบบเกมออนไลน์: เปิด/ปิดหน้าต่างด้วยปุ่มเดิมซ้ำ
     const togglePanel = (fn, id) => () => {
       ensureAudio();
-      if (uiPanelDim.visible && hud.panelId === id) { closePanelUI(); return; }
+      if (uiPanelDim.visible) { closePanelUI(); if (hud.panelId === id) return; }
       if (controlsLocked()) return;
       sfx.open(); fn(); hud.panelId = id;
     };
@@ -4530,11 +4532,42 @@
       else break;
     }
   }
+  // ---- หยุดโลก: tween/ท่า/ตัวตั้งเวลาหยุดที่ Phaser ส่วนเวลาที่เทียบกับ Date.now() เลื่อนตามเวลาที่หยุดทุกเฟรม ----
+  // เวลาใหม่ของการต่อสู้ที่เทียบกับ Date.now() ต้องเพิ่มในนี้ (อาหาร/หีบ/ใบล่าใช้เวลาจริง ไม่เลื่อน)
+  const MON_CLOCKS = ["respawnAt", "nextAtk", "atkUntil", "strikeAt", "animLock", "stunUntil", "crushUntil", "alertUntil", "fleeUntil", "waitUntil", "nextLook", "lastRegen"];
+  function shiftKeys(o, keys, d) { if (o) for (const k of keys) if (o[k] > 0) o[k] += d; }
+  function shiftAil(a, d) { if (!a) return; for (const k of ["ignite", "bleed", "chill", "shock"]) shiftKeys(a[k], ["until", "next"], d); shiftKeys(a, ["frozenUntil"], d); shiftKeys(a.frz, ["at"], d); }
+  function shiftClocks(d) {
+    rollUntil += d; rollReadyAt += d; invulnUntil += d; attackReadyAt += d; callUntil += d; bossNextAtk += d; nextBurn += d;
+    lastHurtAt += d; lastEsTick += d; lastRegen += d; lastCombatAt += d; atkBuff.until += d;
+    shiftKeys(skillCdMap, Object.keys(skillCdMap), d); shiftKeys(myBody, ["hitAt", "attackUntil"], d); shiftKeys(bossState, ["respawnAt"], d); shiftAil(pAil, d);
+    for (const g of groundLoot) shiftKeys(g, ["born", "nextTry"], d);
+    for (const m of monsters) { shiftKeys(m, MON_CLOCKS, d); shiftAil(m.ail, d); shiftKeys(m.frz, ["at"], d); }
+  }
+  let stoppedAt = 0, heldTweens = [];
+  function stopWorld() {
+    const now = Date.now();
+    if (!worldStopped()) {
+      if (!stoppedAt) return false;
+      shiftClocks(now - stoppedAt); stoppedAt = 0;
+      scene.time.paused = false; scene.anims.resumeAll();
+      heldTweens.forEach((t) => { if (t.paused && !t.isDestroyed()) t.resume(); }); heldTweens = [];
+      return false;
+    }
+    if (!stoppedAt) { queued = null; velX = velY = walkX = walkY = 0; scene.time.paused = true; scene.anims.pauseAll(); } else shiftClocks(now - stoppedAt);
+    stoppedAt = now;
+    for (const t of scene.tweens.getTweens()) { // tween ของ HUD เดินต่อ
+      if (t.paused || t.isInfinite || t.targets.every((o) => o.scrollFactorX === 0)) continue;
+      t.pause(); heldTweens.push(t);
+    }
+    return true;
+  }
   function update(time, delta) {
     if (!window.__updStarted) { window.__updStarted = true; window.__dbg("update running"); }
     fxBudget(delta);
     cullWorld();
     touchStep(Date.now());
+    if (stopWorld()) { if (uiPromptText) uiPromptText.setVisible(false); updateMusic(); updateHud(Date.now()); return; }
     const dt = Math.min(FEEL.WALK.dtMax, delta > 0 ? delta : 1000 / 60), nowAct = Date.now();
     frameK = (dt * 60) / 1000;
     if (queued && nowAct >= queued.at) { const q = queued; queued = null; if (nowAct - q.at <= FEEL.BUFFER_MS + (delta || 0)) q.run(); } // เก่ากว่าเฟรมที่เพิ่งผ่าน = เกมถูกหยุดคั่นไว้ ทิ้ง

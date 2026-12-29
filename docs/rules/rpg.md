@@ -29,6 +29,7 @@
 ## ระบบของ (G5) และหน้าต่าง
 - ตัวเลขและกติกา: `docs/rpg-design.md` 3.1–3.7 · รูปเซฟ: 6.4 · ตรรกะทั้งหมดอยู่ใน `rpg-core.js` (สุ่มผ่าน `setRng` เท่านั้น) หน้าต่างแค่เรียก
 - หน้าต่าง DOM สร้างด้วย `RpgWin.create` (`rpg-window.js`): `rpg-ui.js` กระเป๋า+หิน+เศษ (I) · `rpg-yant.js` (G) · `rpg-path.js` (T) · `rpg-school.js` (J) · `rpg-scroll.js` (N) · เปิดได้ทีละบาน ข้อความผลใช้ `RpgWin.note` · ปุ่มที่กดไม่ได้ใช้ `aria-disabled` + เหตุผล (ไม่ใช่ `disabled`)
+- หน้าต่างใดเปิดอยู่ = โลกหยุด (`worldStopped`/`stopWorld` ใน `rpg-main.js`: แผง บทสนทนา หน้าต่าง DOM เมนูจอสัมผัส แผนที่ใหญ่บนจอสัมผัส) ห้ามใช้ `scene.pause()` เพราะปุ่มในแผงจะกดไม่ติด · เวลาของการต่อสู้ที่เทียบกับ `Date.now()` ตัวใหม่ต้องเพิ่มใน `shiftClocks`/`MON_CLOCKS` (ยกเว้น `holdUntil` ที่ `delayedCall` เทียบค่าเดิม) · อาหาร หีบ ใบล่า ใช้เวลาจริง ไม่หยุด · ตรวจใน `rpg-feel`
 - กดในหน้าต่างห้ามทะลุไปแคนวาส: Phaser ฟังที่ `window` ด้วย `RpgWin` จึงหยุด `mousedown`/`touchstart` ไว้
 - โจมตี/เลือด/เกราะมาจากไอเทมที่สวม (`effAtk`, `effMaxHp`) ตัวละครที่ไม่ได้อัปอะไรต้องได้ดาเมจเท่าเดิม (`rpg-feel` ตรวจ)
 - ม้วนแผนที่ใช้พื้นที่ `mp1` ซ้ำ: `configureMap` สร้างผังใหม่จาก `scrollLayout(seed)` และล้างของตกค้าง
