@@ -492,8 +492,8 @@
       }
     }
     const frozen = now < (pAil.frozenUntil || 0);
-    if (frozen && !pAilIce) pAilIce = scene.add.rectangle(mp.x, mp.y - 22, 38, 56, 0x9fdcff, 0.45).setStrokeStyle(2, 0xe0f6ff, 0.95).setDepth(99996);
-    if (pAilIce) { if (frozen) pAilIce.setPosition(mp.x, mp.y - 22); else { pAilIce.destroy(); pAilIce = null; } }
+    if (frozen && !pAilIce) pAilIce = RpgFx.ice(scene, mp.x, mp.y, 1);
+    if (pAilIce) { if (frozen) pAilIce.setPosition(mp.x, mp.y).setDepth(isoDepth(myX, myY) + 2); else { pAilIce.destroy(); pAilIce = null; } }
   }
   function playerStatusList(now) {
     const out = [], add = (k, i, ms) => { if (ms > 0) out.push({ i, s: Math.ceil(ms / 1000) }); };
@@ -614,8 +614,8 @@
     if (a.shock && now >= a.shock.until) a.shock = null;
     const frozen = now < (a.frozenUntil || 0);
     if (!frozen && a.frozenUntil) { a.frozenUntil = 0; }
-    if (frozen && !m.iceFx) m.iceFx = scene.add.rectangle(p.x, p.y - 18, 34, 46, 0x9fdcff, 0.45).setStrokeStyle(2, 0xe0f6ff, 0.95);
-    if (m.iceFx) { if (frozen) m.iceFx.setPosition(p.x, p.y - 18).setDepth(isoDepth(m.x, m.y) + 1); else { m.iceFx.destroy(); m.iceFx = null; } }
+    if (frozen && !m.iceFx) m.iceFx = RpgFx.ice(scene, p.x, p.y, m.boss ? 1.5 : 0.9);
+    if (m.iceFx) { if (frozen) m.iceFx.setPosition(p.x, p.y).setDepth(isoDepth(m.x, m.y) + 1); else { m.iceFx.destroy(); m.iceFx = null; } }
     // สีตัว (ตอนไม่ได้สตั๊น/แข็ง เพราะสีสตั๊นใช้ของเดิม)
     const tintCol = a.shock ? (Math.floor(now / 140) % 2 ? 0xfff08a : 0xffffff) : a.ignite ? 0xffa060 : a.bleed ? 0xff9a9a : a.chill ? 0x9bd8ff : null;
     if (!stunned && !frozen) {
@@ -1231,7 +1231,7 @@
     const failed = [];
     this.load.on("loaderror", (f) => { failed.push(f.key + " → " + f.src); console.error("[asset] failed to load:", f.key, f.src); });
     this.load.on("complete", () => { window.__dbg("load complete, failed " + failed.length + " files"); });
-    RpgSprites.preload(this); RpgSprites.loadHero(this, wantedLook()); RpgFx.load(this, "hit");
+    RpgSprites.preload(this); RpgSprites.loadHero(this, wantedLook()); RpgFx.load(this, "hit"); RpgFx.load(this, "foe"); RpgFx.load(this, "mob");
   }
 
 
@@ -1677,8 +1677,17 @@
     if (m.shd) { m.shd.destroy(); m.shd = monShadow(scene, m, cfg, toIso(m.x, m.y)); if (m.shd) m.shd.setVisible(m.gfx.visible); }
     if (m.alive) setMonAnim(m, "idle");
   }
+  // แผ่นท่าใหญ่ของบอสในปราสาทกับถ้ำ: อยู่เฉพาะตอนอยู่ชั้นนั้น
+  let areaFx = "", areaFxTry = 0;
+  function syncAreaFx(now) {
+    const set = RpgFx.AREA[currentArea.id] || "";
+    if (areaFx && areaFx !== set) { if (scene.textures.exists("fx_" + areaFx) && !worldBosses.some((m) => m.artOn && m.art === areaFx)) scene.textures.remove("fx_" + areaFx); areaFx = ""; areaFxTry = 0; }
+    if (!set || areaFx || now < areaFxTry) return;
+    if (scene.textures.exists("fx_" + set)) { areaFx = set; return; }
+    areaFxTry = now + 20000; RpgFx.load(scene, set); scene.load.once("complete", () => { areaFxTry = 0; }); scene.load.start();
+  }
   function syncBossArt(now) {
-    if (now < bossArtAt) return; bossArtAt = now + 400;
+    if (now < bossArtAt) return; bossArtAt = now + 400; syncAreaFx(now);
     for (const m of worldBosses) {
       const key = "mon_" + m.art, d = currentArea.id === "world" ? Math.hypot(m.x - myX, m.y - myY) : Infinity, busy = m.telegraphing || now < (m.animLock || 0) && m.alive;
       if (d < BOSS_NEAR && !m.artOn && !m.artLoading) {
@@ -1686,11 +1695,11 @@
         if (m.artTry > now) continue;
         m.artLoading = true; m.artTry = now + 20000; // โหลดไม่ขึ้น = ลองใหม่ใน 20 วินาที
         scene.load.once("complete", () => { m.artLoading = false; });
-        RpgSprites.loadBoss(scene, m.art); scene.load.start();
-      } else if (d > BOSS_FAR && m.artOn) {
+        RpgSprites.loadBoss(scene, m.art); if (RpgFx.SETS.includes(m.art) && !scene.textures.exists("fx_" + m.art)) RpgFx.load(scene, m.art); scene.load.start();
+      } else if (d > BOSS_FAR && m.artOn && now > (m.atkUntil || 0) + 3000) { // ภาพของท่าสุดท้ายจบก่อนจึงคืนหน่วยความจำ
         setBossArt(m, false);
         for (let dir = 0; dir < 8; dir++) for (const st of ["idle", "walk", "atk", "die", "wind"]) scene.anims.remove(`m_${m.art}_${st}_${dir}`);
-        scene.textures.remove(key);
+        scene.textures.remove(key); if (m.art !== areaFx && scene.textures.exists("fx_" + m.art)) scene.textures.remove("fx_" + m.art); // ชั้นปราสาท/ถ้ำที่ยืมแผ่นนี้อยู่คืนเอง
       }
     }
   }
@@ -2120,12 +2129,12 @@
     if (currentArea.id !== "d3" || !bossState.alive || controlsLocked()) return;
     if (Math.hypot(myX - BOSS_POS.x, myY - BOSS_POS.y) > 6.5 || nowMs < bossNextAtk) return;
     bossNextAtk = nowMs + 4200;
-    const tx = myX, ty = myY, tp = toIso(tx, ty), bp = toIso(BOSS_POS.x, BOSS_POS.y);
-    const warn = scene.add.ellipse(tp.x, tp.y + 8, 120, 48, 0xef4444, 0.22).setStrokeStyle(3, 0xef4444, 0.95).setDepth(99990);
-    scene.tweens.add({ targets: warn, scaleX: 0.55, scaleY: 0.55, alpha: 0.6, duration: 900, ease: "Sine.easeIn" });
-    floatDamage(bp.x, bp.y - 70, "⚠️", "#f87171", true);
+    const tx = myX, ty = myY, tp = toIso(tx, ty);
+    const R = 1.7 / 0.9, bp = toIso(BOSS_POS.x, BOSS_POS.y), who = () => ({ ...bp, d: isoDepth(BOSS_POS.x, BOSS_POS.y), dir: 2, sx: 1, sy: 1 });
+    const warn = fx.warn(tp.x, tp.y, R, 900), art = fx.boss("d3", "slam", who, { ...tp, d: isoDepth(tx, ty), soil: groundDust(tx, ty).soil }, R, 900); if (art) sfx.skill(art.id);
+    callMove(C.bossMove.big.d3.name, { get alive() { return bossState.alive; } });
     scene.time.delayedCall(900, () => {
-      warn.destroy(); ringEffect(tp.x, tp.y + 8, 0xef4444); burst(tp.x, tp.y, 0xfb923c); shakeCam(200, 0.008);
+      if (warn) warn.stop(); if (art) { if (bossState.alive) { art.strike(); sfx.skill(art.id + "_hit"); } else art.stop(); } shakeCam(200, 0.008);
       if (controlsLocked() || Date.now() < invulnUntil || !bossState.alive) return;
       if (Math.hypot(myX - tx, myY - ty) < 1.7) hurtPlayer(Math.round(22 + myChar.level * 1.2), BOSS_POS.x, BOSS_POS.y);
     });
@@ -3681,14 +3690,10 @@
   function groundBlast(cx, cy, R, wind, col, raw, dtype, lvl, srcX, srcY, delay) {
     scene.time.delayedCall(delay || 0, () => {
       if (currentArea.id !== "mp1") return;
-      const cp = toIso(cx, cy), W = R * FEEL.RING, H = W / 2;
-      const ring = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.12).setStrokeStyle(2, col, 0.95).setDepth(99990);
-      const fill = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.38).setDepth(99991).setScale(0.05);
-      scene.tweens.add({ targets: fill, scaleX: 1, scaleY: 1, duration: wind, ease: "Linear" });
+      const cp = toIso(cx, cy), art = fx.blast(cp.x, cp.y, isoDepth(cx, cy), R, wind, col, groundDust(cx, cy).soil);
       scene.time.delayedCall(wind, () => {
-        ring.destroy(); fill.destroy();
-        if (currentArea.id !== "mp1") return;
-        ringEffect(cp.x, cp.y + 8, col); burst(cp.x, cp.y, col);
+        if (currentArea.id !== "mp1") { if (art) art.stop(); return; }
+        if (art) art.strike();
         if (playerDead || Math.hypot(myX - cx, myY - cy) > R * 0.9) return;
         if (Date.now() < invulnUntil) { const ip = myIsoPos(); floatDamage(ip.x, ip.y - 40, RT("m.evaded"), "#a7f3d0", true); return; }
         const hit = applyPlayerDamage(raw, dtype, lvl, srcX, srcY);
@@ -3702,8 +3707,8 @@
   function mapBossPattern(m, pattern, dtype) {
     const col = { fire: 0xfb923c, cold: 0x7dd3fc, lightning: 0xfde047, venom: 0xc084fc }[dtype] || 0xef4444, lvl = myChar.level + m.tier, raw = monRawDmg(m);
     const mp0 = toIso(m.x, m.y), now0 = Date.now();
-    m.telegraphing = true; m.nextAtk = now0 + 2600;
-    floatDamage(mp0.x, mp0.y - m.barY0 - 10, { barrage: RT("m.tel.barrage"), nova: RT("m.tel.nova"), pools: RT("m.tel.pools") }[pattern] || RT("m.tel.charge"), "#f87171", true);
+    m.telegraphing = true; m.nextAtk = now0 + 2600; m.strikeAt = pattern === "charge" ? now0 + 1100 : 0; // ท่าหว่านวงขัดไม่ได้
+    callMove(bossMoveName(m, pattern), m);
     if (pattern === "nova") {  // สองวงซ้อน: วงในแล้ววงนอก ยืนช่องว่างระหว่างจุดระเบิดเพื่อหลบ
       m.atkUntil = now0 + 2200; const bR = (r, n, off, d0) => { for (let i = 0; i < n; i++) { const a = off + (i / n) * Math.PI * 2; groundBlast(m.x + Math.cos(a) * r, m.y + Math.sin(a) * r, 1.25, 1000, col, Math.round(raw * 1.2), dtype, lvl, m.x, m.y, d0); } };
       bR(2.6, 8, 0, 0); bR(5.0, 12, Math.PI / 12, 700); scene.time.delayedCall(2000, () => { m.telegraphing = false; }); return;
@@ -3723,24 +3728,16 @@
     }
     const b = areaBounds(m.area || "world"), dx = myX - m.x, dy = myY - m.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, span = Math.min(9, len + 3);
     const ex = Phaser.Math.Clamp(m.x + ux * span, b.x0, b.x1), ey = Phaser.Math.Clamp(m.y + uy * span, b.y0, b.y1), sx = m.x, sy = m.y;
-    const N = 6, WIND = 1100; m.atkUntil = now0 + WIND + 500;
-    const parts = [];
-    for (let i = 0; i < N; i++) {
-      const t = (i + 0.5) / N, p = toIso(sx + (ex - sx) * t, sy + (ey - sy) * t);
-      const e = scene.add.ellipse(p.x, p.y + 8, 78, 34, col, 0.12).setStrokeStyle(2, col, 0.9).setDepth(99990);
-      const f = scene.add.ellipse(p.x, p.y + 8, 78, 34, col, 0.4).setDepth(99991).setScale(0.05);
-      scene.tweens.add({ targets: f, scaleX: 1, scaleY: 1, duration: WIND * (0.4 + 0.6 * (i + 1) / N), ease: "Linear" });
-      parts.push(e, f);
-    }
+    const WIND = 1100; m.atkUntil = now0 + WIND + 500;
+    const lane = fx.lane(toIso(sx, sy), toIso(ex, ey), isoDepth(sx, sy), 1.15, WIND, groundDust(sx, sy).soil); // ทางที่เห็น = ทางที่โดนจริง
     scene.time.delayedCall(WIND, () => {
-      parts.forEach((o) => o.destroy()); m.telegraphing = false;
+      if (lane) lane.stop(); m.telegraphing = false;
       if (!m.alive || currentArea.id !== "mp1") return;
       if (Date.now() < (m.stunUntil || 0)) { floatDamage(mp0.x, mp0.y - 30, RT("m.interrupted"), "#fde047", true); return; }
       monsterAttackAnim(m);
       const pHit = (() => { const vx = ex - sx, vy = ey - sy, L2 = vx * vx + vy * vy || 1, t = Phaser.Math.Clamp(((myX - sx) * vx + (myY - sy) * vy) / L2, 0, 1); return Math.hypot(myX - (sx + vx * t), myY - (sy + vy * t)) < 1.15; })();
-      const gp = toIso(ex, ey);
       scene.tweens.add({ targets: { v: 0 }, v: 1, duration: 180, onUpdate: (tw) => { const k = tw.getValue(); m.x = sx + (ex - sx) * k; m.y = sy + (ey - sy) * k; }, onComplete: () => { m.x = ex; m.y = ey; } });
-      ringEffect(gp.x, gp.y + 8, col); burst(gp.x, gp.y, col); shakeCam(220, 0.011);
+      if (lane) lane.strike(); shakeCam(220, 0.011);
       if (playerDead || !pHit) return;
       if (Date.now() < invulnUntil) { const ip = myIsoPos(); floatDamage(ip.x, ip.y - 40, RT("m.evaded"), "#a7f3d0", true); return; }
       const hit = applyPlayerDamage(Math.round(raw * 2.1), dtype, lvl, sx, sy);
@@ -3756,6 +3753,11 @@
     const raw = Math.max(2, Math.round((4 + myChar.level * 1.2) * (0.6 + 0.35 * A.burn)));
     groundBlast(myX, myY, 1.3, 1100, 0xfb923c, raw, "fire", myChar.level + mapRun.way.tier, myX, myY, 0);
   }
+  // บอสในสายตาของเอฟเฟกต์: เท้า ความลึก ทิศที่หัน และการยืด/ยุบของตัวตอนง้าง
+  const HERA_TINT = [0xb9a0dc, 0xe6b060, 0x9ccbe8], mobTint = (m) => m.kind === "hera" ? HERA_TINT[m.variant || 0] : 0; // ครีบของเหรา: ป่าและหนอง ทราย หิมะ
+  function bossPos(m) { const p = toIso(m.x, m.y), g = m.gfx && m.gfx.scene ? m.gfx : null; return { x: p.x, y: p.y, d: isoDepth(m.x, m.y), dir: m.dir == null ? 2 : m.dir, sx: g ? g.scaleX / m.baseScale : 1, sy: g ? g.scaleY / m.baseScale : 1, soil: groundDust(m.x, m.y).soil }; }
+  // ท่าใหญ่ประจำบอสใช้ชื่อของตัวเอง ท่าอื่นใช้ชื่อกลาง
+  function bossMoveName(m, pattern) { const big = C.bossMove.big[m.art ? m.art.slice(5) : m.area]; return big && big.at === pattern ? big.name : C.bossMove.shared[pattern]; }
   function monsterTelegraph(m, forcePattern) {
     const dtype = monsterDType(m), boss = !!m.boss;
     const rr = Math.random(), pattern = forcePattern || (boss && m.kit === "barrage" && rr < 0.6 ? "barrage" : boss && m.kit === "charge" && rr < 0.6 ? "charge" : boss && m.kit === "nova" && rr < 0.6 ? "nova" : boss && m.kit === "pools" && rr < 0.6 ? "pools" : boss && rr < 0.4 ? "sweep" : "slam");
@@ -3764,21 +3766,28 @@
     const cx = pattern === "sweep" ? m.x : myX, cy = pattern === "sweep" ? m.y : myY, cp = toIso(cx, cy);
     const col = { fire: 0xfb923c, cold: 0x7dd3fc, lightning: 0xfde047, venom: 0xc084fc }[dtype] || 0xef4444;
     const W = R * FEEL.RING, H = W / 2; // วงที่เห็น = วงจริง (โดนที่ 0.9 ของวง)
-    m.telegraphing = true; m.atkUntil = Date.now() + WIND + 300; m.nextAtk = Date.now() + WIND + 1800;
-    const ring = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.12).setStrokeStyle(3, col, 0.95).setDepth(99990);
-    const fill = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.38).setDepth(99991).setScale(0.05);
-    scene.tweens.add({ targets: fill, scaleX: 1, scaleY: 1, duration: WIND, ease: "Linear" });
+    m.telegraphing = true; m.strikeAt = Date.now() + WIND; m.atkUntil = Date.now() + WIND + 300; m.nextAtk = Date.now() + WIND + 1800;
     monsterWindAnim(m, WIND);
+    const spot = { ...cp, d: isoDepth(cx, cy), soil: groundDust(cx, cy).soil }, who = () => bossPos(m), snd = boss ? "" : "mob_slam";
+    const art = boss ? fx.boss(m.art || m.area, pattern, who, spot, R, WIND) : fx.mobSlam(m.kind, who, spot, R, WIND, col, mobTint(m)), rings = art && boss ? [fx.warn(cp.x, cp.y, R, WIND)] : [];
+    if (art) sfx.skill(snd || art.id);
+    else {
+      const ring = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.12).setStrokeStyle(3, col, 0.95).setDepth(99990);
+      const fill = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.38).setDepth(99991).setScale(0.05);
+      scene.tweens.add({ targets: fill, scaleX: 1, scaleY: 1, duration: WIND, ease: "Linear" });
+      rings.push({ stop() { ring.destroy(); fill.destroy(); } });
+    }
     const mp0 = toIso(m.x, m.y);
-    floatDamage(mp0.x, mp0.y - m.barY0 - 10, "⚠️", "#f87171", true);
+    if (boss) callMove(bossMoveName(m, pattern), m); else if (!art) floatDamage(mp0.x, mp0.y - m.barY0 - 10, "⚠️", "#f87171", true);
     scene.tweens.add({ targets: m.gfx, scaleX: m.baseScale * 1.12, scaleY: m.baseScale * 0.84, duration: WIND * 0.9, ease: "Sine.easeIn" });
     scene.time.delayedCall(WIND, () => {
-      ring.destroy(); fill.destroy(); m.telegraphing = false;
+      rings.forEach((r) => r.stop()); m.telegraphing = false;
       if (m.gfx && m.gfx.scene) scene.tweens.add({ targets: m.gfx, scaleX: m.baseScale, scaleY: m.baseScale, duration: 120 });
-      if (!m.alive) return;
-      if (Date.now() < (m.stunUntil || 0)) { floatDamage(mp0.x, mp0.y - 30, RT("m.interrupted"), "#fde047", true); return; } // สตั๊น/แข็ง ขัดท่าได้
+      if (!m.alive) { if (art) art.stop(); return; }
+      if (Date.now() < (m.stunUntil || 0)) { if (art) art.stop(); floatDamage(mp0.x, mp0.y - 30, RT("m.interrupted"), "#fde047", true); return; } // สตั๊น/แข็ง ขัดท่าได้
       monsterAttackAnim(m, true);
-      ringEffect(cp.x, cp.y + 8, col); burst(cp.x, cp.y, col); shakeCam(190, 0.01);
+      if (art) { art.strike(); sfx.skill((snd || art.id) + "_hit"); } else { ringEffect(cp.x, cp.y + 8, col); burst(cp.x, cp.y, col); }
+      shakeCam(190, 0.01);
       if (playerDead) return;
       if (Math.hypot(myX - cx, myY - cy) > R * 0.9) return; // หนีพ้นวงทัน
       if (Date.now() < invulnUntil) { const ip = myIsoPos(); floatDamage(ip.x, ip.y - 40, RT("m.evaded"), "#a7f3d0", true); return; }
@@ -3793,6 +3802,7 @@
 
   function monsterHitsPlayer(m) {
     monsterAttackAnim(m);
+    const at = () => m.alive && bossPos(m); if (m.boss) fx.boss(m.art || m.area, "hit", at); else fx.mob(m.kind, at, mobTint(m));
     const cfg = MONSTER_TYPES[m.kind];
     // เตือนก่อนโจมตี: เครื่องหมาย ! + ตัวย่อรวบแรง
     const w0 = toIso(m.x, m.y);
@@ -4556,7 +4566,7 @@
     const camK = 1 - Math.exp(-dt / 270);
     camOffX += (-walkX * 16 - camOffX) * camK; camOffY += (-walkY * 16 - camOffY) * camK;
     scene.cameras.main.setFollowOffset(camOffX, camOffY);
-    placeAt(myBody, myLabel, myX, myY); heroTint(); fx.step(delta);
+    placeAt(myBody, myLabel, myX, myY); heroTint(); fx.step(delta); callStep();
     myLabel.setText(`Lv.${myChar.level}`);
     if (!controlsLocked()) updateCharAnim(myBody, moved, myDir, Phaser.Math.Clamp(spdNow / MAX_V, 0.55, 1.2));
     if (!myBody.isReal) myBody.spriteRef.y = -(moved ? Math.abs(Math.sin(performance.now() / 110)) * 3 : 0);
@@ -4799,7 +4809,13 @@
     scene.tweens.killTweensOf(o); scene.tweens.killTweensOf(uiToastText); uiToastText.setAlpha(0);
     o.setText(name).setColor(by ? "#fecaca" : "#ffe9a8").setAlpha(1).setScale(0.8);
     scene.tweens.add({ targets: o, scale: 1, duration: 110, ease: "Back.easeOut" });
-    scene.tweens.add({ targets: o, alpha: 0, delay: 560, duration: 200, onUpdate: () => { if (callBy && !callBy.alive) o.setAlpha(0); } });
+    scene.tweens.add({ targets: o, alpha: 0, delay: 560, duration: 200 });
+  }
+  // ท่าที่กำลังง้างจะไม่ออกแล้ว: ตาย หรือมึนยาวเลยจังหวะฟาด (มึนสั้นกว่านั้นท่ายังออกตามเดิม)
+  const moveOff = (m) => !m.alive || !!m.strikeAt && (m.stunUntil || 0) > m.strikeAt;
+  function callStep() {
+    if (!callBy || !moveOff(callBy)) return;
+    callBy = null; callUntil = 0; scene.tweens.killTweensOf(uiCallText); uiCallText.setAlpha(0);
   }
   // ดาเมจของท่าที่ชื่อกำลังขึ้นอยู่: ลงบันทึกอย่างเดียว ไม่เด้งซ้ำ
   function hitNote(label, dmg) { const msg = `${label} -${dmg} HP`; if (Date.now() < callUntil) pushLog(msg); else toast(msg); }
