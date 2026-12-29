@@ -15360,6 +15360,13 @@
   }
   function TtsFallbackToast() {
     const [msg, setMsg] = useState(null);
+    const box = useRef(null);
+    useEffect(() => {
+      try {
+        if (msg) box.current.showPopover();
+      } catch (e) {
+      }
+    }, [!!msg]);
     useEffect(() => {
       const fn = () => {
         setMsg("\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C/\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E20\u0E32\u0E29\u0E32\u0E19\u0E35\u0E49\u0E15\u0E34\u0E14\u0E15\u0E31\u0E49\u0E07\u0E44\u0E27\u0E49 (\u0E02\u0E49\u0E2D\u0E08\u0E33\u0E01\u0E31\u0E14\u0E02\u0E2D\u0E07\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C \u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E40\u0E27\u0E47\u0E1A\u0E1E\u0E31\u0E07) \u0E25\u0E2D\u0E07\u0E40\u0E1B\u0E34\u0E14\u0E14\u0E49\u0E27\u0E22 Chrome \u0E1A\u0E19\u0E04\u0E2D\u0E21\u0E1E\u0E34\u0E27\u0E40\u0E15\u0E2D\u0E23\u0E4C \u0E2B\u0E23\u0E37\u0E2D\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E43\u0E19\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32\u0E23\u0E30\u0E1A\u0E1A\u0E14\u0E39\u0E04\u0E23\u0E31\u0E1A");
@@ -15382,7 +15389,7 @@
       return () => clearTimeout(t);
     }, [msg]);
     if (!msg) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "toast-region", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("div", { className: "toast", "data-k": "ttsToast" }, txs(msg)));
+    return /* @__PURE__ */ React.createElement("div", { ref: box, popover: "manual", className: "toast-region lp-toast", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("div", { className: "toast", "data-k": "ttsToast" }, txs(msg)));
   }
   const Spr = ({ i }) => /* @__PURE__ */ React.createElement("svg", { className: "ome-icon", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("use", { href: `icons.svg#i-${i}` }));
   const stationTitle = (st) => st.parts > 1 ? `${st.name}${/\d$/.test(st.name) ? " \xB7 " : " "}${st.part}` : st.name;

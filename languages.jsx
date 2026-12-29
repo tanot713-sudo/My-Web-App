@@ -18847,6 +18847,9 @@
 
         function TtsFallbackToast() {
             const [msg, setMsg] = useState(null);
+            const box = useRef(null);
+            // popover = อยู่เหนือการ์ดคำเต็มจอ (<dialog> modal) ด้วย · เบราว์เซอร์ที่ไม่มี popover ยังเห็นเป็นกล่อง fixed ธรรมดา
+            useEffect(() => { try { if (msg) box.current.showPopover(); } catch (e) {} }, [!!msg]);
             useEffect(() => {
                 const fn = () => {
                     setMsg('เบราว์เซอร์/อุปกรณ์นี้ไม่มีเสียงอ่านสำหรับภาษานี้ติดตั้งไว้ (ข้อจำกัดของอุปกรณ์ ไม่ใช่เว็บพัง) ลองเปิดด้วย Chrome บนคอมพิวเตอร์ หรือเพิ่มเสียงอ่านในตั้งค่าระบบดูครับ');
@@ -18870,7 +18873,7 @@
             }, [msg]);
             if (!msg) return null;
             return (
-                <div className="toast-region" role="status" aria-live="polite">
+                <div ref={box} popover="manual" className="toast-region lp-toast" role="status" aria-live="polite">
                     <div className="toast" data-k="ttsToast">{txs(msg)}</div>
                 </div>
             );
