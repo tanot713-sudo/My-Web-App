@@ -174,6 +174,7 @@ function mat(kind, map, main, base) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float pull;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,pull,0.));gl_Position.z=q.z/q.w*gl_Position.w;}');
     if (kind === 'cloth') s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uMain;uniform vec3 uBase;').replace('#include <map_fragment>', 'vec3 bt=texture2D(map,vMapUv).rgb;float n=min(bt.r,min(bt.g,bt.b)),rd=max(0.,bt.r-max(bt.g,bt.b));diffuseColor.rgb=n*uBase*1.2+rd*uMain*1.4+(bt-vec3(n+rd,n,n));'); // แดง = สีทีม ขาว = สีพื้น
     if (kind === 'skin') { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vCave;').replace('#include <skinbase_vertex>', 'vCave=length(objectNormal);\n#include <skinbase_vertex>'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCave;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=pow(vec3(clamp(vCave,.5,1.2)),vec3(.75,1.,1.12));').replace('#include <opaque_fragment>', `vec3 sl=outgoingLight/max(diffuseColor.rgb,vec3(.02));float sy=dot(sl,vec3(.3,.59,.11));sl=mix(sl,vec3(sy),${TONE[0].toFixed(3)})*pow(max(sy,.001)/${TONE[1].toFixed(3)},${(TONE[2] - 1).toFixed(3)});float dy=dot(diffuseColor.rgb,vec3(.3,.59,.11));outgoingLight=mix(diffuseColor.rgb,vec3(dy),${TONE[3].toFixed(3)})*sl;\n#include <opaque_fragment>`); } // CAVE, TONE
+    if (kind === 'hair') s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float hy=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=vec3(1.04,1.,.93)*${GLOSS[0].toFixed(3)}*pow(hy,${GLOSS[1].toFixed(3)});\n#include <opaque_fragment>`);
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,vec3(0.,.25,.97),.38));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.2;'); // แสงนุ่มแบบเดียวกับ bodyMat
   };
   m.customProgramCacheKey = () => 'sport-glb-' + kind; return m;
@@ -200,6 +201,8 @@ function mix(out, at, h, x, e, t) { const g = at.map(([a, b, c, r]) => Math.exp(
 const BLADE = [[.066, .452], [.062, .428], [.078, .318], [.140, .412], [.138, .462]], SPIN = [.108, .418, 30, .3, 38], RISEB = [.005, .004, .005, .0015, .004].map((v) => v * 1.2);
 /* ความเข้มในร่องและความสว่างบนสันของสะบัก [ร่อง, สัน] ฝากไว้ในความยาวเส้นตั้งฉาก (1 = สีเดิม) จึงเลื่อนตาม morph และเท่ากันสองข้างไม่ว่าแสงมาทางไหน */
 /* แสงบนผิวแบบคลิปต้นแบบ (นุ่ม เป็นกลาง) ไม่แตะแสงของสนาม: [ลดสีของแสงที่ตกบนผิว, ความสว่างกลาง, ความต่างมืดสว่าง (1 = ตามแสงจริง), ลดความสดของสีผิว] */
+/* ผมดำแบบคลิป: [ความสว่าง, ความต่างมืดสว่าง] กดเงาสะท้อนสีเทาและขอบฟ้า */
+const GLOSS = [.42, .85];
 const TONE = [.9, .55, .6, .06];
 const CAVE = [.32, .05];
 const seg = (x, y, a, b) => { const ex = b[0] - a[0], ey = b[1] - a[1], n = Math.hypot(ex, ey), px = x - a[0], py = y - a[1], u = Math.max(0, Math.min(1, (px * ex + py * ey) / (n * n))); return [Math.hypot(px - u * ex, py - u * ey), (ex * py - ey * px) / n]; }, bell = (d, w) => Math.exp(-d * d / (2 * w * w));
