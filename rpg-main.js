@@ -657,7 +657,7 @@
   }
 
   window.__rpgDebug = { iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), cook: () => openCookNpc(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
-  window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
+  window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.solid = (x, y) => collidesWithTree(x, y); window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
   // ปิดหน้าระหว่างท่าล้ม = เซฟค้าง HP 0 และไม่มีใครเรียกฟื้น (ทองหักไปแล้วตอนตาย)
@@ -1533,7 +1533,7 @@
   let skyColor = { r: 0x0b, g: 0x12, b: 0x20 };
   const treePositions = [], treeFade = [];
   function collidesWithTree(px, py) {
-    if (elevAt(px, py) > 0.56) return true; // ยอดเขาเดินทะลุไม่ได้ (ใช้ช่องเขา)
+    if (px < GRID_W && py < GRID_H && elevAt(px, py) > 0.56) return true; // ยอดเขาเดินทะลุไม่ได้ (ใช้ช่องเขา) · เฉพาะโลกนอก: elevAt ตัดพิกัดเข้าขอบแผนที่ ห้องในถ้ำ/ปราสาทจะเจอภูเขาผิดๆ
     for (let i = 0; i < treePositions.length; i++) {
       const t = treePositions[i];
       const dx = px - t.x, dy = py - t.y;
@@ -1799,7 +1799,7 @@
       m.kind = fresh.kind; m.variant = fresh.variant; m.mapDmg = fresh.mapDmg; m.alive = true;
       m.patrolOX = fresh.x; m.patrolOY = fresh.y; m.patrolTX = fresh.x; m.patrolTY = fresh.y;
     }
-    m.nextAtk = 0; m.animLock = 0; m.atkUntil = 0; m.stunUntil = 0; m.wasStunned = false; m.telegraphing = false; m.fled = false; m.fleeUntil = 0; m.engaged = false; m.alertUntil = 0; m.enraged = false; m.trialVoid = false; gearResetAil(m);
+    m.nextAtk = 0; m.animLock = 0; m.atkUntil = 0; m.stunUntil = 0; m.wasStunned = false; m.telegraphing = false; m.fled = false; m.fleeUntil = 0; m.engaged = false; m.spoke = false; m.alertUntil = 0; m.enraged = false; m.trialVoid = false; gearResetAil(m);
     if (m.baseMaxHp) { if (m.boss || m.fixed) m.maxHp = m.baseMaxHp; m.baseMaxHp = null; }
     if (m.sbar) { m.sbar.destroy(); m.sbar = null; }
     // สร้างกราฟิกใหม่เสมอ (ง่ายและปลอดภัยกว่าพยายามใช้ร่วมกันข้ามชนิด เพราะแต่ละชนิดขนาด/origin ไม่เท่ากัน)
@@ -3241,6 +3241,20 @@
     scene.tweens.add({ targets: t, scale: 1.25, duration: 110, ease: "Back.easeOut" });
     scene.tweens.add({ targets: t, y: sy - 78, alpha: 0, duration: 900, delay: 120, ease: "Cubic.easeOut", onComplete: () => t.destroy() });
   }
+  // คำพูดบอสเจ้าถิ่นลอยเหนือหลอดเลือด ตามตัวไปด้วย ทีละประโยค (คนละช่องกับชื่อท่า callMove)
+  function bossSay(m, line) {
+    const L = !m.dungeon && !m.map && !m.bossKey && C.bossSay[m.kind]; if (!L || !L[line]) return false;
+    if (m.sayText) m.sayText.destroy();
+    const at = () => { const p = toIso(m.x, m.y); return [p.x, p.y - m.barY0 - 32]; };
+    const t = m.sayText = scene.add.text(...at(), L[line], { fontSize: "17px", color: "#fff4d6", fontStyle: "bold", align: "center", stroke: "#000000", strokeThickness: 5, wordWrap: { width: 260, useAdvancedWrap: true } }).setOrigin(0.5, 1).setDepth(99998).setAlpha(0);
+    pushLog(L[line]);
+    scene.tweens.add({ targets: t, alpha: 1, duration: 180, hold: 2300 + L[line].length * 14, yoyo: true, onUpdate: () => t.setPosition(...at()), onComplete: () => { t.destroy(); if (m.sayText === t) m.sayText = null; } });
+    return true;
+  }
+  // หลังนับยอดแล้ว: ล้มครั้งแรก = ต่อด้วยบรรทัดเศษผลึก
+  function bossLastWords(m) {
+    if (bossSay(m, "end") && myChar.zoneBossKills[m.kind] === 1) scene.time.delayedCall(2600, () => { if (!m.alive) bossSay(m, "first"); });
+  }
   // วาบขาวตอนโดนตี (สไปรต์) หรือกะพริบ (ข้อความ/รูปทรง)
   function flashFlicker(obj) {
     if (!obj) return;
@@ -3887,7 +3901,7 @@
         const nightXp = (!m.dungeon && !m.cave && !m.map && currentArea.id === "world") ? P.nightMods(gameHourNow).xp * P.weatherMods(wxKind, wxI).xp : 1;
         const xpR = (cfgM.xpBase + m.tier * cfgM.xpPerTier) * mulR * nightXp;
         const goldR = Math.round((cfgM.goldBase + m.tier * cfgM.goldPerTier) * mulR);
-        if (m.boss) { saveChar({ potions: myChar.potions + 2, zoneBossKills: m.dungeon ? (myChar.zoneBossKills || {}) : { ...(myChar.zoneBossKills || {}), [m.bossKey || m.kind]: ((myChar.zoneBossKills || {})[m.bossKey || m.kind] || 0) + 1 } }); shakeCam(300, 0.012); sfx.bossDown(); }
+        if (m.boss) { saveChar({ potions: myChar.potions + 2, zoneBossKills: m.dungeon ? (myChar.zoneBossKills || {}) : { ...(myChar.zoneBossKills || {}), [m.bossKey || m.kind]: ((myChar.zoneBossKills || {})[m.bossKey || m.kind] || 0) + 1 } }); shakeCam(300, 0.012); sfx.bossDown(); bossLastWords(m); }
         stats.kills++;
         gainReward(xpR, goldR, m.boss ? RT("m.bossSlain", { p1: m.title.replace("👑 ", "") }) : RT("m.monSlain", { p1: cfgM.killIcon, p2: cfgM.name, p3: m.tier + 1 }));
         dropLoot(m, p);
@@ -4618,6 +4632,7 @@
         if (!busy && dP > 0.01) { const sp = cfg.chaseSpeed * 1.3 * (m.mapSpd || 1) * chillMul(m, nowMs); monsterStep(m, ((m.x - myX) / dP) * sp, ((m.y - myY) / dP) * sp); moving = true; faceMonster(m, m.x - myX, m.y - myY); }
       } else if (aggro && (dP < aggro || alerted) && leash && !playerDead) {
         // ไล่ล่าผู้เล่น
+        if (m.boss && !m.spoke) { m.spoke = true; bossSay(m, "start"); }
         if (!m.engaged) { m.engaged = true; if (!m.boss) monsters.forEach((o) => { if (o !== m && o.alive && !o.boss && o.area === m.area && Math.hypot(o.x - m.x, o.y - m.y) < 3.5) o.alertUntil = nowMs + 6000; }); }
         faceMonster(m, myX - m.x, myY - m.y);
         const rage = m.enraged ? P.ENRAGE : null;
