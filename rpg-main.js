@@ -1999,11 +1999,30 @@
   function addPortal(sc, areaId, pos, emoji, label, color, action) {
     interactables.push({ area: areaId, x: pos.x, y: pos.y, r: 2.2, label, action, portal: true });
   }
+  // ของในหมู่บ้านและทั่วแมพ (ชุด town) วางพร้อมเงา · ไม่มีระยะชนของตัวเอง
+  function townProp(sc, name, gx, gy, flip) {
+    const p = toIso(gx, gy), o = RpgSprites.prop(sc, "town", name, p.x, p.y, 1, flip);
+    if (o && !flip) RpgSprites.propShadow(sc, "town", name, p.x, p.y);
+    return o && o.setDepth(isoDepth(gx, gy));
+  }
+  // หีบ: ภาพปั้นเปิดฝาได้ · แผ่นภาพโหลดไม่ขึ้น = หีบวาดด้วยโค้ดเดิม เปิดแล้วหม่นลง
+  function chestSprite(sc, gx, gy) {
+    const p = toIso(gx, gy), art = RpgSprites.prop(sc, "town", "chest", p.x, p.y);
+    if (art) art.shade = RpgSprites.propShadow(sc, "town", "chest", p.x, p.y);
+    return (art || sc.add.image(p.x, p.y + 8, "dg_chest").setOrigin(0.5, 1)).setDepth(isoDepth(gx, gy));
+  }
+  function chestLid(spr, open) {
+    if (!spr || !spr.scene) return;
+    if (!RpgSprites.hasProp(spr.scene, "town", "chest_open") || spr.texture.key !== "env_town") { if (open) spr.setTint(0x666666); else spr.clearTint(); return; }
+    const name = open ? "chest_open" : "chest", o = spr.texture.customData.origin;
+    spr.setFrame(name).setOrigin(...o[name]);
+    if (spr.shade) spr.shade.setFrame(name + "_s").setOrigin(...o[name + "_s"]);
+  }
   function openChest(ch) {
     if (ch.opened && Date.now() < ch.reopenAt) return;
     ch.opened = true; ch.reopenAt = Date.now() + 300000;
     try { sfx.chest(); } catch (e) { /* ข้าม */ }
-    ch.spr.setTint(0x666666);
+    chestLid(ch.spr, true);
     const f = ch.floor, p = toIso(ch.gx, ch.gy);
     const gold = Math.round((50 + Math.random() * 60) * f);
     const pool = ["naga", "kumbhan", "pret", "hera", "kochasi"];
@@ -2017,7 +2036,7 @@
     const txt = Object.entries(add).map(([id, n]) => `${MATERIALS[id].icon}${n}`).join(" ");
     toast(RT("m.chestGot", { gold, txt, p3: pot ? " 🧪1" : "" }));
     floatDamage(p.x, p.y - 30, `+${gold}💰`, "#fde047");
-    scene.time.delayedCall(300000, () => { if (ch.spr && ch.spr.scene) ch.spr.clearTint(); });
+    scene.time.delayedCall(300000, () => { chestLid(ch.spr, false); });
   }
 
   // ---- หีบสมบัตินอกเส้นทางในโลกเปิด: เหตุผลให้ไปสำรวจ (ยิ่งไกลศูนย์กลาง ยิ่งดี) เปิดซ้ำได้ทุก 5 นาที ----
@@ -2031,14 +2050,14 @@
     spots.forEach((c) => {
       const tier = tierAt(c.x, c.y), far = !!FAR_BIOMES[biomeAt(c.x, c.y)];
       const p = toIso(c.x, c.y);
-      const spr = sc.add.image(p.x, p.y + 8, "dg_chest").setOrigin(0.5, 1).setDepth(isoDepth(c.x, c.y));
+      const spr = chestSprite(sc, c.x, c.y);
       const glow = sc.add.circle(p.x, p.y - 8, 16, 0xfde047, 0.18).setBlendMode(Phaser.BlendModes.ADD).setDepth(isoDepth(c.x, c.y) - 1);
       sc.tweens.add({ targets: glow, alpha: 0.05, duration: 1200, yoyo: true, repeat: -1 });
       treePositions.push({ x: c.x, y: c.y, r: 0.4 });
       const ch = { spr, glow, gx: c.x, gy: c.y, tier, far, opened: false, reopenAt: 0, camp: c.camp || null };
       if (c.camp) {
         glow.setFillStyle(0xef4444, 0.22);
-        const flag = sc.add.text(p.x, p.y - 34, "🚩", { fontSize: "18px" }).setOrigin(0.5, 1).setDepth(isoDepth(c.x, c.y) + 2);
+        const flag = townProp(sc, "war_banner", c.x - 0.75, c.y - 0.25) || sc.add.text(p.x, p.y - 34, "🚩", { fontSize: "18px" }).setOrigin(0.5, 1).setDepth(isoDepth(c.x, c.y) + 2);
         sc.add.text(p.x, p.y - 52, RT("m.campLabel"), { fontSize: "10px", color: "#fca5a5", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(isoDepth(c.x, c.y) + 2);
         c.camp.flag = flag;
       }
@@ -2050,7 +2069,7 @@
     if (ch.opened && Date.now() < ch.reopenAt) return;
     if (ch.camp) { const left = ch.camp.mons.filter((m) => m.alive).length; if (left > 0) { toast(RT("m.campFirst", { left }), true); return; } }
     ch.opened = true; ch.reopenAt = Date.now() + 300000;
-    ch.spr.setTint(0x666666); ch.glow.setVisible(false);
+    chestLid(ch.spr, true); ch.glow.setVisible(false);
     const p = toIso(ch.gx, ch.gy), f = Math.max(1, ch.tier * 0.8) * (ch.far ? 1.4 : 1) * (ch.camp ? 2 : 1);
     const gold = Math.round((60 + Math.random() * 70) * f);
     const pool = ["naga", "kumbhan", "pret", "hera", "kochasi"], add = {};
@@ -2066,7 +2085,7 @@
     burst(p.x, p.y - 10, 0xfde047); ringEffect(p.x, p.y, 0xfde047); sfx.levelUp();
     toast(`🎁 ${ch.camp ? RT("m.chestCamp") : RT("m.chestWild")}: 💰${gold} ${Object.entries(add).map(([id, n]) => `${MATERIALS[id].icon}${n}`).join(" ")}${d.items.length ? RT("m.plusItem") : ""}`);
     floatDamage(p.x, p.y - 30, `+${gold}💰`, "#fde047");
-    scene.time.delayedCall(300000, () => { if (ch.spr && ch.spr.scene) { ch.spr.clearTint(); ch.glow.setVisible(true); } });
+    scene.time.delayedCall(300000, () => { if (ch.spr && ch.spr.scene) { chestLid(ch.spr, false); ch.glow.setVisible(true); } });
   }
 
   function buildDungeons(sc) {
@@ -2105,8 +2124,7 @@
       if (next) addPortal(sc, def.id, up, "⬆️", RT("m.floorUp", { p1: def.floor + 1 }), 0xa78bfa, () => enterArea(next.id, next.ox + 2, next.oy + 12));
       // หีบสมบัติ
       (def.chests || []).forEach((c) => {
-        const gx = def.ox + c.x, gy = def.oy + c.y, p = toIso(gx, gy);
-        const spr = sc.add.image(p.x, p.y + 8, "dg_chest").setOrigin(0.5, 1).setDepth(isoDepth(gx, gy));
+        const gx = def.ox + c.x, gy = def.oy + c.y, spr = chestSprite(sc, gx, gy);
         const ch = { spr, gx, gy, floor: def.floor, opened: false, reopenAt: 0, cave: false };
         interactables.push({ area: def.id, x: gx, y: gy, r: 1.5, k: "chest", label: RT("m.chestOpen"), disabled: () => ch.opened && Date.now() < ch.reopenAt, action: () => openChest(ch) });
         treePositions.push({ x: gx, y: gy, r: 0.4 });
@@ -2823,8 +2841,7 @@
       else addPortal(sc, def.id, down, "⬆️", RT("m.backUp"), 0x60a5fa, () => enterArea(prev.id, prev.ox + prev.w - 3, prev.oy + 2));
       if (next && !def.isMap) addPortal(sc, def.id, up, "⬇️", RT("m.goDeeper"), 0xa78bfa, () => enterArea(next.id, next.ox + 2, next.oy + next.h - 3));
       (def.chests || []).forEach((c) => {
-        const gx = def.ox + c.x, gy = def.oy + c.y, p = toIso(gx, gy);
-        const spr = sc.add.image(p.x, p.y + 8, "dg_chest").setOrigin(0.5, 1).setDepth(isoDepth(gx, gy));
+        const gx = def.ox + c.x, gy = def.oy + c.y, spr = chestSprite(sc, gx, gy);
         const ch = { spr, gx, gy, floor: def.caveFloor, opened: false, reopenAt: 0, cave: true };
         interactables.push({ area: def.id, x: gx, y: gy, r: 1.5, k: "chest", label: RT("m.chestCrystal"), disabled: () => ch.opened && Date.now() < ch.reopenAt, action: () => openChest(ch) });
         treePositions.push({ x: gx, y: gy, r: 0.4 });
@@ -3035,8 +3052,11 @@
       if (!art) pg.lineStyle(2, 0xa7d9df, 0.35).strokeEllipse(pc.x - pw * 0.08, pc.y - ph * 0.06, pw * 0.4, ph * 0.28);
     }
 
-    function landmark(pos, color, emoji, textLabel) {
+    // ของสูงที่บังตัวผู้เล่นได้ จางลงเหมือนอาคาร
+    const tall = (name, gx, gy, flip) => { const o = townProp(this, name, gx, gy, flip); if (o) treeFade.push({ img: o, x: gx, y: gy, a: 1, hw: o.displayWidth / TILE_W + 0.4 }); return o; };
+    function landmark(pos, color, emoji, textLabel, art) {
       const p = toIso(pos.x, pos.y);
+      if (art) return this.add.text(p.x, p.y + 16, textLabel, { fontSize: "11px", color: "#e2e8f0", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(pos.x, pos.y) + 2);
       const glow = this.add.ellipse(p.x, p.y, 60, 26, color, 0.18).setDepth(isoDepth(pos.x, pos.y) - 2);
       this.tweens.add({ targets: glow, scaleX: 1.35, scaleY: 1.35, alpha: 0.05, duration: 1400, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
       this.add.ellipse(p.x, p.y, 60, 26, color, 0.3).setStrokeStyle(2, color).setDepth(isoDepth(pos.x, pos.y) - 1);
@@ -3075,8 +3095,14 @@
     placeBuilding.call(this, "watchtower1", OLD_BOSS.x - 5, 1, 1.0);
     placeBuilding.call(this, "watchtower2", OLD_BOSS.x - 5, 6, 1.0);
 
-    landmark.call(this, SHOP_POS, 0x22c55e, "🛒", RT("m.shopLabel"));
-    landmark.call(this, QUEST_GIVER, 0xfacc15, "❗", RT("m.questLabel"));
+    landmark.call(this, SHOP_POS, 0x22c55e, "🛒", RT("m.shopLabel"), tall("shop_stall", SHOP_POS.x - 1, SHOP_POS.y - 0.4));
+    landmark.call(this, QUEST_GIVER, 0xfacc15, "❗", RT("m.questLabel"), tall("quest_board", QUEST_GIVER.x, QUEST_GIVER.y));
+    const altar = { x: MAP_DEVICE.x - 0.5, y: MAP_DEVICE.y + 0.8 }; townProp(this, "map_shrine", altar.x, altar.y); // เยื้องจากจุดกด ไม่ให้บัง Khem
+    tall("cave_mouth", CAVE_ENTRANCE.x - 0.6, CAVE_ENTRANCE.y - 0.4);
+    // ของประดับหมู่บ้าน: วางในวงชนเดิมของอาคาร จึงไม่มีจุดที่เดินทะลุเพิ่ม
+    [["jars", 2.75, 14.75], ["spirit_house", 5.9, 12.35], ["lantern", 5.95, 13.75], ["jars", 2.7, 18.7], ["lantern", 2.95, 17.55], ["jars", 7.9, 15.75], ["lantern", 8.05, 14.4]].forEach(([n, x, y]) => {
+      const o = n === "jars" ? townProp(this, n, x, y) : tall(n, x, y); if (o && n === "lantern") softGlow(this, o.x + 13, o.y - 48, 16, 0xffb347, 0.5, 0.3, 1.15, 1300);
+    });
     this.bossIcon = landmark.call(this, BOSS_POS, 0xa855f7, "👹", C.boss.d3);
 
     // คบเพลิงแสงอุ่นกระพริบ ให้ความรู้สึกเป็นจุดพักปลอดภัย
@@ -3088,7 +3114,7 @@
     }
     torch.call(this, castleAnchorX ? { x: castleAnchorX, y: castleAnchorY } : BOSS_POS, -1.6, 0.8);
     torch.call(this, castleAnchorX ? { x: castleAnchorX, y: castleAnchorY } : BOSS_POS, 1.6, 0.8);
-    torch.call(this, SHOP_POS, -1.2, -0.6);
+    torch.call(this, SHOP_POS, -2.1, 0.7);
 
     // กระจายต้นไม้จริงทั่วแมพ (ตำแหน่งสุ่มแบบคงที่ อิงพิกัดกริด จะได้ไม่เปลี่ยนทุกครั้งที่โหลด) พร้อมระยะชนไว้กันเดินทะลุ
     const treeCollisionR = { tree_small: 0.26, tree_medium: 0.34, tree_large: 0.4, tree_round: 0.32, tree_dead: 0.24 };
@@ -3202,7 +3228,7 @@
 
 
     {
-      const a = toIso(MAP_DEVICE.x, MAP_DEVICE.y); // ศิลาแผนที่ไม่มีภาพ: ป้ายชื่อบอกตำแหน่ง
+      const a = toIso(altar.x, altar.y);
       this.add.text(a.x, a.y + 8, RT("m.mapAltar"), { fontSize: "10px", color: "#c4a0e8", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(90000);
       const p = toIso(RISHI.x, RISHI.y), depth = isoDepth(RISHI.x, RISHI.y), img = makeNpcSprite(this, "npc_master", p.x, p.y, depth, "world");
       this.add.text(p.x, p.y - 50, RT("m.npc.rishi"), { fontSize: "10px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(depth + 1);

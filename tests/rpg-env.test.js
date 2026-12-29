@@ -24,7 +24,8 @@ test("ชื่อชิ้นที่เกมเรียกมีอยู�
   const names = [...called, ...placed, "tree_small", "tree_medium", "tree_large", "tree_round", "tree_dead", "flower_a", "flower_b", "flower_c", "grass_a", "grass_b", "rock_a", "rock_c", "bush_a", "bush_b", "mtn_a", "mtn_b", "mtn_c", "mtn_dry"];
   assert.ok(placed.length >= 9);
   const near = { snow: ["pine_a", "pine_b", "snow_rock", "snow_grass", "mtn_snow"], desert: ["cactus_a", "cactus_b", "cactus_c", "sand_rock", "dry_grass"], swamp: ["reed_a", "reed_b", "lily", "swamp_log"],
-    way: ["torch", "torch_s", "flame", ...["start", "desert", "snow", "badlands", "swamp", "volcano", "wastes", "abyss"].map((b) => "crystal_" + b)] };
+    way: ["torch", "torch_s", "flame", ...["start", "desert", "snow", "badlands", "swamp", "volcano", "wastes", "abyss"].map((b) => "crystal_" + b)],
+    town: ["shop_stall", "quest_board", "map_shrine", "cave_mouth", "war_banner", "spirit_house", "lantern", "jars", "chest", "chest_open"].flatMap((n) => [n, n + "_s"]) };
   for (const [set, list] of Object.entries(near)) { const f = JSON.parse(fs.readFileSync(path.join(DIR, set + ".json"), "utf8")).frames; for (const n of list) assert.ok(f[n], set + "/" + n); }
   for (const n of names) if (!near.swamp.includes(n)) assert.ok(frames[n], n);
 });
