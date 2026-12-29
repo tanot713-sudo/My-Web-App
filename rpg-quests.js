@@ -39,8 +39,8 @@
   }
 
   // จุดหมายบนแผนที่โลก (ช่อง)
-  const AT = { khem: { x: 4.6, y: 22.4 }, thong: { x: 1.6, y: 23.2 }, barracks: { x: 9.5, y: 23.5 }, tavern: { x: 4.2, y: 14.5 },
-    pret: { x: 14, y: 4 }, kumbhan: { x: 14, y: 21 }, hera: { x: 29, y: 19 }, cave: { x: 1.5, y: 9.3 } };
+  const AT = { khem: { x: 4.6, y: 22.4 }, thong: { x: 1.6, y: 23.2 }, barracks: { x: 9.3, y: 29.3 }, tavern: { x: 7, y: 16.4 },
+    pret: { x: 14, y: 4 }, kumbhan: { x: 19, y: 21.5 }, hera: { x: 29, y: 19 }, cave: { x: 1.5, y: 9.3 } };
   const MAIN = [
     { id: "M01", quest: "q1_hunt", go: null, report: AT.khem },
     { id: "M02", quest: "q8_forest", go: AT.pret, report: AT.thong },
