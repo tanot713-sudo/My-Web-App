@@ -342,7 +342,7 @@
   function gearDerived() {
     return { maxHp: effMaxHp(), power: playerPower(), crit: Math.round((0.12 + gearStats.critChance / 100) * 100), evade: Math.round(P.evadeChance(gearStats.evasion, myChar.level) * 100) };
   }
-  let yantUi = null, treeUi = null, schoolUi = null;
+  let yantUi = null, treeUi = null, schoolUi = null, novelUi = null;
   // จัด HUD ฝั่ง DOM: ปุ่มเมนู 5 ปุ่มย่อเป็นแถบไอคอนเดียว, ขวดอยู่เหนือแช็ต, ป้ายสถานะแมพไม่ชนแถบบอส
   function tidyGearHud() {
     try {
@@ -365,6 +365,7 @@
     };
     treeUi = RpgPath.create({ ...base, paths: () => myChar.gear.paths });
     schoolUi = RpgSchool.create({ ...base, best: () => scrollsState().best, state: () => myChar.gear.school, bossName: zoneBossName });
+    novelUi = RpgNovel.create({ char: () => myChar, read: (ids) => saveChar({ novelRead: ids }), onToggle: base.onToggle });
     mapsUi = RpgScroll.create({ ...base, state: scrollsState, start: startMap, blocked: mapBlocked });
     yantUi = RpgYant.create({ ...base, skills: skillList, canMerge: nearForge, atShop: nearRishi });
     gearUi = RpgUi.create({ ...base, state: base.gear, stats: () => gearStats, derived: gearDerived, useFlask: (k) => (k === "life" ? usePotion() : useManaPotion()) });
@@ -656,7 +657,7 @@
     return dmg;
   }
 
-  window.__rpgDebug = { iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), cook: () => openCookNpc(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
+  window.__rpgDebug = { iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { quest: (p) => openQuestUI(p), smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), cook: () => openCookNpc(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
   window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.solid = (x, y) => collidesWithTree(x, y); window.__rpgDebug.goArea = (id, x, y) => enterArea(id, x, y); window.__rpgDebug.core = { sync: () => syncCore(), art: () => coreArt }; window.__rpgDebug.die = () => playerDie(); window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
@@ -5637,7 +5638,8 @@
     page = page || 0;
     const questPages = 1 + Math.ceil((QUEST_CHAIN.length - RpgQuests.MAIN.filter((m) => m.quest).length) / 5); // หน้าแรก = เควสต์หลักองก์ 1
     const journalAll = window.RpgStory ? window.RpgStory.journal(storyState(), storyCtx()) : [];
-    const pages = questPages + (journalAll.length ? 1 : 0), onJournalPage = journalAll.length > 0 && page >= questPages; // หน้าสุดท้าย = เรื่องราว (แยกหน้า กันล้นจอ)
+    const pages = questPages + 1, onJournalPage = page >= questPages; // หน้าสุดท้าย = เรื่องราว (แยกหน้า กันล้นจอ)
+    const dot = window.RpgNovel.hasNew(myChar) ? " ●" : ""; // มีบทนิยายที่ยังไม่ได้อ่าน
     const slice = onJournalPage ? [] : questRows(page);
     const journal = onJournalPage ? journalAll : [];
     // คำอธิบายยาวต้องตัดบรรทัดก่อนถึงปุ่ม แล้วเผื่อความสูงแถวตามจำนวนบรรทัดจริง
@@ -5645,7 +5647,7 @@
     const descStyle = { fontSize: "10px", color: "#b79a68", wordWrap: { width: descWrap, useAdvancedWrap: true } };
     const descHeights = slice.map((r) => { const t = scene.add.text(-999, -999, r.desc, descStyle); const hh = t.height; t.destroy(); return hh; });
     const rowHs = descHeights.map((hh, i) => Math.max(slice[i].q ? 56 : 40, 32 + hh + (slice[i].q ? 14 : 0)));
-    const { px, py, panelW, panelH } = openPanelBase(`${onJournalPage ? RT("m.quest.story") : page ? RT("m.quest.chain") : RT("q.main")} (${page + 1}/${pages})`, 150 + rowHs.reduce((a, b) => a + b, 0) + journal.length * 58);
+    const { px, py, panelW, panelH } = openPanelBase(`${onJournalPage ? RT("m.quest.story") : page ? RT("m.quest.chain") : RT("q.main")} (${page + 1}/${pages})`, 150 + rowHs.reduce((a, b) => a + b, 0) + journal.length * 58 + (onJournalPage ? 44 : 0));
     let y = py - panelH / 2 + 46;
     slice.forEach((r, i) => {
       const q = r.q, claimed = q ? questClaimed(myChar, q.id) : r.over, done = q ? q.done(myChar) : false;
@@ -5665,11 +5667,16 @@
       const t = scene.add.text(px, y + 4, RT("m.quest.all"), { fontSize: "11px", color: "#ffe9a8", fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(300001);
       uiPanelContentObjs.push(t);
     }
+    if (onJournalPage) {
+      const b = makeTextButton(scene, RT("n.read") + dot, () => { closePanelUI(); novelUi.toggle(true); }, { primary: !!dot });
+      drawButton(b, px, y + 14, 220, 34); uiPanelContentObjs.push(b.bg, b.text, b.hit); y += 44;
+    }
     journal.forEach((j) => {
       const t = scene.add.text(px - panelW / 2 + 16, y + 6, `📖 ${j.t}${j.done ? " ✅" : ""}\n   ${j.d}`, { fontSize: "10px", color: j.done ? "#4ade80" : "#ffe9a8", wordWrap: { width: panelW - 32 } }).setOrigin(0, 0).setScrollFactor(0).setDepth(300001);
       uiPanelContentObjs.push(t); y += 58;
     });
     const navY = py + panelH / 2 - 24;
+    if (!page) { const b0 = makeTextButton(scene, RT("m.quest.story") + dot, () => openQuestUI(questPages)); drawButton(b0, px - 105, navY, 100, 30); uiPanelContentObjs.push(b0.bg, b0.text, b0.hit); }
     if (page > 0) { const b1 = makeTextButton(scene, RT("m.prev"), () => openQuestUI(page - 1)); drawButton(b1, px - 105, navY, 88, 30); uiPanelContentObjs.push(b1.bg, b1.text, b1.hit); }
     if (page < pages - 1) { const b2 = makeTextButton(scene, RT("m.next"), () => openQuestUI(page + 1)); drawButton(b2, px + 105, navY, 88, 30); uiPanelContentObjs.push(b2.bg, b2.text, b2.hit); }
   }

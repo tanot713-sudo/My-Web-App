@@ -64,10 +64,10 @@
     const d = el("div", "hw-row"); d.append(r); return d;
   }
 
-  // o: {root, id, cls, openCls, openLabel, title, code, onToggle(open), onOpen(), onEsc() → true = จัดการแล้ว, draw(body, side)}
+  // o: {root, id, cls, openCls, openLabel, title, code (ไม่ใส่ openCls/code = ไม่มีปุ่ม/ปุ่มลัด เปิดจากที่อื่น), onToggle(open), onOpen(), onEsc() → true = จัดการแล้ว, draw(body, side)}
   function create(o) {
     let rootEl = o.root; if (!rootEl) { rootEl = el("div", "hw-root"); rootEl.id = o.id; document.body.appendChild(rootEl); }
-    const opener = el("button", o.openCls, o.openLabel); opener.type = "button"; opener.onclick = () => toggle(); rootEl.appendChild(opener);
+    if (o.openCls) { const opener = el("button", o.openCls, o.openLabel); opener.type = "button"; opener.onclick = () => toggle(); rootEl.appendChild(opener); }
     const win = el("div", "hw " + o.cls), head = el("div", "hw-h"), side = el("span", "hw-side"), noteEl = el("span", "hw-note"), body = el("div");
     win.tabIndex = -1; win.setAttribute("role", "dialog"); win.setAttribute("aria-label", o.title); noteEl.setAttribute("aria-live", "polite");
     head.append(el("b", null, o.title), noteEl, side, btn(RT("m.close"), () => toggle(false), { k: "close" })); win.append(head, body); rootEl.appendChild(win);
@@ -89,7 +89,7 @@
       if (o.onToggle) o.onToggle(open);
     }
     root.addEventListener("keydown", (e) => {
-      if (e.code === o.code && !e.repeat && (!root.RpgKeys || root.RpgKeys.accept(e))) { toggle(); e.preventDefault(); }
+      if (o.code && e.code === o.code && !e.repeat && (!root.RpgKeys || root.RpgKeys.accept(e))) { toggle(); e.preventDefault(); }
       else if (e.code === "Escape" && open) { if (!(o.onEsc && o.onEsc())) toggle(false); e.stopPropagation(); }
     }, true);
     const api = { toggle, render, isOpen: () => open, noteEl, win };
