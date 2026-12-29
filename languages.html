@@ -55,6 +55,9 @@
         .lp-menu > div button { box-sizing: border-box; display: block; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--lp-ink-2); font: inherit; text-align: left; cursor: pointer; }
         .lp-menu > div button:hover { background: var(--lp-soft); }
         .lp-menu > div .lp-view { color: var(--lp-ink); font-weight: 700; }
+        #lpModeName:not(:empty) + span { display: none; }
+        #lpModeName { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #lpModes p { margin: 0; padding: 12px 12px 4px; }
         #lpModes button { padding-left: 28px; }
         #lpModes button[aria-pressed="true"] { background: var(--lp-soft); color: var(--lp-ink); font-weight: 700; }
         .lp-more { box-sizing: border-box; max-width: 640px; margin-inline: auto; padding: var(--ome-sp-4) 20px var(--ome-sp-6); }
