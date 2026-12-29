@@ -185,6 +185,7 @@
     buffs: {}, bounty: { day: 0, prog: {}, claimed: [] }, rangeBest: 0, caveBest: 0, crystalTotal: 0,
     mp: 50, mpotions: 2, waypoints: {},
     skillPoints: 0, skillLv: {}, skillInit: false,
+    titles: [], title: null, counts: {}, // ฉายา (rpg-titles.js)
     gear: null,
   };
   let myChar = { ...defaultChar };
@@ -342,7 +343,7 @@
   function gearDerived() {
     return { maxHp: effMaxHp(), power: playerPower(), crit: Math.round((0.12 + gearStats.critChance / 100) * 100), evade: Math.round(P.evadeChance(gearStats.evasion, myChar.level) * 100) };
   }
-  let yantUi = null, treeUi = null, schoolUi = null, novelUi = null;
+  let yantUi = null, treeUi = null, schoolUi = null, novelUi = null, titlesUi = null;
   // จัด HUD ฝั่ง DOM: ปุ่มเมนู 5 ปุ่มย่อเป็นแถบไอคอนเดียว, ขวดอยู่เหนือแช็ต, ป้ายสถานะแมพไม่ชนแถบบอส
   function tidyGearHud() {
     try {
@@ -366,10 +367,30 @@
     treeUi = RpgPath.create({ ...base, paths: () => myChar.gear.paths });
     schoolUi = RpgSchool.create({ ...base, best: () => scrollsState().best, state: () => myChar.gear.school, bossName: zoneBossName });
     novelUi = RpgNovel.create({ char: () => myChar, read: (ids) => saveChar({ novelRead: ids }), onToggle: base.onToggle });
+    titlesUi = RpgTitles.create({ char: () => myChar, wear: (id) => { saveChar({ title: id }); sfx.quest(); }, onToggle: base.onToggle });
     mapsUi = RpgScroll.create({ ...base, state: scrollsState, start: startMap, blocked: mapBlocked });
     yantUi = RpgYant.create({ ...base, skills: skillList, canMerge: nearForge, atShop: nearRishi });
     gearUi = RpgUi.create({ ...base, state: base.gear, stats: () => gearStats, derived: gearDerived, useFlask: (k) => (k === "life" ? usePotion() : useManaPotion()) });
     tidyGearHud(); placeGearDom();
+  }
+
+  // ---- ฉายา: ตรวจทุกครึ่งวินาที (รอบแรกหลังโหลด = เซฟเดิมได้ของย้อนหลังทันที) ----
+  let lastTitleCheck = 0;
+  function titleGift(g) {
+    if (g.gold) { saveChar({ gold: myChar.gold + g.gold }); return true; }
+    const s = myChar.gear.stones; s[g.stone] = (s[g.stone] || 0) + g.n; gearChanged(); return true;
+  }
+  function checkTitles(first) {
+    const r = RpgTitles.award(myChar, titleGift); if (!r.got.length) return;
+    saveChar({ titles: r.titles }); flushSave(); sfx.quest(); titlesUi.render();
+    const g = r.got.length === 1 && RpgTitles.giftText(RpgTitles.LIST.find((t) => t.id === r.got[0]).gift);
+    const say = () => toast(r.got.length > 1 ? RT("tl.gotMany", { n: r.got.length }) : RT("tl.got", { t: RpgTitles.name(r.got[0]) }) + (g ? ` · ${g}` : ""));
+    if (first) scene.time.delayedCall(2500, say); else say(); // ตอนเข้าเกม ข้อความสภาพอากาศขึ้นพร้อมกันแล้วทับ
+  }
+  // ป้ายเหนือหัว: ฉายาอยู่บรรทัดบน เลเวลอยู่ตำแหน่งเดิม
+  function syncLabel() {
+    const t = RpgTitles.name(RpgTitles.worn(myChar)), txt = `${t ? t + "\n" : ""}Lv.${myChar.level}`; if (myLabel.text === txt) return;
+    myLabel.setText(txt).setAlign("center").setOrigin(0.5, t ? 0.75 : 0.5).setColor(t ? "#ffe9a8" : "#ffffff").setStroke("#000000", t ? 3 : 0);
   }
 
   // ---- ยันต์เข้ากระเป๋าโดยตรง (ไม่ตกพื้น) ----
@@ -657,7 +678,7 @@
     return dmg;
   }
 
-  window.__rpgDebug = { iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { quest: (p) => openQuestUI(p), smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), cook: () => openCookNpc(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
+  window.__rpgDebug = { iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, titles: { check: () => checkTitles(), open: (v) => titlesUi.toggle(v !== false), label: () => myLabel }, hour: (h) => { gameHourNow = h; }, panels: { menu: () => openMenuUI(), quest: (p) => openQuestUI(p), smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), cook: () => openCookNpc(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
   window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.solid = (x, y) => collidesWithTree(x, y); window.__rpgDebug.goArea = (id, x, y) => enterArea(id, x, y); window.__rpgDebug.core = { sync: () => syncCore(), art: () => coreArt }; window.__rpgDebug.die = () => playerDie(); window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
@@ -2056,6 +2077,7 @@
     const pool = ["naga", "kumbhan", "pret", "hera", "kochasi"], add = {};
     for (let i = 0; i < 2; i++) { const id = pool[Math.floor(Math.random() * pool.length)]; add[id] = (add[id] || 0) + 2 + Math.floor(Math.random() * 3); }
     saveChar({ gold: myChar.gold + gold, potions: myChar.potions + (Math.random() < 0.3 ? 1 : 0) });
+    if (!ch.camp) saveChar({ counts: RpgTitles.bump(myChar, "chest") });
     addMaterials(add);
     const ilvl = Math.max(1, myChar.level + ch.tier + (ch.far ? 2 : 0) + (ch.camp ? 2 : 0));
     const d = P.rollDrop(ilvl, { mon: ch.camp || ch.far || ch.tier >= 4 ? "boss" : "rare", rarity: gearStats.rarity });
@@ -3419,6 +3441,7 @@
           { id: "shop", icon: "🛒", label: RT("m.shopLabel"), run: panel("shop", () => openShopUI()) },
           { id: "forge", icon: "⚒️", label: RT("m.forge.title"), run: panel("forge", openForgeMenu) },
           { id: "char", icon: "🎭", label: RT("m.hud.char"), run: panel("char", () => openAppearanceUI()) },
+          { id: "title", icon: "🏅", label: RT("tl.title"), run: () => titlesUi.toggle(true) },
           { id: "view", icon: "👁️", label: `${RT("t.view")} ${viewMode === 1 ? 3 : 1}`, run: () => setViewMode(viewMode === 1 ? 3 : 1) },
           { id: "music", icon: musicOn ? "🎵" : "🔇", label: RT("t.music"), run: () => { ensureAudio(); setMusicOn(!musicOn); toast(musicOn ? RT("m.musicOn") : RT("m.musicOff")); } },
           { id: "sfx", icon: sfxOn ? "🔊" : "🔇", label: RT("t.sfx"), run: () => { ensureAudio(); setSfxOn(!sfxOn); toast(sfxOn ? RT("m.sfxOn") : RT("m.sfxOff")); } },
@@ -3936,7 +3959,11 @@
         sfx.kill();
         const patch = { questNagaKills: myChar.questNagaKills + 1 };
         if (m.kind === "kumbhan") patch.questKumbhanKills = (myChar.questKumbhanKills || 0) + 1;
+        // กลางคืนนับเฉพาะโลกนอก · ค่าย = ปราบครบทั้งค่าย นับซ้ำได้เมื่อหีบค่ายพร้อมเปิดใหม่ (5 นาที)
+        if (!m.dungeon && !m.cave && !m.map && currentArea.id === "world" && P.isNightHour(gameHourNow)) patch.counts = RpgTitles.bump(myChar, "night");
         saveChar(patch);
+        const cp = m.camp != null && worldCamps[m.camp];
+        if (cp && !(Date.now() < cp.clearedUntil) && cp.mons.every((o) => !o.alive)) { cp.clearedUntil = Date.now() + 300000; saveChar({ counts: RpgTitles.bump(myChar, "camp") }); }
         const mulR = (m.boss ? 5 : m.cave ? 1.8 : m.dungeon ? 1.5 : 1) * (m.far && !m.map ? P.farRewardMul(m.mapDmg) : 1);
         const nightXp = (!m.dungeon && !m.cave && !m.map && currentArea.id === "world") ? P.nightMods(gameHourNow).xp * P.weatherMods(wxKind, wxI).xp : 1;
         const xpR = (cfgM.xpBase + m.tier * cfgM.xpPerTier) * mulR * nightXp;
@@ -4621,7 +4648,7 @@
     camOffX += (-walkX * 16 - camOffX) * camK; camOffY += (-walkY * 16 - camOffY) * camK;
     scene.cameras.main.setFollowOffset(camOffX, camOffY);
     placeAt(myBody, myLabel, myX, myY); heroTint(); fx.step(delta); callStep();
-    myLabel.setText(`Lv.${myChar.level}`);
+    syncLabel();
     if (!controlsLocked()) updateCharAnim(myBody, moved, myDir, Phaser.Math.Clamp(spdNow / MAX_V, 0.55, 1.2));
     if (!myBody.isReal) myBody.spriteRef.y = -(moved ? Math.abs(Math.sin(performance.now() / 110)) * 3 : 0);
     // ผู้เล่นคนอื่น: อัปเดตท่ายืน/วิ่งทุกเฟรม (presence มาไม่ถี่พอให้พึ่งอย่างเดียว)
@@ -4634,6 +4661,7 @@
     { // : ES ฟื้นเอง, อัปเดต HUD แฟลสก์, เก็บของตกพื้น
       const dtEs = lastEsTick ? now - lastEsTick : 0; lastEsTick = now;
       if (gearStats.es > 0 && !playerDead && now - lastHurtAt > P.ES_DELAY_MS && esNow < gearStats.es) esNow = P.esRecharge(esNow, gearStats.es, dtEs);
+      if (now - lastTitleCheck > 500) { const first = !lastTitleCheck; lastTitleCheck = now; checkTitles(first); }
       updateGroundLoot(now); playerAilmentStep(now); mapBurnStep(now); occlusionStep(now);
       if (gearUi && now - lastGearHud > 100) {
         lastGearHud = now; const fq = myChar.gear.flasks;
@@ -5816,7 +5844,7 @@
   }
 
   function openMenuUI() {
-    const { px, py, panelH } = openPanelBase(RT("m.menu.title"), 466);
+    const { px, py, panelH } = openPanelBase(RT("m.menu.title"), 512);
     const pts = myChar.skillPoints || 0;
     const items = [
       [RT("m.bag.title"), () => openInventoryUI()],
@@ -5825,6 +5853,7 @@
       [RT("m.shop.title"), () => openShopUI()],
       [RT("m.forge.title"), openForgeMenu],
       [RT("m.menu.char"), () => openAppearanceUI()],
+      ["🏅 " + RT("tl.title"), () => { closePanelUI(); titlesUi.toggle(true); }],
       [(shakeOn ? "📳 " : "📴 ") + RT("t.shake"), () => { toggleShake(); openMenuUI(); }],
       [RT("st.exit"), () => window.RpgStart.exit()],
     ];
