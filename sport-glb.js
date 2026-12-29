@@ -187,6 +187,8 @@ const UNDER = [.03, .27, -.028, .05, .05, [2.1, 2.6, 3.1, 3.6, 4.1], 6, .0];
 const BARE = { p: [[FULLUP, LINE[0], 1], [[0, 170, 0, 0], .03, 1, 1], [[180, 0, 0, 0], .03, 1, 1], [[137, 70, 17, 8], LINE[0], 1], [[176, 65, 85, 8], LINE[0], 1], [[90, 60, 0, 90], LINE[0]], [[0, 90, 0, 0], LINE[0]]], at: [] };
 const CLOTH = { p: [FULLUP, [180, 0, 0, 0], [137, 70, 17, 63], [107, 78, 3, 91], [90, 0, 0, 60], [0, 90, 0, 0], [0, 130, 0, 20], [0, 170, 0, 0], [127, 42, 40, 15]].map((p) => [p, LINE[0]]), at: [] };
 const DELT = [.045, .03, .018]; // หัวไหล่นูนที่ขอบบนของแขนเปล่าตอนยก [กลาง, กว้าง (ม. ตามแนวแขน), สูง (ม.)]
+/* แขนเปล่าตอนแขนเกือบตั้งตรง: ผิวหน้าไหล่พับทับกันเอง → คลี่ด้วยการเกลี่ยแรงเฉพาะรอบรอยพับ แล้วเกลี่ยแนวไหล่ทั้งวงโดยไม่ให้หด [เริ่ม, เต็ม (แกนตั้งของทิศแขน), มุมที่นับว่าพับ (cos), วงจุดรอบรอยพับ, รอบคลี่, รอบเกลี่ยแนวไหล่] */
+const OPEN = [.6, .85, .1, 2, 20, 30];
 const NEAR = [.09, .03], AXIS = [.04, .13, .24, .32]; // AXIS = ช่วงที่ดึงเข้าแกน (ม. ตามแนวแขน)
 const SNUG = [.1, .15, .003]; // แขนเสื้อตอนยกแขนห่างแกนแขนเท่าท่าพัก [เริ่ม, เต็ม (ม. ตามแนวแขน), หลวมเพิ่มได้ (ม.)]
 function mix(out, at, h, x, e, t) { const g = at.map(([a, b, c, r]) => Math.exp(-((x - a) ** 2 + (e.y - b) ** 2 + (e.z - c) ** 2 + ((t - r) / Math.PI) ** 2) / NEAR[0])), f = ss(-.5, -.05, e.y) / (g.reduce((a, b) => a + b, 0) + NEAR[1]); g.forEach((v, k) => { out[k * 2 + h] = v * f; }); }
@@ -221,6 +223,14 @@ export function puff(a, meshes) {
     on.forEach((j) => { v.fromArray(nr, j * 3).normalize().toArray(nr, j * 3); });
     for (let r = 0; r < FILL[0]; r++) { const Y = X.slice(); on.forEach((j) => { let x = 0, y = 0, z = 0; nb[j].forEach((k) => { x += X[k * 3]; y += X[k * 3 + 1]; z += X[k * 3 + 2]; }); const c = nb[j].length, f = H[j] * .6; v.set(X[j * 3] + (x / c - X[j * 3]) * f - R[j * 3], X[j * 3 + 1] + (y / c - X[j * 3 + 1]) * f - R[j * 3 + 1], X[j * 3 + 2] + (z / c - X[j * 3 + 2]) * f - R[j * 3 + 2]); const h = v.dot(p.fromArray(nr, j * 3)); if (h < -FILL[1]) v.addScaledVector(p, -FILL[1] - h); Y[j * 3] = R[j * 3] + v.x; Y[j * 3 + 1] = R[j * 3 + 1] + v.y; Y[j * 3 + 2] = R[j * 3 + 2] + v.z; }); X.set(Y); }
     }
+    if (bare) { const amt = ss(OPEN[0], OPEN[1], u.y); if (amt) { const p = new T.Vector3(), q = new T.Vector3(), face = new Map();
+      const zone = new Float32Array(N); [1, -1].forEach((l) => each(l, (i, j) => { const x = P.getX(i) * l - SX[0], y = P.getY(i) - .475, t = x * ux + y * uy; if (arm[j]) zone[j] = ss(-.12, -.05, t) * (1 - ss(.17, .24, t)); }));
+      const relax = (F, f) => { const Y = X.slice(); use.forEach((j) => { if (!F[j]) return; for (let k = 0; k < 3; k++) { let x = 0; nb[j].forEach((b) => { x += X[b * 3 + k]; }); Y[j * 3 + k] += (x / nb[j].length - X[j * 3 + k]) * f * F[j]; } }); X.set(Y); };
+      for (let pass = 0; pass < 2; pass++) { face.clear(); let F = new Float32Array(N);
+        for (let t = 0; t < ix.length; t += 3) { const f = [id[ix[t]], id[ix[t + 1]], id[ix[t + 2]]]; if (!zone[f[0]] && !zone[f[1]] && !zone[f[2]]) continue; v.fromArray(X, f[0] * 3); p.fromArray(X, f[1] * 3).sub(v); q.fromArray(X, f[2] * 3).sub(v); p.cross(q).normalize(); for (let k = 0; k < 3; k++) { const a = f[k], b = f[(k + 1) % 3], e = Math.min(a, b) * N + Math.max(a, b), m = face.get(e); if (!m) face.set(e, p.clone()); else if (m.dot(p) < OPEN[2]) F[a] = F[b] = 1; } }
+        for (let r = 0; r < OPEN[3]; r++) { const G = F.slice(); use.forEach((j) => nb[j].forEach((b) => { G[j] = Math.max(G[j], F[b] - 1 / (OPEN[3] + 1)); })); F = G; }
+        use.forEach((j) => { F[j] *= zone[j] * amt; if (F[j]) K[j] = 1; }); for (let r = 0; r < OPEN[4]; r++) relax(F, .6); }
+      use.forEach((j) => { zone[j] *= amt; if (zone[j]) K[j] = 1; }); for (let r = 0; r < OPEN[5]; r++) { relax(zone, .6); relax(zone, -.62); } } }
     const D = new Float32Array(N * 3); for (let j = 0; j < N; j++) { if (!K[j]) continue; A.elements = inv[j]; v.set(X[j * 3] - X0[j * 3], X[j * 3 + 1] - X0[j * 3 + 1], X[j * 3 + 2] - X0[j * 3 + 2]).applyMatrix3(A).toArray(D, j * 3); } return D; });
     const put = (g, Ds) => { const P = g.attributes.position; g.morphAttributes.position = Ds.flatMap((D) => [1, -1].map((l) => { const E = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) if (P.getX(i) * l > 0) for (let k = 0; k < 3; k++) E[i * 3 + k] = D(i, k); return new T.BufferAttribute(E, 3); })); g.morphTargetsRelative = true; };
     put(g, Ds.map((D) => (i, k) => D[id[i] * 3 + k])); if (lo === g) return;
