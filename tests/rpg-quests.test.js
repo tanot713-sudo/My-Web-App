@@ -64,3 +64,14 @@ test("เครื่องหมาย ! ขึ้นเฉพาะ NPC ที
   assert.equal(news("npc_cook", hero()), false); assert.equal(news("npc_innlady", hero()), false);
   assert.equal(news("npc_villager", hero({ level: 6, story: { flags: { story_on: true } }, questClaimed: ["q1_hunt"], questNagaKills: 3 })), false, "รอไปถ้ำ = ไม่มีเรื่องใหม่");
 });
+test("จุดหมายของแถบนำทางตรงกับประตูอาคารและบอสในแผนที่จริง", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "rpg-main.js"), "utf8");
+  const xy = (re) => { const m = src.match(re); assert.ok(m, String(re)); return { x: +m[1], y: +m[2] }; };
+  const door = (id) => xy(new RegExp(`id: "${id}"[\\s\\S]*?world: \\{ dx: ([\\d.]+), dy: ([\\d.]+)`)), zone = (n) => xy(new RegExp(`const ${n} = \\{ x: ([\\d.]+), y: ([\\d.]+)`));
+  const to = (claimed, kills) => Q.mainState(hero({ questClaimed: claimed, zoneBossKills: kills })).target;
+  assert.deepStrictEqual(to(M4.slice(0, 1), {}), xy(/makeZoneBoss\("pret", ([\d.]+), ([\d.]+)/));
+  assert.deepStrictEqual(to(M4.slice(0, 2), { pret: 1 }), zone("SNOW"));
+  assert.deepStrictEqual(to(M4.slice(0, 2), { pret: 1, kumbhan: 1 }), door("in_barracks"));
+  assert.deepStrictEqual(to(M4.slice(0, 3), { pret: 1, kumbhan: 1 }), zone("DESERT"));
+  assert.deepStrictEqual(to(M4.slice(0, 3), ALL_BOSS), door("in_tavern"));
+});

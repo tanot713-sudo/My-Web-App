@@ -164,7 +164,7 @@ test('ปิดหน้าระหว่างท่าล้ม (เซฟค
   await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).click();
   const ready = () => page.waitForFunction(() => window.__updStarted && window.__rpgDebug, null, { timeout: 45000 });
   await ready();
-  await page.evaluate(() => { const D = window.__rpgDebug; D.chars().hp = 1; for (let i = 0; i < 60 && D.chars().hp > 0; i++) D.applyPlayerDamage(99999, 'phys', 99, 0, 0); });
+  await page.evaluate(() => { const D = window.__rpgDebug; D.tp(18, 13); D.chars().hp = 1; for (let i = 0; i < 60 && D.chars().hp > 0; i++) D.applyPlayerDamage(99999, 'phys', 99, 0, 0); });
   expect(await page.evaluate(() => window.__rpgDebug.chars().hp)).toBe(0);
   await page.reload();
   await page.getByRole('button', { name: 'เล่นต่อ' }).click();
