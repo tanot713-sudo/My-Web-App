@@ -734,13 +734,23 @@
   }
   // รวมผลม็อดของ scroll: hp/dmg/pack/rare/boss = เปอร์เซ็นต์ ; rew = โบนัสรางวัล % (รวมค่าพื้นฐานตามเทียร์)
   // รางวัล XP/ทองของมอนสเตอร์ดินแดนไกล: ยิ่งอันตราย (HP/ดาเมจคูณ f) ยิ่งได้มากกว่า (ชดเชยความเสี่ยง)
-  // XP ต่อเลเวล: เร็วช่วงต้น เส้นโค้งเรียบช่วงกลาง และชะลอการโตหลังเลเวล 20 (ยกกำลัง 0.8) ไม่ให้เลเวลสูงต้องฆ่าเป็นร้อยตัว
+  // ---------- สมดุล: ตัวเลขที่ปรับบ่อยรวมไว้ที่เดียว เหตุผลอยู่ใน docs/rpg-design.md 3.8 ----------
+  const BALANCE = {
+    xp: { k: 30, p: 1.9 },
+    potion: { cd: 8000, life: [5, 5], mana: [7, 5] }, // ราคา = [ฐาน, ต่อเลเวล]
+    // every = รอบโจมตีช่วงแรก/ครึ่งหลัง (ms) · dmg = [ฐาน, ต่อเลเวล] · r = ระยะโดนจริง (ช่อง)
+    tyrant: { hp: 15000, every: [3000, 2600], dmg: [40, 4], xp: 385, gold: 305, moves: {
+      slam: { r: 1.7, wind: 900, mul: 1 }, sweep: { r: 3, wind: 1100, mul: 1.2, nth: 3 }, triple: { r: 1.4, wind: 900, mul: 0.8, n: 3, gap: 450 } } },
+  };
+  // XP ต่อเลเวล: จบองก์ 1 ราวเลเวล 10 จบองก์ 2 ราวเลเวล 15 หลังเลเวล 20 โตตามรากที่สอง
   function xpForLevel(L) {
-    if (L <= 8) return Math.floor(20 * Math.pow(1.35, L - 1));
-    const base = (l) => { const a = (10 + 0.8 * l) * (8 + 2.2 * l), f = Math.min(1, 0.5 + (l - 9) * 0.0714); return Math.round(a * f); };
-    if (L <= 20) return base(L);
-    return Math.round(base(20) * Math.pow(L / 20, 0.8));
+    const f = (l) => 20 + BALANCE.xp.k * Math.pow(l, BALANCE.xp.p);
+    return Math.round(L <= 20 ? f(L) : f(20) * Math.sqrt(L / 20));
   }
+  function potionPrice(kind, level) { const [base, per] = BALANCE.potion[kind]; return base + per * level; }
+  // ท่าครั้งที่ n (นับจาก 1) ของ Shadow Tyrant · phase จาก bossPhase
+  function tyrantMove(n, phase) { return n % BALANCE.tyrant.moves.sweep.nth === 0 ? "sweep" : phase === 2 ? "triple" : "slam"; }
+  function tyrantDamage(level, move) { const { dmg: [base, per], moves } = BALANCE.tyrant; return Math.round((base + per * level) * moves[move].mul); }
   // กลางคืน (18:30–06:00): มอนสเตอร์ในโลกเปิดมองเห็นไกลขึ้น 15% แต่ได้ XP +25%
   function isNightHour(h) { return !(h >= 6 && h < 18.5); }
   function nightMods(h) { return isNightHour(h) ? { xp: 1.25, aggro: 1.15 } : { xp: 1, aggro: 1 }; }
@@ -922,7 +932,7 @@
     AIL, rollAilments, freezeStep,
     PATHS, PATH_LINES, PATH_LEN, pathPoints, pathClean, pathUsed, pathCanAdd, pathResetCost, applyPaths,
     SCHOOLS, SCHOOL_BY_ID, SCHOOL_LINKS, SCHOOL_POS, SCHOOL_KIND, SCHOOL_TIERS, schoolPoints, schoolCanAlloc, schoolCanRefund, applySchool, TRIAL_LEVEL, TRIAL_ORDER, trialBoss,
-    SCROLL_MODS, SCROLL_MAX_TIER, SCROLL_BAG_MAX, BOSS_KITS, scrollModText, rollScroll, genCave, caveReach, scrollLayout, scrollAggregate, rollScrollDrop, farRewardMul, xpForLevel, isNightHour, nightMods, pickChestSpots, weatherMods, weatherNote, shouldFlee, bossPhase, separation, ENRAGE,
+    SCROLL_MODS, SCROLL_MAX_TIER, SCROLL_BAG_MAX, BOSS_KITS, scrollModText, rollScroll, genCave, caveReach, scrollLayout, scrollAggregate, rollScrollDrop, farRewardMul, BALANCE, xpForLevel, potionPrice, tyrantMove, tyrantDamage, isNightHour, nightMods, pickChestSpots, weatherMods, weatherNote, shouldFlee, bossPhase, separation, ENRAGE,
     YANT_SKILL, YANT_SKILL_ORDER, YANT_SKILL_TAGS, yantSkillTags, yantSkillFits, AFFINITY_BONUS, WEAPON_AFFINITY, weaponAffinity, affinityWeapons, yantSkillAggregate, yantSkillDesc, equippedSkillYants,
     TIER_MULT, AFFIX_BY_ID, sellPrice, fmtMod, describe, canEquip, bestSlot, tierFor, tierLabel, itemMods,
     YANT_SLOTS, YANT_ELEM, YANT_ELEM_ORDER, YANT_TIER_NAME, YANT_MERGE, yantParse, yantName, yantIcon, yantElemMod, hasYantSlot, yantSort, yantEffect, setYant, yantGive, yantTake, mergeYant, yantBuyPrice, yantSellPrice, rollYantDrop,
