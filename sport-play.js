@@ -169,6 +169,8 @@ class Penalty extends Game {
 
 /* ═════════ บาสเกตบอล: ตัวต่อตัวครึ่งสนาม ═════════ */
 const HX = 0, HZ = -12.425, RIM = 3.05;
+/** เขตที่ผู้เล่นเดินถึง: บอลหลุดต้องตกในเขตนี้ ไม่งั้นไม่มีใครเก็บได้และเกมค้าง */
+const walkX = (x) => clamp(x, -8, 8), walkZ = (z) => clamp(z, -14.4, 1);
 class Hoops extends Game {
   constructor(...a) {
     super(...a); this.useStick = true; this.r = SR.basketball(LV(this.lv, 5, 5, 5)); this.ball = makeBall('basketball'); this.w.add(this.ball); this.me = this.man('a', 0, -4.6, 180, 'ready'); this.ai = this.man('b', 0, -6.4, 0, 'ready'); this.cam = [0, 4, 3]; this.start();
@@ -199,7 +201,7 @@ class Hoops extends Game {
   shoot(a, make, f) { const p = this.hands(a), d = this.dist(a); this.from = null; this.fly(p, make ? [HX, RIM + .02, HZ] : [HX + rnd(-1, 1) * .26, RIM + .12, HZ + rnd(-.3, .3)], .62 + d * .055, .7 + d * .17, () => { if (make) this.fly([HX, RIM, HZ], [HX, .13, HZ + .2], .5, 0, null); f(); }); }
   hands(a) { const l = a.hand('L'), r = a.hand('R', new T.Vector3()); return l.add(r).multiplyScalar(.5).toArray(); }
   fly(p, q, T_, h, f) { this.fl = { t0: this.t, T: T_, a: p, b: q, h, f }; }
-  toss(q, T_, h, f) { this.fly(this.ball.position.toArray(), q, T_, h, f); }
+  toss(q, T_, h, f) { this.fly(this.ball.position.toArray(), [walkX(q[0]), q[1], walkZ(q[2])], T_, h, f); }
   /** บอลหลุดจากห่วง/บล็อก: ใครใกล้กว่าได้ */
   loose() {
     this.ph = 'loose'; this.lt = this.t; this.off.rest = this.def.rest = 'ready'; this.held = this.wasHeld = false;
@@ -235,7 +237,7 @@ class Hoops extends Game {
     }
     if (this.ph === 'loose') { const p = this.ball.position, a = Math.hypot(me.x - p.x, me.z - p.z), b = Math.hypot(ai.x - p.x, ai.z - p.z); look(me, p.x, p.z, .2); look(ai, p.x, p.z, .2); if (Math.min(a, b) < .65) this.grab(a < b ? me : ai); }
     if (this.ph === 'ft' && this.fp != null) { const h = this.t - this.fp; this.meter(h / 1.1, .52 / 1.1, .72 / 1.1); if (h > 1.05) this.ftPress(false); }
-    [me, ai].forEach((a) => { a.x = clamp(a.x, -8, 8); a.z = clamp(a.z, -14.4, 1); if (a.jt) { const u = (this.t - a.jt) / .62; a.air = u < 1 ? 4 * u * (1 - u) * .5 : 0; if (u >= 1) { a.jt = 0; if (a.rest === 'block') a.rest = a === off ? 'idle' : 'guardUp'; } } }); this.stepMen(dt);
+    [me, ai].forEach((a) => { a.x = walkX(a.x); a.z = walkZ(a.z); if (a.jt) { const u = (this.t - a.jt) / .62; a.air = u < 1 ? 4 * u * (1 - u) * .5 : 0; if (u >= 1) { a.jt = 0; if (a.rest === 'block') a.rest = a === off ? 'idle' : 'guardUp'; } } }); this.stepMen(dt);
     const b = this.ball, f = this.fl; if (f) { const u = clamp((this.t - f.t0) / f.T, 0, 1); b.position.set(lerp(f.a[0], f.b[0], u), lerp(f.a[1], f.b[1], u) + 4 * u * (1 - u) * f.h, lerp(f.a[2], f.b[2], u)); b.rotation.x += dt * 9; if (u >= 1) { this.fl = null; if (f.f) f.f(); } } else if (this.ph !== 'loose' && (this.ph !== 'dead' || this.own.rest === 'hold') && (this.ph !== 'shot' || this.from !== null)) { const a = this.own; if (this.held || a.rest === 'hold') b.position.fromArray(this.hands(a)).add(new T.Vector3(Math.sin(a.yaw * Math.PI / 180) * .1, .05, Math.cos(a.yaw * Math.PI / 180) * .1)); else { a.hand('R', b.position); const u = Math.abs(Math.sin(this.t * 7)), y = a.yaw * Math.PI / 180; b.position.x += Math.sin(y) * .14; b.position.z += Math.cos(y) * .14; b.position.y = lerp(.125, b.position.y - .1, u); if (u < .12 && !this.bd) { this.bd = 1; this.o.sound('dribble'); } else if (u > .5) this.bd = 0; } }
     const c = this.cam, tz = Math.max(me.z, -9), k = 1 - Math.exp(-dt * 4); c[0] = lerp(c[0], me.x * .62, k); c[2] = lerp(c[2], tz + 6.6, k); this.stage.aim([c[0], 4.1, c[2]], [c[0] * .7, 1.75, c[2] - 9]);
   }

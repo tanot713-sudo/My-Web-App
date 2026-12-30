@@ -70,6 +70,27 @@ for (const id of IDS) test('เกม ' + id + ' เล่นจนจบแล�
   expect(r.ended, JSON.stringify(r).slice(0, 600)).not.toBeNull(); expect(r.ended.line).toBeTruthy(); expect(r.log.length).toBeGreaterThan(id === 'cycling' || id === 'dance' ? 0 : 1); /* สองเกมนี้ตัดสินครั้งเดียวตอนจบ */ expect(r.log.join() + r.score + r.ended.line).not.toMatch(TH); expect(errors).toEqual([]);
 });
 
+/* บอลที่โดนบล็อกเคยตกนอกเขตที่ผู้เล่นเดินถึง: ไม่มีใครเก็บได้ นาฬิกาหยุด เกมไม่จบ */
+/** เลขสุ่มกำหนด seed · UUID ของ three.js ใช้ตัวสุ่มเดิม ไม่งั้นลำดับสุ่มของเกมเลื่อนตามจำนวนวัตถุที่สร้าง */
+const seeded = (page, n) => page.evaluate((a) => { const R = Math.random; Math.random = () => { if (/three\.(core|module)/.test(new Error().stack.split('\n')[2])) return R(); a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }, Math.imul(n, 2654435761));
+for (const [level, seed] of [[1, 15], [1, 37], [2, 11]]) test('บาส: เกมเลขสุ่ม ' + seed + ' ระดับ ' + level + ' ที่เคยค้างหลังบล็อก เล่นจนจบ', async ({ page }) => {
+  const errors = await prepare(page); await lab(page); await seeded(page, seed); const r = await page.evaluate(play, ['basketball', level, 900]);
+  expect(r.ended, JSON.stringify(r).slice(0, 600)).not.toBeNull(); expect(r.log).toContain('Blocked'); expect(errors).toEqual([]);
+});
+test('บาส: บล็อกชิดขอบสนามแล้วบอลกระเด็นสุดทาง ยังมีคนเก็บได้เสมอ', async ({ page }) => {
+  const errors = await prepare(page); await lab(page);
+  const out = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), K = await import('/sport-play.js'); await M.bodyReady([M.kitOf('basketball', 'a').wear]); const stage = new M.Stage(document.getElementById('c')), res = [], rand = Math.random;
+    for (const mine of [true, false]) for (const x of [-7.4, 0, 7.4]) for (const z of [-.1, -13.8]) for (const r of [.001, .999]) {
+      const G = await K.createGame(stage, document.getElementById('r'), 'basketball', { lang: 'en', level: 1, sound() {}, end() {} }), log = [], call = G.call.bind(G); G.call = (th, en, k, d) => { log.push(en); call(th, en, k, d); };
+      if (!mine) { G.r.turn = 1; G.start(); } G.frame(1 / 60); const o = G.off, d = G.def; Object.assign(o, { x, z }); Object.assign(d, { x: x - Math.sign(x || 1) * .8, z }); if (!mine) G.leap(d); Math.random = () => .1; G.release(o, .9); Math.random = () => r;
+      let got = false; for (let i = 0; i < 60 * 8; i++) { if (G.ph === 'loose') { const b = G.ball.position; G.stick.x = b.x - G.me.x; G.stick.y = b.z - G.me.z; } G.frame(1 / 60); if (log.includes('Blocked') && G.lt && G.ph !== 'loose' && G.ph !== 'shot') { got = true; break; } }
+      res.push({ at: [mine ? 'me' : 'ai', x, z, r].join(), log: log.slice(0, 2).join('|'), got }); G.dispose(); Math.random = rand;
+    } return res;
+  });
+  expect(out.filter((q) => !q.log.startsWith('Blocked')), 'ทุกกรณีต้องเป็นลูกบล็อกจริง').toEqual([]); expect(out.filter((q) => !q.got)).toEqual([]); expect(errors).toEqual([]);
+});
+
 test('รายการกีฬา → คลิปจบ = ผ่านบท (ครั้งเดียว) → บทถัดไป', async ({ page }) => {
   const errors = await prepare(page); await page.goto('/sports.html'); await expect(page.locator('#hub .sp-card')).toHaveCount(21);
   await page.locator('[data-sport="judo"]').click(); await expect(page).toHaveURL(/#judo$/); await expect(page.locator('#sportName')).toHaveText('ยูโด'); await expect(page.locator('#steps button')).toHaveCount(7);
