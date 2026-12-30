@@ -35,10 +35,11 @@ export function boxHead(g, bone) {
 }
 
 /** หน้าที่เจ้าของเลือก: ชื่อ → −1..1 (ไม่มี = 0) · ใช้ทั้งในเกมและในหน้าปรับใบหน้า (นอก repo: sports-model-handoff/face-tuner) ค่าเดียวกันจึงได้หน้าเดียวกัน */
-export const TUNE = {};
+export const TUNE = { faceW: .6, jawW: .4, cheek: -.75, chinL: .25, chinW: .4, eyeS: .5, eyeO: .05, eyeX: -.1, eyeT: .05, eyeY: .15, iris: .15, under: .1, browY: -.35, browK: -.15, browT: .15, brow: .05, noseW: .25, noseL: .15, noseB: -.1, noseF: .2, nostril: .4, mouthW: .4, lipK: .4, mouthC: -.05, mouthY: -.2, lip: .35, smile: -.55, grit: -.2, teeth: .25, soft: .8, blush: -.1, ear: .8, burn: .8, temple: .8, bag: .8, grin: .8 };
 const ST = T.MathUtils.smoothstep, bell = (u, v) => Math.exp(-u * u - v * v), flat = (u, v) => Math.exp(-((u * u + v * v) ** 2));
 function warp(P, i, t, o) { // หน่วยเมตร ท่าพัก · a = ระยะจากกลางหน้า
   const x = P[i], y = P[i + 1], z = P[i + 2], a = Math.abs(x), s = Math.sign(x), g = (k) => t[k] || 0; let A = 0, Y = 0, Z = 0; o[0] = x; o[1] = y; o[2] = z; if (z < -.05 || y < .525 || y > .76) return;
+  if (t.ear && a > .076) { const e = t.ear * ST(a, .076, .086) * ST(y, .622, .640) * (1 - ST(y, .708, .722)) * ST(z, -.05, -.035) * (1 - ST(z, .028, .040)); A -= (a - .078) * .55 * e; Y += ((.682 - y) * .10 + .0015 * (1 - ST(y, .640, .664))) * e; } // หูแนบหัว สั้นลง ติ่งมน
   const side = ST(z, -.04, .02), fr = ST(z, .05, .085), low = ST(y + Math.max(0, z - .05), .55, .58); // ขอบคอที่ซ่อนใต้ลำตัวต้องอยู่กับที่
   A += a * side * (.07 * g('faceW') * low * (1 - ST(y, .66, .72)) + .11 * g('jawW') * low * ST(y, .545, .585) * (1 - ST(y, .597, .645)));
   A += a * .28 * g('chinW') * bell(a / .035, (y - .570) / .016) * fr; Y -= .008 * g('chinL') * (1 - ST(y, .574, .604)) * low * ST(z, .02, .08); Z += .006 * g('chinF') * bell(a / .024, (y - .574) / .015) * fr;
@@ -57,7 +58,7 @@ export function tune(q, t) {
   const now = normals(W, I0, id, keys), tn = A.tn.array; for (let i = 0; i < n * 3; i++) tn[i] = now[i] - base[i];
   const B = new Float32Array(P.length);
   for (let k = 0; k < 4; k++) { const D = q.morphAttributes.position[k].array, M = q.morphAttributes.normal[k].array, e = k > 2 ? 0 : t[k === 1 ? 'smile' : 'grit'] || 0, up = e * (e > 0 ? .3 : .5); let hit = false;
-    for (let i = 0; i < P.length; i += 3) { const d = raw[k], f = up && P[i + 1] < .68 ? 1 + up * (1 - ST(P[i + 1], .655, .68)) : 1; for (let c = 0; c < 3; c++) B[i + c] = P[i + c] + d[i + c] * f; warp(B, i, t, o); for (let c = 0; c < 3; c++) { Q[i + c] = o[c]; D[i + c] = o[c] - W[i + c]; } }
+    for (let i = 0; i < P.length; i += 3) { const d = raw[k], f = up && P[i + 1] < .68 ? 1 + up * (1 - ST(P[i + 1], .655, .68)) : 1; for (let c = 0; c < 3; c++) B[i + c] = P[i + c] + d[i + c] * f; if (k === 1 && t.grin) B[i + 1] += .0032 * t.grin * bell((Math.abs(P[i]) - .031) / .013, (P[i + 1] - .612) / .02) * ST(P[i + 2], .05, .08); warp(B, i, t, o); for (let c = 0; c < 3; c++) { Q[i + c] = o[c]; D[i + c] = o[c] - W[i + c]; } }
     normals(Q, I0, id, keys).forEach((v, i) => { M[i] = i < n * 3 ? v - now[i] : N[k][i]; }); q.morphAttributes.position[k].needsUpdate = q.morphAttributes.normal[k].needsUpdate = true; }
   A.position.needsUpdate = A.tn.needsUpdate = true; q.dispose(); // morph อยู่ใน texture ของ three ต้องทิ้งก่อนจึงส่งใหม่
   return q;
@@ -69,7 +70,7 @@ export function wisps(g, off) {
   for (let i = 0; i < P.count; i++) { const k = f(i); num[k] = (num[k] || 0) + 1; if (!(low[k] && low[k][0] <= P.getY(i))) low[k] = [P.getY(i), P.getZ(i)]; }
   g.setIndex(I.filter((_, t) => { const k = f(I[t]); return !(num[k] <= (P.count > 1500 ? 16 : 5) && low[k][0] < .785 && low[k][1] > .06); }));
 }
-const LOOK = ['lip', 'brow', 'iris', 'teeth', 'blush', 'soft', 'under', 'nostril'];
+const LOOK = ['lip', 'brow', 'iris', 'teeth', 'blush', 'soft', 'under', 'nostril', 'burn', 'temple', 'bag', 'grin'];
 /** ค่าสีที่ shader ใช้ เรียงตาม LOOK */
 export const look = (t) => LOOK.map((k) => t[k] || 0);
 
@@ -78,7 +79,7 @@ export function faceShader(s, w) {
   s.vertexShader = s.vertexShader.replace('vRest=position;', 'vRest=rest;'); // ลายหน้าเกาะเนื้อหน้าเดิม ปรับสัดส่วนแล้วลายตามไป
   s.uniforms.uFace = { value: tex }; s.uniforms.uNor = { value: ntex }; s.uniforms.uMood = { value: w }; s.uniforms.uT = { value: w.look || (w.look = look(TUNE)) };
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 face;attribute vec3 rest;attribute vec3 tn;varying vec4 vFace;varying vec3 vRN;varying vec3 vDN;varying vec3 vNX;varying vec3 vNY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFace=face;vRN=normal;').replace('#include <skinnormal_vertex>', 'vDN=objectNormal-normal+tn;objectNormal+=tn*length(normal);\n#include <skinnormal_vertex>\n#ifdef USE_SKINNING\nvNX=normalMatrix*(skinMatrix*vec4(1.,0.,0.,0.)).xyz;vNY=normalMatrix*(skinMatrix*vec4(0.,1.,0.,0.)).xyz;\n#endif');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uFace;uniform vec4 uMood;uniform float uT[8];float sg(vec2 p,vec2 a,vec2 b,float w){vec2 q=b-a,o=p-a;float t=clamp(dot(o,q)/dot(q,q),0.,1.),d=length(o-q*t)/w;return (exp(-d*d*3.)*.4+exp(-d*d*.35)*.6)*smoothstep(0.,.45,t)*smoothstep(1.,.55,t);}varying vec4 vFace;varying vec3 vRN;varying vec3 vDN;varying vec3 vNX;varying vec3 vNY;uniform sampler2D uNor;')
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uFace;uniform vec4 uMood;uniform float uT[12];float sg(vec2 p,vec2 a,vec2 b,float w){vec2 q=b-a,o=p-a;float t=clamp(dot(o,q)/dot(q,q),0.,1.),d=length(o-q*t)/w;return (exp(-d*d*3.)*.4+exp(-d*d*.35)*.6)*smoothstep(0.,.45,t)*smoothstep(1.,.55,t);}varying vec4 vFace;varying vec3 vRN;varying vec3 vDN;varying vec3 vNX;varying vec3 vNY;uniform sampler2D uNor;')
     .replace('#include <map_fragment>', `#include <map_fragment>
 vec3 rn=normalize(vRN);float ft=vFace.x;vec2 fe=vFace.yz;
 if(ft<.5){vec4 c=texture2D(uFace,vec2((vRest.x+.08)/.16,(.755-vRest.y)/.2));float ax=abs(vRest.x),ey=step(abs(ax-.037),.017)*step(abs(vRest.y-.694),.011),mo=step(ax,.031)*step(abs(vRest.y-.612),.011);
@@ -89,10 +90,16 @@ if(ft<.5){vec4 c=texture2D(uFace,vec2((vRest.x+.08)/.16,(.755-vRest.y)/.2));floa
   diffuseColor.rgb*=1.-uT[0]*vec3(.10,.38,.34)*exp(-pow(dot(l,l),2.));
   float bm=exp(-pow(dot(b,b),2.))*(1.-smoothstep(.05,.22,l0));diffuseColor.rgb=mix(diffuseColor.rgb,uT[1]<0.?vec3(.30,.18,.115)*diffuse:vec3(.004),bm*abs(uT[1])*.45);
   diffuseColor.rgb*=1.+(uT[4]<0.?.4:.8)*uT[4]*vec3(.10,-.16,-.16)*exp(-dot(h,h));diffuseColor.rgb*=1.+uT[6]*vec3(.22,.24,.26)*exp(-dot(d,d));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.15,.10)*diffuse,max(0.,uT[7])*.75*exp(-dot(z,z))*(1.-smoothstep(.02,.2,l0)));diffuseColor.rgb*=1.+min(0.,uT[7])*.5*exp(-dot(z,z));}
+ {vec3 sk=vec3(.60,.30,.165)*diffuse;float l0=dot(diffuseColor.rgb,vec3(.3,.59,.11)),y=fm.y,z=vRest.z*1e3,sd=smoothstep(64.,72.,ax*1e3);
+  float n=n3(vec3(z*1.5,y*.22,2.))*.65+n3(vec3(z*3.4,y*.5,7.))*.35,b=sd*smoothstep(13.,21.,z)*(1.-smoothstep(62.,74.,z))*smoothstep(638.,664.,y)*(1.-smoothstep(716.,728.,y))*(1.-smoothstep(.34,.44,l0));
+  diffuseColor.rgb=mix(diffuseColor.rgb,sk*1.04,min(1.,uT[8]*1.25)*b*clamp(1.-smoothstep(676.,703.,y+(n-.5)*30.)+.35*n*(1.-smoothstep(700.,726.,y)),0.,1.)); // จอน: สั้นลง ปลายจางเป็นเส้น
+  float m=smoothstep(56.,68.,ax*1e3)*smoothstep(30.,45.,z)*smoothstep(698.,712.,y)*(1.-smoothstep(752.,770.,y))*smoothstep(.07,.17,l0)*(1.-smoothstep(.40,.50,l0));vec2 ck=vec2((z-80.)/19.,(y-662.)/15.);
+  diffuseColor.rgb=mix(diffuseColor.rgb,sk*1.2,uT[9]*m);diffuseColor.rgb*=1.+uT[9]*vec3(.24,.25,.30)*exp(-dot(ck,ck))*smoothstep(48.,60.,ax*1e3);
+  vec2 e=(fm-vec2(37.,680.))/vec2(19.,6.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.375,.215)*diffuse,uT[10]*.7*exp(-pow(dot(e,e),2.))*smoothstep(.10,.20,l0)*step(.04,vRest.z));} // ขมับ แก้มข้าง ใต้ตา
  vec3 md=uMood.xyz;if(rn.z>0.&&dot(md,vec3(1.))>.01){ // ร่องแก้ม หว่างคิ้ว หางตา ใต้ตา สันจมูก
   float na=sg(fm,vec2(14.5,660.),vec2(33.,608.),2.6)*1.15*dot(md,vec3(.5,.85,.8)),gl=sg(fm,vec2(5.,706.),vec2(6.5,724.),1.3)*.7*dot(md,vec3(.8,0.,1.)),
   cr=max(sg(fm,vec2(52.5,697.),vec2(60.,701.),.6),max(sg(fm,vec2(53.,694.),vec2(61.,694.),.6),sg(fm,vec2(52.5,691.),vec2(59.,687.5),.6)))*dot(md,vec3(.1,.55,.9)),
-  bg=sg(fm,vec2(27.,684.),vec2(46.,684.5),1.1)*dot(md,vec3(.3,.7,.7)),nw=(sg(fm,vec2(4.,701.),vec2(9.,697.),.7)+sg(fm,vec2(4.,697.),vec2(9.,692.),.7))*md.z;
+  bg=sg(fm,vec2(27.,684.),vec2(46.,684.5),1.1)*dot(md,vec3(.3,.7,.7))*(1.-.8*uT[10]),nw=(sg(fm,vec2(4.,701.),vec2(9.,697.),.7)+sg(fm,vec2(4.,697.),vec2(9.,692.),.7))*md.z;
   diffuseColor.rgb*=1.-vec3(.28,.40,.42)*min(1.,na+gl*.8+cr*.55+bg*.5+nw*.5);}
  {float ms=min(1.,dot(uMood.xyz,vec3(1.)));vec2 u=(fm-vec2(0.,618.))/vec2(22.,4.5),c=(fm-vec2(28.,613.))/vec2(6.,5.);diffuseColor.rgb*=1.+ms*(vec3(.40,.34,.32)*exp(-dot(u,u))+vec3(.28,.28,.27)*exp(-dot(c,c)));} // ริมฝีปากบนและมุมปากมืดเกินเมื่อปากเปิด
  diffuseColor.rgb*=mix(vec3(.62,.5,.46),vec3(1.),smoothstep(-.95,.05,rn.y+(1.-smoothstep(.03,.06,vRest.z))));
@@ -101,7 +108,7 @@ else if(ft<1.5){float r=length(fe)/(1.+.22*uT[2]),a=atan(fe.y,fe.x),fb=n3(vec3(a
  vec3 ir=mix(vec3(.046,.020,.009),vec3(.017,.008,.004),smoothstep(2.2,5.4,r))*(.55+.9*fb);ir*=1.-.75*smoothstep(5.1,6.3,r);ir=mix(ir,vec3(.004),1.-smoothstep(2.3-fw,2.3+fw,r));
  vec3 sc=mix(vec3(.63,.58,.53),vec3(.42,.22,.18),smoothstep(7.,13.,abs(fe.x))*.7);diffuseColor.rgb=mix(ir,sc,smoothstep(6.3-fw,6.5+fw,r));
  diffuseColor.rgb*=mix(.22,1.,smoothstep(4.4,-.6,fe.y))*mix(.75,1.,smoothstep(-4.8,-3.2,fe.y));}
-else if(ft<2.5){diffuseColor.rgb=mix(vec3(.76,.67,.53),vec3(.58,.40,.29),smoothstep(.55,1.,fe.x))*(1.-.12*pow(abs(fe.y),6.))*mix(1.,.16,smoothstep(.009,.024,abs(vRest.x)))*mix(.04,1.,min(1.,dot(uMood.xyz,vec3(2.5))))*(1.+uT[3]*vec3(.22,.26,.34));}
+else if(ft<2.5){diffuseColor.rgb=mix(vec3(.76,.67,.53),vec3(.58,.40,.29),smoothstep(.55,1.,fe.x))*(1.-.12*pow(abs(fe.y),6.))*mix(1.,.16,smoothstep(.009,.024,abs(vRest.x)))*mix(.04,1.,min(1.,dot(uMood.xyz,vec3(2.5))))*(1.+uT[3]*vec3(.22,.26,.34))*mix(1.,.12,uT[11]*smoothstep(.015,.026,abs(vRest.x)));}
 else if(ft<3.5)diffuseColor.rgb=vec3(.27,.075,.065)*mix(1.,.2,smoothstep(.006,.022,abs(vRest.x)));
 else diffuseColor.rgb=vec3(.012,.009,.008);
 if(ft>1.5&&ft<3.5)diffuseColor.rgb=mix(vec3(.30,.115,.09)*diffuse,diffuseColor.rgb,min(1.,dot(uMood.xyz,vec3(4.)))); // ปากปิด: ที่เห็นผ่านรอยแยกเป็นสีริมฝีปาก`)
