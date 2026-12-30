@@ -491,12 +491,13 @@ test.describe('หน้า receipts.html', () => {
     expect(await store(page, 'tanot:receipts:taxsummary')).toMatchObject({ v: 1, years: { 2025: { eReceipt: 3500 }, 2026: { eReceipt: 999, donation: 5000 } } });
     await expect(page.locator('#kpis')).toContainText('฿5,999'); // ป้ายลดหย่อนปีนี้ (2026)
     await page.goto('/tax.html', { waitUntil: 'load' });
-    await page.waitForSelector('#txKpi .kpi');
-    await expect(page.locator('#txYear [aria-pressed="true"]')).toContainText('2569');
+    await expect(page.locator('#txSay')).toContainText('฿');
+    await expect(page.locator('#txYear')).toHaveValue('2569');
     await expect(page.locator('#tx_donation')).toHaveAttribute('placeholder', '5,000');
     await expect(page.locator('[data-src="donation"]')).toHaveText('ใบเสร็จ');
     await expect(page.locator('#tx_eReceipt')).toHaveCount(0);
-    await page.click('#txYear [data-year="2568"]');
+    await page.selectOption('#txYear', '2568');
+    await page.click('[data-line="other"] > summary');
     await expect(page.locator('#tx_eReceipt')).toHaveAttribute('placeholder', '3,500');
     await expect(page.locator('[data-src="eReceipt"]')).toBeVisible();
     await expect(page.locator('#tx_donation')).toHaveAttribute('placeholder', '0');
