@@ -185,6 +185,7 @@
     buffs: {}, bounty: { day: 0, prog: {}, claimed: [] }, rangeBest: 0, caveBest: 0, crystalTotal: 0,
     mp: 50, mpotions: 2, waypoints: {},
     skillPoints: 0, skillLv: {}, skillInit: false,
+    titles: [], title: null, counts: {}, // ฉายา (rpg-titles.js)
     gear: null,
   };
   let myChar = { ...defaultChar };
@@ -274,7 +275,7 @@
   function mapQuant() { return mapRun && currentArea.id === "mp1" ? P.scrollAggregate(mapRun.way).rew : 0; }
   function scrollDrop(m) {
     // ในแมพ: บอสให้ม้วนที่ mapComplete แล้ว · นอกแมพ: เฉพาะแดนชั้นใน
-    if (m.area === "mp1" ? m.boss : !(m.inWorld && FAR_BIOMES[biomeAt(m.homeX, m.homeY)])) return;
+    if (m.area === "mp1" ? m.boss : !(m.inWorld && isFar(m.homeX, m.homeY))) return;
     const g = scrollsState(), mon = m.boss ? "boss" : (m.rar ? m.rar.rarity : "normal");
     const base = Math.min(Math.max(2, g.best + 2), 1 + Math.floor(myChar.level / 5) + (m.tier >= 3 ? 1 : 0) + (m.boss ? 1 : 0));
     const w = P.rollScrollDrop(mon, gearStats.rarity, base); if (!w) return;
@@ -342,7 +343,7 @@
   function gearDerived() {
     return { maxHp: effMaxHp(), power: playerPower(), crit: Math.round((0.12 + gearStats.critChance / 100) * 100), evade: Math.round(P.evadeChance(gearStats.evasion, myChar.level) * 100) };
   }
-  let yantUi = null, treeUi = null, schoolUi = null, novelUi = null;
+  let yantUi = null, treeUi = null, schoolUi = null, novelUi = null, titlesUi = null;
   // จัด HUD ฝั่ง DOM: ปุ่มเมนู 5 ปุ่มย่อเป็นแถบไอคอนเดียว, ขวดอยู่เหนือแช็ต, ป้ายสถานะแมพไม่ชนแถบบอส
   function tidyGearHud() {
     try {
@@ -366,10 +367,30 @@
     treeUi = RpgPath.create({ ...base, paths: () => myChar.gear.paths });
     schoolUi = RpgSchool.create({ ...base, best: () => scrollsState().best, state: () => myChar.gear.school, bossName: zoneBossName });
     novelUi = RpgNovel.create({ char: () => myChar, read: (ids) => saveChar({ novelRead: ids }), onToggle: base.onToggle });
+    titlesUi = RpgTitles.create({ char: () => myChar, wear: (id) => { saveChar({ title: id }); sfx.quest(); }, onToggle: base.onToggle });
     mapsUi = RpgScroll.create({ ...base, state: scrollsState, start: startMap, blocked: mapBlocked });
     yantUi = RpgYant.create({ ...base, skills: skillList, canMerge: nearForge, atShop: nearRishi });
     gearUi = RpgUi.create({ ...base, state: base.gear, stats: () => gearStats, derived: gearDerived, useFlask: (k) => (k === "life" ? usePotion() : useManaPotion()), stoneUsed: () => dailyStep("refine") });
     tidyGearHud(); placeGearDom();
+  }
+
+  // ---- ฉายา: ตรวจทุกครึ่งวินาที (รอบแรกหลังโหลด = เซฟเดิมได้ของย้อนหลังทันที) ----
+  let lastTitleCheck = 0;
+  function titleGift(g) {
+    if (g.gold) { saveChar({ gold: myChar.gold + g.gold }); return true; }
+    const s = myChar.gear.stones; s[g.stone] = (s[g.stone] || 0) + g.n; gearChanged(); return true;
+  }
+  function checkTitles(first) {
+    const r = RpgTitles.award(myChar, titleGift); if (!r.got.length) return;
+    saveChar({ titles: r.titles }); flushSave(); sfx.quest(); titlesUi.render();
+    const g = r.got.length === 1 && RpgTitles.giftText(RpgTitles.LIST.find((t) => t.id === r.got[0]).gift);
+    const say = () => toast(r.got.length > 1 ? RT("tl.gotMany", { n: r.got.length }) : RT("tl.got", { t: RpgTitles.name(r.got[0]) }) + (g ? ` · ${g}` : ""));
+    if (first) scene.time.delayedCall(2500, say); else say(); // ตอนเข้าเกม ข้อความสภาพอากาศขึ้นพร้อมกันแล้วทับ
+  }
+  // ป้ายเหนือหัว: ฉายาอยู่บรรทัดบน เลเวลอยู่ตำแหน่งเดิม
+  function syncLabel() {
+    const t = RpgTitles.name(RpgTitles.worn(myChar)), txt = `${t ? t + "\n" : ""}Lv.${myChar.level}`; if (myLabel.text === txt) return;
+    myLabel.setText(txt).setAlign("center").setOrigin(0.5, t ? 0.75 : 0.5).setColor(t ? "#ffe9a8" : "#ffffff").setStroke("#000000", t ? 3 : 0);
   }
 
   // ---- ยันต์เข้ากระเป๋าโดยตรง (ไม่ตกพื้น) ----
@@ -659,7 +680,7 @@
     return dmg;
   }
 
-  window.__rpgDebug = { village: () => ({ ...VILLAGE, gates: GATES }), inVillage: (x, y, pad) => inVillage(x, y, pad), worldSpots: () => interactables.filter((i) => i.area === "world").map((i) => ({ x: i.x, y: i.y, r: i.r })), iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { quest: (p) => openQuestUI(p), smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), cook: () => openCookNpc(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
+  window.__rpgDebug = { village: () => ({ ...VILLAGE, gates: GATES }), inVillage: (x, y, pad) => inVillage(x, y, pad), worldSpots: () => interactables.filter((i) => i.area === "world").map((i) => ({ x: i.x, y: i.y, r: i.r })), iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), pocketAt: (x, y) => pocketAt(x, y), nests: () => nests, decor: () => decorTiles.filter((t) => t.img).length, waypoints: () => WAYPOINTS, grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, titles: { check: () => checkTitles(), open: (v) => titlesUi.toggle(v !== false), label: () => myLabel }, hour: (h) => { gameHourNow = h; }, panels: { menu: () => openMenuUI(), quest: (p) => openQuestUI(p), smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), cook: () => openCookNpc(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
   window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.solid = (x, y) => collidesWithTree(x, y); window.__rpgDebug.goArea = (id, x, y) => enterArea(id, x, y); window.__rpgDebug.core = { sync: () => syncCore(), art: () => coreArt }; window.__rpgDebug.die = () => playerDie(); window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   Object.assign(window.__rpgDebug, { respawn: (m) => respawnMonster(m), echo: () => syncEcho(), monRaw: (m) => monRawDmg(m) }); window.__rpgDebug.panels.bounty = () => openBountyUI();
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
@@ -702,7 +723,8 @@
 
   // ================= Phaser / โลกเกม (มุมมอง Isometric, open world) =================
   // โลกเปิด 72x52 (ใหญ่กว่าเดิม 4 เท่า): ดินแดนเริ่มต้นเดิมอยู่มุมซ้ายบน (0-36 x 0-26) แล้วขยายออกไปทางตะวันออก/ใต้/ตะวันออกเฉียงใต้
-  const GRID_W = 120, GRID_H = 90, OLD_W = 72, OLD_H = 52; // เฟสโลกใหญ่: พื้นที่เดิม 72x52 คงเดิม ขยายออกตะวันออก/ใต้เป็น 120x90 (Anotatta Lake/ซากปรัก/ห้วงเหว)
+  const GRID_W = 160, GRID_H = 120, OLD_W = 72, OLD_H = 52; // ขยายออกตะวันออก/ใต้เท่านั้น พิกัดเดิมจึงคงที่: 72x52 → 120x90 → 160x120
+  const MID_W = 120, MID_H = 90; // กรอบสุ่มของหีบ ค่าย และมอนชุดเดิม ห้ามเปลี่ยน (เปลี่ยนแล้วหีบกับค่ายย้ายที่)
   const TILE_W = 64, TILE_H = 32;
   const ISO_OX = 40 + (GRID_H - 1) * (TILE_W / 2);
   const ISO_OY = 60;
@@ -745,13 +767,23 @@
     return "water_mid";
   }
   function isDesert(gx, gy) {
-    return Math.hypot(gx - DESERT.x, gy - DESERT.y) + Math.sin(gx * 1.7 + gy * 2.3) * 0.6 + (vnoise(gx * 0.33, gy * 0.33, 31) - 0.5) * 3.6 < DESERT.r;
+    return pocketAt(gx, gy) === "dune" || Math.hypot(gx - DESERT.x, gy - DESERT.y) + Math.sin(gx * 1.7 + gy * 2.3) * 0.6 + (vnoise(gx * 0.33, gy * 0.33, 31) - 0.5) * 3.6 < DESERT.r;
   }
   // ================= ไบโอม (ภูมิภาค) ของโลกเปิด =================
   // start/desert/snow = ดินแดนเริ่มต้น (มุมซ้ายบน) | badlands = Red Cliffs (ตะวันออก) | swamp = Naga Marsh (ใต้) | volcano = Fire Mount (ตะวันออกเฉียงใต้)
   const FAR_BIOMES = { frost: 1, wastes: 1, abyss: 1 };
+  // ถิ่นในส่วนต่อขยาย: พื้น ต้นไม้ อากาศ และเสียงใช้ของไบโอมใน bio ส่วนชื่อ มอน และความแรงเป็นของตัวเอง
+  const POCKETS = { deep: { x: 141, y: 19, r: 17, k: 1, bio: "start", icon: "🌲" }, dune: { x: 143, y: 66, r: 15, k: 1, bio: "desert", icon: "🏜️" }, fen: { x: 52, y: 106, r: 14, k: 1.7, bio: "swamp", icon: "🐊" } };
+  function pocketAt(gx, gy) {
+    if (gx < MID_W + 2 && gy < MID_H + 2) return null; // พื้นที่เดิมห้ามเปลี่ยน
+    const w = Math.sin(gx * 0.7 + gy * 0.3) * 1.3 + Math.cos(gy * 0.8 - gx * 0.2) * 1.2;
+    for (const id in POCKETS) { const p = POCKETS[id]; if (Math.hypot((gx - p.x) / p.k, gy - p.y) + w < p.r) return id; }
+    return null;
+  }
+  const isFar = (gx, gy) => !!FAR_BIOMES[biomeAt(gx, gy)] || !!pocketAt(gx, gy);
   function biomeAt(gx, gy) {
     if (inVillage(gx, gy, 0.5)) return "start";
+    const pk = pocketAt(gx, gy); if (pk) return POCKETS[pk].bio;
     const ex = OLD_W + Math.sin(gy * 0.4) * 1.6 + (vnoise(gy * 0.13, gx * 0.05, 21) - 0.5) * 5, ey = OLD_H + Math.sin(gx * 0.35) * 1.6 + (vnoise(gx * 0.13, gy * 0.05, 22) - 0.5) * 5;
     if (gx >= ex || gy >= ey) {
       if (gx >= ex && gy < 44 + (vnoise(gx * 0.1, gy * 0.1, 23) - 0.5) * 12) return "frost";
@@ -774,6 +806,9 @@
     { id: "wp_frost", name: C.waypoint.wp_frost, x: 94, y: 20 },
     { id: "wp_wastes", name: C.waypoint.wp_wastes, x: 30, y: 72 },
     { id: "wp_abyss", name: C.waypoint.wp_abyss, x: 92, y: 68 },
+    { id: "wp_deep", name: C.biome.deep, x: 132, y: 30 },
+    { id: "wp_dune", name: C.biome.dune, x: 134, y: 62 },
+    { id: "wp_fen", name: C.biome.fen, x: 52, y: 98 },
   ];
   const NEW_BOSS_SPOTS = [[18, 40], [54, 12], [54, 40], [104, 30], [28, 80], [100, 74]];
   // หลุมโคลน (หนองบึง) / ลาวา (ภูเขาไฟ): สิ่งกีดขวางที่เดินผ่านไม่ได้ กระจายตามฟังก์ชันคงที่
@@ -838,6 +873,7 @@
   const TRAILS = [
     [[3, 22], [4.4, 20], [4.4, 15], [4, 12], [3, 4]], [[3, 22], [10, 23], [10, 31], [14, 31], [17, 30], [18, 40], [24, 55], [30, 72]], [[4.4, 17], [14, 17], [17, 15], [24, 12], [24.5, 9.5]], [[10, 31], [4, 30.8]],
     [[24.5, 9.5], [32, 10], [40, 11], [54, 12], [70, 16], [94, 20]], [[24, 12], [30, 22], [42, 32], [54, 40], [70, 56], [92, 68]],
+    [[94, 20], [114, 25], [132, 30], [141, 20]], [[92, 68], [112, 64], [134, 62], [143, 68]], [[30, 72], [37, 88], [46, 96], [52, 98], [54, 107]], [[132, 30], [130, 46], [134, 62]],
   ];
   function trailDist(gx, gy) {
     const wx = gx + Math.sin(gy * 0.6 + gx * 0.2) * 0.4, wy = gy + Math.cos(gx * 0.55) * 0.4;
@@ -861,6 +897,7 @@
     [[0, 46], [14, 48], [26, 50], [40, 52], [52, 54], [62, 50]],
     [[72, 46], [80, 40], [90, 42], [104, 46], [119, 44]],
     [[44, 60], [50, 70], [46, 82], [52, 90]],
+    [[132, 46], [142, 44], [152, 46], [160, 43]], [[84, 102], [92, 108], [96, 120]], [[124, 88], [136, 92], [150, 90], [160, 94]],
   ];
   const MTN_KEEP = [[32, 3], [24.5, 9], [3, 22], [1.5, 9.3], [18, 40], [54, 12], [54, 40], [104, 30], [28, 80], [100, 74]];
   const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -946,9 +983,9 @@
     const LM = [[3, 22], [3, 3], [32, 3]];
     for (let gy = 0; gy < GRID_H; gy++) for (let gx = 0; gx < GRID_W; gx++) {
       const seed = Math.sin(gx * 91.345 + gy * 47.853) * 12543.789, rnd = seed - Math.floor(seed);
-      const dens = 0.008 + 0.15 * sstep(0.5, 0.72, fbm(gx + 7, gy - 3, 5));
+      const dens = (0.008 + 0.15 * sstep(0.5, 0.72, fbm(gx + 7, gy - 3, 5))) * (pocketAt(gx, gy) === "deep" ? 1.6 : 1);
       if (rnd >= dens) continue;
-      if (inVillage(gx + 0.5, gy + 0.5, 0.6)) continue; // ในหมู่บ้านวางเองด้านล่าง
+      if (inVillage(gx + 0.5, gy + 0.5, 0.6) || onNest(gx + 0.5, gy + 0.5)) continue; // ในหมู่บ้านวางเองด้านล่าง
       const bio = biomeAt(gx, gy);
       if (LM.some((q) => Math.hypot(gx - q[0], gy - q[1]) < 2.8) || bio === "desert" || bio === "snow" || bio === "badlands" || bio === "volcano" || bio === "abyss" || (gx >= POND.x0 - 1 && gx <= POND.x0 + POND.w && gy >= POND.y0 - 1 && gy <= POND.y0 + POND.h) || poolAt(gx, gy) || trailStr(gx, gy) > 0.2 || elevAt(gx, gy) > 0.14) continue;
       const pick = (rnd / dens) % 1; let acc = 0, key = TREE_KEYS[0];
@@ -1614,15 +1651,15 @@
     return r < 0.45 ? "naga" : r < 0.82 ? "pret" : "kochasi"; // tier 3: มีโอกาสเจอ Kochasi
   }
 
-  const FAR_MUL = { frost: 1.25, wastes: 1.35, abyss: 1.6 }; // ดินแดนไกล: เลือดและดาเมจมอนสเตอร์สูงกว่า
-  function spawnMonster(far, at) {
+  const FAR_MUL = { frost: 1.25, wastes: 1.35, abyss: 1.6, deep: 1.5, dune: 1.5, fen: 1.5 }; // ดินแดนไกล: เลือดและดาเมจมอนสเตอร์สูงกว่า
+  function spawnMonster(far, at) { // far: false = แดนใน · true = ถิ่นไกลเดิม · "out" = ส่วนต่อขยาย
     let x, y;
     const startBias = !far && !at && rnd() < 0.34; // เกิดในดินแดนเริ่มต้นราว 1/3 เพื่อให้ผู้เล่นใหม่ไม่เจอแต่ของแรง
     if (at) { x = at.x; y = at.y; } // ตำแหน่งกำหนดเอง (ค่ายมอนสเตอร์)
     else do {
-      x = startBias ? 2 + rnd() * 32 : 2 + rnd() * ((far ? GRID_W : OLD_W) - 4);
-      y = startBias ? 2 + rnd() * 22 : 2 + rnd() * ((far ? GRID_H : OLD_H) - 4);
-    } while (Phaser.Math.Distance.Between(x, y, OLD_BOSS.x, OLD_BOSS.y) < 2.5 || poolAt(Math.floor(x + 0.5), Math.floor(y + 0.5)) || !!FAR_BIOMES[biomeAt(x, y)] !== !!far || elevAt(x, y) > 0.3 || inVillage(x, y, KEEP_OUT)
+      x = startBias ? 2 + rnd() * 32 : 2 + rnd() * ((far === "out" ? GRID_W : far ? MID_W : OLD_W) - 4);
+      y = startBias ? 2 + rnd() * 22 : 2 + rnd() * ((far === "out" ? GRID_H : far ? MID_H : OLD_H) - 4);
+    } while (Phaser.Math.Distance.Between(x, y, OLD_BOSS.x, OLD_BOSS.y) < 2.5 || poolAt(Math.floor(x + 0.5), Math.floor(y + 0.5)) || isFar(x, y) !== !!far || (far === "out" && x < MID_W && y < MID_H) || elevAt(x, y) > 0.3 || inVillage(x, y, KEEP_OUT)
       || (!far && (Phaser.Math.Distance.Between(x, y, WORLD_CENTER.x, WORLD_CENTER.y) < 6.5 || Phaser.Math.Distance.Between(x, y, SHOP_POS.x, SHOP_POS.y) < 6))); // โซนปลอดภัยรอบจุดเกิดและร้านค้า
     const tier = tierAt(x, y);
     const bio = biomeAt(x, y), spv = tier <= 1 ? 0 : tier === 2 ? 1 : 2;
@@ -1637,14 +1674,16 @@
     else if (bio === "wastes") { kind = pickW([["pret", 0.45], ["hera", 0.25], ["kochasi", 0.15], ["naga", 0.15]]); variant = spv; }
     else if (bio === "abyss") { kind = pickW([["hera", 0.35], ["kochasi", 0.3], ["pret", 0.25], ["kumbhan", 0.1]]); variant = 1; }
     else kind = pickForestKind(tier);
-    const cfg = MONSTER_TYPES[kind], fmul = FAR_MUL[bio];
+    if (at && at.kind) kind = at.kind;
+    const cfg = MONSTER_TYPES[kind], fmul = FAR_MUL[pocketAt(x, y) || bio];
     const hp = Math.round((cfg.hpBase + tier * cfg.hpPerTier) * (fmul || 1));
     return {
-      x, y, homeX: x, homeY: y, hp, maxHp: hp, tier, kind, variant, alive: true, gfx: null, bar: null, respawnAt: 0, far: !!far, mapDmg: fmul,
+      x, y, homeX: x, homeY: y, hp, maxHp: hp, tier, kind, variant, alive: true, gfx: null, bar: null, respawnAt: 0, far: far || false, mapDmg: fmul,
       patrolOX: x, patrolOY: y, patrolTX: x, patrolTY: y, nextAtk: 0,
     };
   }
   for (let i = 0; i < 175; i++) { rnd = seededRng(8800 + i * 31); const m = spawnMonster(i >= 90); m.sid = i; m.rc = 0; monsters.push(m); }
+  for (let i = 175; i < 235; i++) { rnd = seededRng(8800 + i * 31); const m = spawnMonster("out"); m.sid = i; m.rc = 0; monsters.push(m); }
   rnd = Math.random;
 
   // บอสประจำโซน: เอามอนสเตอร์ของโซนนั้นมาขยายใหญ่ขึ้น เลือดเยอะ รางวัลสูง
@@ -1666,22 +1705,34 @@
   [["kochasi", 104, 30, 5, "👑 " + C.boss.frost, "frost", 1.3, 1.25], ["pret", 28, 80, 5, "👑 " + C.boss.wastes, "wastes", 1.5, 1.35], ["hera", 100, 74, 5, "👑 " + C.boss.abyss, "abyss", 1.8, 1.6]]
     .forEach(([kind, x, y, tier, title, key, hpm, dmm]) => { const b = makeZoneBoss(kind, x, y, tier, kind === "hera" ? 2 : 0, title); b.bossKey = key; b.maxHp = b.hp = Math.round(b.hp * hpm); b.mapDmg = dmm; monsters.push(b); });
 
-  // ---- ค่ายมอนสเตอร์ในโลกเปิด: ลูกน้อง 4 + หัวหน้าแรร์ 1 เฝ้าหีบกลางค่าย (ปราบหมดก่อนถึงเปิดหีบได้) ----
-  const worldCamps = [];
+  // ---- รังมอน: ลูกฝูง 4 + หัวหน้าแรร์ 1 ชนิดเดียวกัน เฝ้าหีบหน้ารัง · รังยังอยู่ = ลูกฝูงเกิดใหม่ทีละตัว · สถานะอยู่ในหน่วยความจำ ไม่ลงเซฟ ----
+  const worldCamps = []; // จุดหีบของค่ายเดิม 6 จุด ห้ามขยับ (เลือกหีบป่าโดยเว้นรอบจุดนี้)
   {
     const okCamp = (x, y) => [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]].every(([dx, dy]) => !poolAt(Math.floor(x + dx + 0.5), Math.floor(y + dy + 0.5)) && elevAt(x + dx, y + dy) < 0.25)
       && Math.hypot(x - WORLD_CENTER.x, y - WORLD_CENTER.y) > 18 && Math.hypot(x - SHOP_POS.x, y - SHOP_POS.y) > 14 && Phaser.Math.Distance.Between(x, y, OLD_BOSS.x, OLD_BOSS.y) > 10;
-    P.pickChestSpots(6, GRID_W, GRID_H, okCamp, 77011, 18).forEach((c, ci) => {
-      const far = !!FAR_BIOMES[biomeAt(c.x, c.y)], mons = [];
-      for (let k = 0; k < 5; k++) {
-        const ang = (k / 5) * Math.PI * 2 + ci, rr = k === 4 ? 0.9 : 2.3; // k=4 หัวหน้ายืนใกล้หีบ
-        const pos = { x: c.x + Math.cos(ang) * rr, y: c.y + Math.sin(ang) * rr };
-        const m = spawnMonster(far, pos); m.fixed = true; m.camp = ci; if (k === 4) m.campLeader = true;
-        monsters.push(m); mons.push(m);
-      }
-      worldCamps.push({ x: c.x, y: c.y, far, mons });
-    });
+    P.pickChestSpots(6, MID_W, MID_H, okCamp, 77011, 18).forEach((c) => worldCamps.push({ x: c.x, y: c.y }));
   }
+  const NEST = { back: 1.3, r: 1, reach: 0.6, wake: 4.5, chase: 9, hpMul: 4, bornMs: 12000, backMs: 300000 }; // ช่อง / มิลลิวินาที
+  // [ชนิด, x, y] = จุดหีบ ตัวรังอยู่เยื้องไปทางเหนือ · จุดที่ทับค่ายเดิมใช้พิกัดค่ายเดิม
+  const nests = [
+    ["naga", 27, 9], ["kumbhan", 23, 17], ["hera", 32, 23], ["naga", 11.5, 42.1], ["pret", 30, 38], ["kumbhan", 48, 19], ["kochasi", 64, 8], ["kochasi", 62, 32], ["hera", 44, 42],
+    ["kumbhan", 80.3, 28.8], ["kochasi", 110, 12], ["pret", 21.6, 66.3], ["hera", 14, 86], ["hera", 73.6, 52.2], ["kochasi", 78.9, 71.5], ["pret", 112, 58],
+    ["naga", 136, 12], ["kochasi", 148, 28], ["hera", 142, 72], ["naga", 38, 106], ["pret", 66, 108], ["kochasi", 112, 106],
+  ].map(([kind, x, y], ni) => {
+    const old = worldCamps.find((c) => Math.hypot(c.x - x, c.y - y) < 1); if (old) { x = old.x; y = old.y; }
+    const n = { kind, cx: x, cy: y, x: x - NEST.back, y: y - NEST.back, tier: tierAt(x, y), mons: [], alive: true, backAt: 0, nextBorn: 0, hitAt: 0 };
+    for (let k = 0; k < 5; k++) {
+      const rr = k === 4 ? 1.1 : 2.4, spots = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6].flatMap((t) => [0, 1.2].map((far) => { const a = [-1.2, -0.15, 1.7, 2.75, Math.PI / 4][k] + t; return { x: x + Math.cos(a) * (rr + far), y: y + Math.sin(a) * (rr + far), kind }; })); // ล้อมหีบ เว้นฝั่งตัวรัง · k=4 หัวหน้ายืนหน้าหีบ
+      const m = spawnMonster(isFar(x, y), spots.find((q) => [0, 1].every((a) => [0, 1].every((b) => !poolAt(Math.floor(q.x) + a, Math.floor(q.y) + b))) && elevAt(q.x, q.y) < 0.4) || spots[0]);
+      m.fixed = true; m.camp = ni; m.nest = n; if (k === 4) m.campLeader = true;
+      monsters.push(m); n.mons.push(m);
+    }
+    const cfg = MONSTER_TYPES[kind];
+    n.maxHp = n.hp = Math.round((cfg.hpBase + n.tier * cfg.hpPerTier) * (FAR_MUL[pocketAt(x, y) || biomeAt(x, y)] || 1) * NEST.hpMul);
+    treePositions.push({ x: n.x, y: n.y, r: NEST.r });
+    return n;
+  });
+  function onNest(x, y) { return nests.some((n) => Math.hypot(n.cx - x, n.cy - y) < 2.8 || Math.hypot(n.x - x, n.y - y) < 2.4); }
 
   // ---- ภาพของบอสโลก (RpgSprites.BOSS): โหลดเมื่อเดินเข้าใกล้ คืนหน่วยความจำเมื่ออยู่ไกล ระหว่างนั้นใช้ภาพมอนธรรมดาของชนิดนั้น ----
   const BOSS_NEAR = 18, BOSS_FAR = 30; // ช่อง
@@ -1748,14 +1799,21 @@
 
   monsters.forEach((m) => { if (m.area === "mp1") m.map = true; });
 
-  // NPC ทุกคน: สไปรต์ชุดเดียวกับผู้เล่น (ขนาด/แสงเท่ากัน) หายใจเบาๆ และหันหน้าเข้าหาผู้เล่น
-  const NPC_FRAMES = { npc_villager: 0, npc_farmer: 1, npc_girl: 2, npc_explorer: 3, npc_smith: 4, npc_cook: 5, npc_innlady: 6, npc_trainer: 7, npc_stable: 8, npc_master: 9 };
+  // NPC ทุกคน: เรนเดอร์จากโมเดลชุดเดียวกับผู้เล่น 8 ทิศ หายใจเบาๆ (เงาวาดรวมในเฟรม) และหันหน้าเข้าหาผู้เล่น
   const npcSprites = [];
+  const NPC_SIGHT = 7, NPC_HIT = new Phaser.Geom.Rectangle(72, 52, 96, 140); // ระยะที่หันตามผู้เล่น (ช่อง) · จุดกดเฉพาะตัว ไม่รวมที่ว่างในเฟรม
+  function npcPose(sc, key, d) { // ท่ายืนทิศ d (0=ขวา 2=ลง 4=ซ้าย 6=ขึ้น)
+    const k = `${key}_${d}`;
+    if (!sc.anims.exists(k)) sc.anims.create({ key: k, frames: Array.from({ length: 4 }, (_, i) => ({ key: "npc", frame: `${key}_idle_${d}_${i}` })), frameRate: 3, repeat: -1 });
+    return k;
+  }
   function makeNpcSprite(sc, key, x, y, depth, area) {
-    const spr = sc.add.sprite(x, y, "npcs", NPC_FRAMES[key]).setOrigin(0.5, 0.7).setScale(key === "npc_girl" ? 0.42 : 0.5).setDepth(depth);
-    sc.tweens.add({ targets: spr, scaleY: spr.scaleY * 1.025, duration: 1300 + Math.random() * 500, yoyo: true, repeat: -1, ease: "Sine.easeInOut", delay: Math.random() * 1200 });
-    const mark = sc.add.text(x, y - (area === "world" ? 34 : 62), "!", { fontSize: "20px", color: "#ffd23f", fontStyle: "bold", stroke: "#000000", strokeThickness: 5 }).setOrigin(0.5, 1).setDepth(90000).setVisible(false);
-    npcSprites.push({ spr, area, key, mark });
+    const real = sc.textures.get("npc").has(key + "_idle_2_0"); // ชีทโหลดไม่ขึ้น = ไม่มีภาพ แต่ยังคุยได้
+    const spr = sc.add.sprite(x, y, "npc", real ? key + "_idle_2_0" : undefined).setOrigin(0.5, RpgSprites.HERO.origin).setScale(RpgSprites.HERO.scale).setDepth(depth).setVisible(real);
+    if (real) spr.play({ key: npcPose(sc, key, 2), startFrame: npcSprites.length % 4 });
+    const mark = sc.add.text(x, y - (area === "world" ? 58 : 72), "!", { fontSize: "20px", color: "#ffd23f", fontStyle: "bold", stroke: "#000000", strokeThickness: 5 }).setOrigin(0.5, 1).setDepth(90000).setVisible(false);
+    spr.setInteractive({ hitArea: NPC_HIT, hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
+    npcSprites.push({ spr, area, key, mark, d: real ? 2 : -1 });
     return spr;
   }
   let lastMarks = 0;
@@ -1765,8 +1823,12 @@
     for (const n of npcSprites) n.mark.setVisible(n.area === currentArea.id && window.RpgStory.hasNews(n.key, st, ctx));
   }
   function updateNpcFacing() {
-    const px = toIso(myX, myY).x;
-    for (const n of npcSprites) { if (n.area === currentArea.id) n.spr.setFlipX(px < n.spr.x); }
+    const p = toIso(myX, myY);
+    for (const n of npcSprites) {
+      if (n.area !== currentArea.id || n.d < 0) continue;
+      const vx = p.x - n.spr.x, vy = (p.y - n.spr.y) * 2, d = Math.hypot(vx, vy) < NPC_SIGHT * TILE_W / 2 ? compassFromScreen(vx, vy / 2) : 2;
+      if (d !== n.d) { n.d = d; n.spr.play({ key: npcPose(n.spr.scene, n.key, d), startFrame: n.spr.anims.currentFrame ? n.spr.anims.currentFrame.index - 1 : 0 }); }
+    }
   }
 
   // เงา: วาดจากโมเดลจริงถ้ามีชีท ไม่มี = วงรี · m.shdReal = เงาจากโมเดล (วางตรงจุดเท้า) วงรีเยื้อง 4,1
@@ -1796,7 +1858,7 @@
     const big = m.boss ? 1.6 : 1;
     m.baseScale = cfg.scale * big * SIZE_BOOST; m.barY0 = cfg.barY * SIZE_BOOST * (m.boss ? 1.55 : 1); m.barW0 = cfg.barW * (m.boss ? 1.7 : 1);
     applyMonsterRarity(m);
-    m.gfx = sc.add.sprite(p.x, p.y, key, 0).setOrigin(0.5, cfg.origin).setScale(m.baseScale).setDepth(isoDepth(m.x, m.y));
+    m.nap = false; m.gfx = sc.add.sprite(p.x, p.y, key, 0).setOrigin(0.5, cfg.origin).setScale(m.baseScale).setDepth(isoDepth(m.x, m.y));
     if (m.dir == null) m.dir = 2;
     m.inWorld = m.area == null || m.area === "world";
     if (m.inWorld) {
@@ -2069,21 +2131,20 @@
     const ok = (x, y) => !inVillage(x, y, 1) && !poolAt(Math.floor(x + 0.5), Math.floor(y + 0.5)) && elevAt(x, y) < 0.25 && !collidesWithTree(x, y)
       && Math.hypot(x - WORLD_CENTER.x, y - WORLD_CENTER.y) > 12 && Math.hypot(x - SHOP_POS.x, y - SHOP_POS.y) > 10;
     const nearCamp = (x, y) => worldCamps.some((cp) => Math.hypot(cp.x - x, cp.y - y) < 7);
-    const spots = P.pickChestSpots(12, GRID_W, GRID_H, (x, y) => ok(x, y) && !nearCamp(x, y), 20261209, 9);
-    worldCamps.forEach((cp) => spots.push({ x: cp.x, y: cp.y, camp: cp }));
+    const spots = P.pickChestSpots(12, MID_W, MID_H, (x, y) => ok(x, y) && !nearCamp(x, y), 20261209, 9);
+    worldCamps.forEach((cp) => { if (!nests.some((n) => n.cx === cp.x && n.cy === cp.y)) spots.push({ x: cp.x, y: cp.y }); }); // ค่ายที่ฝูงย้ายไปแล้ว เหลือหีบ
+    nests.forEach((n) => spots.push({ x: n.cx, y: n.cy, camp: n }));
     spots.forEach((c) => {
-      const tier = tierAt(c.x, c.y), far = !!FAR_BIOMES[biomeAt(c.x, c.y)];
+      const tier = tierAt(c.x, c.y), far = isFar(c.x, c.y);
       const p = toIso(c.x, c.y);
       const spr = chestSprite(sc, c.x, c.y);
       const glow = sc.add.circle(p.x, p.y - 8, 16, 0xfde047, 0.18).setBlendMode(Phaser.BlendModes.ADD).setDepth(isoDepth(c.x, c.y) - 1);
-      sc.tweens.add({ targets: glow, alpha: 0.05, duration: 1200, yoyo: true, repeat: -1 });
+      if (!c.camp) sc.tweens.add({ targets: glow, alpha: 0.05, duration: 1200, yoyo: true, repeat: -1 }); // หีบรังไม่กะพริบ: tween ทั่วโลกคิดทุกเฟรม
       treePositions.push({ x: c.x, y: c.y, r: 0.4 });
       const ch = { spr, glow, gx: c.x, gy: c.y, tier, far, opened: false, reopenAt: 0, camp: c.camp || null };
       if (c.camp) {
         glow.setFillStyle(0xef4444, 0.22);
-        const flag = townProp(sc, "war_banner", c.x - 0.75, c.y - 0.25) || sc.add.text(p.x, p.y - 34, "🚩", { fontSize: "18px" }).setOrigin(0.5, 1).setDepth(isoDepth(c.x, c.y) + 2);
-        sc.add.text(p.x, p.y - 52, RT("m.campLabel"), { fontSize: "10px", color: "#fca5a5", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(isoDepth(c.x, c.y) + 2);
-        c.camp.flag = flag;
+        c.camp.chest = ch; buildNest(sc, c.camp);
       }
       worldChests.push(ch);
       interactables.push({ area: "world", x: c.x, y: c.y, r: 1.6, k: "chest", label: RT("m.chestOpen"), disabled: () => ch.opened && Date.now() < ch.reopenAt, action: () => openWorldChest(ch) });
@@ -2091,14 +2152,16 @@
   }
   function openWorldChest(ch) {
     if (ch.opened && Date.now() < ch.reopenAt) return;
+    if (ch.camp && ch.camp.alive) { toast(RT("m.nestFirst"), true); return; }
     if (ch.camp) { const left = ch.camp.mons.filter((m) => m.alive).length; if (left > 0) { toast(RT("m.campFirst", { left }), true); return; } }
-    ch.opened = true; ch.reopenAt = Date.now() + 300000;
+    ch.opened = true; ch.reopenAt = ch.camp ? Infinity : Date.now() + 300000; // หีบรังปิดใหม่ตอนรังกลับมา
     chestLid(ch.spr, true); ch.glow.setVisible(false);
     const p = toIso(ch.gx, ch.gy), f = Math.max(1, ch.tier * 0.8) * (ch.far ? 1.4 : 1) * (ch.camp ? 2 : 1);
     const gold = Math.round((60 + Math.random() * 70) * f);
-    const pool = ["naga", "kumbhan", "pret", "hera", "kochasi"], add = {};
+    const pool = ch.camp ? [ch.camp.kind] : ["naga", "kumbhan", "pret", "hera", "kochasi"], add = {};
     for (let i = 0; i < 2; i++) { const id = pool[Math.floor(Math.random() * pool.length)]; add[id] = (add[id] || 0) + 2 + Math.floor(Math.random() * 3); }
     saveChar({ gold: myChar.gold + gold, potions: myChar.potions + (Math.random() < 0.3 ? 1 : 0) });
+    if (!ch.camp) saveChar({ counts: RpgTitles.bump(myChar, "chest") });
     addMaterials(add);
     const ilvl = Math.max(1, myChar.level + ch.tier + (ch.far ? 2 : 0) + (ch.camp ? 2 : 0));
     const d = P.rollDrop(ilvl, { mon: ch.camp || ch.far || ch.tier >= 4 ? "boss" : "rare", rarity: gearStats.rarity });
@@ -2110,7 +2173,74 @@
     if (!ch.camp) dailyStep("scout");
     toast(`🎁 ${ch.camp ? RT("m.chestCamp") : RT("m.chestWild")}: 💰${gold} ${Object.entries(add).map(([id, n]) => `${MATERIALS[id].icon}${n}`).join(" ")}${d.items.length ? RT("m.plusItem") : ""}`);
     floatDamage(p.x, p.y - 30, `+${gold}💰`, "#fde047");
-    scene.time.delayedCall(300000, () => { if (ch.spr && ch.spr.scene) { chestLid(ch.spr, false); ch.glow.setVisible(true); } });
+    if (!ch.camp) scene.time.delayedCall(300000, () => { if (ch.spr && ch.spr.scene) { chestLid(ch.spr, false); ch.glow.setVisible(true); } });
+  }
+
+  // ---- รังมอน: ภาพ โดนตี พัง กลับมา ----
+  function nestName(n) { return RT("m.campLabel", { p1: MONSTER_TYPES[n.kind].name }); }
+  function nestFrame(n, name) {
+    if (n.img.texture.key !== "env_nest") { n.img.setAlpha(n.alive ? 1 : 0.4); return; }
+    const o = n.img.texture.customData.origin;
+    n.img.setFrame(name).setOrigin(...o[name]); if (n.shade) n.shade.setFrame(name + "_s").setOrigin(...o[name + "_s"]);
+    n.fade.hw = n.img.displayWidth / TILE_W; n.fade.h = n.img.displayHeight * n.img.originY;
+  }
+  function buildNest(sc, n) {
+    const p = toIso(n.x, n.y), art = "nest_" + n.kind, dep = isoDepth(n.x, n.y);
+    n.img = (RpgSprites.prop(sc, "nest", art, p.x, p.y) || sc.add.text(p.x, p.y, "🪺", { fontSize: "44px" }).setOrigin(0.5, 0.8)).setDepth(dep);
+    n.shade = RpgSprites.propShadow(sc, "nest", art, p.x, p.y);
+    n.tint = worldTint(n.cx, n.cy, 0.3); n.img.setTint(n.tint);
+    n.fade = { img: n.img, x: n.x, y: n.y, a: 1 }; treeFade.push(n.fade); nestFrame(n, art);
+    const top = p.y - n.img.displayHeight * n.img.originY;
+    n.bar = sc.add.rectangle(p.x, top - 4, 60, 5, TIER_COLORS[n.tier]).setDepth(dep + 2).setVisible(false);
+    sc.add.text(p.x, top - 10, nestName(n), { fontSize: "10px", color: "#fca5a5", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(dep + 2);
+  }
+  function nestHit(n, dmg, label, quiet) {
+    if (!n.alive) return;
+    const p = toIso(n.x, n.y), crit = !quiet && Math.random() < 0.12 + gearStats.critChance / 100 + curCritBonus;
+    if (crit) dmg = Math.round(dmg * (1.6 + gearStats.critMulti / 100));
+    dmg = Math.max(1, Math.round(dmg + gearStats.addFire + gearStats.addCold + gearStats.addLight)); // รังไม่ติดสถานะ ไม่มึน
+    n.hp -= dmg; n.hitAt = Date.now();
+    floatDamage(p.x, p.y - 30, crit ? `${dmg}!` : `-${dmg}`, crit ? "#fb923c" : "#fbbf24", crit);
+    if (!quiet) {
+      flashFlicker(n.img); scene.time.delayedCall(95, () => { if (n.img.scene) n.img.setTint(n.tint); });
+      if (!fx.hit(p.x, p.y - 22, crit, 22)) slashEffect(p.x, p.y - 4, 0xfff3b0, dirIsLeft(myDir));
+      shakeCam(90, 0.004);
+    }
+    if (n.hp > 0) { n.bar.setVisible(true); n.bar.width = 60 * (n.hp / n.maxHp); if (!quiet) { sfx.hit(); hitNote(label, dmg); } return; }
+    n.alive = false; n.hp = 0; n.backAt = Date.now() + NEST.backMs; n.nextBorn = 0; n.bar.setVisible(false); nestFrame(n, "nest_ruin");
+    n.mons.forEach((m) => { if (!m.alive) m.respawnAt = Infinity; }); // พังแล้วมอนหยุดเกิด
+    const c = MONSTER_TYPES[n.kind].burst;
+    burst(p.x, p.y, c); burst(p.x, p.y - 20, 0xb98550); ringEffect(p.x, p.y + 6, c); shakeCam(260, 0.012); sfx.kill();
+    toast(RT("m.nestDown", { p1: nestName(n) }));
+    nestCleared(n);
+  }
+  // ฉายา "ล้างค่าย": รังพังและล้มครบฝูง (ลำดับไหนก็ได้) นับรอบละครั้ง นับใหม่ได้เมื่อรังกลับมา
+  function nestCleared(n) {
+    if (n.cleared || n.alive || n.mons.some((m) => m.alive)) return;
+    n.cleared = true; saveChar({ counts: RpgTitles.bump(myChar, "camp") }); dailyStep("scout", null, 2); // ใบสำรวจ: รัง 1 แห่ง = หีบป่า 2 ใบ
+  }
+  function nestBack(n) {
+    n.alive = true; n.cleared = false; n.hp = n.maxHp; n.nextBorn = 0; nestFrame(n, "nest_" + n.kind);
+    n.mons.forEach((m) => { if (!m.alive) m.respawnAt = 0; });
+    const ch = n.chest; ch.opened = false; ch.reopenAt = 0; chestLid(ch.spr, false); ch.glow.setVisible(true).setFillStyle(0xef4444, 0.22);
+  }
+  let nestAt = 0;
+  function nestStep(now, safe) {
+    if (now < nestAt) return; nestAt = now + 250;
+    for (const n of nests) {
+      if (!n.alive) {
+        if (now >= n.backAt) nestBack(n);
+        else if (!n.chest.opened && !n.mons.some((m) => m.alive)) n.chest.glow.setFillStyle(0xfde047, 0.18);
+        continue;
+      }
+      const dead = n.mons.find((m) => !m.alive && !m.campLeader && m.respawnAt === Infinity);
+      if (!dead) n.nextBorn = 0;
+      else if (!n.nextBorn) n.nextBorn = now + NEST.bornMs;
+      else if (now >= n.nextBorn) { n.nextBorn += NEST.bornMs; dead.respawnAt = 0; }
+      const d = Math.hypot(myX - n.cx, myY - n.cy);
+      if (!safe && !playerDead && (d < NEST.wake || now - n.hitAt < 1500)) n.mons.forEach((m) => { if (m.alive) m.alertUntil = now + 6000; }); // เข้าใกล้หรือตีรัง = ตื่นทั้งฝูง
+      if (n.hp < n.maxHp && (safe || d > 14)) { n.hp = n.maxHp; n.bar.setVisible(false); }
+    }
   }
 
   function buildDungeons(sc) {
@@ -2451,11 +2581,6 @@
   function bountyList(bs) { return RpgQuests.dailyList(bs, myChar.level); }
   function dailyStep(type, kind, n) { const b = RpgQuests.dailyStep(bountyState(), type, kind, n || 1); if (b) saveChar({ bounty: b }); }
   function bountyName(b) { return RT("m.daily." + b.type, { p1: MONSTER_TYPES[b.kind].name, p2: MATERIALS[b.kind].name, n: b.n }); }
-  // ล้มมอน 1 ตัว: ใบล่า + ค่ายที่เพิ่งล้างหมด (ค่ายนับเป็นหีบ 2 ใบ = ครบใบสำรวจ)
-  function dailyKill(m) {
-    dailyStep("hunt", m.kind);
-    const cp = m.camp != null && worldCamps[m.camp]; if (cp && cp.mons.every((o) => !o.alive)) dailyStep("scout", null, 2);
-  }
   // ---- Echo of the Week: บอสประจำสัปดาห์ รับที่ป้ายเดียวกัน ----
   function weeklyState() { return RpgQuests.weeklyState(myChar, RpgQuests.weekOf(Date.now())); }
   // m.echo = เลือดสูงสุดเดิมของบอสที่กำลังถูกเสริม (0 = ปกติ) · เรียกหลังเปลี่ยน char.weekly และหลังบอสเกิดใหม่
@@ -2763,10 +2888,9 @@
       const [img, name, nx, ny, kind] = def.npc;
       const gx = def.ox + nx, gy = def.oy + ny, p = toIso(gx, gy);
       const npc = makeNpcSprite(sc, img, p.x, p.y, isoDepth(gx, gy), def.id);
-      sc.add.text(p.x, p.y - 50, name, { fontSize: "10px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(gx, gy) + 1);
+      sc.add.text(p.x, p.y - 58, name, { fontSize: "10px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(gx, gy) + 1);
       treePositions.push({ x: gx, y: gy, r: 0.45 });
       interactables.push({ area: def.id, x: gx, y: gy, r: 2.1, k: "talk", label: talkLabel(name), action: handlers[kind] });
-      npc.setInteractive({ useHandCursor: true });
       npc.on("pointerdown", () => { if (Math.hypot(myX - gx, myY - gy) < 2.8) interact(); else toast(RT("m.walkCloser"), true); });
       // ประตูออก + ประตูทางเข้าในโลกภายนอก
       const worldDoor = { x: def.world.dx, y: def.world.dy };
@@ -3057,26 +3181,13 @@
     const CH = 1024, PS = 2;
     for (let cy = 0; cy * CH < TEX_H; cy++) {
       for (let cx = 0; cx * CH < TEX_W; cx++) {
-        const key = `groundTex_${cx}_${cy}`, pkey = `groundPx_${cx}_${cy}`, ox = cx * CH, oy = cy * CH;
+        const pkey = `groundPx_${cx}_${cy}`, ox = cx * CH, oy = cy * CH;
         const tw = Math.min(CH, Math.ceil(TEX_W - ox)), th = Math.min(CH, Math.ceil(TEX_H - oy));
         try {
           // กว้าง/สูงเกินชิ้นไป 1 พิกเซล: ไม่เป็นเลขยกกำลังสอง Phaser จึงไม่ตั้ง REPEAT (ขอบซ้ายไม่ดูดสีฝั่งขวามาเป็นเส้นตั้งกลางจอ) และทับรอยต่อด้วยข้อมูลเดียวกัน
           if (!this.textures.exists(pkey)) { const ct = this.textures.createCanvas(pkey, Math.ceil(tw / PS) + 1, Math.ceil(th / PS) + 1); bakeGroundChunk(ct.getContext(), ox, oy, tw + PS, th + PS, PS); ct.refresh(); }
           this.add.image(ox, oy, pkey).setOrigin(0, 0).setScale(PS).setDepth(-20001);
         } catch (e) { console.warn("pixel ground failed", e); __dbg("pixel ground failed: " + e); }
-        if (!this.textures.exists(key)) {
-          const g = this.add.graphics();
-          let any = false;
-          for (let gy = 0; gy < GRID_H; gy++) for (let gx = 0; gx < GRID_W; gx++) {
-            const p = toIso(gx, gy);
-            if (p.x + 40 < ox || p.x - 40 > ox + tw || p.y + 24 < oy || p.y - 24 > oy + th) continue;
-            any = true; drawGroundTile(g, gx, gy, p.x - ox, p.y - oy);
-          }
-          if (any) g.generateTexture(key, tw, th);
-          g.destroy();
-          if (!any) continue;
-        }
-        this.add.image(ox, oy, key).setOrigin(0, 0).setDepth(-20000);
       }
     }
     // แพตช์หญ้าจริงคลุมพื้นเขียว (บล็อก 6x6 กระเบื้อง เว้นโซน Golden Sands)
@@ -3203,7 +3314,7 @@
           const seed = Math.sin(gx * 53.117 + gy * 29.771) * 9713.31;
           const rnd = seed - Math.floor(seed);
           const lim = bioC === "badlands" ? 0.07 : 0.16;
-          if (rnd >= lim || poolAt(gx, gy) || trailStr(gx, gy) > 0.2) continue;
+          if (rnd >= lim || poolAt(gx, gy) || trailStr(gx, gy) > 0.2 || onNest(gx + 0.5, gy + 0.5)) continue;
           const k = Math.floor((rnd / lim) * 6) % 6;
           const cx = gx + 0.5, cy = gy + 0.5, cp = toIso(cx, cy);
           const cname = "cactus_" + "abc"[k % 3], ck = 0.8 + h2(gx, gy, 23) * 0.35, cart = RpgSprites.prop(this, "desert", cname, cp.x, cp.y, ck, h2(gx, gy, 24) < 0.5);
@@ -3229,7 +3340,7 @@
       for (let gy = 0; gy < GRID_H; gy++) for (let gx = 0; gx < GRID_W; gx++) {
         const bioP = biomeAt(gx, gy), def = PROPS[bioP]; if (!def) continue;
         const sd = Math.sin(gx * 71.913 + gy * 33.157) * 8317.41, rr = sd - Math.floor(sd);
-        if (rr >= def[1] || poolAt(gx, gy) || trailStr(gx, gy) > 0.15 || elevAt(gx, gy) > 0.3) continue;
+        if (rr >= def[1] || poolAt(gx, gy) || trailStr(gx, gy) > 0.15 || elevAt(gx, gy) > 0.3 || onNest(gx + 0.5, gy + 0.5)) continue;
         const cx = gx + 0.5, cy = gy + 0.5;
         if (Math.hypot(cx - WORLD_CENTER.x, cy - WORLD_CENTER.y) < 5 || Math.hypot(cx - SHOP_POS.x, cy - SHOP_POS.y) < 4) continue;
         if (treePositions.some((t) => Math.abs(t.x - cx) < 0.9 && Math.abs(t.y - cy) < 0.9)) continue; // ไม่ซ้อนต้นไม้/แคคตัส
@@ -3270,12 +3381,9 @@
     }
 
     // NPC คุยได้จริง — กดที่ตัว NPC เพื่อเปิดบทสนทนา
-    const NPC_TARGET_H = 34; // ให้สูงใกล้เคียงตัวละครผู้เล่นบนจอ (ไม่ใช่ขนาดไฟล์ต้นฉบับ)
     function placeNpc(key, name, lines, gx, gy) {
-      if (!this.textures.exists("npcs")) return;
       const p = toIso(gx, gy);
       const img = makeNpcSprite(this, key, p.x, p.y, isoDepth(gx, gy), "world");
-      img.setInteractive({ useHandCursor: true });
       const talk = () => { if (!openStoryDialogue(key)) openDialogueUI(name, typeof lines === "function" ? lines() : lines); };
       img.on("pointerdown", () => { if (worldStopped()) return; sfx.open(); talk(); });
       interactables.push({ area: "world", x: gx, y: gy, r: 1.7, k: "talk", label: talkLabel(name), action: talk });
@@ -3291,15 +3399,15 @@
     {
       const a = toIso(altar.x, altar.y);
       this.add.text(a.x, a.y + 8, RT("m.mapAltar"), { fontSize: "10px", color: "#c4a0e8", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(90000);
-      const p = toIso(RISHI.x, RISHI.y), depth = isoDepth(RISHI.x, RISHI.y), img = makeNpcSprite(this, "npc_master", p.x, p.y, depth, "world");
-      this.add.text(p.x, p.y - 50, RT("m.npc.rishi"), { fontSize: "10px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(depth + 1);
+      const p = toIso(RISHI.x, RISHI.y), depth = isoDepth(RISHI.x, RISHI.y), img = makeNpcSprite(this, "npc_rishi", p.x, p.y, depth, "world");
+      this.add.text(p.x, p.y - 62, RT("m.npc.rishi"), { fontSize: "10px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(depth + 1);
       treePositions.push({ x: RISHI.x, y: RISHI.y, r: 0.45 });
       interactables.push({ area: "world", x: RISHI.x, y: RISHI.y, r: 1.7, k: "talk", label: talkLabel(RT("m.npc.rishi")), action: openRishiNpc });
-      img.setInteractive({ useHandCursor: true }).on("pointerdown", () => { if (controlsLocked()) return; if (nearRishi()) { sfx.open(); openRishiNpc(); } else toast(RT("m.walkCloser"), true); });
+      img.on("pointerdown", () => { if (controlsLocked()) return; if (nearRishi()) { sfx.open(); openRishiNpc(); } else toast(RT("m.walkCloser"), true); });
     }
     monsters.forEach((m) => spawnMonsterGfx(this, m));
 
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 50; i++) {
       const gx = 1 + Math.random() * (GRID_W - 2), gy = 1 + Math.random() * (GRID_H - 2);
       const p = toIso(gx, gy);
       const dot = this.add.circle(p.x, p.y - 40, 2, 0xfde68a, 0.8).setDepth(99998);
@@ -3315,9 +3423,9 @@
     }
 
     // ฝุ่นลอยใน Golden Sands
-    for (let i = 0; i < 14; i++) {
-      let gx, gy;
-      do { gx = Math.random() * GRID_W; gy = Math.random() * GRID_H; } while (!isDesert(gx, gy));
+    for (let i = 0; i < 44; i++) {
+      let gx, gy; const z = i < 14 ? DESERT : POCKETS.dune; // 14 จุดในทะเลทรายแรก ที่เหลือในเนินทราย
+      do { gx = z.x + (Math.random() - 0.5) * 2.6 * z.r; gy = z.y + (Math.random() - 0.5) * 2.6 * z.r; } while (!isDesert(gx, gy));
       const p = toIso(gx, gy);
       const dot = this.add.circle(p.x, p.y - 10, 1.4, 0xd8c48c, 0.55).setDepth(isoDepth(gx, gy) + 5);
       dustMotes.push({ dot, baseX: p.x, baseY: p.y - 10, phase: Math.random() * Math.PI * 2, driftX: 10 + Math.random() * 14 });
@@ -3332,7 +3440,7 @@
     }
 
     // ใบไม้ร่วงกระจายในเขตป่า (เว้น Golden Sands/บ่อน้ำ)
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 18; i++) {
       let gx, gy;
       do { gx = 2 + Math.random() * (GRID_W - 4); gy = 2 + Math.random() * (GRID_H - 4); }
       while (isDesert(gx, gy) || biomeAt(gx, gy) === "badlands" || biomeAt(gx, gy) === "volcano" || (gx > POND.x0 - 2 && gx < POND.x0 + POND.w + 2 && gy > POND.y0 - 2 && gy < POND.y0 + POND.h + 2));
@@ -3506,6 +3614,7 @@
           { id: "shop", icon: "🛒", label: RT("m.shopLabel"), run: panel("shop", () => openShopUI()) },
           { id: "forge", icon: "⚒️", label: RT("m.forge.title"), run: panel("forge", openForgeMenu) },
           { id: "char", icon: "🎭", label: RT("m.hud.char"), run: panel("char", () => openAppearanceUI()) },
+          { id: "title", icon: "🏅", label: RT("tl.title"), run: () => titlesUi.toggle(true) },
           { id: "view", icon: "👁️", label: `${RT("t.view")} ${viewMode === 1 ? 3 : 1}`, run: () => setViewMode(viewMode === 1 ? 3 : 1) },
           { id: "music", icon: musicOn ? "🎵" : "🔇", label: RT("t.music"), run: () => { ensureAudio(); setMusicOn(!musicOn); toast(musicOn ? RT("m.musicOn") : RT("m.musicOff")); } },
           { id: "sfx", icon: sfxOn ? "🔊" : "🔇", label: RT("t.sfx"), run: () => { ensureAudio(); setSfxOn(!sfxOn); toast(sfxOn ? RT("m.sfxOn") : RT("m.sfxOff")); } },
@@ -3683,15 +3792,16 @@
   function nearestTargets(maxCount, radius) {
     radius = radius || 1.3;
     const list = [];
-    monsters.forEach((m) => {
-      if (!m.alive) return;
+    for (const m of monsters) {
+      if (!m.alive || Math.abs(m.x - myX) >= radius || Math.abs(m.y - myY) >= radius) continue;
       const d = Phaser.Math.Distance.Between(myX, myY, m.x, m.y);
       if (d < radius) list.push({ type: "monster", ref: m, d });
-    });
+    }
     trainingDummies.forEach((dm) => { if (dm.area !== currentArea.id) return; const d = Math.hypot(myX - dm.x, myY - dm.y); if (d < radius) list.push({ type: "dummy", ref: dm, d }); });
+    for (const n of nests) { if (!n.alive || Math.abs(myX - n.x) > radius + 1) continue; const s = Math.hypot(myX - n.x, myY - n.y), d = Math.max(0.05, s - NEST.reach); if (d < radius) list.push({ type: "nest", ref: n, d, s }); } // d ถึงขอบรัง · s ถึงกลางรัง: มอนที่ประชิดได้ก่อน
     const dBoss = Phaser.Math.Distance.Between(myX, myY, BOSS_POS.x, BOSS_POS.y);
     if (bossState.alive && dBoss < Math.max(radius, BOSS_POS.range)) list.push({ type: "boss", d: dBoss });
-    list.sort((a, b) => a.d - b.d);
+    list.sort((a, b) => (a.s || a.d) - (b.s || b.d));
     return list.slice(0, maxCount);
   }
   function nearestTarget() { return nearestTargets(1, 1.3)[0] || null; }
@@ -4007,6 +4117,7 @@
   function applyDamage(target, dmg, label, quiet) {
     lastHitTarget = target; lastHitAt = Date.now(); if (!quiet) lastCombatAt = Date.now();
     if (target.type === "dummy") { dummyHit(target.ref, dmg); return; }
+    if (target.type === "nest") { nestHit(target.ref, dmg, label, quiet); return; }
     if (target.type === "monster") {
       const m = target.ref;
       let crit = false;
@@ -4034,14 +4145,17 @@
       if (m.hp <= 0) {
         gearKillFx(m);
         m.alive = false; monsterDeathAnim(m); if (m.shd && !m.shdReal) m.shd.setVisible(false); m.bar.setVisible(false); if (m.sbar) m.sbar.setVisible(false); if (m.ring) m.ring.setVisible(false); if (m.nameTag) m.nameTag.setVisible(false);
-        m.respawnAt = m.map ? Infinity : Date.now() + (m.dungeon ? (m.boss ? 90000 : 45000) : m.boss ? 60000 : cfgM.respawnMs);
+        m.respawnAt = m.map || (m.nest && !(m.campLeader && m.nest.alive)) ? Infinity : Date.now() + (m.dungeon ? (m.boss ? 90000 : 45000) : m.boss ? 60000 : m.nest ? NEST.backMs : cfgM.respawnMs); // มอนรัง: nestStep ปล่อยเกิดทีละตัว · หัวหน้ากลับพร้อมรอบรัง
         burst(p.x, p.y, cfgM.burst); ringEffect(p.x, p.y + 6, cfgM.burst);
         hitStop(m, FEEL.HITSTOP.kill);
         shakeCam(180, 0.009);
         sfx.kill();
         const patch = { questNagaKills: myChar.questNagaKills + 1 };
         if (m.kind === "kumbhan") patch.questKumbhanKills = (myChar.questKumbhanKills || 0) + 1;
+        // กลางคืนนับเฉพาะโลกนอก · ค่าย = nestCleared
+        if (!m.dungeon && !m.cave && !m.map && currentArea.id === "world" && P.isNightHour(gameHourNow)) patch.counts = RpgTitles.bump(myChar, "night");
         saveChar(patch);
+        if (m.nest) nestCleared(m.nest);
         const mulR = (m.boss ? 5 : m.cave ? 1.8 : m.dungeon ? 1.5 : 1) * (m.far && !m.map ? P.farRewardMul(m.mapDmg) : 1);
         const nightXp = (!m.dungeon && !m.cave && !m.map && currentArea.id === "world") ? P.nightMods(gameHourNow).xp * P.weatherMods(wxKind, wxI).xp : 1;
         const xpR = (cfgM.xpBase + m.tier * cfgM.xpPerTier) * mulR * nightXp;
@@ -4051,7 +4165,7 @@
         gainReward(xpR, goldR, m.boss ? RT("m.bossSlain", { p1: m.title.replace("👑 ", "") }) : RT("m.monSlain", { p1: cfgM.killIcon, p2: cfgM.name, p3: m.tier + 1 }));
         dropLoot(m, p);
         gearDrop(m);
-        dailyKill(m); echoKill(m);
+        dailyStep("hunt", m.kind); echoKill(m);
       } else if (!quiet) {
         sfx.hit();
         hitNote(label, dmg);
@@ -4218,6 +4332,7 @@
   function targetsWithin(gx, gy, r) {
     const list = [];
     monsters.forEach((m) => { if (m.alive && Math.hypot(m.x - gx, m.y - gy) < r) list.push({ type: "monster", ref: m }); });
+    nests.forEach((n) => { if (n.alive && Math.hypot(n.x - gx, n.y - gy) - NEST.reach < r) list.push({ type: "nest", ref: n }); });
     if (bossState.alive && Math.hypot(BOSS_POS.x - gx, BOSS_POS.y - gy) < r) list.push({ type: "boss" });
     return list;
   }
@@ -4233,7 +4348,7 @@
     if (now - lastOccT < 250) return; lastOccT = now;
     if (!mtnReg) { mtnReg = []; scene.children.list.concat(parked, still.o).forEach((o) => { const k = o.texture && o.texture.key; if (k && (o.isMtn || k.indexOf("mtn_") === 0) && o.displayWidth) mtnReg.push({ x0: o.x - o.displayWidth * 0.3, x1: o.x + o.displayWidth * 0.3, y0: o.y - o.displayHeight * 0.88 + o.displayHeight * 0.2, y1: o.y, d: o.depth }); }); }
     for (const m of monsters) {
-      if (!m.alive || !m.gfx || !m.bar) continue;
+      if (!m.alive || !m.gfx || !m.bar || (m.inWorld && Math.abs(m.x - myX) + Math.abs(m.y - myY) > 45)) continue; // ไกลเกินจอ (ครึ่งจอกว้างสุด ~28 ช่อง)
       let occ = false;
       if (m.inWorld && currentArea.id === "world") {
         const d = m.gfx.depth, px = m.gfx.x, py = m.gfx.y - 16;
@@ -4456,7 +4571,7 @@
         if (def.kind === "execute") shakeCam(240, 0.01);
         scene.time.delayedCall(ms, () => {
           const h = t || nearestTargets(1, 1.5)[0]; if (!h) return;
-          const ratio = h.type === "monster" ? h.ref.hp / h.ref.maxHp : h.type === "boss" ? bossState.hp / bossState.maxHp : 1;
+          const ratio = h.type === "monster" || h.type === "nest" ? h.ref.hp / h.ref.maxHp : h.type === "boss" ? bossState.hp / bossState.maxHp : 1;
           const kx = def.kind === "execute" && ratio < 0.35 ? 1.8 : 1;
           safeApply(h, dmgOf(kx), kx > 1 ? RT("m.execute") : label);
         });
@@ -4608,12 +4723,33 @@
     }
     slowSum = slowN = 0;
   }
+  // ชั้นของประดับบนพื้น: อบเฉพาะรอบกล้อง ไกลแล้วคืนหน่วยความจำ จึงไม่โตตามโลก · ชิ้น 500 px (ไม่ใช่เลขยกกำลังสอง) เล็กพอไม่ให้เฟรมสะดุดตอนอบ
+  const decorTiles = [], DT = 500;
+  for (let oy = 0; oy < TEX_H; oy += DT) for (let ox = 0; ox < TEX_W; ox += DT) decorTiles.push({ key: `groundTex_${ox}_${oy}`, ox, oy, tw: DT, th: DT, img: null, none: false });
+  function stepDecor(v) {
+    let spare = 1; // ชิ้นที่ยังไม่เห็นอบล่วงหน้ารอบละชิ้น
+    for (const t of decorTiles) {
+      const gap = Math.max(t.ox - v.right, v.x - t.ox - t.tw, t.oy - v.bottom, v.y - t.oy - t.th);
+      if (t.img) { if (gap > 700) { t.img.destroy(); scene.textures.remove(t.key); t.img = null; } continue; }
+      if (t.none || gap > 300 || (gap > 0 && spare-- <= 0)) continue;
+      const g = scene.make.graphics({ add: false }); let any = false;
+      const hx = TILE_W / 2, hy = TILE_H / 2, a0 = (t.ox - 40 - ISO_OX) / hx, a1 = (t.ox + t.tw + 40 - ISO_OX) / hx, b0 = (t.oy - 24 - ISO_OY) / hy, b1 = (t.oy + t.th + 24 - ISO_OY) / hy;
+      for (let gy = 0; gy < GRID_H; gy++) for (let gx = Math.max(0, Math.ceil(Math.max(a0 + gy, b0 - gy))), x1 = Math.min(GRID_W - 1, a1 + gy, b1 - gy); gx <= x1; gx++) {
+        const p = toIso(gx, gy); any = true; drawGroundTile(g, gx, gy, p.x - t.ox, p.y - t.oy);
+      }
+      if (any) { g.generateTexture(t.key, t.tw, t.th); t.img = scene.add.image(t.ox, t.oy, t.key).setOrigin(0, 0).setDepth(-20000); } else t.none = true;
+      g.destroy();
+    }
+  }
+  // มอนหลับไกลจอ: หยุดเดินภาพด้วย ไม่งั้นค่าใช้จ่ายต่อเฟรมโตตามจำนวนมอนทั้งโลก
+  function napMon(m, on) { m.nap = on; if (on) m.gfx.removeFromUpdateList(); else m.gfx.addToUpdateList(); }
   function cullWorld() {
     const cam = scene.cameras.main, v = cam.worldView;
     if (!v.width) return;
     if (envGround) envGround.step(v);
     if (++cullTick % 8 && Math.abs(v.centerX - cullX) < 24 && Math.abs(v.centerY - cullY) < 24) return;
     cullX = v.centerX; cullY = v.centerY;
+    stepDecor(v);
     const M = 40, x0 = v.x - M, x1 = v.right + M, y0 = v.y - M, y1 = v.bottom + M, bit = cam.id;
     // กรอบภาพจริงจากจุด origin (ของสูงยึดโคน จึงไม่ถูกนับว่าอยู่ในจอทั้งที่โคนพ้นขอบบนไปแล้ว)
     const off = (o, w, h) => o.scrollFactorX === 1 && w > 0 && !o.__keep // HUD และ Graphics/Container (ไม่รู้ขนาด) วาดตามเดิม
@@ -4677,6 +4813,7 @@
     lastHurtAt += d; lastEsTick += d; lastRegen += d; lastCombatAt += d; atkBuff.until += d;
     shiftKeys(skillCdMap, Object.keys(skillCdMap), d); shiftKeys(myBody, ["hitAt", "attackUntil"], d); shiftKeys(bossState, ["respawnAt"], d); shiftKeys(potionReadyAt, ["life", "mana"], d); shiftAil(pAil, d);
     for (const g of groundLoot) shiftKeys(g, ["born", "nextTry"], d);
+    for (const n of nests) shiftKeys(n, ["backAt", "nextBorn", "hitAt"], d);
     for (const m of monsters) { shiftKeys(m, MON_CLOCKS, d); shiftAil(m.ail, d); shiftKeys(m.frz, ["at"], d); }
   }
   let stoppedAt = 0, heldTweens = [];
@@ -4734,7 +4871,7 @@
     camOffX += (-walkX * 16 - camOffX) * camK; camOffY += (-walkY * 16 - camOffY) * camK;
     scene.cameras.main.setFollowOffset(camOffX, camOffY);
     placeAt(myBody, myLabel, myX, myY); heroTint(); fx.step(delta); callStep();
-    myLabel.setText(`Lv.${myChar.level}`);
+    syncLabel();
     if (!controlsLocked()) updateCharAnim(myBody, moved, myDir, Phaser.Math.Clamp(spdNow / MAX_V, 0.55, 1.2));
     if (!myBody.isReal) myBody.spriteRef.y = -(moved ? Math.abs(Math.sin(performance.now() / 110)) * 3 : 0);
     // ผู้เล่นคนอื่น: อัปเดตท่ายืน/วิ่งทุกเฟรม (presence มาไม่ถี่พอให้พึ่งอย่างเดียว)
@@ -4747,6 +4884,7 @@
     { // : ES ฟื้นเอง, อัปเดต HUD แฟลสก์, เก็บของตกพื้น
       const dtEs = lastEsTick ? now - lastEsTick : 0; lastEsTick = now;
       if (gearStats.es > 0 && !playerDead && now - lastHurtAt > P.ES_DELAY_MS && esNow < gearStats.es) esNow = P.esRecharge(esNow, gearStats.es, dtEs);
+      if (now - lastTitleCheck > 500) { const first = !lastTitleCheck; lastTitleCheck = now; checkTitles(first); }
       updateGroundLoot(now); playerAilmentStep(now); mapBurnStep(now); occlusionStep(now);
       if (gearUi && now - lastGearHud > 100) {
         lastGearHud = now; const fq = myChar.gear.flasks;
@@ -4758,13 +4896,16 @@
     riseStep();
 
     const nowMs = Date.now();
-    syncBossArt(Date.now()); const safe = playerSafe();
+    syncBossArt(Date.now()); const safe = playerSafe(), camId = scene.cameras.main.id; nestStep(nowMs, safe);
     monsters.forEach((m) => {
-      if (!m.alive) { if (nowMs > m.respawnAt) respawnMonster(m); return; }
-      const cfg = MONSTER_TYPES[m.kind];
+      if (m.nap && m.alive && !m.engaged && !m.ail && m.hp >= m.maxHp && Math.abs(m.x - myX) + Math.abs(m.y - myY) > 20 && (m.gfx.cameraFilter & camId)) return; // หลับอยู่ไกล: ไม่ต้องคิดต่อ
+      if (!m.alive) { if (m.nap) napMon(m, false); if (nowMs > m.respawnAt) respawnMonster(m); return; }
       const dP = Math.hypot(myX - m.x, myY - m.y);
+      if (dP > 14 && m.engaged) m.engaged = false; // หนีพ้นแล้ว (ชนิดที่ไม่เดินเล่นไม่มีใครล้างค่านี้ให้ จะไม่ได้หลับอีกเลย)
       // มอนนอกจอที่ยังไม่เกี่ยวกับการต่อสู้ไม่ต้องคิดทุกเฟรม
-      if (!m.engaged && dP > 14 && m.hp >= m.maxHp && !m.ail && (m.gfx.cameraFilter & scene.cameras.main.id)) return;
+      if (!m.engaged && dP > 14 && m.hp >= m.maxHp && !m.ail && (m.gfx.cameraFilter & scene.cameras.main.id)) { if (!m.nap) napMon(m, true); return; }
+      if (m.nap) napMon(m, false);
+      const cfg = MONSTER_TYPES[m.kind];
       const aggro = safe ? 0 : (cfg.aggro || 0) * (m.boss ? 1.3 : 1) * (!m.dungeon && !m.cave && !m.map && currentArea.id === "world" ? P.nightMods(gameHourNow).aggro * P.weatherMods(wxKind, wxI).aggro : 1);
       const leash = Math.hypot(m.x - m.homeX, m.y - m.homeY) < (m.boss ? 9 : 6.5);
       const stunned = nowMs < (m.stunUntil || 0);
@@ -4777,7 +4918,7 @@
       if (regen && m.hp < m.maxHp) { const dtR = m.lastRegen ? Math.min(500, nowMs - m.lastRegen) : 0; m.hp = Math.min(m.maxHp, m.hp + m.maxHp * (regen / 100) * (dtR / 1000)); }
       m.lastRegen = nowMs;
       let moving = false;
-      const alerted = nowMs < (m.alertUntil || 0) && dP < aggro * 2; // เพื่อนในฝูงโดนกวน → ตามมาช่วยจากไกลขึ้น
+      const alerted = nowMs < (m.alertUntil || 0) && dP < (m.nest ? NEST.chase : aggro * 2); // เพื่อนในฝูงโดนกวน → ตามมาช่วยจากไกลขึ้น
       if (m.boss && !m.enraged && P.bossPhase(m.hp, m.maxHp) === 2) { // บอสครึ่งหลัง: โกรธเกรี้ยว เร็วขึ้น โจมตีถี่ขึ้น
         m.enraged = true; toast(RT("m.enraged", { p1: (m.title || RT("m.boss")).replace("👑 ", "") })); shakeCam(260, 0.012);
         if (m.ring) m.ring.setFillStyle(0xef4444, 0.3).setStrokeStyle(2, 0xef4444, 0.95);
@@ -5018,7 +5159,8 @@
   }
   function bakeMinimaps(sc) {
     const bake = bakeMini.bind(null, sc);
-    bake("world", GRID_W, GRID_H, 1.2, (g, c) => {
+    bake("world", GRID_W, GRID_H, 0.9, // 144×108 เท่าเดิม กรอบมินิแมปจึงไม่ขยับ
+      (g, c) => {
       const colors = { start: 0x2f7a46, desert: 0xd8c48c, snow: 0xdfe9f3, badlands: 0xb8602f, swamp: 0x2c4a3a, volcano: 0x2a2a2f, frost: 0xb6c9dc, wastes: 0x4a4258, abyss: 0x2a1250 };
       for (let gx = 0; gx < GRID_W; gx++) for (let gy = 0; gy < GRID_H; gy++) {
         let col = colors[biomeAt(gx, gy)];
@@ -5049,6 +5191,7 @@
   }
   function zoneLabel() {
     if (currentArea.id !== "world") return (currentArea.interior ? "🏠 " : currentArea.cave ? "💎 " : "🏰 ") + currentArea.name;
+    const pk = pocketAt(myX, myY); if (pk) return POCKETS[pk].icon + " " + C.biome[pk];
     const bioZ = biomeAt(myX, myY);
     if (bioZ === "snow") return "❄️ " + C.biome.snow;
     if (bioZ === "desert") return "🏜️ " + C.biome.desert;
@@ -5141,6 +5284,7 @@
       if (x.type === "monster" && x.ref.alive && (x.ref.area || "world") === currentArea.id && Math.hypot(x.ref.x - myX, x.ref.y - myY) < 12) t = x;
       else if (x.type === "boss" && bossState.alive && currentArea.id === "d3") t = x;
       else if (x.type === "dummy" && x.ref.area === currentArea.id) t = x;
+      else if (x.type === "nest" && x.ref.alive && Math.hypot(x.ref.x - myX, x.ref.y - myY) < 12) t = x;
     }
     if (!t) t = nearestTargets(1, 4.5)[0] || null;
     if (!t) return null;
@@ -5148,6 +5292,7 @@
       const m = t.ref, cfg = MONSTER_TYPES[m.kind];
       return { name: m.boss ? m.title : cfg.name, sub: RT("m.monSub", { p1: cfg.killIcon, p2: m.tier + 1, p3: m.dungeon ? RT("m.dungeonTag") : "", p4: nowStunned(m) ? RT("m.stunTag") : "" }), hp: m.hp, max: m.maxHp, color: m.boss ? 0xfacc15 : TIER_COLORS[m.tier], boss: !!m.boss };
     }
+    if (t.type === "nest") return { name: nestName(t.ref), sub: RT("m.monSub", { p1: "🪺", p2: t.ref.tier + 1, p3: "", p4: "" }), hp: t.ref.hp, max: t.ref.maxHp, color: TIER_COLORS[t.ref.tier], boss: false };
     if (t.type === "boss") return { name: "👑 " + C.boss.d3, sub: C.ui.bossSub, hp: bossState.hp, max: bossState.maxHp, color: 0xa855f7, boss: true };
     return { name: RT("m.dummy.name"), sub: RT("m.dummy.sub", { p1: t.ref.total }), hp: 1, max: 1, color: 0x9ca3af, boss: false };
   }
@@ -5934,7 +6079,7 @@
   }
 
   function openMenuUI() {
-    const { px, py, panelH } = openPanelBase(RT("m.menu.title"), 466);
+    const { px, py, panelH } = openPanelBase(RT("m.menu.title"), 512);
     const pts = myChar.skillPoints || 0;
     const items = [
       [RT("m.bag.title"), () => openInventoryUI()],
@@ -5943,6 +6088,7 @@
       [RT("m.shop.title"), () => openShopUI()],
       [RT("m.forge.title"), openForgeMenu],
       [RT("m.menu.char"), () => openAppearanceUI()],
+      ["🏅 " + RT("tl.title"), () => { closePanelUI(); titlesUi.toggle(true); }],
       [(shakeOn ? "📳 " : "📴 ") + RT("t.shake"), () => { toggleShake(); openMenuUI(); }],
       [RT("st.exit"), () => window.RpgStart.exit()],
     ];
