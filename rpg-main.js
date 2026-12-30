@@ -1748,14 +1748,21 @@
 
   monsters.forEach((m) => { if (m.area === "mp1") m.map = true; });
 
-  // NPC ทุกคน: สไปรต์ชุดเดียวกับผู้เล่น (ขนาด/แสงเท่ากัน) หายใจเบาๆ และหันหน้าเข้าหาผู้เล่น
-  const NPC_FRAMES = { npc_villager: 0, npc_farmer: 1, npc_girl: 2, npc_explorer: 3, npc_smith: 4, npc_cook: 5, npc_innlady: 6, npc_trainer: 7, npc_stable: 8, npc_master: 9 };
+  // NPC ทุกคน: เรนเดอร์จากโมเดลชุดเดียวกับผู้เล่น 8 ทิศ หายใจเบาๆ (เงาวาดรวมในเฟรม) และหันหน้าเข้าหาผู้เล่น
   const npcSprites = [];
+  const NPC_SIGHT = 7, NPC_HIT = new Phaser.Geom.Rectangle(72, 52, 96, 140); // ระยะที่หันตามผู้เล่น (ช่อง) · จุดกดเฉพาะตัว ไม่รวมที่ว่างในเฟรม
+  function npcPose(sc, key, d) { // ท่ายืนทิศ d (0=ขวา 2=ลง 4=ซ้าย 6=ขึ้น)
+    const k = `${key}_${d}`;
+    if (!sc.anims.exists(k)) sc.anims.create({ key: k, frames: Array.from({ length: 4 }, (_, i) => ({ key: "npc", frame: `${key}_idle_${d}_${i}` })), frameRate: 3, repeat: -1 });
+    return k;
+  }
   function makeNpcSprite(sc, key, x, y, depth, area) {
-    const spr = sc.add.sprite(x, y, "npcs", NPC_FRAMES[key]).setOrigin(0.5, 0.7).setScale(key === "npc_girl" ? 0.42 : 0.5).setDepth(depth);
-    sc.tweens.add({ targets: spr, scaleY: spr.scaleY * 1.025, duration: 1300 + Math.random() * 500, yoyo: true, repeat: -1, ease: "Sine.easeInOut", delay: Math.random() * 1200 });
-    const mark = sc.add.text(x, y - (area === "world" ? 34 : 62), "!", { fontSize: "20px", color: "#ffd23f", fontStyle: "bold", stroke: "#000000", strokeThickness: 5 }).setOrigin(0.5, 1).setDepth(90000).setVisible(false);
-    npcSprites.push({ spr, area, key, mark });
+    const real = sc.textures.get("npc").has(key + "_idle_2_0"); // ชีทโหลดไม่ขึ้น = ไม่มีภาพ แต่ยังคุยได้
+    const spr = sc.add.sprite(x, y, "npc", real ? key + "_idle_2_0" : undefined).setOrigin(0.5, RpgSprites.HERO.origin).setScale(RpgSprites.HERO.scale).setDepth(depth).setVisible(real);
+    if (real) spr.play({ key: npcPose(sc, key, 2), startFrame: npcSprites.length % 4 });
+    const mark = sc.add.text(x, y - (area === "world" ? 58 : 72), "!", { fontSize: "20px", color: "#ffd23f", fontStyle: "bold", stroke: "#000000", strokeThickness: 5 }).setOrigin(0.5, 1).setDepth(90000).setVisible(false);
+    spr.setInteractive({ hitArea: NPC_HIT, hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
+    npcSprites.push({ spr, area, key, mark, d: real ? 2 : -1 });
     return spr;
   }
   let lastMarks = 0;
@@ -1765,8 +1772,12 @@
     for (const n of npcSprites) n.mark.setVisible(n.area === currentArea.id && window.RpgStory.hasNews(n.key, st, ctx));
   }
   function updateNpcFacing() {
-    const px = toIso(myX, myY).x;
-    for (const n of npcSprites) { if (n.area === currentArea.id) n.spr.setFlipX(px < n.spr.x); }
+    const p = toIso(myX, myY);
+    for (const n of npcSprites) {
+      if (n.area !== currentArea.id || n.d < 0) continue;
+      const vx = p.x - n.spr.x, vy = (p.y - n.spr.y) * 2, d = Math.hypot(vx, vy) < NPC_SIGHT * TILE_W / 2 ? compassFromScreen(vx, vy / 2) : 2;
+      if (d !== n.d) { n.d = d; n.spr.play({ key: npcPose(n.spr.scene, n.key, d), startFrame: n.spr.anims.currentFrame ? n.spr.anims.currentFrame.index - 1 : 0 }); }
+    }
   }
 
   // เงา: วาดจากโมเดลจริงถ้ามีชีท ไม่มี = วงรี · m.shdReal = เงาจากโมเดล (วางตรงจุดเท้า) วงรีเยื้อง 4,1
@@ -2728,10 +2739,9 @@
       const [img, name, nx, ny, kind] = def.npc;
       const gx = def.ox + nx, gy = def.oy + ny, p = toIso(gx, gy);
       const npc = makeNpcSprite(sc, img, p.x, p.y, isoDepth(gx, gy), def.id);
-      sc.add.text(p.x, p.y - 50, name, { fontSize: "10px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(gx, gy) + 1);
+      sc.add.text(p.x, p.y - 58, name, { fontSize: "10px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(gx, gy) + 1);
       treePositions.push({ x: gx, y: gy, r: 0.45 });
       interactables.push({ area: def.id, x: gx, y: gy, r: 2.1, k: "talk", label: talkLabel(name), action: handlers[kind] });
-      npc.setInteractive({ useHandCursor: true });
       npc.on("pointerdown", () => { if (Math.hypot(myX - gx, myY - gy) < 2.8) interact(); else toast(RT("m.walkCloser"), true); });
       // ประตูออก + ประตูทางเข้าในโลกภายนอก
       const worldDoor = { x: def.world.dx, y: def.world.dy };
@@ -3235,12 +3245,9 @@
     }
 
     // NPC คุยได้จริง — กดที่ตัว NPC เพื่อเปิดบทสนทนา
-    const NPC_TARGET_H = 34; // ให้สูงใกล้เคียงตัวละครผู้เล่นบนจอ (ไม่ใช่ขนาดไฟล์ต้นฉบับ)
     function placeNpc(key, name, lines, gx, gy) {
-      if (!this.textures.exists("npcs")) return;
       const p = toIso(gx, gy);
       const img = makeNpcSprite(this, key, p.x, p.y, isoDepth(gx, gy), "world");
-      img.setInteractive({ useHandCursor: true });
       const talk = () => { if (!openStoryDialogue(key)) openDialogueUI(name, typeof lines === "function" ? lines() : lines); };
       img.on("pointerdown", () => { if (worldStopped()) return; sfx.open(); talk(); });
       interactables.push({ area: "world", x: gx, y: gy, r: 1.7, k: "talk", label: talkLabel(name), action: talk });
@@ -3256,11 +3263,11 @@
     {
       const a = toIso(altar.x, altar.y);
       this.add.text(a.x, a.y + 8, RT("m.mapAltar"), { fontSize: "10px", color: "#c4a0e8", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(90000);
-      const p = toIso(RISHI.x, RISHI.y), depth = isoDepth(RISHI.x, RISHI.y), img = makeNpcSprite(this, "npc_master", p.x, p.y, depth, "world");
-      this.add.text(p.x, p.y - 50, RT("m.npc.rishi"), { fontSize: "10px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(depth + 1);
+      const p = toIso(RISHI.x, RISHI.y), depth = isoDepth(RISHI.x, RISHI.y), img = makeNpcSprite(this, "npc_rishi", p.x, p.y, depth, "world");
+      this.add.text(p.x, p.y - 62, RT("m.npc.rishi"), { fontSize: "10px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(depth + 1);
       treePositions.push({ x: RISHI.x, y: RISHI.y, r: 0.45 });
       interactables.push({ area: "world", x: RISHI.x, y: RISHI.y, r: 1.7, k: "talk", label: talkLabel(RT("m.npc.rishi")), action: openRishiNpc });
-      img.setInteractive({ useHandCursor: true }).on("pointerdown", () => { if (controlsLocked()) return; if (nearRishi()) { sfx.open(); openRishiNpc(); } else toast(RT("m.walkCloser"), true); });
+      img.on("pointerdown", () => { if (controlsLocked()) return; if (nearRishi()) { sfx.open(); openRishiNpc(); } else toast(RT("m.walkCloser"), true); });
     }
     monsters.forEach((m) => spawnMonsterGfx(this, m));
 
