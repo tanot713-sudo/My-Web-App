@@ -70,7 +70,7 @@ export function wisps(g, off) {
   for (let i = 0; i < P.count; i++) { const k = f(i); num[k] = (num[k] || 0) + 1; if (!(low[k] && low[k][0] <= P.getY(i))) low[k] = [P.getY(i), P.getZ(i)]; }
   g.setIndex(I.filter((_, t) => { const k = f(I[t]); return !(num[k] <= (P.count > 1500 ? 16 : 5) && low[k][0] < .785 && low[k][1] > .06); }));
 }
-const LOOK = ['lip', 'brow', 'iris', 'teeth', 'blush', 'soft', 'under', 'nostril', 'burn', 'temple', 'bag', 'grin'];
+const LOOK = ['lip', 'brow', 'iris', 'teeth', 'blush', 'soft', 'under', 'nostril', 'burn', 'temple', 'bag', 'grin', 'eyeS', 'eyeO'];
 /** ค่าสีที่ shader ใช้ เรียงตาม LOOK */
 export const look = (t) => LOOK.map((k) => t[k] || 0);
 
@@ -78,8 +78,8 @@ export const look = (t) => LOOK.map((k) => t[k] || 0);
 export function faceShader(s, w) {
   s.vertexShader = s.vertexShader.replace('vRest=position;', 'vRest=rest;'); // ลายหน้าเกาะเนื้อหน้าเดิม ปรับสัดส่วนแล้วลายตามไป
   s.uniforms.uFace = { value: tex }; s.uniforms.uNor = { value: ntex }; s.uniforms.uMood = { value: w }; s.uniforms.uT = { value: w.look || (w.look = look(TUNE)) };
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 face;attribute vec3 rest;attribute vec3 tn;varying vec4 vFace;varying vec3 vRN;varying vec3 vDN;varying vec3 vNX;varying vec3 vNY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFace=face;vRN=normal;').replace('#include <skinnormal_vertex>', 'vDN=objectNormal-normal+tn;objectNormal+=tn*length(normal);\n#include <skinnormal_vertex>\n#ifdef USE_SKINNING\nvNX=normalMatrix*(skinMatrix*vec4(1.,0.,0.,0.)).xyz;vNY=normalMatrix*(skinMatrix*vec4(0.,1.,0.,0.)).xyz;\n#endif');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uFace;uniform vec4 uMood;uniform float uT[12];float sg(vec2 p,vec2 a,vec2 b,float w){vec2 q=b-a,o=p-a;float t=clamp(dot(o,q)/dot(q,q),0.,1.),d=length(o-q*t)/w;return (exp(-d*d*3.)*.4+exp(-d*d*.35)*.6)*smoothstep(0.,.45,t)*smoothstep(1.,.55,t);}varying vec4 vFace;varying vec3 vRN;varying vec3 vDN;varying vec3 vNX;varying vec3 vNY;uniform sampler2D uNor;')
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 face;attribute vec3 rest;attribute vec3 tn;varying vec4 vFace;varying vec3 vRN;varying vec3 vDN;varying vec3 vNX;varying vec3 vNY;varying vec3 vNow;uniform float uT[14];').replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>\nvNow=rest+(transformed-position)/(1.+.2*uT[12]+.24*uT[13]);').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFace=face;vRN=normal;').replace('#include <skinnormal_vertex>', 'vDN=objectNormal-normal+tn;objectNormal+=tn*length(normal);\n#include <skinnormal_vertex>\n#ifdef USE_SKINNING\nvNX=normalMatrix*(skinMatrix*vec4(1.,0.,0.,0.)).xyz;vNY=normalMatrix*(skinMatrix*vec4(0.,1.,0.,0.)).xyz;\n#endif');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uFace;uniform vec4 uMood;uniform float uT[14];varying vec3 vNow;float sg(vec2 p,vec2 a,vec2 b,float w){vec2 q=b-a,o=p-a;float t=clamp(dot(o,q)/dot(q,q),0.,1.),d=length(o-q*t)/w;return (exp(-d*d*3.)*.4+exp(-d*d*.35)*.6)*smoothstep(0.,.45,t)*smoothstep(1.,.55,t);}varying vec4 vFace;varying vec3 vRN;varying vec3 vDN;varying vec3 vNX;varying vec3 vNY;uniform sampler2D uNor;')
     .replace('#include <map_fragment>', `#include <map_fragment>
 vec3 rn=normalize(vRN);float ft=vFace.x;vec2 fe=vFace.yz;
 if(ft<.5){vec4 c=texture2D(uFace,vec2((vRest.x+.08)/.16,(.755-vRest.y)/.2));float ax=abs(vRest.x),ey=step(abs(ax-.037),.017)*step(abs(vRest.y-.694),.011),mo=step(ax,.031)*step(abs(vRest.y-.612),.011);
@@ -111,11 +111,21 @@ else if(ft<1.5){float r=length(fe)/(1.+.22*uT[2]),a=atan(fe.y,fe.x),fb=n3(vec3(a
 else if(ft<2.5){diffuseColor.rgb=mix(vec3(.76,.67,.53),vec3(.58,.40,.29),smoothstep(.55,1.,fe.x))*(1.-.12*pow(abs(fe.y),6.))*mix(1.,.16,smoothstep(.009,.024,abs(vRest.x)))*mix(.04,1.,min(1.,dot(uMood.xyz,vec3(2.5))))*(1.+uT[3]*vec3(.22,.26,.34))*mix(1.,.12,uT[11]*smoothstep(.015,.026,abs(vRest.x)));}
 else if(ft<3.5)diffuseColor.rgb=vec3(.27,.075,.065)*mix(1.,.2,smoothstep(.006,.022,abs(vRest.x)));
 else diffuseColor.rgb=vec3(.012,.009,.008);
-if(ft>1.5&&ft<3.5)diffuseColor.rgb=mix(vec3(.30,.115,.09)*diffuse,diffuseColor.rgb,min(1.,dot(uMood.xyz,vec3(4.)))); // ปากปิด: ที่เห็นผ่านรอยแยกเป็นสีริมฝีปาก`)
+if(ft>1.5&&ft<3.5)diffuseColor.rgb=mix(vec3(.30,.115,.09)*diffuse,diffuseColor.rgb,min(1.,dot(uMood.xyz,vec3(4.)))); // ปากปิด: ที่เห็นผ่านรอยแยกเป็นสีริมฝีปาก
+// เปลือกตาตอนปิด: ลายเดิมยืดตามเนื้อที่พับ จึงวาดผิวหนังตา รอยพับ และแนวขนตาใหม่ตามตำแหน่งที่หนังตาอยู่จริง (vNow, มม.)
+float lidW=0.;vec2 lidN=vec2(0.);{vec3 q=uMood.xyz;float b=min(uMood.w,1.)*max(0.,1.-dot(q,vec3(.46,.37,.98))),C=dot(q,vec3(.46,.37,.98))+b;
+if(ft<1.5&&C>.1&&vNow.z>.09){float x=abs(vNow.x)*1e3,y=vNow.y*1e3-694.,t=(x-36.8)/14.5,H=9.4*max(0.,1.-t*t*t*t),lo=dot(q,vec3(.16,.32,.34))+.16*b,up=dot(q,vec3(.30,.05,.64))+.84*b,
+ yl=-3.6+1.8*t+2.*t*t-.16*H,yc=yl+lo*H,yu=yl+(1.-up)*H,sh=smoothstep(.82,.97,C),d=y-mix(yu,yc,sh),hi=smoothstep(.5,5.,d),win=smoothstep(mix(18.5,17.,hi),mix(23.5,33.,hi),x)*(1.-smoothstep(mix(52.5,46.,hi),58.,x));lidN=vec2(sign(vNow.x)*(.10+.34*t),clamp((d-2.5)*.055,-.22,.16));
+ lidW=win*(1.-smoothstep(4.5,10.5,d))*max(smoothstep(-.3,.3,d)*smoothstep(.12,.5,up),sh*smoothstep(-4.5,-2.2,d));
+ float en=smoothstep(-1.02,-.80,t)*(1.-smoothstep(.98,1.16,t)),cr=(d-5.2*(1.-.35*t*t))/.5,ln=(d+.1)/(.42+.16*t);
+ vec3 lc=mix(vec3(.60,.285,.150),vec3(.71,.355,.196),smoothstep(-1.05,-.35,t))*(1.+.10*(n3(vec3(x*2.5,y*2.5,1.))*.5+n3(vec3(x*6.,y*6.,4.))*.5-.5))*(1.-vec3(.05,.12,.12)*exp(-d*d*.12));
+ lc*=1.-vec3(.16,.24,.25)*exp(-cr*cr)*smoothstep(-.95,-.4,t)*(1.-smoothstep(.75,1.1,t));lc*=1.-vec3(.22,.30,.30)*sh*exp(-pow((d+1.1)/.9,2.))*en;
+ diffuseColor.rgb=mix(diffuseColor.rgb,lc*diffuse,lidW);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.022,.013,.010),sh*en*.92*exp(-ln*ln));}}`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-if(ft<.5){vec4 q=texture2D(uNor,vec2((vRest.x+.08)/.16,(.755-vRest.y)/.2));vec3 o=normalize(mix(normalize(q.xyz*2.-1.),vec3(0.,.12,.99),uT[5]*.45))+vDN*.5,ex=normalize(vNX),ey=normalize(vNY);normal=normalize(mix(normal,normalize(ex*o.x+ey*o.y+cross(ex,ey)*o.z),q.a*smoothstep(.025,.075,vRest.z)*smoothstep(.12,.4,normalize(vRN).z)));}`)
+if(ft<.5){vec4 q=texture2D(uNor,vec2((vRest.x+.08)/.16,(.755-vRest.y)/.2));vec3 o=normalize(mix(normalize(q.xyz*2.-1.),vec3(0.,.12,.99),uT[5]*.45))+vDN*.5,ex=normalize(vNX),ey=normalize(vNY);normal=normalize(mix(normal,normalize(ex*o.x+ey*o.y+cross(ex,ey)*o.z),q.a*smoothstep(.025,.075,vRest.z)*smoothstep(.12,.4,normalize(vRN).z)));}
+if(lidW>0.){vec3 o=normalize(texture2D(uNor,vec2((vNow.x+.08)/.16,(.755-vNow.y)/.2)).xyz*2.-1.),ex=normalize(vNX),ey=normalize(vNY);o=normalize(mix(o,normalize(vec3(lidN,1.)),.75));normal=normalize(mix(normal,normalize(ex*o.x+ey*o.y+cross(ex,ey)*o.z),lidW));}`)
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>`)
-    .replace('#include <opaque_fragment>', `if(ft>.5&&ft<1.5){vec3 N=normalize(geometryNormal+0.),V=normalize(vViewPosition);float a=max(0.,dot(N,V)),g=length(vec2(fe.x*sign(vRest.x),fe.y)-vec2(1.5,1.9)),b=max(0.,dot(N,normalize(V+vec3(-.17,-.10,0.)))),w=smoothstep(5.2,2.6,fe.y);outgoingLight+=(vec3(1.1,1.12,1.15)*smoothstep(1.15,.75,g)+vec3(.05)*smoothstep(.9965,.9995,b)+vec3(.004)*pow(a,24.))*w;}
+    .replace('#include <opaque_fragment>', `if(ft>.5&&ft<1.5){vec3 N=normalize(geometryNormal+0.),V=normalize(vViewPosition);float a=max(0.,dot(N,V)),g=length(vec2(fe.x*sign(vRest.x),fe.y)-vec2(1.5,1.9)),b=max(0.,dot(N,normalize(V+vec3(-.17,-.10,0.)))),w=smoothstep(5.2,2.6,fe.y);outgoingLight+=(vec3(1.1,1.12,1.15)*smoothstep(1.15,.75,g)+vec3(.05)*smoothstep(.9965,.9995,b)+vec3(.004)*pow(a,24.))*w*(1.-lidW);}
 if(ft>1.5&&ft<3.5){float a=max(0.,dot(geometryNormal,normalize(normalize(vViewPosition)+vec3(.12,.3,0.))));outgoingLight+=vec3(.16)*min(1.,dot(uMood.xyz,vec3(2.5)))*pow(a,60.)*mix(1.,.1,smoothstep(.009,.022,abs(vRest.x)));}
 #include <opaque_fragment>`);
 }
