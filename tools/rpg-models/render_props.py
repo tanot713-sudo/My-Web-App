@@ -461,6 +461,33 @@ def stone_mat(name="stone", top="#56682f", lo=1.3, hi=1.62):
     return m
 
 
+def settle(h=0.1):
+    """โคนจางหายลงพื้นแทนขอบแข็ง: ทุกวัสดุโปร่งขึ้นเมื่อเข้าใกล้พื้น (ขอบขาดตามนอยส์) เห็นพื้นจริงของเกมลอดขึ้นมา · เรียกท้ายฟังก์ชันของชิ้นที่มีฐาน"""
+    for m in bpy.data.materials:
+        if not m.node_tree or "Material Output" not in m.node_tree.nodes:
+            continue
+        N, L = m.node_tree.nodes, m.node_tree.links
+        surf = N["Material Output"].inputs[0]
+        if not surf.links:
+            continue
+        old = surf.links[0].from_socket
+        geo, sep, nz, ad, rg, tr, mx = (N.new("ShaderNode" + x) for x in ("NewGeometry", "SeparateXYZ", "TexNoise", "Math", "MapRange", "BsdfTransparent", "MixShader"))
+        nz.inputs["Scale"].default_value = 0.9 / h
+        ad.operation, ad.inputs[2].default_value = "MULTIPLY_ADD", 0
+        L.new(geo.outputs["Position"], sep.inputs[0])
+        L.new(geo.outputs["Position"], nz.inputs["Vector"])
+        L.new(nz.outputs[0], ad.inputs[0])
+        ad.inputs[1].default_value = -1.6 * h
+        L.new(sep.outputs[2], ad.inputs[2])
+        L.new(ad.outputs[0], rg.inputs[0])
+        rg.interpolation_type = "SMOOTHSTEP"
+        rg.inputs[1].default_value, rg.inputs[2].default_value = -0.8 * h, 0.4 * h
+        L.new(rg.outputs[0], mx.inputs[0])
+        L.new(tr.outputs[0], mx.inputs[1])
+        L.new(old, mx.inputs[2])
+        L.new(mx.outputs[0], surf)
+
+
 def rock(x, y, r, h, m=None):
     o = ico("rock", (x, y, h * 0.35), (r, r * 0.85, h), m or stone_mat(), 5, 0.38, 1.25)
     d = o.modifiers.new("facet", "DECIMATE")  # ผิวเป็นเหลี่ยมใหญ่แบบหินแตก
@@ -1375,7 +1402,9 @@ def rib_arm(pts, radii, nrib=6, flower=0.0):
     d = np.linalg.norm(v - c, axis=2)
     t = np.clip((d / np.maximum(d.max(1, keepdims=True), 1e-5) - 0.8) / 0.2, 0, 1)
     a = o.data.color_attributes.new("col", "FLOAT_COLOR", "POINT")
-    a.data.foreach_set("color", np.c_[ramp(t.ravel(), ["#27492a", "#4d7d3c", "#86ab58"]), np.ones(n)].astype(np.float32).ravel())
+    dust = (np.clip(1 - v[:, :, 2] / 0.55, 0, 1) ** 1.5 * 0.6).ravel()[:, None]  # ฝุ่นทรายจับโคน
+    skin = ramp(t.ravel(), ["#34472c", "#5c7443", "#94a468"]) * (1 - dust) + srgb("#b2935f") * dust
+    a.data.foreach_set("color", np.c_[skin, np.ones(n)].astype(np.float32).ravel())
     ridge = (t > 0.93) & (np.arange(len(v))[:, None] % 2 == 0)
     at, out = v[ridge], unit((v - c)[ridge])
     at, out = np.repeat(at, 4, 0), np.repeat(out, 4, 0)
@@ -1393,12 +1422,15 @@ def cap_radii(r, n):
 
 
 def sand_foot(r):
-    """กองทรายกับกรวดรอบโคน"""
-    m = mat("sandm", "#c9a86c", 0.95, bump=0.3, scale=12, vary=0.12)
-    for i in range(7):
-        a = 6.283 * i / 7
-        ico("drift", (r * math.cos(a), r * 0.85 * math.sin(a), -0.01), (r * 0.8, r * 0.65, 0.05), m, 3, 0.3)
+    """กรวดกับหญ้าแห้งรอบโคน ไม่มีแผ่นทรายรอง (สีไม่มีทางเท่าพื้นในเกม) โคนจางลงพื้นด้วย settle"""
+    m = mat("dry", "#86684a", 0.95, bump=1.0, scale=2.6, vary=0.45, stretch=(0.6, 0.6, 3.0))
+    for i in range(5):
+        a = 1.26 * i + R.uniform(-0.4, 0.4)
+        q = r * R.uniform(1.1, 1.7)
+        rock(q * math.cos(a), q * 0.8 * math.sin(a), R.uniform(0.03, 0.065), R.uniform(0.02, 0.045), m)
     tuft((r * 1.1, -r * 0.6), 0.1, 16, 0.18, DRY)
+    tuft((-r * 0.9, r * 0.3), 0.08, 12, 0.14, DRY)
+    settle(0.09)
 
 
 DRY = ["#6d5a2c", "#a68d4a", "#cdb674"]
@@ -1429,6 +1461,7 @@ def sand_rock():
     rock(0.38, -0.1, 0.17, 0.13, m)
     rock(-0.3, -0.16, 0.11, 0.09, m)
     tuft((-0.2, 0.2), 0.12, 20, 0.2, DRY)
+    settle(0.07)
 
 
 def dry_grass():
@@ -1646,6 +1679,7 @@ def mtn_red_a():  # หมู่ยอดสูงเป็นชั้น
     for q in ((0, 0.35, 1.25, 5.4), (-1.45, 0.1, 0.95, 3.6), (1.4, 0.05, 1.0, 3.0), (0.5, -0.8, 0.72, 1.7), (-0.75, -0.85, 0.6, 1.1)):
         mesa(*q)
     red_foot(2.3, 1.35)
+    settle(0.32)
 
 
 def mtn_red_b():  # โต๊ะหินกว้างกับเสาแยกข้าง
@@ -1654,6 +1688,7 @@ def mtn_red_b():  # โต๊ะหินกว้างกับเสาแย
     mesa(0.75, -0.95, 0.6, 1.2)
     mesa(-1.6, -0.75, 0.55, 0.9)
     red_foot(2.45, 1.45)
+    settle(0.32)
 
 
 def hoodoo():  # เสาหินหมวก: คอคอดรับแผ่นหินแข็ง
@@ -1662,6 +1697,7 @@ def hoodoo():  # เสาหินหมวก: คอคอดรับแผ�
     mesa(0.46, -0.08, 0.24, 0.72, taper=0.35, step=0.16, over=0.1)
     rock(-0.42, -0.14, 0.17, 0.13, red_stone())
     tuft((-0.22, -0.32), 0.12, 22, 0.24, RED_DRY)
+    settle(0.12)
 
 
 def adenium(tall):
@@ -1679,6 +1715,7 @@ def adenium(tall):
     for a in (0.6, 2.4, 4.4):
         rock(math.cos(a) * 0.36, math.sin(a) * 0.26, 0.11, 0.08, red_stone())
     tuft((0.28, -0.22), 0.1, 18, 0.18, RED_DRY)
+    settle(0.08)
 
 
 def adenium_a():
@@ -1700,6 +1737,7 @@ def thorn():  # พุ่มหนามแห้ง
             q = p[1].lerp(p[2], k / 3)
             tube("twig", [q, q + Vector((R.uniform(-0.14, 0.14), R.uniform(-0.1, 0.1), 0.1)), q + Vector((R.uniform(-0.24, 0.24), R.uniform(-0.18, 0.18), R.uniform(0.08, 0.26)))], [0.011, 0.008, 0.002], m, 5)
     tuft((0.1, -0.12), 0.16, 22, 0.2, RED_DRY)
+    settle(0.05)
 
 
 def red_rock():
@@ -1708,6 +1746,7 @@ def red_rock():
     rock(0.37, -0.1, 0.18, 0.14, m)
     rock(-0.3, -0.15, 0.12, 0.09, m)
     tuft((-0.2, 0.2), 0.1, 16, 0.2, RED_DRY)
+    settle(0.07)
 
 
 def red_grass():
@@ -1780,6 +1819,7 @@ def mtn_fire_a():  # กรวยภูเขาไฟ ลาวาไหลส�
     for q in ((-1.75, -0.1, 0.7, 1.7), (1.8, -0.15, 0.72, 1.35), (0.95, -0.95, 0.5, 0.75)):
         crag(*q, basalt_mat())
     ash_foot(2.4, 1.4)
+    settle(0.3)
 
 
 def columns(cx, cy, n, r, h, spread=1.0, lean=0.0):
@@ -1812,12 +1852,14 @@ def mtn_fire_b():  # หน้าผาเสาบะซอลต์
     columns(1.5, 0, 4, 0.2, 2.1)
     columns(0.55, -0.85, 3, 0.17, 1.0)
     ash_foot(2.4, 1.35)
+    settle(0.3)
 
 
 def basalt_a():
     columns(0, 0.05, 3, 0.12, 1.15)
     rock(0.5, -0.16, 0.16, 0.12, basalt_mat())
     rock(-0.46, -0.2, 0.13, 0.1, basalt_mat())
+    settle(0.12)
 
 
 def ember_rock():
@@ -1837,6 +1879,7 @@ def ember_rock():
 
         grid_rock("ember", x, y, -0.02, rad, 70, 150, glow_mat(), col)
     rock(0.14, -0.36, 0.1, 0.07, basalt_mat())
+    settle(0.08)
 
 
 def burnt_tree():
@@ -1857,6 +1900,7 @@ def burnt_tree():
             o.data.materials[0] = m
     for a in (0.5, 2.2, 3.9, 5.3):
         rock(math.cos(a) * 0.4, math.sin(a) * 0.3, 0.12, 0.08, basalt_mat())
+    settle(0.1)
 
 
 def fire_lily():
@@ -1877,6 +1921,7 @@ def ash_rock():
     rock(0, 0, 0.3, 0.22, m)
     rock(0.33, -0.08, 0.17, 0.13, m)
     rock(-0.27, -0.14, 0.12, 0.08, m)
+    settle(0.07)
 
 
 def cells(p, w, d, cell, seed, bend=0.0):
