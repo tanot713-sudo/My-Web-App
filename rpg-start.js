@@ -5,7 +5,7 @@
   const S = root.RpgSave, RT = root.RpgText.T;
   const CLS = (id) => (root.RpgContent.DATA.cls[id] || {})[root.RpgContent.lang()] || ""; // ชื่ออาชีพตามภาษาตอนวาด
   const GAME_SCRIPTS = ["vendor/phaser/phaser.min.js", "rpg-core.js", "rpg-story.js", "rpg-quests.js", "rpg-art.js", "rpg-window.js", "rpg-novel.js", "rpg-ui.js", "rpg-yant.js",
-    "rpg-path.js", "rpg-scroll.js", "rpg-school.js", "rpg-palette.js", "rpg-sprites.js", "rpg-fx.js", "rpg-sfx.js", "rpg-ground.js", "rpg-main.js"];
+    "rpg-path.js", "rpg-scroll.js", "rpg-school.js", "rpg-palette.js", "rpg-sprites.js", "rpg-fx.js", "rpg-sfx.js", "rpg-ground.js", "rpg-town.js", "rpg-main.js"];
 
   root.TANOT_NO_RELOAD_BAR = true; // หน้านี้จัดการ "มีเซฟใหม่จากเครื่องอื่น" เอง
   root.OME_PAGE_LIVE_LANG = true;
