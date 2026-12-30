@@ -219,6 +219,16 @@ const GRIP = [.0415, -.08, -.004, .8]; // แกนด้ามในกำม�
 /* หมุนตัวแบบคนจริง (เทียบคลิป): หัวหันนำ อกตาม สะโพกกับเท้าตามหลังสุด · ความเร็วไล่ตาม [สะโพก, อก, หัว] (ต่อวินาที), มุมนำมากสุด [อกจากสะโพก, หัวจากอก] (องศา), เร่งกี่เท่าตอนกำลังตี (จังหวะโดนลูกต้องตรง) */
 export const TURN = { k: [13, 17, 26], max: [28, 42], hit: 3 };
 const turnTo = (d) => ((d + 540) % 360 + 360) % 360 - 180;
+/* ชายกางเกงขายาวในรูปชุดขาดเป็นหยัก → ครอบด้วยปลอกผ้าสีเดียวกันรอบหน้าแข้ง วัดขนาดจากตาข่ายชุดเอง · HEM = [เริ่ม, จบ (ม. ใต้ข้อเข่า), เผื่อรอบขา (ม.)] */
+const HEM = [.27, .39, .004];
+function hem(a, g, color) {
+  const P = g.attributes.position, S = 20, Y = 6;
+  [['l', 1], ['r', -1]].forEach(([k, l]) => {
+    const L = []; for (let i = 0; i < P.count; i++) { const y = -.47 - P.getY(i); if (P.getX(i) * l > 0 && y > HEM[0] - .02 && y < HEM[0] + .06) L.push([P.getX(i) - a.leg[k].th.position.x, P.getZ(i)]); }
+    const lo = [0, 1].map((q) => Math.min(...L.map((v) => v[q]))), hi = [0, 1].map((q) => Math.max(...L.map((v) => v[q]))), c = [0, 1].map((q) => (lo[q] + hi[q]) / 2), r = [0, 1].map((q) => (hi[q] - lo[q]) / 2 + HEM[2]);
+    const t = new T.CylinderGeometry(.86, 1, HEM[1] - HEM[0], S, Y, true); t.scale(r[0], 1, r[1]); t.translate(c[0], -(HEM[0] + HEM[1]) / 2, c[1]); const m = new T.Mesh(t, new T.MeshStandardMaterial({ color, roughness: .85, side: T.DoubleSide })); m.castShadow = m.receiveShadow = true; a.leg[k].kn.add(m);
+  });
+}
 export class Athlete {
   /** o: { f (หญิง), wear (ชื่อชุด), main, base (สีทีม/สีพื้น), skin, hair, gloves, tool:'tennis|badminton|tt', fist, face (เลขคน 1, 2 = มีสีหน้า ต้อง faceReady ก่อน), helmet, cap, capKind, brim, band, shoe, size · kit/shorts = ย้อมชุดเดิม }
       ร่าง + เปลือกชุดหุ้มกระดูก (sport-human.js) · กลุ่มข้างล่างคือกระดูก · ของแข็ง (หมวก เข็มขัด ไม้) เกาะกระดูกตรงๆ */
@@ -240,7 +250,7 @@ export class Athlete {
     let sk = null; const skinned = (g, m) => { const x = new T.SkinnedMesh(g.hi || g, m); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; if (g.hi) x.userData.lod = g; this.tilt.add(x); x.bind(sk || (sk = new T.Skeleton(bones, rest)), new T.Matrix4()); return x; };
     if (hasGlb(o)) { this.glb = new Twist(this, bones, rest); const G = buildGlb(o).map((q) => { const m = skinned(q.g, q.m); if (q.face) this.face = new BoxFace(m, o.face); return [q.arm, m]; }); this.arms = G.filter((q) => q[0]).map((q) => q[1]); if (o.gloves && !ownGlove(o)) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } } else {
     if (o.face && hasFace(o.f)) this.face = new Face(skinned(geo('face' + key, () => faceGeo(buildHuman(o), o.f)), faceMat(o.f, o.face)), o.face); else skinned(geo('body' + key, () => buildHuman(o)), bodyMat(o.f)); const sh = geo('wear' + key, () => buildShell(o)); skinned(sh, bodyMat(o.wear)).castShadow = false; if (sh.skirt) skinned(sh.skirt, bodyMat(o.wear));
-    if (o.gloves) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } if (o.shoe) { shoe(this.leg.l.ft, 1, o.shoe, o); shoe(this.leg.r.ft, -1, o.shoe, o); }
+    if (o.gloves) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } if (o.shoe) { shoe(this.leg.l.ft, 1, o.shoe, o); shoe(this.leg.r.ft, -1, o.shoe, o); } if (o.hem) hem(this, sh.hi || sh, o.hem);
     if (o.f && o.helmet !== 'full') pony(this.head, o.hair, !o.helmet && !o.cap); if (!o.f && !o.helmet && !o.cap) crop(this.head, o.hair, !!o.band); if (o.helmet) hat(this.head, 'guard', o.helmet, o.f); if (o.cap) hat(this.head, o.capKind || 'cap', o.cap, o.f, o.brim);
     if (o.band) hat(this.head, o.band === '#f2b705' ? 'mongkhon' : 'band', o.band, o.f);
     }

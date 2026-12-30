@@ -22,6 +22,7 @@ const TW = 6, T0 = .02, T1 = .27; // เริ่ม/จบการบิด �
 /* ท่อนแขนขวาเสริม (ลำดับ 36–38): พลิกตามมือทีละส่วนจากใต้ศอกถึงข้อมือ (k[0] ของท่า) ผิวจึงไม่บีบเป็นเกลียวที่ข้อมือ */
 const FW = 3, F0 = .33, F1 = .53;
 const SH = [.06, .17]; // ต้นแขนใต้หัวไหล่ถอนน้ำหนักจากลำตัวจนเกาะแขนเต็มที่ (จาก, ถึง ม.)
+const BONY = [.04, .42, .36]; // แขนเปล่า (นักมวย): ปุ่มกระดูกศอกโผล่ตามการงอ [ดันออกหลัง (ม.), สอบด้านข้าง, สอบตามแขน] · เหยียดแขน = 0 ทั้งหมด
 const E = [.19, .26, .3, .37], EB = [.22, .285, .275, .33], TIP = [.04, .02, .9], BACK = .018, ARM = { 4: 0, 5: 0, 18: 0, 7: 1, 8: 1, 19: 1 }, ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 /* แขนเสื้อในไฟล์ยาวเกือบถึงศอก (.223 ม.) → ร่นชายขึ้นตามแนวแขนให้เท่ารูปต้นแบบ ศอกจึงงอพ้นผ้า · [เริ่มร่น, ชายเดิม, ชายใหม่] */
 const HEM = [.09, .223, .184];
@@ -132,7 +133,7 @@ export class Twist {
       o.x.forEach((b, k) => b.quaternion.setFromAxisAngle(o.d, t * o.l * k / TW).premultiply(S).multiply(o.z)); o.half.quaternion.identity().slerp(S, .5).multiply(o.h);
       const g = ss(-.7, .5, e.y), hi = ss(.45, .95, e.y); o.aim = [e.x * o.l, e.y, e.z, t]; this.mix.forEach(([L, out]) => mix(out, L.at, h, e.x * o.l, e, t)); o.half.scale.setScalar(1 + FULL * g); o.x.forEach((b, k) => { b.scale.x = b.scale.z = 1 + THICK[k] * g; }); [o.half, ...o.x].forEach((b, k) => { const r = RISE[k] * g + HIGH[k] * hi; b.position.x -= r * e.y * e.x; b.position.y += r * (1 - e.y * e.y); b.position.z -= r * e.y * e.z; });
       const pu = ss(-.55, .6, e.y) * (1 - PIT.fwd * e.z * e.z); o.pit.quaternion.copy(o.z); o.pit.position.set(o.p.x + o.l * PIT.up[0] * pu, o.p.y + PIT.up[1] * pu, o.p.z + PIT.z * e.z);
-      const [m, el] = o.el; el.rotation.z = -o.l * CARRY * u; m.quaternion.identity().slerp(el.quaternion, .5); const v = -el.rotation.x / 2, k = -Math.min(TIP[1], TIP[0] * (1 / Math.cos(v) - 1)); m.scale.y = 1 - TIP[2] * Math.sin(v); m.position.set(0, el.position.y - k * Math.sin(v), -k * Math.cos(v)); const j = BACK * Math.sin(v); o.b.quaternion.copy(m.quaternion); o.b.position.set(0, el.position.y - j * Math.sin(v), -j * Math.cos(v));
+      const [m, el] = o.el; el.rotation.z = -o.l * CARRY * u; m.quaternion.identity().slerp(el.quaternion, .5); const v = -el.rotation.x / 2, k = -Math.min(TIP[1], TIP[0] * (1 / Math.cos(v) - 1)); m.scale.y = 1 - TIP[2] * Math.sin(v); m.position.set(0, el.position.y - k * Math.sin(v), -k * Math.cos(v)); const sv = Math.sin(v), j = (this.bare ? BONY[0] : BACK) * sv; o.b.quaternion.copy(m.quaternion); if (this.bare) o.b.scale.set(1 - BONY[1] * sv, 1 - BONY[2] * sv, 1); o.b.position.set(0, el.position.y - j * Math.sin(v), -j * Math.cos(v));
     });
     this.hem.forEach(([b, th, l]) => { e.set(0, -1, 0).applyQuaternion(th.quaternion); const k = 1 - SLIM[0] * ss(SLIM[1], SLIM[2], Math.acos(Math.max(-1, Math.min(1, -e.y)))); b.scale.set(k, 1, k); b.position.set(l * SLIM[3] * (1 - k), 0, SLIM[4] * (1 - k)); });
     this.f.forEach((b, k) => { b.rotation.y = this.hand.rotation.y * (k + 1) / FW; });
@@ -322,6 +323,14 @@ function scapula(g, at) {
   at.forEach((e, k) => { const h = high(Math.acos(Math.max(-1, Math.min(1, -e[1]))) * 180 / Math.PI), f = tilt(h, face(h)); zone.forEach((i) => { const s = Q[i * 3] > 0 ? 0 : 1, D = M.position[k * 2 + s].array, E = M.normal[k * 2 + s].array; for (let q = i * 3; q < i * 3 + 3; q++) { D[q] += N0[q] * (h[i] - h0[i]); E[q] = f[q] - t0[q]; } }); });
   zone.forEach((i) => { for (let q = i * 3; q < i * 3 + 3; q++) { P.array[q] = Q[q] + N0[q] * h0[i]; N.array[q] = t0[q]; } });
 }
+/* ขอบคอของลำตัวต่อกับหัว (คนละตาข่าย) → รูปแก้ตอนยกแขนต้องเป็น 0 ที่ขอบ ไม่งั้นผิวแยกจากคอ · NECK = ระยะที่ค่อยๆ ปล่อย (ม.) */
+const NECK = .06;
+function neckRim(g) {
+  const P = g.attributes.position, I = g.index.array, id = welds(P), E = new Map(), at = [];
+  for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) { const a = I[t + k], b = I[t + (k + 1) % 3], e = Math.min(id[a], id[b]) * P.count + Math.max(id[a], id[b]), q = E.get(e); if (q) q[2]++; else E.set(e, [a, b, 1]); }
+  E.forEach(([a, b, c]) => { if (c === 1 && P.getY(a) > .48 && Math.abs(P.getX(a)) < .12) at.push([a, b].map((i) => new T.Vector3().fromBufferAttribute(P, i))); }); const p = new T.Vector3(), q = new T.Vector3(), line = new T.Line3();
+  return (x, y, z) => { if (y < .4 || Math.abs(x) > .2) return 1; let d = NECK; p.set(x, y, z); at.forEach(([a, b]) => { line.set(a, b).closestPointToPoint(p, true, q); d = Math.min(d, q.distanceTo(p)); }); return ss(0, NECK, d); };
+}
 export function puff(a, meshes) {
   a.glb.bare = meshes.some((m) => !(m.userData.lod.hi.attributes.pull.getX(0) > 0)); // ไม่มีเสื้อ = ไหล่ยกเพิ่มได้ (ผ้าจะพองเข้าหาคอ)
   const todo = []; meshes.forEach((m) => { const L = m.userData.lod; if (!L.hi.morphAttributes.position) todo.push({ g: L.hi, lo: L.lo, m }); const S = L.hi.attributes.pull.getX(0) > 0 ? CLOTH : BARE; let x = a.glb.mix.find((x) => x[0] === S); if (!x) a.glb.mix.push(x = [S, new Array(S.p.length * 2).fill(0)]); m.morphTargetInfluences = x[1]; });
@@ -365,10 +374,11 @@ export function puff(a, meshes) {
       use.forEach((j) => { zone[j] *= amt; if (zone[j]) K[j] = 1; }); for (let r = 0; r < OPEN[5]; r++) { relax(zone, .6); relax(zone, -.62); } } }
     if (!bare) { a.arm.L.up.getWorldPosition(o); a.arm.L.el.getWorldPosition(u).sub(o).normalize(); const f = ss(FLAT[0], FLAT[1], u.z); M.fromArray(Q, 16); if (f) use.forEach((j) => { const i = rep[j], x = Math.abs(P.getX(i)), y = P.getY(i); v.fromBufferAttribute(P, i).applyMatrix4(M); const m = ss(.03, .08, x), h = m * f * ss(-.02, .04, P.getZ(i)) * (1 - ss(FLAT[2], FLAT[3], x)), c = m * f * ss(.42, .47, y) * (1 - ss(FLAT[4], FLAT[5], x)); if (!h && !c) return; X[j * 3] += (v.x - X[j * 3]) * c; X[j * 3 + 1] += (v.y - X[j * 3 + 1]) * Math.max(h, c); X[j * 3 + 2] += (v.z - X[j * 3 + 2]) * c; K[j] = 1; }); }
     const D = new Float32Array(N * 3); for (let j = 0; j < N; j++) { if (!K[j]) continue; A.elements = inv[j]; v.set(X[j * 3] - X0[j * 3], X[j * 3 + 1] - X0[j * 3 + 1], X[j * 3 + 2] - X0[j * 3 + 2]).applyMatrix3(A).toArray(D, j * 3); } return D; });
+    if (bare) { const rim = neckRim(g); Ds.forEach((D) => { for (let j = 0; j < N; j++) { const f = rim(P.getX(rep[j]), P.getY(rep[j]), P.getZ(rep[j])); D[j * 3] *= f; D[j * 3 + 1] *= f; D[j * 3 + 2] *= f; } }); }
     const put = (g, Ds) => { const P = g.attributes.position; g.morphAttributes.position = Ds.flatMap((D) => [1, -1].map((l) => { const E = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) if (P.getX(i) * l > 0) for (let k = 0; k < 3; k++) E[i * 3 + k] = D(i, k); return new T.BufferAttribute(E, 3); })); g.morphTargetsRelative = true; };
     put(g, Ds.map((D) => (i, k) => D[id[i] * 3 + k])); if (bare) { muscle(g, .02, true, mats); soften(g, mats); scapula(g, L0.at); } if (lo === g) return;
-    const L = lo.attributes.position, near = [], Fs = Ds.map(() => new Float32Array(L.count * 3)); for (let j = 0; j < N; j++) if (Math.abs(P.getX(rep[j])) > .05 && P.getY(rep[j]) > .2) near.push(j); // แบบหยาบจุดห่างเกินกว่าจะวัดขอบ → เฉลี่ยระยะขยับจากจุดของแบบละเอียดในรัศมี 2.5 ซม.
-    for (let i = 0; i < L.count; i++) { const x = L.getX(i), y = L.getY(i), z = L.getZ(i); if (Math.abs(x) < .05 || y < .2) continue; let m = 0; near.forEach((j) => { const q = rep[j], d = (P.getX(q) - x) ** 2 + (P.getY(q) - y) ** 2 + (P.getZ(q) - z) ** 2; if (d > .000625) return; const f = 1 / (d + 1e-5); m += f; Fs.forEach((F, q) => { for (let k = 0; k < 3; k++) F[i * 3 + k] += Ds[q][j * 3 + k] * f; }); }); if (m) Fs.forEach((F) => { for (let k = 0; k < 3; k++) F[i * 3 + k] /= m; }); }
+    const L = lo.attributes.position, near = [], Fs = Ds.map(() => new Float32Array(L.count * 3)), rimLo = bare && neckRim(lo); for (let j = 0; j < N; j++) if (Math.abs(P.getX(rep[j])) > .05 && P.getY(rep[j]) > .2) near.push(j); // แบบหยาบจุดห่างเกินกว่าจะวัดขอบ → เฉลี่ยระยะขยับจากจุดของแบบละเอียดในรัศมี 2.5 ซม.
+    for (let i = 0; i < L.count; i++) { const x = L.getX(i), y = L.getY(i), z = L.getZ(i); if (Math.abs(x) < .05 || y < .2) continue; let m = 0; near.forEach((j) => { const q = rep[j], d = (P.getX(q) - x) ** 2 + (P.getY(q) - y) ** 2 + (P.getZ(q) - z) ** 2; if (d > .000625) return; const f = 1 / (d + 1e-5); m += f; Fs.forEach((F, q) => { for (let k = 0; k < 3; k++) F[i * 3 + k] += Ds[q][j * 3 + k] * f; }); }); if (bare) m /= rimLo(x, y, z); if (m) Fs.forEach((F) => { for (let k = 0; k < 3; k++) F[i * 3 + k] = m < 1e9 ? F[i * 3 + k] / m : 0; }); }
     put(lo, Fs.map((F) => (i, k) => F[i * 3 + k])); if (bare) { muscle(lo, .02, false, mats); soften(lo, mats); scapula(lo, L0.at); }
   });
 }
