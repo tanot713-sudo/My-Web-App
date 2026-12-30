@@ -56,6 +56,7 @@
 .tx-sim-row .gain{color:var(--ome-ok-ink);font-weight:600}
 .tx-page .table td.pick{font-weight:700}
 .tx-page .table tr.pick td{background:var(--ome-accent-soft)}
+.tx-page .field > .segmented{align-self:flex-start;max-width:100%}
 </style>
 </head>
 <body data-layout="tool">
@@ -73,6 +74,8 @@
   <div class="tabs" role="tablist" id="txTabs" style="margin-top:var(--ome-sp-4)">
     <button class="tab" role="tab" type="button" data-tab="calc" aria-selected="true" data-i18n="tabCalc">รายได้และลดหย่อน</button>
     <button class="tab" role="tab" type="button" data-tab="sim" aria-selected="false" data-i18n="tabSim">ถ้าซื้อเพิ่ม</button>
+    <button class="tab" role="tab" type="button" data-tab="net" aria-selected="false" data-i18n="tabNet">เงินเดือนสุทธิ</button>
+    <button class="tab" role="tab" type="button" data-tab="biz" aria-selected="false" data-i18n="tabBiz">VAT / หัก ณ ที่จ่าย</button>
   </div>
 
   <section class="tx-grid" data-panel="calc" role="tabpanel">
@@ -118,6 +121,51 @@
       <div class="kpi-grid" id="txSimKpi"></div>
       <div class="card"><div class="kv" id="txSimKv"></div></div>
     </div>
+  </section>
+
+  <section class="tx-grid" data-panel="net" role="tabpanel" hidden>
+    <div class="card" id="txnForm">
+      <h2 data-i18n="cardSalary">เงินเดือน</h2>
+      <div class="field"><label for="txn_salary"><span data-i18n="n_salary">เงินเดือนต่อเดือน</span></label>
+        <input id="txn_salary" type="number" min="0" step="any" inputmode="decimal"></div>
+      <div class="field"><label data-i18n="n_sso">ประกันสังคม ม.33</label>
+        <div class="segmented" id="txnSso" role="group" aria-label="ประกันสังคม ม.33" data-i18n-attr="aria-label:n_sso">
+          <button type="button" data-sso="1" data-i18n="ssoOn">หัก</button>
+          <button type="button" data-sso="0" data-i18n="ssoOff">ไม่หัก</button>
+        </div></div>
+      <div class="field"><label data-i18n="n_ded">ลดหย่อนที่ใช้คิดภาษี</label>
+        <div class="segmented" id="txnDed" role="group" aria-label="ลดหย่อนที่ใช้คิดภาษี" data-i18n-attr="aria-label:n_ded">
+          <button type="button" data-ded="filled" data-i18n="dedFilled">ตามที่กรอก</button>
+          <button type="button" data-ded="basic" data-i18n="dedBasic">ส่วนตัวเท่านั้น</button>
+        </div></div>
+    </div>
+    <div class="card"><h2 data-i18n="cardSummary">สรุปการคำนวณ</h2><div class="kv" id="txnKv"></div></div>
+  </section>
+
+  <section class="tx-grid" data-panel="biz" role="tabpanel" hidden>
+    <div class="card" id="txbForm">
+      <h2 data-i18n="cardBiz">รายการจ่าย</h2>
+      <div class="field"><label for="txb_amount" data-i18n="b_amount">ยอดเงิน</label>
+        <input id="txb_amount" data-biz="amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></div>
+      <div class="field"><label data-i18n="b_vat">VAT ของยอดนี้</label>
+        <div class="segmented" id="txbVat" role="group" aria-label="VAT ของยอดนี้" data-i18n-attr="aria-label:b_vat">
+          <button type="button" data-vat="add" data-i18n="vatAdd">ก่อน VAT</button>
+          <button type="button" data-vat="incl" data-i18n="vatIncl">รวม VAT</button>
+          <button type="button" data-vat="none" data-i18n="vatNone">ไม่มี VAT</button>
+        </div></div>
+      <div class="field"><label for="txb_type" data-i18n="b_type">ประเภทเงินได้</label><select id="txb_type" data-biz="type"></select></div>
+      <div class="field"><label data-i18n="b_ewht">วิธีนำส่งภาษีหัก ณ ที่จ่าย</label>
+        <div class="segmented" id="txbEwht" role="group" aria-label="วิธีนำส่งภาษีหัก ณ ที่จ่าย" data-i18n-attr="aria-label:b_ewht">
+          <button type="button" data-ewht="0" data-i18n="ewhtNo">ปกติ</button>
+          <button type="button" data-ewht="1">e-Withholding Tax</button>
+        </div></div>
+      <div class="frow">
+        <div class="field"><label for="txb_contract" data-i18n="b_contract">มูลค่าสัญญาก่อน VAT</label>
+          <input id="txb_contract" data-biz="contract" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div class="field"><label for="txb_date" data-i18n="b_date">วันที่จ่าย</label><input id="txb_date" type="date"></div>
+      </div>
+    </div>
+    <div class="card"><h2 data-i18n="cardSummary">สรุปการคำนวณ</h2><div class="kv" id="txbKv"></div></div>
   </section>
 </main>
 
