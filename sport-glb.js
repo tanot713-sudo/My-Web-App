@@ -4,7 +4,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { A36, SX } from './sport-human.js';
-import { boxFaceReady, boxHead, faceShader } from './sport-boxface.js';
+import { boxFaceReady, boxHead, faceShader, wisps, TUNE } from './sport-boxface.js';
 
 /* ชุดที่มีโมเดล Blender แล้ว: ชื่อชุด → [ร่าง, ชุด] · ชุดที่ไม่อยู่ในนี้ใช้ร่างเดิม */
 const SETS = Object.fromEntries('football-m badminton-m table-tennis-m tennis-m'.split(' ').map((k) => [k, ['athlete-m', 'kit-' + k]]));
@@ -387,7 +387,7 @@ export function buildGlb(o) {
   };
   const box = !!K.m.glove; make(B, 'skin', (n) => (n === 'head' && !box) || (/^body-/.test(n) && !K.hide.includes(n)), mat(box ? 'skinb' : 'skin', B.tex.head, o.skin, ''));
   if (box) { const g = geos.boxhead || (geos.boxhead = boxHead(part(B.m.head, [0, 0], -.006), 3)); out.push({ g: { hi: g, lo: g }, m: mat('face', B.tex.head, o.skin, '', o.face || 0), face: true }); }
-  make(B, 'hair', (n) => n === 'hair', mat(box ? 'hairb' : 'hair', B.tex.hair, o.hair, ''));
+  make(B, 'hair', (n) => n === 'hair', mat(box ? 'hairb' : 'hair', B.tex.hair, o.hair, '')); if (box && TUNE.wisp) { const g = out[out.length - 1].g; [...new Set([g.hi, g.lo])].forEach((q) => wisps(q, true)); }
   make(K, 'cloth', (n) => /^(shirt|collar|shorts|sock|swim|band)$/.test(n), mat(K.m.glove ? 'satin' : 'cloth', K.tex.shirt || K.tex.swim || K.tex.shorts, o.main, o.base));
   if (K.m.glove && o.gloves) make(K, 'glove', (n) => n === 'glove', mat('glove', K.tex.glove, o.gloves, '#f3f1ea'));
   if (K.m.shoe) make(K, 'shoe', (n) => n === 'shoe', mat('shoe', K.tex.shoe, '', '')); if (K.m.sole) make(K, 'fixed', (n) => /^(sole|lace)$/.test(n), dark);
