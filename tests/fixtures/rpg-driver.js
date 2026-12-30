@@ -8,6 +8,7 @@
   performance.now = () => perf;
   Math.random = () => 0.5; // ไม่คริ ไม่สุ่มหลบ
   window.RpgCore.setRng(() => 0.99); // ไม่ติดสถานะ (เลือดออก/ไฟลุก)
+  window.RpgCore.weatherMods = () => ({ aggro: 1, xp: 1 }); // ฝน/หมอกตามนาฬิกาจริงลดระยะเห็นของมอน ผลเทสต์จึงไม่นิ่ง
   let sounds = 0;
   for (const S of [window.AudioScheduledSourceNode.prototype, window.AudioBufferSourceNode.prototype]) { // buffer source มี start ของตัวเอง
     const start = S.start; S.start = function (...a) { sounds++; return start.apply(this, a); };

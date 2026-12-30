@@ -1650,7 +1650,736 @@ def flame():
         tube("flame", pts, [max(0.004, r * math.sin(math.pi * (0.16 + 0.84 * t) ** 0.62) * 1.05) for t in z], mat("fire" + c, c, 1, vary=0.1, emit=0.75), 14, rough=0)
 
 
+# ---------- หมู่บ้าน ----------
+def turn(deg):
+    """หันทั้งชิ้นรอบแกนตั้ง (45 = หน้าไปขวาล่าง, -45 = หน้าไปซ้ายล่างของจอ)"""
+    q = Matrix.Rotation(math.radians(deg), 4, "Z")
+    bpy.context.view_layer.update()  # location ที่เพิ่งตั้งต้องเข้า matrix_world ก่อน
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH":
+            o.matrix_world = q @ o.matrix_world
+
+
+def lathe(name, at, prof, material, sides=28):
+    """ของกลึงรอบแกนตั้ง: prof = (รัศมี, สูง) จากล่างขึ้นบน"""
+    x, y, z = at
+    V = [(x + r * math.cos(2 * math.pi * k / sides), y + r * math.sin(2 * math.pi * k / sides), z + h) for r, h in prof for k in range(sides)]
+    F = [[i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k] for i in range(len(prof) - 1) for k in range(sides)]
+    o = mesh(name, V, F, material, smooth=True)
+    o.modifiers.new("e", "EDGE_SPLIT").split_angle = math.radians(55)
+    return o
+
+
+def drape(name, nu, nv, f, material, thick=0.015):
+    """ผืนผ้า: f(u, v) → จุด, u v = 0–1"""
+    V = [f(i / nu, j / nv) for j in range(nv + 1) for i in range(nu + 1)]
+    F = [[j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i] for j in range(nv) for i in range(nu)]
+    o = mesh(name, V, F, material, smooth=True)
+    o.modifiers.new("s", "SOLIDIFY").thickness = thick
+    return o
+
+
+def lotus(at, r, h, n, material, tip=1.12):
+    """กลีบบัวหงายรอบฐาน"""
+    for k in range(n):
+        a = 2 * math.pi * (k + 0.5) / n
+        u, w = np.array([math.cos(a), math.sin(a), 0]), 2.4 * r / n
+        tube("lotus", [np.array(at) + u * r * 0.86, np.array(at) + u * r * 1.05 + [0, 0, h * 0.5], np.array(at) + u * r * tip + [0, 0, h]], [w, w * 0.95, 0.008], material, 8, rough=0)
+
+
+def cloth(hexa):
+    return mat("cloth" + hexa, hexa, 0.8, vary=0.15)
+
+
+def khom(at, s=1.0):
+    """โคมผ้าแขวน ขอบทอง พู่แดง: at = จุดแขวน"""
+    x, y, z = at
+    gold = wood("gold")
+    beam((x, y, z), (x, y, z - 0.12 * s), 0.014, wood("dark"))
+    lathe("khom", (x, y, z - 0.46 * s), [(0.09 * s, 0), (0.15 * s, 0.07 * s), (0.17 * s, 0.17 * s), (0.14 * s, 0.28 * s), (0.08 * s, 0.33 * s)], mat("khom", "#ffb861", 0.7, vary=0.15, emit=1.3), 8)
+    for h, r in ((0.0, 0.1), (0.33, 0.09)):
+        lathe("khom_r", (x, y, z - (0.48 - h) * s), [(0, 0), (r * s, 0), (r * s, 0.035 * s), (0, 0.035 * s)], gold, 12)
+    for k in range(8):  # โครงไม้ตามเหลี่ยม
+        a = 2 * math.pi * k / 8
+        p = [(x + math.cos(a) * r * s, y + math.sin(a) * r * s, z - (0.46 - h) * s) for r, h in ((0.095, 0), (0.156, 0.07), (0.176, 0.17), (0.146, 0.28), (0.085, 0.33))]
+        tube("rib", p, [0.009 * s] * 5, gold, 5, rough=0)
+    tube("tassel", [(x, y, z - 0.48 * s), (x, y, z - 0.6 * s), (x, y, z - 0.74 * s)], [0.012 * s, 0.035 * s, 0.022 * s], cloth("#a3261e"), 8, rough=0)
+
+
+def garland(pts, r=0.03, hexes=("#ffc53a", "#fff4dc")):
+    """มาลัยดอกไม้ตามเส้น"""
+    pts = [Vector(p) for p in pts]
+    for a, b in pairwise(pts):
+        n = max(1, round((b - a).length / (r * 1.5)))
+        for i in range(n):
+            ico("bloom", a.lerp(b, i / n), (r, r, r), cloth(hexes[(i // 2) % len(hexes)]), 2, 0.3, 3)
+
+
+def small_roof(hw, run, z, drop, hexes=("#7c2f1c", "#a8472a", "#c8683c")):
+    """หลังคาจั่วกระเบื้องเล็กตามแกน x: hw = ครึ่งยาว run = ยื่นข้างละ z = สัน drop = ลดลงถึงชายคา"""
+    teak, dark, gold = wood("teak"), wood("dark"), wood("gold")
+    g, V, F, C, cols = rng(), [], [], [], [srgb(c) for c in hexes]
+    rows, n = max(4, round(run / 0.085)), round(hw * 2 / 0.127)
+    for sg in (-1, 1):
+        for i in range(rows):
+            for k in range(n):
+                x, j = -hw + 2 * hw * (k + 0.5 * (i % 2) + 0.25) / n, len(V)
+                (ya, za), (yb, zb) = ((run * (0.86 * t + 0.14 * t * t), z - drop * (1.28 * t - 0.28 * t * t)) for t in (i / rows, (i + 1.3) / rows))
+                c = cols[g.integers(3)] * g.uniform(0.8, 1.15)
+                V += [(x - 0.06, sg * ya, za), (x + 0.06, sg * ya, za), (x + 0.06, sg * yb, zb + 0.03), (x, sg * (yb + 0.03), zb + 0.01), (x - 0.06, sg * yb, zb + 0.03)]
+                F += [[j, j + 1, j + 2], [j, j + 2, j + 3], [j, j + 3, j + 4]]
+                C += [c] * 5
+    mesh("tiles", V, F, mat("tile", None, 0.75, bump=0.3, scale=14, vary=0.2), C)
+    beam((-hw - 0.04, 0, z + 0.02), (hw + 0.04, 0, z + 0.02), 0.08, dark)
+    for x in (-hw - 0.02, hw + 0.02):
+        tube("finial", [(x, 0, z), (x * 1.05, 0, z + 0.1), (x * 1.04, 0, z + 0.3)], [0.05, 0.04, 0.008], gold, 8, rough=0)
+        for sg in (-1, 1):
+            beam((x, 0, z), (x, sg * run * 1.05, z - drop * 1.02), 0.05, teak, 0.1)
+
+
+def shop_stall():
+    """ร้านกลางตลาด: หลังคาผ้าลายแดงครีม แผงผลไม้ ขวดยา ไห โคม หันหน้าไปซ้ายล่าง"""
+    teak, dark, old, gold = (wood(k) for k in ("teak", "dark", "old", "gold"))
+    W, D = 1.25, 0.62
+    for x in (-W, W):
+        beam((x, -D, 0), (x, -D, 2.02), 0.085, dark)
+        beam((x, D, 0), (x, D, 2.5), 0.085, dark)
+        beam((x, -D, 1.98), (x, D, 2.46), 0.07, teak)
+        for y in (-D, D):
+            ico("foot", (x, y, 0.03), (0.12, 0.12, 0.08), stone_mat(), 3, 0.15)
+    for y, z in ((-D, 2.0), (D, 2.48)):
+        beam((-W - 0.12, y, z), (W + 0.12, y, z), 0.07, teak)
+    n = 10  # ผ้าใบเป็นแถบ แต่ละแถบตกท้องช้างเอง ชายผ้าห้อยเป็นเขี้ยว
+    for k in range(n):
+        x0, x1 = -W - 0.28 + (2 * W + 0.56) * k / n, -W - 0.28 + (2 * W + 0.56) * (k + 1) / n
+        m = cloth("#a92f22" if k % 2 else "#ead9b4")
+        drape("awn", 4, 12, lambda u, v, a=x0, b=x1: (a + (b - a) * u, D + 0.26 - v * (2 * D + 0.72), 2.66 - 0.66 * v - 0.09 * math.sin(math.pi * v) - 0.025 * math.sin(math.pi * u)), m)
+        drape("val", 4, 4, lambda u, v, a=x0, b=x1: (a + (b - a) * u, -D - 0.46 - 0.02 * math.sin(6 * u + v * 3), 2.0 - v * (0.13 + 0.13 * (1 - abs(2 * u - 1)))), m)
+    beam((-W - 0.28, -D - 0.45, 2.0), (W + 0.28, -D - 0.45, 2.0), 0.04, gold)
+    bx("counter", (0, -D + 0.02, 0.44), (2 * W - 0.1, 0.5, 0.78), wood("panel"), bevel=0.02)
+    for i in range(9):
+        x = -W + 0.1 + (2 * W - 0.2) * i / 8
+        beam((x, -D - 0.245, 0.06), (x, -D - 0.245, 0.82), 0.05, teak)
+    bx("top", (0, -D - 0.02, 0.86), (2 * W + 0.06, 0.66, 0.06), teak)
+    drape("runner", 6, 8, lambda u, v: (-0.36 + 0.72 * u, -D - 0.36 - 0.012 * math.sin(9 * u), 0.9 - 0.5 * v), cloth("#7a1f2c"))
+    beam((-0.36, -D - 0.38, 0.42), (0.36, -D - 0.38, 0.42), 0.035, gold)
+    straw = mat("straw", "#c9a557", 0.95, bump=0.8, scale=16, vary=0.35)
+    for x, hexes, r in ((-0.98, ("#f0a024", "#e8741c"), 0.062), (-0.52, ("#b9282c", "#d8433a"), 0.055), (0.5, ("#8fb33a", "#c8c94c"), 0.06)):  # กระจาดผลไม้
+        lathe("bask", (x, -D - 0.06, 0.89), [(0.12, 0), (0.17, 0.05), (0.21, 0.12), (0.225, 0.13), (0.2, 0.1)], straw, 20)
+        for i in range(17):
+            a, q = i * 2.4, 0.045 * math.sqrt(i)
+            ico("fruit", (x + math.cos(a) * q, -D - 0.06 + math.sin(a) * q, 1.12 - 0.012 * i), (r, r, r), mat("fruit" + hexes[i % 2], hexes[i % 2], 0.4, vary=0.2), 3, 0.05)
+    glass = (("#b3202c", 0.92), ("#2456b8", 1.08), ("#b3202c", 1.02))
+    for i, (c, x) in enumerate(glass):  # ขวดยาแดง/น้ำเงินของร้าน
+        y = -D + (0.1 if i == 2 else -0.1)
+        lathe("phial", (x, y, 0.89), [(0.0, 0), (0.06, 0.01), (0.075, 0.07), (0.05, 0.14), (0.026, 0.17), (0.026, 0.22), (0.034, 0.225)], mat("glass" + c, c, 0.12, vary=0.1, emit=0.25), 16)
+        ico("cork", (x, y, 1.125), (0.026, 0.026, 0.03), old, 2, 0)
+    for z in (1.15, 1.6):  # ชั้นหลังร้าน
+        bx("shelf", (0, D - 0.08, z), (2 * W - 0.1, 0.26, 0.04), old)
+    clay = mat("clay", "#8c5230", 0.45, bump=0.2, vary=0.25)
+    for i in range(9):
+        x, z = -1.0 + (i % 5) * 0.48, 1.17 if i < 5 else 1.62
+        lathe("jar", (x, D - 0.1, z), [(0.05, 0), (0.09, 0.07), (0.1, 0.13), (0.055, 0.2), (0.065, 0.22)], clay if i % 3 else mat("celadon", "#6f9a86", 0.3, vary=0.2), 18)
+    for i in range(3):  # ผ้าพับ
+        bx("bolt", (0.15 + 0.02 * i, D - 0.1, 1.655 + 0.055 * i), (0.36, 0.2, 0.05), cloth(("#7a1f2c", "#2d5a5c", "#c8912f")[i]))
+    for x in (-W + 0.05, W - 0.05):
+        khom((x, -D - 0.36, 1.97), 0.8)
+    for x, s in ((-W - 0.42, 1.0), (-W - 0.2, 0.7)):
+        lathe("big", (x, -D + (0.3 if s == 1 else -0.12), 0), [(0.13 * s, 0), (0.24 * s, 0.16 * s), (0.27 * s, 0.34 * s), (0.17 * s, 0.5 * s), (0.2 * s, 0.56 * s), (0.17 * s, 0.55 * s)], clay)
+    for x, y, z in ((W + 0.4, -D + 0.15, 0.17), (W + 0.36, -D + 0.12, 0.49)):
+        bx("crate", (x, y, z), (0.44 - z * 0.12, 0.4, 0.32), old)
+        for s in (-0.15, 0.15):
+            bx("lath", (x + s, y - 0.205, z), (0.05, 0.02, 0.32), dark)
+    for i in range(16):
+        tuft((R.uniform(-1.5, 1.5), R.choice((-0.98, 0.72)) + R.uniform(-0.1, 0.1)), 0.12, 18, 0.17)
+    turn(-45)
+
+
+def quest_board():
+    """กระดานประกาศ: เสาคู่บนกองหิน หลังคากระเบื้องเล็ก ใบประกาศตราแดง"""
+    teak, dark, old, gold = (wood(k) for k in ("teak", "dark", "old", "gold"))
+    for x in (-0.78, 0.78):
+        beam((x, 0, 0), (x, 0, 2.05), 0.11, dark)
+        for dx, dy, r in ((-0.14, -0.08, 0.15), (0.13, -0.1, 0.14), (0.02, 0.13, 0.16)):
+            rock(x + dx, dy, r, r * 0.9)
+        ico("cap", (x, 0, 2.1), (0.07, 0.07, 0.1), gold, 2, 0)
+    for i in range(5):
+        bx("board", (0, 0.01, 0.78 + i * 0.205), (1.5, 0.05, 0.195), old)
+    for z in (0.66, 1.72):
+        beam((-0.84, -0.02, z), (0.84, -0.02, z), 0.08, teak)
+    small_roof(1.08, 0.42, 2.42, 0.36)
+    sheets = ((-0.5, 1.4, 0.34, 0.44, -4, "#efe0b6"), (-0.08, 1.34, 0.3, 0.38, 3, "#f6ecd0"), (0.4, 1.42, 0.42, 0.34, -2, "#e4cf9c"), (-0.42, 0.93, 0.36, 0.28, 5, "#f6ecd0"), (0.08, 0.9, 0.26, 0.32, -5, "#e4cf9c"), (0.5, 0.96, 0.32, 0.42, 3, "#efe0b6"))
+    ink, wax = cloth("#5a4028"), mat("wax", "#b3201c", 0.35, vary=0.1)
+    for x, z, w, h, a, c in sheets:
+        q = Matrix.Translation((x, -0.05, z)) @ Matrix.Rotation(math.radians(a), 4, "Y")
+        o = drape("sheet", 4, 5, lambda u, v, w=w, h=h: (w * (u - 0.5), -0.03 * abs(2 * u - 1) * v, h * (0.5 - v)), cloth(c), 0.006)
+        o.matrix_world = q
+        for i in range(4):
+            bx("ink", q @ Vector((0, -0.02, h * (0.3 - 0.16 * i))), (w * (0.7 if i else 0.5), 0.008, 0.02), ink, q.to_3x3().to_4x4(), 0)
+        ico("pin", q @ Vector((0, -0.02, h * 0.42)), (0.024, 0.024, 0.024), gold, 2, 0)
+        ico("wax", q @ Vector((w * 0.28, -0.045, -h * 0.34)), (0.042, 0.02, 0.042), wax, 3, 0.15, 3)
+    khom((-0.95, -0.36, 2.06), 0.72)
+    for i in range(12):
+        tuft((R.uniform(-1.0, 1.0), R.uniform(-0.3, 0.25)), 0.12, 18, 0.18)
+    turn(12)
+
+
+def map_shrine():
+    """แท่นศิลาแผนที่: ฐานบัวซ้อนสองชั้น แผ่นศิลาเอียงสลักเส้นทางทอง ม้วนแผนที่กับแก้วม่วง"""
+    sand, gold = masonry("sand"), wood("gold")
+    lathe("base", (0, 0, 0), [(0.78, 0), (0.8, 0.1), (0.72, 0.13), (0.72, 0.22), (0, 0.22)], stone_mat(), 8)
+    lathe("base2", (0, 0, 0.22), [(0.56, 0), (0.58, 0.07), (0.44, 0.12), (0.36, 0.3), (0.4, 0.5), (0.5, 0.56), (0.5, 0.62), (0, 0.62)], sand, 24)
+    lotus((0, 0, 0.24), 0.46, 0.2, 14, sand)
+    lotus((0, 0, 0.62), 0.36, 0.22, 14, sand, 1.35)
+    q = Matrix.Translation((0, -0.02, 1.0)) @ Matrix.Rotation(math.radians(24), 4, "X")
+    bx("slab", (0, -0.02, 1.0), (1.12, 0.82, 0.1), sand, Matrix.Rotation(math.radians(24), 4, "X"), 0.03)
+    bx("field", q @ Vector((0, 0, 0.052)), (0.98, 0.68, 0.012), mat("slate", "#3f3a4c", 0.7, bump=0.3, vary=0.3), Matrix.Rotation(math.radians(24), 4, "X"), 0.01)
+    line = mat("inlay", "#f0c050", 0.4, vary=0.1, metal=0.3, emit=0.35)
+    P = lambda x, y: q @ Vector((x, y, 0.066))
+    for pts in (((-0.42, -0.2), (-0.25, -0.05), (-0.28, 0.14), (-0.05, 0.22), (0.12, 0.08), (0.36, 0.16)), ((-0.25, -0.05), (0.0, -0.16), (0.2, -0.22), (0.4, -0.12)), ((0.12, 0.08), (0.2, -0.22))):
+        tube("road", [P(*p) for p in pts], [0.012] * len(pts), line, 6, rough=0)
+    for x, y, r in ((-0.42, -0.2, 0.035), (-0.05, 0.22, 0.03), (0.36, 0.16, 0.045), (0.4, -0.12, 0.03)):
+        ico("mark", P(x, y), (r, r, r * 0.6), line, 3, 0)
+    for k in range(8):  # ดาวทิศ
+        a = math.pi * k / 4
+        beam(P(-0.33 + 0.02 * math.cos(a), 0.0), P(-0.33 + (0.12 if k % 2 == 0 else 0.07) * math.cos(a), (0.12 if k % 2 == 0 else 0.07) * math.sin(a)), 0.012, line)
+    gem, tone = mat("gem_v", None, 0.12, vary=0.12, scale=3, emit=0.45), [srgb(c) for c in ("#4a2590", "#8a4fd8", "#dcc0ff")]
+    for x in (-0.6, 0.6):
+        lathe("cup", (x * 0.92, 0.3, 0.2), [(0.09, 0), (0.05, 0.08), (0.045, 0.82), (0.1, 0.9), (0.12, 0.98)], gold, 14)
+        for dx, dy, h, r, lean in ((0, 0, 0.42, 0.075, 0.0), (0.07, -0.03, 0.26, 0.05, 0.06), (-0.07, -0.02, 0.22, 0.045, -0.06)):
+            shard((x * 0.92 + dx, 0.3 + dy, 1.12), h, r, lean, gem, tone)
+    paper = cloth("#efe0b6")
+    tube("scroll", [P(-0.2, -0.3) + Vector((0, -0.03, 0.04)), P(0.28, -0.27) + Vector((0, -0.03, 0.04))], [0.05, 0.05], paper, 14, rough=0, cap=True)
+    tube("tie", [P(0.02, -0.29) + Vector((0, -0.03, 0.04)), P(0.06, -0.285) + Vector((0, -0.03, 0.04))], [0.056, 0.056], cloth("#a3261e"), 14, rough=0)
+    garland([(0.5 * math.cos(t), -0.02 + 0.5 * math.sin(t), 0.79 - 0.06 * abs(math.sin(3 * t))) for t in np.linspace(math.pi, 2 * math.pi, 13)], 0.032)
+    for i in range(12):
+        a = 6.283 * i / 12
+        tuft((0.86 * math.cos(a), 0.86 * math.sin(a)), 0.12, 20, 0.18)
+
+
+def shard(at, h, r, lean, m, cols):
+    """แท่งผลึกหกเหลี่ยมปลายแหลม cols = โคน กลาง ปลาย"""
+    x, y, z = at
+    dk, md, lt = cols
+    V, C = [], []
+    for t, q, c in ((-0.1, 0.86, dk), (0.35, 1.0, md), (0.78, 0.92, md * 0.6 + lt * 0.4)):
+        for k in range(6):
+            a = math.pi * k / 3 + x
+            V.append((x + lean * t + math.cos(a) * r * q, y + math.sin(a) * r * q, z + t * h))
+            C.append(c * (0.8 if k % 2 else 1.15))
+    V.append((x + lean, y, z + h))
+    C.append(lt)
+    F = [[i * 6 + q for q in t] for i in range(2) for k in range(6) for t in ((k, (k + 1) % 6, 6 + (k + 1) % 6), (k, 6 + (k + 1) % 6, 6 + k))] + [[12 + k, 12 + (k + 1) % 6, 18] for k in range(6)]
+    return mesh("shard", V, F, m, C)
+
+
+def cave_mouth():
+    """ปากถ้ำผลึก: ซุ้มหินผามืดข้างใน ผลึกฟ้างอกสองข้าง เถาไม้ห้อย หันหน้าไปขวาล่าง"""
+    st = stone_mat()
+    void = mat("void", "#0a1016", 1.0, vary=0)
+    o = ico("hole", (0, 0.35, 0.9), (0.98, 0.4, 1.25), void, 4, 0.05)
+    o.visible_shadow = False
+    for x, y, r, h in ((-1.3, 0.1, 0.62, 1.5), (1.32, 0.12, 0.66, 1.62), (-1.75, 0.45, 0.6, 1.0), (1.85, 0.5, 0.62, 1.1), (-0.95, -0.15, 0.32, 0.6), (1.0, -0.2, 0.34, 0.55), (-1.5, -0.45, 0.32, 0.36), (1.55, -0.42, 0.36, 0.4)):
+        rock(x, y, r, h)
+    for x, z, rx, rz in ((-0.85, 2.1, 0.66, 0.46), (0.0, 2.42, 0.8, 0.48), (0.86, 2.16, 0.68, 0.48)):  # ทับหลังหิน
+        k = rock(0, 0, rx, rz)
+        k.location = (x, 0.15, z - rz * 0.35)
+    for x, z, r in ((-0.3, 2.86, 0.5), (0.75, 2.75, 0.5), (-1.25, 2.3, 0.42)):
+        k = rock(0, 0, r, r * 0.8)
+        k.location = (x, 0.5, z - r * 0.28)
+    dk, md, lt = (srgb(c) for c in CRYSTAL["start"])
+    m = mat("crystal", None, 0.12, vary=0.12, scale=3, emit=0.55)
+    for x, y, h, r, lx in ((-0.72, -0.3, 0.95, 0.14, -0.12), (-0.52, -0.46, 0.5, 0.09, 0.1), (0.74, -0.36, 0.75, 0.12, 0.14), (0.5, -0.5, 0.4, 0.08, -0.05), (-0.95, -0.5, 0.36, 0.07, -0.1)):
+        shard((x, y, 0), h, r, lx, m, (dk, md, lt))
+    for x, z, l in ((-0.62, 1.98, 0.62), (-0.28, 2.12, 0.42), (0.18, 2.14, 0.7), (0.58, 2.02, 0.48)):  # เถาห้อยหน้าปาก
+        pts = [(x + 0.03 * math.sin(5 * t + x), -0.36 - 0.04 * math.sin(3 * t), z - l * t) for t in np.linspace(0, 1, 5)]
+        tube("vine", pts, [0.016] * 5, bark("brown"), 6, rough=0)
+        puff("vine_l", [((p[0], p[1], p[2]), (0.09, 0.07, 0.1)) for p in pts], 34, 0.075, LEAF)
+    puff("moss", [((-0.7, 0.15, 2.66), (0.42, 0.3, 0.2)), ((0.6, 0.2, 2.78), (0.5, 0.3, 0.2)), ((-1.75, 0.3, 1.5), (0.36, 0.3, 0.2))], 150, 0.11, LEAF)
+    for i in range(3):
+        bx("step", (0, -0.35 - i * 0.24, 0.1 - i * 0.045), (1.15 + i * 0.16, 0.26, 0.09), st, Matrix.Rotation(R.uniform(-0.05, 0.05), 4, "Z"), 0.03)
+    for i in range(16):
+        tuft((R.uniform(-2.1, 2.1), R.uniform(-0.75, -0.3)), 0.14, 22, 0.2)
+    turn(45)
+
+
+def treasure(lid):
+    """หีบสมบัติ: ไม้สักทาแดงครั่ง ขอบทองลายกระจัง · lid = เปิดฝา"""
+    red, gold, dark = mat("lac", "#7c241c", 0.4, vary=0.2, bump=0.15), mat("gilt", "#d9a53c", 0.35, vary=0.2, metal=0.7), wood("dark")
+    W, D, H = 0.52, 0.34, 0.42
+    bx("body", (0, 0, 0.07 + H / 2), (2 * W, 2 * D, H), red, bevel=0.025)
+    for x in (-W, W):
+        for y in (-D, D):
+            bx("foot", (x * 0.94, y * 0.94, 0.05), (0.13, 0.13, 0.1), gold)
+            beam((x, y, 0.06), (x, y, 0.07 + H), 0.055, gold)
+    for z in (0.09, 0.07 + H):
+        for y in (-D, D):
+            beam((-W, y, z), (W, y, z), 0.045, gold)
+        for x in (-W, W):
+            beam((x, -D, z), (x, D, z), 0.045, gold)
+    for x in (-0.26, 0.26):  # ลายประจำยามหน้าหีบ
+        for k in range(4):
+            a = math.pi * k / 2 + math.pi / 4
+            ico("leaf", (x + 0.05 * math.cos(a), -D - 0.012, 0.28 + 0.05 * math.sin(a)), (0.045, 0.014, 0.045), gold, 2, 0)
+        ico("eye", (x, -D - 0.02, 0.28), (0.028, 0.02, 0.028), mat("ruby", "#d0202c", 0.15, vary=0.1, emit=0.3), 2, 0)
+    n, V = 14, []
+    for i in range(n + 1):  # ฝาโค้ง
+        a = math.pi * i / n
+        V += [(-W - 0.02, -math.cos(a) * (D + 0.02), math.sin(a) * 0.26), (W + 0.02, -math.cos(a) * (D + 0.02), math.sin(a) * 0.26)]
+    parts = [mesh("lid", V, [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(n)], red, smooth=True)]
+    parts[0].modifiers.new("s", "SOLIDIFY").thickness = -0.04
+    for x in (-W - 0.02, -0.17, 0.17, W + 0.02):
+        parts.append(tube("hoop", [(x, -math.cos(a) * (D + 0.03), math.sin(a) * 0.27) for a in np.linspace(0, math.pi, 9)], [0.026] * 9, gold, 8, rough=0))
+    for x in (-W - 0.005, W + 0.005):
+        parts.append(mesh("end", [(x, -math.cos(a) * D, math.sin(a) * 0.25) for a in np.linspace(0, math.pi, 13)], [list(range(13))], red))
+    if not lid:
+        parts += [bx("hasp", (0, -D - 0.035, -0.02), (0.15, 0.04, 0.19), gold), ico("key", (0, -D - 0.062, -0.03), (0.022, 0.01, 0.034), dark, 2, 0)]
+    q = Matrix.Translation((0, D, 0.09 + H)) @ (Matrix.Rotation(math.radians(-105), 4, "X") if lid else Matrix()) @ Matrix.Translation((0, -D, 0))
+    for o in parts:
+        o.matrix_world = q @ o.matrix_world
+    if lid:
+        coin = mat("coin", "#ffc63f", 0.3, vary=0.3, metal=0.5, emit=0.25)
+        bx("in", (0, 0, 0.44), (2 * W - 0.08, 2 * D - 0.08, 0.05), mat("room", "#2a160c", 0.9, vary=0))
+        for _ in range(16):  # หยิบของไปแล้ว เหลือเหรียญก้นหีบ
+            o = lathe("coin", (0, 0, 0), [(0, 0), (0.045, 0), (0.045, 0.014), (0, 0.014)], coin, 10)
+            o.matrix_world = Matrix.Translation((R.uniform(-0.4, 0.4), R.uniform(-0.24, 0.24), 0.475)) @ Matrix.Rotation(R.uniform(-0.3, 0.3), 4, "X")
+    turn(-32)
+
+
+def war_banner():
+    """ธงค่ายมอน: เสาไม้คดปักกองหิน ผ้าแดงดำขาด หัวกะโหลกเขาควาย"""
+    dark, bone = wood("dark"), mat("bone", "#d9cfb4", 0.7, bump=0.3, vary=0.25)
+    for x, y, r in ((-0.16, -0.08, 0.18), (0.17, -0.05, 0.17), (0.02, 0.16, 0.2), (0.0, -0.2, 0.13)):
+        rock(x, y, r, r)
+    tube("pole", [(0, 0, 0), (0.03, 0, 0.9), (-0.02, 0, 1.8), (0.02, 0, 2.5)], [0.06, 0.05, 0.045, 0.035], dark, 10)
+    beam((-0.42, -0.02, 2.08), (0.44, -0.02, 2.13), 0.05, dark)
+    for s in (-0.34, 0.0, 0.36):
+        tube("rope", [(s, -0.02, 2.07), (s, -0.02, 2.15)], [0.036, 0.036], mat("straw", "#c9a557", 0.95, bump=0.8, scale=16, vary=0.35), 8, rough=0)
+
+    def flag(u, v):
+        e = 1.05 + 0.16 * math.sin(u * 19) + 0.12 * math.sin(u * 7 + 1)  # ชายผ้าขาดไม่เท่ากัน
+        return (-0.36 + 0.74 * u, -0.05 - 0.05 * math.sin(4 * v + 5 * u) * v, 2.08 - v * e)
+
+    drape("flag", 26, 16, flag, cloth("#8a1c1a"))
+    ink = cloth("#231418")
+    for k in range(8):  # ตราจักรดำบนผ้า
+        a = math.pi * k / 4
+        tube("mark", [(0.02 + 0.09 * math.cos(a), -0.11, 1.6 + 0.09 * math.sin(a)), (0.02 + 0.21 * math.cos(a + 0.35), -0.12, 1.6 + 0.21 * math.sin(a + 0.35))], [0.03, 0.006], ink, 6, rough=0)
+    tube("ring", [(0.02 + 0.09 * math.cos(a), -0.11, 1.6 + 0.09 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 13)], [0.022] * 13, ink, 6, rough=0)
+    ico("skull", (0.02, -0.03, 2.6), (0.13, 0.13, 0.15), bone, 4, 0.08)
+    ico("snout", (0.02, -0.12, 2.5), (0.075, 0.08, 0.12), bone, 3, 0.06)
+    for s in (-1, 1):
+        ico("eye", (0.02 + s * 0.055, -0.135, 2.62), (0.034, 0.03, 0.034), mat("room", "#2a160c", 0.9, vary=0), 2, 0)
+        tube("horn", [(0.02 + s * 0.1, -0.02, 2.66), (0.02 + s * 0.3, -0.03, 2.68), (0.02 + s * 0.42, -0.04, 2.84), (0.02 + s * 0.38, -0.04, 3.02)], [0.05, 0.045, 0.03, 0.005], mat("horn", "#4a3a2c", 0.5, bump=0.3, vary=0.3), 9, rough=0)
+    tuft((0.2, -0.22), 0.12, 24, 0.18)
+    tuft((-0.24, -0.12), 0.12, 24, 0.18)
+
+
+def spirit_house():
+    """ศาลพระภูมิ: เรือนทองจิ๋วบนเสาหิน ธูป น้ำแดง มาลัย"""
+    sand, gold, red = masonry("sand"), wood("gold"), mat("lac", "#7c241c", 0.4, vary=0.2, bump=0.15)
+    lathe("base", (0, 0, 0), [(0.42, 0), (0.43, 0.1), (0.3, 0.14), (0.3, 0.2), (0.14, 0.26), (0.12, 0.86), (0.2, 0.96), (0.3, 1.0), (0, 1.0)], sand, 8)
+    lotus((0, 0, 0.88), 0.2, 0.14, 10, gold, 1.3)
+    bx("deck", (0, 0, 1.04), (0.92, 0.8, 0.07), sand)
+    for x in (-0.42, -0.14, 0.14, 0.42):
+        beam((x, -0.37, 1.07), (x, -0.37, 1.18), 0.028, gold)
+    beam((-0.42, -0.37, 1.18), (0.42, -0.37, 1.18), 0.03, gold)
+    bx("room", (0, 0.06, 1.28), (0.5, 0.42, 0.42), red)
+    bx("door", (0, -0.155, 1.26), (0.17, 0.02, 0.3), mat("glow", "#ffb457", 0.9, vary=0.3, emit=0.9))
+    for x in (-0.27, 0.27):
+        for y in (-0.17, 0.29):
+            beam((x, y, 1.07), (x, y, 1.5), 0.045, gold)
+    z, w = 1.48, 0.44
+    for i in range(3):  # หลังคาซ้อนสามชั้น
+        for sg in (-1, 1):
+            drape("roof", 6, 5, lambda u, v, w=w, z=z, sg=sg: ((2 * u - 1) * (w + 0.04), 0.06 + sg * v * (w * 0.82), z + 0.32 - 0.36 * v + 0.12 * v * v), mat("gt", "#a8472a", 0.6, vary=0.3, bump=0.4, scale=22), 0.02)
+            for x in (-w - 0.05, w + 0.05):
+                pts = [(x, 0.06 + sg * v * w * 0.86, z + 0.35 - 0.36 * v + 0.12 * v * v) for v in (0, 0.4, 0.8, 1.0)] + [(x, 0.06 + sg * w * 1.0, z + 0.22)]
+                tube("barge", pts, [0.022, 0.024, 0.024, 0.02, 0.004], gold, 7, rough=0)
+        for x in (-w - 0.05, w + 0.05):
+            tube("chofa", [(x, 0.06, z + 0.33), (x * 1.08, 0.06, z + 0.43), (x * 1.05, 0.06, z + 0.55)], [0.024, 0.018, 0.004], gold, 7, rough=0)
+        z, w = z + 0.17, w * 0.74
+    tube("spire", [(0, 0.06, z + 0.12), (0, 0.06, z + 0.34), (0, 0.06, z + 0.66)], [0.05, 0.028, 0.004], gold, 9, rough=0)
+    garland([(0.44 * math.cos(t), -0.42, 1.12 - 0.13 * math.sin(t)) for t in np.linspace(math.pi, 0, 11)], 0.026)
+    lathe("urn", (0, -0.27, 1.075), [(0.04, 0), (0.05, 0.05), (0.045, 0.08)], gold, 12)
+    for x in (-0.018, 0.0, 0.018):
+        beam((x, -0.27, 1.14), (x * 1.8, -0.27, 1.32), 0.008, red)
+    for x, c in ((-0.28, "#d0202c"), (0.28, "#e0a62c")):
+        lathe("cup", (x, -0.27, 1.075), [(0.025, 0), (0.032, 0.08)], mat("glass" + c, c, 0.12, vary=0.1, emit=0.25), 10)
+    for x, y in ((-0.5, -0.2), (0.48, -0.26)):  # กระถางดาวเรือง
+        lathe("pot", (x, y, 0), [(0.08, 0), (0.12, 0.16), (0.13, 0.17)], mat("clay", "#8c5230", 0.45, bump=0.2, vary=0.25), 16)
+        puff("mari", [((x, y, 0.28), (0.15, 0.15, 0.13))], 260, 0.07, LEAF, [(["#ffb01c", "#ffd84a"], 0.3, 0.06)])
+    for i in range(10):
+        a = 6.283 * i / 10
+        tuft((0.5 * math.cos(a), 0.45 * math.sin(a)), 0.12, 20, 0.17)
+
+
+def lantern():
+    """เสาโคมทางเดิน: เสาไม้ปลายงอนแบบคอหงส์ แขวนโคมผ้าหนึ่งใบ"""
+    dark, gold = wood("dark"), wood("gold")
+    for x, y, r in ((-0.12, -0.06, 0.12), (0.12, -0.05, 0.13), (0.0, 0.12, 0.13)):
+        rock(x, y, r, r)
+    tube("post", [(0, 0, 0), (0, 0, 1.0), (0, 0, 1.75), (0.08, 0, 2.08), (0.3, 0, 2.2), (0.5, 0, 2.12), (0.56, 0, 2.2)], [0.065, 0.055, 0.048, 0.044, 0.036, 0.026, 0.006], dark, 12, rough=0.02)
+    for z in (0.55, 1.5):
+        tube("band", [(0, 0, z), (0, 0, z + 0.06)], [0.066, 0.066], gold, 14, rough=0, cap=True)
+    beam((0.02, 0, 1.68), (0.3, 0, 2.16), 0.03, dark)
+    khom((0.44, 0, 2.13), 1.05)
+    tuft((0.16, -0.12), 0.1, 22, 0.17)
+    tuft((-0.16, -0.08), 0.1, 18, 0.15)
+
+
+def fence(deg):
+    """รั้วไม้ไผ่ยาว 1 ช่องแมพ (1.5 ม.) · deg 45 = ทอดตามแกน gy, -45 = ตามแกน gx"""
+    cane = mat("cane", "#b08d4a", 0.6, bump=0.3, scale=6, vary=0.35, stretch=(3, 3, 0.7))
+    for x in (-0.75, 0.75):
+        beam((x, 0, 0), (x, 0, 1.08), 0.11, wood("dark"))
+        ico("cap", (x, 0, 1.12), (0.075, 0.075, 0.07), wood("gold"), 2, 0)
+    for i in range(6):
+        x, h = -0.54 + i * 0.216, 0.9 + R.uniform(-0.05, 0.05)
+        tube("cane", [(x, 0, 0), (x + R.uniform(-0.015, 0.015), 0, h * 0.5), (x, 0, h)], [0.036, 0.034, 0.031], cane, 9, rough=0.02, cap=True)
+    for z in (0.3, 0.7):
+        tube("rail", [(-0.75, -0.045, z), (0, -0.05, z + 0.01), (0.75, -0.045, z)], [0.03] * 3, cane, 9, rough=0.02, cap=True)
+        for i in (0, 2, 4):
+            ico("tie", (-0.54 + i * 0.216, -0.03, z), (0.05, 0.055, 0.03), wood("dark"), 2, 0.1)
+    for _ in range(4):
+        tuft((R.uniform(-0.7, 0.7), R.uniform(-0.1, 0.06)), 0.1, 18, 0.18)
+    turn(deg)
+
+
+def gate(deg):
+    """ซุ้มประตูหมู่บ้านคร่อมทางกว้าง 2 ช่อง (3 ม.)"""
+    teak, dark, gold = wood("teak"), wood("dark"), wood("gold")
+    for x in (-1.5, 1.5):
+        for y in (-0.28, 0.28):
+            beam((x, y, 0), (x, y, 3.0), 0.16, dark)
+            ico("foot", (x, y, 0.06), (0.2, 0.2, 0.16), stone_mat(), 3, 0.15)
+        for z in (0.9, 1.9):
+            beam((x, -0.34, z), (x, 0.34, z), 0.08, teak)
+        for z in (0.55, 2.55):
+            bx("band", (x, 0, z), (0.2, 0.76, 0.07), gold)
+    for y in (-0.28, 0.28):
+        beam((-1.95, y, 2.95), (1.95, y, 2.95), 0.15, teak)
+        beam((-1.6, y, 2.5), (1.6, y, 2.5), 0.1, teak)
+    for i in range(9):  # ลูกกรงระหว่างคาน
+        beam((-1.2 + i * 0.3, -0.28, 2.5), (-1.2 + i * 0.3, -0.28, 2.95), 0.04, gold)
+    bx("sign", (0, -0.36, 2.72), (1.15, 0.05, 0.4), mat("lac", "#7c241c", 0.4, vary=0.2, bump=0.15))
+    for z in (2.52, 2.92):
+        beam((-0.6, -0.38, z), (0.6, -0.38, z), 0.045, gold)
+    lotus((0, -0.4, 2.62), 0.1, 0.14, 7, gold, 1.5)
+    small_roof(2.15, 0.75, 3.85, 0.62)
+    for x in (-1.5, 1.5):
+        beam((x, 0, 2.95), (x, 0, 3.8), 0.1, dark)
+    small_roof(1.1, 0.5, 4.3, 0.42)
+    for x in (-1.0, 1.0):
+        khom((x, -0.36, 2.5), 0.85)
+    for x in (-1.5, 1.5):
+        for _ in range(3):
+            tuft((x + R.uniform(-0.25, 0.25), R.uniform(-0.45, 0.3)), 0.12, 20, 0.2)
+    turn(deg)
+
+
+def sala():
+    """ศาลากลางบ้าน: โถงโล่งยกพื้น ม้านั่งรอบ เสื่อ กลองเพล"""
+    house(ln=3.9, dp=3.0, stilt=0.45, wall=2.0, roof=2.0, tiles=("#7a4a14", "#a8701f", "#cf9a3a"), porch=0, jar=False, walls=False)
+    teak, dark, gold = wood("teak"), wood("dark"), wood("gold")
+    q, p = yard(45)
+    for y in (-1.5, 1.5):  # พนักม้านั่ง เว้นช่องบันได
+        for a, b in ((-1.95, -0.55), (0.55, 1.95)):
+            beam(p(a, y, 1.15), p(b, y, 1.15), 0.07, teak)
+            bx("seat", p((a + b) / 2, y * 0.88, 0.85), (b - a, 0.4, 0.06), teak, q)
+            for i in range(7):
+                x = a + (b - a) * i / 6
+                beam(p(x, y, 0.5), p(x, y, 1.15), 0.04, gold)
+    for i in range(3):
+        bx("step", p(0, -1.75 - i * 0.24, 0.36 - i * 0.13), (1.0, 0.26, 0.1), stone_mat(), q, 0.03)
+    bx("mat", p(-0.2, 0, 0.49), (2.2, 1.5, 0.02), cloth("#a3482f"), q, 0)
+    bx("mat2", p(-0.2, 0, 0.5), (1.8, 1.1, 0.02), cloth("#d8b36a"), q, 0)
+    a, b = p(1.25, 0.2, 1.05), p(1.25, 0.95, 1.05)
+    tube("drum", [a, a.lerp(b, 0.5), b], [0.3, 0.4, 0.3], mat("lac", "#7c241c", 0.4, vary=0.2, bump=0.15), 24, rough=0)
+    tube("skin", [a + (a - b) * 0.02, a], [0.29, 0.3], cloth("#ead9b4"), 24, rough=0, cap=True)
+    for y in (0.35, 0.8):
+        beam(p(0.98, y, 0.45), p(1.45, y, 0.9), 0.07, dark)
+        beam(p(1.52, y, 0.45), p(1.05, y, 0.9), 0.07, dark)
+
+
+def house2():
+    """เรือนชาวบ้าน กระเบื้องคราม ผ้าตากราว"""
+    house(ln=3.1, dp=2.4, stilt=0.95, wall=1.5, roof=1.85, tiles=("#1f4147", "#2f5f66", "#5b8a8c"), porch=0.9, flip=True)
+    _, p = yard(-45)
+    for x in (2.0, 3.3):
+        beam(p(x, -1.6, 0), p(x, -1.6, 1.5), 0.06, wood("dark"))
+    beam(p(1.9, -1.6, 1.45), p(3.4, -1.6, 1.45), 0.035, wood("old"))
+    for x, c in ((2.1, "#a3261e"), (2.55, "#ead9b4"), (2.95, "#2d5a5c")):
+        drape("wash", 5, 6, lambda u, v, x=x: tuple(p(x + 0.32 * u, -1.62 - 0.03 * math.sin(7 * u + 3 * v), 1.46 - 0.75 * v)), cloth(c), 0.012)
+
+
+def thatch(at, r, h, n=1500):
+    """หลังคาฟางทรงกรวย"""
+    x, y, z = at
+    straw = mat("straw", "#c9a557", 0.95, bump=0.8, scale=16, vary=0.35)
+    lathe("cone", at, [(r * 0.97, 0), (r * 0.55, h * 0.45), (0.05, h)], straw, 30)
+    g = rng()
+    t, a = np.sqrt(g.random(n)), g.random(n) * 6.283
+    rr = r * t
+    zz = z + h * (1 - t) ** 1.0 + 0.02
+    P = np.c_[x + rr * np.cos(a), y + rr * np.sin(a), zz]
+    d = np.c_[np.cos(a) * 0.8, np.sin(a) * 0.8, np.full(n, -h / r * 0.62)]
+    for i in range(0, n, 3):
+        u = d[i] / np.linalg.norm(d[i]) * g.uniform(0.2, 0.34)
+        beam(tuple(P[i]), tuple(P[i] + u), 0.022, straw if i % 2 else wood("old"))
+    tube("knot", [(x, y, z + h - 0.06), (x, y, z + h + 0.1), (x, y, z + h + 0.32)], [0.1, 0.07, 0.012], wood("dark"), 10, rough=0)
+
+
+def granary():
+    """ยุ้งข้าว: ตัวสานกลมบนเสาหกต้น หลังคาฟาง กระสอบข้าว"""
+    dark, teak = wood("dark"), wood("teak")
+    weave = mat("weave", "#b98f4c", 0.9, bump=1.0, scale=22, vary=0.35)
+    for k in range(6):
+        a = math.pi * k / 3 + 0.3
+        x, y = 0.95 * math.cos(a), 0.95 * math.sin(a)
+        beam((x, y, 0), (x, y, 2.5), 0.12, dark)
+        ico("foot", (x, y, 0.04), (0.16, 0.16, 0.1), stone_mat(), 3, 0.15)
+    lathe("deck", (0, 0, 0.66), [(0, 0), (1.15, 0), (1.15, 0.09), (0, 0.09)], teak, 24)
+    lathe("body", (0, 0, 0.75), [(0.86, 0), (0.98, 0.35), (1.0, 0.9), (0.92, 1.5), (0.85, 1.65)], weave, 32)
+    for z in (0.2, 0.8, 1.4):
+        tube("hoop", [((1.0 - 0.04 * abs(z - 0.8)) * math.cos(t), (1.0 - 0.04 * abs(z - 0.8)) * math.sin(t), 0.75 + z) for t in np.linspace(0, 6.283, 25)], [0.03] * 25, dark, 7, rough=0)
+    bx("door", (0, -0.97, 1.35), (0.5, 0.08, 0.72), teak)
+    for x in (-0.27, 0.27):
+        beam((x, -1.01, 0.96), (x, -1.01, 1.74), 0.06, dark)
+    thatch((0, 0, 2.3), 1.5, 1.35)
+    for x in (-0.2, 0.2):  # บันไดพาด
+        beam((x, -1.75, 0), (x, -1.12, 0.78), 0.05, dark)
+    for i in range(4):
+        beam((-0.22, -1.62 + i * 0.15, 0.16 + i * 0.18), (0.22, -1.62 + i * 0.15, 0.16 + i * 0.18), 0.04, teak)
+    for x, y, z in ((0.95, -1.15, 0.2), (1.35, -0.85, 0.2), (1.12, -1.0, 0.52)):
+        ico("sack", (x, y, z), (0.27, 0.21, 0.2), cloth("#cdb98c"), 4, 0.12)
+    for i in range(12):
+        a = 6.283 * i / 12
+        tuft((1.2 * math.cos(a), 1.2 * math.sin(a)), 0.12, 20, 0.19)
+    turn(30)
+
+
+def well():
+    """บ่อน้ำก่อหิน หลังคาเล็ก รอกกับถังไม้"""
+    dark, teak = wood("dark"), wood("teak")
+    g = rng()
+    for row in range(3):
+        for k in range(14):
+            a = 2 * math.pi * (k + 0.5 * (row % 2)) / 14
+            o = bx("brick", (0.68 * math.cos(a), 0.68 * math.sin(a), 0.13 + row * 0.23), (0.24, 0.3, 0.215), stone_mat(), Matrix.Rotation(a, 4, "Z"), 0.045)
+            o.scale = [g.uniform(0.94, 1.04)] * 3
+    lathe("rim", (0, 0, 0.7), [(0.5, 0), (0.88, 0), (0.88, 0.1), (0.5, 0.1)], masonry("sand"), 28)
+    lathe("water", (0, 0, 0.5), [(0, 0), (0.6, 0)], mat("jar_w", "#27434a", 0.1, vary=0), 28)
+    for x in (-0.82, 0.82):
+        beam((x, 0, 0), (x, 0, 2.05), 0.11, dark)
+    beam((-0.95, 0, 1.6), (0.95, 0, 1.6), 0.09, teak)
+    tube("drum", [(-0.25, 0, 1.6), (0.25, 0, 1.6)], [0.12, 0.12], wood("old"), 16, rough=0, cap=True)
+    beam((0.1, -0.1, 1.6), (0.1, -0.1, 1.1), 0.025, mat("straw", "#c9a557", 0.95, bump=0.8, scale=16, vary=0.35))
+    lathe("pail", (0.1, -0.1, 0.84), [(0.12, 0), (0.16, 0.26), (0.13, 0.25)], teak, 16)
+    small_roof(1.15, 0.72, 2.5, 0.55, ("#4a3420", "#6b4c2c", "#8a673c"))
+    lathe("jar", (1.15, -0.4, 0), [(0.12, 0), (0.22, 0.15), (0.24, 0.3), (0.15, 0.45), (0.18, 0.5), (0.15, 0.49)], mat("clay", "#8c5230", 0.45, bump=0.2, vary=0.25), 22)
+    for i in range(10):
+        a = 6.283 * i / 10
+        tuft((0.95 * math.cos(a), 0.95 * math.sin(a)), 0.12, 20, 0.18)
+    turn(-45)
+
+
+def chedi():
+    """เจดีย์ประจำหมู่บ้าน: ฐานเหลี่ยมย่อมุม องค์ระฆังขาว ยอดทอง ผ้าแดงห่ม"""
+    white, gold = mat("plaster", "#ddd2ba", 0.75, bump=0.35, scale=5, vary=0.25), mat("gilt", "#d9a53c", 0.35, vary=0.2, metal=0.7)
+    q = Matrix.Rotation(math.radians(45), 4, "Z")
+    for w, z, h in ((1.35, 0, 0.3), (1.12, 0.3, 0.32), (0.92, 0.62, 0.34)):
+        for a, b in ((1, 0.78), (0.78, 1)):
+            bx("base", (0, 0, z + h / 2), (2 * w * a, 2 * w * b, h), white, q, 0.04)
+        for a, b in ((1.03, 0.8), (0.8, 1.03)):
+            bx("lip", (0, 0, z + h - 0.03), (2 * w * a, 2 * w * b, 0.06), gold, q, 0.015)
+    lotus((0, 0, 0.95), 0.72, 0.24, 18, gold, 1.15)
+    lathe("bell", (0, 0, 0.98), [(0.74, 0), (0.76, 0.12), (0.66, 0.2), (0.62, 0.5), (0.55, 0.9), (0.4, 1.2), (0.26, 1.34), (0.2, 1.38)], white, 36)
+    lathe("sash", (0, 0, 1.5), [(0.635, 0), (0.64, 0.02), (0.6, 0.22), (0.59, 0.23)], cloth("#c8751c"), 36)
+    bx("throne", (0, 0, 2.42), (0.44, 0.44, 0.16), gold, q, 0.02)
+    lathe("rings", (0, 0, 2.5), [p for i in range(9) for p in ((0.19 - i * 0.017, i * 0.11), (0.19 - i * 0.017, i * 0.11 + 0.06), (0.15 - i * 0.015, i * 0.11 + 0.08))], gold, 20)
+    tube("spire", [(0, 0, 3.45), (0, 0, 3.8), (0, 0, 4.25)], [0.05, 0.03, 0.004], gold, 12, rough=0)
+    ico("bud", (0, 0, 3.72), (0.07, 0.07, 0.1), gold, 3, 0)
+    garland([(0.78 * math.cos(t), 0.78 * math.sin(t), 1.16 - 0.07 * abs(math.sin(3 * t))) for t in np.linspace(math.pi, 2 * math.pi, 15)], 0.034)
+    for x, y in ((-1.25, -0.95), (1.25, -0.95)):
+        lathe("pot", (x, y, 0), [(0.1, 0), (0.17, 0.2), (0.19, 0.22)], mat("clay", "#8c5230", 0.45, bump=0.2, vary=0.25), 16)
+        puff("mari", [((x, y, 0.4), (0.22, 0.22, 0.2))], 260, 0.08, LEAF, [(["#ffb01c", "#ffd84a"], 0.3, 0.07)])
+    for x, y in ((-0.35, -1.55), (0.35, -1.55)):
+        beam((x, y, 0), (x, y, 0.5), 0.05, gold)
+        ico("flame", (x, y, 0.58), (0.035, 0.035, 0.08), mat("ember", "#ff8a14", 0.9, vary=0.5, scale=14, emit=1.0), 2, 0)
+    for i in range(16):
+        a = 6.283 * i / 16
+        tuft((1.5 * math.cos(a), 1.5 * math.sin(a)), 0.12, 20, 0.18)
+
+
+def garden():
+    """แปลงผักยกร่อง: กะหล่ำ พริก ค้างถั่ว หุ่นไล่กา"""
+    soil = mat("soil", "#4a3020", 1.0, bump=1.0, scale=9, vary=0.4)
+    old = wood("old")
+    for y in (-0.95, 0.0, 0.95):
+        ico("bed", (0, y, 0.0), (1.75, 0.36, 0.17), soil, 5, 0.12, 4)
+        for sg in (-1, 1):
+            beam((-1.72, y + sg * 0.38, 0.07), (1.72, y + sg * 0.38, 0.07), 0.05, old, 0.14)
+    for i in range(8):
+        x = -1.45 + i * 0.41
+        puff("cab", [((x, -0.95, 0.22), (0.17, 0.17, 0.12))], 420, 0.13, ["#2f5a22", "#5f9438", "#9cc25a", "#d2e69a"])
+        puff("chili", [((x, 0.0, 0.3), (0.13, 0.13, 0.17))], 420, 0.07, LEAF, [(["#d8281c", "#f0581c"], 0.22, 0.06)])
+    for i in range(5):
+        x = -1.4 + i * 0.7
+        for sg in (-1, 1):
+            beam((x, 0.95 + sg * 0.28, 0), (x + 0.03, 0.95 - sg * 0.05, 1.15), 0.035, old)
+    beam((-1.5, 0.95, 1.08), (1.5, 0.95, 1.08), 0.035, old)
+    puff("bean", [((x, 0.95, z), (0.26, 0.16, 0.26)) for x in (-1.2, -0.6, 0, 0.6, 1.2) for z in (0.35, 0.8)], 220, 0.09, LEAF, [(["#c58af0", "#f3e2ff"], 0.08, 0.05)])
+    beam((1.95, -0.45, 0), (1.95, -0.45, 1.45), 0.06, old)
+    beam((1.5, -0.45, 1.05), (2.4, -0.45, 1.05), 0.05, old)
+    drape("shirt", 8, 6, lambda u, v: (1.6 + 0.7 * u, -0.5 - 0.06 * math.sin(math.pi * u), 1.12 - (0.5 + 0.05 * math.sin(11 * u)) * v), cloth("#2d4a7a"), 0.02)
+    ico("head", (1.95, -0.47, 1.33), (0.13, 0.13, 0.15), cloth("#e2c88a"), 3, 0.08)
+    lathe("hat", (1.95, -0.47, 1.4), [(0.3, 0), (0.12, 0.12), (0.02, 0.22)], mat("straw", "#c9a557", 0.95, bump=0.8, scale=16, vary=0.35), 20)
+    turn(-45)
+
+
+def cart():
+    """เกวียนบรรทุกฟาง"""
+    teak, dark, gold = wood("teak"), wood("dark"), wood("gold")
+    for y in (-0.62, 0.62):
+        c = Vector((0, y, 0.55))
+        ring = [c + Vector((0.53 * math.cos(t), 0, 0.53 * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 29)]
+        tube("tyre", ring, [0.045] * 29, dark, 8, rough=0)
+        for k in range(10):
+            a = math.pi * k / 5
+            beam(c, c + Vector((0.52 * math.cos(a), 0, 0.52 * math.sin(a))), 0.045, teak)
+        tube("hub", [c + Vector((0, -0.1, 0)), c + Vector((0, 0.1, 0))], [0.1, 0.1], gold, 14, rough=0, cap=True)
+    beam((0, -0.7, 0.55), (0, 0.7, 0.55), 0.08, dark)
+    bx("bed", (0.05, 0, 0.72), (1.9, 0.94, 0.07), teak)
+    for y in (-0.5, 0.5):
+        for i in range(8):
+            x = -0.85 + i * 0.26
+            beam((x, y * 0.94, 0.74), (x, y * 1.12, 1.2), 0.035, teak)
+        beam((-0.95, y * 1.12, 1.2), (1.05, y * 1.12, 1.2), 0.055, dark)
+    for y in (-0.22, 0.22):
+        tube("shaft", [(0.9, y, 0.7), (1.6, y * 0.6, 0.62), (2.25, y * 0.15, 0.25)], [0.05, 0.045, 0.035], dark, 9, rough=0)
+    beam((2.2, -0.5, 0.27), (2.2, 0.5, 0.27), 0.07, teak)
+    hay = ["#7a5c22", "#b8923f", "#dcbc68"]
+    ico("hay", (0, 0, 1.0), (0.85, 0.45, 0.42), mat("straw", "#c9a557", 0.95, bump=0.8, scale=16, vary=0.35), 4, 0.2)
+    for x in (-0.5, 0, 0.5):
+        tuft(Vector((x, 0, 1.18)), 0.45, 160, 0.3, hay, 0.02, 1.5)
+    turn(-30)
+
+
+def workshop():
+    """โรงช่างโล่ง: โต๊ะช่างไม้ กองไม้ กี่ทอผ้า"""
+    house(ln=4.1, dp=2.5, stilt=0.12, wall=1.8, roof=1.5, tiles=("#3f4a3a", "#5a6a50", "#7d8a68"), porch=0, jar=False, flip=True, walls=False)
+    teak, dark, old = wood("teak"), wood("dark"), wood("old")
+    q, p = yard(-45)
+    iron = mat("iron", "#4a4d52", 0.35, vary=0.2, metal=0.8)
+    bx("bench", p(-1.0, -1.75, 0.78), (1.5, 0.6, 0.1), teak, q, 0.02)
+    for x in (-1.65, -0.35):
+        for y in (-1.98, -1.52):
+            beam(p(x, y, 0), p(x, y, 0.75), 0.09, dark)
+    beam(p(-1.55, -1.75, 0.9), p(-0.5, -1.7, 0.9), 0.12, old)
+    beam(p(-1.2, -1.95, 0.87), p(-0.75, -1.9, 0.87), 0.04, iron, 0.12)
+    for i, (x, z) in enumerate(((0.35, 0.12), (0.6, 0.12), (0.85, 0.12), (0.47, 0.33), (0.73, 0.33), (0.6, 0.54))):
+        tube("log", [p(x, -2.35 + 0.02 * i, z), p(x, -1.3, z)], [0.115, 0.12], old, 12, rough=0.03, cap=True)
+    for x in (1.2, 2.1):  # กี่ทอผ้า
+        for y in (-2.0, -1.2):
+            beam(p(x, y, 0), p(x, y, 1.35), 0.08, dark)
+        beam(p(x, -2.0, 1.32), p(x, -1.2, 1.32), 0.07, teak)
+        beam(p(x, -2.0, 0.6), p(x, -1.2, 0.6), 0.07, teak)
+    for y, z in ((-2.0, 0.62), (-1.2, 0.62), (-1.6, 1.32)):
+        beam(p(1.15, y, z), p(2.15, y, z), 0.07, teak)
+    for k, c in enumerate(("#a3261e", "#e0a62c", "#2d5a5c", "#a3261e")):
+        bx("weft", p(1.65, -1.87 + k * 0.2, 0.68), (0.78, 0.19, 0.02), cloth(c), q, 0)
+
+
+def kiln():
+    """เตาเผาโดมอิฐ ปล่องไฟ กองฟืน โอ่งที่ปั้นแล้ว"""
+    brick, clay = masonry("laterite"), mat("clay", "#8c5230", 0.45, bump=0.2, vary=0.25)
+    lathe("dome", (0, 0, 0), [(1.0, 0), (1.02, 0.3), (0.95, 0.7), (0.72, 1.08), (0.4, 1.28), (0.22, 1.32)], brick, 32)
+    for z, r in ((0.32, 1.03), (0.72, 0.95)):
+        tube("hoop", [(r * math.cos(t), r * math.sin(t), z) for t in np.linspace(0, 6.283, 29)], [0.035] * 29, masonry("sand"), 7, rough=0.02)
+    lathe("flue", (0, 0, 1.2), [(0.24, 0), (0.2, 0.7), (0.26, 0.72), (0.26, 0.84), (0.14, 0.84), (0.13, 0.4)], brick, 18)
+    for k in range(9):  # ปากเตา
+        a = math.pi * k / 8
+        bx("arch", (0.42 * math.cos(a), -1.0, 0.3 + 0.36 * math.sin(a)), (0.17, 0.22, 0.13), masonry("sand"), Matrix.Rotation(-a, 4, "Y"), 0.02)
+    ico("hole", (0, -0.93, 0.3), (0.35, 0.12, 0.31), mat("room", "#2a160c", 0.9, vary=0), 3, 0)
+    ico("ember", (0, -1.0, 0.12), (0.3, 0.12, 0.13), mat("ember", "#ff8a14", 0.9, vary=0.5, scale=14, emit=1.0), 4, 0.4, 4)
+    for x, z in ((-1.55, 0.1), (-1.33, 0.1), (-1.44, 0.29)):
+        tube("log", [(x, -0.75, z), (x, 0.15, z)], [0.1, 0.105], wood("old"), 11, rough=0.04, cap=True)
+    for x, y, k in ((1.3, -0.35, 1.0), (1.2, -0.95, 0.75), (1.65, -0.8, 0.6)):
+        lathe("ware", (x, y, 0), [(0.13 * k, 0), (0.25 * k, 0.18 * k), (0.27 * k, 0.36 * k), (0.15 * k, 0.55 * k), (0.19 * k, 0.6 * k), (0.15 * k, 0.58 * k)], clay, 22)
+    for i in range(12):
+        a = 6.283 * i / 12
+        tuft((1.1 * math.cos(a), 1.1 * math.sin(a)), 0.12, 18, 0.17)
+    turn(-20)
+
+
+def plot():
+    """แปลงว่างยกร่องพร้อมปลูก: ดินไถ ขอบไม้ ป้ายปักรอ"""
+    soil, old = mat("soil", "#4a3020", 1.0, bump=1.0, scale=9, vary=0.4), wood("old")
+    for y in (-0.9, -0.3, 0.3, 0.9):
+        ico("bed", (0, y, 0), (1.72, 0.27, 0.13), soil, 5, 0.12, 4)
+    for sg in (-1, 1):
+        beam((-1.8, sg * 1.22, 0.06), (1.8, sg * 1.22, 0.06), 0.06, old, 0.15)
+        beam((sg * 1.8, -1.22, 0.06), (sg * 1.8, 1.22, 0.06), 0.06, old, 0.15)
+    beam((1.55, -1.05, 0), (1.55, -1.05, 0.62), 0.05, wood("dark"))
+    bx("tag", (1.55, -1.1, 0.55), (0.42, 0.04, 0.26), wood("teak"))
+    turn(-45)
+
+
+def pier():
+    """ท่าไม้ริมบ่อ คันเบ็ดพาด ข้องใส่ปลา"""
+    dark, old = wood("dark"), wood("old")
+    for i in range(11):
+        bx("plank", (0, -1.0 + i * 0.2, 0.32), (1.0 + R.uniform(-0.05, 0.05), 0.18, 0.05), old)
+    for x in (-0.48, 0.48):
+        for y in (-1.0, 0.0, 1.0):
+            beam((x, y, -0.05), (x, y, 0.62 if y else 0.36), 0.1, dark)
+    tube("rod", [(0.4, 0.3, 0.38), (0.2, -0.7, 0.9), (0.0, -1.75, 1.3)], [0.025, 0.018, 0.008], old, 7, rough=0)
+    weave = mat("weave", "#b98f4c", 0.9, bump=1.0, scale=22, vary=0.35)
+    lathe("creel", (-0.25, 0.65, 0.34), [(0.17, 0), (0.22, 0.12), (0.17, 0.3), (0.1, 0.36), (0.13, 0.42)], weave, 20)
+    turn(-45)
+
+
+def drying_rack():
+    """ราวตากสมุนไพรกับกระด้ง"""
+    dark, old = wood("dark"), wood("old")
+    for x in (-0.95, 0.95):
+        for sg in (-1, 1):
+            beam((x, sg * 0.35, 0), (x, 0, 1.55), 0.07, dark)
+    for z in (1.5, 0.95):
+        beam((-1.1, 0, z), (1.1, 0, z), 0.05, old)
+    for i in range(6):
+        x, c = -0.78 + i * 0.31, (LEAF, ["#6b4a8a", "#b58ad8", "#e2c6f2"], ["#8a5a1c", "#c98f34", "#ecc875"])[i % 3]
+        puff("herb", [((x, 0, 1.27), (0.1, 0.1, 0.2))], 330, 0.09, c)
+    weave = mat("weave", "#b98f4c", 0.9, bump=1.0, scale=22, vary=0.35)
+    for x, hexa in ((-0.55, "#b5391f"), (0.45, "#d8a02c")):
+        lathe("tray", (x, -0.75, 0.08), [(0, 0), (0.38, 0), (0.42, 0.07), (0.38, 0.06)], weave, 26)
+        ico("spice", (x, -0.75, 0.1), (0.31, 0.31, 0.05), mat("spice" + hexa, hexa, 0.9, bump=1.0, scale=30, vary=0.5), 4, 0.12, 5)
+    turn(-45)
+
+
+def jars():
+    """กลุ่มโอ่งกับกระบุงข้างเรือน"""
+    clay, dark = mat("clay", "#8c5230", 0.45, bump=0.2, vary=0.25), mat("clay_d", "#5a3a2a", 0.35, bump=0.2, vary=0.25)
+    for x, y, s, m in ((-0.28, 0.1, 1.05, clay), (0.28, 0.16, 0.85, dark), (0.02, -0.24, 0.55, clay)):
+        lathe("jar", (x, y, 0), [(0.15 * s, 0), (0.27 * s, 0.18 * s), (0.31 * s, 0.38 * s), (0.2 * s, 0.58 * s), (0.23 * s, 0.65 * s), (0.2 * s, 0.63 * s), (0.18 * s, 0.56 * s)], m)
+        ico("water", (x, y, 0.57 * s), (0.18 * s, 0.18 * s, 0.01), mat("jar_w", "#27434a", 0.1, vary=0), 3, 0)
+    straw = mat("straw", "#c9a557", 0.95, bump=0.8, scale=16, vary=0.35)
+    lathe("bask", (0.46, -0.2, 0), [(0.13, 0), (0.19, 0.12), (0.2, 0.26), (0.215, 0.27), (0.19, 0.24)], straw, 20)
+    for i in range(14):
+        a, q = i * 2.4, 0.045 * math.sqrt(i)
+        ico("rice", (0.46 + math.cos(a) * q, -0.2 + math.sin(a) * q, 0.27), (0.05, 0.05, 0.04), mat("fruit#8fb33a", "#8fb33a", 0.4, vary=0.2), 2, 0.1)
+    for x, y in ((-0.5, -0.12), (0.2, -0.42), (0.6, 0.02)):
+        tuft((x, y), 0.11, 20, 0.17)
+
+
 SETS = {
+    "town": {
+        **{k: (globals()[k], True) for k in ("shop_stall", "quest_board", "map_shrine", "cave_mouth", "war_banner", "spirit_house", "lantern", "jars", "sala", "house2", "granary", "well", "chedi", "garden", "cart", "workshop", "kiln", "plot", "pier", "drying_rack")},
+        **{f"{f.__name__}_{ax}": (partial(f, d), True) for f in (fence, gate) for ax, d in (("x", -45), ("y", 45))},
+        "chest": (partial(treasure, False), True),
+        "chest_open": (partial(treasure, True), True),
+    },
     "start": {
         **{
             k: (globals()[k], True)

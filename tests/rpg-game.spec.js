@@ -49,6 +49,7 @@ test('เกมรันครบเส้นทางหลักด้วย P
   });
   const pa = await pg.evaluate(() => {
     const D = window.__rpgDebug, out = {}, real = Date.now;
+    D.tp(18, 13); // นอกหมู่บ้าน (ในรั้วไม่โดนดาเมจ)
     D.chars().hp = 50; // ไม่ต้องกลัวตายระหว่างเทสต์: ดาเมจสูงมากพอให้ติดสถานะ
     for (let i = 0; i < 40 && !(D.pAil().chill); i++) D.applyPlayerDamage(30, "cold", 5, 0, 0);
     out.pChill = !!D.pAil().chill;
@@ -67,7 +68,7 @@ test('เกมรันครบเส้นทางหลักด้วย P
   if (Object.values(pa).some((v) => v !== true)) errs.push("player ailment check failed: " + JSON.stringify(pa));
   const tg = await pg.evaluate(async () => {
     const D = window.__rpgDebug, out = {}, real = Date.now, ms = D.monsters(); let off = 20000; Date.now = () => real() + off; const wait = async () => { await new Promise((r) => setTimeout(r, 30)); off += 2000; }; // เดินเวลาข้ามช่วงอมตะของการกลิ้ง
-    const mk = () => { const m = ms.find((x) => x.alive && !x.boss && !x.tg); m.tg = true; m.x = D.chars().x; m.y = D.chars().y; m.stunUntil = 0; return m; };
+    const mk = () => { const m = ms.find((x) => x.alive && !x.boss && !x.tg); m.tg = true; [m.x, m.y] = D.me(); m.stunUntil = 0; return m; };
     const hpNow = () => D.chars().hp;
     D.chars().hp = 9999; let m = mk(); let h0 = hpNow(); D.telegraph(m, "slam"); await wait(); out.slamHits = hpNow() < h0;
     m = mk(); h0 = hpNow(); D.dodgeRoll(); D.telegraph(m, "slam"); await wait(); out.rollDodges = hpNow() >= h0;
