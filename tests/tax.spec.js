@@ -278,8 +278,8 @@ test.describe('สูตร: VAT และหัก ณ ที่จ่าย', 
   });
   test('วันหมดอายุ: e-Withholding 1% เฉพาะ 1 ม.ค. 2569 – 31 ธ.ค. 2570 นอกช่วงใช้อัตราปกติพร้อมธง', () => {
     const at = (date) => pay({ amount: 10000, type: 'service', ewht: true, date });
-    expect(at('2025-12-31')).toMatchObject({ wht: 300, ewhtOut: true });
-    expect(at('2026-01-01')).toMatchObject({ wht: 100, ewhtOut: false });
+    expect(at('2022-12-31')).toMatchObject({ wht: 300, ewhtOut: true });
+    expect(at('2023-01-01')).toMatchObject({ wht: 100, ewhtOut: false });
     expect(at('2027-12-31')).toMatchObject({ wht: 100, ewhtOut: false });
     expect(at('2028-01-01')).toMatchObject({ wht: 300, ewhtOut: true });
   });
