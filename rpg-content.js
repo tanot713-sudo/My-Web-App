@@ -58,7 +58,7 @@
       "waymark_runner": {"name": "Waymark Runner", "how": {"th": "ปลดศิลาเดินทางครบ 9", "en": "Unlock all 9 Waymarks"}},
       "below_mountain": {"name": "Below the Mountain", "how": {"th": "ถึงถ้ำผลึกชั้น 2", "en": "Reach level 2 of the crystal cave"}},
       "lid_lifter": {"name": "Lid Lifter", "how": {"th": "เปิดหีบนอกเส้นทาง 30 ใบ", "en": "Open 30 chests off the path"}},
-      "campfire_killer": {"name": "Campfire Killer", "how": {"th": "ล้างค่าย 12 ครั้ง", "en": "Clear 12 camps"}},
+      "campfire_killer": {"name": "Campfire Killer", "how": {"th": "ล้างรังมอน 12 ครั้ง", "en": "Clear 12 nests"}},
       "night_walker": {"name": "Night Walker", "how": {"th": "ปราบมอนกลางคืน 200 ตัว", "en": "Defeat 200 monsters at night"}},
       "shard_pocket": {"name": "Shard Pocket", "how": {"th": "เก็บ Crystal Shard รวม 100", "en": "Collect 100 Crystal Shards"}},
       "dust_reader": {"name": "Dust Reader", "how": {"th": "เก็บ Soul Dust รวม 60", "en": "Collect 60 Soul Dust"}},
