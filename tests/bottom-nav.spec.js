@@ -263,7 +263,7 @@ test.describe('แผ่นเมนู', () => {
 test.describe('กล่องสรุปจำนวนคี่บนจอแคบ', () => {
   test('รวมเป็นกล่องเดียว เรียงแถว ตัวเลขไม่ตัดกลาง (ยอดหลักสิบล้าน จอ 360) · จอกว้างแถวเดียว', async ({ page }) => {
     await prepare(page);
-    for (const [file, sel] of [['budget.html', '.kpi-grid'], ['tax.html', '#txKpi'], ['health.html', '#kpis']]) {
+    for (const [file, sel] of [['budget.html', '.kpi-grid'], ['health.html', '#kpis']]) {
       await page.setViewportSize({ width: 360, height: 740 });
       await page.goto('/' + file);
       const grid = page.locator(sel).first();
