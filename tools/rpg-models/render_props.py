@@ -2373,7 +2373,367 @@ def jars():
         tuft((x, y), 0.11, 20, 0.17)
 
 
+def scaly(name, nu, nv, f, cols, material, lift=0.02, wrap=True):
+    """ผิวเกล็ดซ้อนแบบงู: f(u, v) → (จุด, ทิศออก) · u รอบตัว v ตามยาว · cols(u, v, ขอบเกล็ด 0–1) → สี · nu/nv = จำนวนเกล็ด"""
+    k = 5
+    U, W = nu * k, nv * k
+    V, C = [], []
+    for j in range(W + 1):
+        for i in range(U + (0 if wrap else 1)):
+            u, v = i / U, j / W
+            row = min(int(v * nv), nv - 1)
+            a, b = (u * nu + 0.5 * (row % 2)) % 1 - 0.5, v * nv - row  # ตำแหน่งในเกล็ด: b = 0 โคน, 1 ปลาย
+            edge = min(1.0, max(0.0, abs(a) * 1.25 + b * 0.62 - 0.42) * 2.1)  # เกล็ดปลายแหลม โคนกว้าง
+            p, n = f(u, v)
+            V.append(np.asarray(p) + np.asarray(n) * lift * (1 - edge) * (0.45 + 0.55 * b))
+            C.append(cols(u, v, edge))
+    m = U if wrap else U + 1
+    F = [[j * m + i, j * m + (i + 1) % m, (j + 1) * m + (i + 1) % m, (j + 1) * m + i] for j in range(W) for i in range(U)]
+    return mesh(name, V, F, material, C, True)
+
+
+def naga_egg(at, r, h, lean, turn_z, tones):
+    """ไข่นาคตั้งเอียงในรัง เกล็ดมุก ปลายอ่อนกว่าโคน ขอบเกล็ดทอง"""
+    rot = np.array(Matrix.Rotation(turn_z, 3, "Z") @ Matrix.Rotation(lean, 3, "X"))
+    lo, md, hi, gold = (srgb(c) for c in (*tones, "#d9a640"))
+
+    def f(u, v):
+        t, a = v * math.pi, u * 2 * math.pi
+        q = math.sin(t) * (1 - 0.16 * math.cos(math.pi - t))  # ก้นป้านกว่าปลาย
+        p = np.array([math.cos(a) * r * q, math.sin(a) * r * q, -math.cos(t) * h])
+        return np.array(at) + rot @ p, rot @ unit(p / np.array([r * r, r * r, h * h]))
+
+    def cols(u, v, e):
+        c = lo * (1 - v) ** 1.5 + md * (1 - (1 - v) ** 1.5) if v < 0.6 else md * (1 - (v - 0.6) * 2.2) + hi * (v - 0.6) * 2.2
+        return c * (1 - 0.8 * e) + gold * 0.3 * e
+
+    return scaly("egg", 13, 11, f, cols, mat("naga_egg", None, 0.3, vary=0.08, scale=5), r * 0.075)
+
+
+def slough(pts, radii, tones):
+    """คราบนาคลอกทิ้ง พาดขอบรัง: ท่อเกล็ดสีซีด ท้องเป็นแผ่น"""
+    P = [np.array(p, float) for p in pts]
+    back, side, belly = (srgb(c) for c in tones)
+
+    def at(v):
+        x = min(v, 0.9999) * (len(P) - 1)
+        i, t = int(x), x - int(x)
+        a, b, c, d = P[max(0, i - 1)], P[i], P[i + 1], P[min(len(P) - 1, i + 2)]
+        q = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3)
+        return q, radii[i] * (1 - t) + radii[i + 1] * t
+
+    def f(u, v):
+        q, r = at(v)
+        d = unit(at(min(1, v + 0.01))[0] - at(max(0, v - 0.01))[0])
+        s = unit(np.cross(d, [0, 0, 1.0]))
+        n = s * math.cos(u * 2 * math.pi) + np.cross(s, d) * math.sin(u * 2 * math.pi)
+        w = 1 + 0.16 * noise.noise(Vector((u * 4, v * 26, 3.1))) - 0.2 * max(0, math.sin(v * 23)) ** 6  # คราบเหี่ยว ยุบเป็นช่วง
+        return q + n * r * w * np.array([1, 1, 0.7]), n
+
+    def cols(u, v, e):
+        up = math.sin(u * 2 * math.pi)
+        c = side * (1 - max(0, up)) + back * max(0, up) if up > -0.35 else belly
+        band = 1 if math.sin(v * 52 + 1.6 * math.cos(u * 2 * math.pi)) < 0.35 else 0.42  # ลายพาดหลัง
+        return c * (1 - 0.7 * e) * (band if up > 0.1 else 1)
+
+    return scaly("slough", 12, 46, f, cols, mat("slough", None, 0.45, bump=0.3, vary=0.35, scale=7, trans=0.2), 0.016)
+
+
+def nest_naga():
+    """รังไข่นาค: วงโคลนสานรากไม้กับกก ไข่เกล็ดมุกกลางรัง คราบนาคพาดขอบ บัวกับกกขึ้นรอบ"""
+    g = rng()
+    mud = mat("nest_mud", "#4a3a28", 0.55, bump=1.0, scale=5, vary=0.45)
+    ico("mud", (0, 0, -0.05), (1.62, 1.3, 0.2), mud, 5, 0.16, 2.2, flat=-0.04)
+    ico("bowl", (0, 0, 0.1), (1.0, 0.8, 0.2), mat("nest_in", "#2a2118", 0.6, bump=0.8, scale=6, vary=0.4), 4, 0.1)
+    woods = [bark("brown"), bark("grey"), bark("dead")]
+    for i in range(54):  # รากกับกิ่งสานเป็นวง ขอบหน้าต่ำกว่าขอบหลัง เห็นไข่ชัด
+        a0, ln = g.uniform(0, 2 * math.pi), g.uniform(0.9, 2.1)
+        lay = g.random()
+        ph, pts = g.uniform(0, 6), []
+        for t in np.linspace(0, 1, 7):
+            a = a0 + ln * t
+            back = 0.5 + 0.5 * math.sin(a)
+            rr = 1.2 - 0.2 * lay + 0.13 * math.sin(t * 7 + ph)
+            pts.append((math.cos(a) * rr, math.sin(a) * rr * 0.82, 0.06 + lay * (0.3 + 0.26 * back) + 0.05 * math.sin(t * 9 + ph)))
+        w = g.uniform(0.035, 0.085) * (1.15 - 0.4 * lay)
+        tube("weave", pts, [w * 0.5, w, w * 1.1, w, w * 0.95, w * 0.7, w * 0.25], woods[i % 3], 8, rough=0.12)
+    for _ in range(16):  # ปลายกิ่งชี้ออกนอกรัง
+        a = g.uniform(0, 2 * math.pi)
+        u = np.array([math.cos(a), math.sin(a) * 0.82, 0])
+        z = g.uniform(0.18, 0.42) + 0.12 * max(0, math.sin(a))
+        tube("twig", [u * 1.1 + [0, 0, z], u * 1.36 + [0, 0, z + 0.1], u * g.uniform(1.5, 1.72) + [g.normal() * 0.08, 0, z + g.uniform(0.1, 0.34)]], [0.035, 0.025, 0.008], woods[1], 6)
+    straw = np.c_[(q := g.uniform(0, 2 * math.pi, 420), np.cos(q) * g.uniform(0.62, 1.05, 420))[1], np.sin(q) * g.uniform(0.5, 0.86, 420), g.uniform(0.2, 0.34, 420)]
+    blades("straw", straw, 0.26, 0.022, ["#5a4a22", "#8d7a38", "#b9a558", "#d8c98a"], 1.5, 3)
+    jade, pearl, dusk = ("#062a2c", "#0f5a52", "#6fae8c"), ("#1f3a34", "#5f8a72", "#d8cfa0"), ("#0a1830", "#1c4668", "#6fa3b0")
+    for x, y, r, h, lean, tz, c in ((-0.02, 0.3, 0.29, 0.43, -0.08, 0.2, jade), (-0.47, 0.16, 0.25, 0.36, 0.2, 1.1, pearl), (0.46, 0.18, 0.26, 0.38, 0.2, -1.2, dusk), (-0.24, -0.2, 0.25, 0.35, 0.16, 0.5, dusk), (0.27, -0.22, 0.24, 0.34, 0.2, -0.5, jade)):
+        naga_egg((x, y, 0.2 + h * 0.84), r, h, lean, tz, c)
+    slough(
+        [(-1.5, -0.7, 0.05), (-1.5, -0.2, 0.12), (-1.2, 0.2, 0.5), (-0.95, 0.62, 0.68), (-0.3, 0.84, 0.72), (0.4, 0.96, 0.78), (0.95, 0.6, 0.66), (1.12, 0.12, 0.5), (1.42, -0.2, 0.22), (1.3, -0.72, 0.08), (0.72, -1.08, 0.05)],
+        [0.02, 0.06, 0.09, 0.115, 0.125, 0.125, 0.115, 0.1, 0.085, 0.055, 0.015],
+        ("#3d5a3c", "#6d6a3e", "#a8945c"),
+    )
+    shell = mat("shell", None, 0.3, vary=0.1)
+    for x, y, r, a0 in ((-0.86, -1.02, 0.15, 0.4), (-0.6, -1.16, 0.09, 2.0)):  # เปลือกไข่แตกหน้ารัง
+        V, C = [], []
+        for j in range(7):
+            for k in range(20):
+                t, a = j / 6 * (1.25 + 0.3 * math.sin(k * 2.3) * (j == 6)), 2 * math.pi * k / 20 + a0
+                V.append((x + math.cos(a) * r * math.sin(t), y + math.sin(a) * r * math.sin(t), 0.03 + r * (1 - math.cos(t))))
+                C.append(srgb("#0f5a52") * (1 - j / 7) + srgb("#b9b48c") * j / 7)
+        o = mesh("shell", V, [[j * 20 + k, j * 20 + (k + 1) % 20, (j + 1) * 20 + (k + 1) % 20, (j + 1) * 20 + k] for j in range(6) for k in range(20)], shell, C, True)
+        o.modifiers.new("s", "SOLIDIFY").thickness = 0.012
+    for x, y, n, h in ((-1.4, 0.62, 26, 0.95), (1.46, 0.6, 30, 1.05), (1.62, -0.18, 14, 0.6)):  # กกหลังรัง
+        p = np.c_[x + g.normal(size=n) * 0.13, y + g.normal(size=n) * 0.08, np.zeros(n)]
+        blades("reed", p, h, 0.036, ["#24401a", "#4b7428", "#8aa644", "#c0c468"], 0.28, 4)
+        for q in p[::7]:
+            tube("cat", [q, q + [0.02, 0, h * 0.7], q + [0.05, 0, h * 1.05]], [0.009, 0.008, 0.007], mat("stem", "#5b7a2a", 0.6, vary=0), 5, rough=0)
+            tube("cat", [q + [0.05, 0, h * 1.02], q + [0.06, 0, h * 1.02 + 0.2]], [0.03, 0.027], mat("cattail", "#6b4020", 0.9), 7, rough=0, cap=True)
+    for x, y in ((-1.35, -0.5), (1.38, -0.62), (0.3, -1.3), (-0.3, -1.28), (-1.6, 0.1)):
+        tuft((x, y), 0.16, 32, 0.2)
+    puff("moss", [((-1.02, -0.5, 0.26), (0.24, 0.14, 0.06)), ((0.62, -0.92, 0.18), (0.2, 0.1, 0.05)), ((1.0, 0.62, 0.5), (0.2, 0.12, 0.06))], 130, 0.05, ["#2c4a1c", "#55782c", "#86a344", "#a8bb5a"])
+
+
+def bone(a, b, r=0.035):
+    """กระดูกท่อน หัวท้ายปุ่มคู่"""
+    m, a, b = mat("bone", "#94825e", 0.6, bump=0.4, scale=9, vary=0.3), np.array(a, float), np.array(b, float)
+    d = unit(b - a)
+    w = unit(np.cross(d, [0, 0, 1.0]) + [1e-3, 0, 0])
+    tube("bone", [a, (a + b) / 2, b], [r, r * 0.7, r], m, 8, rough=0.05)
+    for q in (a, b):
+        for k in (-1, 1):
+            ico("knob", q + w * k * r * 0.8, (r * 1.15,) * 3, m, 2, 0.1)
+
+
+def skull(at, s=1.0, tusk=False):
+    """กะโหลกสัตว์หันมาทางกล้อง"""
+    x, y, z = at
+    m, dk = mat("bone", "#94825e", 0.6, bump=0.4, scale=9, vary=0.3), mat("void", "#0a1016", 1.0, vary=0)
+    ico("skull", (x, y, z + 0.15 * s), (0.125 * s, 0.14 * s, 0.1 * s), m, 4, 0.1)
+    ico("brow", (x, y - 0.09 * s, z + 0.19 * s), (0.135 * s, 0.055 * s, 0.035 * s), m, 3, 0.15)
+    tube("snout", [(x, y - 0.05 * s, z + 0.13 * s), (x, y - 0.2 * s, z + 0.09 * s), (x, y - 0.38 * s, z + 0.05 * s)], [0.1 * s, 0.075 * s, 0.05 * s], m, 12, rough=0.08, cap=True)
+    ico("nose", (x, y - 0.385 * s, z + 0.085 * s), (0.026 * s, 0.035 * s, 0.025 * s), dk, 2, 0)
+    for k in (-1, 1):
+        ico("eye", (x + k * 0.082 * s, y - 0.125 * s, z + 0.145 * s), (0.034 * s, 0.045 * s, 0.03 * s), dk, 2, 0)
+        if tusk:
+            tube("tusk", [(x + k * 0.05 * s, y - 0.3 * s, z + 0.05 * s), (x + k * 0.15 * s, y - 0.42 * s, z + 0.05 * s), (x + k * 0.18 * s, y - 0.44 * s, z + 0.24 * s)], [0.035 * s, 0.026 * s, 0.006 * s], m, 8, rough=0)
+
+
+def mound(rx, ry, h, hexa, name="earth"):
+    ico(name, (0, 0, -0.05), (rx, ry, h), mat("nest_" + name + hexa, hexa, 0.9, bump=1.0, scale=5, vary=0.45), 5, 0.16, 2.2, flat=-0.04)
+
+
+def nest_kumbhan():
+    """กระโจมกุมภัณฑ์: หนังสัตว์เย็บปะบนโครงไม้ ปากกระโจมมืด กองไฟ รั้วไม้แหลม กระบองพิง"""
+    g = rng()
+    mound(1.75, 1.35, 0.13, "#54452f")
+    hides = [mat(f"hide{i}", c, 0.85, bump=0.7, scale=4, vary=0.5) for i, c in enumerate(("#6b4a30", "#84603e", "#59402f", "#937350"))]
+    top, n = np.array([0.0, 0.3, 2.05]), 9
+    void = mat("void", "#0a1016", 1.0, vary=0)
+
+    def ring(a, t):
+        return np.array([math.cos(a) * 1.2, 0.3 + math.sin(a) * 0.95, 0.0]) * (1 - t) + top * t
+
+    for k in range(n):  # ผืนหนังรอบโครง เว้นช่องหน้า
+        a0 = -math.pi / 2 + 0.3 + k * (2 * math.pi - 0.6) / n
+        a1 = a0 + (2 * math.pi - 0.6) / n + 0.1
+
+        def f(u, v, a0=a0, a1=a1):
+            q = ring(a0 + (a1 - a0) * u, v * 0.93)
+            sag = 1 - 0.11 * math.sin(math.pi * u) * (1 - v)
+            return tuple((q - [0, 0.3, 0]) * [sag, sag, 1] + [0, 0.3, 0.03 + 0.05 * abs(math.sin(u * 9 + a0 * 3)) * (1 - v) ** 4])
+
+        drape("hide", 14, 12, f, hides[k % 4], 0.03)
+        for t in np.linspace(0.08, 0.85, 9):  # รอยเย็บ
+            q = (ring(a1 - 0.06, t) - [0, 0.3, 0]) * [1.02, 1.02, 1] + [0, 0.3, 0.03]
+            w = np.array([-math.sin(a1), math.cos(a1), 0]) * 0.055 * (1 - t * 0.6)
+            tube("stitch", [q - w, q + [0, 0, 0.012], q + w], [0.009] * 3, mat("sinew", "#c9b68c", 0.7, vary=0.1), 5, rough=0)
+    lathe("in", (0, 0.32, 0), [(0.78, 0.0), (0.42, 0.85), (0.02, 1.75)], void, 24)
+    for k in range(8):  # ปลายไม้โครงโผล่เหนือยอด
+        a = k * math.pi / 4 + 0.3
+        u = np.array([math.cos(a), math.sin(a), 0])
+        tube("pole", [top - u * 0.1 - [0, 0, 0.2], top + u * 0.1 + [0, 0, 0.16], top + u * g.uniform(0.2, 0.32) + [0, 0, g.uniform(0.36, 0.55)]], [0.035, 0.03, 0.02], bark("grey"), 7)
+    tube("tie", [top + [0.13 * math.cos(t), 0.13 * math.sin(t), 0.0] for t in np.linspace(0, 6.5, 14)], [0.03] * 14, mat("rope", "#a88c58", 0.9, vary=0.3), 6)
+    for k in (-1, 1):  # เสาปากกระโจม
+        tube("post", [(k * 0.42, -0.72, 0), (k * 0.3, -0.42, 0.7), (k * 0.06, 0.12, 1.75)], [0.05, 0.045, 0.035], bark("brown"), 8)
+    skull((0, -0.42, 0.98), 1.25, True)
+    for x, y in [(-1.62, -0.1), (-1.72, 0.25), (-1.58, 0.58), (-1.32, 0.86), (1.62, -0.1), (1.72, 0.25), (1.58, 0.58), (1.32, 0.86)]:  # รั้วไม้แหลมเอนออก
+        o = np.array([x, y, 0]) * 0.13
+        h = g.uniform(0.68, 0.95)
+        tube("spike", [(x, y, -0.05), (x + o[0], y + o[1], h * 0.75), (x + o[0] * 1.6, y + o[1] * 1.6, h)], [0.065, 0.055, 0.008], bark("brown" if g.random() < 0.6 else "dead"), 7)
+    for k in (-1, 1):
+        tube("rail", [(k * 1.68, -0.18, 0.36), (k * 1.86, 0.28, 0.4), (k * 1.42, 0.94, 0.38)], [0.03] * 3, bark("grey"), 6)
+    for i in range(9):  # วงหินกองไฟ
+        a = i * 2 * math.pi / 9
+        ico("hearth", (0.92 + math.cos(a) * 0.27, -0.92 + math.sin(a) * 0.2, 0.04), (0.075, 0.065, 0.06), stone_mat(), 2, 0.3)
+    for i in range(5):
+        a = i * 1.26
+        tube("log", [(0.92 + math.cos(a) * 0.2, -0.92 + math.sin(a) * 0.15, 0.04), (0.92, -0.92, 0.15)], [0.035, 0.03], bark("dead"), 7)
+    for i in range(7):
+        a = i * 0.9
+        x, y, h = 0.92 + math.cos(a) * 0.06, -0.92 + math.sin(a) * 0.05, 0.2 + 0.2 * (i % 3) / 2
+        tube("fire", [(x, y, 0.08), (x + 0.03, y, 0.08 + h * 0.5), (x - 0.02, y, 0.08 + h)], [0.05, 0.045, 0.004], mat("fire" + str(i % 2), ("#d63c06", "#f08a12")[i % 2], 0.6, vary=0.1, emit=0.9), 7, rough=0)
+    tube("club", [(-0.98, -0.78, 0.0), (-0.88, -0.62, 0.5), (-0.8, -0.5, 0.95)], [0.12, 0.09, 0.035], bark("brown"), 10, cap=True)
+    for i in range(7):
+        a = i * 2.4
+        q = np.array([-0.96, -0.76, 0.1 + i * 0.045])
+        tube("stud", [q, q + np.array([math.cos(a), math.sin(a), 0.1]) * 0.17], [0.024, 0.003], mat("iron", "#5a5650", 0.4, metal=0.8), 6, rough=0)
+    bone((-0.45, -1.12, 0.04), (-0.08, -1.2, 0.05))
+    bone((-0.2, -1.02, 0.05), (-0.4, -1.28, 0.04), 0.028)
+    for x, y in ((-1.4, -0.55), (1.45, -0.62), (0.3, -1.25), (-1.0, -1.1)):
+        tuft((x, y), 0.15, 28, 0.18)
+
+
+def nest_pret():
+    """ป่าช้าเปรต: เนินหลุมศพ ไม้ตายบิด หินปักเอียง ผ้าขาวขาดห้อย หม้อดินแตก กระดูก เทียนริบหรี่"""
+    g = rng()
+    mound(1.7, 1.3, 0.16, "#3b352e")
+    ico("grave", (0.12, -0.12, 0.1), (0.95, 0.5, 0.3), mat("nest_earth#3b352e", "#3b352e", 0.9), 5, 0.2, 2.6)
+    wd = bark("dead")
+    trunk = [(-0.62, 0.55, 0), (-0.52, 0.5, 0.6), (-0.72, 0.52, 1.15), (-0.42, 0.5, 1.7), (-0.52, 0.5, 2.2)]
+    tube("trunk", trunk, [0.24, 0.16, 0.13, 0.09, 0.03], wd, 12, ribs=0.6)
+    arms = []
+    for i, d, ln in ((2, (0.95, -0.1, 0.22), 1.15), (2, (-0.8, -0.1, 0.4), 0.75), (3, (0.75, 0, 0.55), 0.95), (3, (-0.85, 0, 0.3), 0.8), (1, (-0.9, -0.2, 0.55), 0.6)):
+        a, d = np.array(trunk[i]), np.array(d)
+        p = [a, a + d * ln * 0.45 + [0, 0, 0.1], a + d * ln * 0.75 - [0, 0, 0.02], a + d * ln + [0, 0, 0.12]]
+        tube("arm", p, [0.075, 0.05, 0.035, 0.008], wd, 8)
+        for k in range(3):
+            q = p[1] + (p[3] - p[1]) * (0.25 + k * 0.28)
+            tube("twig", [q, q + [g.normal() * 0.12, 0, 0.17], q + [g.normal() * 0.2, 0, 0.33]], [0.022, 0.014, 0.004], wd, 5)
+        arms.append(p)
+    rag = mat("rag", "#8f8a7c", 0.95, vary=0.5, scale=5)
+    for p, t, ln in ((arms[0], 0.55, 0.72), (arms[0], 0.95, 0.5), (arms[1], 0.8, 0.6), (arms[2], 0.7, 0.66), (arms[3], 0.85, 0.7)):  # ผ้าขาวขาดห้อยกิ่ง
+        q, w, ph = p[1] + (p[3] - p[1]) * t, g.uniform(0.17, 0.24), g.uniform(0, 6)
+        drape("rag", 5, 12, lambda u, v, q=q, w=w, ph=ph, ln=ln: (q[0] + (u - 0.5) * w * (1 - 0.25 * v) + 0.03 * math.sin(v * 5 + ph), q[1] - 0.05 + 0.04 * math.sin(u * 5 + v * 7 + ph), q[2] + 0.02 - v * ln * (0.9 + 0.1 * math.sin(u * 5 + ph))), rag, 0.008)
+    for x, y, h, lean in ((0.78, 0.36, 0.8, 0.14), (1.24, 0.0, 0.58, -0.2), (0.28, 0.62, 0.62, -0.1), (-1.3, -0.02, 0.6, 0.24), (1.02, 0.8, 0.5, 0.2)):  # หินปักหลุม
+        o = rock(0, 0, 0.19, h * 0.62)
+        o.scale = (1, 0.5, 1)
+        o.matrix_world = Matrix.Translation((x, y, 0.02)) @ Matrix.Rotation(lean, 4, "Y") @ Matrix.Scale(0.5, 4, (0, 1, 0))
+    clay = mat("urn", "#6d4a34", 0.6, bump=0.4, vary=0.35)
+    for x, y, s in ((-0.98, -0.6, 0.95), (1.16, -0.56, 0.75)):
+        lathe("urn", (x, y, 0), [(0.13 * s, 0), (0.24 * s, 0.14 * s), (0.27 * s, 0.32 * s), (0.17 * s, 0.48 * s), (0.2 * s, 0.55 * s), (0.17 * s, 0.53 * s), (0.14 * s, 0.44 * s)], clay)
+        ico("ash", (x, y, 0.46 * s), (0.14 * s, 0.14 * s, 0.02), mat("ash", "#77736b", 1.0), 3, 0.2)
+    skull((0.32, -0.58, 0.16), 1.0)
+    skull((0.02, -0.68, 0.1), 0.85)
+    for a, b in (((-0.42, -0.62, 0.14), (-0.1, -0.84, 0.08)), ((0.55, -0.76, 0.06), (0.9, -0.84, 0.05)), ((-0.35, -0.86, 0.06), (-0.62, -0.7, 0.08))):
+        bone(a, b, 0.028)
+    for k in range(5):  # มือกระดูกโผล่จากเนิน
+        x = 0.52 + (k - 2) * 0.045
+        tube("finger", [(0.52, -0.3, 0.3), (x, -0.33, 0.5), (x + (k - 2) * 0.02, -0.4, 0.62 - abs(k - 2) * 0.035)], [0.028, 0.018, 0.007], mat("bone", "#94825e", 0.6), 6)
+    wax, fl = mat("wax", "#d8c9a0", 0.5, vary=0.1), mat("ghost", "#2fb87e", 0.5, vary=0, emit=1.6)
+    for x, y, h in ((-0.6, -0.98, 0.13), (-0.48, -1.04, 0.09), (0.7, -1.02, 0.12), (0.3, -0.98, 0.08), (1.42, -0.32, 0.1)):
+        tube("candle", [(x, y, 0), (x, y, h)], [0.034, 0.03], wax, 9, rough=0, cap=True)
+        tube("flame", [(x, y, h + 0.02), (x, y, h + 0.07), (x + 0.008, y, h + 0.15)], [0.012, 0.024, 0.003], fl, 7, rough=0)
+    for x, y in ((-1.42, -0.42), (1.5, 0.3), (0.05, -1.2), (-1.05, 0.7), (1.2, -0.9)):
+        tuft((x, y), 0.17, 30, 0.24, ["#2a2a1c", "#4e4a30", "#77704a", "#988f62"])
+
+
+def nest_hera():
+    """หลุมไข่เหรา: แอ่งดินขุดขอบนูน ไข่หนังลายจุดซ้อนกัน รอยเล็บ แผ่นเกล็ดหลัง ซี่โครงปักรอบ"""
+    g = rng()
+    earth = mat("nest_burrow", "#76603f", 0.95, bump=1.0, scale=6, vary=0.4)
+    nu, nv, V = 72, 22, []
+    for j in range(nv + 1):  # หน้าตัดหลุม: ก้นแอ่ง → ขอบนูน → ลาดออก
+        t = j / nv
+        for i in range(nu):
+            a = 2 * math.pi * i / nu
+            z = 0.06 + 0.42 * math.exp(-(((t - 0.6) / 0.17) ** 2)) * (1 + 0.24 * math.sin(a)) - 0.12 * max(0, t - 0.85) / 0.15
+            q = noise.noise(Vector((math.cos(a) * t * 3.2, math.sin(a) * t * 3.2, 4.0)))
+            groove = 0.09 * max(0, math.sin(a * 15)) ** 5 * math.exp(-(((t - 0.7) / 0.14) ** 2))  # รอยเล็บครูดขอบ
+            r = t * (1 + 0.07 * q)
+            V.append((math.cos(a) * r * 1.68, math.sin(a) * r * 1.32, z + 0.1 * q * (0.3 + t) - groove))
+    F = [[j * nu + i, j * nu + (i + 1) % nu, (j + 1) * nu + (i + 1) % nu, (j + 1) * nu + i] for j in range(nv) for i in range(nu)]
+    mesh("burrow", V, F, earth, smooth=True)
+    tones = (("#5a4630", "#a88f62"), ("#4a3530", "#94765c"), ("#5b5336", "#b6a878"))
+    spots = [(-0.45, 0.16), (0.0, 0.3), (0.46, 0.14), (-0.24, -0.16), (0.24, -0.18), (0.0, 0.05), (-0.62, -0.1), (0.66, -0.12), (0.02, -0.36)]
+    for i, (x, y) in enumerate(spots):  # ไข่ยาวผิวหนัง นอนเอียงคนละทาง
+        dk, lt = (srgb(c) for c in tones[i % 3])
+        rot = np.array(Matrix.Rotation(g.uniform(0, 6.28), 3, "Z") @ Matrix.Rotation(g.uniform(0.6, 1.3), 3, "X"))
+        s, at = g.uniform(0.9, 1.1), np.array([x, y, 0.27 if i == 5 else 0.2])
+        V, C = [], []
+        for j in range(25):
+            for k in range(32):
+                t, a = math.pi * j / 24, 2 * math.pi * k / 32
+                p = np.array([math.cos(a) * math.sin(t) * 0.165, math.sin(a) * math.sin(t) * 0.165, -math.cos(t) * 0.245]) * s
+                n = noise.noise(Vector(p * 17) + Vector((i * 3.1, 0, 0)))
+                V.append(at + rot @ (p * (1 + 0.05 * n)))
+                C.append(dk * 0.6 if n > 0.24 else dk * 0.4 + lt * 0.6)
+        mesh("egg", V, [[j * 32 + k, j * 32 + (k + 1) % 32, (j + 1) * 32 + (k + 1) % 32, (j + 1) * 32 + k] for j in range(24) for k in range(32)], mat("leather_egg", None, 0.38, bump=0.4, scale=14, vary=0.2), C, True)
+    m = mat("bone", "#94825e", 0.6, bump=0.4, scale=9, vary=0.3)
+    for a in (0.35, 0.75, 1.15, 2.0, 2.4, 2.8):  # ซี่โครงปักโค้งเข้าหาหลุม
+        u, h = np.array([math.cos(a) * 1.2, math.sin(a) * 0.95, 0]), 0.95 + 0.2 * math.sin(a)
+        tube("rib", [u * 1.08 + [0, 0, 0.2], u * 1.2 + [0, 0, 0.2 + h * 0.5], u * 1.02 + [0, 0, 0.2 + h * 0.88], u * 0.74 + [0, 0, 0.2 + h]], [0.06, 0.05, 0.035, 0.008], m, 8)
+    scute = mat("scute", "#4b4a5e", 0.4, bump=0.5, scale=8, vary=0.35)
+    for i in range(9):  # เกล็ดหลังที่หลุดร่วง
+        a, r = g.uniform(3.4, 6.0), g.uniform(1.18, 1.5)
+        o = ico("scute", (0, 0, 0), (0.11, 0.075, 0.03), scute, 3, 0.15)
+        o.matrix_world = Matrix.Translation((math.cos(a) * r, math.sin(a) * r * 0.78, 0.13)) @ Matrix.Rotation(g.uniform(0, 6), 4, "Z") @ Matrix.Rotation(g.uniform(-0.4, 0.4), 4, "X")
+    skull((0.98, -0.72, 0.18), 1.1)
+    bone((-1.05, -0.78, 0.18), (-0.68, -0.98, 0.14))
+    bone((-1.0, -0.98, 0.1), (-0.76, -0.72, 0.2), 0.026)
+    for x, y, r, h in ((-1.42, 0.52, 0.26, 0.24), (1.46, 0.46, 0.3, 0.3), (1.62, 0.02, 0.16, 0.14)):
+        rock(x, y, r, h)
+    for x, y in ((-1.52, -0.3), (1.5, -0.42), (0.2, -1.28), (-1.12, 0.92)):
+        tuft((x, y), 0.15, 26, 0.24, DRY)
+
+
+def nest_kochasi():
+    """ถ้ำคชสีห์: เพิงหินใหญ่ปากมืด ฟางปูนอน งาหลุดปัก กระดูกเหยื่อ รอยเล็บบนหิน"""
+    g = rng()
+    mound(1.95, 1.4, 0.13, "#5a4a34")
+    void = mat("void", "#0a1016", 1.0, vary=0)
+    o = ico("hole", (0, 0.3, 0.5), (0.95, 0.42, 0.95), void, 4, 0.04)
+    o.visible_shadow = False
+    for x, y, r, h in ((-1.18, 0.3, 0.62, 1.25), (1.2, 0.32, 0.66, 1.35), (-1.55, 0.02, 0.4, 0.62), (1.6, 0.05, 0.42, 0.7), (-0.6, 0.85, 0.7, 1.4), (0.6, 0.85, 0.72, 1.45), (-1.25, -0.4, 0.26, 0.3), (1.36, -0.42, 0.28, 0.3)):
+        rock(x, y, r, h)
+    for x, z, rx, rz in ((-0.58, 1.42, 0.74, 0.36), (0.56, 1.5, 0.78, 0.4), (0.02, 1.78, 0.66, 0.36)):  # หลังคาหินพาดปากถ้ำ
+        k = rock(0, 0, rx, rz)
+        k.location = (x, 0.2, z - rz * 0.35)
+    for o in bpy.context.scene.objects:  # ส่วนใต้ดินไม่โผล่พ้นขอบเนิน
+        if o.name.startswith("rock") and o.location.z == 0:
+            for v in o.data.vertices:
+                v.co.z = max(v.co.z, -0.02)
+    st = np.c_[g.normal(size=520) * 0.42, -0.42 + g.normal(size=520) * 0.17, g.uniform(0.03, 0.12, 520)]
+    blades("bed", st, 0.24, 0.022, ["#5a4720", "#94783a", "#c4a457", "#dcc584"], 1.7, 3)
+    tusk = mat("ivory", "#b39c68", 0.35, bump=0.2, vary=0.25)
+    for k in (-1, 1):  # งาคู่ปักหน้าถ้ำ
+        tube("tusk", [(k * 0.9, -0.5, -0.02), (k * 1.16, -0.62, 0.52), (k * 1.08, -0.66, 1.05), (k * 0.74, -0.62, 1.42)], [0.12, 0.105, 0.07, 0.008], tusk, 12, rough=0.03)
+        tube("band", [(k * 1.12 + math.cos(t) * 0.115, -0.6 + math.sin(t) * 0.115, 0.44 + 0.02 * k) for t in np.linspace(0, 6.6, 14)], [0.02] * 14, mat("rope", "#a88c58", 0.9, vary=0.3), 6)
+    claw = mat("claw", "#2c241c", 1.0, vary=0)
+    for x0, z0 in ((-1.24, 0.86), (1.2, 0.98)):  # รอยเล็บสามรอยบนหินข้างปากถ้ำ
+        for i in range(3):
+            x = x0 + i * 0.1
+            tube("claw", [(x, -0.24, z0), (x + 0.03, -0.31, z0 - 0.16), (x + 0.02, -0.33, z0 - 0.33)], [0.005, 0.019, 0.004], claw, 6, rough=0)
+    skull((0.5, -0.88, 0.04), 1.35, True)
+    for a, b, r in (((-0.62, -0.92, 0.06), (-0.18, -1.05, 0.05), 0.04), ((-0.5, -1.1, 0.05), (-0.3, -0.84, 0.09), 0.034), ((0.05, -0.92, 0.05), (0.2, -1.16, 0.04), 0.03)):
+        bone(a, b, r)
+    for i in range(5):  # ซี่โครงเหยื่อ
+        x = -1.02 + i * 0.085
+        tube("rib", [(x, -0.78, 0.03), (x + 0.02, -0.9, 0.22), (x + 0.05, -1.08, 0.24), (x + 0.06, -1.18, 0.1)], [0.02, 0.018, 0.013, 0.005], mat("bone", "#94825e", 0.6), 6)
+    puff("moss", [((-0.55, 0.12, 1.72), (0.34, 0.24, 0.1)), ((0.72, 0.15, 1.82), (0.32, 0.24, 0.1))], 140, 0.09, LEAF)
+    for x, y in ((-1.6, -0.5), (1.65, -0.5), (0.95, -1.12), (-0.9, -1.25), (1.85, 0.25), (-1.88, 0.25)):
+        tuft((x, y), 0.17, 32, 0.24)
+
+
+def nest_ruin():
+    """ซากรัง: เนินดินยุบ กิ่งหัก เศษหิน เถ้า ใช้ร่วมกันทุกชนิดตอนรังถูกพัง"""
+    g = rng()
+    mound(1.5, 1.15, 0.12, "#3e342a")
+    ico("ash", (0, 0, 0.02), (0.9, 0.62, 0.1), mat("cinder", "#24211e", 1.0, bump=1.0, scale=8, vary=0.5), 5, 0.3, 2.4)
+    for i in range(34):
+        a, r, z = g.uniform(0, 6.28), g.uniform(0.2, 1.15), g.uniform(0.05, 0.16)
+        d, ln = g.uniform(0, 6.28), g.uniform(0.18, 0.5)
+        p = np.array([math.cos(a) * r, math.sin(a) * r * 0.78, z])
+        q = p + [math.cos(d) * ln, math.sin(d) * ln * 0.8, g.uniform(-0.02, 0.24)]
+        tube("stick", [p, (p + q) / 2 + [0, 0, 0.03], q], [g.uniform(0.03, 0.06), 0.035, 0.012], (bark("dead"), bark("brown"), mat("char", "#1c1815", 1.0, bump=0.8))[i % 3], 7)
+    for x, y, r in ((-0.85, 0.42, 0.2), (0.9, 0.36, 0.24), (0.62, -0.5, 0.13), (-0.68, -0.52, 0.12), (0.1, 0.62, 0.15)):
+        rock(x, y, r, r * 0.85)
+    bone((-0.2, -0.72, 0.07), (0.14, -0.82, 0.06), 0.028)
+    for x, y in ((-1.2, -0.42), (1.22, -0.36), (0.45, -1.0)):
+        tuft((x, y), 0.14, 24, 0.18, DRY)
+
+
 SETS = {
+    "nest": {k: (globals()[k], True) for k in ("nest_naga", "nest_kumbhan", "nest_pret", "nest_hera", "nest_kochasi", "nest_ruin")},
     "town": {
         **{k: (globals()[k], True) for k in ("shop_stall", "quest_board", "map_shrine", "cave_mouth", "war_banner", "spirit_house", "lantern", "jars", "sala", "house2", "granary", "well", "chedi", "garden", "cart", "workshop", "kiln", "plot", "pier", "drying_rack")},
         **{f"{f.__name__}_{ax}": (partial(f, d), True) for f in (fence, gate) for ax, d in (("x", -45), ("y", 45))},

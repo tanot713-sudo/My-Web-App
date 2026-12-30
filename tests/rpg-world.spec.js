@@ -5,6 +5,7 @@ const path = require('path');
 
 // พิกัดจากแผนที่ 120×90 ก่อนขยาย (ปัด 2 ตำแหน่ง) ห้ามแก้ให้ผ่าน: เปลี่ยน = หีบ/ค่ายของผู้เล่นเดิมย้ายที่
 const CHESTS = [[61.95,21.06],[28.61,87.48],[62.8,68.34],[88.01,25.63],[19.1,46.41],[116.44,22.19],[38.72,59.39],[43.11,22.93],[8.06,65.04],[92.12,4.96],[59.7,10.82],[116.17,54.5]];
+const LEFT = [105.04, 30.83]; // ฝูงของค่ายนี้ย้ายไปเฝ้ารังที่ (110,12) หีบอยู่ที่เดิม
 const CAMPS = [[11.5,42.1],[105.04,30.83],[73.58,52.17],[21.59,66.31],[78.87,71.45],[80.25,28.84]];
 const BIOME_HASH = -964193126;
 
@@ -29,7 +30,7 @@ test('พื้นที่เดิมไม่ขยับ · ถิ่นใ�
     out.respawn = Array.from({ length: 200 }, () => D.spawnMonster('out')).every((m) => m.far === 'out' && (m.x >= 120 || m.y >= 90));
     return out;
   });
-  expect(r).toEqual({ chests: CHESTS, camps: CAMPS, hash: BIOME_HASH, pockets: ['deep', 'dune', 'fen', null, null], lost: 0, wp: 9, ext: 60, extIn: true, respawn: true });
+  expect(r).toEqual({ chests: [...CHESTS, LEFT], camps: CAMPS, hash: BIOME_HASH, pockets: ['deep', 'dune', 'fen', null, null], lost: 0, wp: 9, ext: 60, extIn: true, respawn: true });
   expect(errors).toEqual([]);
 });
 
