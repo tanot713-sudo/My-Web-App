@@ -254,7 +254,7 @@
 | 14 | Throne Visitor | ปราบ Shadow Tyrant 10 ครั้ง | 300 ทอง | ✔ |
 | 15 | Echo Listener | ปราบบอสประจำสัปดาห์ 4 ครั้ง | Severing Stone 1 | |
 | **สำรวจ** | | | | |
-| 16 | Waymark Runner | ปลดศิลาเดินทางครบ 6 | 200 ทอง | ✔ |
+| 16 | Waymark Runner | ปลดศิลาเดินทางครบ 9 | 200 ทอง | ✔ |
 | 17 | Below the Mountain | ถึงถ้ำผลึกชั้น 2 | — | ✔ |
 | 18 | Lid Lifter | เปิดหีบนอกเส้นทาง 30 ใบ | 200 ทอง | |
 | 19 | Campfire Killer | ล้างค่าย 12 ครั้ง | Infusion Stone 1 | |

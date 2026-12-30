@@ -55,7 +55,7 @@
       "wardens_rest": {"name": "Rest for the Wardens", "how": {"th": "ปราบเจ้าถิ่นครบ 9 ตน", "en": "Defeat all 9 wardens"}},
       "throne_visitor": {"name": "Throne Visitor", "how": {"th": "ปราบ Shadow Tyrant 10 ครั้ง", "en": "Defeat Shadow Tyrant 10 times"}},
       "echo_listener": {"name": "Echo Listener", "how": {"th": "ปราบบอสประจำสัปดาห์ 4 ครั้ง", "en": "Defeat the weekly boss 4 times"}},
-      "waymark_runner": {"name": "Waymark Runner", "how": {"th": "ปลดศิลาเดินทางครบ 6", "en": "Unlock all 6 Waymarks"}},
+      "waymark_runner": {"name": "Waymark Runner", "how": {"th": "ปลดศิลาเดินทางครบ 9", "en": "Unlock all 9 Waymarks"}},
       "below_mountain": {"name": "Below the Mountain", "how": {"th": "ถึงถ้ำผลึกชั้น 2", "en": "Reach level 2 of the crystal cave"}},
       "lid_lifter": {"name": "Lid Lifter", "how": {"th": "เปิดหีบนอกเส้นทาง 30 ใบ", "en": "Open 30 chests off the path"}},
       "campfire_killer": {"name": "Campfire Killer", "how": {"th": "ล้างค่าย 12 ครั้ง", "en": "Clear 12 camps"}},

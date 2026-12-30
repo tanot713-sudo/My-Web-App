@@ -10,7 +10,7 @@
   const scroll = (c) => n(obj(obj(c.gear).scrolls).best), yes = (f) => (c) => (f(c) ? 1 : 0);
   const relic = (c) => { const g = obj(c.gear); return [...Object.values(obj(g.eq)), ...(Array.isArray(g.inv) ? g.inv : [])].filter((it) => it && it.rarity === "unique").length; };
   const WARDENS = ["pret", "kumbhan", "hera", "swamp", "badlands", "volcano", "frost", "wastes", "abyss"];
-  const WAYMARKS = ["wp_swamp", "wp_badlands", "wp_volcano", "wp_frost", "wp_wastes", "wp_abyss"];
+  const WAYMARKS = ["wp_swamp", "wp_badlands", "wp_volcano", "wp_frost", "wp_wastes", "wp_abyss", "wp_deep", "wp_dune", "wp_fen"]; // ต้องตรงกับ WAYPOINTS ใน rpg-main.js (เทสต์ตรวจ)
   const later = null; // เกมยังนับไม่ได้ (องก์ 2–3 และบอสประจำสัปดาห์)
   const gold = (g) => ({ gold: g }), stone = (id, k) => ({ stone: id, n: k });
   // [รหัส, กลุ่ม, ต้องครบ, ตัวนับ, ของขวัญ] เรียงตามเอกสาร
@@ -30,7 +30,7 @@
     ["wardens_rest", "warden", 9, (c) => WARDENS.filter((k) => boss(k)(c) >= 1).length, stone("fill", 2)],
     ["throne_visitor", "warden", 10, num("questBossKills"), gold(300)],
     ["echo_listener", "warden", 4, later, stone("strip", 1)],
-    ["waymark_runner", "explore", 6, (c) => WAYMARKS.filter((k) => obj(c.waypoints)[k]).length, gold(200)],
+    ["waymark_runner", "explore", 9, (c) => WAYMARKS.filter((k) => obj(c.waypoints)[k]).length, gold(200)],
     ["below_mountain", "explore", 1, yes((c) => n(c.caveBest) >= 2), null],
     ["lid_lifter", "explore", 30, tally("chest"), gold(200)],
     ["campfire_killer", "explore", 12, tally("camp"), stone("fill", 1)],

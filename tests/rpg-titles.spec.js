@@ -96,6 +96,21 @@ test('ตัวนับใหม่เริ่มจาก 0: หีบนอ�
   expect(errors).toEqual([]);
 });
 
+test('เซฟเดิมที่ปลดศิลา 6 แห่ง: ศิลาอยู่ครบ แสดง 6/9 · 8 แห่งยังไม่ได้ Waymark Runner ครบ 9 จึงได้', async ({ page }) => {
+  test.setTimeout(90000);
+  const six = { wp_swamp: true, wp_badlands: true, wp_volcano: true, wp_frost: true, wp_wastes: true, wp_abyss: true };
+  const errors = await open(page, save({ waypoints: six }, {})); await play(page);
+  const add = (/** @type {string[]} */ ids) => page.evaluate((l) => { const D = /** @type {any} */ (window).__rpgDebug, c = D.chars(); l.forEach((k) => { c.waypoints[k] = true; }); D.titles.check(); return { ways: Object.keys(c.waypoints).length, titles: c.titles, gold: c.gold }; }, ids);
+  expect(await page.evaluate(() => /** @type {any} */ (window).__rpgDebug.chars().waypoints)).toEqual(six);
+  expect(await add([])).toEqual({ ways: 6, titles: [], gold: 1000 });
+  await page.evaluate(() => /** @type {any} */ (window).__rpgDebug.titles.open()); const row = page.locator('.tl-win.open [data-id="waymark_runner"]');
+  await expect(row.locator('.e')).toHaveText('6/9'); await expect(row).toContainText('ปลดศิลาเดินทางครบ 9');
+  expect(await add(['wp_deep', 'wp_dune'])).toEqual({ ways: 8, titles: [], gold: 1000 });
+  expect(await add(['wp_fen'])).toEqual({ ways: 9, titles: ['waymark_runner'], gold: 1200 });
+  expect(Object.keys((await stored(page)).char.waypoints)).toHaveLength(9);
+  expect(errors).toEqual([]);
+});
+
 for (const lang of ['th', 'en']) test.describe('จอ iPhone 844×390 ' + lang, () => {
   test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
   test('เปิดจากเมนู เลื่อนถึงท้าย ไม่ล้น ปุ่มกดได้ · ฉายายาวที่สุดไม่ล้นหน้าไตเติล', async ({ page }) => {

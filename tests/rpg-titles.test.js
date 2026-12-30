@@ -5,7 +5,7 @@ const flags = (...f) => ({ story: { flags: Object.fromEntries(f.map((k) => [k, t
 const gear = (g) => ({ gear: { ...hero().gear, ...g } }), best = (n) => gear({ scrolls: { best: n } });
 const WARDENS = ["pret", "kumbhan", "hera", "swamp", "badlands", "volcano", "frost", "wastes", "abyss"];
 const nine = (skip) => ({ zoneBossKills: Object.fromEntries(WARDENS.filter((k) => k !== skip).map((k) => [k, 1])) });
-const six = (n) => ({ waypoints: Object.fromEntries(T.WAYMARKS.slice(0, n).map((k) => [k, true])) });
+const ways = (n) => ({ waypoints: Object.fromEntries(T.WAYMARKS.slice(0, n).map((k) => [k, true])) });
 // ให้ของแบบเดียวกับเกม: ทองและหินเข้าตัวละครทันที
 const giver = (c) => (g) => { if (g.gold) c.gold += g.gold; else c.gear.stones[g.stone] = (c.gear.stones[g.stone] || 0) + g.n; return true; };
 const claim = (c, give) => { const r = T.award(c, give || giver(c)); if (r.got.length) c.titles = r.titles; return r.got; };
@@ -14,7 +14,7 @@ const claim = (c, give) => { const r = T.award(c, give || giver(c)); if (r.got.l
 const CASES = {
   1: [flags("ending_use"), flags("ending_seal")], 2: [flags("ending_seal"), flags("ending_use")], 3: null, 4: null, 5: [flags("x_frost", "x_wastes", "x_abyss"), flags("arc2_done")], 6: null, 7: null, 8: null,
   9: [kills("kumbhan", 9), kills("kumbhan", 10)], 10: [kills("swamp", 9), kills("swamp", 10)], 11: [kills("badlands", 9), kills("badlands", 10)], 12: [kills("volcano", 9), kills("volcano", 10)],
-  13: [nine("abyss"), nine()], 14: [{ questBossKills: 9 }, { questBossKills: 10 }], 15: null, 16: [six(5), six(6)], 17: [{ caveBest: 1 }, { caveBest: 2 }],
+  13: [nine("abyss"), nine()], 14: [{ questBossKills: 9 }, { questBossKills: 10 }], 15: null, 16: [ways(8), ways(9)], 17: [{ caveBest: 1 }, { caveBest: 2 }],
   18: [{ counts: { chest: 29 } }, { counts: { chest: 30 } }], 19: [{ counts: { camp: 11 } }, { counts: { camp: 12 } }], 20: [{ counts: { night: 199 } }, { counts: { night: 200 } }],
   21: [{ crystalTotal: 99 }, { crystalTotal: 100 }], 22: [{ soulTotal: 59 }, { soulTotal: 60 }], 23: [{ matTotal: 499 }, { matTotal: 500 }], 24: [{ upgBest: 4 }, { upgBest: 5 }],
   25: [gear({ inv: [{ rarity: "rare" }] }), gear({ inv: [{ rarity: "unique" }] })], 26: [{ rangeBest: 139 }, { rangeBest: 140 }],
@@ -64,6 +64,15 @@ test("ให้ของไม่สำเร็จ (กระเป๋าเต
 test("ตัวนับใหม่เริ่มจาก 0 และไม่ทับตัวนับอื่น", () => {
   const c = hero(); assert.deepStrictEqual(T.bump(c, "chest"), { chest: 1 });
   c.counts = { chest: 4, weekly: 2, night: "x" }; assert.deepStrictEqual(T.bump(c, "chest"), { chest: 5, weekly: 2, night: "x" }); assert.equal(T.bump(c, "night").night, 1); assert.equal(c.counts.chest, 4);
+});
+test("Waymark Runner: นับศิลาทุกแห่งที่มีในเกม · เซฟเดิมที่ปลดครบ 6 โหลดได้ ศิลาอยู่ครบ ยังไม่ได้ฉายาจนครบ 9", () => {
+  const main = fs.readFileSync(path.join(__dirname, "../rpg-main.js"), "utf8");
+  assert.deepStrictEqual([...main.matchAll(/\{ id: "(wp_\w+)", name:/g)].map((m) => m[1]).sort(), [...T.WAYMARKS].sort());
+  const t = T.LIST.find((x) => x.id === "waymark_runner"), old = ["wp_swamp", "wp_badlands", "wp_volcano", "wp_frost", "wp_wastes", "wp_abyss"], six = Object.fromEntries(old.map((k) => [k, true]));
+  const c = S.toRuntime(S.normalize(S.fromRuntime(hero({ gold: 50, waypoints: six }), {})).save);
+  assert.deepStrictEqual(c.waypoints, six); assert.deepStrictEqual(claim(c), []); assert.deepStrictEqual([t.progress(c), t.need, c.gold], [6, 9, 50]);
+  c.waypoints.wp_deep = c.waypoints.wp_dune = true; assert.deepStrictEqual(claim(c), []);
+  c.waypoints.wp_fen = true; assert.deepStrictEqual(claim(c), ["waymark_runner"]); assert.equal(c.gold, 250); assert.deepStrictEqual(claim(c), []);
 });
 test("ค่าเพี้ยนไม่พัง · รหัสจากรุ่นใหม่กว่าไม่ถูกทิ้ง · สวมได้เฉพาะที่มี", () => {
   for (const bad of [null, "x", 3, []]) { const c = { titles: bad, counts: bad, gear: bad, story: bad, zoneBossKills: bad, waypoints: bad }; assert.deepStrictEqual(T.award(c, () => true), { got: [], titles: Array.isArray(bad) ? bad : [] }); assert.equal(T.worn(c), null); }
