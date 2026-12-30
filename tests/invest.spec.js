@@ -2145,7 +2145,7 @@ test.describe('หน้ากองทุน invest-fund.html', () => {
     await expect(page.locator('#txEsg')).toHaveValue('60000');
     await page.click('#txSimLink');
     await page.waitForURL(/tax(\.html)?#sim$/);
-    await expect(page.locator('#txTabs [data-tab="sim"]')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#txs_rmf')).toBeVisible();
     await expect(page.locator('#txSim')).toBeVisible();
   });
 
@@ -2154,11 +2154,11 @@ test.describe('หน้ากองทุน invest-fund.html', () => {
     await buy(page, '[data-buy=fundTh]', { name: 'A-RMF', cat: 'rmf', amt: 50000, price: 10 });
     await buy(page, '[data-buy=fundTh]', { name: 'B-ESG', cat: 'esg', amt: 60000, price: 10 });
     await expect(page.locator('#th_lgBox tbody tr')).toHaveCount(2);
-    await page.goto('/tax.html'); await page.waitForSelector('#txKpi .kpi');
+    await page.goto('/tax.html'); await expect(page.locator('#txSay')).toContainText('฿');
     await expect(page.locator('#tx_rmf')).toHaveAttribute('placeholder', '50,000');
     await expect(page.locator('#tx_thaiEsg')).toHaveAttribute('placeholder', '60,000');
-    await page.goto('/tax.html#sim'); await page.waitForSelector('#txKpi .kpi');
-    await expect(page.locator('#txTabs [data-tab="sim"]')).toHaveAttribute('aria-selected', 'true');
+    await page.goto('/tax.html#sim'); await expect(page.locator('#txSay')).toContainText('฿');
+    await expect(page.locator('#txs_rmf')).toBeVisible();
   });
 
   test('วันพร้อมขาย: ใช้ InvestCalc.eligibilityFor · ปีเกิด ค.ศ./พ.ศ. ให้ผลเดียวกัน · เก็บปีเกิดที่คีย์เดิม', async ({ page }) => {

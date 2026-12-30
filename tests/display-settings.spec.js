@@ -88,7 +88,7 @@ test('มืด: ตัวที่เลือกใน .segmented และห
   const ctx = await browser.newContext({ viewport: PHONE, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   const page = await ctx.newPage();
   await prepare(page, { theme: 'dark' });
-  await page.goto('/tax.html');
+  await page.goto('/compare.html');
   await page.locator('.ome-tabbar button').tap();
   const lum = (sel) => page.locator(sel).first().evaluate((el) => {
     const c = document.createElement('canvas').getContext('2d'); const stack = [];
