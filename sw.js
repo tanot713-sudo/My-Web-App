@@ -242,7 +242,7 @@ const PRECACHE = [
   './sport-body.js',
   './sport-human.js',
   './sport-glb.js',
-  './sport-face.js', './sport-boxface.js', './assets/sports/face.bin', './assets/sports/face-m.webp', './assets/sports/face-f.webp',
+  './sport-face.js', './sport-boxface.js', './assets/sports/face.bin', './assets/sports/face-f.webp', './assets/sports/boxer-m.bin', './assets/sports/face-box-m.webp', './assets/sports/face-box-n.webp',
   './assets/sports/glb/athlete-m.glb',
   './assets/sports/glb/kit-football-m.glb', './assets/sports/glb/kit-badminton-m.glb', './assets/sports/glb/kit-table-tennis-m.glb', './assets/sports/glb/kit-tennis-m.glb',
   './assets/sports/glb/bike.glb', './assets/sports/glb/road.glb', './assets/sports/leaf.webp',

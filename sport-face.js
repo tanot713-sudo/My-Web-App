@@ -1,6 +1,6 @@
-/* sport-face.js — สีหน้านักกีฬา (ตอนนี้เปิดเฉพาะเกมมวยสากล): ออกแรง ดีใจ เจ็บ และกะพริบตา น้ำหนัก 0–1 ต่อเนื่อง
+/* sport-face.js — สีหน้านักมวยสากล (รูปหน้าหญิง · ชายอยู่ที่ sport-boxface.js ใช้ Face ตัวเดียวกัน): ออกแรง ดีใจ เจ็บ และกะพริบตา น้ำหนัก 0–1 ต่อเนื่อง
    ผิวหน้าขยับด้วย morph ที่ปั้นใน Blender · เปลือกตาและริมฝีปากเลื่อนที่ลายใน shader เพราะตา/ปากที่วาดในลายไม่ตรงกับตา/ปากของตาข่าย
-   ข้อมูล: assets/sports/face.bin + face-{m,f}.webp (สคริปต์อยู่นอก repo: sports-model-handoff/face-expr) · docs/rules/sports.md */
+   ข้อมูล: assets/sports/face.bin + face-f.webp (สคริปต์อยู่นอก repo: sports-model-handoff/face-expr) · docs/rules/sports.md */
 import * as T from 'three';
 import { bodyMat, headMesh } from './sport-human.js';
 
@@ -9,7 +9,7 @@ let F = null, fp = null; const tex = {}, cur = {}, geoD = {};
 const file = () => fp || (fp = fetch('assets/sports/face.bin').then((r) => { if (!r.ok) throw Error('face.bin ' + r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then((b) => {
   const n = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), C = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array }, q = {}; Object.keys(h).forEach((k) => { q[k] = new C[h[k][2]](b, 4 + n + h[k][0], h[k][1]); }); F = q;
 }).catch((e) => { fp = null; throw e; }));
-/** โหลดก่อนสร้างคน · g = 'm' | 'f' · โหลดไม่ได้ = เล่นต่อด้วยหน้านิ่งแบบเดิม */
+/** โหลดก่อนสร้างคน · g = 'f' (มีข้อมูลเฉพาะหญิง) · โหลดไม่ได้ = เล่นต่อด้วยหน้านิ่งแบบเดิม */
 export const faceReady = (g) => Promise.all([file(), tex[g] || new T.TextureLoader().loadAsync('assets/sports/face-' + g + '.webp').then((t) => { t.flipY = false; t.anisotropy = 4; tex[g] = t; })]).catch((e) => { console.warn('sport-face', e); });
 export const hasFace = (f) => !!F && !!tex[f ? 'f' : 'm'];
 

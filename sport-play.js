@@ -252,5 +252,5 @@ class Hoops extends Game {
 const KIND = { football: Penalty, basketball: Hoops }, MORE = 'swimming athletics cycling golf shooting weightlifting wrestling gymnastics dance baseball'.split(' ');
 export async function createGame(stage, root, sport, o) {
   if (!KIND[sport]) { const m = MORE.includes(sport) ? await import('./sport-play-more.js') : COURTS[sport].ball ? await import('./sport-play-rally.js') : await import(sport === 'boxing' ? './sport-play-box.js' : './sport-play-fight.js'); Object.assign(KIND, m.GAMES); }
-  if (sport === 'boxing') await faceReady(whoOf(sport)); const g = new KIND[sport](stage, root, sport, o); g.padRest(); return g;
+  if (sport === 'boxing' && whoOf(sport) === 'f') await faceReady('f'); const g = new KIND[sport](stage, root, sport, o); g.padRest(); return g;
 }

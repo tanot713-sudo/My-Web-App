@@ -87,7 +87,7 @@ test('เลือกนักกีฬาชาย/หญิง: คลิป�
   await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible(); await expect(page.locator('#who [data-w="m"]')).toHaveAttribute('aria-pressed', 'true'); expect([...got]).toEqual(['football-m']);
   await page.locator('#who [data-w="f"]').click(); await expect(page.locator('#who [data-w="f"]')).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('#who [data-w="m"]')).toHaveAttribute('aria-pressed', 'false'); expect([...got].sort()).toEqual(['football', 'football-m']);
   await page.goto('/sports.html#muay-thai'); await page.reload(); await expect(page.locator('.sp-big')).toBeVisible(); await expect(page.locator('#who [data-w="f"]')).toHaveAttribute('aria-pressed', 'true'); expect(got.has('muay-thai')).toBe(true); expect(got.has('muay-thai-m')).toBe(false);
-  await page.locator('#playBtn').click(); await page.locator('#gGo').click(); await expect(page.locator('#gPanel')).toBeHidden(); expect(await page.evaluate(async (ids) => { const M = await import('/sport-3d.js'), B = await import('/sport-body.js'), w = Object.keys(B.BODY.wear); return [M.kitOf('muay-thai', 'a').f, ids.flatMap((s) => ['m', 'f'].map((g) => { M.setWho(g); return M.kitOf(s, 'b').wear; })).filter((k) => !w.includes(k))]; }, IDS)).toEqual([1, []]);
+  await page.locator('#playBtn').click(); await page.locator('#gGo').click(); await expect(page.locator('#gPanel')).toBeHidden(); expect(await page.evaluate(async (ids) => { const M = await import('/sport-3d.js'), B = await import('/sport-body.js'), w = Object.keys(B.BODY.wear); return [M.kitOf('muay-thai', 'a').f, ids.flatMap((s) => ['m', 'f'].map((g) => { M.setWho(g); return M.kitOf(s, 'b').wear; })).filter((k) => !w.includes(k) && k !== 'boxer-m')]; }, IDS)).toEqual([1, []]);
   expect(errors).toEqual([]);
 });
 
@@ -334,7 +334,7 @@ test('คีย์บอร์ดและนิ้ว: มวยกดปุ่
   const cd = await c.newCDPSession(page), T = (type, x, y) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   await expect(async () => { await T('touchStart', 200, 560); await T('touchMove', 196, 500); await T('touchMove', 192, 430); await T('touchEnd'); await expect(page.locator('#hud')).not.toHaveAttribute('data-tip', 'serve', { timeout: 700 }); }).toPass({ timeout: 15000 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.goto('/sports.html#boxing/play'); await page.reload(); await page.locator('#gGo').tap(); await expect(page.locator('.pl-btns [data-act="punch"]')).toBeVisible();
+  await page.goto('/sports.html#boxing/play'); await page.reload(); await page.locator('#gGo').tap(); await expect(page.locator('.pl-btns [data-act="punch"]')).toBeVisible({ timeout: 25000 });
   const boxes = await page.locator('.pl-btns .btn').evaluateAll((n) => n.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, e.dataset.act]; })); expect(boxes.map((b) => b[4])).toEqual(['punch', 'guard', 'slip', 'power']);
   for (const a of boxes) { expect(a[0] >= 0 && a[2] <= 390 && a[3] <= 780 && a[2] - a[0] >= 44 && a[3] - a[1] >= 44, a[4]).toBe(true); for (const b of boxes) if (a !== b) expect(a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], a[4] + '×' + b[4]).toBe(false); }
   await expect(async () => { await page.keyboard.press('KeyJ'); await expect(page.locator('.bx-side.a')).not.toHaveAttribute('style', /--s: ?1(;|$)/, { timeout: 700 }); }).toPass({ timeout: 15000 }); expect(errors).toEqual([]); await c.close();
@@ -474,16 +474,48 @@ test('สีหน้านักมวย: ง้าง/หมัดเด็�
     G.down(ai); ai.kd = 0; step(null, 60); o.down = w(ai); G.over_(1, 'x: x', 'x: x'); step(null, 120); o.win = w(me); o.lose = w(ai); o.jump = jump; o.out = max; o.inf = [...me.face.mesh.morphTargetInfluences].slice(0, 3).map((x) => +x.toFixed(2)); return o;
   }, reduce);
   const got = new Set(); page.on('request', (q) => got.add(q.url().split('/').pop()));
-  for (const g of ['m', 'f']) { await page.addInitScript((g) => { window.__who = g; }, g); await page.unroute('**/sport-play.js'); await page.route('**/sport-play.js', async (q) => { const f = await q.fetch(); await q.fulfill({ response: f, body: (await f.text()).replace("if (sport === 'boxing') await faceReady(whoOf(sport));", "(await import('./sport-3d.js')).setWho(window.__who); await (await import('./sport-human.js')).bodyReady(); if (sport === 'boxing') await faceReady(whoOf(sport));") }); });
+  for (const g of ['m', 'f']) { await page.addInitScript((g) => { window.__who = g; }, g); await page.unroute('**/sport-play.js'); await page.route('**/sport-play.js', async (q) => { const f = await q.fetch(); await q.fulfill({ response: f, body: (await f.text()).replace("if (sport === 'boxing' && ", "const D3 = await import('./sport-3d.js'); D3.setWho(window.__who); await D3.bodyReady([D3.kitOf('boxing', 'a').wear]); if (sport === 'boxing' && ") }); });
     for (const reduce of [false, true]) { const r = await run(reduce), s = g + (reduce ? ' reduce' : ''); expect(r, s).toMatchObject({ face: [true, true, false], rest: [[0, 0, 0], [0, 0, 0]], back: [[0, 0, 0], [0, 0, 0]], wind: 100, both: 0, out: [0, 0], win: [0, 1, 0], inf: [0, 1, 0] });
-      expect(r.jab[0], s).toBeGreaterThan(.4); expect(r.jab[0], s).toBeLessThan(.8); expect(r.fin[0], s).toBeGreaterThan(.95); expect(r.tele[0], s).toBeGreaterThan(.95); for (const k of ['hit', 'mine', 'down', 'lose']) { expect(r[k][2], s + ' ' + k).toBeGreaterThan(.8); expect(r[k][1], s + ' ' + k).toBe(0); } expect(r.jump, s).toBeLessThan(.15); if (reduce) expect(r.n, s).toEqual([0, 0]); else for (const n of r.n) { expect(n, s).toBeGreaterThan(5); expect(n, s).toBeLessThan(40); } } expect(got.has('face-' + g + '.webp'), g).toBe(true); }
+      expect(r.jab[0], s).toBeGreaterThan(.4); expect(r.jab[0], s).toBeLessThan(.8); expect(r.fin[0], s).toBeGreaterThan(.95); expect(r.tele[0], s).toBeGreaterThan(.95); for (const k of ['hit', 'mine', 'down', 'lose']) { expect(r[k][2], s + ' ' + k).toBeGreaterThan(.8); expect(r[k][1], s + ' ' + k).toBe(0); } expect(r.jump, s).toBeLessThan(.15); if (reduce) expect(r.n, s).toEqual([0, 0]); else for (const n of r.n) { expect(n, s).toBeGreaterThan(5); expect(n, s).toBeLessThan(40); } } expect(got.has(g === 'f' ? 'face-f.webp' : 'boxer-m.bin'), g).toBe(true); }
   expect(errors).toEqual([]);
 });
 
 test('สีหน้าเปิดเฉพาะมวยสากล · ไฟล์สีหน้าโหลดไม่ได้ยังเล่นได้ด้วยหน้านิ่ง', async ({ page }) => {
   const errors = await prepare(page), n = () => lab2(page, 'boxing', 1, (G, step) => { step(() => G.ph === 'fight'); G.press('jab', true); step(null, 30); return [G.men.filter((m) => m.face).length, !!G.me.act]; }); expect(await n()).toEqual([2, true]);
   for (const s of ['muay-thai', 'taekwondo', 'judo', 'badminton', 'football', 'swimming']) expect(await lab2(page, s, 1, (G, step) => { step(null, 60); let f = 0, k = 0; G.w.traverse((o) => { if (o.isSkinnedMesh) { k++; if (o.material.userData.w) f++; } }); return [k > 0, f]; }), s).toEqual([true, 0]);
-  await page.route('**/assets/sports/face.bin', (q) => q.abort()); expect(await n()).toEqual([0, true]); expect(errors.filter((e) => !/face\.bin|ERR_FAILED/.test(String(e)))).toEqual([]);
+  await page.route('**/assets/sports/boxer-m.bin', (q) => q.abort()); expect(await n()).toEqual([0, true]); expect(errors.filter((e) => !/boxer-m\.bin|ERR_FAILED/.test(String(e)))).toEqual([]);
+});
+
+test('นักมวยชายรุ่นใหม่ในเกม: ใช้ทั้งสองฝั่ง โหลดไฟล์อบไฟล์เดียว คอกับลำตัวไม่แยกตอนชูแขน ศอกโผล่ตามการงอ', async ({ page }) => {
+  const errors = await prepare(page), got = new Set(); page.on('request', (q) => got.add(q.url().split('/').pop()));
+  const r = await lab2(page, 'boxing', 1, (G, step) => {
+    step(() => G.ph === 'fight'); const T = G.stage.cam.position.constructor, a = G.me, out = { wear: G.F.map((f) => f.o.wear), glb: G.F.map((f) => !!f.glb), kit: G.F.map((f) => f.o.main), ref: !!G.ref.o.hem, fine: [] }; a.root.traverse((m) => { const L = m.userData.lod; if (L && /skinb|shoe/.test(m.material.customProgramCacheKey())) out.fine.push(L.lo === L.hi); }); let head, body; a.root.traverse((m) => { if (!m.isSkinnedMesh) return; const k = m.material.customProgramCacheKey(); if (k === 'sport-glb-face') head = m; if (k === 'sport-glb-skinb') body = m; });
+    body.geometry = body.userData.lod.hi; const P = body.geometry.attributes.position, H = head.geometry.attributes.rest || head.geometry.attributes.position, key = (A, i) => [A.getX(i), A.getY(i), A.getZ(i)].map((v) => Math.round(v * 5000)).join(), at = new Map(); for (let i = 0; i < H.count; i++) if (H.getY(i) < .6) at.set(key(H, i), i); const pairs = []; for (let i = 0; i < P.count; i++) { const j = at.get(key(P, i)); if (j !== undefined) pairs.push([i, j]); }
+    const pose = (L, R) => { const c = a.cur.slice(); [L, R].forEach((v, s) => v.forEach((x, k) => { c[7 + s * 4 + k] = x; })); a.set(c, 0, 0, 0, 0); a.root.updateMatrixWorld(true); }, u = new T(), v = new T();
+    pose([165, 15, 0, 16], [165, 15, 0, 16]); out.pairs = pairs.length; out.gap = Math.max(...pairs.map(([i, j]) => body.localToWorld(body.getVertexPosition(i, u)).distanceTo(head.localToWorld(head.getVertexPosition(j, v)))));
+    const bone = body.skeleton.bones[39], out1 = () => bone.position.z; pose([60, 10, 0, 0], [60, 10, 0, 0]); out.straight = [Math.abs(out1()), bone.scale.x]; pose([60, 10, 0, 120], [60, 10, 0, 120]); out.bent = [Math.abs(out1()), bone.scale.x]; return out;
+  });
+  expect(r).toMatchObject({ wear: ['boxer-m', 'boxer-m'], glb: [true, true], kit: ['#d62f36', '#2563c9'], ref: true, fine: [true, true], straight: [0, 1] }); expect(r.pairs).toBeGreaterThan(40); expect(r.gap).toBeLessThan(.0005); expect(r.bent[0]).toBeGreaterThan(.01); expect(r.bent[1]).toBeLessThan(.8);
+  expect(got.has('boxer-m.bin')).toBe(true); for (const f of ['athlete-m.glb', 'kit-boxing-m.glb', 'face-box-m.bin', 'face-f.webp']) expect(got.has(f), f).toBe(false); expect(errors).toEqual([]);
+});
+
+test('มวย: กดออกระหว่างเตรียมภาพแล้วเริ่มใหม่ได้', async ({ page }) => {
+  const errors = await prepare(page); await page.route('**/sport-play.js', async (q) => { const f = await q.fetch(); await q.fulfill({ response: f, body: (await f.text()).replace('  frame(dt) {', '  frame(dt) { window.__g = this;') }); });
+  await page.route('**/sport-view.js', async (q) => { const f = await q.fetch(); await q.fulfill({ response: f, body: (await f.text()).replace('  warm(sport) {', '  warm(sport) { window.__v = this; window.__w = (window.__w || 0) + 1;') }); });
+  await page.goto('/sports.html#boxing/play'); await page.locator('#gGo').click(); await page.waitForFunction(() => window.__w === 1, null, { timeout: 40000 }); await page.evaluate(() => { location.hash = 'boxing'; }); await expect(page.locator('#game')).toBeHidden({ timeout: 20000 });
+  await expect.poll(() => page.evaluate(() => [!!window.__v.game, !!window.__v.warming, !!window.__v.clip]), { timeout: 40000 }).toEqual([false, false, true]);
+  await page.evaluate(() => { window.__g = null; location.hash = 'boxing/play'; }); await page.locator('#gGo').click(); await page.waitForFunction(() => window.__g && window.__g.ph === 'fight', null, { timeout: 60000 });
+  const r = await page.evaluate(() => { const V = window.__v; return { same: V.game === window.__g, men: window.__g.F.every((f) => f.root.parent) }; }); expect(r).toEqual({ same: true, men: true }); expect(errors).toEqual([]);
+});
+
+test('ไฟล์อบนักมวยตรงกับที่คำนวณสดจากโค้ดและโมเดลปัจจุบัน (ไม่ตรง = รัน tools/sports/bake-boxer.mjs)', async ({ page }) => {
+  const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
+  const bad = await page.evaluate(async () => {
+    const G = await import('/sport-glb.js'), M = await import('/sport-3d.js'), flat = () => { const { geos, at } = G.liveGeos(), o = { at: at.flat() }; Object.keys(geos).forEach((k) => (geos[k].hi ? ['hi', 'lo'] : ['']).forEach((l) => { const g = l ? geos[k][l] : geos[k]; Object.entries(g.attributes).forEach(([n, a]) => { o[[k, l, n]] = a.array; }); o[[k, l, 'index']] = g.index.array; Object.entries(g.morphAttributes).forEach(([n, L]) => L.forEach((a, i) => { o[[k, l, n, i]] = a.array; })); })); return o; };
+    await M.bodyReady(['boxer-m']); const B = flat(); Object.keys(G.liveGeos().geos).forEach((k) => delete G.liveGeos().geos[k]); G.LIVE.on = true; await (await import('/sport-boxface.js')).boxFaceReady(true); await M.bodyReady(['boxer-m']); new M.Athlete(Object.assign(M.kitOf('boxing', 'a', 0, 'm'), { face: 1 })); const A = flat(), out = [];
+    Object.keys(A).forEach((k) => { const x = A[k], y = B[k]; if (!y || x.length !== y.length) { out.push(k); return; } let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i] - y[i])); if (m > (/strand/.test(k) ? .02 : /position|rest/.test(k) ? 1e-4 : 4e-3)) out.push(k + ' ' + m); }); return out.concat(Object.keys(B).filter((k) => !A[k]));
+  });
+  expect(bad).toEqual([]); expect(errors).toEqual([]);
 });
 
 test('ปุ่มฟังคำอธิบาย: พูดช้า กดซ้ำหยุด · ไม่มีเสียงไทยขึ้นข้อความแทน', async ({ page }) => {

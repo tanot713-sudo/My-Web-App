@@ -212,7 +212,7 @@ function lock(pts, r, seg, thin) {
   for (let k = 0; k < p.count; k++) { const j = Math.floor(k / 6), t = j / seg, w = t < .2 ? .45 + t * 2.75 : t > .55 ? Math.max(.03, 1 - Math.pow((t - .55) / .45, 1.5)) : 1, o = C[j], v = [p.getX(k) - o.x, p.getY(k) - o.y, p.getZ(k) - o.z]; let d = 0, l = 1; if (thin) { const n = [o.x, o.y - .02, o.z - .036]; l = Math.hypot(...n); n.forEach((x, i) => { d += x / l * v[i]; }); n.forEach((x, i) => { v[i] -= x / l * d * thin; }); } p.setXYZ(k, o.x + v[0] * w, o.y + v[1] * w, o.z + v[2] * w); }
   q.computeVertexNormals(); return q;
 }
-const rnd = (i) => { const v = Math.sin(i * 91.7) * 43758.5; return v - Math.floor(v); }, none = new T.BufferGeometry();
+const rnd = (i) => { const v = Math.sin(i * 91.7) * 43758.5; return v - Math.floor(v); }, nil = () => new T.BufferAttribute(new Float32Array(0), 3), none = new T.BufferGeometry().setAttribute('position', nil()).setAttribute('normal', nil()); // มีช่องข้อมูลครบแม้ว่าง ไม่งั้น three คอมไพล์เชเดอร์แยกให้ผมที่ถูกซ่อน
 function hair(head, key, color, f) { const g = geo(key, () => mergeGeometries(f())), m = add(head, g, mat(color, .5)); m.userData.lod = { hi: g, lo: key === 'pony' ? g : none }; }
 /** หางม้ามัดสูง + ปอยผมข้างหน้า */
 export function pony(head, color, bare) {

@@ -5,11 +5,12 @@ import * as T from 'three';
 import { Face } from './sport-face.js';
 
 let F = null, tex = null, ntex = null, wait = null;
-export const boxFaceReady = () => wait || (wait = Promise.all([
-  fetch('assets/sports/face-box-m.bin').then((r) => { if (!r.ok) throw Error('face-box-m.bin ' + r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then((b) => { const n = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), C = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array }, q = {}; Object.keys(h).forEach((k) => { q[k] = new C[h[k][2]](b, 4 + n + h[k][0], h[k][1]); }); return q; }),
+/** shape = โหลดรูปทรงหัวด้วย (เฉพาะตอนคำนวณสด) · เกมใช้ตาข่ายจาก boxer-m.bin ต้องการแค่ลาย */
+export const boxFaceReady = (shape) => (wait && (F || !shape) ? wait : (wait = Promise.all([
+  shape && fetch('assets/sports/face-box-m.bin').then((r) => { if (!r.ok) throw Error('face-box-m.bin ' + r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then((b) => { const n = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), C = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array }, q = {}; Object.keys(h).forEach((k) => { q[k] = new C[h[k][2]](b, 4 + n + h[k][0], h[k][1]); }); return q; }),
   new T.TextureLoader().loadAsync('assets/sports/face-box-m.webp').then((t) => { t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }),
   new T.TextureLoader().loadAsync('assets/sports/face-box-n.webp').then((t) => { t.flipY = false; t.premultiplyAlpha = false; t.anisotropy = 8; return t; }),
-]).then(([f, t, u]) => { F = f; tex = t; ntex = u; }).catch((e) => { wait = null; throw e; }));
+]).then(([f, t, u]) => { F = f; tex = t; ntex = u; }).catch((e) => { wait = null; throw e; })));
 
 function normals(P, I, id, n) {
   const S = new Float32Array(n * 3), N = new Float32Array(P.length); for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, x = P[b] - P[a], y = P[b + 1] - P[a + 1], z = P[b + 2] - P[a + 2], u = P[c] - P[a], v = P[c + 1] - P[a + 1], w = P[c + 2] - P[a + 2], k = [y * w - z * v, z * u - x * w, x * v - y * u]; for (let q = 0; q < 3; q++) { const j = id[I[t + q]] * 3; S[j] += k[0]; S[j + 1] += k[1]; S[j + 2] += k[2]; } }

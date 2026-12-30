@@ -11,7 +11,8 @@ import { hasFace, faceGeo, faceMat, Face } from './sport-face.js';
 import { BoxFace } from './sport-boxface.js';
 import { glbReady, hasGlb, buildGlb, puff, Twist, ownGlove } from './sport-glb.js';
 /** โหลดร่างเดิม + โมเดล Blender ของชุดที่ใช้ (โหลดโมเดลไม่ได้ = ใช้ร่างเดิม) */
-export const bodyReady = (wear) => Promise.all([oldReady(wear), glbReady(wear || []).catch((e) => { console.warn('sport-glb', e); })]);
+const OLD = { 'boxer-m': 'boxing-m' }; // ชุดที่มีแต่โมเดล Blender → ชุดเดิมที่ใช้แทนเมื่อโหลดโมเดลไม่ได้
+export const bodyReady = (wear) => Promise.all([oldReady(wear && wear.map((w) => OLD[w] || w)), glbReady(wear || []).catch((e) => { console.warn('sport-glb', e); })]);
 
 const R = Math.PI / 180;
 export const lerp = (a, b, k) => a + (b - a) * k;
@@ -235,6 +236,7 @@ export class Athlete {
   constructor(o) {
     if (o.kit && o.wear) o = Object.assign({}, o, { main: o.kit, base: o.shorts || o.trim || o.base }); // ผู้รักษาประตู/ลิเบอโร/ตัวเซ็ต = ย้อมชุดเดิม
     o = Object.assign({ wear: o.f ? 'golf' : 'golf-m', skin: SKINS[0], hair: HAIRS[0], size: o.f ? .95 : 1 }, o);
+    if (OLD[o.wear] && !hasGlb(o)) o.wear = OLD[o.wear];
     this.o = o; this.root = new T.Group(); this.tilt = new T.Group(); this.root.add(this.tilt); this.root.scale.setScalar(o.size);
     const bones = [], B = (p, x, y, z, order) => { const g = new T.Group(); g.position.set(x, y, z); if (order) g.rotation.order = order; p.add(g); bones.push(g); return g; };
     const M = (g, m, p) => { const x = new T.Mesh(g, m); x.castShadow = true; p.add(x); return x; };
@@ -500,6 +502,11 @@ export class Stage {
     });
     this.r.render(this.scene, this.cam);
   }
+  /** เตรียมเชเดอร์ของฉากนี้ก่อนวาดเฟรมแรกโดยไม่ค้างหน้า (นักมวยเปิดครั้งแรกเคยค้างหลายวินาที) */
+  async warm(on) {
+    const nap = (t) => new Promise((r) => setTimeout(r, t)), ok = () => this.ok && (!on || on());
+    try { await nap(); if (!ok()) return; this.r.compile(this.scene, this.cam); for (const p of this.r.info.programs.slice()) { while (ok() && !p.isReady()) await nap(10); if (!ok()) return; p.getUniforms(); await nap(); } } catch (e) { /* เตรียมไม่ได้ = คอมไพล์ตอนวาดตามเดิม */ } // เรียกใช้ครั้งแรกตัวละ ~0.1 วิ จึงพักระหว่างตัว
+  }
   aim(p, l, k) { if (k == null || k >= 1) { this.pos.set(...p); this.look.set(...l); } else { this.pos.lerp(this._p ? this._p.set(...p) : (this._p = new T.Vector3(...p)), k); this.look.lerp(this._l ? this._l.set(...l) : (this._l = new T.Vector3(...l)), k); } }
   /** จุดบนจอ (พิกเซล CSS) → จุดบนระนาบ z คงที่ หรือ y คงที่ */
   pick(cx, cy, axis, val) {
@@ -526,7 +533,7 @@ export function kitOf(sport, side, i, g) { // g = บังคับเพศ (�
     tennis: w('tennis', red ? '#e5383b' : W, red ? W : '#f0562b', { shoe: W, tool: 'tennis', band: f ? (red ? '#e5383b' : '#ffffff') : 0 }),
     'table-tennis': w('table-tennis', red ? '#e5383b' : '#1f8a5c', red ? W : '#20262f', { shoe: W, tool: 'tt' }),
     'muay-thai': w('muay-thai', red ? R : U, W, { gloves: red ? R : U, band: '#f2b705' }),
-    boxing: w('boxing', red ? R : U, W, { gloves: red ? R : U, shoe: '#16181f' }),
+    boxing: w('boxing', red ? R : U, W, Object.assign({ gloves: red ? R : U, shoe: '#16181f' }, !f && { wear: 'boxer-m' })),
     taekwondo: w('taekwondo', red ? R : U, W, { helmet: red ? R : U }),
     judo: w('judo', R, red ? W : '#2a57b8', { gi: 1 }),
     bjj: w('bjj', R, red ? W : '#2b2f3a', { gi: 1 }),

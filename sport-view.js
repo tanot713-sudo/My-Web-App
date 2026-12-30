@@ -40,20 +40,22 @@ export class View {
   run() { if (!this.on) { this.on = true; this.last = performance.now(); requestAnimationFrame(this.loop); } }
   stop() { this.on = false; this.playing = false; }
   load(sport, i, lang) {
-    this.quit(); if (this.cv.parentNode !== this.o.screen) this.o.screen.prepend(this.cv); if (this.clip) this.clip.dispose(); this.stage.clear(); this.stage.shake = 0; this.stage.court(sport); this.clip = new Clip(sport, CLIPS[sport][i], lang); this.stage.world.add(this.clip.group); this.t = 0; this.si = 0; this.playing = false; this.snd = this.clip.snd.slice().sort((a, b) => a.t - b.t); this.seek(0); this.run(); return this.clip.len;
+    this.quit(); if (this.cv.parentNode !== this.o.screen) this.o.screen.prepend(this.cv); if (this.clip) this.clip.dispose(); this.stage.clear(); this.stage.shake = 0; this.stage.court(sport); this.clip = new Clip(sport, CLIPS[sport][i], lang); this.stage.world.add(this.clip.group); this.t = 0; this.si = 0; this.playing = false; this.snd = this.clip.snd.slice().sort((a, b) => a.t - b.t); this.seek(0); this.run(); this.warm(sport); return this.clip.len;
   }
   seek(t) { if (!this.clip) return; this.t = Math.max(0, Math.min(this.clip.len, t)); this.si = this.snd.findIndex((s) => s.t >= this.t); if (this.si < 0) this.si = this.snd.length; this.dirty = true; }
   play(p) { if (!this.clip) return; if (p && this.t >= this.clip.len) this.seek(0); this.playing = p; this.o.onState(p); }
   tick(dt) {
-    if (this.game) { this.game.frame(dt); if (this.game) this.stage.draw(); return; }
+    if (this.warming) return; if (this.game) { this.game.frame(dt); if (this.game) this.stage.draw(); return; }
     const c = this.clip; if (!c || (!this.playing && !this.dirty)) return; this.dirty = false;
     if (this.playing) { this.t += dt * this.rate; while (this.si < this.snd.length && this.snd[this.si].t <= this.t) sound(this.snd[this.si++].s, this.o.mute()); }
     const end = this.t >= c.len; if (end) this.t = c.len; c.at(this.t, this.stage); this.stage.draw(); this.o.onTime(this.t, c.len); this.o.onCap(c.cap(Math.min(this.t, c.len - .01))); if (end && this.playing) { this.playing = false; this.o.onState(false); this.o.onEnd(); }
   }
   async start(sport, level, lang, end) {
     this.playing = false; this.quit(); if (this.clip) { this.clip.dispose(); this.clip = null; } if (this.cv.parentNode !== this.o.gameBox) this.o.gameBox.prepend(this.cv); this.stage.shake = 0;
-    const g = await createGame(this.stage, this.o.hud, sport, { lang, level, reduce: this.reduce, sound: (k) => sound(k, this.o.mute()), end }); this.game = g; this.run(); return g;
+    const g = await createGame(this.stage, this.o.hud, sport, { lang, level, reduce: this.reduce, sound: (k) => sound(k, this.o.mute()), end }); this.game = g; this.run(); await this.warm(sport); return g;
   }
   pause(p) { if (this.game) { this.game.paused = p; this.game.keys = {}; } }
-  quit() { if (this.game) { this.game.dispose(); this.game = null; } }
+  /** มวยสากล: เตรียมเชเดอร์ก่อนวาดเฟรมแรก ระหว่างนั้นเกม/คลิปรอ แต่หน้าไม่ค้าง · โหลดฉากอื่นทับ = เลิกรอทันที */
+  warm(sport) { if (sport !== 'boxing') { this.warming = null; return null; } const w = this.warming = this.stage.warm(() => this.warming === w).then(() => { if (this.warming === w) { this.warming = null; this.dirty = true; } }); return w; }
+  quit() { this.warming = null; if (this.game) { this.game.dispose(); this.game = null; } }
 }
