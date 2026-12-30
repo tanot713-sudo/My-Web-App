@@ -19,6 +19,7 @@
   var job = null;           // { id, key, model, n, done, fallback, gain }
   var jobSeq = 0;
   var audioCtx = null, sources = [], nextAt = 0;
+  var CLIP_MAX = 12, clips = new Map(); // โมเดล + ข้อความ → [{ audio, rate }] ที่สร้างล่าสุด (หน่วยความจำของหน้านี้เท่านั้น) กดฟังซ้ำ/ฟังแบบช้าไม่ต้องสร้างใหม่
 
   function M() { return window.TanotMediaModels || null; }
   function TM() { return window.TanotMedia || null; }
@@ -138,7 +139,7 @@
     return out;
   }
   function play(samples, rate) {
-    level(samples, rate, job);
+    if (job && !job.cached) { level(samples, rate, job); job.out.push({ audio: samples, rate: rate }); }
     if (job) samples = stretch(samples, rate, job.rate);
     var ctx = unlockAudio();
     if (!ctx) return;
@@ -180,10 +181,15 @@
     } else if (msg.type === 'item-done') {
       if (job.done === 0) emit({ type: 'speaking', code: job.key });
       play(msg.audio, msg.samplingRate);
-      if (++job.done >= job.n) job = null;
+      if (++job.done >= job.n) { keepClip(job.clip, job.out); job = null; }
     } else if (msg.type === 'item-error') {
       fail({ name: msg.name, message: msg.message, loadFail: msg.loadFail }, msg.loadFail ? 'model-load' : 'synth', false);
     }
+  }
+
+  function keepClip(key, out) {
+    clips.delete(key); clips.set(key, out);
+    if (clips.size > CLIP_MAX) clips.delete(clips.keys().next().value);
   }
 
   function stop() {
@@ -200,13 +206,22 @@
     if (!chunks.length) return false;
     stop();
     unlockAudio();
+    var clip = i.model + '|' + chunks.join('|'), hit = clips.get(clip);
+    if (hit) {
+      keepClip(clip, hit);
+      job = { key: i.key, cached: true, rate: (opts && opts.rate) || 1 };
+      emit({ type: 'speaking', code: i.key });
+      hit.forEach(function (c) { play(c.audio, c.rate); });
+      job = null;
+      return true;
+    }
     var w;
     try { w = getWorker(i.model); } catch (err) {
       job = { id: 0, key: i.key, model: i.model, n: 0, done: 0, fallback: opts && opts.fallback };
       fail({ name: (err && err.name) || 'Error', message: (err && err.message) || 'no worker', code: 'crash' }, 'worker', true);
       return true;
     }
-    job = { id: ++jobSeq, key: i.key, model: i.model, n: chunks.length, done: 0, rate: (opts && opts.rate) || 1, fallback: opts && opts.fallback };
+    job = { id: ++jobSeq, key: i.key, model: i.model, n: chunks.length, done: 0, clip: clip, out: [], rate: (opts && opts.rate) || 1, fallback: opts && opts.fallback };
     busy = true;
     emit({ type: 'loading', code: i.key, progress: null });
     w.postMessage({ type: 'synthesize-batch', jobId: job.id, modelId: i.model, items: chunks.map(function (t, k) { return { i: k, text: t }; }) });

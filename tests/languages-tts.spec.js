@@ -306,4 +306,40 @@ test.describe('B) หน้า languages — เลือกเสียงเ�
     expect(r.same).toBe(true);
     expect(errors).toEqual([]);
   });
+
+  test('ฟังซ้ำ/ฟังแบบช้าคำเดิม = เล่นจากที่สร้างไว้ ไม่ส่งงานให้โมเดลอีก ความดังไม่เพี้ยน · ข้อความสถานะไม่บังปุ่มล่าง', async ({ context, page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { errors } = await setup(context, page, { voices: ['en-US'] });
+    await page.addInitScript(() => {
+      const /** @type {any} */ w = window; w.__peaks = [];
+      const st = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function () { w.__peaks.push(Math.max(...this.buffer.getChannelData(0))); return st.apply(this, arguments); };
+    });
+    await page.goto('/languages.html#lang-kh');
+    await listen(page);
+    const box = await page.locator('[data-k="ttsToast"]').boundingBox().catch(() => null);
+    await expect.poll(() => page.evaluate(() => window.__played)).toBe(1);
+    if (box) expect(box.y + box.height).toBeLessThan(64); // อยู่ในแถบบน
+    await listen(page);
+    await page.locator('[data-k="saySlow"]:visible').first().click();
+    await listen(page);
+    await expect.poll(() => page.evaluate(() => window.__played)).toBe(4);
+    expect(await page.evaluate(() => window.__batches.length)).toBe(1);
+    const d = await page.evaluate(() => window.__durs), pk = await page.evaluate(() => window.__peaks);
+    expect(d[1]).toBeCloseTo(d[0], 5); expect(d[3]).toBeCloseTo(d[0], 5);
+    expect(d[2]).toBeCloseTo(d[0] / 0.6, 2);
+    expect(Math.max(...pk) - Math.min(...pk)).toBeLessThan(0.02);
+    expect(errors).toEqual([]);
+  });
+
+  test('ข้อความสถานะเห็นได้เหนือการ์ดคำเต็มจอ (dialog)', async ({ context, page }) => {
+    const { errors } = await setup(context, page, { voices: ['th-TH'] });
+    await page.goto('/languages.html');
+    await page.evaluate(() => { const d = document.createElement('dialog'); d.style.cssText = 'width:100vw;height:100vh;max-width:none;max-height:none'; document.body.append(d); d.showModal(); });
+    await page.locator('[data-k="railGo"], .lp-main').first().evaluate((e) => /** @type {HTMLElement} */ (e).click()).catch(() => {});
+    const t = page.locator('[data-k="ttsToast"]');
+    await expect(t).toBeVisible();
+    expect(await t.evaluate((e) => e.parentElement.matches(':popover-open'))).toBe(true);
+    expect(errors).toEqual([]);
+  });
 });
