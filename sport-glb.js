@@ -4,9 +4,11 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { A36, SX } from './sport-human.js';
+import { boxFaceReady, boxHead, faceShader } from './sport-boxface.js';
 
 /* ชุดที่มีโมเดล Blender แล้ว: ชื่อชุด → [ร่าง, ชุด] · ชุดที่ไม่อยู่ในนี้ใช้ร่างเดิม */
 const SETS = Object.fromEntries('football-m badminton-m table-tennis-m tennis-m'.split(' ').map((k) => [k, ['athlete-m', 'kit-' + k]]));
+SETS['boxer-m'] = ['athlete-m', 'kit-boxing-m']; // นักมวยสากลชาย (ถอดเสื้อ) · ยังไม่ต่อเข้าเกม: kitOf ยังใช้ boxing-m
 const BONES = 'pelvis spine neck head upperArmL foreArmL handL upperArmR foreArmR handR thighL shinL footL thighR shinR footR halfshoulderL halfshoulderR halfelbowL halfelbowR halfhipL halfhipR halfkneeL halfkneeR'.split(' ');
 const SKIN0 = '#d8a07a', HAIR0 = '#1b1512'; // สีผิว/ผมที่อบมาในลาย
 const ARMS = ['body-arm', 'body-shoulder', 'body-torso', 'shirt'];
@@ -138,22 +140,23 @@ export class Twist {
 }
 
 function file(k) {
-  if (files[k]) return files[k].p; const F = files[k] = { m: {}, tex: {}, hide: [] };
+  if (files[k]) return files[k].p; const F = files[k] = { m: {}, bare: {}, tex: {}, hide: [] };
   return (F.p = new GLTFLoader().loadAsync('assets/sports/glb/' + k + '.glb').then(async (g) => { const body = Object.values(SETS).find((s) => s[1] === k), skin = body && await file(body[0]).then(() => files[body[0]]);
     const maps = {}; g.scene.traverse((o) => {
       if (o.userData.hide) F.hide = o.userData.hide.split(',').filter((k) => k !== 'body-shoulder'); if (!o.isSkinnedMesh) return;
       const map = o.skeleton.bones.map((b) => BONES.indexOf(b.name.replace(/\./g, ''))); if (map.includes(-1)) throw Error('bone ' + k);
       const n = o.name.replace(/_\d+$/, ''); F.m[n] = o.geometry; o.geometry.name = n; maps[n] = map; if (o.material.map) { o.material.map.anisotropy = 8; F.tex[n] = o.material.map; } // ชื่อซ้ำกับกระดูก (head) ตัวโหลดเติม _1
     });
-    ['', '-lo'].forEach((lo) => { const N = ARMS.map((k) => k + lo).filter((k) => F.m[k]), G = N.map((k) => F.m[k]), old = G.map((g) => g.attributes.position.clone()); if (F.m['body-arm'] && !lo) smooth(G); N.forEach((k) => { if (/^shirt/.test(k)) sleeve(F.m[k]); }); Object.keys(F.m).forEach((k) => { if (/-lo$/.test(k) === !!lo) spread(F.m[k], maps[k]); }); ['body-arm', 'body-shoulder', 'body-torso'].forEach((k) => { if (F.m[k + lo]) bulk(F.m[k + lo], lo); }); if (G.length && !lo) blend([...ARMS, 'body-neck', 'collar'].map((k) => F.m[k]).filter(Boolean)); N.forEach((k) => { if (/^shirt/.test(k)) fit(F.m[k], skin.girth); }); if (F.m['body-arm'] && !lo) F.girth = girth([F.m['body-arm'], F.m['body-shoulder']]); relight(G, old); if (F.m['body-shoulder' + lo]) { cuff(F.m['body-shoulder' + lo]); if (!lo) { tuck(F.m['body-shoulder']); tuck(F.m['body-arm']); } } });
+    ['', '-lo'].forEach((lo) => { const N = ARMS.map((k) => k + lo).filter((k) => F.m[k]), G = N.map((k) => F.m[k]), old = G.map((g) => g.attributes.position.clone()); if (F.m['body-arm'] && !lo) smooth(G); N.forEach((k) => { if (/^shirt/.test(k)) sleeve(F.m[k]); }); Object.keys(F.m).forEach((k) => { if (/-lo$/.test(k) === !!lo) spread(F.m[k], maps[k]); }); ['body-arm', 'body-shoulder', 'body-torso'].forEach((k) => { if (F.m[k + lo]) bulk(F.m[k + lo], lo); }); if (G.length && !lo) blend([...ARMS, 'body-neck', 'collar'].map((k) => F.m[k]).filter(Boolean)); N.forEach((k) => { if (/^shirt/.test(k)) fit(F.m[k], skin.girth); }); if (F.m['body-arm'] && !lo) F.girth = girth([F.m['body-arm'], F.m['body-shoulder']]); relight(G, old); if (F.m['body-shoulder' + lo]) { ['body-shoulder', 'body-arm'].forEach((k) => { F.bare[k + lo] = F.m[k + lo].clone(); }); cuff(F.m['body-shoulder' + lo]); if (!lo) { tuck(F.m['body-shoulder']); tuck(F.m['body-arm']); } } });
     F.ok = true;
   }).catch((e) => { delete files[k]; throw e; }));
 }
 /** โหลดโมเดลของชุดที่จะใช้ (ชุดที่ไม่มีโมเดล = ไม่ต้องโหลด) */
-export const glbReady = (wear) => Promise.all(wear.flatMap((w) => SETS[w] || []).map(file));
+export const glbReady = (wear) => Promise.all([...wear.flatMap((w) => SETS[w] || []).map(file), wear.includes('boxer-m') && boxFaceReady()]);
 export const hasGlb = (o) => !!SETS[o.wear] && SETS[o.wear].every((k) => files[k] && files[k].ok) && !o.helmet && !o.cap && !o.band;
 
 /* ระยะดึงเข้าหากล้องเฉพาะความลึก (ม.): เสื้อทับกางเกงเสมอ ผิวอยู่หลังผ้า */
+/* กางเกงมวย = .022 (ต้นขาด้านในชิดผ้า) */
 const PULL = { shirt: .02, collar: .028, sock: .004, band: .004, hair: .006 };
 const KEEP = ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'];
 function part(g, hands, pull) { // hands = [ขวา, ซ้าย] 0 คลาย 1 กำปั้น 2 จับด้าม (ลำดับ morph ในไฟล์ + 1)
@@ -171,15 +174,17 @@ function bend(q, g) { // เส้นตั้งฉากใหม่เฉพ�
   const N = o.clone(); for (let i = 0; i < o.count; i++) if (Math.hypot(P.getX(i) - O.getX(i), P.getY(i) - O.getY(i), P.getZ(i) - O.getZ(i)) > 1e-4) { a.copy(sum[key(i)]).normalize(); N.setXYZ(i, a.x, a.y, a.z); } return N;
 }
 
-function mat(kind, map, main, base) {
-  const k = [kind, map.uuid, main, base].join(); if (mats[k]) return mats[k];
-  const m = mats[k] = new T.MeshStandardMaterial({ map, roughness: kind === 'hair' ? .6 : .85, side: T.DoubleSide, alphaToCoverage: kind === 'hair' }), U = { uMain: { value: new T.Color(main) }, uBase: { value: new T.Color(base) } };
-  if (kind === 'skin' || kind === 'hair') { const c = new T.Color(main), z = new T.Color(kind === 'skin' ? SKIN0 : HAIR0); m.color.setRGB(c.r / z.r, c.g / z.g, c.b / z.b); }
+function mat(type, map, main, base, who) { // skinb = ผิวนักมวย · face = หัวนักมวย
+  const k = [type, map.uuid, main, base, who].join(), box = type === 'skinb' || type === 'face', kind = box ? 'skin' : type === 'hairb' ? 'hair' : type; if (mats[k]) return mats[k];
+  const m = mats[k] = new T.MeshStandardMaterial({ map, roughness: { hair: .6, satin: .5, glove: .36 }[kind] || .85, side: T.DoubleSide, alphaToCoverage: kind === 'hair' }), U = { uMain: { value: new T.Color(main) }, uBase: { value: new T.Color(base) } };
+  if (kind === 'skin' || kind === 'hair') { const c = new T.Color(main), z = new T.Color(kind === 'skin' ? SKIN0 : HAIR0); m.color.setRGB(c.r / z.r, c.g / z.g, c.b / z.b); if (type === 'hairb') { const k = m.color.r * .3 + m.color.g * .59 + m.color.b * .11; m.color.multiplyScalar(Math.pow(k, -.8)); } } // ผมสีอ่อนกว่าดำ: คงโทนสี ไม่ให้สว่างจนเป็นผมหงอก
+  if (type === 'face') m.userData.w = new T.Vector4(); // น้ำหนักสีหน้าของคนนี้ (who แยกวัสดุรายคน)
+  if (type === 'hairb') Object.assign(m, { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.ZeroFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor }); // ปลายผมไม่เขียนค่าโปร่งใสลงผืนภาพ ไม่งั้นพื้นหน้าเว็บสีขาวลอดออกมาเป็นขอบขาว
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float pull;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,pull,0.));gl_Position.z=q.z/q.w*gl_Position.w;}');
-    if (kind === 'cloth') s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uMain;uniform vec3 uBase;').replace('#include <map_fragment>', 'vec3 bt=texture2D(map,vMapUv).rgb;float n=min(bt.r,min(bt.g,bt.b)),rd=max(0.,bt.r-max(bt.g,bt.b));float rk=rd*smoothstep(.15,.4,rd/max(bt.r,.01));diffuseColor.rgb=(n+rd-rk)*uBase*1.2+rk*uMain*1.4+(bt-vec3(n+rd,n,n));'); // แดง = สีทีม ขาว = สีพื้น
-    if (kind === 'skin') { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vCave;').replace('#include <skinbase_vertex>', 'vCave=length(objectNormal);\n#include <skinbase_vertex>'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCave;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=pow(vec3(clamp(vCave,.5,1.2)),vec3(.75,1.,1.12));').replace('#include <opaque_fragment>', `vec3 sl=outgoingLight/max(diffuseColor.rgb,vec3(.02));float sy=dot(sl,vec3(.3,.59,.11));sl=mix(sl,vec3(sy),${TONE[0].toFixed(3)})*pow(max(sy,.001)/${TONE[1].toFixed(3)},${(TONE[2] - 1).toFixed(3)});float dy=dot(diffuseColor.rgb,vec3(.3,.59,.11));outgoingLight=mix(diffuseColor.rgb,vec3(dy),${TONE[3].toFixed(3)})*sl;\n#include <opaque_fragment>`); } // CAVE, TONE
+    if (/cloth|satin|glove/.test(kind)) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uMain;uniform vec3 uBase;').replace('#include <map_fragment>', 'vec3 bt=texture2D(map,vMapUv).rgb;float n=min(bt.r,min(bt.g,bt.b)),rd=max(0.,bt.r-max(bt.g,bt.b));float rk=rd*smoothstep(.15,.4,rd/max(bt.r,.01));diffuseColor.rgb=(n+rd-rk)*uBase*1.2+rk*uMain*1.4+(bt-vec3(n+rd,n,n));'); // แดง = สีทีม ขาว = สีพื้น
+    if (kind === 'skin') { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vCave;').replace('#include <skinbase_vertex>', 'vCave=length(objectNormal);\n#include <skinbase_vertex>'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCave;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=pow(vec3(clamp(vCave,.5,1.2)),vec3(.75,1.,1.12));').replace('#include <opaque_fragment>', `vec3 sl=outgoingLight/max(diffuseColor.rgb,vec3(.02));float sy=dot(sl,vec3(.3,.59,.11));sl=mix(sl,vec3(sy),${TONE[0].toFixed(3)})*pow(max(sy,.001)/${TONE[1].toFixed(3)},${((box ? BOXTONE[0] : TONE[2]) - 1).toFixed(3)});float dy=dot(diffuseColor.rgb,vec3(.3,.59,.11));outgoingLight=mix(diffuseColor.rgb,vec3(dy),${TONE[3].toFixed(3)})*sl;\n#include <opaque_fragment>`); } // CAVE, TONE
     if (kind === 'skin') { // เงามันบางๆ แบบไฟนุ่มด้านหน้า: แก้ม จมูก หน้าผากมากกว่าลำตัว
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest=position;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;float h3(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 o=vec2(0.,1.);return mix(mix(mix(h3(i),h3(i+o.yxx),f.x),mix(h3(i+o.xyx),h3(i+o.yyx),f.x),f.y),mix(mix(h3(i+o.xxy),h3(i+o.yxy),f.x),mix(h3(i+o.xyy),h3(i+o.yyy),f.x),f.y),f.z);}')
@@ -189,12 +194,12 @@ function mat(kind, map, main, base) {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 strand;varying vec2 vStrand;flat varying vec2 vLock;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvStrand=strand.xy;vLock=strand.zw;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vStrand;flat varying vec2 vLock;float hs(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}`)
         .replace('#include <map_fragment>', `#include <map_fragment>\nfloat hk=0.,ha=1.;if(vLock.y>0.){float n=floor(vLock.y/${LOCK[0]}+.5),x=(vStrand.x*.5+.5)*n,k=min(floor(x),n-1.),e=mix(${LOCK[1]},1.,hs(vec2(k,vLock.x))),d=min(max((e-vStrand.y)/${LOCK[2]},.4)-abs(x-k-.5)*2.,(e-vStrand.y)*20.);ha=clamp(d/(fwidth(x)*2.+fwidth(vStrand.y)/${LOCK[2]}+1e-4)+.5,0.,1.);if(ha<.02)discard;hk=hs(vec2(floor((vStrand.x*.5+.5)*n*3.),vLock.x+7.));diffuseColor.rgb*=mix(1.,.7+.6*hk,1.-smoothstep(.3,1.,fwidth(x*3.)));}diffuseColor.a=ha;`)
-        .replace('#include <opaque_fragment>', `float hy=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=vec3(1.04,1.,.93)*${GLOSS[0].toFixed(3)}*pow(hy,${GLOSS[1].toFixed(3)});
-if(vLock.y>0.){vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition),t=cross(b,geometryNormal)*dFdx(vStrand.y)+cross(geometryNormal,a)*dFdy(vStrand.y);t/=max(length(t),1e-9);vec3 h=normalize(normalize(vViewPosition)+normalize((viewMatrix*vec4(.25,1.,.35,0.)).xyz));float q=dot(t,h)+(hk-.5)*.22;outgoingLight+=vec3(1.,.98,.95)*${SHINE[0]}*pow(max(0.,1.-q*q),${SHINE[1]})*(.35+hk)*smoothstep(.02,.35,vStrand.y)*smoothstep(-.1,.6,dot(geometryNormal,h));}
+        .replace('#include <opaque_fragment>', `float hy=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=vec3(1.04,1.,.93)*${(type === 'hairb' ? BOXHAIR[0] : GLOSS[0]).toFixed(3)}*pow(hy,${GLOSS[1].toFixed(3)});
+if(vLock.y>0.){vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition),t=cross(b,geometryNormal)*dFdx(vStrand.y)+cross(geometryNormal,a)*dFdy(vStrand.y);t/=max(length(t),1e-9);vec3 h=normalize(normalize(vViewPosition)+normalize((viewMatrix*vec4(.25,1.,.35,0.)).xyz));float q=dot(t,h)+(hk-.5)*.22;outgoingLight+=vec3(1.,.98,.95)*${type === 'hairb' ? BOXHAIR[1] : SHINE[0]}*pow(max(0.,1.-q*q),${SHINE[1]})*(.35+hk)*smoothstep(.02,.35,vStrand.y)*smoothstep(-.1,.6,dot(geometryNormal,h));}
 #include <opaque_fragment>`); }
-    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,vec3(0.,.25,.97),.38));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.2;'); // แสงนุ่มแบบเดียวกับ bodyMat
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,vec3(0.,.25,.97),' + (box ? BOXTONE[1] : .38) + '));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*' + (box ? BOXTONE[2] : .2) + ';'); if (type === 'face') faceShader(s, m.userData.w); // แสงนุ่มแบบเดียวกับ bodyMat
   };
-  m.customProgramCacheKey = () => 'sport-glb-' + kind; return m;
+  m.customProgramCacheKey = () => 'sport-glb-' + type; return m;
 }
 
 /* ผิวไหล่ตอนชูแขน: จัดท่าเหยียดแขนตีลูก (FULLUP) ตอนสร้างชุดครั้งแรก ยกผิวด้านบนของไหล่ที่ยุบเว้าขึ้นถึงเส้นระหว่างบ่ากับกล้ามหน้าแขน แล้วเกลี่ย แล้วแปลงกลับเป็น morph [ซ้าย, ขวา] ที่เปิดตามองศายกแขน (Twist.puff)
@@ -227,6 +232,9 @@ const LOCK = ['.0046', '.74', '.2'], SHINE = ['.066', '24.'];
 const OIL = ['.12', '.22', '.8'];
 const GLOSS = [.42, .85];
 const TONE = [.9, .55, .6, .06];
+const BOXHAIR = [.3, '.036']; // ผมนักมวย: ความสว่าง, เงา
+/* ผิวนักมวย: เงาชัดกว่าชุดอื่นให้หน้าและกล้ามมีมิติ [ความต่างมืดสว่าง, เอนเส้นตั้งฉากเข้าหากล้อง, แสงในตัว] */
+const BOXTONE = [.86, .2, .1];
 const CAVE = [.32, .05];
 const seg = (x, y, a, b) => { const ex = b[0] - a[0], ey = b[1] - a[1], n = Math.hypot(ex, ey), px = x - a[0], py = y - a[1], u = Math.max(0, Math.min(1, (px * ex + py * ey) / (n * n))); return [Math.hypot(px - u * ex, py - u * ey), (ex * py - ey * px) / n]; }, bell = (d, w) => Math.exp(-d * d / (2 * w * w));
 function blade(deg) { // → ความสูงของสะบักที่ (x, y) เมื่อยกแขน deg องศา
@@ -365,16 +373,23 @@ export function puff(a, meshes) {
   });
 }
 
+/* ผิวใต้นวมและกางเกงมวยมองไม่เห็นและทะลุผ้าตอนขยับ → ไม่วาด · BOXCUT = [ใต้ขอบเอว, เหนือชายกางเกง (สูง ม.), ในปากนวม (ม. ตามแนวแขน)] */
+const BOXCUT = [.035, -.262, .515, -.306, .07]; // สองค่าท้าย = ต้นขาด้านในตัดต่ำกว่า (ผ้าชิดขา) ถึงความสูงไหน, ห่างกลางตัวไม่เกิน (ม.)
+function boxcut(g) { const P = g.attributes.position, I = g.index.array, k = []; for (let t = 0; t < I.length; t += 3) { let n = 0; for (let q = 0; q < 3; q++) { const i = I[t + q], x = Math.abs(P.getX(i)), y = P.getY(i); if (x < .2 ? y < BOXCUT[0] && y > (x < BOXCUT[4] ? BOXCUT[3] : BOXCUT[1]) : along(P, i)[1] > BOXCUT[2] && y < .2 && y > -.2) n++; } if (n < 3) k.push(I[t], I[t + 1], I[t + 2]); } g.setIndex(k); return g; }
+/** ชุดนี้มีนวมปั้นมาแล้ว (ไม่ต้องใช้นวมที่ปั้นด้วยโค้ด) */
+export const ownGlove = (o) => !!files[SETS[o.wear][1]].m.glove;
 /** คนหนึ่งคน → [{ g: { hi, lo }, m }] วัสดุละชิ้น */
 export function buildGlb(o) {
   const [bk, kk] = SETS[o.wear], B = files[bk], K = files[kk], fist = o.fist || o.gloves ? 1 : 0, hands = [o.tool ? 2 : fist, fist], out = [];
   const make = (F, kind, ok, m) => {
-    const key = [bk, kk, kind, kind === 'skin' ? hands.join() : ''].join(); if (!geos[key]) { const get = (lo) => { const L = Object.keys(F.m).filter((n) => /-lo$/.test(n) === lo && ok(n.replace(/-lo$/, ''))); return L.length ? mergeGeometries(L.map((n) => part(F.m[n], hands, PULL[n.replace(/-lo$/, '')] || (kind === 'skin' ? -.006 : 0)))) : null; }, hi = get(false); const lo = get(true) || hi; if (kind === 'skin' && K.m.shirt) [...new Set([hi, lo])].forEach((g) => muscle(g, .3)); if (K.m.shirt && lo !== hi && ROUND[kind]) round(lo, hi, ...ROUND[kind]); geos[key] = { hi, lo }; } // ใต้เสื้อปั้นเฉพาะท่อนแขน ไม่แบ่งตาข่าย (งบ 32,000 สามเหลี่ยมต่อคน)
-    out.push({ g: geos[key], m, arm: kind === 'cloth' || (kind === 'skin' && !K.m.shirt) }); // ผิวใต้เสื้อเหลือแค่ปลายแขน มองไม่เห็นหัวไหล่ ไม่ต้องพอง
+    const key = [bk, kk, kind, kind === 'skin' ? hands.join() : ''].join(); if (!geos[key]) { const get = (lo) => { const L = Object.keys(F.m).filter((n) => /-lo$/.test(n) === lo && ok(n.replace(/-lo$/, ''))); return L.length ? mergeGeometries(L.map((n) => part((!K.m.shirt && F.bare[n]) || F.m[n], hands, PULL[n.replace(/-lo$/, '')] || (kind === 'skin' ? -.006 : K.m.glove && kind === 'cloth' ? .022 : 0)))) : null; }, hi = get(false); const lo = get(true) || hi; if (kind === 'skin' && K.m.glove) [...new Set([hi, lo])].forEach(boxcut); if (kind === 'skin' && K.m.shirt) [...new Set([hi, lo])].forEach((g) => muscle(g, .3)); if (K.m.shirt && lo !== hi && ROUND[kind]) round(lo, hi, ...ROUND[kind]); geos[key] = { hi, lo }; } // ใต้เสื้อปั้นเฉพาะท่อนแขน ไม่แบ่งตาข่าย (งบ 32,000 สามเหลี่ยมต่อคน)
+    out.push({ g: geos[key], m, arm: (kind === 'cloth' && !K.m.glove) || (kind === 'skin' && !K.m.shirt) }); // ผิวใต้เสื้อเหลือแค่ปลายแขน มองไม่เห็นหัวไหล่ ไม่ต้องพอง
   };
-  make(B, 'skin', (n) => n === 'head' || (/^body-/.test(n) && !K.hide.includes(n)), mat('skin', B.tex.head, o.skin, ''));
-  make(B, 'hair', (n) => n === 'hair', mat('hair', B.tex.hair, o.hair, ''));
-  make(K, 'cloth', (n) => /^(shirt|collar|shorts|sock|swim|band)$/.test(n), mat('cloth', (K.tex.shirt || K.tex.swim), o.main, o.base));
+  const box = !!K.m.glove; make(B, 'skin', (n) => (n === 'head' && !box) || (/^body-/.test(n) && !K.hide.includes(n)), mat(box ? 'skinb' : 'skin', B.tex.head, o.skin, ''));
+  if (box) { const g = geos.boxhead || (geos.boxhead = boxHead(part(B.m.head, [0, 0], -.006), 3)); out.push({ g: { hi: g, lo: g }, m: mat('face', B.tex.head, o.skin, '', o.face || 0), face: true }); }
+  make(B, 'hair', (n) => n === 'hair', mat(box ? 'hairb' : 'hair', B.tex.hair, o.hair, ''));
+  make(K, 'cloth', (n) => /^(shirt|collar|shorts|sock|swim|band)$/.test(n), mat(K.m.glove ? 'satin' : 'cloth', K.tex.shirt || K.tex.swim || K.tex.shorts, o.main, o.base));
+  if (K.m.glove && o.gloves) make(K, 'glove', (n) => n === 'glove', mat('glove', K.tex.glove, o.gloves, '#f3f1ea'));
   if (K.m.shoe) make(K, 'shoe', (n) => n === 'shoe', mat('shoe', K.tex.shoe, '', '')); if (K.m.sole) make(K, 'fixed', (n) => /^(sole|lace)$/.test(n), dark);
   return out;
 }

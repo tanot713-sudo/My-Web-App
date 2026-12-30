@@ -8,7 +8,8 @@ import { surfMat, venue, surround, tickArena, crowd, boards } from './sport-aren
 export { crowd, boards, crownGeo } from './sport-arena.js';
 import { buildHuman, buildShell, bodyMat, bodyReady as oldReady, glove, shoe, hat, pony, crop, HALF, A36, SX, HX } from './sport-human.js';
 import { hasFace, faceGeo, faceMat, Face } from './sport-face.js';
-import { glbReady, hasGlb, buildGlb, puff, Twist } from './sport-glb.js';
+import { BoxFace } from './sport-boxface.js';
+import { glbReady, hasGlb, buildGlb, puff, Twist, ownGlove } from './sport-glb.js';
 /** โหลดร่างเดิม + โมเดล Blender ของชุดที่ใช้ (โหลดโมเดลไม่ได้ = ใช้ร่างเดิม) */
 export const bodyReady = (wear) => Promise.all([oldReady(wear), glbReady(wear || []).catch((e) => { console.warn('sport-glb', e); })]);
 
@@ -237,7 +238,7 @@ export class Athlete {
     // ร่างพักของตาข่าย: แขนกาง A36 ขาตรง (ดู tools/sports/human.py)
     const rest = bones.map((b, i) => { const m = new T.Matrix4(), l = i >= 4 && i < 7 || i === 16 || i === 18 ? 1 : i >= 7 && i < 10 || i === 17 || i === 19 ? -1 : 0, d = [0, .28, .55], P = (n) => m.makeRotationZ(l * A36 * (i === 16 || i === 17 ? .5 : 1)).setPosition(l * (sx + Math.sin(A36) * d[n]), .475 - Math.cos(A36) * d[n], 0); if (l) return (i < 10 ? P((i - 4) % 3) : P(i < 18 ? 0 : 1)).invert(); const v = new T.Vector3(); for (let q = b; q !== this.tilt; q = q.parent) v.add(q.position); return m.makeTranslation(-v.x, -v.y, -v.z); });
     let sk = null; const skinned = (g, m) => { const x = new T.SkinnedMesh(g.hi || g, m); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; if (g.hi) x.userData.lod = g; this.tilt.add(x); x.bind(sk || (sk = new T.Skeleton(bones, rest)), new T.Matrix4()); return x; };
-    if (hasGlb(o)) { this.glb = new Twist(this, bones, rest); const G = buildGlb(o).map((q) => [q.arm, skinned(q.g, q.m)]); this.arms = G.filter((q) => q[0]).map((q) => q[1]); if (o.gloves) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } } else {
+    if (hasGlb(o)) { this.glb = new Twist(this, bones, rest); const G = buildGlb(o).map((q) => { const m = skinned(q.g, q.m); if (q.face) this.face = new BoxFace(m, o.face); return [q.arm, m]; }); this.arms = G.filter((q) => q[0]).map((q) => q[1]); if (o.gloves && !ownGlove(o)) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } } else {
     if (o.face && hasFace(o.f)) this.face = new Face(skinned(geo('face' + key, () => faceGeo(buildHuman(o), o.f)), faceMat(o.f, o.face)), o.face); else skinned(geo('body' + key, () => buildHuman(o)), bodyMat(o.f)); const sh = geo('wear' + key, () => buildShell(o)); skinned(sh, bodyMat(o.wear)).castShadow = false; if (sh.skirt) skinned(sh.skirt, bodyMat(o.wear));
     if (o.gloves) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } if (o.shoe) { shoe(this.leg.l.ft, 1, o.shoe, o); shoe(this.leg.r.ft, -1, o.shoe, o); }
     if (o.f && o.helmet !== 'full') pony(this.head, o.hair, !o.helmet && !o.cap); if (!o.f && !o.helmet && !o.cap) crop(this.head, o.hair, !!o.band); if (o.helmet) hat(this.head, 'guard', o.helmet, o.f); if (o.cap) hat(this.head, o.capKind || 'cap', o.cap, o.f, o.brim);
