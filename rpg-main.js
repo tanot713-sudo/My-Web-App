@@ -368,7 +368,7 @@
     novelUi = RpgNovel.create({ char: () => myChar, read: (ids) => saveChar({ novelRead: ids }), onToggle: base.onToggle });
     mapsUi = RpgScroll.create({ ...base, state: scrollsState, start: startMap, blocked: mapBlocked });
     yantUi = RpgYant.create({ ...base, skills: skillList, canMerge: nearForge, atShop: nearRishi });
-    gearUi = RpgUi.create({ ...base, state: base.gear, stats: () => gearStats, derived: gearDerived, useFlask: (k) => (k === "life" ? usePotion() : useManaPotion()) });
+    gearUi = RpgUi.create({ ...base, state: base.gear, stats: () => gearStats, derived: gearDerived, useFlask: (k) => (k === "life" ? usePotion() : useManaPotion()), stoneUsed: () => dailyStep("refine") });
     tidyGearHud(); placeGearDom();
   }
 
@@ -661,6 +661,7 @@
 
   window.__rpgDebug = { village: () => ({ ...VILLAGE, gates: GATES }), inVillage: (x, y, pad) => inVillage(x, y, pad), worldSpots: () => interactables.filter((i) => i.area === "world").map((i) => ({ x: i.x, y: i.y, r: i.r })), iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { quest: (p) => openQuestUI(p), smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), cook: () => openCookNpc(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
   window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.solid = (x, y) => collidesWithTree(x, y); window.__rpgDebug.goArea = (id, x, y) => enterArea(id, x, y); window.__rpgDebug.core = { sync: () => syncCore(), art: () => coreArt }; window.__rpgDebug.die = () => playerDie(); window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
+  Object.assign(window.__rpgDebug, { respawn: (m) => respawnMonster(m), echo: () => syncEcho(), monRaw: (m) => monRawDmg(m) }); window.__rpgDebug.panels.bounty = () => openBountyUI();
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
   // ปิดหน้าระหว่างท่าล้ม = เซฟค้าง HP 0 และไม่มีใครเรียกฟื้น (ทองหักไปแล้วตอนตาย)
@@ -707,7 +708,7 @@
   const ISO_OY = 60;
   const TEX_W = ISO_OX + (GRID_W - 1) * (TILE_W / 2) + 40;
   const TEX_H = ISO_OY + (GRID_W + GRID_H - 2) * (TILE_H / 2) + 40;
-  const HOME = { x: 3.6, y: 23.6 }; // จุดเริ่มของตัวละครใหม่ จุดเกิดใหม่ และปลายทาง "หมู่บ้าน" (ข้าง Khem)
+  const HOME = { x: 3.6, y: 23.6 }; // จุดเริ่มของตัวละครใหม่ จุดเกิดใหม่ (เมื่อไม่มีศิลาล่าสุด) และปลายทาง "หมู่บ้าน" (ข้าง Khem)
   const WORLD_CENTER = { x: 18, y: 13 }; // จุดศูนย์กลางดินแดนเริ่มต้น: ยิ่งไกลจากจุดนี้ มอนสเตอร์ยิ่งแรง
   const TIER_COLORS = [0x22c55e, 0xeab308, 0xf97316, 0xdc2626, 0xa855f7, 0x7f1d1d];
 
@@ -1812,6 +1813,7 @@
     decorateRarityMonster(sc, m, p);
   }
   function respawnMonster(m) {
+    if (m.echo) { m.maxHp = m.echo; m.echo = 0; }
     if (m.boss || m.fixed) {
       m.x = m.homeX; m.y = m.homeY; m.hp = m.maxHp; m.alive = true;
       m.patrolOX = m.homeX; m.patrolOY = m.homeY; m.patrolTX = m.homeX; m.patrolTY = m.homeY;
@@ -1831,7 +1833,7 @@
     m.gfx.destroy(); m.bar.destroy(); if (m.shd) { m.shd.destroy(); m.shd = null; }
     if (m.ring) { scene.tweens.killTweensOf(m.ring); m.ring.destroy(); m.ring = null; }
     if (m.nameTag) { m.nameTag.destroy(); m.nameTag = null; }
-    spawnMonsterGfx(scene, m);
+    spawnMonsterGfx(scene, m); if (m.boss) syncEcho();
   }
 
   // ================= ดันเจี้ยนปราสาท: ระบบพื้นที่ / พอร์ทัล / หีบ / กำแพง =================
@@ -2105,6 +2107,7 @@
     Object.entries(d.stones).forEach(([stone, n]) => addGround(ch.gx, ch.gy, "world", { stone, n }, k++));
     grantYants(d.yants);
     burst(p.x, p.y - 10, 0xfde047); ringEffect(p.x, p.y, 0xfde047); sfx.levelUp();
+    if (!ch.camp) dailyStep("scout");
     toast(`🎁 ${ch.camp ? RT("m.chestCamp") : RT("m.chestWild")}: 💰${gold} ${Object.entries(add).map(([id, n]) => `${MATERIALS[id].icon}${n}`).join(" ")}${d.items.length ? RT("m.plusItem") : ""}`);
     floatDamage(p.x, p.y - 30, `+${gold}💰`, "#fde047");
     scene.time.delayedCall(300000, () => { if (ch.spr && ch.spr.scene) { chestLid(ch.spr, false); ch.glow.setVisible(true); } });
@@ -2443,22 +2446,42 @@
   }
 
   // ---- ภารกิจล่ารางวัลซ้ำได้ทุกวัน (ป้ายในค่ายทหาร) ----
-  const BOUNTY_KINDS = ["naga", "pret", "hera", "kumbhan", "kochasi"];
-  function bountyDay() { return Math.floor(Date.now() / 86400000); }
-  function bountiesForDay(day) {
-    const lv = Math.max(1, myChar.level);
-    return [0, 1, 2].map((i) => {
-      const kind = BOUNTY_KINDS[Math.floor(slotHash(day * 7 + i * 13) * BOUNTY_KINDS.length)];
-      const n = 8 + Math.floor(slotHash(day * 3 + i + 11) * 8);
-      return { i, kind, n, gold: n * (8 + lv * 2), xp: n * (6 + lv * 3), mat: Math.floor(n / 4) };
+  // 4 แบบ กติกาอยู่ใน rpg-quests.js · ตัดวัน 07:00 เวลาไทย
+  function bountyState() { return RpgQuests.dailyState(myChar, RpgQuests.dayOf(Date.now())); }
+  function bountyList(bs) { return RpgQuests.dailyList(bs, myChar.level); }
+  function dailyStep(type, kind, n) { const b = RpgQuests.dailyStep(bountyState(), type, kind, n || 1); if (b) saveChar({ bounty: b }); }
+  function bountyName(b) { return RT("m.daily." + b.type, { p1: MONSTER_TYPES[b.kind].name, p2: MATERIALS[b.kind].name, n: b.n }); }
+  // ล้มมอน 1 ตัว: ใบล่า + ค่ายที่เพิ่งล้างหมด (ค่ายนับเป็นหีบ 2 ใบ = ครบใบสำรวจ)
+  function dailyKill(m) {
+    dailyStep("hunt", m.kind);
+    const cp = m.camp != null && worldCamps[m.camp]; if (cp && cp.mons.every((o) => !o.alive)) dailyStep("scout", null, 2);
+  }
+  // ---- Echo of the Week: บอสประจำสัปดาห์ รับที่ป้ายเดียวกัน ----
+  function weeklyState() { return RpgQuests.weeklyState(myChar, RpgQuests.weekOf(Date.now())); }
+  // m.echo = เลือดสูงสุดเดิมของบอสที่กำลังถูกเสริม (0 = ปกติ) · เรียกหลังเปลี่ยน char.weekly และหลังบอสเกิดใหม่
+  function syncEcho() {
+    const w = weeklyState(), on = w.taken && !w.done ? zoneBossOf(w.boss) : null;
+    monsters.forEach((m) => {
+      if (m === on ? m.echo : !m.echo) return;
+      const k = m.hp / m.maxHp, base = m.echo || m.maxHp; m.echo = m === on ? base : 0;
+      m.maxHp = m.echo ? Math.round(base * RpgQuests.ECHO.hp) : base; m.hp = m.hp > 0 ? Math.max(1, Math.round(m.maxHp * k)) : 0;
     });
   }
-  function bountyState() { const d = bountyDay(), b = myChar.bounty; return (!b || b.day !== d) ? { day: d, prog: {}, claimed: [] } : b; }
-  function bountyKill(kind) {
-    const bs = bountyState(), prog = { ...bs.prog };
-    let changed = false;
-    bountiesForDay(bs.day).forEach((b) => { if (b.kind === kind && !bs.claimed.includes(b.i) && (prog[b.i] || 0) < b.n) { prog[b.i] = (prog[b.i] || 0) + 1; changed = true; } });
-    if (changed) saveChar({ bounty: { day: bs.day, prog, claimed: bs.claimed } });
+  function echoDmg(m) { return m.echo ? RpgQuests.ECHO.dmg : 1; }
+  // ปราบได้ = รับรางวัลทันที · ใช้ใบที่บันทึกไว้ ข้ามเวลาตัดสัปดาห์ระหว่างสู้ก็ยังได้
+  function echoKill(m) {
+    const w = myChar.weekly; if (!m.echo || !w || w.done) return;
+    const n = myChar.counts || {}, yant = P.YANT_ELEM_ORDER[Math.floor(Math.random() * P.YANT_ELEM_ORDER.length)] + ":1", s = myChar.gear.stones;
+    saveChar({ weekly: { ...w, done: true }, counts: { ...n, echo: (n.echo || 0) + 1 } }); syncEcho();
+    s.strip = (s.strip || 0) + 1; const gold = RpgQuests.ECHO.goldPerLevel * myChar.level; grantYants({ [yant]: 1 });
+    gainReward(0, gold, RT("m.echo.done", { p1: zoneBossName(w.boss), p2: gold })); sfx.quest(); flushSave();
+  }
+  function echoItem() {
+    const w = weeklyState(); if (myChar.weekly !== w) { saveChar({ weekly: w }); syncEcho(); } // ขึ้นสัปดาห์ใหม่ = บอสของใบเก่ากลับเป็นปกติ
+    const name = RT("m.echo.name", { p1: zoneBossName(w.boss) });
+    return { label: w.done ? "✅ " + name : w.taken ? RT("m.echo.on", { p1: name }) : name, can: !w.taken && !w.done, primary: true,
+      sub: RT("m.echo.sub", { p1: RpgQuests.ECHO.hp, p2: RpgQuests.ECHO.dmg, p3: RpgQuests.ECHO.goldPerLevel * myChar.level, p4: P.STONES.strip.name }),
+      onTap: () => { saveChar({ weekly: { ...w, taken: true } }); syncEcho(); sfx.quest(); openBountyUI(); } };
   }
 
   // ---- แผงบริการมาตรฐาน: ปุ่มเรียงแนวตั้ง ----
@@ -2532,25 +2555,27 @@
   }
   function respecCost() { return 150 + 25 * myChar.level; }
   function openBountyUI() {
-    const bs = bountyState(), list = bountiesForDay(bs.day);
+    const bs = bountyState(), list = bountyList(bs), all = P.STONES.fill.name;
     const items = list.map((b) => {
-      const prog = Math.min(b.n, bs.prog[b.i] || 0), claimed = bs.claimed.includes(b.i), done = prog >= b.n;
+      const prog = Math.min(b.n, bs.prog[b.i] || 0), claimed = bs.claimed.includes(b.i), done = prog >= b.n, name = bountyName(b);
       return {
-        label: claimed ? RT("m.bounty.claimed", { p1: MONSTER_TYPES[b.kind].name, p2: b.n }) : RT("m.bounty.row", { p1: MONSTER_TYPES[b.kind].killIcon, p2: MONSTER_TYPES[b.kind].name, p3: b.n, prog, p5: done ? RT("m.bounty.claimTail") : "" }),
+        label: claimed ? RT("m.bounty.claimed", { p1: name }) : RT("m.bounty.row", { p1: name, prog, p3: b.n, p5: done ? RT("m.bounty.claimTail") : "" }),
         sub: RT("m.bounty.reward", { p1: b.gold, p2: b.xp, p3: MATERIALS[b.kind].icon, p4: b.mat }),
         can: done && !claimed, primary: true,
         onTap: () => {
           const st = bountyState();
-          if (st.claimed.includes(b.i)) return;
-          saveChar({ bounty: { day: st.day, prog: st.prog, claimed: [...st.claimed, b.i] } });
-          addMaterials({ [b.kind]: b.mat }); sfx.quest();
-          gainReward(b.xp, b.gold, RT("m.bounty.claimToast", { p1: MONSTER_TYPES[b.kind].name, p2: b.gold, p3: b.xp }));
+          if (st.day !== bs.day || st.claimed.includes(b.i)) return openBountyUI();
+          const got = [...st.claimed, b.i]; saveChar({ bounty: { ...st, claimed: got } });
+          addMaterials({ [b.kind]: b.mat }, true); sfx.quest();
+          gainReward(b.xp, b.gold, RT("m.bounty.claimToast", { p1: name, p2: b.gold, p3: b.xp }));
+          if (st.kinds && got.length === list.length) { const s = myChar.gear.stones; s.fill = (s.fill || 0) + 1; gearChanged(); toast(RT("m.bounty.allDone", { p1: all })); }
           openBountyUI();
         },
       };
     });
+    items.push(echoItem());
     items.push({ label: RT("m.back"), onTap: () => openTrainerNpc() });
-    openServicePanel(RT("m.bounty.title"), "", items);
+    openServicePanel(RT("m.bounty.title"), bs.kinds ? RT("m.bounty.all", { p1: all }) : "", items);
   }
   // ---- บททดสอบสำนัก: ปราบบอสเป้าหมายโดยไม่ใช้ขวดหรือยาตั้งแต่บอสเริ่มเสียเลือด ----
   const zoneBossOf = (key) => monsters.find((m) => m.boss && !m.dungeon && (m.bossKey || m.kind) === key);
@@ -3325,7 +3350,7 @@
     this.cameras.main.startFollow(myBody, true, 0.09, 0.09);
 
     buildDungeons(this);
-    buildWorldChests(this);
+    buildWorldChests(this); syncEcho();
     buildInteriors(this);
     buildCaves(this);
     buildWorldExtras(this);
@@ -3773,30 +3798,43 @@
   // มอนสเตอร์ไล่มาโจมตีเราเอง (ไม่ฆ่า: เลือดไม่ต่ำกว่า 1)
   // ================= ระบบตายของผู้เล่น =================
   let playerDead = false, invulnUntil = 0;
+  // จุดฟื้น = ศิลาเดินทางล่าสุดที่ปลดแล้ว (char.lastWp จาก riseStep) หรือหมู่บ้าน · ตายซ้ำที่ศิลาเดิมโดยยังไม่ได้ล้มมอนเลย = กลับหมู่บ้าน กันวนตาย
+  let riseId = null, riseKills = 0;
+  function riseSpot() {
+    const wp = WAYPOINTS.find((w) => w.id === myChar.lastWp && (myChar.waypoints || {})[w.id]);
+    if (!wp || (riseId === wp.id && riseKills === stats.kills)) return { id: null, x: HOME.x, y: HOME.y, name: C.place.village };
+    return { id: wp.id, x: wp.x + 1.3, y: wp.y + 0.9, name: wp.name };
+  }
+  function riseStep() {
+    if (currentArea.id !== "world" || playerDead) return;
+    const near = inVillage(myX, myY) ? null : WAYPOINTS.find((w) => Math.hypot(myX - w.x, myY - w.y) < 3), id = near && near.id;
+    if (near === undefined || (near && !(myChar.waypoints || {})[id]) || (myChar.lastWp || null) === id) return;
+    saveChar({ lastWp: id });
+  }
   function playerDie() {
     if (playerDead) return;
     playerDead = true; velX = 0; velY = 0;
-    const lost = Math.min(Math.floor(myChar.gold * 0.2), 300 + myChar.level * 40); // เพดานการเสียทอง ไม่ให้คนรวยเสียเป็นหมื่น
+    const lost = P.deathLoss(myChar.gold, myChar.level), rise = riseSpot(); riseId = rise.id; riseKills = stats.kills;
     saveChar({ gold: myChar.gold - lost, hp: 0 });
     sfx.lowHp(); shakeCam(260, 0.012);
-    toast(RT("m.died", { lost }));
+    toast(RT("m.died", { lost, p1: rise.name }));
     const sp = myBody.spriteRef;
     sp.stop(); myBody.attackUntil = Date.now() + 5000; if (myBody.shd) { myBody.shd.setVisible(false); myBody.list[0].setVisible(true); }
     scene.tweens.add({ targets: sp, angle: dirIsLeft(myDir) ? -90 : 90, y: 7, alpha: 0.55, duration: 480, ease: "Quad.easeIn" });
-    scene.time.delayedCall(2800, respawnPlayer);
+    scene.time.delayedCall(2800, () => respawnPlayer(rise));
   }
-  function respawnPlayer() {
+  function respawnPlayer(rise) {
     const sp = myBody.spriteRef;
     playerDead = false; invulnUntil = Date.now() + 3500;
     // ตายในดันเจี้ยน/ถ้ำ/อาคาร: ต้องกลับมาที่โลกภายนอกจริงๆ (ไม่งั้นขอบเขตพื้นที่จะดึงตัวไปติดในห้อง)
     if (currentArea.id !== "world") { currentArea = WORLD_AREA; mapRun = null; applyAreaCamera(); }
     transitioning = false;
-    myX = HOME.x; myY = HOME.y; velX = 0; velY = 0;
+    myX = rise.x; myY = rise.y; velX = 0; velY = 0;
     { const rp = toIso(myX, myY); scene.cameras.main.centerOn(rp.x, rp.y - 20); }
     sp.setAngle(0); sp.y = 0; sp.setAlpha(1); myBody.attackUntil = 0; if (myBody.shd) { myBody.shd.setVisible(true); myBody.list[0].setVisible(false); }
     esNow = gearStats.es;
     saveChar({ hp: Math.max(1, Math.ceil(effMaxHp() * 0.5)), mp: effMaxMp() });
-    toast(RT("m.revived"));
+    toast(RT("m.revived", { p1: rise.name }));
     scene.tweens.add({ targets: sp, alpha: 0.35, duration: 160, yoyo: true, repeat: 10, onComplete: () => sp.setAlpha(1) });
   }
 
@@ -3804,7 +3842,7 @@
   // slam = ทุบตรงตำแหน่งที่เรายืนตอนเริ่มง้าง ; sweep (บอส) = คลื่นรอบตัวบอส ต้องถอยออกหรือกลิ้งผ่าน
   function monRawDmg(m) {
     const cfg = MONSTER_TYPES[m.kind];
-    return Math.max(1, Math.round((m.tier + 1) * cfg.counterMul * (m.boss ? 1.6 : 1) * 0.85 * (1 + 0.06 * (myChar.level - 1)) * (m.dungeon ? 1.15 : 1) * (m.rar ? m.rar.dmg : 1) * (m.mapDmg || 1)));
+    return Math.max(1, Math.round((m.tier + 1) * cfg.counterMul * (m.boss ? 1.6 : 1) * 0.85 * (1 + 0.06 * (myChar.level - 1)) * (m.dungeon ? 1.15 : 1) * (m.rar ? m.rar.dmg : 1) * (m.mapDmg || 1) * echoDmg(m)));
   }
   // วงระเบิดบนพื้น: เตือนแล้วเติมเต็มก่อนปล่อย (ใช้กับท่าบอสแมพและพื้นไหม้)
   function groundBlast(cx, cy, R, wind, col, raw, dtype, lvl, srcX, srcY, delay) {
@@ -3932,7 +3970,7 @@
     scene.time.delayedCall(260, () => {
       if (!m.alive || playerDead || Date.now() < invulnUntil) return;
       if (Math.hypot(myX - m.x, myY - m.y) > 1.5) return; // เราหนีออกไปทันก่อนโดน
-      const raw = Math.max(1, Math.round((m.tier + 1) * cfg.counterMul * (m.boss ? 1.6 : 1) * 0.85 * (1 + 0.06 * (myChar.level - 1)) * (m.dungeon ? 1.15 : 1) * (m.rar ? m.rar.dmg : 1) * (m.mapDmg || 1)));
+      const raw = Math.max(1, Math.round((m.tier + 1) * cfg.counterMul * (m.boss ? 1.6 : 1) * 0.85 * (1 + 0.06 * (myChar.level - 1)) * (m.dungeon ? 1.15 : 1) * (m.rar ? m.rar.dmg : 1) * (m.mapDmg || 1) * echoDmg(m)));
       const hitDmg = applyPlayerDamage(raw, monsterDType(m), myChar.level + m.tier, m.x, m.y);
       if (!hitDmg) return;
       flashPlayerHurt(); shakeCam(110, 0.006); sfx.hit();
@@ -3944,10 +3982,11 @@
     });
   }
 
-  function addMaterials(add) {
+  function addMaterials(add, gift) { // gift = ของรางวัล ไม่นับในใบเก็บวัตถุดิบ
     const mats = { ...(myChar.materials || {}) }; let total = 0;
     Object.entries(add).forEach(([id, n]) => { mats[id] = (mats[id] || 0) + n; total += n; });
     saveChar({ materials: mats, matTotal: (myChar.matTotal || 0) + total, soulTotal: (myChar.soulTotal || 0) + (add.soul || 0), crystalTotal: (myChar.crystalTotal || 0) + (add.crystal || 0) });
+    if (!gift) Object.entries(add).forEach(([id, n]) => dailyStep("gather", id, n));
   }
   // ดรอปวัตถุดิบตามชนิดมอนสเตอร์ (บอสโซนดรอปแน่นอน + แก่นบอส)
   function dropLoot(m, p) {
@@ -4012,7 +4051,7 @@
         gainReward(xpR, goldR, m.boss ? RT("m.bossSlain", { p1: m.title.replace("👑 ", "") }) : RT("m.monSlain", { p1: cfgM.killIcon, p2: cfgM.name, p3: m.tier + 1 }));
         dropLoot(m, p);
         gearDrop(m);
-        bountyKill(m.kind);
+        dailyKill(m); echoKill(m);
       } else if (!quiet) {
         sfx.hit();
         hitNote(label, dmg);
@@ -4716,6 +4755,7 @@
       }
     }
     if (moved && now - lastPosSave > 4000 && currentArea.id === "world") { lastPosSave = now; saveChar({ x: myX, y: myY }); }
+    riseStep();
 
     const nowMs = Date.now();
     syncBossArt(Date.now()); const safe = playerSafe();
@@ -5577,8 +5617,9 @@
         lines.push({ t: `${done ? "✅" : "▫️"} ${q.title} ${q.progress(myChar)}/${q.need}`, c: done ? "#86efac" : "#e5e7eb" });
       });
       const bs = bountyState();
-      const open = bountiesForDay(bs.day).find((b) => !bs.claimed.includes(b.i));
-      if (open) { const pr = Math.min(open.n, bs.prog[open.i] || 0); lines.push({ t: RT("m.hud.hunt", { p1: MONSTER_TYPES[open.kind].name, pr, p3: open.n }), c: pr >= open.n ? "#86efac" : "#93c5fd" }); }
+      const open = bountyList(bs).find((b) => !bs.claimed.includes(b.i));
+      if (open) { const pr = Math.min(open.n, bs.prog[open.i] || 0); lines.push({ t: RT("m.hud.daily", { p1: bountyName(open), pr, p3: open.n }), c: pr >= open.n ? "#86efac" : "#93c5fd" }); }
+      const wk = weeklyState(); if (wk.taken && !wk.done) lines.push({ t: RT("m.echo.name", { p1: zoneBossName(wk.boss) }), c: "#d8b4fe" });
       if (!lines.length) lines.push({ t: RT("m.hud.allQuests"), c: "#fde68a" });
       hud.questLines.forEach((t, i) => { const L = lines[i]; t.setText(L ? L.t : "").setColor(L ? L.c : "#ffffff").setScale(1); if (t.width > hud.questW) t.setScale(hud.questW / t.width); });
     }

@@ -503,7 +503,7 @@ gear: {
   scrolls: {bag: [{tier, mods, seed, uid}], uid, done, best, init}
 }
 item: {id, base, slot, ilvl, rarity, aff: [{id, stat, tier, v}], imp, def, atk,
-       upg?: 0–5, yant?: "รหัส:ระดับ" | null, offer?: [ค่า 1–3 ตัว], gid?: รหัสของมีชื่อ, locked?, uniqueId?}
+       upg?: 0–5, yant?: "รหัส:ระดับ" | null, offer?: [ค่า 1–3 ตัว], gid?: รหัสของมีชื่อ, locked?, keep?: ล็อกกันขาย, uniqueId?}
 char:  ตัดออก weaponId, armorId, ownedWeapons, ownedArmors, upg · เพิ่ม upgBest
 ```
 

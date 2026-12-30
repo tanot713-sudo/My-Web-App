@@ -360,6 +360,9 @@
     return Math.max(1, Math.round(dmg * (1 - effRes(stats, dmgType) / 100)));
   }
   // ES รับดาเมจก่อนเลือด → คืน {es, life} ที่เหลือ
+  // ทองที่เสียตอนตาย (docs/rpg-design.md หัวข้อ 2) · มีเพดานตามเลเวล ไม่ให้คนรวยเสียเป็นหมื่น
+  const DEATH = { gold: 0.1, cap: 300, capPerLevel: 40 };
+  function deathLoss(gold, level) { return Math.min(Math.floor(gold * DEATH.gold), DEATH.cap + DEATH.capPerLevel * level); }
   function takeHit(es, life, dmg) {
     const a = Math.min(es, dmg);
     return { es: es - a, life: life - (dmg - a), absorbed: a };
@@ -492,6 +495,9 @@
 
   // ---------- ราคาขาย / ฟังก์ชันช่วย ----------
   function sellPrice(it) { return Math.max(1, Math.round((2 + it.ilvl * 1.5) * RARITY[it.rarity].mult * 0.5 + it.aff.length * it.ilvl * 0.8)); }
+  // ของในกระเป๋าที่ปุ่ม "ขายรวด" ขายได้ · เว้นชิ้นที่ล็อกไว้ (keep) ตีบวกแล้ว ของมีชื่อ และชิ้นที่มีข้อเสนอค้าง · ของวิเศษต้องขายทีละชิ้นเสมอ
+  const BULK_RARITY = ["normal", "magic", "rare"];
+  function bulkList(inv, rarity) { return BULK_RARITY.includes(rarity) ? inv.filter((it) => it.rarity === rarity && !it.keep && !it.upg && !it.gid && !it.offer) : []; }
   function fmtMod(stat, v) {
     const t = STAT_TEXT[stat] || stat; const s = String(v).replace("-", ""); // v เป็นช่วง "3–6" ได้ (ชื่อเศษ)
     return t.replace("+#", v < 0 ? "-" + s : "+" + s).replace("#", s);
@@ -923,11 +929,11 @@
 
   const api = {
     FEEL, walkStep,
-    RARITY, SLOTS, SLOT_ORDER, BASES, BASE_BY_ID, AFFIXES, UNIQUES, STONES, STONE_ORDER, STONE_PRICE, stonePrice, STAT_TEXT, FLASK_DEFS, MON_MODS,
+    RARITY, BULK_RARITY, bulkList, SLOTS, SLOT_ORDER, BASES, BASE_BY_ID, AFFIXES, UNIQUES, STONES, STONE_ORDER, STONE_PRICE, stonePrice, STAT_TEXT, FLASK_DEFS, MON_MODS,
     RES_CAP, BAG_SIZE, TIER_ILVL, ES_DELAY_MS, STUN_MS, CRUSH_MULT,
     setRng, makeItem, makeUnique, rollAffixes, addAffix, rollDrop, applyStone, stoneCheck, embedCheck, takeOffer, candidateAffixes, AFF_MAX, SHARD_MAX, shardParse, shardName, shardPrice, refreshName, itemName,
     UPG_MAX, upgradeCost, canUpgrade, upVal, NAMED, makeNamed, SHOP_BASES, basePrice,
-    sumStats, effRes, physReduction, evadeChance, mitigate, takeHit, esRecharge, emptyStats,
+    DEATH, deathLoss, sumStats, effRes, physReduction, evadeChance, mitigate, takeHit, esRecharge, emptyStats,
     newFlasks, flaskGain, flaskUse, rollMonsterRarity, monsterDamageType, stunBuildUp,
     AIL, rollAilments, freezeStep,
     PATHS, PATH_LINES, PATH_LEN, pathPoints, pathClean, pathUsed, pathCanAdd, pathResetCost, applyPaths,
