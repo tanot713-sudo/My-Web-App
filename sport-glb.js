@@ -177,7 +177,7 @@ function bend(q, g) { // เส้นตั้งฉากใหม่เฉพ�
 function mat(type, map, main, base, who) { // skinb = ผิวนักมวย · face = หัวนักมวย
   const k = [type, map.uuid, main, base, who].join(), box = type === 'skinb' || type === 'face', kind = box ? 'skin' : type === 'hairb' ? 'hair' : type; if (mats[k]) return mats[k];
   const m = mats[k] = new T.MeshStandardMaterial({ map, roughness: { hair: .6, satin: .5, glove: .36 }[kind] || .85, side: T.DoubleSide, alphaToCoverage: kind === 'hair' }), U = { uMain: { value: new T.Color(main) }, uBase: { value: new T.Color(base) } };
-  if (kind === 'skin' || kind === 'hair') { const c = new T.Color(main), z = new T.Color(kind === 'skin' ? SKIN0 : HAIR0); m.color.setRGB(c.r / z.r, c.g / z.g, c.b / z.b); if (type === 'hairb') { const k = m.color.r * .3 + m.color.g * .59 + m.color.b * .11; m.color.multiplyScalar(Math.pow(k, -.8)); } } // ผมสีอ่อนกว่าดำ: คงโทนสี ไม่ให้สว่างจนเป็นผมหงอก
+  if (kind === 'skin' || kind === 'hair') { const c = new T.Color(main), z = new T.Color(kind === 'skin' ? SKIN0 : HAIR0); m.color.setRGB(c.r / z.r, c.g / z.g, c.b / z.b); if (type === 'hairb') { const k = m.color.r * .3 + m.color.g * .59 + m.color.b * .11; m.color.multiplyScalar(Math.pow(k, -.95)); } } // ผมสีอ่อนกว่าดำ: คงโทนสี ไม่ให้สว่างจนเป็นผมหงอก
   if (type === 'face') m.userData.w = new T.Vector4(); // น้ำหนักสีหน้าของคนนี้ (who แยกวัสดุรายคน)
   if (type === 'hairb') Object.assign(m, { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.ZeroFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor }); // ปลายผมไม่เขียนค่าโปร่งใสลงผืนภาพ ไม่งั้นพื้นหน้าเว็บสีขาวลอดออกมาเป็นขอบขาว
   m.onBeforeCompile = (s) => {
@@ -194,7 +194,7 @@ function mat(type, map, main, base, who) { // skinb = ผิวนักมว�
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 strand;varying vec2 vStrand;flat varying vec2 vLock;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvStrand=strand.xy;vLock=strand.zw;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vStrand;flat varying vec2 vLock;float hs(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}`)
         .replace('#include <map_fragment>', `#include <map_fragment>\nfloat hk=0.,ha=1.;if(vLock.y>0.){float n=floor(vLock.y/${LOCK[0]}+.5),x=(vStrand.x*.5+.5)*n,k=min(floor(x),n-1.),e=mix(${LOCK[1]},1.,hs(vec2(k,vLock.x))),d=min(max((e-vStrand.y)/${LOCK[2]},.4)-abs(x-k-.5)*2.,(e-vStrand.y)*20.);ha=clamp(d/(fwidth(x)*2.+fwidth(vStrand.y)/${LOCK[2]}+1e-4)+.5,0.,1.);if(ha<.02)discard;hk=hs(vec2(floor((vStrand.x*.5+.5)*n*3.),vLock.x+7.));diffuseColor.rgb*=mix(1.,.7+.6*hk,1.-smoothstep(.3,1.,fwidth(x*3.)));}diffuseColor.a=ha;`)
-        .replace('#include <opaque_fragment>', `float hy=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=vec3(1.04,1.,.93)*${(type === 'hairb' ? BOXHAIR[0] : GLOSS[0]).toFixed(3)}*pow(hy,${GLOSS[1].toFixed(3)});
+        .replace('#include <opaque_fragment>', `float hy=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=vec3(${type === 'hairb' ? '1.14,1.,.84' : '1.04,1.,.93'})*${(type === 'hairb' ? BOXHAIR[0] : GLOSS[0]).toFixed(3)}*pow(hy,${GLOSS[1].toFixed(3)});
 if(vLock.y>0.){vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition),t=cross(b,geometryNormal)*dFdx(vStrand.y)+cross(geometryNormal,a)*dFdy(vStrand.y);t/=max(length(t),1e-9);vec3 h=normalize(normalize(vViewPosition)+normalize((viewMatrix*vec4(.25,1.,.35,0.)).xyz));float q=dot(t,h)+(hk-.5)*.22;outgoingLight+=vec3(1.,.98,.95)*${type === 'hairb' ? BOXHAIR[1] : SHINE[0]}*pow(max(0.,1.-q*q),${SHINE[1]})*(.35+hk)*smoothstep(.02,.35,vStrand.y)*smoothstep(-.1,.6,dot(geometryNormal,h));}
 #include <opaque_fragment>`); }
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,vec3(0.,.25,.97),' + (box ? BOXTONE[1] : .38) + '));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*' + (box ? BOXTONE[2] : .2) + ';'); if (type === 'face') faceShader(s, m.userData.w); // แสงนุ่มแบบเดียวกับ bodyMat
@@ -232,7 +232,7 @@ const LOCK = ['.0046', '.74', '.2'], SHINE = ['.066', '24.'];
 const OIL = ['.12', '.22', '.8'];
 const GLOSS = [.42, .85];
 const TONE = [.9, .55, .6, .06];
-const BOXHAIR = [.3, '.036']; // ผมนักมวย: ความสว่าง, เงา
+const BOXHAIR = [.22, '.024']; // ผมนักมวย: ความสว่าง, เงา
 /* ผิวนักมวย: เงาชัดกว่าชุดอื่นให้หน้าและกล้ามมีมิติ [ความต่างมืดสว่าง, เอนเส้นตั้งฉากเข้าหากล้อง, แสงในตัว] */
 const BOXTONE = [.86, .2, .1];
 const CAVE = [.32, .05];

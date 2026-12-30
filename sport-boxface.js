@@ -38,8 +38,9 @@ vec3 rn=normalize(vRN);float ft=vFace.x;vec2 fe=vFace.yz;
 if(ft<.5){vec4 c=texture2D(uFace,vec2((vRest.x+.08)/.16,(.755-vRest.y)/.2));float ax=abs(vRest.x),ey=step(abs(ax-.037),.017)*step(abs(vRest.y-.694),.011),mo=step(ax,.031)*step(abs(vRest.y-.612),.011);
  float k=c.a*step(.05,vRest.z)*max(smoothstep(.15,.45,rn.z),max(ey,mo));diffuseColor.rgb=mix(diffuseColor.rgb,c.rgb*diffuse,k);
  vec2 ep=vec2((.06-vRest.z)/.12*900.,(.74-vRest.y)/.12*900.);float ec=485.-(ep.y-260.)*.27,er=step(.07,ax)*(1.-smoothstep(.75,1.,length(vec2((ep.x-ec)/105.,(ep.y-450.)/215.)))),el=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.165,.095)*diffuse,er*(1.-smoothstep(.03,.20,el))*.85); // รอยดำแดงในใบหูของลายเดิม
- vec2 fm=vec2(ax,vRest.y)*1e3;vec3 md=uMood.xyz;if(rn.z>0.&&dot(md,vec3(1.))>.01){ // ร่องแก้ม หว่างคิ้ว หางตา ใต้ตา สันจมูก
-  float na=sg(fm,vec2(17.,660.),vec2(37.,608.),2.6)*1.15*dot(md,vec3(.5,1.,.8)),gl=sg(fm,vec2(5.,704.),vec2(6.5,722.),1.3)*.7*dot(md,vec3(.8,0.,1.)),
+ vec2 fm=vec2(ax,vRest.y)*1e3;{vec2 a=(fm-vec2(0.,703.5))/vec2(15.,8.5),b=(fm-vec2(17.,703.))/vec2(8.,6.);diffuseColor.rgb*=1.+vec3(.62,.5,.45)*min(1.,exp(-dot(a,a))+.5*exp(-dot(b,b)))*step(.05,vRest.z);} // หว่างคิ้วเป็นแอ่ง แสงเวทีจากบนมืดเกิน
+ vec3 md=uMood.xyz;if(rn.z>0.&&dot(md,vec3(1.))>.01){ // ร่องแก้ม หว่างคิ้ว หางตา ใต้ตา สันจมูก
+  float na=sg(fm,vec2(17.,660.),vec2(37.,608.),2.6)*1.15*dot(md,vec3(.5,.7,.8)),gl=sg(fm,vec2(5.,704.),vec2(6.5,722.),1.3)*.7*dot(md,vec3(.8,0.,1.)),
   cr=max(sg(fm,vec2(52.5,697.),vec2(60.,701.),.6),max(sg(fm,vec2(53.,694.),vec2(61.,694.),.6),sg(fm,vec2(52.5,691.),vec2(59.,687.5),.6)))*dot(md,vec3(.1,.55,.9)),
   bg=sg(fm,vec2(27.,684.),vec2(46.,684.5),1.1)*dot(md,vec3(.3,.7,.7)),nw=(sg(fm,vec2(4.,701.),vec2(9.,697.),.7)+sg(fm,vec2(4.,697.),vec2(9.,692.),.7))*md.z;
   diffuseColor.rgb*=1.-vec3(.28,.40,.42)*min(1.,na+gl*.8+cr*.55+bg*.5+nw*.5);}
@@ -58,7 +59,7 @@ if(ft>1.5&&ft<3.5){float a=max(0.,dot(geometryNormal,normalize(normalize(vViewPo
 }
 
 /* เปลือกตาที่แต่ละสีหน้าปิดไปแล้ว: กะพริบซ้อนแล้วรวมไม่เกินปิดสนิท */
-const SHUT = [.46, .36, .86];
+const SHUT = [.46, .29, .86];
 export class BoxFace extends Face {
   show() { const w = this.w, m = this.mesh.morphTargetInfluences; let s = 0; for (let i = 0; i < 3; i++) { m[i] = w[i]; s += SHUT[i] * w[i]; } m[3] = Math.min(w[3], 1) * Math.max(0, 1 - s); this.mesh.material.userData.w.fromArray(w); }
 }
