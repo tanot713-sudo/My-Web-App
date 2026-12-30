@@ -26,9 +26,10 @@ test("ชื่อชิ้นที่เกมเรียกมีอยู�
   const names = [...called, ...placed, "tree_small", "tree_medium", "tree_large", "tree_round", "tree_dead", "flower_a", "flower_b", "flower_c", "grass_a", "grass_b", "rock_a", "rock_c", "bush_a", "bush_b", "mtn_a", "mtn_b", "mtn_c", "mtn_dry"];
   assert.ok(placed.length + village.length >= 16);
   const near = { snow: ["pine_a", "pine_b", "snow_rock", "snow_grass", "mtn_snow"], desert: ["cactus_a", "cactus_b", "cactus_c", "sand_rock", "dry_grass"], swamp: ["reed_a", "reed_b", "lily", "swamp_log"],
+    badlands: ["hoodoo", "adenium_a", "adenium_b", "thorn", "red_rock", "red_grass", "mtn_red_a", "mtn_red_b"], volcano: ["basalt_a", "ember_rock", "burnt_tree", "ash_rock", "fire_lily", "mtn_fire_a", "mtn_fire_b"],
     way: ["torch", "torch_s", "flame", ...["start", "desert", "snow", "badlands", "swamp", "volcano", "wastes", "abyss"].map((b) => "crystal_" + b)],
     town: ["shop_stall", "quest_board", "map_shrine", "cave_mouth", "war_banner", "spirit_house", "lantern", "jars", "chest", "chest_open",
       "sala", "house2", "granary", "well", "chedi", "garden", "cart", "workshop", "kiln", "plot", "pier", "drying_rack", "fence_x", "fence_y", "gate_x", "gate_y"].flatMap((n) => [n, n + "_s"]) };
   for (const [set, list] of Object.entries(near)) { const f = JSON.parse(fs.readFileSync(path.join(DIR, set + ".json"), "utf8")).frames; for (const n of list) assert.ok(f[n], set + "/" + n); }
-  for (const n of names) if (!near.swamp.includes(n)) assert.ok(frames[n], n);
+  for (const n of names) if (![near.swamp, near.badlands, near.volcano].some((l) => l.includes(n))) assert.ok(frames[n], n);
 });

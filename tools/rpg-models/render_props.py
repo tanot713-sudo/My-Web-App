@@ -1572,6 +1572,393 @@ def bogwater(w, d):
     field(w, d, lambda p: 0.028 * z(p) + 0.012 * loop_noise(p, w, d, 0.28, 53) + 0.012 * duck(p), col, mat("bog", None, 0.16, vary=0), 520)
 
 
+# ---------- ผาแดง ----------
+RED = ["#4a1c12", "#742f1b", "#934122", "#ad5a32", "#cb8a5c"]
+RED_DRY = ["#6b3a1c", "#a8672f", "#d49a4c", "#e6c06c"]
+
+
+def grid_rock(name, x, y, z0, rad, nz, nt, material, col):
+    """ผาจากตาราง มุมรอบแกน x ความสูง: rad(มุม, t) → รัศมี (x, y) กับความสูง, col(มุม, t) → สี · t = 0 โคน 1 ยอด"""
+    a, t = np.meshgrid(np.linspace(0, 2 * math.pi, nt, endpoint=False), np.linspace(0, 1, nz))
+    a, t = a.ravel(), t.ravel()
+    r, h = rad(a, t)
+    V = np.c_[x + np.cos(a) * r, y + np.sin(a) * r * 0.82, z0 + h]
+    i = np.arange(nz * nt).reshape(nz, nt)
+    j = np.roll(i, -1, 1)
+    F = np.c_[i[:-1].ravel(), j[:-1].ravel(), j[1:].ravel(), i[1:].ravel()]
+    V, C = np.r_[V, [[x, y, V[i[-1], 2].mean()]]], col(a, t, h)
+    C = np.r_[C, C[i[-1]].mean(0)[None]]
+    top = np.c_[i[-1], j[-1], np.full(nt, len(V) - 1), np.full(nt, len(V) - 1)]
+    mesh(name, V, F, material, C, True)
+    return mesh(name + "_t", V, top[:, :3], material, C, True)
+
+
+def ring_noise(a, k, h, off):
+    """นอยส์รอบแกนที่ไม่มีรอยต่อ −1…1"""
+    return np.array([noise.noise(Vector((math.cos(q) * k + off, math.sin(q) * k, z + off))) for q, z in zip(a, h)])
+
+
+def mesa(x, y, r, h, z0=-0.1, taper=0.34, step=0.42, over=0.0):
+    """แท่งหินทรายแดงเป็นชั้น: ชั้นแข็งยื่น ชั้นอ่อนเว้า ร่องน้ำเซาะตั้ง ยอดแบน"""
+    off, g = R.random() * 60, rng()
+    n = max(3, round(h / step))
+    edge = np.r_[0, np.sort((np.arange(1, n) + g.uniform(-0.46, 0.46, n - 1)) / n), 1.001]
+    out, tone = g.uniform(-0.08, 0.08, n), np.where(g.random(n) < 0.2, 0.85, g.uniform(0.2, 0.6, n))
+    out[-1] = 0.05 + over
+
+    def lay(a, t):
+        q = np.clip(t + 0.03 * ring_noise(a, 0.9, t * 0.5, off + 9), 0, 1)
+        i = np.clip(np.searchsorted(edge, q, "right") - 1, 0, n - 1)
+        return i, np.clip((q - edge[i]) / (edge[i + 1] - edge[i]), 0, 1)
+
+    def rad(a, t):
+        i, f = lay(a, t)
+        big, cut = ring_noise(a, 1.25, t * 0.9, off), 1 - np.abs(ring_noise(a, 2.6, t * 0.7, off + 20))
+        block = np.round(3.2 * ring_noise(a, 3.8, i * 0.8, off + 40)) / 3.2  # รอยแยกตั้งของแต่ละชั้นไม่ตรงกัน ผิวจึงเป็นบล็อกแตก
+        k = 1 - taper * t**0.85 + 0.34 * big + out[i] + 0.2 * block - 0.7 * np.clip(cut - 0.84, 0, 1) - 0.05 * np.abs(2 * f - 1) ** 6 + 0.03 * ring_noise(a, 8, t * h * 1.5, off + 60)
+        k *= 1 - 0.12 * np.clip((t - 0.985) / 0.015, 0, 1)
+        return r * k + 0.2 * r * np.clip(1 - t * h / 0.4, 0, 1) ** 2, h * t * (1 + 0.1 * t**4 * ring_noise(a, 0.9, t * 0, off + 80))
+
+    def col(a, t, z):
+        i, f = lay(a, t)
+        c = ramp(tone[i] + 0.07 * np.sin(z * 27 + 3 * ring_noise(a, 1, z, off)) + 0.22 * ring_noise(a, 2.2, z * 1.6, off + 70), RED)
+        return c * (1 - 0.4 * np.abs(2 * f - 1) ** 7)[:, None]
+
+    return grid_rock("mesa", x, y, z0, rad, int(60 + h * 46), 220, mat("strata", None, 0.92, bump=0.7, scale=5, vary=0.16), col)
+
+
+def red_foot(span, d, n=9):
+    """หินร่วงกับหญ้าแห้งที่ตีนผา"""
+    for i in range(n):
+        a = math.pi * (1.04 + 0.92 * i / (n - 1))
+        x, y = span * math.cos(a), d * math.sin(a)
+        if i % 3 == 1:
+            tuft((x, y), 0.2, 28, 0.3, RED_DRY)
+        else:
+            rock(x, y, R.uniform(0.16, 0.34), R.uniform(0.12, 0.26), red_stone())
+
+
+def red_stone():
+    return mat("redstone", "#853c20", 0.92, bump=0.9, scale=3, vary=0.4, stretch=(0.6, 0.6, 3.2))
+
+
+def mtn_red_a():  # หมู่ยอดสูงเป็นชั้น
+    for q in ((0, 0.35, 1.25, 5.4), (-1.45, 0.1, 0.95, 3.6), (1.4, 0.05, 1.0, 3.0), (0.5, -0.8, 0.72, 1.7), (-0.75, -0.85, 0.6, 1.1)):
+        mesa(*q)
+    red_foot(2.3, 1.35)
+
+
+def mtn_red_b():  # โต๊ะหินกว้างกับเสาแยกข้าง
+    mesa(-0.35, 0.3, 1.9, 3.3, taper=0.2)
+    mesa(1.75, -0.1, 0.62, 3.9, taper=0.22, over=0.08)
+    mesa(0.75, -0.95, 0.6, 1.2)
+    mesa(-1.6, -0.75, 0.55, 0.9)
+    red_foot(2.45, 1.45)
+
+
+def hoodoo():  # เสาหินหมวก: คอคอดรับแผ่นหินแข็ง
+    mesa(0, 0.05, 0.36, 1.5, taper=0.42, step=0.2)
+    mesa(0.02, 0.05, 0.36, 0.34, 1.36, 0.1, 0.2, 0.03)
+    mesa(0.46, -0.08, 0.24, 0.72, taper=0.35, step=0.16, over=0.1)
+    rock(-0.42, -0.14, 0.17, 0.13, red_stone())
+    tuft((-0.22, -0.32), 0.12, 22, 0.24, RED_DRY)
+
+
+def adenium(tall):
+    """ชวนชมป่า: โคนอวบ กิ่งบิดสั้น ดอกชมพูที่ปลายกิ่ง"""
+    m = mat("adenium", "#a08a72", 0.7, bump=0.5, scale=7, vary=0.25)
+    ico("caudex", (0, 0, 0.2 * tall), (0.3, 0.27, 0.32 * tall), m, 4, 0.22)
+    tips = []
+    for i in range(6):
+        a = 1.05 * i + R.uniform(-0.2, 0.2)
+        d, z = Vector((math.cos(a), math.sin(a) * 0.8, 0)), tall * R.uniform(0.8, 1.15)
+        e = d * R.uniform(0.32, 0.5) + Vector((0, 0, z))
+        tube("limb", [d * 0.08 + Vector((0, 0, 0.3 * tall)), d * 0.24 + Vector((0, 0, 0.5 * tall)), d * 0.26 + Vector((0, 0, z * 0.78)), e], [0.12, 0.08, 0.055, 0.035], m, 9)
+        tips.append(e)
+    puff("ad_l", [(tuple(e + Vector((0, 0, 0.04))), (0.15, 0.15, 0.09)) for e in tips], 95, 0.13, ["#23451c", "#4b7a34", "#86a94e"], [(["#e8457c", "#ff86a8", "#ffd0dc"], 0.5, 0.085)])
+    for a in (0.6, 2.4, 4.4):
+        rock(math.cos(a) * 0.36, math.sin(a) * 0.26, 0.11, 0.08, red_stone())
+    tuft((0.28, -0.22), 0.1, 18, 0.18, RED_DRY)
+
+
+def adenium_a():
+    adenium(1.0)
+
+
+def adenium_b():
+    adenium(0.7)
+
+
+def thorn():  # พุ่มหนามแห้ง
+    m = mat("thorn", "#7a5a44", 0.9, bump=0.6, scale=9, vary=0.3)
+    for i in range(13):
+        a, l = 2.4 * i, R.uniform(0.35, 0.7)
+        d = Vector((math.cos(a), math.sin(a) * 0.8, 0))
+        p = [d * 0.04, d * l * 0.35 + Vector((0, 0, l * 0.55)), d * l * 0.8 + Vector((0, 0, l * 0.85)), d * l * 1.15 + Vector((0, 0, l * 0.8))]
+        tube("stem", p, [0.026, 0.02, 0.013, 0.004], m, 6)
+        for k in range(4):
+            q = p[1].lerp(p[2], k / 3)
+            tube("twig", [q, q + Vector((R.uniform(-0.14, 0.14), R.uniform(-0.1, 0.1), 0.1)), q + Vector((R.uniform(-0.24, 0.24), R.uniform(-0.18, 0.18), R.uniform(0.08, 0.26)))], [0.011, 0.008, 0.002], m, 5)
+    tuft((0.1, -0.12), 0.16, 22, 0.2, RED_DRY)
+
+
+def red_rock():
+    m = red_stone()
+    rock(0, 0, 0.34, 0.27, m)
+    rock(0.37, -0.1, 0.18, 0.14, m)
+    rock(-0.3, -0.15, 0.12, 0.09, m)
+    tuft((-0.2, 0.2), 0.1, 16, 0.2, RED_DRY)
+
+
+def red_grass():
+    tuft((0, 0), 0.15, 56, 0.34, RED_DRY, 0.018, 0.9)
+
+
+# ---------- ภูเขาไฟ ----------
+ASH = ["#17151a", "#29262d", "#413c45", "#625a62"]
+MAGMA = ["#8a2000", "#d85200", "#f88c00", "#ffc400"]
+
+
+def glow_mat(name="magma", power=0.45, rough=0.85, bump=0.6):
+    """หินดำที่เรืองเฉพาะจุดสีลาวา (แดงมากกว่าน้ำเงินชัด) ใช้สีรายจุดชุดเดียวกัน"""
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m = mat(name, None, rough, bump=bump, scale=6, vary=0.15)
+    nt = m.node_tree
+    N, L = nt.nodes, nt.links
+    bs, src = N["Principled BSDF"], next(n for n in N if n.type == "VERTEX_COLOR")
+    sep, sub, rg = N.new("ShaderNodeSeparateColor"), N.new("ShaderNodeMath"), N.new("ShaderNodeMapRange")
+    sub.operation = "SUBTRACT"
+    L.new(src.outputs[0], sep.inputs[0])
+    L.new(sep.outputs[0], sub.inputs[0])
+    L.new(sep.outputs[2], sub.inputs[1])
+    L.new(sub.outputs[0], rg.inputs[0])
+    rg.inputs[1].default_value, rg.inputs[2].default_value, rg.inputs[4].default_value = 0.1, 0.8, power
+    L.new(src.outputs[0], bs.inputs["Emission Color"])
+    L.new(rg.outputs[0], bs.inputs["Emission Strength"])
+    return m
+
+
+def basalt_mat():
+    return mat("basalt", "#37333b", 0.8, bump=1.0, scale=3.4, vary=0.45)
+
+
+def cinder(x, y, r, h, streams, mouth=0.24):
+    """กรวยภูเขาไฟ: ลาดเว้า สันร่องหยาบ ปากปล่องเรือง ธารลาวาไหลลงด้านหน้า"""
+    off = R.random() * 60
+
+    def rad(a, t):
+        s = t / 0.93
+        k = np.where(t < 0.93, mouth + (1 - mouth) * (1 - np.clip(s, 0, 1)) ** 1.55, mouth * (1 - 0.75 * (t - 0.93) / 0.07))
+        rib = 1 - np.abs(ring_noise(a, 4.2, t * 1.4, off))
+        k = k * (1 + 0.2 * ring_noise(a, 1.3, t * 1.5, off + 5) + 0.17 * (rib - 0.75) + 0.05 * ring_noise(a, 11, t * h * 4, off + 30))
+        z = np.where(t < 0.93, h * s * (1 + 0.035 * ring_noise(a, 1.6, t * 0, off + 11) * s), h * (1 - 0.09 * (t - 0.93) / 0.07))
+        return r * k, z
+
+    def col(a, t, z):
+        c = ramp(0.36 + 0.3 * ring_noise(a, 3, z * 1.6, off + 50) + 0.25 * ring_noise(a, 9, z * 5, off + 60) + 0.12 * t, ASH)
+        hot = np.where(t > 0.945, 0.9, 0.0)
+        for a0, low, w in streams:
+            mid = a0 + 0.26 * np.sin(z * 2.1 + a0 * 3) * (1 - t) + 0.1 * np.sin(z * 5.2 + a0)
+            d = np.abs((a - mid + math.pi) % (2 * math.pi) - math.pi)
+            hot = np.maximum(hot, np.clip(1.35 - d / (w * (0.6 + 0.9 * t) * (1 + 0.9 * ring_noise(a * 0, 1, z * 2.3 + a0, off + 90))), 0, 1) * np.clip((z - low * h) / 0.25, 0, 1))
+        k = np.clip(hot * 1.6, 0, 1)[:, None]
+        return c * (1 - k) + ramp(hot * 0.85 + 0.12 * ring_noise(a, 6, z * 6, off + 80), MAGMA) * k
+
+    grid_rock("cinder", x, y, -0.1, rad, int(90 + h * 34), 300, glow_mat(), col)
+
+
+def ash_foot(span, d, n=9):
+    for i in range(n):
+        a = math.pi * (1.04 + 0.92 * i / (n - 1))
+        rock(span * math.cos(a), d * math.sin(a), R.uniform(0.18, 0.4), R.uniform(0.14, 0.34), basalt_mat())
+
+
+def mtn_fire_a():  # กรวยภูเขาไฟ ลาวาไหลสองสาย
+    cinder(0, 0.3, 2.5, 4.3, [(-1.72, 0.06, 0.05), (-0.95, 0.34, 0.034), (-2.55, 0.5, 0.03)])
+    for q in ((-1.75, -0.1, 0.7, 1.7), (1.8, -0.15, 0.72, 1.35), (0.95, -0.95, 0.5, 0.75)):
+        crag(*q, basalt_mat())
+    ash_foot(2.4, 1.4)
+
+
+def columns(cx, cy, n, r, h, spread=1.0, lean=0.0):
+    """เสาหินบะซอลต์หกเหลี่ยมเบียดกัน กลางสูงขอบเตี้ย"""
+    m = mat("column", None, 0.78, bump=0.6, scale=5, vary=0.3)
+    V, F, C = [], [], []
+    pts = sorted(((i * r * 1.74 + (j % 2) * r * 0.87, j * r * 1.5) for i in range(-n, n + 1) for j in range(-n, n + 1)), key=lambda p: math.hypot(*p))
+    lim = n * r * 1.6 * spread
+    for px, py in pts:
+        q = math.hypot(px, py) / lim
+        if q > 1 + R.uniform(-0.2, 0.05):
+            continue
+        z = max(0.08, h * (1 - q**1.7) * R.uniform(0.66, 1.08))
+        z = z if q < 0.45 else z * R.uniform(0.6, 1)
+        i, tone, tilt = len(V), R.uniform(0.35, 0.8), (R.uniform(-0.05, 0.05), R.uniform(-0.05, 0.05))
+        for s, k, c in ((0.98, -0.1, 0.3), (0.98, z - 0.03, 0.9), (0.86, z, 1.5)):
+            for e in range(6):
+                a = math.pi * (e / 3 + 1 / 6)
+                x, y = math.cos(a) * r * s, math.sin(a) * r * s
+                V.append((cx + px + x + lean * k, cy + py * 0.9 + y, k + (x * tilt[0] + y * tilt[1]) * 4 * (k > 0)))
+                C.append(ramp(np.array([tone * 0.7]), ASH)[0] * c)
+        F += [[i + 6 * b + e, i + 6 * b + (e + 1) % 6, i + 6 * b + 6 + (e + 1) % 6, i + 6 * b + 6 + e] for b in range(2) for e in range(6)]
+        F += [[i + 12, i + 13, i + 14, i + 15], [i + 12, i + 15, i + 16, i + 17]]
+    mesh("columns", V, F, m, C)
+
+
+def mtn_fire_b():  # หน้าผาเสาบะซอลต์
+    columns(0, 0.35, 6, 0.2, 4.2)
+    columns(-1.5, 0.05, 4, 0.19, 2.6)
+    columns(1.5, 0, 4, 0.2, 2.1)
+    columns(0.55, -0.85, 3, 0.17, 1.0)
+    ash_foot(2.4, 1.35)
+
+
+def basalt_a():
+    columns(0, 0.05, 3, 0.12, 1.15)
+    rock(0.5, -0.16, 0.16, 0.12, basalt_mat())
+    rock(-0.46, -0.2, 0.13, 0.1, basalt_mat())
+
+
+def ember_rock():
+    """ก้อนหินที่ยังร้อนในรอยแตก"""
+    for x, y, r in ((0, 0, 0.36), (0.42, -0.1, 0.2), (-0.36, -0.12, 0.17)):
+        off = R.random() * 60
+
+        def rad(a, t, r=r, off=off):
+            u = t * math.pi / 2
+            return r * np.cos(u) ** 0.7 * (1 + 0.3 * ring_noise(a, 1.4, t * 1.5, off)), r * 1.15 * np.sin(u) * (1 + 0.2 * ring_noise(a, 1.2, t, off + 4))
+
+        def col(a, t, z, r=r, off=off):
+            v = np.abs(ring_noise(a, 1.7, z * 3.4, off + 8))
+            hot = np.clip(1 - v / 0.06, 0, 1) * np.clip(1.25 - t, 0, 1)
+            k = np.clip(hot * 1.8, 0, 1)[:, None]
+            return ramp(0.4 + 0.45 * ring_noise(a, 5, z * 8, off + 20), ASH) * (1 - k) + ramp(hot * 0.8, MAGMA) * k
+
+        grid_rock("ember", x, y, -0.02, rad, 70, 150, glow_mat(), col)
+    rock(0.14, -0.36, 0.1, 0.07, basalt_mat())
+
+
+def burnt_tree():
+    """ต้นไม้ไหม้เป็นถ่าน กิ่งกุด ปลายยังคุ"""
+    m = mat("char", "#262227", 0.85, bump=1.0, scale=11, vary=0.5, stretch=(2.4, 2.4, 0.5))
+    t = [(0, 0, -0.05), (0.08, 0, 0.5), (-0.06, 0, 1.05), (0.1, 0, 1.6), (0.04, 0, 2.05)]
+    tree(t, 0.17, [], None, 0, None, "dead", ribs=0.9, roots=5, grass=False)
+    hot = mat("coal", "#ff7400", 0.6, vary=0.3, emit=0.5)
+    for k, (x, y, z, s) in enumerate(((-0.75, -0.05, 2.0, 0.08), (0.85, 0, 2.2, 0.085), (-0.4, 0.1, 2.75, 0.07), (0.5, -0.1, 2.85, 0.07), (0.65, -0.12, 1.35, 0.055))):
+        a, e = Vector(t[(2, 3, 4, 4, 2)[k]]), Vector((x, y, z))
+        mid = a.lerp(e, 0.5) + Vector((0, 0, -0.14))
+        tube("limb", [a, mid, e], [s, s * 0.7, s * 0.3], m, 9)
+        q = mid.lerp(e, 0.4)
+        tube("twig", [q, q + Vector((0.1 * (-1) ** k, 0, 0.18)), q + Vector((0.16 * (-1) ** k, 0, 0.42))], [s * 0.4, s * 0.25, 0.008], m, 6)
+        ico("tip", e, (s * 0.42,) * 3, hot, 2, 0.3)
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH" and o.data.materials and o.data.materials[0].name.startswith("bark"):
+            o.data.materials[0] = m
+    for a in (0.5, 2.2, 3.9, 5.3):
+        rock(math.cos(a) * 0.4, math.sin(a) * 0.3, 0.12, 0.08, basalt_mat())
+
+
+def fire_lily():
+    """ว่านเพลิง: ใบดำแกมแดง ดอกตูมเรืองเหมือนถ่าน ไม้ของป่าหิมพานต์ถิ่นไฟ"""
+    tuft((0, 0), 0.13, 26, 0.36, ["#1d1216", "#4a1a1c", "#8a2f22", "#c8542a"], 0.045, 0.8)
+    for i in range(5):
+        a, h = 1.26 * i, R.uniform(0.34, 0.56)
+        d = Vector((math.cos(a) * 0.17, math.sin(a) * 0.13, 0))
+        e = d + Vector((0, 0, h))
+        tube("stem", [d * 0.2, d * 0.6 + Vector((0, 0, h * 0.6)), e], [0.014, 0.011, 0.009], mat("lilystem", "#5a2320", 0.7), 6)
+        ico("bud", e, (0.034, 0.034, 0.05), mat("bud", "#ff9a10", 0.5, vary=0.1, emit=0.5), 2, 0.05)
+        P = np.array([e] * 2)
+        blossoms("lily_f", P, np.array([[d.x, d.y - 0.1, 0.5]] * 2), 0.12, ["#f05a00", "#ff8c00"], 6)
+
+
+def ash_rock():
+    m = basalt_mat()
+    rock(0, 0, 0.3, 0.22, m)
+    rock(0.33, -0.08, 0.17, 0.13, m)
+    rock(-0.27, -0.14, 0.12, 0.08, m)
+
+
+def cells(p, w, d, cell, seed, bend=0.0):
+    """แผ่นแตกแบบโวโรนอยที่ต่อลาย → (ระยะถึงรอยแตก หน่วยเมตร, ค่าสุ่มประจำแผ่น 0–1)"""
+    if bend:
+        p = p + bend * np.c_[loop_noise(p, w, d, cell * 0.6, seed + 1), loop_noise(p, w, d, cell * 0.6, seed + 2)]
+    nx, ny = max(3, round(w / cell)), max(3, round(d / cell))
+    g = np.random.default_rng(seed)
+    J, T = g.uniform(0.12, 0.88, (ny, nx, 2)), g.random((ny, nx))
+    q = np.c_[(p[:, 0] / w + 0.5) * nx, (p[:, 1] / d + 0.5) * ny]
+    b = np.floor(q).astype(int)
+    f1, f2, tone = np.full(len(p), 9e9), np.full(len(p), 9e9), np.zeros(len(p))
+    for oy in (-1, 0, 1):
+        for ox in (-1, 0, 1):
+            i, j = (b[:, 0] + ox) % nx, (b[:, 1] + oy) % ny
+            e = (b + [ox, oy] + J[j, i] - q) * [w / nx, d / ny]
+            r = np.hypot(e[:, 0], e[:, 1])
+            near = r < f1
+            f2 = np.where(near, f1, np.minimum(f2, r))
+            tone = np.where(near, T[j, i], tone)
+            f1 = np.where(near, r, f1)
+    return (f2 - f1) / 2, tone
+
+
+def redland(w, d):
+    """ดินแดงอัด: ริ้วตะกอนไล่สี ดินแตกระแหงเป็นหย่อม"""
+    z = lambda p: swirl(p, w, d, (2.3, 1.0, 0.42), 61)
+    grain = lambda p: loop_noise(p, w, d, 0.06, 69)
+
+    def crack(p):
+        e, _ = cells(p, w, d, 0.42, 71, 0.07)
+        return np.clip(1 - e / 0.022, 0, 1) * np.clip(1.6 * loop_noise(p, w, d, 2.2, 73) + 0.15, 0, 1)
+
+    field(
+        w,
+        d,
+        lambda p: 0.1 * z(p) + 0.004 * grain(p) - 0.035 * crack(p),
+        lambda p: ramp(0.5 + 0.24 * z(p) + 0.05 * np.sin(9 * z(p)) + 0.1 * grain(p) - 0.45 * crack(p), ["#6e2e16", "#a85429", "#c67842", "#d99a62"]),
+        mat("redf", None, 0.95, vary=0),
+        560,
+    )
+    pebbles(w, d, 5, "#8f4a28", 0.05)
+
+
+def ashland(w, d):
+    """ลานหินไหม้: แผ่นบะซอลต์แตก เถ้าเทาคลุม รอยแตกบางเส้นยังคุ"""
+    z = lambda p: swirl(p, w, d, (2.2, 0.9, 0.4), 81)
+    grain = lambda p: loop_noise(p, w, d, 0.06, 89)
+
+    def look(p):
+        e, tone = cells(p, w, d, 0.62, 91, 0.12)
+        dust = np.clip(0.5 + 1.3 * loop_noise(p, w, d, 1.5, 93), 0, 1)
+        return np.clip(1 - e / 0.03, 0, 1) * (1 - 0.75 * dust), tone, dust, np.clip(1.9 * loop_noise(p, w, d, 1.9, 95) - 0.62, 0, 1)
+
+    def high(p):
+        c, tone, dust, _ = look(p)
+        return 0.08 * z(p) + 0.035 * tone * (1 - dust) - 0.05 * c + 0.005 * grain(p)
+
+    def col(p):
+        c, tone, dust, hot = look(p)
+        k = np.clip(c * hot * 2, 0, 1)[:, None]
+        return ramp(0.42 + 0.22 * (tone - 0.5) + 0.22 * z(p) + 0.12 * dust + 0.12 * grain(p) - 0.4 * c, ["#141216", "#2a272d", "#45404a", "#5f5860"]) * (1 - k) + ramp(np.clip(c * hot * 1.4, 0, 0.75), MAGMA) * k
+
+    field(w, d, high, col, glow_mat("ashf", 1.6, 0.92, 0.3), 560)
+    pebbles(w, d, 5, "#3a363e", 0.05)
+
+
+def lavapool(w, d):
+    """ผิวลาวา: เนื้อส้มเรือง แผ่นเปลือกดำลอยแตกออกจากกัน"""
+    flow = lambda p: swirl(p, w, d, (1.6, 0.7, 0.3), 101)
+
+    def crust(p):
+        e, tone = cells(p, w, d, 0.95, 103, 0.24)
+        return np.clip((e - 0.03 - 0.07 * tone) / 0.03, 0, 1) * (tone > 0.34) * np.clip(3 * loop_noise(p, w, d, 1.9, 107) + 1.1, 0, 1)
+
+    def col(p):
+        k = np.clip(crust(p) * 1.1, 0, 1)[:, None]
+        return ramp(0.52 + 0.42 * flow(p) + 0.1 * loop_noise(p, w, d, 0.2, 109), ["#b92c08", "#f0600f", "#ff9a26", "#ffd25c"]) * (1 - k) + ramp(0.4 + 0.5 * loop_noise(p, w, d, 0.12, 111), ["#1f0e0c", "#4a1a10", "#7a2a12"]) * k
+
+    field(w, d, lambda p: 0.03 * flow(p) + 0.05 * crust(p), col, glow_mat("lavaf", 1.3, 0.6, 0.2), 560)
+
+
 # ---------- ของตามทาง ----------
 CRYSTAL = {
     "start": ("#0f5a74", "#2fa3c5", "#b4f0fb"),
@@ -2410,6 +2797,8 @@ SETS = {
     "snow": {"pine_a": (pine_a, True), "pine_b": (pine_b, True), "snow_rock": (snow_rock, True), "snow_grass": (snow_grass, False), "mtn_snow": (mtn_snow, False)},
     "desert": {"cactus_a": (cactus_a, True), "cactus_b": (cactus_b, True), "cactus_c": (cactus_c, True), "sand_rock": (sand_rock, True), "dry_grass": (dry_grass, False)},
     "swamp": {"reed_a": (reed_a, True), "reed_b": (reed_b, True), "lily": (lily, False), "swamp_log": (swamp_log, True)},
+    "badlands": {**{k: (globals()[k], True) for k in ("hoodoo", "adenium_a", "adenium_b", "thorn", "red_rock")}, **{k: (globals()[k], False) for k in ("red_grass", "mtn_red_a", "mtn_red_b")}},
+    "volcano": {**{k: (globals()[k], True) for k in ("basalt_a", "ember_rock", "burnt_tree", "ash_rock")}, **{k: (globals()[k], False) for k in ("fire_lily", "mtn_fire_a", "mtn_fire_b")}},
     "way": {"torch": (torch, True), "flame": (flame, False), **{"crystal_" + b: (partial(crystal, b), True) for b in CRYSTAL}},
 }
 GROUND = {
@@ -2417,6 +2806,8 @@ GROUND = {
     "snow": {"base": (snowfield, (216, 226, 238))},
     "desert": {"base": (sandfield, (194, 166, 112))},
     "swamp": {"base": (marsh, (98, 104, 58)), "water": (bogwater, (48, 98, 92))},
+    "badlands": {"base": (redland, (172, 92, 52))},
+    "volcano": {"base": (ashland, (66, 60, 68)), "lava": (lavapool, (222, 92, 28))},
 }
 TILE = (512, 45.25)  # พื้น: พิกเซลต่อด้าน, พิกเซลต่อเมตร (ในเกมวาดที่ 1.5 พิกเซลต่อหน่วยโลก)
 
