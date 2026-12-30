@@ -499,6 +499,30 @@ test('นักมวยชายรุ่นใหม่ในเกม: ใช
   expect(got.has('boxer-m.bin')).toBe(true); for (const f of ['athlete-m.glb', 'kit-boxing-m.glb', 'face-box-m.bin', 'face-f.webp']) expect(got.has(f), f).toBe(false); expect(errors).toEqual([]);
 });
 
+test('มวย: นวมแตะหน้าแล้วหยุดที่ผิว ไม่ทะลุหัวหรือลำตัว ทุกหมัด สองฝั่ง ใกล้สุดถึงไกลสุด · ประกายอยู่ที่จุดสัมผัส', async ({ page }) => {
+  test.setTimeout(120000); const errors = await prepare(page), r = await lab2(page, 'boxing', 1, (G, step) => {
+    step(() => G.ph === 'fight'); G.brain = () => {}; Math.random = () => .99; const V = G.stage.cam.position.constructor, v = new V(), u = new V(), bad = [], far = [], fx = [], n = [0];
+    // วัดจากจุดจริงของตาข่าย: ความกว้าง/ความหนาของหัวและลำตัวทีละชั้น และจุดบนนวม
+    const men = G.F.map((a) => { a.root.updateMatrixWorld(true); const M = []; a.root.traverse((m) => { if (m.isSkinnedMesh) M.push(m); }); const B = M[0].skeleton.bones, id = (b) => B.indexOf(b), parts = [[a.head, [id(a.head)], .04, {}], [a.spine, [id(a.pel), id(a.spine)], .06, {}]], gl = { L: [], R: [] };
+      M.forEach((m) => { const old = m.geometry, g = m.geometry = (m.userData.lod || {}).hi || old, I = g.attributes.skinIndex, W = g.attributes.skinWeight, glove = /glove/.test(m.material.customProgramCacheKey()), wt = (i, L) => [0, 1, 2, 3].reduce((s, j) => s + (L.includes(I.getComponent(i, j)) ? W.getComponent(i, j) : 0), 0);
+        for (let i = 0; i < g.attributes.position.count; i += glove ? 9 : 2) { if (glove) { for (const k in gl) if (wt(i, [id(a.arm[k].hand)]) > .5) gl[k].push(a.arm[k].hand.worldToLocal(m.localToWorld(m.getVertexPosition(i, new V())))); continue; }
+          parts.forEach(([b, L, s, D]) => { if (wt(i, L) < .85) return; b.worldToLocal(m.localToWorld(m.getVertexPosition(i, v))); const y = Math.round(v.y / s), q = D[y] = D[y] || [9, -9, 9, -9]; q[0] = Math.min(q[0], v.x); q[1] = Math.max(q[1], v.x); q[2] = Math.min(q[2], v.z); q[3] = Math.max(q[3], v.z); }); } m.geometry = old; }); return { parts, gl }; });
+    const deep = (o, w) => { let d = 0; o.parts.forEach(([b, , s, D]) => { b.worldToLocal(v.copy(w)); const q = D[Math.round(v.y / s)]; if (!q || q[1] - q[0] < .1) return; const hx = (q[1] - q[0]) / 2, hz = (q[3] - q[2]) / 2, x = v.x - (q[0] + q[1]) / 2, z = v.z - (q[2] + q[3]) / 2, k = Math.hypot(x / hx, z / hz); if (k < 1) d = Math.max(d, (1 - k) * Math.min(hx, hz)); else if (z < 0 && z > -.45 && Math.abs(x) < hx) d = 1; }); return d; }; // โผล่หลังตัว = 1
+    for (const side of [0, 1]) for (const m of [...G.mv, G.finisher]) for (const g of [.62, m[3] - .005]) { const f = G.F[side], o = G.F[1 - side], at = () => G.F.forEach((q, i) => { q.x = i ? g / 2 : -g / 2; }), name = [side, m[0], g].join(); G.ph = 'fight'; G.jobs = []; G.clock = 60; G.duel.stop = G.duel.slow = 0; G.duel.g = [0, 0]; G.F.forEach((q) => { Object.assign(q, { act: null, stun: 0, hp: 100, st: 100, grd: false, slip: 0, ctr: 0, rate: 0 }); q.to('guard', .05); }); at(); step(null, 50); at();
+      G.go(f, m); const hp = o.hp; let hit = 0, max = 0; for (let i = 0; i < 170; i++) { if (hit && i % 2) f.x += side ? -.02 : .02; step(null, 1); G.F.forEach((q) => q.root.updateMatrixWorld(true));
+        if (!hit && o.hp < hp) { hit = 1; o.head.localToWorld(u.set(0, -.03, .02)); const L = ['L', 'R'].map((k) => f.arm[k].hand.localToWorld(new V(0, -.1, .005))), c = L.sort((a, b) => a.distanceTo(u) - b.distanceTo(u))[0]; far.push([name, c.distanceTo(u)]); fx.push([name, G.duel.fxm.position.distanceTo(c)]); }
+        if (i % 3 === 0 || hit === 1) { if (hit) hit = 2; G.F.forEach((q, j) => { for (const k in men[j].gl) men[j].gl[k].forEach((p) => { max = Math.max(max, deep(men[1 - j], q.arm[k].hand.localToWorld(u.copy(p)))); }); }); } } n[0] += hit ? 1 : 0; if (max > .025) bad.push([name, max]); }
+    return { n: n[0], bad, far: far.filter((x) => x[1] > .26), fx: fx.filter((x) => x[1] > .1) }; });
+  expect(r).toEqual({ n: 20, bad: [], far: [], fx: [] }); expect(errors).toEqual([]);
+});
+
+test('มวย ชนะคะแนน: คู่ชกเดินออกไปพ้นผู้ชนะก่อนกล้องเข้าใกล้ · ชนะน็อก: คู่ชกยังนอนอยู่', async ({ page }) => {
+  const errors = await prepare(page), go = (ko) => lab2(page, 'boxing', 1, (0, eval)('(' + ((G, step) => {
+    step(() => G.ph === 'fight'); G.brain = () => {}; G.me.x = -.4; G.ai.x = .4; if (KO) { G.ai.hp = 0; G.down(G.ai); G.jobs = []; step(null, 120); G.over_(1, 'น็อก: น็อก', 'KO: KO'); } else { G.r.bell = () => { G.r.winner = 0; G.r.cards = [[10, 9]]; return 'match'; }; G.end(); }
+    const ok = step(() => G.win && G.win.t > .7), d = Math.hypot(G.ai.x - G.me.x, G.ai.z - G.me.z); G.stage.cam.updateMatrixWorld(); return [ok, G.ai.rest, d > 2.2, G.me.rest]; }).toString().replace('KO', ko) + ')'));
+  expect(await go(false)).toEqual([true, 'idle', true, 'champ']); expect((await go(true)).slice(0, 2)).toEqual([true, 'down']); expect(errors).toEqual([]);
+});
+
 test('มวย: กดออกระหว่างเตรียมภาพแล้วเริ่มใหม่ได้', async ({ page }) => {
   const errors = await prepare(page); await page.route('**/sport-play.js', async (q) => { const f = await q.fetch(); await q.fulfill({ response: f, body: (await f.text()).replace('  frame(dt) {', '  frame(dt) { window.__g = this;') }); });
   await page.route('**/sport-view.js', async (q) => { const f = await q.fetch(); await q.fulfill({ response: f, body: (await f.text()).replace('  warm(sport) {', '  warm(sport) { window.__v = this; window.__w = (window.__w || 0) + 1;') }); });

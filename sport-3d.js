@@ -230,6 +230,7 @@ function hem(a, g, color) {
     const t = new T.CylinderGeometry(.86, 1, HEM[1] - HEM[0], S, Y, true); t.scale(r[0], 1, r[1]); t.translate(c[0], -(HEM[0] + HEM[1]) / 2, c[1]); const m = new T.Mesh(t, new T.MeshStandardMaterial({ color, roughness: .85, side: T.DoubleSide })); m.castShadow = m.receiveShadow = true; a.leg[k].kn.add(m);
   });
 }
+const KNUCKLE = [0, -.1, .005], REACH = { s: new T.Vector3(), t: new T.Vector3(), g: new T.Vector3(), q: new T.Quaternion(), r: new T.Quaternion() };
 export class Athlete {
   /** o: { f (หญิง), wear (ชื่อชุด), main, base (สีทีม/สีพื้น), skin, hair, gloves, tool:'tennis|badminton|tt', fist, face (เลขคน 1, 2 = มีสีหน้า ต้อง faceReady ก่อน), helmet, cap, capKind, brim, band, shoe, size · kit/shorts = ย้อมชุดเดิม }
       ร่าง + เปลือกชุดหุ้มกระดูก (sport-human.js) · กลุ่มข้างล่างคือกระดูก · ของแข็ง (หมวก เข็มขัด ไม้) เกาะกระดูกตรงๆ */
@@ -308,6 +309,17 @@ export class Athlete {
     this.set(a, this.x, this.z, Y[0] + sy, this.air, chest, head);
   }
   hand(k, v) { return (v || new T.Vector3()).set(0, -.06, 0).applyMatrix4(this.arm[k || 'R'].hand.matrixWorld); }
+  /** งอศอกและหมุนต้นแขนให้กลางนวมไปอยู่ที่ p (พิกัดโลก) · แก้เฉพาะที่วาด ต้องเรียกหลัง set() ทุกเฟรม */
+  reach(k, p) {
+    const A = this.arm[k], w = REACH, s = this.o.size, a = .28 * s, b = (.27 - KNUCKLE[1]) * s;
+    for (let n = 0; n < 3; n++) { // แขนรุ่น Blender ขยับหัวไหล่ตามมุมแขน จึงทวนจนเข้าที่
+      A.up.getWorldPosition(w.s); w.t.copy(p).sub(w.s); const d = clamp(w.t.length(), .16 * s, (a + b) * .995); A.el.rotation.x = -Math.acos(clamp((d * d - a * a - b * b) / (2 * a * b), -1, 1)); A.up.updateMatrixWorld(true);
+      this.knuckle(k, w.g).sub(w.s); A.up.parent.getWorldQuaternion(w.q).invert(); w.g.applyQuaternion(w.q).normalize(); w.t.applyQuaternion(w.q).normalize(); A.up.quaternion.premultiply(w.r.setFromUnitVectors(w.g, w.t));
+      this.half.forEach(([h, c]) => h.quaternion.identity().slerp(c.quaternion, .5)); if (this.glb) this.glb.pose(); this.spine.updateMatrixWorld(true);
+    }
+  }
+  /** กลางนวม */
+  knuckle(k, v) { return this.arm[k].hand.localToWorld(v.set(...KNUCKLE)); }
   toolHead(v) { return (v || new T.Vector3()).set(0, this.tool ? this.tool.userData.head : -.06, 0).applyMatrix4(this.tool ? this.tool.matrixWorld : this.arm.R.hand.matrixWorld); }
   headTop(v) { return (v || new T.Vector3()).set(0, .13, 0).applyMatrix4(this.head.matrixWorld); }
   foot(k, v) { return (v || new T.Vector3()).set(0, 0, .1).applyMatrix4(this.leg[k || 'r'].ft.matrixWorld); }
