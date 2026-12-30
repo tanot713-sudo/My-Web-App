@@ -157,7 +157,6 @@
 .pl-btns{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,auto);gap:10px;direction:rtl;pointer-events:none}
 .sport .pl-btns .left1,.sport .pl-btns .left2{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));min-width:70px}
 .sport .pl-btns .left1{left:calc(14px + env(safe-area-inset-left))} .sport .pl-btns .left2{left:calc(94px + env(safe-area-inset-left))}
-.sport .pl-btns .left3{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(106px + env(safe-area-inset-bottom))}
 @media (max-width:640px){
   .pl-score,.pl-pow{left:16px;transform:skewX(-9deg)} .pl-score{max-width:calc(100% - 76px)}
   .pl-score .n{padding:0 9px;font-size:14px} .pl-score > b{font-size:21px;min-width:36px;padding:0 6px} .pl-score .m{padding:4px;min-width:50px}
@@ -166,13 +165,54 @@
 /* มือถือแนวตั้ง ปุ่มมวย: เดิน 2 ปุ่มซ้าย ท่า 3 คอลัมน์ขวา กว้างเท่ากัน */
 @media (max-width:480px) and (orientation:portrait){
   .pl-btns:has(.left1){grid-template-columns:repeat(3,calc((100vw - 160px) / 3))}
-  .sport .pl-btns .left2{left:calc(72px + env(safe-area-inset-left))} .sport .pl-btns .left3{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .sport .pl-btns .left2{left:calc(72px + env(safe-area-inset-left))}
 }
 @media (max-width:420px){.pl-score .n{display:none}.pl-score > b:first-of-type{border-left:7px solid var(--pl-red);border-radius:5px 0 0 5px}.pl-score > b:last-of-type{border-right:7px solid var(--pl-blue);border-radius:0 5px 5px 0}}
 @media (max-height:480px){.pl-tip{font-size:15px}.pl-meter{bottom:150px}.sp-hud.met:has(.pl-btns:not(:empty)) .pl-tip{bottom:182px}}
 /* มือถือแนวนอน: ข้อความบอกสิ่งที่ต้องทำอยู่ซ้ายบน ไม่บังตัวคนกลางจอ */
 @media (max-height:480px) and (orientation:landscape){.sp-hud .pl-tip.pl-tip.pl-tip.pl-tip.pl-tip{left:calc(14px + env(safe-area-inset-left));top:calc(66px + env(safe-area-inset-top));bottom:auto;transform:none;max-width:min(230px,28vw);padding:6px 12px 8px;text-align:left}
   .sp-hud.pow .pl-call{left:calc(14px + env(safe-area-inset-left));max-width:min(230px,30vw);padding:5px 16px 7px;font-size:17px;transform:skewX(-9deg);text-align:left}}
+
+/* ── มวยสากล (sport-play-box.js): จอโล่ง · บน = พลังชีวิต เกจ เวลา · ขวา = ชก การ์ด หลบ · ซ้าย = แถบเดิน ── */
+.sp-hud.box{--mid:58px;--l:calc(14px + env(safe-area-inset-left));--r:calc(68px + env(safe-area-inset-right));--t:calc(14px + env(safe-area-inset-top))}
+.sp-hud.box::before{background:linear-gradient(var(--pl-shade),transparent 15%)}
+.box .pl-score,.box .pl-pow{left:var(--l);right:var(--r);width:auto;max-width:720px;margin:0 auto;transform:none;display:grid;gap:8px}
+.box .pl-score{top:var(--t);grid-template-columns:1fr var(--mid) 1fr;min-height:0;height:34px;align-items:start;filter:none}
+.box .pl-score > *{display:block;padding:0;background:none;border-radius:0}
+.bx-side{position:relative;height:12px}
+.bx-side::before,.bx-side::after,.bx-side i{content:"";position:absolute;inset:0;border-radius:3px;transform-origin:0 50%}
+.bx-side::before{background:var(--pl-glass);box-shadow:0 0 0 1px var(--pl-line)}
+.bx-side::after{z-index:1;background:var(--pl-ink);transform:scaleX(var(--p,1));transition:transform .45s .3s}
+.bx-side i{z-index:2;background:var(--pl-red);transform:scaleX(var(--p,1));transition:transform .1s}
+.bx-side.b i{background:var(--pl-blue)}
+.bx-side.b :is(i,u),.bx-side.b::after{transform-origin:100% 50%}
+.bx-side u{position:absolute;left:0;right:0;top:26px;height:4px;border-radius:2px;background:var(--pl-err);transform:scaleX(var(--s,1));transform-origin:0 50%;opacity:0;transition:opacity .2s}
+.bx-side.tired u{opacity:1}
+.bx-mid{line-height:1.1;text-align:center;text-shadow:0 1px 4px var(--pl-bg)}
+.bx-mid b{display:block;margin-top:-4px;font-size:21px;font-weight:700}
+.box .bx-mid small{display:block;font-size:12px;line-height:1.3;color:var(--pl-dim)}
+.box .pl-pow{top:calc(var(--t) + 17px);gap:calc(var(--mid) + 16px)}
+.box .pl-pow > div{height:5px;border:0;border-radius:2px;background:var(--pl-line)}
+.box .pl-pow i{inset:0;background:linear-gradient(90deg,var(--pl-hot) var(--p,0%),transparent 0)}
+.box .pl-pow .full{margin:0;background:var(--pl-hot)}
+.box .pl-pow .full .ome-icon{display:none}
+.sp-hud.box .pl-call{top:calc(var(--t) + 42px);max-width:calc(100% - 150px);padding:3px 18px 5px;font-size:clamp(17px,2.4vw,24px)}
+.box .pl-btns{grid-template-columns:auto auto;gap:10px;direction:ltr;align-items:end;justify-items:center}
+.sport .box .pl-btns :is(.b-guard,.b-slip,.b-punch,.b-pow){grid-area:2/1;width:68px;height:68px;font-size:15px;opacity:.88}
+.sport .box .pl-btns .b-slip{grid-area:1/1}
+.sport .box .pl-btns .b-punch{grid-area:2/2;width:98px;height:98px;font-size:21px;opacity:1}
+.sport .box .pl-btns .b-pow{grid-area:1/2;width:78px;height:78px;opacity:1;visibility:hidden}
+.sport .box .pl-btns .b-pow.full{visibility:visible;animation:bxPop .3s var(--game-ease)}
+@keyframes bxPop{0%{transform:scale(.5)}70%{transform:scale(1.1)}}
+.pl-walk{--x:0;position:absolute;left:var(--l);bottom:calc(16px + env(safe-area-inset-bottom));--w:min(152px,37vw);width:var(--w);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border-radius:32px;border:1px solid var(--pl-line);background:var(--pl-shade);opacity:.5;touch-action:none;transition:opacity .15s}
+.pl-walk.on{opacity:.95}
+.pl-walk .ome-icon{width:24px;height:24px}
+.pl-walk i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:var(--pl-ink);transform:translateX(calc(var(--x) * (var(--w) / 2 - 30px)))}
+.pl-btns:empty ~ .pl-walk{display:none}
+@media (min-width:641px){.sp-hud.box{--l:calc(68px + env(safe-area-inset-left))}.box .pl-walk{left:calc(14px + env(safe-area-inset-left))}}
+/* ฉากชนะ: เหลือแต่ภาพ (โปร่งใส ไม่ถอดออก โปรแกรมอ่านจอยังได้ยินผล) */
+.sp-hud.win::before,.sp-hud.win > *{opacity:0 !important}
+.sp-game:has(.sp-hud.win) :is(.sp-pause,.sp-say){display:none}
 
 /* ── บันทึกออกกำลังกาย (sports-log.js) ── */
 .sp-log{margin-top:var(--ome-sp-4)}
@@ -185,7 +225,7 @@
 .sport .sp-log{margin-top:var(--ome-sp-6)}
 .sp-toast-wrap{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1300;display:grid;gap:8px;pointer-events:none}
 .sp-toast{padding:10px 18px;border-radius:8px;background:var(--game-ink);color:var(--game-night);font-weight:600;text-align:center}
-@media (prefers-reduced-motion:reduce){.sp-card img,.pl-call{transition:none}.pl-pow .full i{animation:none}}
+@media (prefers-reduced-motion:reduce){.sp-card img,.pl-call{transition:none}.pl-pow .full i,.sport .box .pl-btns .b-pow.full{animation:none}.bx-side::after{transition:none}}
 </style>
 </head>
 <body class="game sport" data-layout="hub">
