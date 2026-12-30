@@ -250,6 +250,63 @@ test('ของนอกจอถูกถอดจาก display list แล้
   expect(errors).toEqual([]);
 });
 
+test('ปุ่มยา: ตัวเลข = จำนวนครั้งที่ใช้ได้จริง (ขวดเติม + ยาในกระเป๋า) จางเมื่อหมดทั้งคู่', async ({ page }) => {
+  const errors = await play(page);
+  const life = page.locator('#t-life'), mana = page.locator('#t-mana');
+  // ฆ่ามอนสเตอร์ = ขวดได้ชาร์จเพิ่ม → เอาออกให้หมดก่อน
+  await page.evaluate(() => { for (const m of /** @type {any} */ (window).__rpgDebug.monsters()) { m.alive = false; m.respawnAt = 1e15; if (m.gfx) m.gfx.setVisible(false); } });
+  const stock = (flask, potions) => page.evaluate(([f, p]) => {
+    const c = /** @type {any} */ (window).__rpgDebug.chars(); c.gear.flasks.life.ch = c.gear.flasks.mana.ch = f; c.potions = c.mpotions = p; c.hp = 5; c.mp = 0;
+  }, [flask, potions]);
+  // [ชาร์จในขวด (ใช้ครั้งละ 10), ยาในกระเป๋า, เลขบนปุ่ม]
+  for (const [flask, potions, uses] of [[0, 9, 9], [40, 1, 5], [15.4, 0, 1], [9.9, 0, 0]]) {
+    await stock(flask, potions);
+    for (const b of [life, mana]) {
+      await expect(b.locator('small')).toHaveText(String(uses), SLOW);
+      if (uses) await expect(b).not.toHaveClass(/dim/, SLOW); else await expect(b).toHaveClass(/dim/, SLOW);
+    }
+  }
+  // ขวดหมดแต่มียา: กดแล้วเลือดขึ้น เลขลดทีละหนึ่ง
+  await stock(0, 2);
+  await expect(life.locator('small')).toHaveText('2', SLOW);
+  await life.tap();
+  await expect(life.locator('small')).toHaveText('1', SLOW);
+  expect(await page.evaluate(() => /** @type {any} */ (window).__rpgDebug.chars().hp)).toBeGreaterThan(5);
+  // คูลดาวน์ยา: เงาหมุนบนปุ่มที่เพิ่งกด แล้วหายเอง
+  const shade = (b) => b.evaluate((e) => Number(e.style.getPropertyValue('--cd')));
+  await expect.poll(() => shade(life), SLOW).toBeGreaterThan(0);
+  await expect.poll(() => shade(life), SLOW).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('แต้มสกิลค้าง: ป้ายเลขบนปุ่ม ≡ และช่องทักษะในเมนู หายเมื่อใช้หมดหรือไม่มีท่าให้อัป', async ({ page }) => {
+  const errors = await play(page);
+  const menu = page.locator('#t-menu'), badge = menu.locator('.t-badge'), inSheet = page.locator('#t-sheet [data-k="skills"] .t-badge');
+  const set = (patch) => page.evaluate((p) => { Object.assign(/** @type {any} */ (window).__rpgDebug.chars(), p); }, patch);
+  await expect(badge).toBeHidden();
+  await set({ skillPoints: 2 });
+  await expect(badge).toHaveText('2', SLOW);
+  await expect(badge).toBeVisible();
+  await expect(menu).toHaveAttribute('aria-label', /2/);
+  await menu.tap();
+  await expect(inSheet).toHaveText('2');
+  await page.locator('#t-sheet [data-k="skills"]').tap();
+  const up = page.locator('#t-panel .t-body button.primary').first(); // ท่าแรกอัปได้ตั้งแต่เลเวล 1
+  await up.tap(); await up.tap();
+  await expect(page.locator('#t-panel .t-body button.primary')).toHaveCount(0);
+  await page.locator('#t-panel header button').tap();
+  await expect(badge).toBeHidden(SLOW);
+  await expect(menu).toHaveAttribute('aria-label', 'เมนู');
+  await menu.tap();
+  await expect(inSheet).toHaveCount(0);
+  await page.locator('#t-sheet header button').tap();
+  // เลเวล 1 ท่าแรกเต็มขั้น ท่าอื่นยังล็อก: มีแต้มแต่ใช้ไม่ได้ จึงไม่ขึ้นป้ายค้าง
+  await page.evaluate(() => { const d = /** @type {any} */ (window).__rpgDebug, c = d.chars(); c.skillLv = { [d.skillList()[0].id]: 8 }; c.skillPoints = 3; });
+  await page.waitForTimeout(400);
+  await expect(badge).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไปหา Khem คุย เลือกคำตอบ รับรางวัลครั้งเดียวทั้งกับ NPC และในสมุด', async ({ page }) => {
   const errors = await play(page);
   const touch = await fingers(page), D = (fn, a) => page.evaluate(fn, a);
