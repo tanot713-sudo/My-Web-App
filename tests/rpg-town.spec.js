@@ -19,7 +19,7 @@ test('ควัน น้ำ ผ้า ขยับเมื่ออยู่�
     out.wallsAfter = D.walls().length;
     return out;
   });
-  expect(r.names).toEqual(['barracks', 'blacksmith', 'drying_rack', 'home1', 'home5', 'house1', 'house2', 'kiln', 'pond', 'sala', 'war_banner', 'well']);
+  expect(r.names).toEqual(['barracks', 'blacksmith', 'drying_rack', 'home1', 'home5', 'house1', 'house2', 'kiln', 'pond', 'sala', 'well']); // war_banner ไม่มีในโลกแล้ว: ค่ายเดิมกลายเป็นรังมอน
   expect(r).toMatchObject({ kiln: true, rack: true, farHidden: true, stopped: true, again: true, smith: true, well: true });
   expect(r.wallsAfter).toBe(r.walls);
   expect(errors).toEqual([]);
