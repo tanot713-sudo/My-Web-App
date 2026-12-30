@@ -1,13 +1,8 @@
 /* rpg-sprites.js — โหลดสไปรต์ของเกม + วาดภาพชั่วคราวสีเรียบ (อาคาร ต้นไม้ ภูเขา แคคตัส น้ำ ถนน หญ้า) ด้วย canvas
-   สไปรต์ตัวละคร/มอน/NPC มาจากไฟล์ assets/rpg/sprites/<kind>.webp (+ .json) ที่ tools/rpg-models/render-sprites.mjs เรนเดอร์ไว้
-   ชุดภาพที่ Blender เรนเดอร์ใน G7 วางทับชื่อไฟล์เดิมได้โดยไม่แก้ไฟล์นี้ */
+   สไปรต์ตัวละคร/มอน/NPC มาจากไฟล์ assets/rpg/sprites/<kind>.webp (+ .json) ที่เรนเดอร์จาก Blender (tools/rpg-models/) */
 (function (root) {
   "use strict";
   const PAL = (root.RpgPalette || {}).PALETTE || {};
-  const FRAME = 128;
-  const SHEETS = {
-    npcs: "npcs",
-  };
   // มอนสเตอร์จาก Blender (tools/rpg-models/monsters.py → render_sprites.py): แผ่น sprites/mon/<ชนิด> 64px/เมตรเท่าตัวผู้เล่น
   // anims = ท่า: [จำนวนเฟรม, เฟรม/วินาที, วน] · hitAt = เฟรมของ atk ที่อาวุธถึงตัว (ตรงกับดาเมจ 260 ms) · shadow = ความกว้างเงาใต้ตัว
   const MON = {
@@ -176,14 +171,14 @@
   // วางคิวโหลดสไปรต์ + ไอเทมตกพื้น แล้วสร้าง placeholder ทันที (canvas ไม่ต้องรอโหลด)
   function preload(scene) {
     const base = api.base;
-    Object.entries(SHEETS).forEach(([key, file]) => scene.load.spritesheet(key, base + "sprites/" + file + ".webp", { frameWidth: FRAME, frameHeight: FRAME }));
     Object.keys(MON).forEach((k) => scene.load.atlas("mon_" + k, base + "sprites/mon/" + k + ".webp", base + "sprites/mon/" + k + ".json"));
     loadShade(scene, "mon");
+    scene.load.atlas("npc", base + "sprites/npc.webp", base + "sprites/npc.json"); // tools/rpg-models/npcs.py + merge_npcs.py
     ITEMS.forEach((key) => scene.load.image(key, base + "items/" + key + ".webp"));
     Object.keys(ENV).forEach((set) => loadEnv(scene, set));
     placeholders(scene);
   }
 
-  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, MON, BOSS, monArt, loadBoss, monFrames, HERO, heroLook, heroFrames, loadHero, SKILL_POSE, SKILL_SHEETS, skillSheet, skillPoses, ENV, hasProp, prop, propShadow, heroShade, monShade, loadShade, hasShade, shade, preload, placeholders };
+  const api = { base: "assets/rpg/", ITEMS, MON, BOSS, monArt, loadBoss, monFrames, HERO, heroLook, heroFrames, loadHero, SKILL_POSE, SKILL_SHEETS, skillSheet, skillPoses, ENV, hasProp, prop, propShadow, heroShade, monShade, loadShade, hasShade, shade, preload, placeholders };
   root.RpgSprites = api;
 })(typeof window !== "undefined" ? window : globalThis);
