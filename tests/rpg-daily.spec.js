@@ -39,7 +39,7 @@ test('เก็บ สำรวจ หลอม: นับจากการเ�
     X.kill(X.wild(L[0].kind)); out.kill = X.prog(); // Math.random = 0.5 → ได้วัตถุดิบ 1 ชิ้น
     for (let i = 0; i < 12; i++) X.kill(X.wild(L[0].kind)); out.gather = X.prog()[0];
     D.openChest(D.worldChests().findIndex((/** @type {any} */ c) => !c.camp)); out.chest = X.prog()[1];
-    D.camps()[0].mons.forEach(X.kill); out.camp = X.prog()[1];
+    const n = D.nests()[0]; n.mons.forEach(X.kill); out.pack = X.prog()[1]; D.applyDamage({ type: 'nest', ref: n }, 1e6, 't', true); out.camp = X.prog()[1]; // ล้มฝูงอย่างเดียวยังไม่นับ ต้องพังรังด้วย
     // หินหลอม 3 ก้อนผ่านหน้าต่างกระเป๋า
     G.inv.length = 0; for (let i = 0; i < 3; i++) G.inv.push(w.RpgCore.makeItem('sword', 3, 'normal')); G.stones = { awaken: 3 };
     const click = (/** @type {string} */ k) => /** @type {any} */ (document.querySelector(`.rpg-win [data-k="${k}"]`)).click();
@@ -51,7 +51,7 @@ test('เก็บ สำรวจ หลอม: นับจากการเ�
     out.gold = C().gold; out.want = L.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.gold, 0); out.mats = mats() - m0; out.wantMats = L.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.mat, 0); out.claimed = C().bounty.claimed.slice().sort();
     return out;
   });
-  expect(r.kill).toEqual({ 0: 1 }); expect(r.gather).toBe(r.need[0]); expect([r.chest, r.camp]).toEqual([1, 2]); expect(r.refine).toEqual([1, 2, 3]);
+  expect(r.kill).toEqual({ 0: 1 }); expect(r.gather).toBe(r.need[0]); expect([r.chest, r.pack, r.camp]).toEqual([1, 1, 2]); expect(r.refine).toEqual([1, 2, 3]);
   expect(r.claims).toEqual([true, true, true]); expect(r.stone).toEqual([0, 0, 1]); expect(r.again).toBe(null);
   expect(r.gold).toBeGreaterThanOrEqual(r.want); expect(r.mats).toBe(r.wantMats); expect(r.claimed).toEqual([0, 1, 2]);
 });
@@ -81,7 +81,7 @@ test('Echo of the Week: รับแล้วบอสเลือด ×1.5 ด�
   expect(r.saved).toMatchObject({ boss: 'pret', taken: false, done: false }); expect(r.take).toContain('Pret Lord');
   expect(r.up[0]).toBeCloseTo(1.5, 1); expect(r.up[1]).toBeCloseTo(0.5, 1); expect(r.up[2]).toBeGreaterThan(1.1); expect(r.up[2]).toBeLessThan(1.3); expect(r.twice).toBe(null);
   expect(r.respawn[0]).toBeCloseTo(1.5, 1); expect(r.respawn[1]).toBe(true); expect(r.other[1]).toBe(false);
-  expect(r.done).toEqual([true, true, true, { chest: 3, echo: 1 }, true]); expect(r.yant).toBeGreaterThanOrEqual(1); expect(r.back).toEqual([1, 1]); expect(r.again).toBe(1); expect(r.row).toBe(null);
+  expect(r.done).toMatchObject([true, true, true, { chest: 3, echo: 1 }, true]); /* กลางคืนมีตัวนับ night เพิ่ม */ expect(r.yant).toBeGreaterThanOrEqual(1); expect(r.back).toEqual([1, 1]); expect(r.again).toBe(1); expect(r.row).toBe(null);
 });
 
 test('โหลดเซฟที่รับ Echo ค้างไว้: สัปดาห์เดิมบอสยังแรงขึ้น · ขึ้นสัปดาห์ใหม่กลับเป็นปกติและรับใบใหม่ได้', async ({ page }) => {

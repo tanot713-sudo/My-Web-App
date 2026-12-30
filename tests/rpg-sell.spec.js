@@ -24,8 +24,10 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
     await open();
     await expect(K('bulk:normal')).toContainText('1'); await expect(K('bulk:magic')).toContainText('2'); await expect(K('bulk:unique')).toHaveCount(0);
     // กดครั้งเดียวยังไม่ขาย
+    const label = String(await K('bulk:magic').textContent());
     await K('bulk:magic').click(); expect((await state()).ids).toEqual(want.ids);
-    await K('bulk:magic').click();
+    await expect(K('bulk:magic')).toHaveText(label, { timeout: 15000 }); // คำยืนยันหมดอายุเองใน 4.5 วินาที
+    await K('bulk:magic').dblclick(); // กดสองครั้งติดกัน: คลิกแยกบนเครื่องช้าห่างกันเกิน 4.5 วินาทีได้
     expect(await state()).toEqual({ ids: [0, 2, 4, 5].map((i) => want.ids[i]), gold: 100 + want.magic, yants: { 'ye_fire:0': 1 } });
     await expect(K('bulk:magic')).toHaveCount(0);
     // ล็อก: ขายเดี่ยวไม่ได้ ไม่นับในปุ่มขายรวด มีเครื่องหมายบนช่อง

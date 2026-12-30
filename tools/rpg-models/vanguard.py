@@ -29,7 +29,16 @@ import hands
 import items
 import outfit_f
 import sculpt as S
-from items import cuff_base, glove_weights, hem_cones, hip_cone, scales, sword_local, tasset_weights, vest_base
+from items import (
+    cuff_base,
+    glove_weights,
+    hem_cones,
+    hip_cone,
+    scales,
+    sword_local,
+    tasset_weights,
+    vest_base,
+)
 from sculpt import (
     Part,
     cap,
@@ -1150,4 +1159,5 @@ def main():
     print(f"vanguard {a.sex}: {len(rig.children)} ชิ้น · {total:,} หน้า · {out} ({out.stat().st_size / 1e6:.1f} MB)")
 
 
-main()
+if __name__ == "__main__":
+    main()

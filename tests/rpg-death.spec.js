@@ -52,6 +52,21 @@ test('ตายซ้ำที่ศิลาโดยยังไม่ได�
   expect(r).toEqual([SWAMP, SWAMP, HOME]);
 });
 
+test('ศิลาทั้ง 9 แห่ง: จุดฟื้นยืนได้ ไม่จมน้ำ และอยู่นอกระยะที่ฝูงรังมอนตื่น', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const w = /** @type {any} */ (window), D = w.T.D, X = w.X, wps = D.waypoints(), out = /** @type {any} */ ({ n: wps.length, bad: [] });
+    D.chars().waypoints = Object.fromEntries(wps.map((/** @type {any} */ p) => [p.id, true]));
+    for (const p of wps) {
+      X.go(p.x, p.y + 1.5); w.T.scene.tweens.killAll(); D.chars().lastWp === p.id || out.bad.push(p.id + ' ไม่จำ');
+      const x = p.x + 1.3, y = p.y + 0.9;
+      if (D.solid(Math.round(x), Math.round(y)) || D.walls().some((/** @type {any} */ t) => Math.hypot(t.x - x, t.y - y) < (t.r || 0))) out.bad.push(p.id + ' ชน');
+      if (D.nests().some((/** @type {any} */ n) => Math.hypot(n.cx - x, n.cy - y) < 4.5)) out.bad.push(p.id + ' รัง');
+    }
+    X.go(134, 63.5); X.die(); out.dune = X.at(); return out;
+  });
+  expect(r).toEqual({ n: 9, bad: [], dune: [135.3, 62.9] });
+});
+
 test('ตายในปราสาทฟื้นที่ศิลาในโลกนอก · จุดฟื้นอยู่ในเซฟ · รหัสศิลาที่ไม่รู้จัก = หมู่บ้าน', async ({ page }) => {
   const r = await page.evaluate(() => {
     const w = /** @type {any} */ (window), T = w.T, D = T.D, X = w.X, out = /** @type {any} */ ({});
