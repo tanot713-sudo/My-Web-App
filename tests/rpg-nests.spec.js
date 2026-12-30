@@ -69,10 +69,11 @@ test('เข้าใกล้ตื่นทั้งฝูง · ลูกฝ�
     while (T.now() - t0 < 298000) { D.tp(n.cx + 20, n.cy + 2); c.hp = 1e4; T.step(1000); } out.before = n.alive;
     while (T.now() - t0 < 303000) { D.tp(n.cx + 20, n.cy + 2); c.hp = 1e4; T.step(250); }
     out.back = [n.alive, n.hp === n.maxHp, alive(), n.chest.opened, n.img.frame.name];
+    out.camp = [(c.counts || {}).camp]; D.applyDamage({ type: 'nest', ref: n }, 1e7, 'x', true); n.mons.forEach((/** @type {any} */ m) => { if (m.alive) kill(m); }); out.camp.push(c.counts.camp); // ฉายาล้างค่าย: รอบละครั้ง รังกลับมาแล้วนับใหม่
     out.hero0 = out.hero0 === keys(); out.nestSaved = /nest/i.test(JSON.stringify(c));
     return out;
   });
-  expect(r).toEqual({ hero0: true, asleep: 0, awake: 5, born: [12, 24], locked: true, hit: true, healed: true, ruin: true, stopped: 0, opened: true, mats: ['kumbhan'], before: false, back: [true, true, 5, false, 'nest_kumbhan'], nestSaved: false });
+  expect(r).toEqual({ hero0: true, asleep: 0, awake: 5, born: [12, 24], locked: true, hit: true, healed: true, ruin: true, stopped: 0, opened: true, mats: ['kumbhan'], before: false, back: [true, true, 5, false, 'nest_kumbhan'], camp: [1, 2], nestSaved: false });
   expect(errors).toEqual([]);
 });
 
