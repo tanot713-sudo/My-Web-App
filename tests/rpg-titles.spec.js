@@ -84,12 +84,15 @@ test('ตัวนับใหม่เริ่มจาก 0: หีบนอ�
     D.hour(12); kill(wild); out.day = n(); D.hour(22); kill(wild); out.night = n(); kill(inside); out.cave = n(); D.hour(12);
     const ch = D.worldChests(), i = ch.findIndex((/** @type {any} */ x) => !x.camp), j = ch.findIndex((/** @type {any} */ x) => x.camp);
     D.openChest(i); D.openChest(i); out.chest = n();
-    const cp = ch[j].camp; cp.mons.slice(0, 4).forEach(kill); out.camp4 = n(); kill(cp.mons[4]); out.camp5 = n(); kill(cp.mons[0]); out.campAgain = n();
-    D.openChest(j); out.campChest = n(); cp.clearedUntil = 0; kill(cp.mons[0]); out.campNext = n();
+    // ค่าย = รังมอน: ต้องทั้งพังรังและล้มครบฝูง ลำดับไหนก็ได้ รอบละครั้ง
+    const cp = ch[j].camp, smash = (/** @type {any} */ x) => D.applyDamage({ type: 'nest', ref: x }, 1e9, 't', true);
+    cp.mons.forEach(kill); out.packOnly = n(); smash(cp); out.nestLast = n(); kill(cp.mons[0]); out.campAgain = n();
+    D.openChest(j); out.campChest = n();
+    const last = D.nests()[21]; smash(last); last.mons.slice(0, 4).forEach(kill); out.pack4 = n(); kill(last.mons[4]); out.packLast = n();
     return out;
   });
   const z = { chest: 0, camp: 0, night: 0 };
-  expect(r).toEqual({ start: {}, day: z, night: { ...z, night: 1 }, cave: { ...z, night: 1 }, chest: { chest: 1, camp: 0, night: 1 }, camp4: { chest: 1, camp: 0, night: 1 }, camp5: { chest: 1, camp: 1, night: 1 }, campAgain: { chest: 1, camp: 1, night: 1 }, campChest: { chest: 1, camp: 1, night: 1 }, campNext: { chest: 1, camp: 2, night: 1 } });
+  expect(r).toEqual({ start: {}, day: z, night: { ...z, night: 1 }, cave: { ...z, night: 1 }, chest: { chest: 1, camp: 0, night: 1 }, packOnly: { chest: 1, camp: 0, night: 1 }, nestLast: { chest: 1, camp: 1, night: 1 }, campAgain: { chest: 1, camp: 1, night: 1 }, campChest: { chest: 1, camp: 1, night: 1 }, pack4: { chest: 1, camp: 1, night: 1 }, packLast: { chest: 1, camp: 2, night: 1 } });
   // ถึงเป้าแล้วได้ฉายา และตัวนับอยู่ในเซฟ
   await page.evaluate(() => { const D = /** @type {any} */ (window).__rpgDebug; Object.assign(D.chars().counts, { chest: 30, camp: 12, night: 200 }); D.titles.check(); });
   expect((await hero(page)).titles).toEqual(['lid_lifter', 'campfire_killer', 'night_walker']); expect((await stored(page)).char.counts).toEqual({ chest: 30, camp: 12, night: 200 });
