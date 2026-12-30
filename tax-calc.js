@@ -326,7 +326,7 @@
     }, 0);
   }
 
-  /** เงินเดือนสุทธิ (บาท/เดือน) = เงินเดือน − ประกันสังคม − ภาษีรายเดือนโดยประมาณ
+  /** เงินเดือนสุทธิ (บาท/เดือน) = เงินเดือน − ประกันสังคม − ภาษีรายเดือนโดยประมาณ · netYear = เงินเดือน × 12 − ประกันสังคมทั้งปี − ภาษีทั้งปี
    *  ภาษีรายเดือน = ภาษีทั้งปีของ (เงินเดือน × 12) ÷ 12 (วิธีหักภาษี ณ ที่จ่ายของ 40(1), ประมวลรัษฎากร ม.50(1))
    *  o = { monthly, date 'YYYY-MM-DD', noSso, deductions: ช่องลดหย่อนแบบเดียวกับ compute() — เงินได้/ภาษีหัก/ประกันสังคมในนั้นไม่ใช้ } */
   function netPay(rules, sso, o) {
@@ -337,7 +337,7 @@
     Object.keys(o.deductions || {}).forEach(function (k) { inp[k] = o.deductions[k]; });
     inp.salary = m * 12; inp.service = 0; inp.other = 0; inp.withheld = 0; inp.socialSecurity = year;
     var taxYear = compute(rules, inp).tax, tax = satang(taxYear / 12);
-    return { monthly: m, ssoBase: month.base, sso: month.amount, ssoYear: year, taxYear: taxYear, tax: tax, net: r2(m - month.amount - tax) };
+    return { monthly: m, ssoBase: month.base, sso: month.amount, ssoYear: year, taxYear: taxYear, tax: tax, net: r2(m - month.amount - tax), netYear: r2(m * 12 - year - taxYear) };
   }
 
   /** จ่ายค่าสินค้า/บริการ (บาท): VAT + ภาษีหัก ณ ที่จ่าย + ยอดโอนจริง · ตัวเลขและแหล่งอยู่ใน tax-rules/biz-<ปี>.json

@@ -16,157 +16,105 @@
 <script src="tanot-data.js"></script>
 <script src="i18n.js"></script>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="tax-theme.css">
 <script src="shell.js" defer></script>
-<style>
-.tx-page{max-width:1180px}
-.tx-page .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.tx-page .card > * + *{margin-top:var(--ome-sp-3)}
-.tx-page .card h2{margin:0;font-size:var(--ome-fs-md)}
-.tx-page .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.tx-grid{display:grid;gap:var(--ome-card-gap);grid-template-columns:minmax(0,1fr)}
-@media (min-width:900px){.tx-grid{grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:start}}
-.tx-page .tabs{margin-bottom:var(--ome-sp-4)}
-.tx-page .kpi-value{font-size:var(--ome-fs-xl)}
-.tx-page .kpi-value small{font-size:var(--ome-fs-sm);font-weight:600;color:var(--ome-text-2);margin-left:4px}
-.tx-page .frow > .field{flex-basis:150px}
-.tx-page .field > label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.tx-page .field > label .badge{height:20px;padding:0 6px;font-size:var(--ome-fs-xs)}
-.tx-used{font-size:var(--ome-fs-xs);color:var(--ome-warn-ink)}
-.tx-used:empty{display:none}
-.tx-used.info{color:var(--ome-text-2)}
-.tx-page .kv .k.sub{padding-left:12px}
-.tx-page .kv .v.total{font-size:var(--ome-fs-md)}
-.tx-page .kv .sep{grid-column:1/-1;border-top:1px solid var(--ome-border);margin:2px 0}
-.tx-bar{height:8px;border-radius:var(--ome-radius-pill);background:var(--ome-surface-2);overflow:hidden}
-.tx-bar > span{display:block;height:100%;background:var(--ome-accent);border-radius:inherit}
-.tx-bar.full > span{background:var(--ome-warn)}
-.tx-meter{display:flex;flex-direction:column;gap:6px;font-size:var(--ome-fs-sm)}
-.tx-meter .row{justify-content:space-between}
-.tx-cats{display:flex;flex-direction:column;gap:8px}
-.tx-cat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
-.tx-cat select{grid-column:1/-1}
-.tx-cat .amt{font-variant-numeric:tabular-nums;font-weight:600}
-.tx-sim{display:flex;flex-direction:column;gap:12px}
-.tx-sim-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px) auto;gap:6px 10px;align-items:center;
-  padding-bottom:12px;border-bottom:1px solid var(--ome-border)}
-.tx-sim-row:last-child{border-bottom:0;padding-bottom:0}
-.tx-sim-row .nm{font-weight:600;font-size:var(--ome-fs-sm)}
-.tx-sim-row .meta{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
-.tx-sim-row input{width:100%}
-.tx-sim-row .gain{color:var(--ome-ok-ink);font-weight:600}
-.tx-page .table td.pick{font-weight:700}
-.tx-page .table tr.pick td{background:var(--ome-accent-soft)}
-.tx-page .field > .segmented{align-self:flex-start;max-width:100%}
-</style>
 </head>
-<body data-layout="tool">
-<main class="page tx-page">
-  <div class="page-head">
-    <h1 data-i18n="title">ภาษีเงินได้บุคคลธรรมดา</h1>
-    <div class="segmented" id="txYear" role="group" aria-label="ปีภาษี" data-i18n-attr="aria-label:yearAria"></div>
+<body data-layout="tool" data-tax>
+<main class="tx-page">
+  <h1 class="sr-only" data-i18n="title">ภาษีเงินได้บุคคลธรรมดา</h1>
+  <section class="tx-head" id="txHead">
+    <div class="tx-top">
+      <h2 id="txHeadLabel"></h2>
+      <select class="select" id="txYear" aria-label="ปีภาษี" data-i18n-attr="aria-label:yearAria"></select>
+    </div>
+    <output class="sr-only" id="txSay" aria-labelledby="txHeadLabel"></output>
+    <div class="tx-big" id="txBig" aria-hidden="true"></div>
+    <div class="tx-steps" id="txSteps" role="img"></div>
+    <div class="tx-due" id="txDue"></div>
+  </section>
+
+  <div class="tabs" role="tablist" id="txTabs">
+    <button class="tab" role="tab" type="button" data-tab="calc" aria-selected="true" data-i18n="tabCalc">ทั้งปี</button>
+    <button class="tab" role="tab" type="button" data-tab="net" aria-selected="false" data-i18n="tabNet">เงินเดือน</button>
+    <button class="tab" role="tab" type="button" data-tab="biz" aria-selected="false" data-i18n="tabBiz">VAT/หักภาษี</button>
   </div>
 
-  <div class="stack">
-    <div class="kpi-grid" id="txKpi"></div>
+  <div class="tx-sheet">
     <div id="txAlerts" class="stack" hidden></div>
-  </div>
 
-  <div class="tabs" role="tablist" id="txTabs" style="margin-top:var(--ome-sp-4)">
-    <button class="tab" role="tab" type="button" data-tab="calc" aria-selected="true" data-i18n="tabCalc">รายได้และลดหย่อน</button>
-    <button class="tab" role="tab" type="button" data-tab="sim" aria-selected="false" data-i18n="tabSim">ถ้าซื้อเพิ่ม</button>
-    <button class="tab" role="tab" type="button" data-tab="net" aria-selected="false" data-i18n="tabNet">เงินเดือนสุทธิ</button>
-    <button class="tab" role="tab" type="button" data-tab="biz" aria-selected="false" data-i18n="tabBiz">VAT / หัก ณ ที่จ่าย</button>
-  </div>
-
-  <section class="tx-grid" data-panel="calc" role="tabpanel">
-    <div class="stack" id="txForm">
-      <div class="card">
-        <div class="card-head">
-          <h2 data-i18n="cardIncome">เงินได้</h2>
-          <div class="segmented" id="txProj" role="group">
-            <button type="button" data-proj="0" data-i18n="projRecorded">ที่บันทึก</button>
-            <button type="button" data-proj="1" data-i18n="projYear">ทั้งปี (ประมาณ)</button>
-          </div>
-        </div>
-        <div class="frow" data-fields="salary,service,other,withheld"></div>
-        <details class="disclosure" id="txCatBox">
-          <summary data-i18n="catTitle">หมวดรายได้ใน budget</summary>
-          <div class="disclosure-body"><div class="tx-cats" id="txCats"></div></div>
-        </details>
+    <section data-panel="calc" role="tabpanel">
+      <div class="tx-form" id="txForm">
+        <details class="disclosure" name="tx-line" data-line="income"><summary><span class="tx-no" aria-hidden="true">1</span><span class="tx-lb" data-i18n="lnIncome">เงินได้ทั้งปี</span><span class="tx-cells" data-cells="income"></span><svg class="tx-chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 6.5l5 5 5-5"/></svg></summary>
+          <div class="disclosure-body">
+            <div class="tx-opts mid" id="txProj" role="group" aria-label="เงินได้" data-i18n-attr="aria-label:cardIncome">
+              <button class="btn" type="button" data-proj="0" data-i18n="projRecorded">ที่บันทึก</button>
+              <button class="btn" type="button" data-proj="1" data-i18n="projYear">ทั้งปี (ประมาณ)</button>
+            </div>
+            <div class="tx-fields" data-fields="salary,service,other"></div>
+            <div class="tx-sub"><h3 data-i18n="catTitle">หมวดรายได้ใน budget</h3><div class="tx-cats" id="txCats"></div></div>
+          </div></details>
+        <div class="tx-row"><span class="tx-no" aria-hidden="true">2</span><span class="tx-lb" data-i18n="lnExp">หัก ค่าใช้จ่าย</span><span class="tx-cells" data-cells="expenses"></span><svg class="tx-chev none" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 6.5l5 5 5-5"/></svg></div>
+        <details class="disclosure" name="tx-line" data-line="family"><summary><span class="tx-no" aria-hidden="true">3</span><span class="tx-lb" data-i18n="lnFamily">หัก ครอบครัว</span><span class="tx-cells" data-cells="family"></span><svg class="tx-chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 6.5l5 5 5-5"/></svg></summary>
+          <div class="disclosure-body"><div class="tx-fields" data-fields="spouse,children,children2561,parents,disabled,prenatal,socialSecurity"></div></div></details>
+        <details class="disclosure" name="tx-line" data-line="insurance"><summary><span class="tx-no" aria-hidden="true">4</span><span class="tx-lb" data-i18n="lnIns">หัก ประกัน</span><span class="tx-cells" data-cells="insurance"></span><svg class="tx-chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 6.5l5 5 5-5"/></svg></summary>
+          <div class="disclosure-body"><div class="tx-fields" data-fields="lifeIns,healthIns,parentsHealth,spouseLife,annuity"></div></div></details>
+        <details class="disclosure" name="tx-line" data-line="retire"><summary><span class="tx-no" aria-hidden="true">5</span><span class="tx-lb" data-i18n="lnRetire">หัก เกษียณ</span><span class="tx-cells" data-cells="retire"></span><svg class="tx-chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 6.5l5 5 5-5"/></svg></summary>
+          <div class="disclosure-body"><div class="tx-fields" data-fields="pvd,gpf,nsf,rmf,ssf"></div><div class="tx-meter" id="txRetire"></div></div></details>
+        <details class="disclosure" name="tx-line" data-line="invest"><summary><span class="tx-no" aria-hidden="true">6</span><span class="tx-lb" data-i18n="lnEsg">หัก ThaiESG</span><span class="tx-cells" data-cells="invest"></span><svg class="tx-chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 6.5l5 5 5-5"/></svg></summary>
+          <div class="disclosure-body"><div class="tx-fields" data-fields="thaiEsg,thaiEsgxNew,thaiEsgxLtf"></div></div></details>
+        <details class="disclosure" name="tx-line" data-line="other"><summary><span class="tx-no" aria-hidden="true">7</span><span class="tx-lb" data-i18n="lnOther">หัก บ้านและอื่นๆ</span><span class="tx-cells" data-cells="other"></span><svg class="tx-chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 6.5l5 5 5-5"/></svg></summary>
+          <div class="disclosure-body"><div class="tx-fields" data-fields="homeLoan,homeBuild,eReceipt,eReceiptOtop,politic"></div></div></details>
+        <details class="disclosure" name="tx-line" data-line="donation"><summary><span class="tx-no" aria-hidden="true">8</span><span class="tx-lb" data-i18n="lnDonate">หัก เงินบริจาค</span><span class="tx-cells" data-cells="donation"></span><svg class="tx-chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 6.5l5 5 5-5"/></svg></summary>
+          <div class="disclosure-body"><div class="tx-fields" data-fields="donationEdu,donation"></div></div></details>
+        <div class="tx-row total"><span class="tx-no" aria-hidden="true">9</span><span class="tx-lb" data-i18n="sNet">เงินได้สุทธิ</span><span class="tx-cells" data-cells="net"></span><svg class="tx-chev none" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 6.5l5 5 5-5"/></svg></div>
+        <details class="disclosure" name="tx-line" data-line="tax"><summary><span class="tx-no" aria-hidden="true">10</span><span class="tx-lb" data-i18n="lnTax">ภาษีทั้งปี</span><span class="tx-cells" data-cells="tax"></span><svg class="tx-chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 6.5l5 5 5-5"/></svg></summary>
+          <div class="disclosure-body wide"><div class="kv" id="txTaxKv"></div><div class="table-wrap tx-sub"><table class="table right" id="txBrackets"></table></div></div></details>
+        <details class="disclosure" name="tx-line" data-line="withheld"><summary><span class="tx-no" aria-hidden="true">11</span><span class="tx-lb" data-i18n="lnWithheld">ถูกหักไปแล้ว</span><span class="tx-cells" data-cells="withheld"></span><svg class="tx-chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 6.5l5 5 5-5"/></svg></summary>
+          <div class="disclosure-body"><div class="tx-fields" data-fields="withheld"></div></div></details>
       </div>
-      <div class="card"><h2 data-i18n="cardFamily">ส่วนตัวและครอบครัว</h2><div class="frow" data-fields="spouse,children,children2561,parents,disabled,prenatal,socialSecurity"></div></div>
-      <div class="card"><h2 data-i18n="cardInsurance">ประกัน</h2><div class="frow" data-fields="lifeIns,healthIns,parentsHealth,spouseLife,annuity"></div></div>
-      <div class="card"><h2 data-i18n="cardFunds">กองทุนและการออม</h2><div class="frow" data-fields="pvd,gpf,nsf,rmf,ssf,thaiEsg,thaiEsgxNew,thaiEsgxLtf"></div></div>
-      <div class="card"><h2 data-i18n="cardOther">อื่นๆ และเงินบริจาค</h2><div class="frow" data-fields="homeLoan,homeBuild,eReceipt,eReceiptOtop,politic,donationEdu,donation"></div></div>
-    </div>
-    <div class="stack">
-      <div class="card"><h2 data-i18n="cardSummary">สรุปการคำนวณ</h2><div class="kv" id="txSummary"></div></div>
-      <div class="card"><h2 data-i18n="cardRetire">กลุ่มเกษียณ</h2><div class="tx-meter" id="txRetire"></div></div>
-      <div class="card"><h2 data-i18n="cardBrackets">ขั้นภาษี</h2><div class="table-wrap"><table class="table right" id="txBrackets"></table></div></div>
-    </div>
-  </section>
-
-  <section class="tx-grid" data-panel="sim" role="tabpanel" hidden>
-    <div class="card">
-      <div class="card-head">
-        <h2 data-i18n="cardSim">ซื้อเพิ่มก่อนสิ้นปี</h2>
-        <div class="row" style="gap:8px">
-          <span class="badge info" id="txDaysLeft" hidden></span>
-          <button class="btn sm ghost" type="button" id="txSimClear" data-i18n="btnClear">ล้าง</button>
-        </div>
+      <div class="tx-form">
+        <details class="disclosure" id="txSimBox"><summary><span class="tx-lb" data-i18n="cardSim">ถ้าซื้อเพิ่มก่อนสิ้นปี</span><span class="tx-gain" id="txSimHead"></span><svg class="tx-chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 6.5l5 5 5-5"/></svg></summary>
+          <div class="disclosure-body wide">
+            <div class="tx-sim-top"><span id="txDaysLeft"></span><button class="btn sm ghost" type="button" id="txSimClear" data-i18n="btnClear">ล้าง</button></div>
+            <div id="txSim"></div>
+            <div class="kv" id="txSimKv"></div>
+          </div></details>
       </div>
-      <div class="tx-sim" id="txSim"></div>
-    </div>
-    <div class="stack">
-      <div class="kpi-grid" id="txSimKpi"></div>
-      <div class="card"><div class="kv" id="txSimKv"></div></div>
-    </div>
-  </section>
+    </section>
 
-  <section class="tx-grid" data-panel="net" role="tabpanel" hidden>
-    <div class="card" id="txnForm">
-      <h2 data-i18n="cardSalary">เงินเดือน</h2>
-      <div class="field"><label for="txn_salary"><span data-i18n="n_salary">เงินเดือนต่อเดือน</span></label>
-        <input id="txn_salary" type="number" min="0" step="any" inputmode="decimal"></div>
-      <div class="field"><label data-i18n="n_sso">ประกันสังคม ม.33</label>
-        <div class="segmented" id="txnSso" role="group" aria-label="ประกันสังคม ม.33" data-i18n-attr="aria-label:n_sso">
-          <button type="button" data-sso="1" data-i18n="ssoOn">หัก</button>
-          <button type="button" data-sso="0" data-i18n="ssoOff">ไม่หัก</button>
-        </div></div>
-      <div class="field"><label data-i18n="n_ded">ลดหย่อนที่ใช้คิดภาษี</label>
-        <div class="segmented" id="txnDed" role="group" aria-label="ลดหย่อนที่ใช้คิดภาษี" data-i18n-attr="aria-label:n_ded">
-          <button type="button" data-ded="filled" data-i18n="dedFilled">ตามที่กรอก</button>
-          <button type="button" data-ded="basic" data-i18n="dedBasic">ส่วนตัวเท่านั้น</button>
-        </div></div>
-    </div>
-    <div class="card"><h2 data-i18n="cardSummary">สรุปการคำนวณ</h2><div class="kv" id="txnKv"></div></div>
-  </section>
+    <section data-panel="net" role="tabpanel" hidden>
+      <div class="tx-form" id="txnForm">
+        <div class="tx-row ask"><span class="tx-no" aria-hidden="true">1</span><label class="tx-lb" for="txn_salary" data-i18n="cardSalary">เงินเดือน</label><input class="input" id="txn_salary" type="text" inputmode="decimal" autocomplete="off" data-num></div>
+        <div><div class="tx-row"><span class="tx-no" aria-hidden="true">2</span><span class="tx-lb" data-i18n="lnSso">หัก ประกันสังคม</span><span class="tx-cells" data-cells="nSso"></span></div>
+          <label class="tx-tg"><input type="checkbox" id="txnSso"><span data-i18n="ssoOn">เป็นผู้ประกันตน ม.33</span></label></div>
+        <div><div class="tx-row"><span class="tx-no" aria-hidden="true">3</span><span class="tx-lb" data-i18n="nTax">ภาษี (ประมาณ)</span><span class="tx-cells" data-cells="nTax"></span></div>
+          <label class="tx-tg"><input type="checkbox" id="txnDed"><span data-i18n="dedFilled">ใช้ลดหย่อนที่กรอกไว้</span></label></div>
+        <div class="tx-row total"><span class="tx-no" aria-hidden="true">4</span><span class="tx-lb" data-i18n="nYear">ได้จริงทั้งปี</span><span class="tx-cells" data-cells="nYear"></span></div>
+      </div>
+    </section>
 
-  <section class="tx-grid" data-panel="biz" role="tabpanel" hidden>
-    <div class="card" id="txbForm">
-      <h2 data-i18n="cardBiz">รายการจ่าย</h2>
-      <div class="field"><label for="txb_amount" data-i18n="b_amount">ยอดเงิน</label>
-        <input id="txb_amount" data-biz="amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></div>
-      <div class="field"><label data-i18n="b_vat">VAT ของยอดนี้</label>
-        <div class="segmented" id="txbVat" role="group" aria-label="VAT ของยอดนี้" data-i18n-attr="aria-label:b_vat">
-          <button type="button" data-vat="add" data-i18n="vatAdd">ก่อน VAT</button>
-          <button type="button" data-vat="incl" data-i18n="vatIncl">รวม VAT</button>
-          <button type="button" data-vat="none" data-i18n="vatNone">ไม่มี VAT</button>
-        </div></div>
-      <div class="field"><label for="txb_type" data-i18n="b_type">ประเภทเงินได้</label><select id="txb_type" data-biz="type"></select></div>
-      <div class="field"><label data-i18n="b_ewht">วิธีนำส่งภาษีหัก ณ ที่จ่าย</label>
-        <div class="segmented" id="txbEwht" role="group" aria-label="วิธีนำส่งภาษีหัก ณ ที่จ่าย" data-i18n-attr="aria-label:b_ewht">
-          <button type="button" data-ewht="0" data-i18n="ewhtNo">ปกติ</button>
-          <button type="button" data-ewht="1">e-Withholding Tax</button>
-        </div></div>
-      <div class="frow">
-        <div class="field"><label for="txb_contract" data-i18n="b_contract">มูลค่าสัญญาก่อน VAT</label>
-          <input id="txb_contract" data-biz="contract" type="number" min="0" step="any" inputmode="decimal"></div>
+    <section data-panel="biz" role="tabpanel" hidden>
+      <div class="tx-form">
+        <div class="tx-row ask"><span class="tx-no" aria-hidden="true">1</span><label class="tx-lb" for="txb_amount" data-i18n="b_amount">ยอดเงิน</label><input class="input" id="txb_amount" data-biz="amount" type="text" inputmode="decimal" autocomplete="off" data-num placeholder="0"></div>
+        <div class="tx-row"><span class="tx-no" aria-hidden="true">2</span><span class="tx-lb" data-i18n="bBase">ยอดก่อน VAT</span><span class="tx-cells" data-cells="bBase"></span></div>
+        <div class="tx-row"><span class="tx-no" aria-hidden="true">3</span><span class="tx-lb" id="txbVatLb"></span><span class="tx-cells" data-cells="bVat"></span></div>
+        <div><div class="tx-row"><span class="tx-no" aria-hidden="true">4</span><span class="tx-lb" id="txbWhtLb"></span><span class="tx-cells" data-cells="bWht"></span></div>
+          <label class="tx-tg" id="txbEwhtBox"><input type="checkbox" id="txbEwht"><span data-i18n="ewhtOn">จ่ายผ่าน e-Withholding</span></label></div>
+      </div>
+      <h3 id="txbVatH" data-i18n="b_vat">VAT ของยอดนี้</h3>
+      <div class="tx-opts three" id="txbVat" role="group" aria-labelledby="txbVatH">
+        <button class="btn" type="button" data-vat="add" data-i18n="vatAdd">ยังไม่รวม</button>
+        <button class="btn" type="button" data-vat="incl" data-i18n="vatIncl">รวมแล้ว</button>
+        <button class="btn" type="button" data-vat="none" data-i18n="vatNone">ไม่มี</button>
+      </div>
+      <h3 id="txbTypeH" data-i18n="b_type">จ่ายค่าอะไร</h3>
+      <div class="tx-opts" id="txbType" role="group" aria-labelledby="txbTypeH"></div>
+      <div class="tx-two">
         <div class="field"><label for="txb_date" data-i18n="b_date">วันที่จ่าย</label><input id="txb_date" type="date"></div>
+        <div class="field"><label for="txb_contract" data-i18n="b_contract">มูลค่าสัญญาก่อน VAT</label><input id="txb_contract" data-biz="contract" type="text" inputmode="decimal" autocomplete="off" data-num></div>
       </div>
-    </div>
-    <div class="card"><h2 data-i18n="cardSummary">สรุปการคำนวณ</h2><div class="kv" id="txbKv"></div></div>
-  </section>
+    </section>
+  </div>
 </main>
 
 <script src="tax-calc.js"></script>

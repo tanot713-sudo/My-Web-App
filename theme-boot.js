@@ -20,7 +20,8 @@
   var BAR = {
     teal: ['#F0F1F3', '#0C0F15', '#14171E'], blue: ['#E9EEF8', '#0D1320', '#111724'], violet: ['#F0EFF8', '#100E1C', '#171624'],
     orange: ['#F4EEE4', '#15100A', '#1C1610'], graphite: ['#EEEFF2', '#0C0C0E', '#161719'], olive: ['#EEF0E8', '#0E100A', '#151811'], plum: ['#F3EEF1', '#120C10', '#1C1519'],
-    invest: ['#0B1220', '#0B1220', '#0B1220'] // หน้าลงทุน: แถบบนเป็นสีปก (--iv-cover) ไม่ตามสีเน้น
+    invest: ['#0B1220', '#0B1220', '#0B1220'], // หน้าลงทุน: แถบบนเป็นสีปก (--iv-cover) ไม่ตามสีเน้น
+    tax: ['#0B4A40', '#07302A', '#07302A'] // tax.html: แถบบนต่อเนื่องกับแผงเขียว (--tx-p1 ใน tax-theme.css)
   };
   var BG_LEVELS = ['off', 'soft', 'mid', 'strong'];
   var SIZES = ['small', 'normal', 'large'];
@@ -107,7 +108,7 @@
   }
 
   function setBarColor(accent, theme) {
-    var color = BAR[bgGroup() === 'invest' ? 'invest' : accent][theme !== 'dark' ? 0 : document.documentElement.hasAttribute('data-night') ? 2 : 1];
+    var color = BAR[bgGroup() === 'invest' ? 'invest' : pageName(location.pathname) === 'tax' ? 'tax' : accent][theme !== 'dark' ? 0 : document.documentElement.hasAttribute('data-night') ? 2 : 1];
     var metas = document.querySelectorAll('meta[name="theme-color"]');
     if (!metas.length) {
       var m = document.createElement('meta');

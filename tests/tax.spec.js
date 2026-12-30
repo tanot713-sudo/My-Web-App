@@ -226,7 +226,7 @@ test.describe('สูตร: เงินเดือนสุทธิ', () => 
   test('50,000/เดือน ปี 2569 → ประกันสังคม 875 ภาษี 1,704.17 เหลือ 47,420.83', () => {
     // 600,000 − 100,000 − 60,000 − 10,500 = 429,500 → 7,500 + 12,950 = 20,450 ต่อปี ÷ 12
     const r = T.netPay(R69, SSO(), { monthly: 50000, date: '2026-06-30' });
-    expect(r).toEqual({ monthly: 50000, ssoBase: 17500, sso: 875, ssoYear: 10500, taxYear: 20450, tax: 1704.17, net: 47420.83 });
+    expect(r).toEqual({ monthly: 50000, ssoBase: 17500, sso: 875, ssoYear: 10500, taxYear: 20450, tax: 1704.17, net: 47420.83, netYear: 569050 });
   });
   test('ไม่อยู่ใน ม.33 → ไม่หักและไม่ลดหย่อนประกันสังคม', () => {
     // 440,000 → 7,500 + 14,000 = 21,500
@@ -314,11 +314,11 @@ test.describe('หน้า tax.html', () => {
     const errors = await prepare(page);
     await page.addInitScript(seed, null);
     await page.goto('/tax.html', { waitUntil: 'load' });
-    await page.waitForSelector('#txKpi .kpi');
+    await expect(page.locator('#txSay')).toContainText('฿');
 
-    await expect(page.locator('#txYear [aria-pressed="true"]')).toContainText('2569');
+    await expect(page.locator('#txYear')).toHaveValue('2569');
     await expect(page.locator('#tx_salary')).toHaveAttribute('placeholder', '720,000');
-    await expect(page.locator('[data-src="salary"]')).toBeVisible();
+    await expect(page.locator('[data-src="salary"]')).toHaveText('budget');
     await expect(page.locator('#tx_lifeIns')).toHaveAttribute('placeholder', '30,000');
     await expect(page.locator('#tx_rmf')).toHaveAttribute('placeholder', '50,000');
     await expect(page.locator('#tx_thaiEsg')).toHaveAttribute('placeholder', '60,000');
@@ -326,13 +326,17 @@ test.describe('หน้า tax.html', () => {
     await expect(page.locator('#tx_eReceipt')).toHaveCount(0);
     await expect(page.locator('[data-used="annuity"]')).toContainText('52,000');
 
+    const open = (k) => page.click(`[data-line="${k}"] > summary`);
+    await open('family');
     await page.fill('#tx_socialSecurity', '9000');
-    await expect(page.locator('#txKpi .kpi').first()).toContainText('6,150');
+    await expect(page.locator('#txSay')).toHaveText('฿6,150');
+    await expect(page.locator('#txHeadLabel')).toHaveText('ภาษีที่ต้องเสีย');
 
     // หมวด "รายได้อื่นๆ" → 40(8): +20,000 − 60% = +8,000 สุทธิ → +400
-    await page.locator('#txCatBox summary').click();
+    await open('income');
+    await expect(page.locator('#tx_socialSecurity')).toBeHidden(); // กางทีละแถว
     await page.selectOption('[data-cat="cat-other-income"]', 'other');
-    await expect(page.locator('#txKpi .kpi').first()).toContainText('6,550');
+    await expect(page.locator('#txSay')).toHaveText('฿6,550');
     await page.selectOption('[data-cat="cat-other-income"]', 'none');
 
     // ทั้งปี (ประมาณ): 80,000 × 12
@@ -346,17 +350,20 @@ test.describe('หน้า tax.html', () => {
     await page.fill('#tx_salary', '');
     await expect(page.locator('[data-src="salary"]')).toBeVisible();
 
+    await open('withheld');
     await page.fill('#tx_withheld', '30000');
-    await expect(page.locator('#txKpi')).toContainText('23,850');
+    await expect(page.locator('#txHeadLabel')).toHaveText('ได้เงินคืน');
+    await expect(page.locator('#txSay')).toHaveText('฿23,850');
 
     // ถ้าซื้อเพิ่ม
-    await page.click('[data-tab="sim"]');
+    await page.click('#txSimBox > summary');
     const rmfRow = page.locator('[data-sim-row="rmf"]');
     await expect(rmfRow).toContainText('166,000');
     await expect(rmfRow).toContainText('123,000');
     await rmfRow.locator('[data-fill]').click();
-    await expect(page.locator('#txs_rmf')).toHaveValue('123000');
-    await expect(page.locator('#txSimKpi')).toContainText('6,150');
+    await expect(page.locator('#txs_rmf')).toHaveValue('123,000');
+    await expect(page.locator('#txSimKv')).toContainText('6,150');
+    await expect(page.locator('#txSimHead')).toContainText('6,150');
     await expect(page.locator('#txDaysLeft')).toContainText('91');
 
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:tax:years') || '{}'));
@@ -364,17 +371,18 @@ test.describe('หน้า tax.html', () => {
     expect(stored['2569'].sim).toEqual({ rmf: '123000' });
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:tax:catmap') || '{}'))).toEqual({ 'cat-other-income': 'none' });
 
-    await page.reload({ waitUntil: 'load' });
-    await expect(page.locator('[data-panel="sim"]')).toBeVisible();
-    await expect(page.locator('#txs_rmf')).toHaveValue('123000');
+    await page.goto('/tax.html#sim', { waitUntil: 'load' }); // ลิงก์จาก invest-fund.html
+    await expect(page.locator('#txs_rmf')).toBeVisible();
+    await expect(page.locator('#txs_rmf')).toHaveValue('123,000');
 
     // ปี 2568: ข้อมูลของปีนั้น (เงินเดือน ธ.ค. 2025, RMF 2025) + ช่อง e-Receipt กลับมา
-    await page.click('#txYear [data-year="2568"]');
-    await page.click('[data-tab="calc"]');
+    await page.selectOption('#txYear', '2568');
     await expect(page.locator('#tx_salary')).toHaveAttribute('placeholder', '70,000');
     await expect(page.locator('#tx_rmf')).toHaveAttribute('placeholder', '99,999');
+    await open('other');
     await expect(page.locator('#tx_eReceipt')).toBeVisible();
     await expect(page.locator('#tx_socialSecurity')).toHaveValue('');
+    await open('income');
     await expect(page.locator('#txProj')).toBeHidden();
 
     expect(errors).toEqual([]);
@@ -399,14 +407,18 @@ test.describe('หน้า tax.html', () => {
     await page.goto('/tax.html', { waitUntil: 'load' });
     const f = page.locator('#tx_socialSecurity'), src = page.locator('[data-src="socialSecurity"]');
     await expect(f).toHaveAttribute('placeholder', '7,875'); // 9 เดือน × 875
-    await expect(src).toBeVisible();
+    await expect(src).toHaveText('เงินเดือน');
+    const open = (k) => page.click(`[data-line="${k}"] > summary`);
+    await open('income');
     await page.click('#txProj [data-proj="1"]');
     await expect(f).toHaveAttribute('placeholder', '10,500');
     await page.click('#txProj [data-proj="0"]');
     await page.fill('#tx_salary', '120000'); // 10,000/เดือน
     await expect(f).toHaveAttribute('placeholder', '6,000');
+    await open('family');
     await f.fill('0');
     await expect(src).toBeHidden();
+    await open('income');
     await page.fill('#tx_salary', '600000');
     await page.click('[data-tab="net"]');
     await page.fill('#txn_salary', '30000');
@@ -423,17 +435,19 @@ test.describe('หน้า tax.html', () => {
     await page.goto('/tax.html#net', { waitUntil: 'load' });
     await expect(page.locator('#txn_salary')).toHaveAttribute('placeholder', '80,000');
     await page.fill('#txn_salary', '50000');
-    await page.click('#txnDed [data-ded="basic"]');
-    await expect(page.locator('#txKpi')).toContainText('47,420.83');
-    await expect(page.locator('#txKpi')).toContainText('1,704.17');
-    await page.click('#txnSso [data-sso="0"]');
-    await expect(page.locator('#txKpi')).toContainText('48,208.33');
+    await page.uncheck('#txnDed');
+    await expect(page.locator('#txSay')).toContainText('47,420.83');
+    await expect(page.locator('[data-cells="nTax"]')).toContainText('฿1,704.17');
+    await expect(page.locator('[data-cells="nYear"]')).toContainText('฿569,050');
+    await page.uncheck('#txnSso');
+    await expect(page.locator('#txSay')).toContainText('48,208.33');
     await page.click('[data-tab="calc"]');
     await expect(page.locator('#tx_socialSecurity')).toHaveAttribute('placeholder', '0');
     await page.click('[data-tab="net"]');
     await page.reload({ waitUntil: 'load' });
-    await expect(page.locator('#txn_salary')).toHaveValue('50000');
-    await expect(page.locator('#txKpi')).toContainText('48,208.33');
+    await expect(page.locator('#txn_salary')).toHaveValue('50,000');
+    await expect(page.locator('#txnSso')).not.toBeChecked();
+    await expect(page.locator('#txSay')).toContainText('48,208.33');
     expect(errors).toEqual([]);
   });
 
@@ -442,16 +456,16 @@ test.describe('หน้า tax.html', () => {
     await page.goto('/tax.html#biz', { waitUntil: 'load' });
     await expect(page.locator('#txb_date')).toHaveValue('2026-10-01');
     await page.fill('#txb_amount', '10000');
-    await page.selectOption('#txb_type', 'service');
-    await expect(page.locator('#txKpi')).toContainText('10,400');
-    await page.click('#txbEwht [data-ewht="1"]');
-    await expect(page.locator('#txKpi')).toContainText('10,600');
+    await page.click('#txbType [data-type="service"]');
+    await expect(page.locator('#txSay')).toContainText('10,400');
+    await page.check('#txbEwht');
+    await expect(page.locator('#txSay')).toContainText('10,600');
     await expect(page.locator('#txAlerts')).toBeHidden();
     await page.fill('#txb_date', '2028-01-01');
     await expect(page.locator('#txAlerts .callout')).toHaveCount(2);
-    await expect(page.locator('#txKpi')).toContainText('10,700'); // VAT 10% − หัก 3%
+    await expect(page.locator('#txSay')).toContainText('10,700'); // VAT 10% − หัก 3%
     await page.reload({ waitUntil: 'load' });
-    await expect(page.locator('#txb_amount')).toHaveValue('10000');
+    await expect(page.locator('#txb_amount')).toHaveValue('10,000');
     await expect(page.locator('#txb_date')).toHaveValue('2026-10-01');
     expect(errors).toEqual([]);
   });
@@ -461,11 +475,11 @@ test.describe('หน้า tax.html', () => {
     await page.route(/tax-rules\/(sso|biz-2569)\.json/, (r) => r.fulfill({ status: 404, body: '' }));
     await page.addInitScript(seed, null);
     await page.goto('/tax.html', { waitUntil: 'load' });
-    await expect(page.locator('#txKpi .kpi').first()).toContainText('฿');
+    await expect(page.locator('#txSay')).toContainText('฿');
     for (const tab of ['net', 'biz']) {
       await page.click(`[data-tab="${tab}"]`);
       await expect(page.locator('#txAlerts .callout.err')).toBeVisible();
-      await expect(page.locator('#txKpi .kpi')).toHaveCount(0);
+      await expect(page.locator('#txSay')).toHaveText('฿0');
     }
   });
 
@@ -474,14 +488,84 @@ test.describe('หน้า tax.html', () => {
     await page.addInitScript(seed, { 'ome:lang': 'en' });
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto('/tax.html', { waitUntil: 'load' });
-    await page.waitForSelector('#txKpi .kpi');
+    await expect(page.locator('#txSay')).toContainText('฿');
     await expect(page.locator('h1')).toHaveText('Personal Income Tax');
-    for (const tab of ['calc', 'sim', 'net', 'biz']) {
+    for (const tab of ['calc', 'net', 'biz']) {
       await page.click(`[data-tab="${tab}"]`);
       await expect(page.locator(`[data-panel="${tab}"]`)).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `overflow on ${tab}`).toBeLessThanOrEqual(1);
     }
     expect(errors).toEqual([]);
+  });
+
+  test('วงล้อ: เลขที่เห็นตรงกับยอด · หลักเกิน 7 เพิ่มช่องไม่ล้นจอ · สตางค์', async ({ page }) => {
+    const errors = await prepare(page);
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto('/tax.html#biz', { waitUntil: 'load' });
+    const shown = () => page.evaluate(() => [...document.querySelectorAll('#txBig .c:not(.nil)')].map((c) => {
+      const top = c.getBoundingClientRect().top; // เลขที่ตรงช่อง = span ที่ขอบบนเท่าช่อง
+      return [...c.querySelectorAll('.reel span')].find((s) => Math.abs(s.getBoundingClientRect().top - top) < 2)?.textContent ?? '?';
+    }).join('') + document.querySelector('.tx-dec').textContent);
+    for (const [v, want] of [['10000', '10700.00'], ['123456.78', '132098.75'], ['98765432.1', '105679012.35'], ['5', '5.35']]) {
+      await page.fill('#txb_amount', v);
+      await expect.poll(shown, { message: v }).toBe(want);
+      expect(await page.evaluate(() => { const b = document.querySelector('.tx-dec').getBoundingClientRect(); return b.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }), v).toBe(true);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('หลักหน่วยของช่องกรอกตรงกับช่องเลขทุกแถว', async ({ page }) => {
+    await prepare(page);
+    await page.addInitScript(seed, null);
+    for (const width of [360, 390, 1200]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const [hash, input, cell] of [['net', '#txn_salary', 'nSso'], ['biz', '#txb_amount', 'bBase'], ['calc', '#tx_rmf', 'retire']]) {
+        await page.goto('/index.html'); await page.goto('/tax.html#' + hash, { waitUntil: 'load' });
+        await expect(page.locator('#txSay')).toContainText('฿');
+        if (hash === 'calc') await page.click('[data-line="retire"] > summary');
+        await page.fill(input, '50000');
+        await page.evaluate(() => document.fonts.ready);
+        const gap = await page.evaluate(([i, c]) => {
+          const el = document.querySelector(i), cs = getComputedStyle(el), r = el.getBoundingClientRect();
+          const cv = document.createElement('canvas').getContext('2d'); cv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+          const unit = r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight) - cv.measureText('0').width / 2;
+          const u = [...document.querySelectorAll('[data-cells="' + c + '"] > .grp .c')].pop().getBoundingClientRect();
+          return Math.abs(unit - (u.left + u.width / 2));
+        }, [input, cell]);
+        expect(gap, `${hash} ${width}`).toBeLessThan(2);
+      }
+    }
+  });
+
+  test('ปุ่มเติมเต็มสิทธิ RMF แล้วคืนค่าที่พิมพ์ไว้เดิมได้', async ({ page }) => {
+    await prepare(page);
+    await page.addInitScript(seed, null);
+    await page.goto('/tax.html', { waitUntil: 'load' });
+    await page.click('[data-line="retire"] > summary');
+    await page.fill('#tx_rmf', '70000');
+    const b = page.locator('[data-max="rmf"]'), v = () => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:tax:years') || '{}')['2569'].v);
+    await expect(b).toHaveText('เติมเต็มสิทธิ 216,000'); // 30% ของ 720,000
+    await b.click();
+    await expect(page.locator('#tx_rmf')).toHaveValue('216,000');
+    await expect(b).toHaveText('คืนค่าเดิม 70,000');
+    await b.click();
+    await expect(page.locator('#tx_rmf')).toHaveValue('70,000');
+    expect(await v()).toEqual({ rmf: '70000' });
+    await page.fill('#tx_rmf', '');
+    await b.click();
+    await b.click(); // ไม่เคยพิมพ์ = กลับไปใช้ค่าที่ดึงมา ไม่ค้างเป็นค่าที่พิมพ์
+    expect(await v()).toEqual({});
+  });
+
+  test('ช่องจำนวนเงิน: พิมพ์/วางมีจุลภาคหรือตัวอักษรได้ เก็บเป็นตัวเลขดิบ', async ({ page }) => {
+    await prepare(page);
+    await page.goto('/tax.html', { waitUntil: 'load' });
+    await expect(page.locator('#tx_salary')).toBeVisible(); // ยังไม่มีเงินได้ = แถวแรกกางไว้
+    await page.fill('#tx_salary', '฿1,234,567.50');
+    await expect(page.locator('[data-cells="income"]')).toContainText('฿1,234,567.50');
+    await page.locator('#tx_salary').blur();
+    await expect(page.locator('#tx_salary')).toHaveValue('1,234,567.5');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:tax:years') || '{}')['2569'].v.salary)).toBe('1234567.50');
   });
 });

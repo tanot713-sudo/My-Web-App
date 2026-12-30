@@ -341,7 +341,7 @@
   function mobileClip(opts) {
     var bad = [];
     textElements(opts).forEach(function (el) {
-      if (el.matches('input,select,textarea')) return;
+      if (el.matches('input,select,textarea,.sr-only')) return; // .sr-only = ข้อความสำหรับโปรแกรมอ่านจอ ตั้งใจให้มองไม่เห็น
       var cs = getComputedStyle(el);
       if (cs.display === 'inline') return;
       var clipX = SCROLL_OV.test(cs.overflowX) && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll' && el.scrollWidth > el.clientWidth + 1;
