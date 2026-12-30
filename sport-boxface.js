@@ -27,7 +27,7 @@ export function boxHead(g, bone) {
   q.setIndex(I0.concat(Array.from(F.xi, (i) => i + n)));
   const base = normals(P0, I0, id, key.size), was = normals(G0, I0, id, key.size), pos = [], nor = [], A = q.attributes, v = new T.Vector3(); A.position.array.set(P0);
   const sum = new Float32Array(key.size), cnt = new Uint16Array(key.size), len = (i) => v.fromBufferAttribute(A.normal, i).length() || 1, st = T.MathUtils.smoothstep; for (let i = 0; i < n; i++) { sum[id[i]] += len(i); cnt[id[i]]++; }
-  for (let i = 0; i < n; i++) if (!old[i]) { const k = st(P0[i * 3 + 2], .04, .07) * st(P0[i * 3 + 1], .56, .575), l = len(i), o = (c) => [v.x, v.y, v.z][c] / l * (1 - k) + (base[i * 3 + c] - was[i * 3 + c]) * (1 - k) + base[i * 3 + c] * k, [x, y, z] = [o(0), o(1), o(2)]; v.set(x, y, z).normalize().multiplyScalar(l + (1 + (sum[id[i]] / cnt[id[i]] - 1) * .35 - l) * k); A.normal.setXYZ(i, v.x, v.y, v.z); } // ด้านหน้าเชื่อมทิศผิวข้ามรอยต่อลาย · ความยาว = ค่าหลุมเงา (vCave)
+  for (let i = 0; i < n; i++) if (!old[i]) { const k = st(P0[i * 3 + 2], -.03, .01) * st(P0[i * 3 + 1], .53, .555), l = len(i), o = (c) => [v.x, v.y, v.z][c] / l * (1 - k) + (base[i * 3 + c] - was[i * 3 + c]) * (1 - k) + base[i * 3 + c] * k, [x, y, z] = [o(0), o(1), o(2)]; v.set(x, y, z).normalize().multiplyScalar(l + (1 + (sum[id[i]] / cnt[id[i]] - 1) * .35 - l) * k); A.normal.setXYZ(i, v.x, v.y, v.z); } // ด้านหน้าเชื่อมทิศผิวข้ามรอยต่อลาย · ความยาว = ค่าหลุมเงา (vCave)
   for (let k = 0; k < 4; k++) { const D = new Float32Array(all * 3), Q = Float32Array.from(P0), d = F['d' + k], x = F['x' + k]; F.v.forEach((i, j) => { for (let c = 0; c < 3; c++) Q[i * 3 + c] += D[i * 3 + c] = d[j * 3 + c] * 1e-6; }); for (let i = 0; i < m * 3; i++) D[n * 3 + i] = x[i] * 1e-6; const N = new Float32Array(all * 3); normals(Q, I0, id, key.size).forEach((v, i) => { N[i] = v - base[i]; }); pos.push(new T.BufferAttribute(D, 3)); nor.push(new T.BufferAttribute(N, 3)); }
   q.morphAttributes.position = pos; q.morphAttributes.normal = nor; q.morphTargetsRelative = true; return q;
 }
@@ -52,14 +52,15 @@ if(ft<.5){vec4 c=texture2D(uFace,vec2((vRest.x+.08)/.16,(.755-vRest.y)/.2));floa
  diffuseColor.rgb*=mix(vec3(.62,.5,.46),vec3(1.),smoothstep(-.95,.05,rn.y+(1.-smoothstep(.03,.06,vRest.z))));
  diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.15,.115),vec3(.07,.016,.013),min(1.,dot(uMood.xyz,vec3(2.5)))*smoothstep(.030,.020,ax)),smoothstep(.08,.5,vFace.w));}
 else if(ft<1.5){float r=length(fe),a=atan(fe.y,fe.x),fb=n3(vec3(a*14.,r*.8,3.))*.6+n3(vec3(a*34.,r*1.4,9.))*.4,fw=fwidth(r)+.05;
- vec3 ir=mix(vec3(.075,.031,.013),vec3(.026,.011,.005),smoothstep(2.2,5.4,r))*(.55+.9*fb);ir*=1.-.75*smoothstep(5.1,6.3,r);ir=mix(ir,vec3(.004),1.-smoothstep(2.3-fw,2.3+fw,r));
+ vec3 ir=mix(vec3(.046,.020,.009),vec3(.017,.008,.004),smoothstep(2.2,5.4,r))*(.55+.9*fb);ir*=1.-.75*smoothstep(5.1,6.3,r);ir=mix(ir,vec3(.004),1.-smoothstep(2.3-fw,2.3+fw,r));
  vec3 sc=mix(vec3(.63,.58,.53),vec3(.42,.22,.18),smoothstep(7.,13.,abs(fe.x))*.7);diffuseColor.rgb=mix(ir,sc,smoothstep(6.3-fw,6.5+fw,r));
  diffuseColor.rgb*=mix(.22,1.,smoothstep(4.4,-.6,fe.y))*mix(.75,1.,smoothstep(-4.8,-3.2,fe.y));}
 else if(ft<2.5){diffuseColor.rgb=mix(vec3(.76,.67,.53),vec3(.58,.40,.29),smoothstep(.55,1.,fe.x))*(1.-.12*pow(abs(fe.y),6.))*mix(1.,.16,smoothstep(.009,.024,abs(vRest.x)))*mix(.04,1.,min(1.,dot(uMood.xyz,vec3(2.5))));}
 else if(ft<3.5)diffuseColor.rgb=vec3(.27,.075,.065)*mix(1.,.2,smoothstep(.006,.022,abs(vRest.x)));
-else diffuseColor.rgb=vec3(.012,.009,.008);`)
+else diffuseColor.rgb=vec3(.012,.009,.008);
+if(ft>1.5&&ft<3.5)diffuseColor.rgb=mix(vec3(.30,.115,.09)*diffuse,diffuseColor.rgb,min(1.,dot(uMood.xyz,vec3(4.)))); // ปากปิด: ที่เห็นผ่านรอยแยกเป็นสีริมฝีปาก`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-if(ft<.5){vec4 q=texture2D(uNor,vec2((vRest.x+.08)/.16,(.755-vRest.y)/.2));vec3 o=normalize(q.xyz*2.-1.)+vDN*.5,ex=normalize(vNX),ey=normalize(vNY);normal=normalize(mix(normal,normalize(ex*o.x+ey*o.y+cross(ex,ey)*o.z),q.a*step(.04,vRest.z)));}`)
+if(ft<.5){vec4 q=texture2D(uNor,vec2((vRest.x+.08)/.16,(.755-vRest.y)/.2));vec3 o=normalize(q.xyz*2.-1.)+vDN*.5,ex=normalize(vNX),ey=normalize(vNY);normal=normalize(mix(normal,normalize(ex*o.x+ey*o.y+cross(ex,ey)*o.z),q.a*smoothstep(.025,.075,vRest.z)*smoothstep(.12,.4,normalize(vRN).z)));}`)
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>`)
     .replace('#include <opaque_fragment>', `if(ft>.5&&ft<1.5){vec3 N=normalize(geometryNormal+0.),V=normalize(vViewPosition);float a=max(0.,dot(N,V)),g=length(vec2(fe.x*sign(vRest.x),fe.y)-vec2(1.5,1.9)),b=max(0.,dot(N,normalize(V+vec3(-.17,-.10,0.)))),w=smoothstep(5.2,2.6,fe.y);outgoingLight+=(vec3(1.1,1.12,1.15)*smoothstep(1.15,.75,g)+vec3(.05)*smoothstep(.9965,.9995,b)+vec3(.004)*pow(a,24.))*w;}
 if(ft>1.5&&ft<3.5){float a=max(0.,dot(geometryNormal,normalize(normalize(vViewPosition)+vec3(.12,.3,0.))));outgoingLight+=vec3(.16)*min(1.,dot(uMood.xyz,vec3(2.5)))*pow(a,60.)*mix(1.,.1,smoothstep(.009,.022,abs(vRest.x)));}
