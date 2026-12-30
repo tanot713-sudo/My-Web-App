@@ -52,21 +52,24 @@ function electrical(h) {
 
 /* ───────── ภาษี ───────── */
 function tax(h) {
-  const { dom, val, settle } = h;
+  const { dom, val, sel, settle } = h;
+  const line = (k) => (p) => p.evaluate((x) => { document.querySelector('[data-line="' + x + '"]').open = true; }, k);
   return {
     page: 'tax.html',
     seed: TAX_SEED,
     user: /เงินเดือน|งานฟรีแลนซ์|รายได้อื่น|^อาหาร$/,
     states: [
       ['base', async () => {}],
-      ['cats-open', async (p) => { await p.evaluate(() => { document.getElementById('txCatBox').open = true; }); }],
+      ['income-open', line('income')],
       ['proj-year', async (p) => { await dom(p, '[data-proj="1"]'); }],
-      ['typed-over-cap', async (p) => { await val(p, '#tx_lifeIns', 200000); await val(p, '#tx_rmf', 900000); await val(p, '#tx_donation', 400000); await val(p, '#tx_salary', 3000000); }],
-      ['year-prev', async (p) => { await dom(p, '[data-year="2568"]'); }],
-      ['year-cur', async (p) => { await dom(p, '[data-year="2569"]'); }],
-      ['tab-sim', async (p) => { await dom(p, '[data-tab="sim"]'); await settle(p, 300); }],
+      ['typed-over-cap', async (p) => { for (const [g, k, v] of [['insurance', 'lifeIns', 200000], ['donation', 'donation', 400000], ['income', 'salary', 3000000], ['retire', 'rmf', 900000]]) { await line(g)(p); await val(p, '#tx_' + k, v); } }],
+      ['year-prev', async (p) => { await sel(p, '#txYear', 2568); await line('other')(p); }],
+      ['year-cur', async (p) => { await sel(p, '#txYear', 2569); await line('tax')(p); }],
+      ['tab-sim', async (p) => { await dom(p, '#txSimBox > summary'); await settle(p, 300); }],
       ['sim-fill', async (p) => { await dom(p, '[data-fill]'); await settle(p, 200); }],
-      ['sim-clear', async (p) => { await dom(p, '#txSimClear'); await dom(p, '[data-tab="calc"]'); }]
+      ['sim-clear', async (p) => { await dom(p, '#txSimClear'); }],
+      ['net', async (p) => { await dom(p, '[data-tab="net"]'); await val(p, '#txn_salary', 60000); await settle(p, 900); }],
+      ['biz', async (p) => { await dom(p, '[data-tab="biz"]'); await val(p, '#txb_amount', 123456.78); await dom(p, '[data-type="service"]'); await settle(p, 900); }]
     ]
   };
 }

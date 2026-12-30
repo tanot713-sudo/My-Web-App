@@ -112,13 +112,13 @@ test('เกมรันครบเส้นทางหลักด้วย P
   await G((l) => { const d = window.__rpgDebug, p = d.paths(); p.a = 0; d.chars().level = l; d.recalc(); }, lv0); expect(await G(() => JSON.stringify(window.__rpgDebug.stats()))).toBe(hp0);
   const wd = await pg.evaluate(() => {
     const D = window.__rpgDebug, out = {}, ms = D.monsters().filter((m) => !m.area || m.area === "world");
-    out.grid = D.grid()[0] === 120 && D.grid()[1] === 90;
+    out.grid = D.grid()[0] === 160 && D.grid()[1] === 120;
     out.biomes = D.biomeAt(10, 10) === "start" && D.biomeAt(100, 20) === "frost" && D.biomeAt(30, 75) === "wastes" && D.biomeAt(100, 75) === "abyss" && D.biomeAt(60, 12) === "badlands";
-    const far = ms.filter((m) => m.far && !m.boss && m.camp == null); out.farCount = far.length === 85 && far.every((m) => ["frost", "wastes", "abyss"].includes(D.biomeAt(m.homeX, m.homeY)) && m.mapDmg > 1);
-    { const cm = ms.filter((m) => m.camp != null); out.camps = cm.length === 30 && new Set(cm.map((m) => m.camp)).size === 6 && cm.filter((m) => m.campLeader).length === 6 && cm.every((m) => m.fixed); }
+    const far = ms.filter((m) => m.far === true && !m.boss && m.camp == null); out.farCount = far.length === 85 && far.every((m) => ["frost", "wastes", "abyss"].includes(D.biomeAt(m.homeX, m.homeY)) && m.mapDmg > 1);
+    { const cm = ms.filter((m) => m.camp != null); out.camps = cm.length === 110 && new Set(cm.map((m) => m.camp)).size === 22 && cm.filter((m) => m.campLeader).length === 22 && cm.every((m) => m.fixed); }
     out.oldCount = ms.filter((m) => !m.far && !m.boss && m.camp == null).length === 90 && ms.filter((m) => !m.far && !m.boss && m.camp == null).every((m) => !["frost", "wastes", "abyss"].includes(D.biomeAt(m.homeX, m.homeY)));
     out.farBosses = ["frost", "wastes", "abyss"].every((k) => ms.some((m) => m.boss && m.bossKey === k));
-    let ok = true; for (let i = 0; i < 80; i++) { const n = D.spawnMonster(i % 2 === 0), far = ["frost", "wastes", "abyss"].includes(D.biomeAt(n.x, n.y)); if (far !== (i % 2 === 0)) ok = false; } out.spawnSplit = ok;
+    let ok = true; for (let i = 0; i < 80; i++) { const n = D.spawnMonster(i % 2 === 0), far = !!D.pocketAt(n.x, n.y) || ["frost", "wastes", "abyss"].includes(D.biomeAt(n.x, n.y)); if (far !== (i % 2 === 0)) ok = false; } out.spawnSplit = ok;
     return out;
   });
   if (Object.values(wd).some((v) => v !== true)) errs.push("world check failed: " + JSON.stringify(wd));
