@@ -1,6 +1,6 @@
 // rpg-titles.js — ฉายา 30 อัน (docs/rpg-story.md หัวข้อ 5): เงื่อนไข ของขวัญ และหน้าต่างเลือกสวม (โครงหน้าต่างอยู่ใน rpg-window.js)
 // เซฟ: char.titles = รหัสที่ได้แล้ว · char.title = ที่สวม · char.counts = { chest, camp, night } · ชื่อและเงื่อนไขเป็นข้อความอยู่ใน rpg-content.js (title)
-// รหัส ชื่อ และของขวัญห้ามเปลี่ยน (อยู่ในเซฟของผู้เล่นแล้ว) · ฉายาไม่มีผลกับค่าพลัง
+// รหัสและของขวัญห้ามเปลี่ยน (อยู่ในเซฟของผู้เล่นแล้ว) · ชื่อเป็น { th, en } เปลี่ยนได้ · ฉายาไม่มีผลกับค่าพลัง
 (function (root) {
   "use strict";
   const node = typeof require === "function";
@@ -50,7 +50,7 @@
 
   const owned = (c) => (Array.isArray(c.titles) ? c.titles : []); // รหัสที่โค้ดรุ่นนี้ไม่รู้จักต้องคงไว้ (เซฟจากรุ่นใหม่กว่า)
   const worn = (c) => (owned(c).includes(c.title) && known(c.title) ? c.title : null);
-  const name = (id) => (id ? C.DATA.title[id].name : "");
+  const name = (id) => (id ? C.label(C.DATA.title[id].name) : "");
   // แจกฉายาที่ทำถึงแล้ว · give(gift) → false = ให้ของไม่สำเร็จ ฉายานั้นยังไม่ถูกบันทึก ลองใหม่รอบหน้า
   function award(c, give) {
     const got = LIST.filter((t) => !owned(c).includes(t.id) && t.done(c) && (!t.gift || give(t.gift) !== false)).map((t) => t.id);
@@ -60,7 +60,7 @@
   const bump = (c, k) => ({ ...obj(c.counts), [k]: tally(k)(c) + 1 });
 
   // ----- หน้าต่างฉายา · host: { char(), wear(id|null), onToggle(open) } -----
-  function giftText(g) { return !g ? "" : g.gold ? root.RpgText.T("tl.gold", { n: g.gold }) : `${C.DATA.stone[g.stone].name} ×${g.n}`; }
+  function giftText(g) { return !g ? "" : g.gold ? root.RpgText.T("tl.gold", { n: g.gold }) : `${C.label(C.DATA.stone[g.stone].name)} ×${g.n}`; }
   function create(host) {
     const RT = root.RpgText.T, W = root.RpgWin, el = W.el;
     document.head.appendChild(Object.assign(document.createElement("style"), { textContent: `

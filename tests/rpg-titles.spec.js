@@ -38,7 +38,7 @@ test('เซฟที่ผนึกแล้วได้ Core Sealer ทัน�
   expect((await stored(page)).char.gold).toBe(1200);
   await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).__rpgDebug.scene().children.list.some((/** @type {any} */ o) => o.type === 'Text' && o.alpha === 1 && o.text === 'ได้ฉายาใหม่ 4 อัน'))).toBe(true); // ไม่ถูกข้อความสภาพอากาศทับ
   const label = () => page.evaluate(() => { const D = /** @type {any} */ (window).__rpgDebug, o = D.titles.label(), b = o.getBounds(); return { text: o.text, bottom: Math.round(b.bottom - o.y) }; });
-  const bare = await label(); expect(bare.text).toBe('Lv.7');
+  const bare = await label(); expect(bare.text).toBe('เลเวล 7');
   // เมนู Esc → ฉายา → สวม
   await page.keyboard.press('Escape');
   await page.locator('#t-sheet [data-k="title"]').click();
@@ -49,11 +49,11 @@ test('เซฟที่ผนึกแล้วได้ Core Sealer ทัน�
   await win.locator('[data-id="below_mountain"] button').click(); await expect(win.locator('.hw-row.on')).toHaveCount(1); // สวมได้ครั้งละ 1
   await win.locator('[data-id="below_mountain"] button').click(); expect((await hero(page)).title).toBe(null);
   await win.locator('[data-id="core_sealer"] button').click(); await page.keyboard.press('Escape'); await expect(win).toHaveCount(0);
-  await expect.poll(async () => (await label()).text).toBe('Core Sealer\nLv.7');
+  await expect.poll(async () => (await label()).text).toBe('ผู้ผนึกแก่น\nเลเวล 7');
   expect(Math.abs((await label()).bottom - bare.bottom)).toBeLessThanOrEqual(3); // บรรทัดเลเวลไม่เลื่อนลงทับตัว
   if (SHOT) await page.screenshot({ path: path.join(SHOT, 'desk-head.png') });
   for (let i = 0; i < 2; i++) {
-    await page.reload(); await expect(page.locator('.rt-worn')).toHaveText('Core Sealer');
+    await page.reload(); await expect(page.locator('.rt-worn')).toHaveText('ผู้ผนึกแก่น');
     if (SHOT && !i) await page.screenshot({ path: path.join(SHOT, 'desk-title.png') });
     await play(page); await page.waitForTimeout(1500);
     expect(await hero(page)).toMatchObject({ titles: want, title: 'core_sealer', gold: 1200, awaken: 6, xp: 9 });
@@ -117,7 +117,7 @@ for (const lang of ['th', 'en']) test.describe('จอ iPhone 844×390 ' + lang,
   test('เปิดจากเมนู เลื่อนถึงท้าย ไม่ล้น ปุ่มกดได้ · ฉายายาวที่สุดไม่ล้นหน้าไตเติล', async ({ page }) => {
     test.setTimeout(120000);
     const errors = await open(page, save({ caveBest: 2, upgBest: 5, matTotal: 700, counts: { chest: 7, camp: 3, night: 150 }, titles: ['three_lands'], title: 'three_lands' }, { ending_use: true, arc2_done: true }), lang);
-    const card = page.locator('#rpg-start .card'); await expect(card.locator('.rt-worn')).toHaveText('Challenger of Three Lands');
+    const card = page.locator('#rpg-start .card'); await expect(card.locator('.rt-worn')).toHaveText(lang === 'th' ? 'ผู้ท้าชิงสามดินแดน' : 'Challenger of Three Lands');
     if (SHOT) { await page.waitForTimeout(1800); await page.screenshot({ path: path.join(SHOT, `touch-title-${lang}.png`) }); }
     const fit = () => card.evaluate((e) => { const b = e.getBoundingClientRect(), t = /** @type {Element} */ (e.querySelector('.rt-worn')); return { in: b.top >= 0 && b.bottom <= innerHeight && b.right <= innerWidth, cut: t.scrollWidth - t.clientWidth }; });
     await expect.poll(fit).toEqual({ in: true, cut: 0 }); // การ์ดเลื่อนเข้าฉากก่อน
