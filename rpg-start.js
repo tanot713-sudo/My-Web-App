@@ -72,7 +72,7 @@
     const card = el("section", "card");
     const h = el("div", "card-head"); const h2 = el("h2", null, s.name || CLS(s.classId)); h2.setAttribute("data-i18n-skip", ""); h.appendChild(h2); card.appendChild(h);
     const c = save.char, worn = Array.isArray(c.titles) && c.titles.includes(c.title) && root.RpgContent.DATA.title[c.title];
-    if (worn) { const t = el("span", "rt-worn", worn.name); t.setAttribute("data-i18n-skip", ""); h.appendChild(t); }
+    if (worn) { const t = el("span", "rt-worn", root.RpgContent.label(worn.name)); t.setAttribute("data-i18n-skip", ""); h.appendChild(t); }
     const kv = el("div", "kv");
     [row(RT("st.class"), CLS(s.classId), true), row(RT("st.level"), num(s.level)), row(RT("st.gold"), num(s.gold)), row(RT("st.items"), num(s.items)),
       row(RT("st.played"), fmtPlayed(s.playMs)), row(RT("st.savedAt"), s.savedAt ? root.OME_I18N.date(s.savedAt, { dateStyle: "medium", timeStyle: "short" }) : "—")]

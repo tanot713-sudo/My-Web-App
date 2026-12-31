@@ -88,7 +88,7 @@
     }
     function compare(it) {
       const s = host.state(), slot = P.bestSlot(it, s.eq), a = P.sumStats(s.eq), b = P.sumStats({ ...s.eq, [slot]: it }), box = el("div", "rpg-cmp");
-      const out = [["atk", RT("u.stat.atk")], ["pctDmg", RT("u.stat.pctDmg")], ["life", RT("u.stat.life")], ["es", "ES"], ["armour", RT("m.shop.armor")], ["evasion", RT("u.stat.evasion")], ["resFire", RT("u.stat.resFire")], ["resCold", RT("u.stat.resCold")], ["resLightning", RT("u.stat.resLightning")], ["moveSpeed", RT("u.stat.moveSpeed")], ["atkSpeed", RT("u.stat.atkSpeed")], ["critChance", RT("u.stat.crit")]]
+      const out = [["atk", RT("u.stat.atk")], ["pctDmg", RT("u.stat.pctDmg")], ["life", RT("u.stat.life")], ["es", RT("u.stat.es")], ["armour", RT("m.shop.armor")], ["evasion", RT("u.stat.evasion")], ["resFire", RT("u.stat.resFire")], ["resCold", RT("u.stat.resCold")], ["resLightning", RT("u.stat.resLightning")], ["moveSpeed", RT("u.stat.moveSpeed")], ["atkSpeed", RT("u.stat.atkSpeed")], ["critChance", RT("u.stat.crit")]]
         .map(([k, n]) => [n, (b[k] || 0) - (a[k] || 0)]).filter((x) => x[1]);
       box.append(el("span", "hw-dim", s.eq[slot] ? RT("u.cmpWorn") : RT("u.cmpIf")));
       if (!out.length) box.append(RT("u.cmpNone"));
@@ -134,7 +134,7 @@
       const col = P.RARITY[it.rarity].color, scroll = el("div", "rk-scroll"), p = drawPick(it), pic = S.el("span", "rk-slot", ART.item(it, 43)); scroll.dataset.s = "detail";
       pic.style.setProperty("--rb", col); pic.style.setProperty("--rc", col + "30");
       const nm = el("div", "nm", P.itemName(it)), name = el("div"), head = S.el("div", "rpg-head", [pic, name]); nm.style.color = col;
-      name.append(nm, el("div", "hw-dim", `${P.RARITY[it.rarity].name} · ${P.BASE_BY_ID[it.base].name} · ilvl ${it.ilvl}`));
+      name.append(nm, el("div", "hw-dim", `${P.RARITY[it.rarity].name} · ${P.BASE_BY_ID[it.base].name} · ${RT("u.ilvl", { n: it.ilvl })}`));
       const keep = btn(S.svg("star"), () => { if (it.keep) delete it.keep; else it.keep = true; host.changed(); ui.render(); }, { cls: "rpg-keep", k: "keep", on: !!it.keep }); keep.title = S.plain(RT(it.keep ? "u.unkeep" : "u.keep")); keep.setAttribute("aria-label", keep.title); head.appendChild(keep);
       const mods = el("div", "mods"); P.describe(it).forEach((l) => { const d = el("div", l.bad ? "bad" : l.k); d.append(S.rich(l.t, it.yant && { [P.yantIcon(it.yant).replace(/\uFE0F/g, "")]: ART.yantName(it.yant) })); if (l.tier) d.appendChild(el("span", "tier", l.tier)); mods.appendChild(d); });
       if (p) scroll.appendChild(p); scroll.append(head, S.el("div", "rk-rule"), mods);
@@ -187,7 +187,7 @@
       const s = host.stats(), h = host.derived ? host.derived() : {}, box = el("div", "rpg-stats");
       const res = (t) => { const raw = s["res" + t[0].toUpperCase() + t.slice(1)]; return `${P.effRes(s, t)}%${raw > P.RES_CAP ? RT("u.overCap", { p1: raw - P.RES_CAP }) : ""}`; };
       // คู่สั้นวางสองช่อง ชื่อยาวอยู่เต็มแถว
-      [[RT("u.maxLife"), h.maxHp], [RT("u.stat.atk"), h.power], [RT("m.shop.armor"), s.armour], [RT("u.critical"), h.crit != null ? h.crit + "%" : "-"], [RT("u.stat.resFire"), res("fire")], [RT("u.evadeChance"), h.evade != null ? h.evade + "%" : "-"], [RT("u.stat.resCold"), res("cold")], ["ES", s.es],
+      [[RT("u.maxLife"), h.maxHp], [RT("u.stat.atk"), h.power], [RT("m.shop.armor"), s.armour], [RT("u.critical"), h.crit != null ? h.crit + "%" : "-"], [RT("u.stat.resFire"), res("fire")], [RT("u.evadeChance"), h.evade != null ? h.evade + "%" : "-"], [RT("u.stat.resCold"), res("cold")], [RT("u.stat.es"), s.es],
         [RT("u.stat.resLightning"), res("lightning"), 1], [RT("u.resVenom"), res("venom"), 1], [RT("u.addDmg"), s.pctDmg + "%", 1], [RT("u.atkSpeed"), "+" + s.atkSpeed + "%", 1], [RT("u.moveSpeed"), "+" + s.moveSpeed + "%", 1], ...(s.cdr ? [[RT("u.cdr"), "−" + s.cdr + "%", 1]] : [])]
         .forEach(([k, v, w]) => { const d = el("div", w ? "w" : ""); d.append(el("b", null, k), String(v)); box.appendChild(d); });
       return box;
