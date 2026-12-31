@@ -999,7 +999,7 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     await page.fill('#lrQ', 'ฟ้อง');
     await expect(page.locator('#lsTree .ls-tp')).toHaveText(['การฟ้อง']);
     await page.fill('#lrQ', 'ส่วนต่อ');
-    await expect(page.locator('#lsTree .ls-tp')).toHaveText(['1.1 ความหมาย (ต่อ)']);
+    await expect(page.locator('#lsTree .ls-tp')).toContainText(['1.1 ความหมาย (ต่อ)']);
     await page.fill('#lrQ', 'การฟ้อง');
     await page.click('[data-lstp="lesson0002|a1"]');
     await expect(page.locator('#lsTitle')).toHaveText('การฟ้อง');

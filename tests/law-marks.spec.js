@@ -311,7 +311,7 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-mkexport]')]);
     expect(dl.suggestedFilename()).toMatch(/^law-highlights-\d{8}\.md$/);
     const md = fs.readFileSync(await dl.path(), 'utf8');
-    expect(md).toContain('# ไฮไลต์และโน้ต — ห้องเรียนกฎหมาย');
+    expect(md).toContain('# ไฮไลต์และโน้ต — เรียนกฎหมาย');
     expect(md).toContain('## วิชาข');
     expect(md).toContain('### 1.1 การเกิดสัญญา');
     expect(md).toContain('> คำเสนอ');
@@ -328,7 +328,7 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     // สารบัญ → กลับไปจุดเดิม
     await page.click('#lrToc');
     await expect(page.locator('#lrTabToc')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#lrQ')).toHaveAttribute('placeholder', 'ค้นหัวข้อ');
+    await expect(page.locator('#lrQ')).toHaveAttribute('placeholder', 'ค้นในวิชานี้');
     const det = page.locator('details.ls-file[data-lsfile="lesson0001"]');
     if (!(await det.evaluate((d) => d.open))) await det.locator('summary').click();
     await page.click('[data-lstp="lesson0001|t2"]');
@@ -373,7 +373,7 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     await expect(page.locator('#lrMkList .lr-mk-head .mini')).toHaveText('1 items');
     await expect(page.locator('[data-mkexport]')).toContainText('Export .md');
     await page.click('#lrTabToc');
-    await expect(page.locator('#lrQ')).toHaveAttribute('placeholder', 'Find a topic');
+    await expect(page.locator('#lrQ')).toHaveAttribute('placeholder', 'Search this subject');
     expect(errors).toEqual([]);
   });
 });
