@@ -91,13 +91,13 @@ for (const mode of ['touch', 'desk']) test.describe('G4 ' + (mode === 'touch' ? 
     const ev = (f, a) => page.evaluate(f, a);
     const frames = async () => { const f = await ev(() => window.__rpgDebug.scene().game.loop.frame); await page.waitForFunction((n) => window.__rpgDebug.scene().game.loop.frame > n + 2, f, { timeout: 45000 }); };
     // ข้อความในฉากที่ตรงกับคำ (รวมของนอกจอที่ถูกพักไว้) → กรอบบนจอ
-    const texts = (re) => ev((s) => { const D = window.__rpgDebug, r = new RegExp(s); return D.scene().children.list.concat(D.parked()).filter((o) => o.type === 'Text' && o.visible && o.alpha > 0 && r.test(o.text)).map((o) => { const b = o.getBounds(); return { t: o.text, x: b.x, y: b.y, w: b.width, h: b.height, color: o.style.color }; }); }, re.source);
+    const texts = (re, all) => ev(([s, all]) => { const D = window.__rpgDebug, r = new RegExp(s); return D.scene().children.list.concat(D.parked()).filter((o) => o.type === 'Text' && o.visible && (all || o.alpha > 0) && r.test(o.text)).map((o) => { const b = o.getBounds(); return { t: o.text, x: b.x, y: b.y, w: b.width, h: b.height, color: o.style.color }; }); }, [re.source, !!all]);
     const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     await ev(() => { const D = window.__rpgDebug; D.monsters().forEach((m) => { m.alive = false; m.respawnAt = 1e15; m.gfx.setVisible(false); }); });
 
     // ป้ายชื่อในหมู่บ้าน: ฤๅษี ร้านค้า ศิลาแผนที่ ไม่ทับกัน
     await ev(() => window.__rpgDebug.tp(5.6, 24.4)); await frames();
-    const [shop, rishi, altar] = await Promise.all([texts(/^ร้านค้า$/), texts(/^Muni · ฤๅษี$/), texts(/^Map Shrine$/)]);
+    const [shop, rishi, altar] = await Promise.all([texts(/^ร้านค้า$/, true), texts(/^Muni · ฤๅษี$/, true), texts(/^Map Shrine$/, true)]);
     expect([shop.length, rishi.length, altar.length]).toEqual([1, 1, 1]);
     expect(hit(shop[0], rishi[0]) || hit(shop[0], altar[0]) || hit(rishi[0], altar[0])).toBe(false);
     const mid = (o) => [o.x + o.w / 2, o.y + o.h / 2], [sx, sy] = mid(shop[0]), [rx, ry] = mid(rishi[0]); // กึ่งกลางป้าย = จุดวาง ไม่ขึ้นกับความกว้างฟอนต์ของเครื่อง
