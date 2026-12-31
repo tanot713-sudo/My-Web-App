@@ -180,16 +180,8 @@ for (const [mode, use] of /** @type {[string, any][]} */ ([
   for (const [flag, has, not] of [['ending_seal', 'กลิ้งหินมาปิด', 'แสงสีฟ้าวิ่ง'], ['ending_use', 'แสงสีฟ้าวิ่ง', 'กลิ้งหินมาปิด']]) test(flag + ': เซฟใหม่เห็นแค่บทนำ จุดแจ้งหายเมื่ออ่าน · จบองก์แล้วบทที่ 6 มีแต่ทางที่เลือก · เลื่อนและพลิกบทได้', async ({ page }) => {
     test.setTimeout(150000);
     const errors = await play(page), win = page.locator('.nv-win.open');
-    const press = async (/** @type {string} */ re) => { // ปุ่มในแผง: จอสัมผัส = DOM · จอคอม = แคนวาส
-      if (touch) { await page.locator('#t-panel button').filter({ hasText: new RegExp(re) }).first().tap(); return; }
-      const p = await page.evaluate(async (s) => {
-        const sc = /** @type {any} */ (window).__rpgDebug.scene(), loop = sc.game.loop, f = loop.frame;
-        while (loop.frame < f + 3) await new Promise((r) => setTimeout(r, 20));
-        const t = sc.children.list.find((/** @type {any} */ o) => o.type === 'Text' && o.visible && o.depth >= 300000 && new RegExp(s).test(o.text)), c = sc.game.canvas.getBoundingClientRect(), k = c.width / sc.scale.width;
-        return t && [c.left + t.x * k, c.top + t.y * k];
-      }, re);
-      if (!p) throw new Error('no button ' + re);
-      await page.mouse.click(p[0], p[1]);
+    const press = async (/** @type {string} */ re) => { // ปุ่มในแผง (DOM ทั้งสองโหมด)
+      const b = page.locator('#t-panel button').filter({ hasText: new RegExp(re) }).first(); await (touch ? b.tap() : b.click());
     };
     const tap = (/** @type {string} */ k) => { const b = win.locator(`[data-k="${k}"]`); return touch ? b.tap() : b.click(); };
     const quest = () => page.evaluate(() => /** @type {any} */ (window).__rpgDebug.panels.quest());

@@ -179,11 +179,11 @@ test('แผงร้านเป็นแผ่นเต็มจอ ซื้�
   await expect(panel).toBeVisible();
   const buy = panel.locator('.t-body button').first();
   expect((await buy.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  await expect(panel.locator('.t-body')).toContainText('20'); // ทองเริ่มต้น
+  await expect(panel.locator('.rk-side')).toContainText('20'); // ทองเริ่มต้น
   await buy.tap(); // ขวดเลือด 10 ทอง
   await expect(panel.locator('.t-note')).not.toBeEmpty();
   await panel.locator('.t-body').evaluate((e) => e.scrollTo(0, e.scrollHeight));
-  await expect(panel.locator('.t-body .t-line').last()).toContainText('10');
+  await expect(panel.locator('.t-body .t-line').last()).toBeInViewport(); await expect(panel.locator('.rk-side')).toHaveText(/^\D*10$/); // ทองเหลือ
   await panel.locator('header button').tap();
   await expect(panel).toBeHidden();
   await expect(page.locator('#t-atk')).toBeVisible();
@@ -292,9 +292,9 @@ test('แต้มสกิลค้าง: ป้ายเลขบนปุ่
   await menu.tap();
   await expect(inSheet).toHaveText('2');
   await page.locator('#t-sheet [data-k="skills"]').tap();
-  const up = page.locator('#t-panel .t-body button.primary').first(); // ท่าแรกอัปได้ตั้งแต่เลเวล 1
+  const up = page.locator('#t-panel .t-body button.pri').first(); // ท่าแรกอัปได้ตั้งแต่เลเวล 1
   await up.tap(); await up.tap();
-  await expect(page.locator('#t-panel .t-body button.primary')).toHaveCount(0);
+  await expect(page.locator('#t-panel .t-body button.pri')).toHaveCount(0);
   await page.locator('#t-panel header button').tap();
   await expect(badge).toBeHidden(SLOW);
   await expect(menu).toHaveAttribute('aria-label', 'เมนู');
@@ -345,7 +345,7 @@ test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไ
   // เครื่องหมาย ! กับแถวคุยของ NPC ในร้าน · ปุ่มร้านเดิมยังอยู่
   for (const [k, name] of [['trainer', 'Krai'], ['cook', 'Prik'], ['smith', 'Lek']]) {
     await D((p) => { /** @type {any} */ (window).__rpgDebug.panels[p](); }, k);
-    await expect(answers.first()).toHaveText('💬 คุยกับ ' + name); expect(await answers.count()).toBeGreaterThanOrEqual(3);
+    await expect(answers.first()).toHaveText('คุยกับ ' + name); expect(await answers.count()).toBeGreaterThanOrEqual(3);
   }
   expect(errors).toEqual([]);
 });

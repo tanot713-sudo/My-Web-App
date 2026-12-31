@@ -54,7 +54,7 @@
   body.rpg-touch .rk-f{inset:calc(30px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px),env(safe-area-inset-left,0px)) max(9px,calc(env(safe-area-inset-bottom,0px) - 8px));width:auto;height:auto}
   @media(min-width:1090px) and (min-height:620px){.rk-f{zoom:1.29}}
   .rk-h{flex:none;display:flex;justify-content:flex-end;min-height:8px;padding-right:38px}
-  .rk-title{position:absolute;z-index:4;left:50%;top:-31px;transform:translateX(-50%);min-width:230px;height:44px;padding:0 42px;background:${url("plaque")} center/100% 100%;text-align:center;white-space:nowrap;font:400 18px/49px var(--rk-disp);color:var(--rk-hi);text-shadow:0 2px 0 #2d0905,0 0 4px #2d0905;pointer-events:none}
+  .rk-title{position:absolute;z-index:4;left:50%;top:-31px;transform:translateX(-50%);min-width:230px;height:44px;padding:0 62px;background:${url("plaque")} center/100% 100%;text-align:center;white-space:nowrap;font:400 18px/49px var(--rk-disp);color:var(--rk-hi);text-shadow:0 2px 0 #2d0905,0 0 4px #2d0905;pointer-events:none}
   .rk-close{position:absolute;z-index:5;top:-26px;right:-13px;width:46px;height:46px;min-width:46px;padding:0;border:0;background:${url("close")} center/100% 100%;color:var(--rk-hi);font-size:16px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
   .rk-close:active{transform:scale(.94)}
   .rk-side{font-size:15px;line-height:22px;padding-bottom:6px;color:#fff3cf;font-variant-numeric:tabular-nums}.rk-side:empty{display:none}
@@ -94,16 +94,19 @@
  talk:'<path d="M3 4h18v12h-9l-5 5v-5H3z"/>',
  star:'<path d="m12 1.800 3.100 6.700 7.300.9-5.400 5 1.400 7.200L12 18l-6.400 3.600L7 14.400l-5.400-5 7.300-.9z"/>',
  spark:'<path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z"/>',
+ reset:L('<path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400"/><path d="M20 2.500v5h-5"/>',2.800),
  check:'<path d="m3.500 12.500 6 6L21 6l-2.600-2.400-9 9.800-3.500-3.500z"/>',
  warn:'<path fill-rule="evenodd" d="M12 2 23 21H1zm-1.300 6.500.4 6h1.800l.4-6zM12 16a1.400 1.400 0 1 0 0 2.800 1.400 1.400 0 0 0 0-2.800z"/>',
   };
   const glyph = (k) => `<svg viewBox="0 0 24 24" class="rk-gl" fill="currentColor" aria-hidden="true">${GLYPH[k] || ""}</svg>`;
 
   // อีโมจิในข้อความของเกม → ภาพในชุดนี้
-  const EMOJI = { "💰": "g-u_gold", "🔒": "g-u_lock", "👑": "g-u_boss", "🎁": "g-u_chest", "📜": "g-u_quest", "📋": "g-u_quest", "☀": "g-u_sun", "🌙": "g-u_moon", "🌧": "g-u_rain", "⛈": "g-u_rain", "🔥": "ye-fire", "❄": "ye-cold", "🧊": "ye-cold", "⚡": "ye-light", "☠": "i-r_poison",
+  const EMOJI = { "💰": "g-u_gold", "🔒": "g-u_lock", "👑": "g-u_boss", "🎁": "g-u_chest", "📜": "g-u_quest", "📋": "g-u_quest", "☀": "g-u_sun", "🌙": "g-u_moon", "🌧": "g-u_rain", "⛈": "g-u_rain", "🔄": "@reset", "🛏": "g-u_moon", "🔱": "n-school", "🔨": "n-forge", "🔥": "ye-fire", "❄": "ye-cold", "🧊": "ye-cold", "⚡": "ye-light", "☠": "i-r_poison",
     "🧪": "i-hpp", "❤": "i-hpp", "💙": "i-mpp", "🎒": "n-bag", "🌟": "n-skills", "🌳": "n-path", "💎": "n-yant", "🗺": "n-scroll", "🧭": "n-map", "🧺": "n-items", "🛒": "n-shop", "⚒": "n-forge", "🎭": "n-char", "⚔": "i-atk",
     "💧": "g-mt_naga", "🦷": "g-mt_kumbhan", "🦴": "g-mt_pret", "🕸": "g-mt_hera", "🐾": "g-mt_kochasi", "💀": "g-mt_soul", "💠": "g-mt_crystal", "🔮": "g-mt_core", "⭐": "@star", "⚠": "@warn", "✅": "@check", "💚": "i-lotus", "💪": "i-lion", "🌪": "ye-wind", "💨": "i-roll", "👥": "n-char", "🏆": "@medal", "🎯": "i-a_focus", "🛡": "sc-wall", "💬": "@talk", "🏅": "@medal" };
   const PICT = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator})[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}]*/gu, KEEP = /^[▫▪◆◇★☆✦✧●○©®™↔↕▶◀✓]/u;
+  // ภาพของกลุ่มอีโมจิ (ตัวท้ายที่มีภาพ) · ไม่มีภาพ = อีโมจิเดิม
+  const pic = (t) => { const l = (String(t).match(PICT) || []).filter((x) => !KEEP.test(x)); return l.map((x) => EMOJI[x.replace(/\uFE0F/g, "")]).filter(Boolean).pop() || l[0] || null; };
   const plain = (t) => String(t).replace(/^[^\p{L}\p{N}]+/u, ""); // ตัดไอคอนหน้าข้อความ
   function rich(text, map) {
     const f = document.createDocumentFragment(); let at = 0; text = String(text);
@@ -145,5 +148,5 @@
   }
   function closeBtn(label, run) { const b = el("button", "rk-close", svg("x")); b.type = "button"; b.setAttribute("aria-label", label); b.onclick = run; return b; }
 
-  root.RpgSkin = { url, glyph, svg, plain, rich, el, img, med, setArt, look, frame, keepScroll };
+  root.RpgSkin = { url, glyph, svg, plain, pic, rich, el, img, med, setArt, look, frame, keepScroll };
 })(window);

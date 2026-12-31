@@ -32,24 +32,6 @@
   #t-talk[hidden]{display:none}
   #t-menu{--d:44px;right:calc(8px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px))}
   .t-badge{position:absolute;top:-5px;right:-4px;z-index:2}
-  #t-sheet,#t-panel{position:fixed;z-index:2;inset:0;display:flex;flex-direction:column;background:#150d05f7;pointer-events:auto;padding:calc(8px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
-  #t-sheet[hidden],#t-panel[hidden]{display:none}
-  :is(#t-sheet,#t-panel) header{display:flex;align-items:center;justify-content:space-between;color:#ffe9a8;font:700 18px/1.3 inherit;padding-bottom:8px;border-bottom:1px solid #8a6a2f}
-  :is(#t-sheet,#t-panel) header button{width:44px;height:44px;border-radius:10px;border:2px solid #8a6a2f;background:#2a1d10;color:#f6e7bd;font-size:20px}
-  #t-grid{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));grid-auto-rows:minmax(62px,1fr);gap:8px;padding-top:8px}
-  #t-grid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:10px;border:1px solid #a98b4a;background:linear-gradient(#3a2a14,#24180b);color:#f6e7bd;font:700 13px/1.3 inherit;padding:4px}
-  #t-grid button span{font-size:22px;line-height:1}
-  #t-grid .t-badge{top:5px;right:5px}
-  #t-panel{background:#150d05}
-  #t-panel .t-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;width:100%;max-width:640px;margin:0 auto;padding-top:6px;color:#f1e2bd}
-  #t-panel .t-line{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #8a6a2f44}
-  #t-panel .t-line>.t-txt{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere}
-  #t-panel .t-line.col{flex-direction:column;align-items:stretch;gap:6px;border-bottom:0}
-  #t-panel .t-line.btns{justify-content:center;border-bottom:0}
-  #t-panel .t-body button{min-height:44px;min-width:96px;border-radius:8px;border:2px solid #8a6a2f;background:#2a1d10;color:#f1e2bd;font:700 14px/1.3 inherit;padding:4px 14px;touch-action:manipulation}
-  #t-panel .t-body button.primary{background:#e8c874;border-color:#ffe9a8;color:#251a05}
-  #t-panel .t-body button:disabled{opacity:.5}
-  #t-panel .t-note{min-height:22px;text-align:center;color:#ffe9a8;font:700 14px/1.5 inherit}
   #rpg-rotate{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#150d05;color:#ffe9a8;font:700 18px/1.5 'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;text-align:center;padding:24px}
   #rpg-rotate span{font-size:56px;line-height:1}
   #rpg-rotate.on{display:flex}`;
@@ -63,7 +45,7 @@
   const plain = (label) => label.replace(/^[^\p{L}]+/u, ""); // ตัดไอคอนหน้าข้อความ
 
   // api: attack(repeat) holdMs skill(i) skillTip(i) potion(kind) roll() talk() view() menu() → [{icon,label,run,badge}]
-  //      portrait(isPortrait) sheet(isOpen) · t = ฟังก์ชันแปลข้อความ
+  //      portrait(isPortrait) openMenu() · t = ฟังก์ชันแปลข้อความ
   function create(api) {
     const t = api.t;
     document.head.appendChild(el("style", { textContent: CSS }));
@@ -137,77 +119,8 @@
     talk.addEventListener("pointerdown", (e) => { e.preventDefault(); api.talk(); });
     layer.appendChild(talk);
 
-    // ---- เมนู ≡ ----
-    const grid = el("div", { id: "t-grid" });
-    const close = el("button", { type: "button", textContent: "✕" });
-    close.setAttribute("aria-label", t("m.close"));
-    const sheet = el("div", { id: "t-sheet", hidden: true }, [el("header", {}, [el("strong", { textContent: t("t.menu") }), close]), grid]);
-    sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", t("t.menu"));
-    function setSheet(open) {
-      sheet.hidden = !open;
-      if (open) {
-        grid.textContent = "";
-        api.menu().forEach((item) => {
-          const b = el("button", { type: "button" }, [el("span", { textContent: item.icon }), document.createTextNode(plain(item.label))]);
-          if (item.id) b.dataset.k = item.id;
-          if (item.badge) b.appendChild(el("b", { className: "t-badge rk-badge", textContent: item.badge }));
-          b.addEventListener("click", () => { setSheet(false); item.run(); });
-          grid.appendChild(b);
-        });
-      }
-      api.sheet(open);
-    }
-    close.addEventListener("click", () => setSheet(false));
-    const menuBtn = button("t-menu", "", "@menu", t("t.menu"), null, (cancelled) => { if (!cancelled) setTimeout(() => setSheet(true), 0); });
+    const menuBtn = button("t-menu", "", "@menu", t("t.menu"), null, (cancelled) => { if (!cancelled) setTimeout(() => api.openMenu(), 0); });
     const points = menuBtn.appendChild(el("b", { className: "t-badge rk-badge", hidden: true })); // แต้มสกิลที่ใช้ได้ตอนนี้
-    layer.appendChild(sheet);
-
-    // ---- แผงของเกม (ร้าน ตีเหล็ก เควส บทพูด ฯลฯ) เป็นแผ่นเต็มจอ เลื่อนได้ ตัวอักษรอ่านออก ----
-    const pTitle = el("strong"), pClose = el("button", { type: "button", textContent: "✕" }), pBody = el("div", { className: "t-body" });
-    const note = el("div", { className: "t-note" });
-    note.setAttribute("aria-live", "polite");
-    pClose.setAttribute("aria-label", t("m.close"));
-    const panel = el("div", { id: "t-panel", hidden: true }, [el("header", {}, [pTitle, pClose]), pBody, note]);
-    panel.setAttribute("role", "dialog");
-    let noteTimer = null, onClose = null;
-    pClose.addEventListener("click", () => { if (onClose) onClose(); });
-    layer.appendChild(panel);
-    function button_(it) {
-      const b = el("button", { type: "button", textContent: it.label, disabled: !!it.off, className: it.primary ? "primary" : "" });
-      b.addEventListener("click", it.tap);
-      return b;
-    }
-    function text_(it) {
-      const d = el("div", { className: "t-txt", textContent: it.label });
-      d.style.cssText = `color:${it.color};font-size:${it.size + 3}px;font-weight:${it.bold ? 700 : 400};text-align:${it.center ? "center" : "left"};line-height:1.55`;
-      return d;
-    }
-    // items = ตัวอักษร/ปุ่มของแผงพร้อมตำแหน่งบนแคนวาส — จัดเป็นแถวตามที่ซ้อนกันแนวตั้ง
-    function showPanel(title, items, width, close) {
-      const keep = !panel.hidden && pTitle.textContent === title ? pBody.scrollTop : 0;
-      if (panel.hidden) note.textContent = "";
-      onClose = close; pTitle.textContent = title; panel.setAttribute("aria-label", title);
-      pBody.textContent = "";
-      const rows = [];
-      items.slice().sort((a, b) => a.top - b.top).forEach((it) => {
-        const row = rows[rows.length - 1];
-        if (row && it.top < row.bottom + 4) { row.items.push(it); row.bottom = Math.max(row.bottom, it.top + it.h); }
-        else rows.push({ items: [it], bottom: it.top + it.h });
-      });
-      rows.forEach((row) => {
-        const btns = row.items.filter((i) => i.tap), texts = row.items.filter((i) => !i.tap);
-        let line;
-        if (btns.some((b) => b.w >= width * 0.55)) line = el("div", { className: "t-line col" }, row.items.map((i) => (i.tap ? button_(i) : text_(i))));
-        else if (!texts.length) line = el("div", { className: "t-line btns" }, btns.map(button_));
-        else {
-          const col = el("div", { className: "t-txt" }, texts.map(text_));
-          line = el("div", { className: "t-line" }, [col].concat(btns.map(button_)));
-        }
-        pBody.appendChild(line);
-      });
-      panel.hidden = false;
-      pBody.scrollTop = keep;
-    }
 
     const rotate = el("div", { id: "rpg-rotate" }, [el("span", { textContent: "📱" }), el("div", { textContent: t("t.rotate") })]);
     rotate.setAttribute("role", "status");
@@ -229,10 +142,7 @@
     let hidden = false;
     return {
       vector: () => vec,
-      showPanel,
-      hidePanel: () => { panel.hidden = true; },
-      note(msg) { clearTimeout(noteTimer); note.textContent = msg; noteTimer = setTimeout(() => { note.textContent = ""; }, 2200); },
-      // s = { off, skills:[{icon,note,cd,dim}], life, mana (จำนวนครั้งที่ใช้ได้), points (แต้มสกิลค้าง), lifeCd, manaCd, roll (สัดส่วนคูลดาวน์), talk (ข้อความ|null) }
+      // s = { off, skills:[{art,note,cd,dim}], life, mana (จำนวนครั้งที่ใช้ได้), points (แต้มสกิลค้าง), lifeCd, manaCd, roll (สัดส่วนคูลดาวน์), talk (ข้อความ|null) }
       update(s) {
         if (s.off !== hidden) { hidden = s.off; layer.classList.toggle("off", s.off); if (s.off) { drop(); stopRepeat(); } }
         if (s.off) return;
@@ -245,7 +155,7 @@
         const pts = s.points ? String(s.points) : "";
         if (points.textContent !== pts) {
           points.textContent = pts; points.hidden = !pts;
-          menuBtn.setAttribute("aria-label", t("t.menu") + (pts ? " · " + plain(t("m.menu.skillsPts", { pts })) : ""));
+          menuBtn.setAttribute("aria-label", t("t.menu") + (pts ? " · " + t("m.skills.points", { pts }) : ""));
         }
         if (talk.hidden !== !s.talk) talk.hidden = !s.talk;
         if (s.talk && talk.textContent !== s.talk) talk.replaceChildren(root.RpgSkin.rich(s.talk));

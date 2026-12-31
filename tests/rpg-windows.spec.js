@@ -19,11 +19,8 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
     const wide = async (w) => { const o = await page.locator('.hw.open').evaluate((e) => [e, ...e.querySelectorAll('.rk-body, .rk-scroll')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => [x.className, x.scrollWidth, x.clientWidth])); if (o.length) errors.push(w + ' overflow ' + JSON.stringify(o)); };
     const win = async (key, sel) => { if (mode === 'touch') { await page.locator('#t-menu').tap(); await page.locator(`#t-sheet [data-k="${sel}"]`).tap(); } else await page.keyboard.press(key); await expect(page.locator('.hw.open')).toHaveCount(1); };
     const close = async () => { await tap('.hw.open [data-k="close"]'); await expect(page.locator('.hw.open')).toHaveCount(0); expect(await ev(() => window.__rpgDebug.bigMap()), 'กดปิดหน้าต่างไม่ทะลุไปเปิดแผนที่ใหญ่').toBe(false); };
-    const btn = async (re) => { // ปุ่มในแผง: จอสัมผัส = DOM · จอคอม = แคนวาส
-      if (mode === 'touch') return page.locator('#t-panel button').filter({ hasText: re }).first().tap();
-      const f = await ev(() => window.__rpgDebug.scene().game.loop.frame); await page.waitForFunction((n) => window.__rpgDebug.scene().game.loop.frame > n + 1, f); // Phaser รับคลิกของปุ่มใหม่ในเฟรมถัดไป
-      const p = await ev((s) => { const r = new RegExp(s), sc = window.__rpgDebug.scene(), t = sc.children.list.find((o) => o.type === 'Text' && o.visible && o.depth >= 300000 && r.test(o.text)); const c = sc.game.canvas.getBoundingClientRect(), k = c.width / sc.scale.width; const b = t && t.getCenter(); return t && [c.x + b.x * k, c.y + b.y * k]; }, re.source);
-      if (!p) throw new Error('no button ' + re); await page.mouse.click(p[0], p[1]);
+    const btn = async (re) => { // ปุ่มในแผง (DOM ทั้งสองโหมด)
+      const b = page.locator('#t-panel button:not(:disabled)').filter({ hasText: re }).first(); return mode === 'touch' ? b.tap() : b.click();
     };
     const arrived = (id) => page.waitForFunction((a) => window.__rpgDebug.area() === a && !window.__rpgDebug.moving(), id, { timeout: 45000 });
     const panel = (k, a) => ev(([k, a]) => window.__rpgDebug.panels[k](a), [k, a]);
@@ -59,7 +56,7 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
     await win('KeyT', 'path'); await tap('[data-node="a1"]'); await tap('.tr-win [data-k="open"]'); await expect.poll(() => ev(() => window.__rpgDebug.paths())).toEqual({ a: 1, b: 0, c: 0 }); await close(); // มีแต้มให้ฤๅษีล้าง
     // --- แผงช่าง ร้าน ฤๅษี ค่ายฝึก
     await panel('smith'); await panel('forge'); await btn(/^\+1$/); await expect.poll(() => ev(() => window.__rpgDebug.chars().upgBest)).toBe(1);
-    await panel('craft', 0); await btn(lang === 'th' ? /^สร้าง$/ : /^Craft$/); await panel('craft', 1); await panel('shop'); await btn(/^\d+💰$/); await panel('close');
+    await panel('craft'); await btn(lang === 'th' ? /^สร้าง$/ : /^Craft$/); await panel('shop'); await btn(/^💰 \d+$/); await panel('close');
     await ev(() => { const D = window.__rpgDebug; D.tp(5.6, 24.4); });
     await panel('rishi'); await btn(lang === 'th' ? /ซื้อขายยันต์/ : /Yant shop/); await expect(page.locator('.yantSkill-win.open')).toHaveCount(1); await small('yantshop'); await tap('[data-k="buy:ye_fire:0"]'); await close();
     await panel('rishi'); await btn(lang === 'th' ? /ล้างเส้นทาง/ : /Reset paths/); await expect.poll(() => ev(() => window.__rpgDebug.paths())).toEqual({ a: 0, b: 0, c: 0 }); await panel('close');
@@ -149,10 +146,10 @@ for (const mode of ['touch', 'desk']) test.describe('G4 ' + (mode === 'touch' ? 
     if (mode === 'desk') {
       await ev(() => window.__rpgDebug.panels.say('นักสำรวจ', window.RpgContent.flat(window.RpgContent.lang()).npc.explorer.lines.concat('ถ้าอยากได้ทักษะเพิ่ม ต้องเก็บเลเวลก่อน')));
       await frames();
-      const r = await ev(() => { const s = window.__rpgDebug.scene(), all = s.children.list.filter((o) => o.type === 'Text' && o.visible), close = all.find((o) => o.text === 'ปิด' && o.depth > 100000), body = all.filter((o) => o.depth === 300001 && o !== close); return { n: body.length, bottom: Math.max(...body.map((o) => o.getBounds().bottom)), close: close.getBounds().top, h: s.scale.height }; });
+      const r = await ev(() => { const box = (e) => e.getBoundingClientRect(), w = document.querySelector('#t-panel'), body = w.querySelector('.t-body'), close = box(w.querySelector('header button')), lines = [...body.querySelectorAll('.t-q')], top = box(lines[0]).top; body.scrollTop = 1e6; return { n: lines.length, top, bottom: box(lines[lines.length - 1]).bottom, end: box(body).bottom, close: close.bottom, closeTop: close.top, h: innerHeight }; });
       expect(r.n).toBeGreaterThan(5);
-      expect(r.bottom).toBeLessThan(r.close);
-      expect(r.close).toBeLessThan(r.h);
+      expect(r.top).toBeGreaterThanOrEqual(r.close); expect(r.bottom).toBeLessThanOrEqual(r.end); expect(r.end).toBeLessThan(r.h); // อ่านได้ทุกบรรทัด ไม่ชนปุ่มปิด
+      expect(r.closeTop).toBeGreaterThanOrEqual(0);
       await page.keyboard.press('Escape');
     }
     expect(errors).toEqual([]);

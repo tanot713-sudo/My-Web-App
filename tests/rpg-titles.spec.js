@@ -36,14 +36,12 @@ test('เซฟที่ผนึกแล้วได้ Core Sealer ทัน�
   const a = await hero(page); expect(a).toMatchObject({ title: null, gold: 1200, awaken: 6, xp: 9, flags: SEALED.story.flags, claimed: ['q1_hunt'] });
   expect((await stored(page)).char.titles).toEqual(want); // เขียนลงเซฟพร้อมของขวัญทันที
   expect((await stored(page)).char.gold).toBe(1200);
-  await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).__rpgDebug.scene().children.list.some((/** @type {any} */ o) => o.type === 'Text' && o.alpha === 1 && o.text === '🏆 ได้ฉายาใหม่ 4 อัน'))).toBe(true); // ไม่ถูกข้อความสภาพอากาศทับ
+  await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).__rpgDebug.scene().children.list.some((/** @type {any} */ o) => o.type === 'Text' && o.alpha === 1 && o.text === 'ได้ฉายาใหม่ 4 อัน'))).toBe(true); // ไม่ถูกข้อความสภาพอากาศทับ
   const label = () => page.evaluate(() => { const D = /** @type {any} */ (window).__rpgDebug, o = D.titles.label(), b = o.getBounds(); return { text: o.text, bottom: Math.round(b.bottom - o.y) }; });
   const bare = await label(); expect(bare.text).toBe('Lv.7');
   // เมนู Esc → ฉายา → สวม
   await page.keyboard.press('Escape');
-  const at = await page.evaluate(() => { const sc = /** @type {any} */ (window).__rpgDebug.scene(), t = sc.children.list.find((/** @type {any} */ o) => o.type === 'Text' && o.visible && o.depth >= 300000 && o.text === '🏅 ฉายา'), c = sc.game.canvas.getBoundingClientRect(), k = c.width / sc.scale.width; return [c.left + t.x * k, c.top + t.y * k]; });
-  if (SHOT) await page.screenshot({ path: path.join(SHOT, 'desk-menu.png') });
-  await page.mouse.click(at[0], at[1]);
+  await page.locator('#t-sheet [data-k="title"]').click();
   const win = page.locator('.tl-win.open'); await expect(win.locator('.hw-row')).toHaveCount(30); await expect(win.locator('.hw-side')).toHaveText('4/30');
   await expect(win.locator('.hw-row button')).toHaveCount(4);
   await win.locator('[data-id="core_sealer"] button').click(); await expect(win.locator('[data-id="core_sealer"] button')).toHaveText('ถอด');

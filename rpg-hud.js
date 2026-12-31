@@ -90,7 +90,8 @@
     document.head.appendChild(el("style", "", CSS));
     const touch = api.touch, hud = el("div", touch ? "touch" : "pc"); hud.id = "rpg-hud"; document.body.appendChild(hud);
     // Phaser ฟังที่ window: กดปุ่ม HUD ต้องไม่ทะลุไปโดนฉาก
-    ["mousedown", "touchstart"].forEach((t) => hud.addEventListener(t, (e) => e.stopPropagation(), { passive: true }));
+    hud.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
+    hud.addEventListener("mousedown", (e) => { e.stopPropagation(); e.preventDefault(); }); // ไม่แย่งโฟกัส: ปุ่มลัดยังเป็นของเกม
     const block = (cls, at, kids) => { const b = el("div", "h-b " + cls, kids); b.style.cssText = at; hud.appendChild(b); return b; };
     const place = (n, css) => { n.style.cssText = css; return n; };
     // เขียน DOM เฉพาะเมื่อค่าเปลี่ยน (k = ช่องของโหนดนั้น)
