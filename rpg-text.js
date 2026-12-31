@@ -515,7 +515,7 @@
       "m.xp": "+{n} XP",
       "m.gold": "+{n} Gold",
       "m.hitNote": "{t} -{n} HP",
-      "m.rareMon": "{n} {m}",
+      "m.rareMon": "{m} · {n}",
       "m.mapScroll": "Map Scroll",
       "m.scrollDrop": "🗺️ Map Scroll T{t}",
       "m.zzz": "😴  Zzz...",

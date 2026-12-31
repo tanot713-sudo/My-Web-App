@@ -29,6 +29,8 @@ for (const lang of /** @type {('th'|'en')[]} */ (['th', 'en'])) test(lang + ' �
   expect(rare).toBe(false);
   const bar = () => ev(() => /** @type {any} */ (window).M.bar.visible);
   await expect(page.locator('.h-tgt .n.rare').first()).toContainText(N.rare[0], { timeout: 30000 }); expect(await bar()).toBe(false);
+  const kind = await ev((/** @type {string} */ l) => { const w = /** @type {any} */ (window); return w.RpgContent.flat(l).monster[w.M.kind]; }, lang);
+  expect(((await page.locator('.h-tgt .n.rare').first().textContent()) || '').startsWith(kind)).toBe(true); // ชนิดมอนขึ้นก่อน ชื่อยาวจึงตัดที่คุณสมบัติ
   const fit = await ev(() => { const r = (/** @type {Element} */ e) => e.getBoundingClientRect(), kids = [...(/** @type {Element} */ (document.querySelector('.h-tgt .n.rare'))).children].map(r), map = r(/** @type {Element} */ (document.querySelector('.h-map'))); return { left: kids[0].left, right: kids[kids.length - 1].right, map: map.left }; });
   expect(fit.left).toBeGreaterThan(240); expect(fit.right).toBeLessThan(fit.map);
   if (process.env.LANG_SHOT) await page.screenshot({ path: `${process.env.LANG_SHOT}/${lang}-rare.png` });
