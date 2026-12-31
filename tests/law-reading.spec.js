@@ -85,8 +85,13 @@ test('บทเรียน: ข้อความครบทุกตัวแ
 test('แท็บตัวบท: ข้อความทุกมาตราครบ · เลขมาตราเป็นหัวข้อ', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, { hash: '#course-tanai/statutes' });
-  await expect(page.locator('#stList .st-sec')).toHaveCount(3);
-  expect(await page.locator('#stList .st-t').evaluateAll((a) => a.map((e) => e.textContent))).toEqual(PACK.s.map((s) => s.t));
+  const texts = () => page.locator('#stList .st-t').evaluateAll((a) => a.map((e) => e.textContent));
+  await page.locator('#stList [data-top="0"]').click();
+  await expect(page.locator('#stList .st-sec')).toHaveCount(2);
+  const t0 = await texts();
+  await page.click('.st-next');
+  await expect(page.locator('#stList .st-sec')).toHaveCount(1);
+  expect([...t0, ...await texts()]).toEqual(PACK.s.map((s) => s.t));
   expect(await page.locator('#stList .st-no').first().evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Noto Serif Thai');
 });
 
@@ -202,7 +207,8 @@ test('ตัวอักษร "ใหญ่" ที่ 360: ขนาดตา�
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   await page.click('#lrBack');
   await page.evaluate(() => { location.hash = '#course-tanai/statutes'; });
-  await expect(page.locator('#stList .st-sec')).toHaveCount(3);
+  await page.locator('#stList [data-top="1"]').click();
+  await expect(page.locator('#stList .st-sec')).toHaveCount(1);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
