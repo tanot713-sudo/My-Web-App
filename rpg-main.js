@@ -283,7 +283,7 @@
     const pp = toIso(m.x, m.y); floatDamage(pp.x, pp.y - 70, `🗺️ Map Scroll T${w.tier}`, "#d8b4fe", false); toast(RT("m.scrollGot", { p1: w.tier }));
   }
   const MAP_KINDS = (T) => { const k = ["naga", "kumbhan"]; if (T >= 3) k.push("hera", "pret"); if (T >= 5) k.push("kochasi"); return k; };
-  function hideMon(m) { [m.gfx, m.shd, m.bar, m.sbar, m.ring, m.nameTag].forEach((o) => o && o.setVisible && o.setVisible(false)); }
+  function hideMon(m) { [m.gfx, m.shd, m.bar, m.sbar, m.ring].forEach((o) => o && o.setVisible && o.setVisible(false)); }
   function configureMap(way) {
     const T = way.tier, A = P.scrollAggregate(way), L = P.scrollLayout(way.seed), tier = Math.max(1, Math.min(5, 2 + Math.floor(T / 3)));
     const slots = monsters.filter((m) => m.area === "mp1"), reg = slots.filter((m) => !m.boss), boss = slots.find((m) => m.boss), kinds = MAP_KINDS(T);
@@ -372,11 +372,44 @@
     const say = () => toast(r.got.length > 1 ? RT("tl.gotMany", { n: r.got.length }) : RT("tl.got", { t: RpgTitles.name(r.got[0]) }) + (g ? ` · ${g}` : ""));
     if (first) scene.time.delayedCall(2500, say); else say(); // ตอนเข้าเกม ข้อความสภาพอากาศขึ้นพร้อมกันแล้วทับ
   }
-  // ป้ายเหนือหัว: ฉายาอยู่บรรทัดบน เลเวลอยู่ตำแหน่งเดิม
-  function syncLabel() {
-    const t = RpgTitles.name(RpgTitles.worn(myChar)), txt = `${t ? t + "\n" : ""}Lv.${myChar.level}`; if (myLabel.text === txt) return;
-    myLabel.setText(txt).setAlign("center").setOrigin(0.5, t ? 0.75 : 0.5).setColor(t ? "#ffe9a8" : "#ffffff").setStroke("#000000", t ? 3 : 0);
+  // ฉายาเหนือหัว: ขึ้นแวบเดียวตอนเริ่มเล่น สวม หรือเข้าพื้นที่ใหม่ (เลเวลอยู่ที่กรอบมุมจอแล้ว)
+  let titleZone = null, titleAt = -1e9;
+  function flashTitle() {
+    scene.tweens.killTweensOf(myLabel); myLabel.setAlpha(myLabel.text ? 1 : 0); titleAt = Date.now();
+    if (myLabel.text) scene.tweens.add({ targets: myLabel, alpha: 0, delay: 3000, duration: 500 });
   }
+  function syncLabel() {
+    const t = RpgTitles.name(RpgTitles.worn(myChar)) || "";
+    if (myLabel.text !== t) { myLabel.setText(t); flashTitle(); }
+  }
+  function titleOnZone(zone) { // เดินคร่อมเขตไปมาไม่ขึ้นซ้ำ
+    if (zone === titleZone) return; titleZone = zone;
+    if (Date.now() - titleAt > 20000) flashTitle();
+  }
+
+  // ---- ชื่อ NPC และสถานที่: เห็นเมื่อเดินเข้าใกล้ ----
+  const NAME_NEAR = 3.5, names = [];
+  function placeName(sc, x, y, text, color, gx, gy, area) {
+    const o = sc.add.text(x, y, text, { fontSize: "9px", color, align: "center", stroke: "#000000", strokeThickness: 2 }).setOrigin(0.5).setAlpha(0);
+    names.push({ o, gx, gy, area: area || "world" }); return o;
+  }
+  function nameStep(dt) {
+    for (const n of names) {
+      const want = n.area === currentArea.id && Math.hypot(n.gx - myX, n.gy - myY) < NAME_NEAR ? 0.85 : 0, a = n.o.alpha;
+      if (a !== want) n.o.setAlpha(want > a ? Math.min(want, a + dt / 250) : Math.max(want, a - dt / 250));
+    }
+  }
+  // แถบเลือดเหนือหัวมอน: เฉพาะตัวที่เจ็บหรือกำลังจะมึน (ตัวที่เล็งอยู่มีแถบบนจอแล้ว)
+  function barStep(m) {
+    const on = m.alive && (m.hp < m.maxHp || (m.stunBar || 0) > 0);
+    m.bar.setVisible(on); if (m.sbar) m.sbar.setVisible(on);
+  }
+  const monName = (m) => m.boss ? m.title : MONSTER_TYPES[m.kind].name + (m.rar && m.rar.names && m.rar.names.length ? " · " + m.rar.names.join(" ") : ""); // ชนิดมาก่อน ชื่อยาวจึงตัดที่คุณสมบัติ
+
+  // ---- ข้อความบรรยากาศ (อากาศ กลางวันกลางคืน): รอให้สู้จบก่อน · say คืนค่าว่าง = เรื่องนั้นผ่านไปแล้ว ----
+  let ambient = null;
+  const fighting = () => (lastHitTarget && Date.now() - lastHitAt < 3000) || monsters.some((m) => m.alive && m.engaged && (m.area || "world") === currentArea.id && Math.hypot(m.x - myX, m.y - myY) < 10);
+  function ambientStep() { if (!ambient || fighting() || (myLabel.text && Date.now() - titleAt < 3500)) return; const msg = ambient(); ambient = null; if (msg) toast(msg); }
 
   // ---- ยันต์เข้ากระเป๋าโดยตรง (ไม่ตกพื้น) ----
   function grantYants(yants) {
@@ -553,10 +586,9 @@
     m.sbar = sc.add.rectangle(p.x, p.y - m.barY0 + 6, m.barW0, 2, 0xfacc15).setDepth(isoDepth(m.x, m.y) + 1).setOrigin(0.5);
     m.sbar.width = 0.01;
     if (!r || (r.rarity !== "magic" && r.rarity !== "rare")) return;
-    const col = r.rarity === "rare" ? 0xffe066 : 0x8888ff, css = r.rarity === "rare" ? "#ffe066" : "#aab4ff";
+    const col = r.rarity === "rare" ? 0xffe066 : 0x8888ff;
     m.bar.setFillStyle(col);
     m.ring = sc.add.ellipse(p.x, p.y, 40, 16, col, 0.22).setStrokeStyle(2, col, 0.85).setDepth(isoDepth(m.x, m.y) - 1);
-    m.nameTag = sc.add.text(p.x, p.y - m.barY0 - 12, `${r.names.join(" ")} ${MONSTER_TYPES[m.kind].name}`, { fontSize: "11px", color: css, fontStyle: "bold", stroke: "#000000", strokeThickness: 4 }).setOrigin(0.5).setDepth(isoDepth(m.x, m.y) + 2);
     if (r.rarity === "rare") m.gfx.setScale(m.baseScale * 1.15);
   }
   // ================= ailments บนมอนสเตอร์ (ตามกลไก ) =================
@@ -637,7 +669,7 @@
     if (icons) {
       if (!m.ailTxt) m.ailTxt = scene.add.text(p.x, p.y, icons, { fontSize: "11px", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5);
       if (m.ailTxt.text !== icons) m.ailTxt.setText(icons);
-      m.ailTxt.setPosition(p.x, p.y - m.barY0 - (m.nameTag ? 26 : 12)).setDepth(isoDepth(m.x, m.y) + 3).setVisible(true);
+      m.ailTxt.setPosition(p.x, p.y - m.barY0 - 12).setDepth(isoDepth(m.x, m.y) + 3).setVisible(true);
     } else if (m.ailTxt) m.ailTxt.setVisible(false);
   }
   function gearKillFx(m) {
@@ -1866,9 +1898,8 @@
     if (m.boss) {
       m.ring = sc.add.ellipse(p.x, p.y, 58, 22, 0xfacc15, 0.28).setStrokeStyle(2, 0xfacc15, 0.9).setDepth(isoDepth(m.x, m.y) - 1);
       sc.tweens.add({ targets: m.ring, scaleX: 1.2, scaleY: 1.2, alpha: 0.12, duration: 900, yoyo: true, repeat: -1 });
-      m.nameTag = sc.add.text(p.x, p.y - m.barY0 - 12, m.title, { fontSize: "12px", color: "#fde68a", fontStyle: "bold", stroke: "#000000", strokeThickness: 4 }).setOrigin(0.5).setDepth(isoDepth(m.x, m.y) + 2);
     }
-    decorateRarityMonster(sc, m, p);
+    decorateRarityMonster(sc, m, p); barStep(m);
   }
   function respawnMonster(m) {
     if (m.echo) { m.maxHp = m.echo; m.echo = 0; }
@@ -1890,7 +1921,6 @@
     // สร้างกราฟิกใหม่เสมอ (ง่ายและปลอดภัยกว่าพยายามใช้ร่วมกันข้ามชนิด เพราะแต่ละชนิดขนาด/origin ไม่เท่ากัน)
     m.gfx.destroy(); m.bar.destroy(); if (m.shd) { m.shd.destroy(); m.shd = null; }
     if (m.ring) { scene.tweens.killTweensOf(m.ring); m.ring.destroy(); m.ring = null; }
-    if (m.nameTag) { m.nameTag.destroy(); m.nameTag = null; }
     spawnMonsterGfx(scene, m); if (m.boss) syncEcho();
   }
 
@@ -2190,7 +2220,7 @@
     n.fade = { img: n.img, x: n.x, y: n.y, a: 1 }; treeFade.push(n.fade); nestFrame(n, art);
     const top = p.y - n.img.displayHeight * n.img.originY;
     n.bar = sc.add.rectangle(p.x, top - 4, 60, 5, TIER_COLORS[n.tier]).setDepth(dep + 2).setVisible(false);
-    sc.add.text(p.x, top - 10, nestName(n), { fontSize: "10px", color: "#fca5a5", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(dep + 2);
+    placeName(sc, p.x, top - 10, nestName(n), "#fca5a5", n.x, n.y).setOrigin(0.5, 1).setDepth(dep + 2);
   }
   function nestHit(n, dmg, label, quiet) {
     if (!n.alive) return;
@@ -2475,7 +2505,7 @@
 
   function updateWeather(nowMs) {
     const d = desiredWeather();
-    if (d.kind !== wxKind) { wxI -= 0.025; if (wxI <= 0.01) { wxI = 0; wxKind = d.kind; if (uiReady && currentArea.id === "world" && wxKind !== "none") { toast(P.weatherNote(wxKind)); if (wxKind === "storm") { try { sfx.thunder(); } catch (e) { /* ข้าม */ } } } } }
+    if (d.kind !== wxKind) { wxI -= 0.025; if (wxI <= 0.01) { wxI = 0; wxKind = d.kind; if (uiReady && currentArea.id === "world" && wxKind !== "none") { const k = wxKind; ambient = () => wxKind === k ? P.weatherNote(k) : ""; if (wxKind === "storm") { try { sfx.thunder(); } catch (e) { /* ข้าม */ } } } } }
     else wxI += (d.i - wxI) * 0.03;
     if (!wxGfx) {
       wxGfx = scene.add.graphics().setScrollFactor(0).setDepth(99200);
@@ -2868,7 +2898,7 @@
       const [img, name, nx, ny, kind] = def.npc;
       const gx = def.ox + nx, gy = def.oy + ny, p = toIso(gx, gy);
       const npc = makeNpcSprite(sc, img, p.x, p.y, isoDepth(gx, gy), def.id);
-      sc.add.text(p.x, p.y - 58, name, { fontSize: "10px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(gx, gy) + 1);
+      placeName(sc, p.x, p.y - 58, name, "#fde68a", gx, gy, def.id).setDepth(isoDepth(gx, gy) + 1);
       treePositions.push({ x: gx, y: gy, r: 0.45 });
       interactables.push({ area: def.id, x: gx, y: gy, r: 2.1, k: "talk", label: talkLabel(name), action: handlers[kind] });
       npc.on("pointerdown", () => { if (Math.hypot(myX - gx, myY - gy) < 2.8) interact(); else toast(RT("m.walkCloser"), true); });
@@ -3043,7 +3073,7 @@
       const art = crystalArt(sc, p, wbio, 1); if (art) RpgSprites.propShadow(sc, "way", art.frame.name, p.x, p.y);
       (art || sc.add.image(p.x, p.y + 6, crystalKey(wbio)).setOrigin(0.5, 0.96).setScale(1.5)).setDepth(isoDepth(wp.x, wp.y));
       addGlow(sc, p.x, p.y - 32, (CRYSTAL_PAL[wbio] || CRYSTAL_PAL.start)[3], 30);
-      sc.add.text(p.x, p.y - 86, RT("m.wp.label", { p1: wp.name }), { fontSize: "10px", color: "#bae6fd", align: "center", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(wp.x, wp.y) + 2);
+      placeName(sc, p.x, p.y - 86, RT("m.wp.label", { p1: wp.name }), "#bae6fd", wp.x, wp.y).setDepth(isoDepth(wp.x, wp.y) + 2);
       treePositions.push({ x: wp.x, y: wp.y, r: 0.7 });
       addPortal(sc, "world", { x: wp.x, y: wp.y }, "", RT("m.wp.use"), 0x7dd3fc, () => openWaypointUI(wp));
     });
@@ -3102,7 +3132,7 @@
         sc.tweens.add({ targets: core, alpha: 0.55, duration: 280 + Math.random() * 250, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
       }
       const lp = toIso(ps.cx, ps.cy);
-      sc.add.text(lp.x, lp.y - 54, RT("m.pass"), { fontSize: "11px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(ps.cx, ps.cy) + 5).setAlpha(0.85);
+      placeName(sc, lp.x, lp.y - 54, RT("m.pass"), "#fde68a", ps.cx, ps.cy).setDepth(isoDepth(ps.cx, ps.cy) + 5);
     }
   }
 
@@ -3204,15 +3234,15 @@
 
     // ของสูงที่บังตัวผู้เล่นได้ จางลงเหมือนอาคาร
     const tall = (name, gx, gy, flip) => { const o = townProp(this, name, gx, gy, flip); if (o) treeFade.push({ img: o, x: gx, y: gy, a: 1, hw: o.displayWidth / TILE_W + 0.4, h: o.displayHeight * o.originY }); return o; };
-    function landmark(pos, color, emoji, textLabel, art) {
+    function landmark(pos, color, emoji, textLabel, art, area) {
       const p = toIso(pos.x, pos.y);
-      if (art) return this.add.text(p.x, p.y + 16, textLabel, { fontSize: "11px", color: "#e2e8f0", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(pos.x, pos.y) + 2);
+      if (art) return placeName(this, p.x, p.y + 16, textLabel, "#e2e8f0", pos.x, pos.y).setDepth(isoDepth(pos.x, pos.y) + 2);
       const glow = this.add.ellipse(p.x, p.y, 60, 26, color, 0.18).setDepth(isoDepth(pos.x, pos.y) - 2);
       this.tweens.add({ targets: glow, scaleX: 1.35, scaleY: 1.35, alpha: 0.05, duration: 1400, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
       this.add.ellipse(p.x, p.y, 60, 26, color, 0.3).setStrokeStyle(2, color).setDepth(isoDepth(pos.x, pos.y) - 1);
       const icon = this.add.text(p.x, p.y - 14, emoji, { fontSize: "22px" }).setOrigin(0.5).setDepth(isoDepth(pos.x, pos.y) + 2);
       this.tweens.add({ targets: icon, y: p.y - 18, duration: 900, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
-      this.add.text(p.x, p.y + 16, textLabel, { fontSize: "11px", color: "#e2e8f0" }).setOrigin(0.5).setDepth(isoDepth(pos.x, pos.y) + 2);
+      placeName(this, p.x, p.y + 16, textLabel, "#e2e8f0", pos.x, pos.y, area).setDepth(isoDepth(pos.x, pos.y) + 2);
       return icon;
     }
     // ปราสาทเป็นฉากหลังของบอส — เว้นระยะห่างจากขอบแมพเยอะๆ ไม่ให้ภาพล้นออกไปนอกพื้นดินรูปข้าวหลามตัด
@@ -3258,7 +3288,7 @@
     for (let x = VILLAGE.x0 + 0.5; x < VILLAGE.x1; x++) for (const y of [VILLAGE.y0, VILLAGE.y1]) if (!gateGap(x, y)) townProp(this, "fence_x", x, y);
     for (let y = VILLAGE.y0 + 0.5; y < VILLAGE.y1; y++) if (!gateGap(VILLAGE.x1, y)) townProp(this, "fence_y", VILLAGE.x1, y);
     GATES.forEach((g) => tall("gate_" + g.ax, g.x, g.y));
-    this.bossIcon = landmark.call(this, BOSS_POS, 0xa855f7, "👹", C.boss.d3);
+    this.bossIcon = landmark.call(this, BOSS_POS, 0xa855f7, "👹", C.boss.d3, null, "d3");
 
     // คบเพลิงแสงอุ่นกระพริบ ให้ความรู้สึกเป็นจุดพักปลอดภัย
     function torch(pos, offX, offY) {
@@ -3383,9 +3413,9 @@
 
     {
       const a = toIso(altar.x, altar.y);
-      this.add.text(a.x, a.y + 8, RT("m.mapAltar"), { fontSize: "10px", color: "#c4a0e8", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(90000);
+      placeName(this, a.x, a.y + 8, RT("m.mapAltar"), "#c4a0e8", altar.x, altar.y).setDepth(90000);
       const p = toIso(RISHI.x, RISHI.y), depth = isoDepth(RISHI.x, RISHI.y), img = makeNpcSprite(this, "npc_rishi", p.x, p.y, depth, "world");
-      this.add.text(p.x, p.y - 62, RT("m.npc.rishi"), { fontSize: "10px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(depth + 1);
+      placeName(this, p.x, p.y - 62, RT("m.npc.rishi"), "#fde68a", RISHI.x, RISHI.y).setDepth(depth + 1);
       treePositions.push({ x: RISHI.x, y: RISHI.y, r: 0.45 });
       interactables.push({ area: "world", x: RISHI.x, y: RISHI.y, r: 1.7, k: "talk", label: talkLabel(RT("m.npc.rishi")), action: openRishiNpc });
       img.on("pointerdown", () => { if (controlsLocked()) return; if (nearRishi()) { sfx.open(); openRishiNpc(); } else toast(RT("m.walkCloser"), true); });
@@ -3435,7 +3465,7 @@
     }
 
     myBody = makeHero(this); fx = RpgFx.create(this, () => { const p = myIsoPos(); return { x: p.x, y: p.y, d: isoDepth(myX, myY), get roof() { return hudRoof(); }, get soil() { return groundDust(myX, myY).soil; }, get turf() { return groundDust(myX, myY).turf; } }; }, () => lowFx); syncHero();
-    myLabel = this.add.text(0, 0, `Lv.${myChar.level}`, { fontSize: "12px", color: "#ffffff" }).setOrigin(0.5);
+    myLabel = this.add.text(0, 0, "", { fontSize: "11px", color: "#ffe9a8", stroke: "#000000", strokeThickness: 2 }).setOrigin(0.5).setAlpha(0);
     placeAt(myBody, myLabel, myX, myY);
 
     this.cameras.main.setBounds(0, 0, TEX_W, TEX_H);
@@ -3463,8 +3493,8 @@
     if (m.sayText) m.sayText.destroy();
     const t = m.sayText = scene.add.text(0, 0, L[line], { fontSize: "17px", color: "#fff4d6", fontStyle: "bold", align: "center", stroke: "#000000", strokeThickness: 5, wordWrap: { width: 236, useAdvancedWrap: true } }).setOrigin(0.5, 1).setDepth(99998).setAlpha(0);
     const place = () => { // สูงเกิน = เลื่อนลงใต้ช่องชื่อท่า (ตอนล้ม = ใต้ข้อความเด้ง) ให้อยู่ระหว่างแถบเควสต์กับมินิแมพ
-      const p = toIso(m.x, m.y), c = scene.cameras.main, k = RES / c.zoom, top = line === "start" ? hudRoof() + 30 * hud.U * k : c.worldView.y + (uiToastText.y + uiToastText.height / 2 + 4) * k, y = p.y - m.barY0 - 32, low = y - t.height < top, half = t.width / 2;
-      t.setPosition(low ? Phaser.Math.Clamp(p.x, c.worldView.x + hud.tgtGeom.fx * k + half, c.worldView.x + (hud.mapX - 10) * k - half) : p.x, low ? top + t.height : y);
+      const p = toIso(m.x, m.y), c = scene.cameras.main, k = RES / c.zoom, top = line === "start" ? hudRoof() + 30 * hud.U * k : c.worldView.y + (uiToastText.y + uiToastText.height / 2 + 4) * k, y = p.y - m.barY0 - 32, low = y - t.height < top, half = t.width / 2, side = low || y - t.height < c.worldView.y + hud.mapB * k;
+      t.setPosition(side ? Phaser.Math.Clamp(p.x, c.worldView.x + hud.tgtGeom.fx * k + half, c.worldView.x + (hud.mapX - 10) * k - half) : p.x, low ? top + t.height : y);
     };
     place();
     pushLog(L[line]);
@@ -3698,7 +3728,6 @@
         m.gfx.setPosition(p.x, p.y).setDepth(isoDepth(m.x, m.y));
         m.bar.setPosition(p.x, p.y - m.barY0).setDepth(isoDepth(m.x, m.y) + 1); if (m.shd) m.shd.setPosition(m.shdReal ? p.x : p.x + 4, m.shdReal ? p.y : p.y + 1);
         if (m.ring) m.ring.setPosition(p.x, p.y);
-        if (m.nameTag) m.nameTag.setPosition(p.x, p.y - m.barY0 - 12);
       },
     });
     m.patrolOX = endX; m.patrolOY = endY;
@@ -4091,7 +4120,7 @@
       const cfgM = MONSTER_TYPES[m.kind];
       if (m.hp <= 0) {
         gearKillFx(m);
-        m.alive = false; monsterDeathAnim(m); if (m.shd && !m.shdReal) m.shd.setVisible(false); m.bar.setVisible(false); if (m.sbar) m.sbar.setVisible(false); if (m.ring) m.ring.setVisible(false); if (m.nameTag) m.nameTag.setVisible(false);
+        m.alive = false; monsterDeathAnim(m); if (m.shd && !m.shdReal) m.shd.setVisible(false); m.bar.setVisible(false); if (m.sbar) m.sbar.setVisible(false); if (m.ring) m.ring.setVisible(false);
         m.respawnAt = m.map || (m.nest && !(m.campLeader && m.nest.alive)) ? Infinity : Date.now() + (m.dungeon ? (m.boss ? 90000 : 45000) : m.boss ? 60000 : m.nest ? NEST.backMs : cfgM.respawnMs); // มอนรัง: nestStep ปล่อยเกิดทีละตัว · หัวหน้ากลับพร้อมรอบรัง
         burst(p.x, p.y, cfgM.burst); ringEffect(p.x, p.y + 6, cfgM.burst);
         hitStop(m, FEEL.HITSTOP.kill);
@@ -4303,7 +4332,7 @@
       }
       if (occ === !!m.occ) continue;
       m.occ = occ; const a = occ ? 0 : 1;
-      [m.bar, m.sbar, m.nameTag, m.ring].forEach((o) => o && o.setAlpha && o.setAlpha(a));
+      [m.bar, m.sbar, m.ring].forEach((o) => o && o.setAlpha && o.setAlpha(a));
     }
   }
   function healPlayer(amount) {
@@ -4818,7 +4847,7 @@
     camOffX += (-walkX * 16 - camOffX) * camK; camOffY += (-walkY * 16 - camOffY) * camK;
     scene.cameras.main.setFollowOffset(camOffX + mapPan.x, camOffY + mapPan.y);
     placeAt(myBody, myLabel, myX, myY); heroTint(); fx.step(delta); callStep();
-    syncLabel();
+    syncLabel(); nameStep(dt); ambientStep();
     if (!controlsLocked()) updateCharAnim(myBody, moved, myDir, Phaser.Math.Clamp(spdNow / MAX_V, 0.55, 1.2));
     if (!myBody.isReal) myBody.spriteRef.y = -(moved ? Math.abs(Math.sin(performance.now() / 110)) * 3 : 0);
     // ผู้เล่นคนอื่น: อัปเดตท่ายืน/วิ่งทุกเฟรม (presence มาไม่ถี่พอให้พึ่งอย่างเดียว)
@@ -4917,12 +4946,12 @@
       if (m.ail) { monsterAilmentStep(m, nowMs, p, stunned); if (!m.alive) return; }
       m.bar.setPosition(p.x, p.y - m.barY0).setDepth(isoDepth(m.x, m.y) + 1); if (m.shd) m.shd.setPosition(m.shdReal ? p.x : p.x + 4, m.shdReal ? p.y : p.y + 1);
       if (m.ring) m.ring.setPosition(p.x, p.y).setDepth(isoDepth(m.x, m.y) - 1);
-      if (m.nameTag) m.nameTag.setPosition(p.x, p.y - m.barY0 - 12).setDepth(isoDepth(m.x, m.y) + 2);
       // มอนสเตอร์จากชีท: เลือกท่ายืน/เดินตามสถานะและทิศ (ไม่แทรกตอนกำลังโจมตี/ตาย/มึน)
       if (!stunned && !held && nowMs >= (m.animLock || 0)) setMonAnim(m, moving ? "walk" : "idle");
       m.bar.width = m.barW0 * (m.hp / m.maxHp);
       if (m.rar && m.rar.regen && m.hp < m.maxHp) m.hp = Math.min(m.maxHp, m.hp + ((m.maxHp * m.rar.regen) / 60) * frameK);
-      if (m.sbar) { m.sbar.setPosition(p.x, p.y - m.barY0 + 6).setDepth(isoDepth(m.x, m.y) + 1); m.sbar.width = Math.max(0.01, m.barW0 * Math.min(1, (m.stunBar || 0) / 100)); m.sbar.setVisible(m.alive); }
+      if (m.sbar) { m.sbar.setPosition(p.x, p.y - m.barY0 + 6).setDepth(isoDepth(m.x, m.y) + 1); m.sbar.width = Math.max(0.01, m.barW0 * Math.min(1, (m.stunBar || 0) / 100)); }
+      barStep(m);
     });
 
     const t = performance.now() / 1000;
@@ -4943,7 +4972,7 @@
     if (uiReady && currentArea.id === "world") {
       const nf = P.isNightHour(gameHour);
       if (lastNightFlag === null) lastNightFlag = nf;
-      else if (nf !== lastNightFlag) { lastNightFlag = nf; toast(nf ? RT("m.night") : RT("m.day")); }
+      else if (nf !== lastNightFlag) { lastNightFlag = nf; ambient = () => lastNightFlag === nf ? RT(nf ? "m.night" : "m.day") : ""; }
     }
     updateWeather(nowMs);
     updateMusic();
@@ -4979,7 +5008,7 @@
     skyColor.b += (targetSky.b - skyColor.b) * 0.02;
     scene.cameras.main.setBackgroundColor(Phaser.Display.Color.GetColor(skyColor.r | 0, skyColor.g | 0, skyColor.b | 0));
 
-    updateHud(nowMs);
+    updateHud(nowMs); titleOnZone(zoneLabel());
     if (buffRing) {
       if (Date.now() >= atkBuff.until) { buffRing.destroy(); buffRing = null; }
       else { const bp = myIsoPos(); buffRing.setPosition(bp.x, bp.y + (buffRing.turn ? 1 : 4)).setDepth(buffRing.turn ? -18844 : isoDepth(myX, myY) - 1).setAlpha((buffRing.turn ? 0.7 : 0.3) + 0.2 * Math.sin(nowMs / (buffRing.turn ? 260 : 120))); if (buffRing.turn) buffRing.turn(nowMs / 1400); }
@@ -5219,7 +5248,7 @@
     if (!t) return null;
     if (t.type === "monster") {
       const m = t.ref, cfg = MONSTER_TYPES[m.kind];
-      return { name: m.boss ? m.title : cfg.name, sub: RT("m.monSub", { p1: cfg.killIcon, p2: m.tier + 1, p3: m.dungeon ? RT("m.dungeonTag") : "", p4: nowStunned(m) ? RT("m.stunTag") : "" }), hp: m.hp, max: m.maxHp, boss: !!m.boss };
+      return { name: monName(m), rar: m.boss ? "" : (m.rar && m.rar.rarity) || "", sub: RT("m.monSub", { p1: cfg.killIcon, p2: m.tier + 1, p3: m.dungeon ? RT("m.dungeonTag") : "", p4: nowStunned(m) ? RT("m.stunTag") : "" }), hp: m.hp, max: m.maxHp, boss: !!m.boss };
     }
     if (t.type === "nest") return { name: nestName(t.ref), sub: RT("m.monSub", { p1: "🪺", p2: t.ref.tier + 1, p3: "", p4: "" }), hp: t.ref.hp, max: t.ref.maxHp, boss: false };
     if (t.type === "boss") return { name: "👑 " + C.boss.d3, sub: C.ui.bossSub, hp: bossState.hp, max: bossState.maxHp, boss: true, room: true };
@@ -5257,7 +5286,7 @@
   function layoutUI() {
     const w = screenW(), h = screenH(), L = hudUi.layout(w, h), U = L.u, geom = (b) => ({ fx: b.x, fy: b.y, fw: b.w, fh: b.h });
     hud.U = U; hud.w = w; hud.h = h;
-    hud.tgtGeom = geom(L.tgt); hud.bossGeom = geom(L.boss); hud.mapX = L.map.x;
+    hud.tgtGeom = geom(L.tgt); hud.bossGeom = geom(L.boss); hud.mapX = L.map.x; hud.mapB = L.map.y + L.map.h + (touchUi ? 34 : 0);
     placeCall(hud.bossOn);
     hud.toastTop = touchUi ? 124 : Math.max(130 * U, h * 0.18);
     uiToastText.setPosition(w / 2, hud.toastTop + 16).setWordWrapWidth(Math.max(200, 2 * (hud.mapX - 14 - w / 2) - 28));

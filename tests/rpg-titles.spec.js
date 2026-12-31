@@ -37,8 +37,8 @@ test('เซฟที่ผนึกแล้วได้ Core Sealer ทัน�
   expect((await stored(page)).char.titles).toEqual(want); // เขียนลงเซฟพร้อมของขวัญทันที
   expect((await stored(page)).char.gold).toBe(1200);
   await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).__rpgDebug.scene().children.list.some((/** @type {any} */ o) => o.type === 'Text' && o.alpha === 1 && o.text === 'ได้ฉายาใหม่ 4 อัน'))).toBe(true); // ไม่ถูกข้อความสภาพอากาศทับ
-  const label = () => page.evaluate(() => { const D = /** @type {any} */ (window).__rpgDebug, o = D.titles.label(), b = o.getBounds(); return { text: o.text, bottom: Math.round(b.bottom - o.y) }; });
-  const bare = await label(); expect(bare.text).toBe('Lv.7');
+  const label = () => page.evaluate(() => { const o = /** @type {any} */ (window).__rpgDebug.titles.label(); return { text: o.text, alpha: o.alpha }; });
+  expect(await label()).toEqual({ text: '', alpha: 0 }); // เลเวลอยู่ที่กรอบมุมจอ ไม่ลอยเหนือหัว
   // เมนู Esc → ฉายา → สวม
   await page.keyboard.press('Escape');
   await page.locator('#t-sheet [data-k="title"]').click();
@@ -49,13 +49,13 @@ test('เซฟที่ผนึกแล้วได้ Core Sealer ทัน�
   await win.locator('[data-id="below_mountain"] button').click(); await expect(win.locator('.hw-row.on')).toHaveCount(1); // สวมได้ครั้งละ 1
   await win.locator('[data-id="below_mountain"] button').click(); expect((await hero(page)).title).toBe(null);
   await win.locator('[data-id="core_sealer"] button').click(); await page.keyboard.press('Escape'); await expect(win).toHaveCount(0);
-  await expect.poll(async () => (await label()).text).toBe('Core Sealer\nLv.7');
-  expect(Math.abs((await label()).bottom - bare.bottom)).toBeLessThanOrEqual(3); // บรรทัดเลเวลไม่เลื่อนลงทับตัว
+  await expect.poll(async () => (await label()).text).toBe('Core Sealer');
   if (SHOT) await page.screenshot({ path: path.join(SHOT, 'desk-head.png') });
   for (let i = 0; i < 2; i++) {
     await page.reload(); await expect(page.locator('.rt-worn')).toHaveText('Core Sealer');
     if (SHOT && !i) await page.screenshot({ path: path.join(SHOT, 'desk-title.png') });
-    await play(page); await page.waitForTimeout(1500);
+    await play(page); await expect.poll(async () => (await label()).alpha).toBe(1); // เริ่มเล่น = ขึ้นแวบเดียว
+    await expect.poll(async () => (await label()).alpha, { timeout: 30000 }).toBe(0);
     expect(await hero(page)).toMatchObject({ titles: want, title: 'core_sealer', gold: 1200, awaken: 6, xp: 9 });
   }
   expect(errors).toEqual([]);
