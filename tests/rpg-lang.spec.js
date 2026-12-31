@@ -71,7 +71,7 @@ for (const lang of ['th', 'en']) for (const z of SIZES) test.describe(`${lang} $
     await D(() => /** @type {any} */ (window).__rpgDebug.titles.open()); await wait(); await read('win-titles'); await shut();
     // คลังประจำเมือง: หมดสัญญา → เช่า → ต่อ และข้อความหลังย้ายแต่ละชิ้น
     const hit = async (/** @type {string} */ k, n = 1) => { for (let i = 0; i < n; i++) await D((/** @type {string} */ q) => /** @type {any} */ (document.querySelector(`.vt-win [data-k="${q}"]`)).click(), k); };
-    const rested = () => expect(page.locator('.vt-win [data-wait]')).toHaveCount(0); // ปุ่มจ่ายพักจนหยุดกด
+    const rested = () => expect(page.locator('.vt-win [data-wait]')).toHaveCount(0, { timeout: 60000 }); // ปุ่มจ่ายพักจนหยุดกด นับอย่างน้อย 10 เฟรม เครื่อง CI ที่วาดช้ากว่า 2 เฟรมต่อวินาทีใช้เกิน 5 วินาที
     await D(() => /** @type {any} */ (window).__rpgDebug.vault('village')); await expect(win).toHaveCount(1); await wait(); await read('vault-ended');
     for (let i = 0; i < 10; i++) { await hit('vault:0'); await read('vault-took-' + i); await hit('bag:20'); await read('vault-put-' + i); }
     await hit('vault:0'); await read('vault-newer'); await hit('renew'); await read('vault-ask'); await hit('renew'); await read('vault-active'); await rested(); await hit('rent'); await read('vault-more'); await hit('rent'); await rested(); await hit('renew', 2); await rested(); await hit('renew'); await read('vault-early'); await shut();
