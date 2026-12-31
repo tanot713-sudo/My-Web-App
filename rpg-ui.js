@@ -233,7 +233,7 @@
     const ui = W.create({ root: rootEl, cls: "rpg-win", openCls: "rpg-open", openLabel: RT("m.open.items"), title: RT("u.title"), code: "KeyI", draw, onToggle: host.onToggle,
       onOpen() { sel = null; mode = null; tab = "bag"; }, onEsc() { if (!mode) return false; mode = null; ui.render(); return true; } });
 
-    return { toggle: ui.toggle, render: ui.render, isOpen: ui.isOpen, root: rootEl };
+    return { toggle: ui.toggle, render: ui.render, isOpen: ui.isOpen, root: rootEl, cell };
   }
   root.RpgUi = { create };
 })(window);

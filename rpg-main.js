@@ -253,7 +253,8 @@
     if (!myChar.gear || typeof myChar.gear !== "object") myChar.gear = { v: 3, stones: { awaken: 4, fill: 1 }, yants: { "ys_brutal:0": 1, "ys_effic:0": 1, "ys_swift:0": 1 } };
     const q = myChar.gear;
     q.eq = obj(q.eq); q.inv = (Array.isArray(q.inv) ? q.inv : []).filter((it) => it && P.BASE_BY_ID[it.base]); q.flasks = q.flasks || P.newFlasks();
-    [...q.inv, ...Object.values(q.eq)].forEach(P.refreshName); // ชื่อของตามภาษาที่เล่นอยู่
+    q.vault = RpgVault.clean(q.vault);
+    [...q.inv, ...Object.values(q.eq), ...Object.values(q.vault).flatMap((c) => c.items.filter(RpgVault.known))].forEach(P.refreshName); // ชื่อของตามภาษาที่เล่นอยู่
     q.stones = counts(q.stones, (id) => P.STONES[id]); q.yants = counts(q.yants, P.yantParse); q.shards = counts(q.shards, P.shardParse);
     q.paths = P.pathClean(q.paths, myChar.level);
     const s = q.school = { pick: null, nodes: [], open: false, trial: null, ...obj(q.school) };
@@ -343,7 +344,7 @@
   function gearDerived() {
     return { maxHp: effMaxHp(), power: playerPower(), crit: Math.round((0.12 + gearStats.critChance / 100) * 100), evade: Math.round(P.evadeChance(gearStats.evasion, myChar.level) * 100) };
   }
-  let yantUi = null, treeUi = null, schoolUi = null, novelUi = null, titlesUi = null;
+  let yantUi = null, treeUi = null, schoolUi = null, novelUi = null, titlesUi = null, vaultUi = null;
   function initGearUi() {
     const base = {
       gear: () => myChar.gear, cls: () => myChar.classId, level: () => myChar.level, changed: gearChanged, toast: (m) => toast(m), gold: () => myChar.gold,
@@ -356,6 +357,10 @@
     titlesUi = RpgTitles.create({ char: () => myChar, wear: (id) => { saveChar({ title: id }); sfx.quest(); }, onToggle: base.onToggle });
     mapsUi = RpgScroll.create({ ...base, state: scrollsState, start: startMap, blocked: mapBlocked });
     yantUi = RpgYant.create({ ...base, skills: skillList, canMerge: nearForge, atShop: nearRishi });
+    // ของ ทอง และสัญญาอยู่ในเซฟก้อนเดียวกัน เขียนครั้งเดียวทันทีหลังทุกการกด
+    const vaultSave = (patch) => { saveChar({ gear: myChar.gear, ...patch }); flushSave(); };
+    vaultUi = RpgVault.create({ gear: base.gear, gold: base.gold, onToggle: base.onToggle, cell: (...a) => gearUi.cell(...a), cityName: (id) => VAULTS.find((v) => v.city === id).name,
+      moved: () => { vaultSave(); sfx.open(); }, pay: (n) => { vaultSave({ gold: myChar.gold - n }); sfx.buy(); } });
     gearUi = RpgUi.create({ ...base, state: base.gear, stats: () => gearStats, derived: gearDerived, cls: () => myChar.classId, stoneUsed: () => dailyStep("refine") });
   }
 
@@ -699,7 +704,7 @@
 
   window.__rpgDebug = { village: () => ({ ...VILLAGE, gates: GATES }), inVillage: (x, y, pad) => inVillage(x, y, pad), worldSpots: () => interactables.filter((i) => i.area === "world").map((i) => ({ x: i.x, y: i.y, r: i.r })), iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), pocketAt: (x, y) => pocketAt(x, y), nests: () => nests, decor: () => decorTiles.filter((t) => t.img).length, waypoints: () => WAYPOINTS, grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, titles: { check: () => checkTitles(), open: (v) => titlesUi.toggle(v !== false), label: () => myLabel }, hour: (h) => { gameHourNow = h; }, panels: { menu: () => openMenuUI(), quest: (p) => openQuestUI(p), smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), cook: () => openCookNpc(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
   window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.solid = (x, y) => collidesWithTree(x, y); window.__rpgDebug.goArea = (id, x, y) => enterArea(id, x, y); window.__rpgDebug.core = { sync: () => syncCore(), art: () => coreArt }; window.__rpgDebug.die = () => playerDie(); window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
-  Object.assign(window.__rpgDebug, { respawn: (m) => respawnMonster(m), echo: () => syncEcho(), monRaw: (m) => monRawDmg(m) }); window.__rpgDebug.panels.bounty = () => openBountyUI();
+  Object.assign(window.__rpgDebug, { respawn: (m) => respawnMonster(m), echo: () => syncEcho(), monRaw: (m) => monRawDmg(m) }); window.__rpgDebug.panels.bounty = () => openBountyUI(); window.__rpgDebug.vaults = () => VAULTS;
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
   // ปิดหน้าระหว่างท่าล้ม = เซฟค้าง HP 0 และไม่มีใครเรียกฟื้น (ทองหักไปแล้วตอนตาย)
@@ -1440,6 +1445,8 @@
   function areaBounds(id) { return (AREAS[id] || WORLD_AREA).b; }
   const BOSS_POS = { x: DUNGEON_DEFS[2].ox + 11, y: DUNGEON_DEFS[2].oy + 4, range: 1.9 };
   const SHOP_POS = { x: 3, y: 22, range: 1.5 };
+  // คลังประจำเมือง: เมืองใหม่ = เพิ่มแถว · city คือคีย์ในเซฟ ห้ามเปลี่ยนแม้เมืองเปลี่ยนชื่อ · จุดนี้คือหน้ายุ้งของหมู่บ้าน
+  const VAULTS = [{ city: "village", name: C.place.village, area: "world", x: 12.1, y: 15.5, r: 1.5 }];
   const MAP_DEVICE = { x: SHOP_POS.x + 2.6, y: SHOP_POS.y + 1.4 }, RISHI = { x: SHOP_POS.x + 0.8, y: SHOP_POS.y + 3.5 };
 
   // ---------- ตัวละครรูปคนแบบมีรายละเอียดตามคลาส (Graphics -> texture, ไม่พึ่งภาพภายนอก) ----------
@@ -3267,6 +3274,10 @@
     [["house1", 1.8, 14.9, 1.1], ["home1", 7.2, 14.6, 1.2], ["house2", 10.6, 14.6, 1.1], ["granary", 13, 14.6, 0.75], ["stables", 1.8, 18.6, 1.5],
       ["blacksmith", 6.6, 19.2, 1.2], ["sala", 9.7, 19.5, 1.25], ["chedi", 12.5, 20.2, 1.05], ["well", 8.6, 22.1, 0.55], ["archery", 12.4, 23.6, 1.6],
       ["barracks", 7.2, 29.1, 1.6], ["home5", 1.9, 26.4, 1.1], ["workshop", 12.2, 27.4, 1.35], ["kiln", 2.6, 29, 0.75]].forEach((b) => placeBuilding.call(this, ...b));
+    VAULTS.forEach((v) => {
+      const p = toIso(v.x, v.y); placeName(this, p.x, p.y + 10, RT("vt.title"), "#e2e8f0", v.x, v.y, v.area).setDepth(isoDepth(v.x, v.y) + 2);
+      interactables.push({ area: v.area, x: v.x, y: v.y, r: v.r, label: RT("vt.open"), action: () => vaultUi.open(v.city) });
+    });
     // หอสังเกตการณ์ขนาบทางเข้าโซนบอส (ไม้ระดับ 1 กับหินระดับ 2 แสดงการอัปเกรด)
     placeBuilding.call(this, "watchtower1", OLD_BOSS.x - 5, 1, 1.0);
     placeBuilding.call(this, "watchtower2", OLD_BOSS.x - 5, 6, 1.0);

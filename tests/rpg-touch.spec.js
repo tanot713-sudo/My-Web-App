@@ -27,13 +27,14 @@ const nearMonster = (page) => page.evaluate(() => {
   if (d.inVillage(...d.me())) d.tp(18, 13);
   const m = w.__target || d.monsters().find((x) => x.alive && !x.boss && !x.dungeon), [x, y] = d.me();
   for (const o of d.monsters()) if (o !== m && Math.hypot(o.x - x, o.y - y) < 6) { o.alive = false; o.respawnAt = 1e15; o.gfx.setVisible(false); } // ตัวอื่นไม่แย่งเป้า
+  m.rar = null; // มอนพิเศษบางตัวฟื้นเลือดเต็มก่อนเทสต์อ่านทัน
   m.x = m.patrolOX = m.patrolTX = m.homeX = x + 0.6; m.y = m.patrolOY = m.patrolTY = m.homeY = y;
   m.hp = m.maxHp = 5000;
-  w.__target = m;
+  w.__target = m; w.__low = m.hp;
   // เป้าตามติดตัวเรา: วัดว่าปุ่มทำงาน ไม่ใช่ว่าเครื่องช้าส่งนิ้วทันก่อนเป้าเดินพ้นระยะไหม
-  w.__pin = w.__pin || setInterval(() => { const [px, py] = d.me(); m.x = m.homeX = px + 0.6; m.y = m.homeY = py; }, 16);
+  w.__pin = w.__pin || setInterval(() => { const [px, py] = d.me(); m.x = m.homeX = px + 0.6; m.y = m.homeY = py; w.__low = Math.min(w.__low, m.hp); }, 16);
 });
-const targetHp = (page) => page.evaluate(() => /** @type {any} */ (window).__target.hp);
+const targetHp = (page) => page.evaluate(() => { const w = /** @type {any} */ (window); return Math.min(w.__low, w.__target.hp); }); // เลือดต่ำสุดที่เห็น: เดินเข้าเขตหมู่บ้านแล้วมอนฟื้นเร็ว
 
 test('ระหว่างโหลดภาพ: เห็นตัวโหลด ไม่เห็น HUD ที่ยังไม่จัดวาง', async ({ page }) => {
   let release; const gate = new Promise((ok) => { release = ok; });
