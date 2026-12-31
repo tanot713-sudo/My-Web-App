@@ -124,6 +124,49 @@ html[data-theme="light"]:has(> body.game.space){background:#f0eeff;color-scheme:
 .game.space :is(.btn,.chip,.card,.input,.callout,.g-frame){clip-path:none;border-radius:16px}
 .game.space .btn.primary{background:var(--game-gold);box-shadow:inset 0 -4px 0 var(--game-gold-lip)}
 .game.space .btn.primary:hover:not(:disabled){background:var(--game-gold-hi)}
+/* ── หน้ากีฬา (sports.html): น้ำเงินสนามกลางคืน + เหลืองใบกรรมการ · --pl-* = ของที่ทับบนภาพสนาม มืดเสมอทั้งสองโหมด ── */
+html:has(> body.game.sport){background:#0b1424}
+body.game.sport{
+  --game-night:#0b1424; --game-plate:#14213b; --game-plate-2:#1f3054; --game-line:#30456f; --game-ctrl:#8499c4;
+  --game-ink:#f4f6fb; --game-dim:#b9c5dd; --game-faint:#8d9cbd;
+  --game-gold:#ffd21f; --game-gold-hi:#ffe275; --game-gold-lo:#ffd21f; --game-on-gold:#171300; --game-gold-top:#fff0b0;
+  --game-jade:#4be08d; --game-jade-soft:#143a2b; --game-shade:rgba(6,12,24,.74); --game-clear:rgba(11,20,36,0);
+  --pl-bg:#0b1424; --pl-ink:#ffffff; --pl-dim:#c9d3e8; --pl-shade:rgba(6,12,24,.76); --pl-btn:rgba(20,33,59,.88); --pl-line:rgba(255,255,255,.34); --pl-red:#d5202f; --pl-blue:#1c55c4; --pl-ok:#4be08d; --pl-ok-ink:#04240f; --pl-hot:#ffd21f; --pl-err:#ff5a5a;
+  --pl-glass:color-mix(in srgb,var(--pl-bg) 78%,transparent); --pl-red-lo:color-mix(in srgb,var(--pl-red) 62%,var(--pl-bg)); --pl-blue-lo:color-mix(in srgb,var(--pl-blue) 62%,var(--pl-bg)); --pl-ok-lo:color-mix(in srgb,var(--pl-ok) 72%,var(--pl-bg));
+}
+html[data-theme="light"]:has(> body.game.sport){background:#eef2f8;color-scheme:light}
+[data-theme="light"] body.game.sport{
+  --game-night:#eef2f8; --game-plate:#ffffff; --game-plate-2:#dde5f2; --game-line:#c3cfe3; --game-ctrl:#6b7da2;
+  --game-ink:#0e1a30; --game-dim:#43516d; --game-faint:#5c6a86; --game-gold-lo:#7a5c00;
+  --game-jade:#0a7440; --game-jade-soft:#d6f2e2; --game-err:#b3261e; --game-warn:#855000;
+  --game-shade:rgba(238,242,248,.76); --game-clear:rgba(238,242,248,0);
+  --ome-accent:#17458f; --ome-accent-strong:#0f3372; --ome-on-accent:#ffffff; --ome-brand:#17458f; --ome-brand-dk:#0f3372;
+  --ome-scrim:rgba(14,26,48,.5); color-scheme:light;
+}
+.game.sport :is(.btn,.chip,.card,.input,.callout,.g-frame){clip-path:none;border-radius:8px}
+.game.sport .btn.primary{background:var(--game-gold);color:var(--game-on-gold)}
+.game.sport .btn.primary:hover:not(:disabled){background:var(--game-gold-hi)}
+.game.sport :is(.btn,.chip,.input):focus-visible{outline-offset:2px}
+
+/* ปุ่มบนจอคลิป/จอเกม (หน้าห้ามแตะ .btn เอง จึงอยู่ที่นี่) */
+.sport .sp-ctl .btn{min-width:44px}
+.sport .sp-game .btn:not(.primary),.sport .sp-mid .btn:not(.primary){background:var(--pl-btn);color:var(--pl-ink);border-color:var(--pl-line)}
+@media (hover:hover){.sport .sp-game .btn:not(.primary,[aria-pressed="true"]):hover,.sport .sp-mid .btn:not(.primary):hover{background:var(--pl-blue)}}
+.sport .sp-game .sp-lv .btn[aria-pressed="true"]{background:var(--pl-ink);color:var(--pl-bg)}
+.sport .sp-game .btn{justify-content:center}
+.sport .sp-game :is(.sp-pause,.sp-say){background:var(--pl-glass)}
+.sport .pl-btns .btn{direction:ltr;pointer-events:auto;width:78px;height:78px;padding:0 4px;border:2px solid var(--pl-line);border-radius:50%;background:radial-gradient(circle at 50% 28%,var(--pl-btn),var(--pl-glass) 72%);font-size:16px;font-weight:700;line-height:1.25;white-space:normal;touch-action:none;box-shadow:0 5px 16px var(--pl-shade);transition:transform .08s,border-color .08s}
+.sport .pl-btns .btn.primary{border-color:var(--game-gold-top);background:radial-gradient(circle at 50% 22%,var(--game-gold-top),var(--game-gold) 62%);color:var(--game-on-gold)}
+.sport .pl-btns .btn:active{transform:scale(.92);border-color:var(--pl-hot)}
+.sport .pl-btns:has(> :only-child) .btn{width:108px;height:108px;font-size:19px}
+/* ปุ่มไม้ตาย: ยังไม่เต็ม = ขอบประ จาง · เต็ม = ทองขอบขาวหนา · เตรียมแล้ว = วงขาวซ้อน */
+.sport .pl-btns .btn.pow{border-style:dashed;color:var(--pl-dim)}
+.sport .pl-btns .btn.pow.full{border:4px solid var(--pl-ink);background:radial-gradient(circle at 50% 22%,var(--game-gold-top),var(--game-gold) 62%);color:var(--game-on-gold)}
+.sport .pl-btns .btn.pow.arm{box-shadow:0 0 0 5px var(--pl-bg),0 0 0 10px var(--pl-hot)}
+@media (max-width:640px){.sport .pl-btns .btn{width:68px;height:68px;font-size:15px}}
+@media (max-width:480px) and (orientation:portrait){.sport .pl-btns:has(.left1) .btn{justify-self:center;width:min(100%,70px);height:min(calc((100vw - 160px) / 3),70px);min-width:0;min-height:0;padding:0;font-size:13px} .sport .pl-btns:has(.left1) :is(.left1,.left2){width:50px;height:50px}}
+@media (max-height:480px){.sport .pl-btns .btn{width:64px;height:64px;font-size:14px}.sport .pl-btns:has(> :only-child) .btn{width:96px;height:96px}}
+
 /* ── เมืองแป้นพิมพ์ (typing.html): สีเปลี่ยนตามฉาก เมืองเย็น / รถไฟกลางวัน / ตลาดกลางคืน / แถวตัวละคร ── */
 html:has(> body.game.keytown){background:#571a20}
 body.game.keytown{

@@ -1071,11 +1071,12 @@
   let envOn = false, envGround = null;
   // พื้นของแต่ละไบโอม: ลายพื้น + ลายทางเดิน (ทางเดินใช้ดินผืนเดียวกันทุกถิ่น) · หญ้าปูรองใต้หิมะกับทรายที่ขอบ รอยต่อจึงไม่มีช่องโหว่
   const GROUND_SETS = { start: RpgSprites.ENV.start, snow: { grass: RpgSprites.ENV.snow.base, dirt: RpgSprites.ENV.start.dirt }, desert: { grass: RpgSprites.ENV.desert.base, dirt: RpgSprites.ENV.start.dirt },
-    swamp: { grass: RpgSprites.ENV.swamp.base, dirt: RpgSprites.ENV.start.dirt }, bog: { grass: RpgSprites.ENV.swamp.water, dirt: RpgSprites.ENV.start.dirt } }; // bog = แอ่งน้ำของหนอง (poolAt) ปูทับสุดท้าย
+    swamp: { grass: RpgSprites.ENV.swamp.base, dirt: RpgSprites.ENV.start.dirt }, badlands: { grass: RpgSprites.ENV.badlands.base, dirt: RpgSprites.ENV.start.dirt }, volcano: { grass: RpgSprites.ENV.volcano.base, dirt: RpgSprites.ENV.start.dirt },
+    bog: { grass: RpgSprites.ENV.swamp.water, dirt: RpgSprites.ENV.start.dirt }, lava: { grass: RpgSprites.ENV.volcano.lava, dirt: RpgSprites.ENV.start.dirt } }; // bog/lava = แอ่งของหนองกับภูเขาไฟ (poolAt) ปูทับสุดท้าย
   const _bw = {};
   function biomeWeight(key, list) { // น้ำหนักของไบโอมใน list ต่อช่อง เบลอขอบให้ไล่เข้าหาไบโอมข้างเคียง
     if (_bw[key]) return _bw[key]; const raw = new Float32Array(GRID_W * GRID_H), bw = _bw[key] = new Float32Array(GRID_W * GRID_H);
-    for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) raw[y * GRID_W + x] = (key === "bog" ? poolAt(x, y) === "bog" : list.includes(biomeAt(x, y))) ? 1 : 0;
+    for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) raw[y * GRID_W + x] = (key === "bog" || key === "lava" ? poolAt(x, y) === key : list.includes(biomeAt(x, y))) ? 1 : 0;
     for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) {
       let s = 0, n = 0;
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= GRID_W || Y >= GRID_H) continue; s += raw[Y * GRID_W + X]; n++; }
@@ -1085,19 +1086,23 @@
   }
   function groundSample(wx, wy, o) {
     const D = groundPixelData(), X = (wx - ISO_OX) / (TILE_W / 2), Y = (wy - ISO_OY) / (TILE_H / 2), gx = (X + Y) / 2, gy = (Y - X) / 2;
-    o.w.start = o.w.snow = o.w.desert = o.w.swamp = o.w.bog = 0; o.dirt = 0; o.r = o.g = o.b = 1;
+    o.w.start = o.w.snow = o.w.desert = o.w.swamp = o.w.bog = o.w.badlands = o.w.volcano = o.w.lava = 0; o.dirt = 0; o.r = o.g = o.b = 1;
     if (gx < -0.5 || gy < -0.5 || gx > GRID_W - 0.5 || gy > GRID_H - 0.5) return;
     const at = (A, W, H, x, y) => { x = Math.max(0, Math.min(W - 1.001, x)); y = Math.max(0, Math.min(H - 1.001, y)); const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * W + x0; return A[i] * (1 - fx) * (1 - fy) + A[i + 1] * fx * (1 - fy) + A[i + W] * (1 - fx) * fy + A[i + W + 1] * fx * fy; };
-    const dry = at(biomeWeight("land", ["start", "snow", "desert"]), GRID_W, GRID_H, gx, gy), wet = at(biomeWeight("swamp", ["swamp"]), GRID_W, GRID_H, gx, gy), bw = dry + Math.min(dry, wet); if (dry + wet < 0.02) return;
+    const dry = at(biomeWeight("land", ["start", "snow", "desert"]), GRID_W, GRID_H, gx, gy), wet = at(biomeWeight("swamp", ["swamp"]), GRID_W, GRID_H, gx, gy), red = at(biomeWeight("badlands", ["badlands"]), GRID_W, GRID_H, gx, gy), ash = at(biomeWeight("volcano", ["volcano"]), GRID_W, GRID_H, gx, gy), bw = dry + Math.min(dry, wet); if (dry + wet + red + ash < 0.02) return;
     const n1 = vnoise(gx * 0.8, gy * 0.8, 61), n2 = vnoise(gx * 3.1, gy * 3.1, 62), n3 = vnoise(gx * 0.28, gy * 0.28, 63), ev = at(D.E, GRID_W, GRID_H, gx, gy);
     const flat = 1 - sstep(0.06, 0.2, ev), n4 = vnoise(gx * 1.3, gy * 1.3, 64), over = (b) => sstep(0.4, 0.62, at(biomeWeight(b, [b]), GRID_W, GRID_H, gx, gy) + (n2 - 0.5) * 0.3 + (n4 - 0.5) * 0.4);
     o.w.snow = over("snow") * flat; o.w.desert = over("desert") * flat; o.w.swamp = wet > 0.02 ? over("swamp") * flat : 0;
     const pool = wet > 0.02 ? at(biomeWeight("bog", []), GRID_W, GRID_H, gx, gy) + (n2 - 0.5) * 0.12 + (n4 - 0.5) * 0.14 : 0; o.w.bog = sstep(0.2, 0.27, pool) * flat;
+    if (red > 0.02) o.w.badlands = over("badlands") * flat;
+    if (ash > 0.02) o.w.volcano = over("volcano") * flat;
+    const melt = ash > 0.02 ? at(biomeWeight("lava", []), GRID_W, GRID_H, gx, gy) + (n2 - 0.5) * 0.12 + (n4 - 0.5) * 0.14 : 0; o.w.lava = sstep(0.2, 0.27, melt) * flat;
     o.w.start = o.w.snow > 0.99 || o.w.desert > 0.99 || o.w.swamp > 0.99 ? 0 : sstep(0.3, 0.75, bw + (n2 - 0.5) * 0.45) * flat;
     const ts = at(D.TS, D.TW, D.TH, gx * 2, gy * 2), t = sstep(0.3, 0.62, ts + (n2 - 0.5) * 0.5);
-    o.dirt = ts > 0.02 ? t * (1 - o.w.bog) : 0;
-    const gr = 1 - Math.max(o.w.snow, o.w.desert * 0.6), k = (1 - 0.05 * gr + (n1 - 0.5) * 0.12 * gr + (n3 - 0.5) * 0.34 * gr) * (1 - at(D.AO, GRID_W, GRID_H, gx, gy) * 0.2 * (1 - t)) * (1 - 0.13 * 4 * t * (1 - t)) * (1 - 0.42 * sstep(0.05, 0.2, pool) * (1 - sstep(0.26, 0.5, pool))), sd = at(D.SD, D.TW, D.TH, gx * 2, gy * 2);
-    o.r = Math.max(0, Math.min(1, k * (1 + (n3 - 0.5) * 0.3 * gr) * (1 - sd * 0.5))); o.g = Math.max(0, Math.min(1, k * (1 - sd * 0.45))); o.b = Math.max(0, Math.min(1, k * (1 - (n3 - 0.5) * 0.25 * gr) * (1 - sd * 0.3)));
+    o.dirt = ts > 0.02 ? t * (1 - o.w.bog) * (1 - o.w.lava) * (1 - 0.45 * o.w.volcano) : 0; // ทางบนลานเถ้า: ดินบางๆ ทับหินไหม้
+    const gr = 1 - Math.max(o.w.snow, o.w.desert * 0.6, o.w.badlands * 0.7, o.w.volcano * 0.6), k = (1 - 0.05 * gr + (n1 - 0.5) * 0.12 * gr + (n3 - 0.5) * 0.34 * gr) * (1 - at(D.AO, GRID_W, GRID_H, gx, gy) * 0.2 * (1 - t)) * (1 - 0.13 * 4 * t * (1 - t)) * (1 - 0.42 * sstep(0.05, 0.2, pool + melt) * (1 - sstep(0.26, 0.5, pool + melt))), sd = at(D.SD, D.TW, D.TH, gx * 2, gy * 2);
+    const tr = o.dirt * o.w.badlands, ta = o.dirt * o.w.volcano; // ทางเดินใช้ดินผืนเดียว ย้อมให้เข้าถิ่น: ผาแดงอมส้ม ลานเถ้าหม่นเย็น
+    o.r = (1 - ta * 0.5) * Math.max(0, Math.min(1, k * (1 + (n3 - 0.5) * 0.3 * gr) * (1 - sd * 0.5))); o.g = (1 - tr * 0.17) * (1 - ta * 0.42) * Math.max(0, Math.min(1, k * (1 - sd * 0.45))); o.b = (1 - tr * 0.2) * (1 - ta * 0.16) * Math.max(0, Math.min(1, k * (1 - (n3 - 0.5) * 0.25 * gr) * (1 - sd * 0.3)));
   }
   // ของประดับไม่มีระยะชน (เดินผ่านได้ จึงใช้ชิ้นเตี้ย): จุดเดิมของหญ้า/หิน/ดอกไม้ + พุ่มไม้และหินก้อนใหญ่ชิดหลังโคนต้นที่ชนอยู่แล้ว
   function placeDecor(sc) {
@@ -1114,8 +1119,13 @@
         if (rnd < 0.16) put(q < 0.5 ? "grass_a" : "grass_b", x, y, k, flip); else if (rnd < 0.21) put("fern", x, y, k, flip); else if (rnd < 0.24) put("rock_b", x, y, k * 0.85, flip, true); else if (rnd < 0.252) put("swamp_log", x, y, k * 0.8, flip, true, "swamp");
         continue;
       }
-      if (bio !== "start") { // ของประดับหิมะ/ทราย: หญ้าแห้งกับหิน บางกว่าทุ่งป่า
-        const [grass, rock] = bio === "snow" ? ["snow_grass", "snow_rock"] : ["dry_grass", "sand_rock"];
+      if (bio === "volcano") { // ลานเถ้า: ว่านเพลิงขึ้นเป็นหย่อม หินดำ
+        if (tr > 0.35 || poolAt(gx, gy)) continue;
+        if (rnd < (vnoise(gx * 0.3, gy * 0.3, 86) > 0.58 ? 0.13 : 0.02)) put("fire_lily", x, y, k, flip, false, "volcano"); else if (rnd > 0.95) put("ash_rock", x, y, k * 0.7, flip, true, "volcano");
+        continue;
+      }
+      if (bio !== "start") { // ของประดับหิมะ/ทราย/ผาแดง: หญ้าแห้งกับหิน บางกว่าทุ่งป่า
+        const [grass, rock] = bio === "snow" ? ["snow_grass", "snow_rock"] : bio === "badlands" ? ["red_grass", "red_rock"] : ["dry_grass", "sand_rock"];
         if (tr > 0.35) continue;
         if (rnd < 0.13) put(grass, x, y, k, flip, false, bio); else if (rnd < 0.18) put(rock, x, y, k * 0.7, flip, true, bio);
         continue;
@@ -1257,13 +1267,14 @@
   }
   function mtnKey(sc, gx, gy, idx) { const m = MTN_MODE[biomeAt(Math.round(gx), Math.round(gy))], k = m ? "mtn_" + m + "_" + idx : null; return k && sc.textures.exists(k) ? k : "mtn_" + idx; }
   // ภูเขาหนึ่งลูก: ถิ่นที่มีภาพจาก Blender ใช้ภาพนั้นในความกว้างเท่าภาพชั่วคราวเดิม (การชนไม่ขึ้นกับภาพ)
+  const BIO_MTN = { badlands: ["mtn_red_a", "mtn_red_b"], volcano: ["mtn_fire_b", "mtn_fire_a"] }; // ถิ่นที่มีภูเขาของตัวเอง
   const MTN_ART = { moss: ["mtn_a", "mtn_b", "mtn_c"], sand: ["mtn_dry"], ice: ["mtn_snow"], rock: ["mtn_dry"] };
   function addMountain(sc, p, gx, gy, idx, k, flip) {
-    const key = mtnKey(sc, gx, gy, idx), bio = biomeAt(Math.round(gx), Math.round(gy)), list = MTN_ART[MTN_MODE[bio] || "rock"], src = sc.textures.get(key).getSourceImage();
-    const low = src.height < src.width * 0.75, name = list && (list.length > 1 ? list[low ? 2 : idx % 2] : list[0]), art = name && RpgSprites.prop(sc, name === "mtn_snow" ? "snow" : "start", name, p.x, p.y + TILE_H / 4, 1, flip == null ? idx % 3 === 0 : flip);
+    const key = mtnKey(sc, gx, gy, idx), bio = biomeAt(Math.round(gx), Math.round(gy)), own = BIO_MTN[bio], list = own || MTN_ART[MTN_MODE[bio] || "rock"], src = sc.textures.get(key).getSourceImage();
+    const low = src.height < src.width * 0.75, name = own ? own[idx % 5 === 1 ? 1 : 0] : list && (list.length > 1 ? list[low ? 2 : idx % 2] : list[0]), art = name && RpgSprites.prop(sc, own ? bio : name === "mtn_snow" ? "snow" : "start", name, p.x, p.y + TILE_H / 4, 1, flip == null ? idx % 3 === 0 : flip);
     if (!art) return sc.add.image(p.x, p.y + TILE_H / 2, key).setOrigin(0.5, 0.92).setScale(k).setFlipX(!!flip);
-    art.isMtn = true; if (!MTN_MODE[bio]) art.setTint(0x7d7078); // ถิ่นภูเขาไฟ: หินชุดเดียวกันย้อมเถ้า จนกว่าจะมีชุดของตัวเอง
-    return art.setScale((src.width * k) / art.width);
+    art.isMtn = true;
+    return art.setScale(((src.width * k) / art.width) * (name === "mtn_fire_a" ? 1.3 : 1)); // กรวยไฟต้องเด่นกว่าผารอบข้าง
   }
   // ---- มอนสเตอร์/ไอเทม: ย้อมโทนตามพื้นที่ยืน + เงาใต้ตัว (เฉพาะโลกภายนอก) ----
   function worldTint(x, y, k) { const bio = biomeAt(Math.round(x), Math.round(y)); return mixc(0xffffff, groundTint(x, y, bio), k == null ? 0.5 : k); }
@@ -3289,8 +3300,8 @@
           if (rnd >= lim || poolAt(gx, gy) || trailStr(gx, gy) > 0.2 || onNest(gx + 0.5, gy + 0.5)) continue;
           const k = Math.floor((rnd / lim) * 6) % 6;
           const cx = gx + 0.5, cy = gy + 0.5, cp = toIso(cx, cy);
-          const cname = "cactus_" + "abc"[k % 3], ck = 0.8 + h2(gx, gy, 23) * 0.35, cart = RpgSprites.prop(this, "desert", cname, cp.x, cp.y, ck, h2(gx, gy, 24) < 0.5);
-          if (cart) { RpgSprites.propShadow(this, "desert", cname, cp.x, cp.y, ck); cart.setDepth(isoDepth(cx, cy)); treePositions.push({ x: cx, y: cy, r: cactusR[k] }); continue; }
+          const cset = bioC, cname = bioC === "badlands" ? ["hoodoo", "adenium_a", "thorn", "adenium_b", "thorn", "hoodoo"][k] : "cactus_" + "abc"[k % 3], ck = 0.8 + h2(gx, gy, 23) * 0.35, cart = RpgSprites.prop(this, cset, cname, cp.x, cp.y, ck, h2(gx, gy, 24) < 0.5);
+          if (cart) { RpgSprites.propShadow(this, cset, cname, cp.x, cp.y, ck); cart.setDepth(isoDepth(cx, cy)); treePositions.push({ x: cx, y: cy, r: cactusR[k] }); continue; }
           this.add.ellipse(cp.x + 6, cp.y - 1, 24, 9, shadec(groundColor(gx, gy), 0.35), 0.35).setDepth(-18900);
           this.add.image(cp.x, cp.y, "cactus_" + k).setOrigin(0.5, 1).setScale(0.7).setDepth(isoDepth(cx, cy)).setTint(groundTint(cx, cy, bioC));
           treePositions.push({ x: cx, y: cy, r: cactusR[k] });
@@ -3322,6 +3333,8 @@
         if (pine) { RpgSprites.propShadow(this, "snow", pname, pp.x, pp.y, 0.72 + sc * 0.32); pine.setDepth(isoDepth(cx, cy)); treeFade.push({ img: pine, x: cx, y: cy, a: 1 }); continue; }
         const rname = h2(gx, gy, 22) < 0.55 ? "reed_a" : "reed_b", reed = bioP === "swamp" && RpgSprites.prop(this, "swamp", rname, pp.x, pp.y, 0.85 + sc * 0.3, h2(gx, gy, 24) < 0.5);
         if (reed) { RpgSprites.propShadow(this, "swamp", rname, pp.x, pp.y, 0.85 + sc * 0.3); reed.setDepth(isoDepth(cx, cy)); continue; }
+        const fk = h2(gx, gy, 22), fname = fk < 0.4 ? "ember_rock" : fk < 0.75 ? "basalt_a" : "burnt_tree", fire = bioP === "volcano" && RpgSprites.prop(this, "volcano", fname, pp.x, pp.y, 0.8 + sc * 0.3, h2(gx, gy, 24) < 0.5);
+        if (fire) { RpgSprites.propShadow(this, "volcano", fname, pp.x, pp.y, 0.8 + sc * 0.3); fire.setDepth(isoDepth(cx, cy)); if (fname === "burnt_tree") treeFade.push({ img: fire, x: cx, y: cy, a: 1 }); continue; }
         this.add.ellipse(pp.x + 5, pp.y - 1, 24 * sc, 8 * sc, shadec(groundColor(gx, gy), 0.35), 0.32).setDepth(-18900);
         this.add.image(pp.x, pp.y, def[0]).setOrigin(0.5, 1).setScale(sc).setDepth(isoDepth(cx, cy)).setTint(groundTint(cx, cy, bioP));
       }
