@@ -16,6 +16,9 @@
 <script src="tanot-data.js"></script>
 <script src="i18n.js"></script>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="report-dashboard.view.css">
+<link rel="stylesheet" href="est-view.css">
+<link rel="stylesheet" href="est-show.css">
 <script src="shell.js" defer></script>
 <style>
 code{background:var(--ome-surface-2);padding:2px 6px;border-radius:var(--ome-radius-sm)}
@@ -67,11 +70,12 @@ code{background:var(--ome-surface-2);padding:2px 6px;border-radius:var(--ome-rad
 </head>
 <body data-layout="tool">
 <main class="page stack">
+<div id="home" class="stack">
 
 <div class="page-head"><h1 id="title">กำลังโหลด…</h1></div>
 <p class="muted" id="desc" hidden></p>
 
-<div class="line" aria-hidden="true">
+<div class="line" id="line" aria-hidden="true">
   <div class="track"></div><div class="track-fill" id="fill"></div>
   <div class="stations">
     <div class="stn" data-s="0"><div class="dot"></div><div class="stn-label" data-i18n="run.st0">เตรียมระบบ</div></div>
@@ -92,7 +96,7 @@ code{background:var(--ome-surface-2);padding:2px 6px;border-radius:var(--ome-rad
     <div class="dropzone-sub" id="dropHint"></div>
   </div>
   <input type="file" id="file" hidden>
-  <div class="row">
+  <div class="row" id="runRow">
     <button class="btn primary" id="run" disabled>
       <svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-play"/></svg>
       <span id="runLabel" data-i18n="run.runLabel">สร้างเอกสาร</span>
@@ -101,12 +105,8 @@ code{background:var(--ome-surface-2);padding:2px 6px;border-radius:var(--ome-rad
   </div>
 </section>
 
-<section class="card stack" id="cmpCard" hidden>
-  <div class="card-head"><h2 data-i18n="run.cardCmp">เทียบกับข้อมูลเก่า</h2></div>
-  <div class="row"><button class="btn" id="cmpBtn" disabled data-i18n="run.cmpBtn">ค้นหา &amp; เทียบกับข้อมูลเก่า</button></div>
-  <div class="drive-status" id="cmpStatus"></div>
-  <div id="cmpResult"></div>
-</section>
+<section class="card stack" id="estErrs" role="alert" hidden></section>
+<section class="card" id="jobCard" hidden><div class="card-head"><h2 data-i18n="est.jobs">งานประเมินของฉัน</h2><button class="btn sm" id="estVs" hidden data-i18n="est.vs">เทียบ 2 งาน</button><small class="es-col" data-i18n="est.profitS">กำไร</small></div><p class="es-wins" id="jobWins" hidden></p><div id="jobList"></div><label class="es-min"><span data-i18n="est.min">กำไรขั้นต่ำ</span><input class="input" id="estMin" type="number" inputmode="decimal" min="0" max="50" step="0.5"><span>%</span></label></section>
 
 <section class="card stack" id="histCard" hidden>
   <div class="card-head"><h2 data-i18n="run.cardHist">ประวัติใน Google Drive</h2></div>
@@ -115,7 +115,48 @@ code{background:var(--ome-surface-2);padding:2px 6px;border-radius:var(--ome-rad
   <div id="histList"></div>
 </section>
 
-<section class="card stack"><div class="card-head"><h2 data-i18n="run.cardLog">บันทึกการทำงาน</h2></div><div class="log" id="log" data-i18n-skip data-empty="รอเริ่มทำงาน…" data-i18n-attr="data-empty:run.logEmpty"></div></section>
+<details class="disclosure" id="logBox" open><summary data-i18n="run.cardLog">บันทึกการทำงาน</summary><div class="disclosure-body"><div class="log" id="log" data-i18n-skip data-empty="รอเริ่มทำงาน…" data-i18n-attr="data-empty:run.logEmpty"></div></div></details>
+
+</div>
+<div id="estVsBox" class="stack" hidden>
+  <div class="es-bar"><button class="btn ghost icon" id="vsBack" aria-label="กลับไปงานประเมินของฉัน" data-i18n-attr="aria-label:est.back"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></button><h1 data-i18n="est.vs">เทียบ 2 งาน</h1></div>
+  <section class="card stack">
+    <div class="es-two"><div class="field"><label for="vsA" data-i18n="est.job1">งาน 1</label><select class="select" id="vsA" data-i18n-skip></select></div><div class="field"><label for="vsB" data-i18n="est.job2">งาน 2</label><select class="select" id="vsB" data-i18n-skip></select></div></div>
+    <div id="vsOut"></div>
+  </section>
+</div>
+<!-- แดชบอร์ดประเมินราคา (est-view.js) — ใช้เมื่อเครื่องมือใน tools.json มี "dashboard": true -->
+<div id="dash" class="stack" hidden>
+  <div class="es-bar">
+    <button class="btn ghost icon" id="estBack" aria-label="กลับไปงานประเมินของฉัน" data-i18n-attr="aria-label:est.back"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></button>
+    <h1 id="estName" data-i18n-skip></h1>
+    <select class="select" id="estStatusSel" aria-label="สถานะงาน" data-i18n-attr="aria-label:est.status"><option value="draft" data-i18n="est.s_draft">ร่าง</option><option value="sent" data-i18n="est.s_sent">ยื่นแล้ว</option><option value="won" data-i18n="est.s_won">ได้งาน</option><option value="lost" data-i18n="est.s_lost">ไม่ได้งาน</option></select>
+    <button class="btn" id="estTry" aria-expanded="false" aria-controls="tryBox"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-sliders-horizontal"/></svg><span data-i18n="est.tryIt">ลองปรับราคา</span></button>
+    <button class="btn" id="estOut" aria-haspopup="dialog"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span data-i18n="est.exp">ส่งออก</span></button>
+    <button class="btn primary" id="estPresent"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-presentation"/></svg><span data-i18n="est.present">นำเสนอ</span></button>
+  </div>
+  <p class="status" id="estStatus" role="status" aria-live="polite"></p>
+  <dialog class="dialog" id="estOutBox" aria-labelledby="estOutT">
+    <div class="dialog-head"><h2 id="estOutT" data-i18n="est.exp">ส่งออก</h2><button class="btn ghost icon" id="estOutX" aria-label="ปิด" data-i18n-attr="aria-label:est.close"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>
+    <div class="dialog-body es-out">
+      <button class="btn" id="estPdf"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-file-text"/></svg>PDF</button>
+      <button class="btn" id="estPptx"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-presentation"/></svg>PowerPoint</button>
+      <button class="btn" id="estExcel"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-file-spreadsheet"/></svg>Excel</button>
+    </div>
+  </dialog>
+  <section class="card es-try" id="tryBox" hidden></section>
+  <div id="rdSecs"></div>
+  <div id="rdView"></div>
+  <div data-est-sec="pm" hidden>
+<section class="card stack" id="cmpCard" hidden>
+  <div class="card-head"><h2 data-i18n="run.cardCmp">เทียบกับข้อมูลเก่า</h2></div>
+  <div class="row"><button class="btn" id="cmpBtn" disabled data-i18n="run.cmpBtn">ค้นหา &amp; เทียบกับข้อมูลเก่า</button></div>
+  <div class="drive-status" id="cmpStatus"></div>
+  <div id="cmpResult"></div>
+</section>
+  </div>
+</div>
+
 
 <section class="card stack result" id="result">
   <div class="card-head"><h2 data-i18n="run.cardFiles">ไฟล์ที่ได้</h2></div>
@@ -135,6 +176,11 @@ code{background:var(--ome-surface-2);padding:2px 6px;border-radius:var(--ome-rad
 
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="initDrive()"></script>
+<script src="est-calc.js"></script>
+<script src="est-map.js"></script>
+<script src="est-show.js"></script>
+<script src="est-out.js"></script>
+<script src="est-view.js"></script>
 <script>
 // ฐาน path — ทำงานได้ทั้ง /My-Web-App/ และ root
 const BASE = location.pathname.replace(/[^/]*$/, '');
@@ -249,7 +295,10 @@ const T = OME_I18N.scope('run', {
     useAsInput: 'ใช้เป็นไฟล์ตั้งต้น',
     fromDrive: ' · จาก Google Drive',
     histLoading: 'กำลังโหลดประวัติ…',
-    histUsed: 'ตั้ง "{name}" เป็นไฟล์ข้อมูลแล้ว'
+    histUsed: 'ตั้ง "{name}" เป็นไฟล์ข้อมูลแล้ว',
+    stDashFail: 'คำนวณไม่สำเร็จ',
+    dashFailHint: 'ดูรายละเอียดในบันทึกการทำงาน',
+    xlDiff: 'ตัวเลขใน Excel ไม่ตรงกับหน้าจอ ({c}) — ตรวจไฟล์ก่อนใช้'
   },
   en: {
     title: 'Loading…',
@@ -340,13 +389,18 @@ const T = OME_I18N.scope('run', {
     useAsInput: 'Use as input file',
     fromDrive: ' · from Google Drive',
     histLoading: 'Loading the history…',
-    histUsed: 'Set "{name}" as the data file'
+    histUsed: 'Set "{name}" as the data file',
+    stDashFail: 'Could not calculate',
+    dashFailHint: 'See the activity log for details',
+    xlDiff: 'The Excel figures do not match this screen ({c}) — check the file before using it'
   }
 });
 const L = (key, vars) => () => T(key, vars); // ข้อความสถานะที่ค้างบนจอ: คืนฟังก์ชันให้ OME_I18N.live วาดซ้ำตอนสลับภาษา
 const $ = id => document.getElementById(id);
 const logEl = $('log');
 let pyodide = null, tool = null, ready = false, inBytes = null, inName = null;
+let bootFailed = false, pickSeq = 0, wantExcel = null; // pickSeq = ไฟล์ล่าสุดที่เลือก · wantExcel = id งานที่รอไฟล์ต้นฉบับเพื่อสร้าง Excel
+const isDash = () => !!(tool && tool.dashboard);
 
 function log(msg, cls){
   const s = document.createElement('span');
@@ -366,7 +420,7 @@ function stage(n, state){
   });
   $('fill').style.width = (n/5*88) + '%';
 }
-const setStatus = v => OME_I18N.live($('status'), typeof v === 'function' ? v : () => v); // v = ฟังก์ชันคืนข้อความตามภาษา (L('คีย์')) หรือข้อความเฉยๆ
+const setStatus = v => OME_I18N.live($(EstView.current() ? 'estStatus' : 'status'), typeof v === 'function' ? v : () => v); // v = ฟังก์ชันคืนข้อความตามภาษา (L('คีย์')) หรือข้อความเฉยๆ
 function fail(title, msg){ // title/msg = ข้อความ หรือฟังก์ชันคืนข้อความ (L('คีย์')) ให้แปลสดตอนสลับภาษา
   const n = document.createElement('div');
   n.className = 'callout err';
@@ -378,6 +432,8 @@ function fail(title, msg){ // title/msg = ข้อความ หรือฟ�
   $('files').appendChild(n);
 }
 
+let bootDone;
+const whenReady = new Promise(r => { bootDone = r; });
 async function boot(){
   window.OME_PAGE_LIVE_LANG = true; // ข้อความสถานะ/ชื่อเครื่องมือแปลสดผ่าน OME_I18N.live · ข้อความสถิตผ่าน data-i18n
   OME_I18N.live($('title'), L('title')); setStatus(L('statusInit'));
@@ -403,6 +459,13 @@ async function boot(){
   showName(); OME_LANG.onChange(showName);
   $('file').accept = tool.accept || '';
   if (tool.hasCheck) $('check').hidden = false;
+  if (isDash()){ // แดชบอร์ด: เลือกไฟล์แล้วคำนวณเลย — ไม่มีปุ่มสร้าง/ตรวจ และแถบขั้นตอน
+    $('line').hidden = $('runRow').hidden = true;
+    $('logBox').open = false;
+    $('estErrs').after($('result'));
+    await EstView.start({ onOpen: onJobOpen, onExcel: makeExcel });
+    if (inBytes) useInput(inName, inBytes); // เลือกไฟล์ระหว่างที่ยังโหลดทะเบียนเครื่องมือ
+  }
 
   try{
     stage(0);
@@ -443,10 +506,13 @@ async function boot(){
       'import sys, os\nos.chdir("' + HOME + '")\nsys.path.insert(0, "' + HOME + '")\nimport tool_run\n');
 
     ready = true; stage(1,'done');
-    setStatus(L('stReady'));
+    setStatus(isDash() ? () => '' : L('stReady')); // แดชบอร์ด: กล่องวางไฟล์บอกอยู่แล้ว
     log(T('ready'), 'ok');
     enable();
+    document.body.dataset.ready = '1';
+    bootDone();
   }catch(e){
+    bootFailed = true; $('logBox').open = true; bootDone();
     stage(0,'fail'); setStatus(L('stPrepFail'));
     log(String(e.message || e), 'err');
     fail(L('stPrepFail'), String(e.message || e));
@@ -463,20 +529,117 @@ drop.addEventListener('keydown', e=>{
 ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev, e=>{e.preventDefault(); drop.classList.add('over');}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev, e=>{e.preventDefault(); drop.classList.remove('over');}));
 drop.addEventListener('drop', e=>{ if(e.dataTransfer.files[0]) take(e.dataTransfer.files[0]); });
-fileInput.addEventListener('change', e=>{ if(e.target.files[0]) take(e.target.files[0]); });
+fileInput.addEventListener('change', e=>{ const f = e.target.files[0]; if (f) take(f).finally(() => { e.target.value = ''; }); }); // ล้างค่า = เลือกไฟล์ชื่อเดิมที่แก้แล้วซ้ำได้
 
 async function take(f){
   const ext = (tool.accept || '').toLowerCase();
   if (ext && !f.name.toLowerCase().endsWith(ext)){
     OME_I18N.live($('dropHint'), L('wrongExt', { ext })); return;
   }
-  inName = f.name; inBytes = new Uint8Array(await f.arrayBuffer());
+  useInput(f.name, new Uint8Array(await f.arrayBuffer()));
+}
+function useInput(name, bytes, note){ // note = คำต่อท้ายขนาดไฟล์ (คีย์ i18n)
+  inName = name; inBytes = bytes;
   drop.classList.add('has');
   $('dropMain').removeAttribute('data-i18n'); // ชื่อไฟล์ไม่ถูกแปลทับตอนสลับภาษา
-  $('dropMain').innerHTML = '<span class="file-name">' + esc(f.name) + '</span>';
-  OME_I18N.live($('dropHint'), null); $('dropHint').textContent = (f.size/1024).toFixed(0) + ' KB';
+  $('dropMain').innerHTML = '<span class="file-name" data-i18n-skip>' + esc(name) + '</span>';
+  OME_I18N.live($('dropHint'), () => (bytes.length/1024).toFixed(0) + ' KB' + (note ? T(note) : ''));
+  if (isDash()) return openEstimate(name, bytes);
   enable();
   updateCmpBtnState();
+}
+
+// ── แดชบอร์ดประเมินราคา: ไฟล์ → tool_run.dashboard() → EstView (est-view.js) ──────────────
+async function sha256(bytes){
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
+}
+async function openEstimate(name, bytes){
+  const seq = ++pickSeq, want = wantExcel; wantExcel = null;
+  const mine = () => seq === pickSeq; // เลือกไฟล์อื่นระหว่างรอ = ไม่เปิดทับ
+  EstView.errors(null); clearFiles();
+  try{
+    const hash = await sha256(bytes), old = EstView.byHash(hash);
+    if (old){
+      await EstView.putFile(old.id, old.fileName, bytes); // เครื่องที่ยังไม่มีไฟล์ต้นฉบับของงานนี้
+      if (!mine()) return;
+      EstView.open(old);
+      if (want === old.id) await makeExcel(old);
+      return;
+    }
+    await whenReady;
+    if (!mine() || bootFailed) return;
+    setStatus(L('stCalc')); logEl.innerHTML = '';
+    await new Promise(r => setTimeout(r, 40));
+    pyodide.FS.writeFile(HOME + '/' + DASH_INPUT, bytes);
+    const data = JSON.parse(await pyodide.runPythonAsync('import tool_run\ntool_run.dashboard(' + JSON.stringify(DASH_INPUT) + ')\n'));
+    if (!mine()) return;
+    if (data.errors.length){
+      if (EstView.current()) location.hash = '';
+      EstView.errors(data.errors); setStatus(() => '');
+      return;
+    }
+    const job = await EstView.add({ name, hash, bytes, data });
+    setStatus(() => '');
+    if (mine()) EstView.open(job);
+  }catch(e){
+    if (!mine()) return;
+    setStatus(L('stDashFail'));
+    log(String(e.message || e), 'err'); $('logBox').open = true;
+    fail(L('stDashFail'), L('dashFailHint'));
+  }
+}
+const DASH_INPUT = 'est_input.xlsx';
+const isOpen = job => (EstView.current() || {}).id === job.id; // เทียบ id — ข้อมูลที่ซิงก์มาทำให้เป็นคนละ object
+function clearFiles(){
+  $('result').classList.remove('show'); $('files').innerHTML = '';
+  pendingUpload = []; driveSetStatus('');
+  OME_I18N.live($('estStatus'), null); $('estStatus').textContent = '';
+}
+async function onJobOpen(job){ // เปิด/ปิดแดชบอร์ด: ไฟล์ผลลัพธ์และผลเทียบข้อมูลเก่าเป็นของงานนั้น ไม่ค้างข้ามงาน
+  clearFiles();
+  lastCmp = null; $('cmpResult').innerHTML = ''; cmpSetStatus('');
+  if (job) $('tryBox').before($('result')); else $('estErrs').after($('result'));
+  inBytes = null; inName = null;
+  if (!job){
+    drop.classList.remove('has'); OME_I18N.live($('dropHint'), null); $('dropHint').textContent = '';
+    OME_I18N.live($('dropMain'), L('dropMain'));
+    return;
+  }
+  const f = await EstView.getFile(job.id);
+  if (f && isOpen(job)){ inName = f.name; inBytes = f.bytes; }
+}
+async function makeExcel(job){
+  const here = () => isOpen(job);
+  clearFiles();
+  $('estExcel').disabled = true;
+  try{
+    const f = await EstView.getFile(job.id);
+    if (!here()) return;
+    if (!f){
+      const n = document.createElement('div'), t = document.createElement('p'), b = document.createElement('button');
+      n.className = 'callout'; b.type = 'button'; b.className = 'btn sm';
+      OME_I18N.live(t, () => EstView.noFileText(job.fileName)); OME_I18N.live(b, EstView.pickText);
+      b.addEventListener('click', () => fileInput.click());
+      n.append(t, b); $('files').appendChild(n); $('result').classList.add('show');
+      wantExcel = job.id;
+      return;
+    }
+    inName = f.name; inBytes = f.bytes;
+    setStatus(L('statusInit'));
+    await whenReady;
+    if (!here()) return;
+    if (bootFailed){ setStatus(L('stPrepFail')); return; }
+    await generate({ job, here });
+  }finally{ $('estExcel').disabled = false; }
+}
+// ช่อง C5/C6/C7 ของชีต Summary Cost ในไฟล์ที่เติมค่าสูตรแล้ว (อ่าน XML ตรงๆ)
+async function summaryCells(data){
+  await loadRecalcLibs();
+  const zip = await JSZip.loadAsync(data), txt = {};
+  for (const p of ['_rels/.rels', 'xl/workbook.xml', 'xl/_rels/workbook.xml.rels']) txt[p] = zip.file(p) ? await zip.file(p).async('string') : null;
+  const sh = TanotXlsxRecalc.sheetPaths(p => txt[p] || null).find(x => x.name === 'Summary Cost');
+  const xml = sh && zip.file(sh.path) ? await zip.file(sh.path).async('string') : '';
+  return Object.fromEntries(['C5', 'C6', 'C7'].map(c => [c, EstCalc.cellValue(xml, c)]));
 }
 
 $('check').addEventListener('click', async ()=>{
@@ -493,7 +656,8 @@ $('check').addEventListener('click', async ()=>{
   }catch(e){ log(String(e), 'err'); }
 });
 
-$('run').addEventListener('click', async ()=>{
+$('run').addEventListener('click', () => generate());
+async function generate(est){ // est = {job, here} เมื่อเรียกจากแดชบอร์ด: เทียบตัวเลขกับจอก่อนดาวน์โหลด · ออกจากงานนั้นแล้ว = ไม่วาดผล
   $('run').disabled = true; $('check').disabled = true;
   logEl.innerHTML = ''; $('result').classList.remove('show'); $('files').innerHTML = '';
   try{
@@ -526,7 +690,11 @@ $('run').addEventListener('click', async ()=>{
       }
       outs.push({ p, data });
     }
+    let diff = null;
+    if (est && !fillWarn && /\.xlsx$/i.test(outs[0].p)) diff = EstCalc.mismatch(est.job.data, await summaryCells(outs[0].data).catch(() => ({})));
+    if (est && !est.here()) return;
     if (fillWarn) $('files').appendChild(fillCallout(fillWarn));
+    if (diff && diff.length) $('files').appendChild(callout('err', L('xlDiff', { c: 'Summary Cost ' + diff.join(', ') })));
     setStatus(L('stWrite'));
     const list = document.createElement('div');
     list.className = 'list';
@@ -547,17 +715,19 @@ $('run').addEventListener('click', async ()=>{
         '<span class="meta">' + (data.length/1024).toFixed(0) + ' KB' +
         (i===0 ? T('mainFile') : '') + '</span></span>';
       list.appendChild(a);
-      if (i===0) setTimeout(()=>a.click(), 350);
+      if (i===0 && !(diff && diff.length)) setTimeout(()=>a.click(), 350);
     });
     stage(5,'done'); $('fill').style.width='88%';
     setStatus(L('stDone')); $('result').classList.add('show');
     driveSetStatus('');
   }catch(e){
+    if (est && !est.here()) return;
     stage(3,'fail'); setStatus(L('stRunFail'));
     log(String(e.message || e), 'err');
-    fail(L('stRunFail'), L('runFailHint'));
+    if (est) $('logBox').open = true;
+    fail(L('stRunFail'), est ? String(e.message || e) : L('runFailHint'));
   }finally{ $('run').disabled = false; $('check').disabled = false; }
-});
+}
 
 // ── เติมค่าสูตรในไฟล์ .xlsx (xlsx-recalc.js + GridCraft ใน Worker · wasm โหลดเฉพาะเมื่อมีเซลล์สูตรที่ไม่มีค่า) ──
 const JSZIP_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
@@ -594,13 +764,14 @@ async function fillFormulaValues(data){
     return { data, warn: -1 };
   }
 }
-function fillCallout(warn){
+function callout(kind, text){
   const n = document.createElement('div');
-  n.className = 'callout warn';
+  n.className = 'callout ' + kind;
   n.setAttribute('role', 'status');
-  OME_I18N.live(n, warn < 0 ? L('fillFail') : L('fillPartial', { n: OME_I18N.number(warn) }));
+  OME_I18N.live(n, text);
   return n;
 }
+const fillCallout = warn => callout('warn', warn < 0 ? L('fillFail') : L('fillPartial', { n: OME_I18N.number(warn) }));
 
 // ── Google Drive (ไม่บังคับ) ───────────────────────────────────────────────
 // วิธีเปิดใช้งาน:
@@ -634,7 +805,7 @@ function cmpSetStatus(text, cls){
 }
 function updateCmpBtnState(){
   const btn = $('cmpBtn');
-  if (btn) btn.disabled = !inBytes;
+  if (btn) btn.disabled = !inBytes && !isDash(); // แดชบอร์ด: กดได้เสมอ ไม่มีไฟล์ = บอกเหตุผล
 }
 
 // การ์ดเทียบข้อมูลเก่า/ประวัติ ผูกกับโฟลเดอร์ est-cost — โชว์เฉพาะเมื่อ (1) ตั้งค่า Drive แล้ว
@@ -922,13 +1093,7 @@ $('histList')?.addEventListener('click', async (ev) => {
       a.download = f.name;
       a.click();
     }else{
-      inName = f.name; inBytes = bytes;
-      drop.classList.add('has');
-      $('dropMain').removeAttribute('data-i18n');
-      $('dropMain').innerHTML = '<span class="file-name">' + esc(f.name) + '</span>';
-      OME_I18N.live($('dropHint'), () => (bytes.length / 1024).toFixed(0) + ' KB' + T('fromDrive'));
-      enable();
-      updateCmpBtnState();
+      useInput(f.name, bytes, 'fromDrive');
       histSetStatus(L('histUsed', { name: f.name }), 'ok');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }

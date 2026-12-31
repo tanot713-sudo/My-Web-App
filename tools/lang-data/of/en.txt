@@ -1,0 +1,24 @@
+# รูปผัน=คำหลัก ที่ Wiktionary เลือกให้ผิดหรือไม่มี · ค่าว่าง = ไม่ใช่รูปผันของคำใด (ซ่อน)
+leaves=leave
+lives=live
+dying=die
+laid=lay
+does=do
+hong=
+aren=
+weren=
+goin=go
+doin=do
+nothin=nothing
+em=them
+ya=you
+thee=thou
+gotten=get
+learned=learn
+chose=choose
+based=base
+americans=american
+iz=
+bes=
+dos=
+childs=

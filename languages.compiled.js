@@ -6,18 +6,7 @@
   const ZH_SCRIPT = JSON.parse(document.getElementById("zh-script-data").textContent);
   const JP_SCRIPT = JSON.parse(document.getElementById("jp-script-data").textContent);
   const KR_SCRIPT = JSON.parse(document.getElementById("kr-script-data").textContent);
-  const KR_STROKE_SVG = JSON.parse(document.getElementById("kr-stroke-svg-data").textContent);
-  const KR_STROKE_PATHS = JSON.parse(document.getElementById("kr-stroke-path-data").textContent);
-  const RU_STROKE_PATHS = JSON.parse(document.getElementById("ru-stroke-path-data").textContent);
-  const LATIN_STROKE_PATHS = JSON.parse(document.getElementById("latin-stroke-path-data").textContent);
-  const LATIN_ACCENT_STROKE_PATHS = JSON.parse(document.getElementById("latin-accent-stroke-path-data").textContent);
-  const VN_STROKE_PATHS = JSON.parse(document.getElementById("vn-stroke-path-data").textContent);
   const VN_TONE_DATA = JSON.parse(document.getElementById("vn-tone-data").textContent);
-  const HI_STROKE_PATHS = JSON.parse(document.getElementById("hi-stroke-path-data").textContent);
-  const AR_STROKE_PATHS = JSON.parse(document.getElementById("ar-stroke-path-data").textContent);
-  const MM_STROKE_PATHS = JSON.parse(document.getElementById("mm-stroke-path-data").textContent);
-  const KH_STROKE_PATHS = JSON.parse(document.getElementById("kh-stroke-path-data").textContent);
-  const LA_STROKE_PATHS = JSON.parse(document.getElementById("la-stroke-path-data").textContent);
   const EN_SCRIPT = JSON.parse(document.getElementById("en-script-data").textContent);
   const MY_SCRIPT = JSON.parse(document.getElementById("my-script-data").textContent);
   const YUE_SCRIPT = JSON.parse(document.getElementById("yue-script-data").textContent);
@@ -34,21 +23,28 @@
   const AR_SCRIPT = JSON.parse(document.getElementById("ar-script-data").textContent);
   const VN_SCRIPT = JSON.parse(document.getElementById("vn-script-data").textContent);
   const HSK_VOCAB = JSON.parse(document.getElementById("hsk-data").textContent);
-  const icon = (name, cls) => () => /* @__PURE__ */ React.createElement("span", { className: "inline-flex", dangerouslySetInnerHTML: { __html: `<i data-lucide="${name}" class="${cls}"></i>` } });
+  let iconsQueued = false;
+  const paintIcons = () => {
+    if (iconsQueued) return;
+    iconsQueued = true;
+    queueMicrotask(() => {
+      iconsQueued = false;
+      lucide.createIcons();
+    });
+  };
+  const icon = (name, cls) => () => {
+    useEffect(paintIcons, []);
+    return /* @__PURE__ */ React.createElement("span", { className: "inline-flex", dangerouslySetInnerHTML: { __html: `<i data-lucide="${name}" class="${cls}"></i>` } });
+  };
   const Brain = icon("brain", "w-5 h-5");
   const BookOpen = icon("book-open", "w-5 h-5");
   const Volume2 = icon("volume-2", "w-4 h-4");
+  const Turtle = icon("turtle", "w-4 h-4");
   const CheckCircle = icon("check-circle-2", "w-5 h-5 text-ok-ink");
   const XCircle = icon("x-circle", "w-5 h-5 text-err-ink");
-  const Languages = icon("languages", "w-4 h-4");
-  const Menu = icon("menu", "w-5 h-5");
-  const CloseIcon = icon("x", "w-5 h-5");
   const NotebookIcon = icon("notebook-pen", "w-4 h-4");
-  const PencilIcon = icon("pencil", "w-4 h-4");
-  const SearchIcon = icon("search", "w-4 h-4");
   const KeyboardIcon = icon("keyboard", "w-3.5 h-3.5");
   const PencilSmallIcon = icon("pencil", "w-3.5 h-3.5");
-  const HskIcon = icon("graduation-cap", "w-4 h-4");
   const ListenIcon = icon("headphones", "w-4 h-4");
   const MicIcon = icon("mic", "w-5 h-5");
   const CaptionsIcon = icon("captions", "w-4 h-4");
@@ -106,44 +102,46 @@
     "\u2190 \u0E01\u0E25\u0E31\u0E1A Tanot": "\u2190 Back to Tanot",
     "\u2190 \u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E1B\u0E23\u0E30\u0E40\u0E20\u0E17\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A": "\u2190 Change exam type",
     "\u2190 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2D\u0E37\u0E48\u0E19": "\u2190 Choose another story",
-    "\u23F3 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32 \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E42\u0E21\u0E40\u0E14\u0E25)...": "\u23F3 Transcribing (the first time may be slow while the model loads)...",
-    "\u23F3 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E42\u0E21\u0E40\u0E14\u0E25 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19) {f} {p}": "\u23F3 Loading the model (first time only) {f} {p}",
-    "\u23F3 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...": "\u23F3 Reading the handwriting...",
-    "\u23F9 \u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14": "\u23F9 Stop recording",
-    "\u25B6 \u0E14\u0E39": "\u25B6 Watch",
-    "\u26A0\uFE0F \u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48": "\u26A0\uFE0F Could not read the handwriting \u2014 write more clearly and try again",
-    "\u2705 \u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A\u0E21\u0E32\u0E01": "\u2705 Very close to the original",
-    "\u2705 \u0E15\u0E23\u0E07\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E2D\u0E49\u0E32\u0E07\u0E2D\u0E34\u0E07 (+10 XP)": "\u2705 Matches the reference (+10 XP)",
-    "\u2705 \u0E16\u0E39\u0E01": "\u2705 True",
-    "\u2705 \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07": "\u2705 Correct",
-    "\u2705 \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 (\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {n})": "\u2705 Correct (stroke {n})",
-    '\u2705 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E15\u0E48\u0E2D\u0E17\u0E49\u0E32\u0E22\u0E42\u0E19\u0E49\u0E15\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E43\u0E19\u0E42\u0E2B\u0E21\u0E14 "\u0E1E\u0E34\u0E21\u0E1E\u0E4C"': '\u2705 Converted and appended to the note \u2014 review it again in "Type" mode',
-    "\u2705 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E01\u0E14\u0E15\u0E23\u0E27\u0E08": "\u2705 Converted to text \u2014 check it before pressing Check",
-    "\u2705 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E01\u0E14\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A": "\u2705 Converted to text \u2014 check it before pressing Check answer",
-    "\u2705 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E2A\u0E48\u0E07\u0E15\u0E23\u0E27\u0E08": "\u2705 Converted to text \u2014 check it before submitting",
-    "\u270F\uFE0F \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19": "\u270F\uFE0F Try writing",
-    "\u2728 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21": "\u2728 Convert to text",
-    "\u2728 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21 \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E15\u0E48\u0E2D\u0E17\u0E49\u0E32\u0E22\u0E42\u0E19\u0E49\u0E15": "\u2728 Convert to text and append to the note",
-    "\u274C \u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E04\u0E37\u0E2D {a}": "\u274C The correct one is {a}",
-    "\u274C \u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}": "\u274C Conversion failed: {m}",
-    "\u274C \u0E1C\u0E34\u0E14": "\u274C False",
-    "\u274C \u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E2D\u0E49\u0E32\u0E07\u0E2D\u0E34\u0E07": "\u274C Does not match the reference",
-    "\u274C \u0E22\u0E31\u0E07\u0E15\u0E48\u0E32\u0E07\u0E08\u0E32\u0E01\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A\u0E1E\u0E2D\u0E2A\u0E21\u0E04\u0E27\u0E23": "\u274C Quite different from the original",
-    "\u274C \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E2D\u0E07\u0E14\u0E39\u0E40\u0E2A\u0E49\u0E19\u0E08\u0E32\u0E07\u0E46 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E32\u0E01\u0E15\u0E32\u0E21\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07": "\u274C Not quite \u2014 follow the faint line and try again",
-    "\u274C \u0E42\u0E2B\u0E25\u0E14 Tesseract.js \u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48": "\u274C Could not load Tesseract.js. Try reloading the page",
-    "\u{1F389} \u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E04\u0E33!": "\u{1F389} All words used!",
-    "\u{1F389} \u0E16\u0E39\u0E01\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E40\u0E25\u0E22!": "\u{1F389} Every stroke correct!",
-    "\u{1F389} \u0E1E\u0E25\u0E32\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07\u0E17\u0E32\u0E07": "\u{1F389} {n} mistakes along the way",
-    "\u{1F3A7} \u0E01\u0E14\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E15\u0E2D\u0E1A": "\u{1F3A7} Listen, then answer",
-    "\u{1F3A7} \u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19": "\u{1F3A7} Short talk",
-    "\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)": "\u{1F3A7} Conversation (two speakers)",
-    "\u{1F3A7} \u0E1F\u0E31\u0E07\u0E04\u0E33\u0E16\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21": "\u{1F3A7} Listen to the question, then choose the best answer",
-    "\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14": "\u{1F3A7} Listen to the sentence, then choose the most suitable reply",
-    "\u{1F4D0} \u0E01\u0E0E\u0E01\u0E32\u0E23\u0E27\u0E32\u0E07\u0E27\u0E23\u0E23\u0E13\u0E22\u0E38\u0E01\u0E15\u0E4C 6 \u0E40\u0E2A\u0E35\u0E22\u0E07 (thanh \u0111i\u1EC7u)": "\u{1F4D0} Placement rules for the 6 tones (thanh \u0111i\u1EC7u)",
+    "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32 \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E42\u0E21\u0E40\u0E14\u0E25)...": "Transcribing (the first time may be slow while the model loads)...",
+    "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E42\u0E21\u0E40\u0E14\u0E25 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19) {f} {p}": "Loading the model (first time only) {f} {p}",
+    "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E15\u0E31\u0E27\u0E2D\u0E48\u0E32\u0E19 {p}%": "Loading the reader {p}%",
+    "\u0E2D\u0E48\u0E32\u0E19\u0E14\u0E49\u0E27\u0E22 Claude Vision": "Read with Claude Vision",
+    "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...": "Reading the handwriting...",
+    "\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14": "Stop recording",
+    "\u0E14\u0E39": "Watch",
+    "\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48": "Could not read the handwriting \u2014 write more clearly and try again",
+    "\u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A\u0E21\u0E32\u0E01": "Very close to the original",
+    "\u0E15\u0E23\u0E07\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E2D\u0E49\u0E32\u0E07\u0E2D\u0E34\u0E07 (+10 XP)": "Matches the reference (+10 XP)",
+    "\u0E16\u0E39\u0E01": "True",
+    "\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07": "Correct",
+    "\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 (\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {n})": "Correct (stroke {n})",
+    '\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E15\u0E48\u0E2D\u0E17\u0E49\u0E32\u0E22\u0E42\u0E19\u0E49\u0E15\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E43\u0E19\u0E42\u0E2B\u0E21\u0E14 "\u0E1E\u0E34\u0E21\u0E1E\u0E4C"': 'Converted and appended to the note \u2014 review it again in "Type" mode',
+    "\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E01\u0E14\u0E15\u0E23\u0E27\u0E08": "Converted to text \u2014 check it before pressing Check",
+    "\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E01\u0E14\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A": "Converted to text \u2014 check it before pressing Check answer",
+    "\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E2A\u0E48\u0E07\u0E15\u0E23\u0E27\u0E08": "Converted to text \u2014 check it before submitting",
+    "\u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19": "Try writing",
+    "\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21": "Convert to text",
+    "\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21 \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E15\u0E48\u0E2D\u0E17\u0E49\u0E32\u0E22\u0E42\u0E19\u0E49\u0E15": "Convert to text and append to the note",
+    "\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E04\u0E37\u0E2D {a}": "The correct one is {a}",
+    "\u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}": "Conversion failed: {m}",
+    "\u0E1C\u0E34\u0E14": "False",
+    "\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E2D\u0E49\u0E32\u0E07\u0E2D\u0E34\u0E07": "Does not match the reference",
+    "\u0E22\u0E31\u0E07\u0E15\u0E48\u0E32\u0E07\u0E08\u0E32\u0E01\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A\u0E1E\u0E2D\u0E2A\u0E21\u0E04\u0E27\u0E23": "Quite different from the original",
+    "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E2D\u0E07\u0E14\u0E39\u0E40\u0E2A\u0E49\u0E19\u0E08\u0E32\u0E07\u0E46 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E32\u0E01\u0E15\u0E32\u0E21\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07": "Not quite \u2014 follow the faint line and try again",
+    "\u0E42\u0E2B\u0E25\u0E14 Tesseract.js \u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48": "Could not load Tesseract.js. Try reloading the page",
+    "\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E04\u0E33!": "All words used!",
+    "\u0E16\u0E39\u0E01\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E40\u0E25\u0E22!": "Every stroke correct!",
+    "\u0E1E\u0E25\u0E32\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07\u0E17\u0E32\u0E07": "{n} mistakes along the way",
+    "\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E15\u0E2D\u0E1A": "Listen, then answer",
+    "\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19": "Short talk",
+    "\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)": "Conversation (two speakers)",
+    "\u0E1F\u0E31\u0E07\u0E04\u0E33\u0E16\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21": "Listen to the question, then choose the best answer",
+    "\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14": "Listen to the sentence, then choose the most suitable reply",
+    "\u0E01\u0E0E\u0E01\u0E32\u0E23\u0E27\u0E32\u0E07\u0E27\u0E23\u0E23\u0E13\u0E22\u0E38\u0E01\u0E15\u0E4C 6 \u0E40\u0E2A\u0E35\u0E22\u0E07 (thanh \u0111i\u1EC7u)": "Placement rules for the 6 tones (thanh \u0111i\u1EC7u)",
     "\u{1F525} \u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E1D\u0E36\u0E01\u0E40\u0E25\u0E22 \u0E1D\u0E36\u0E01\u0E2D\u0E35\u0E01\u0E19\u0E34\u0E14\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E23\u0E31\u0E01\u0E29\u0E32\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E44\u0E27\u0E49!": "\u{1F525} You haven't practised today \u2014 a little more keeps your streak going!",
-    "\u{1F7E1} \u0E40\u0E01\u0E37\u0E2D\u0E1A\u0E16\u0E39\u0E01": "\u{1F7E1} Almost",
-    "\u{1F7E1} \u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07": "\u{1F7E1} Close",
-    "\u{1F7E1} \u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07 \u0E41\u0E15\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14": "\u{1F7E1} Close, but not an exact match",
+    "\u0E40\u0E01\u0E37\u0E2D\u0E1A\u0E16\u0E39\u0E01": "Almost",
+    "\u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07": "Close",
+    "\u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07 \u0E41\u0E15\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14": "Close, but not an exact match",
     "\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)": "Play the audio (replay any time)",
     "\u0E01\u0E25\u0E31\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E40\u0E23\u0E34\u0E48\u0E21\u0E15\u0E49\u0E19": "Back to start",
     "\u0E01\u0E25\u0E31\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E2A\u0E2D\u0E1A": "Back to exam selection",
@@ -202,7 +200,7 @@
     "\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49": "Skip this question",
     "\u0E02\u0E49\u0E32\u0E21/\u0E02\u0E49\u0E2D\u0E43\u0E2B\u0E21\u0E48": "Skip / new item",
     "\u0E02\u0E49\u0E32\u0E21\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49": "Skip this stroke",
-    "\u0E40\u0E02\u0E35\u0E22\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E41\u0E25\u0E49\u0E27 \u{1F389}": "You have written every stroke \u{1F389}",
+    "\u0E40\u0E02\u0E35\u0E22\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E41\u0E25\u0E49\u0E27": "You have written every stroke",
     "\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D": "Handwrite",
     "\u0E40\u0E02\u0E35\u0E22\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32\u0E08\u0E35\u0E19\u0E15\u0E23\u0E07\u0E19\u0E35\u0E49...": "Write in Chinese here...",
     "\u0E40\u0E02\u0E35\u0E22\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l}\u0E15\u0E23\u0E07\u0E19\u0E35\u0E49...": "Write in {l} here...",
@@ -237,7 +235,6 @@
     "\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E23\u0E38\u0E1B": "See summary",
     "\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A": "See results",
     "\u0E14\u0E39\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E0A\u0E48\u0E27\u0E22 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E25\u0E32\u0E01\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {i}/{n} \u0E43\u0E19\u0E01\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49": "Use the stroke-order picture above as a guide, then draw stroke {i}/{n} in this box",
-    "\u0E42\u0E14\u0E22 Adam Stone (CC BY-SA 4.0)": "By Adam Stone (CC BY-SA 4.0)",
     "\u0E15\u0E23\u0E27\u0E08": "Check",
     "\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A": "Check answer",
     "\u0E15\u0E23\u0E27\u0E08\u0E14\u0E49\u0E27\u0E22 AI (\u0E41\u0E21\u0E48\u0E19\u0E01\u0E27\u0E48\u0E32)": "Check with AI (more accurate)",
@@ -348,6 +345,8 @@
     "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19": "Listen & write",
     "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C": "Listen & type",
     "\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07": "Play audio",
+    "\u0E1F\u0E31\u0E07\u0E41\u0E1A\u0E1A\u0E0A\u0E49\u0E32": "Play slowly",
+    "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D": "Tools",
     "\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)": "Play the audio (replay any time)",
     "\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l} \u0E15\u0E32\u0E21\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19:": "Listen and type what you hear in {l}:",
     "\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07": "Listen again",
@@ -356,7 +355,6 @@
     "\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E15\u0E23\u0E27\u0E08\u0E44\u0E27\u0E22\u0E32\u0E01\u0E23\u0E13\u0E4C\u0E14\u0E49\u0E27\u0E22 AI \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E23\u0E2D\u0E07\u0E23\u0E31\u0E1A iPhone/iPad \u0E43\u0E19\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49 (\u0E1B\u0E31\u0E0D\u0E2B\u0E32\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E04\u0E27\u0E32\u0E21\u0E08\u0E33\u0E02\u0E2D\u0E07\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C iOS)": "The AI grammar check is not available on iPhone/iPad yet (iOS browser memory limits)",
     "\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E23\u0E2D\u0E07\u0E23\u0E31\u0E1A iPhone/iPad \u2014 \u0E25\u0E2D\u0E07\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E17\u0E35\u0E48\u0E2D\u0E31\u0E14\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E01\u0E31\u0E1A\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A\u0E14\u0E49\u0E27\u0E22\u0E2B\u0E39\u0E41\u0E17\u0E19\u0E44\u0E14\u0E49": "Automatic transcription is not available on iPhone/iPad \u2014 compare your recording with the original by ear instead",
     "\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E20\u0E32\u0E29\u0E32{l}": "Extras for {l}",
-    "\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E08\u0E32\u0E01": "Stroke-order image from",
     '\u0E20\u0E32\u0E29\u0E32{l}\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E42\u0E2B\u0E21\u0E14 "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23" (\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49\u0E21\u0E35\u0E41\u0E04\u0E48\u0E20\u0E32\u0E29\u0E32\u0E08\u0E35\u0E19 \u0E0D\u0E35\u0E48\u0E1B\u0E38\u0E48\u0E19 \u0E40\u0E01\u0E32\u0E2B\u0E25\u0E35 \u0E41\u0E25\u0E30\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29) \u2014 \u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E42\u0E2B\u0E21\u0E14 "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30" \u0E43\u0E2B\u0E49\u0E41\u0E25\u0E49\u0E27': '{l} has no "Practise writing characters" mode yet (only Chinese, Japanese, Korean and English for now) \u2014 switched to "Free sentence writing"',
     "(\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1E\u0E39\u0E14)": "(no speech heard)",
     "\u0E44\u0E21\u0E48\u0E17\u0E23\u0E32\u0E1A\u0E2A\u0E32\u0E40\u0E2B\u0E15\u0E38": "Unknown cause",
@@ -462,7 +460,7 @@
     "Nghe + \u0110\u1ECDc + Vi\u1EBFt + N\xF3i \u0E04\u0E23\u0E1A 4 \u0E2A\u0E48\u0E27\u0E19 \u0E15\u0E32\u0E21\u0E42\u0E04\u0E23\u0E07\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E08\u0E23\u0E34\u0E07": "Nghe + \u0110\u1ECDc + Vi\u1EBFt + N\xF3i, all 4 sections as in the real exam",
     "Part 6 \xB7 \u0E0A\u0E48\u0E2D\u0E07\u0E17\u0E35\u0E48 {n}": "Part 6 \xB7 blank {n}",
     "{pct}% \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07": "{pct}% correct",
-    "{pct}% \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 \u2014 \u0E1C\u0E48\u0E32\u0E19\u0E40\u0E01\u0E13\u0E11\u0E4C\u0E17\u0E32\u0E07\u0E01\u0E32\u0E23 (\u2265{p}%) \u{1F389}": "{pct}% correct \u2014 passes the official threshold (\u2265{p}%) \u{1F389}",
+    "{pct}% \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 \u2014 \u0E1C\u0E48\u0E32\u0E19\u0E40\u0E01\u0E13\u0E11\u0E4C\u0E17\u0E32\u0E07\u0E01\u0E32\u0E23 (\u2265{p}%)": "{pct}% correct \u2014 passes the official threshold (\u2265{p}%)",
     "{pct}% \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 \u2014 \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E36\u0E07\u0E40\u0E01\u0E13\u0E11\u0E4C\u0E17\u0E32\u0E07\u0E01\u0E32\u0E23 ({p}%) \u0E25\u0E2D\u0E07\u0E1D\u0E36\u0E01\u0E40\u0E1E\u0E34\u0E48\u0E21": "{pct}% correct \u2014 below the official threshold ({p}%), keep practising",
     "Structure & Vocabulary + Reading + Listening + Writing + Speaking \u0E04\u0E23\u0E1A 5 \u0E2A\u0E48\u0E27\u0E19 \u0E15\u0E32\u0E21\u0E42\u0E04\u0E23\u0E07\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E08\u0E23\u0E34\u0E07": "Structure & Vocabulary + Reading + Listening + Writing + Speaking, all 5 sections as in the real exam",
     "\u041B\u0435\u043A\u0441\u0438\u043A\u0430. \u0413\u0440\u0430\u043C\u043C\u0430\u0442\u0438\u043A\u0430 + \u0427\u0442\u0435\u043D\u0438\u0435 + \u0410\u0443\u0434\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435 + \u041F\u0438\u0441\u044C\u043C\u043E + \u0413\u043E\u0432\u043E\u0440\u0435\u043D\u0438\u0435 \u0E04\u0E23\u0E1A 5 \u0E2A\u0E48\u0E27\u0E19 \u0E15\u0E32\u0E21\u0E42\u0E04\u0E23\u0E07\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E08\u0E23\u0E34\u0E07": "\u041B\u0435\u043A\u0441\u0438\u043A\u0430. \u0413\u0440\u0430\u043C\u043C\u0430\u0442\u0438\u043A\u0430 + \u0427\u0442\u0435\u043D\u0438\u0435 + \u0410\u0443\u0434\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435 + \u041F\u0438\u0441\u044C\u043C\u043E + \u0413\u043E\u0432\u043E\u0440\u0435\u043D\u0438\u0435, all 5 sections as in the real exam",
@@ -645,12 +643,58 @@
   });
   Object.assign(LP_EN, {
     "\u0E20\u0E32\u0E1E\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C": "Word pictures",
+    "\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32\u0E23\u0E39\u0E1B\u0E08\u0E32\u0E01\u0E44\u0E1F\u0E25\u0E4C zip": "Import pictures from zip",
+    "\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32\u0E41\u0E25\u0E49\u0E27 {i}/{n} \u0E23\u0E39\u0E1B": "Imported {i}/{n} pictures",
+    "\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32\u0E04\u0E23\u0E1A {n} \u0E23\u0E39\u0E1B": "Imported all {n} pictures",
+    "\u0E2B\u0E22\u0E38\u0E14\u0E17\u0E35\u0E48 {n} \u0E08\u0E32\u0E01 {t} \u0E23\u0E39\u0E1B \u2014 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E44\u0E1F\u0E25\u0E4C\u0E40\u0E14\u0E34\u0E21\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E17\u0E33\u0E15\u0E48\u0E2D": "Stopped at {n} of {t} pictures \u2014 choose the same file again to continue",
+    "\u0E21\u0E35\u0E23\u0E39\u0E1B\u0E40\u0E14\u0E34\u0E21\u0E2D\u0E22\u0E39\u0E48\u0E41\u0E25\u0E49\u0E27 {n} \u0E23\u0E39\u0E1B": "{n} pictures already exist",
+    "\u0E40\u0E01\u0E47\u0E1A\u0E23\u0E39\u0E1B\u0E40\u0E14\u0E34\u0E21": "Keep existing",
+    "\u0E41\u0E17\u0E19\u0E14\u0E49\u0E27\u0E22\u0E23\u0E39\u0E1B\u0E43\u0E2B\u0E21\u0E48": "Replace with new",
+    "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E23\u0E39\u0E1B\u0E43\u0E2B\u0E21\u0E48\u0E43\u0E19\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E35\u0E49": "No new pictures in this file",
+    "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E23\u0E39\u0E1B\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E19\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E35\u0E49": "No word pictures found in this file",
+    "\u0E40\u0E1B\u0E34\u0E14\u0E44\u0E1F\u0E25\u0E4C zip \u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49": "Could not open this zip file",
     "\u0E20\u0E32\u0E1E \u2192 \u0E04\u0E33": "Picture \u2192 word",
+    "\u0E04\u0E33 \u2192 \u0E20\u0E32\u0E1E": "Word \u2192 picture",
+    "\u0E19\u0E35\u0E48\u0E04\u0E37\u0E2D\u0E2D\u0E30\u0E44\u0E23": "What is this?",
+    "\u0E42\u0E2B\u0E25\u0E14\u0E20\u0E32\u0E1E\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49": "Could not load the picture",
     "\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48\u0E20\u0E32\u0E1E": "Match pictures",
     "\u0E14\u0E39\u0E04\u0E33": "Show word",
     "\u0E20\u0E32\u0E1E": "Pictures",
     "\u0E20\u0E32\u0E1E\u0E17\u0E35\u0E48 {n}": "Picture {n}",
-    "\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E20\u0E32\u0E1E\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A TOEIC {n} \u0E20\u0E32\u0E1E": "Make {n} TOEIC picture(s)",
+    "\u0E20\u0E32\u0E1E\u0E42\u0E08\u0E17\u0E22\u0E4C": "Question photo",
+    "\u0E15\u0E48\u0E2D\u0E44\u0E1B": "Next",
+    "\u0E01\u0E48\u0E2D\u0E19\u0E2B\u0E19\u0E49\u0E32": "Back",
+    "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2D\u0E37\u0E48\u0E19": "Choose another story",
+    "\u0E14\u0E39\u0E01\u0E32\u0E23\u0E4C\u0E15\u0E39\u0E19\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07": "Watch the comic again",
+    "\u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07": "Route",
+    "\u0E2A\u0E16\u0E32\u0E19\u0E35 {i}/{n}": "Station {i}/{n}",
+    "\u0E17\u0E27\u0E19 {d} \xB7 \u0E43\u0E2B\u0E21\u0E48 {n}": "Review {d} \xB7 New {n}",
+    "\u0E1C\u0E48\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E19\u0E35\u0E49\u0E41\u0E25\u0E49\u0E27": "Station done",
+    "\u0E1C\u0E48\u0E32\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E41\u0E25\u0E49\u0E27": "All stations done",
+    "\u0E17\u0E38\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E35 ({n})": "All stations ({n})",
+    "\u0E17\u0E33\u0E04\u0E49\u0E32\u0E07\u0E44\u0E27\u0E49": "Unfinished",
+    "\u0E27\u0E25\u0E35\u0E43\u0E19\u0E2B\u0E21\u0E27\u0E14\u0E19\u0E35\u0E49": "Phrases in this category",
+    "\u0E42\u0E19\u0E49\u0E15\u0E02\u0E2D\u0E07\u0E09\u0E31\u0E19": "My notes",
+    "\u0E41\u0E1C\u0E19\u0E41\u0E25\u0E30\u0E23\u0E30\u0E14\u0E31\u0E1A": "Plan and level",
+    "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19": "Type the reading",
+    "\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E42\u0E2B\u0E21\u0E14": "Change mode",
+    "\u0E1D\u0E36\u0E01\u0E20\u0E32\u0E29\u0E32": "Language practice",
+    "\u0E1B\u0E34\u0E14": "Close",
+    "\u0E14\u0E39\u0E04\u0E33\u0E41\u0E1B\u0E25": "Show meaning",
+    "{i} \u0E08\u0E32\u0E01 {n} \u0E04\u0E33": "{i} of {n} words",
+    "\u0E25\u0E37\u0E21": "Forgot",
+    "\u0E22\u0E32\u0E01": "Hard",
+    "\u0E08\u0E33\u0E44\u0E14\u0E49": "Good",
+    "\u0E07\u0E48\u0E32\u0E22": "Easy",
+    "{n} \u0E19\u0E32\u0E17\u0E35": "{n} min",
+    "{n} \u0E0A\u0E21.": "{n} hr",
+    "{n} \u0E27\u0E31\u0E19": "{n} d",
+    "{n} \u0E40\u0E14\u0E37\u0E2D\u0E19": "{n} mo",
+    "\u0E16\u0E36\u0E07\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E41\u0E25\u0E49\u0E27": "Station reached",
+    "\u0E08\u0E1A\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49\u0E41\u0E25\u0E49\u0E27": "Round finished",
+    "{n} \u0E04\u0E33": "{n} words",
+    "\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E16\u0E31\u0E14\u0E44\u0E1B": "Next station",
+    "\u0E01\u0E25\u0E31\u0E1A\u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07": "Back to route",
     "\u0E1C\u0E48\u0E32\u0E19\u0E41\u0E25\u0E49\u0E27 {ok} \xB7 \u0E23\u0E2D\u0E15\u0E23\u0E27\u0E08 {p} \xB7 \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E23\u0E49\u0E32\u0E07 {t}": "Approved {ok} \xB7 to review {p} \xB7 not made {t}",
     "\u0E42\u0E04\u0E27\u0E15\u0E32 AI \u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E40\u0E2B\u0E25\u0E37\u0E2D {r}": "AI quota left today: {r}",
     "\u0E08\u0E33\u0E19\u0E27\u0E19\u0E20\u0E32\u0E1E": "Number of pictures",
@@ -676,6 +720,12 @@
     "\u0E20\u0E32\u0E29\u0E32\u0E17\u0E35\u0E48\u0E40\u0E23\u0E35\u0E22\u0E19\u0E2D\u0E22\u0E39\u0E48": "Your languages",
     "\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E37\u0E48\u0E19": "Other languages",
     "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E20\u0E32\u0E29\u0E32": "Choose a language"
+  });
+  Object.assign(LP_EN, {
+    "\u0E40\u0E2D\u0E32\u0E04\u0E33\u0E0A\u0E38\u0E14\u0E43\u0E2B\u0E21\u0E48": "New words",
+    "\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19\u0E17\u0E35\u0E48\u0E1C\u0E48\u0E32\u0E19\u0E21\u0E32": "Past writing",
+    "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19": "No writing yet",
+    "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07": "Not correct yet"
   });
   const LANG_EN = {
     "lang-en": "English",
@@ -743,12 +793,13 @@
     } catch (e) {
     }
   }
-  function speak(text, langCode) {
+  const SLOW_RATE = 0.6;
+  function speak(text, langCode, slow) {
     const LT = window.TanotLangTts;
     const m = LT ? LT.useModel(langCode) : false;
     if (m === null) {
       LT.unlock();
-      LT.whenVoices().then(() => speak(text, langCode));
+      LT.whenVoices().then(() => speak(text, langCode, slow));
       return;
     }
     if (m) {
@@ -756,20 +807,22 @@
         window.speechSynthesis && window.speechSynthesis.cancel();
       } catch (e) {
       }
-      if (LT.speak(text, langCode, { fallback: () => speakDevice(text, langCode, true) })) return;
+      if (LT.speak(text, langCode, { rate: slow ? SLOW_RATE : 1, fallback: () => speakDevice(text, langCode, true, slow) })) return;
     } else if (LT) LT.stop();
-    speakDevice(text, langCode);
+    speakDevice(text, langCode, false, slow);
   }
-  function speakDevice(text, langCode, quiet) {
+  function speakDevice(text, langCode, quiet, slow) {
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = langCode;
+      if (slow) u.rate = SLOW_RATE;
       window.speechSynthesis.speak(u);
       if (!quiet) checkVoiceAndNotify(langCode);
     } catch (e) {
     }
   }
+  const SaySlow = ({ text, code, cls }) => /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "saySlow", onClick: () => speak(text, code, true), className: `btn icon ${cls || "lp-say"}`, "aria-label": tx("\u0E1F\u0E31\u0E07\u0E41\u0E1A\u0E1A\u0E0A\u0E49\u0E32") }, /* @__PURE__ */ React.createElement(Turtle, null));
   let cachedEnVoices = null;
   function getEnglishVoices() {
     try {
@@ -988,10 +1041,29 @@
   const writeLast = (langId, pos) => writeMapKey(LAST_KEY, LangCalc.resume.clean, (m) => LangCalc.resume.put(m, langId, pos, Date.now()));
   const RESUME_SUBS = {
     practice: { translate: 1, dictation: 1, flashcard: 1 },
-    pack: { flashcard: 1, translate: 1, dictation: 1, cloze: 1, scramble: 1, pairs: 1, picword: 1, picpairs: 1 },
-    writing: { script: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", compose: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", srsCompose: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", dictation: "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19", translate: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32", spell: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14" },
+    pack: { flashcard: 1, translate: 1, dictation: 1, cloze: 1, scramble: 1, pairs: 1, picword: 1, picpick: 1, picpairs: 1 },
+    writing: { script: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", compose: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", srsCompose: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", dictation: "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19", translate: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32", spell: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14", history: "\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19\u0E17\u0E35\u0E48\u0E1C\u0E48\u0E32\u0E19\u0E21\u0E32" },
     listen: { listening: "\u0E1F\u0E31\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E31\u0E49\u0E19", shadowing: "\u0E1E\u0E39\u0E14\u0E15\u0E32\u0E21", subs: "\u0E0B\u0E31\u0E1A\u0E44\u0E15\u0E40\u0E15\u0E34\u0E25", roleplay: "\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2A\u0E27\u0E21\u0E1A\u0E17\u0E1A\u0E32\u0E17", reader: "\u0E2D\u0E48\u0E32\u0E19\u0E08\u0E32\u0E01\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21", daily: "\u0E2A\u0E23\u0E38\u0E1B\u0E07\u0E32\u0E19\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49", reading: "\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E22\u0E32\u0E27", numbers: "\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02-\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48" }
   };
+  function useSlot(id) {
+    const [el, setEl] = useState(null);
+    React.useLayoutEffect(() => {
+      setEl(document.getElementById(id));
+    }, [id]);
+    return el;
+  }
+  function HeadModes({ name, children }) {
+    const el = useSlot("lpModes"), title = useSlot("lpModeName");
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, el && ReactDOM.createPortal(children, el), title && name && ReactDOM.createPortal(tx(name), title));
+  }
+  const PMODE_NAMES = { flashcard: "\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E04\u0E33", translate: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E41\u0E1B\u0E25", dictation: "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C", cloze: "\u0E40\u0E15\u0E34\u0E21\u0E04\u0E33", scramble: "\u0E40\u0E23\u0E35\u0E22\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04", pairs: "\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48", picword: "\u0E20\u0E32\u0E1E \u2192 \u0E04\u0E33", picpick: "\u0E04\u0E33 \u2192 \u0E20\u0E32\u0E1E", picpairs: "\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48\u0E20\u0E32\u0E1E" };
+  function HeadProgress({ i, n }) {
+    const el = useSlot("lpProgress");
+    return el && n > 0 ? ReactDOM.createPortal(
+      /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-track", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": n, "aria-valuenow": i, "aria-label": tx("\u0E02\u0E49\u0E2D {i} \u0E08\u0E32\u0E01 {n}", { i, n }) }, /* @__PURE__ */ React.createElement("i", { style: { width: `${Math.min(100, i / n * 100)}%` } })), /* @__PURE__ */ React.createElement("span", { className: "lp-count" }, i, "/", n)),
+      el
+    ) : null;
+  }
   function useSubReport(onSub, sub) {
     const mounted = useRef(false);
     useEffect(() => {
@@ -1011,7 +1083,7 @@
     return LangCalc.level.levelFor(levels, langId);
   }
   function fsrsSchedule(n, rating) {
-    return window.TanotFSRS.schedule(n, rating);
+    return window.TanotFSRS.schedule6(n, rating);
   }
   function loadSrs() {
     try {
@@ -1413,13 +1485,6 @@
     } catch (e) {
     }
   }
-  function dueVocab(langId, srs) {
-    const now = Date.now();
-    return vocabPool(langId).filter((item) => {
-      const rec = srs[item.key];
-      return !rec || (rec.dueAt || 0) <= now;
-    });
-  }
   function scriptPool(langId) {
     return vocabPool(langId).filter((item) => item.key.includes("::script::"));
   }
@@ -1492,8 +1557,8 @@
         level,
         passPct: 60,
         sections: [
-          { key: "listening", title: "\u0E1F\u0E31\u0E07 (\u542C\u529B)", icon: "\u{1F3A7}", questions: [...genTf(pool, 10, "listen-tf"), ...genMcFromWord(pool, 10, "listen-mc")] },
-          { key: "reading", title: "\u0E2D\u0E48\u0E32\u0E19 (\u9605\u8BFB)", icon: "\u{1F4D6}", questions: [...genMcFromWord(pool, 10, "read-mc"), ...genMcReverse(pool, 10)] }
+          { key: "listening", title: "\u0E1F\u0E31\u0E07 (\u542C\u529B)", questions: [...genTf(pool, 10, "listen-tf"), ...genMcFromWord(pool, 10, "listen-mc")] },
+          { key: "reading", title: "\u0E2D\u0E48\u0E32\u0E19 (\u9605\u8BFB)", questions: [...genMcFromWord(pool, 10, "read-mc"), ...genMcReverse(pool, 10)] }
         ]
       };
     }
@@ -1502,8 +1567,8 @@
         level,
         passPct: 60,
         sections: [
-          { key: "listening", title: "\u0E1F\u0E31\u0E07 (\u542C\u529B)", icon: "\u{1F3A7}", questions: [...genTf(pool, 15, "listen-tf"), ...genMcFromWord(pool, 20, "listen-mc")] },
-          { key: "reading", title: "\u0E2D\u0E48\u0E32\u0E19 (\u9605\u8BFB)", icon: "\u{1F4D6}", questions: [...genMcFromWord(pool, 10, "read-mc"), ...genMcReverse(pool, 10), ...genTf(pool, 5, "read-tf")] }
+          { key: "listening", title: "\u0E1F\u0E31\u0E07 (\u542C\u529B)", questions: [...genTf(pool, 15, "listen-tf"), ...genMcFromWord(pool, 20, "listen-mc")] },
+          { key: "reading", title: "\u0E2D\u0E48\u0E32\u0E19 (\u9605\u8BFB)", questions: [...genMcFromWord(pool, 10, "read-mc"), ...genMcReverse(pool, 10), ...genTf(pool, 5, "read-tf")] }
         ]
       };
     }
@@ -1511,9 +1576,9 @@
       level,
       passPct: 60,
       sections: [
-        { key: "listening", title: "\u0E1F\u0E31\u0E07 (\u542C\u529B)", icon: "\u{1F3A7}", questions: [...genTf(pool, 15, "listen-tf"), ...genMcFromWord(pool, 25, "listen-mc")] },
-        { key: "reading", title: "\u0E2D\u0E48\u0E32\u0E19 (\u9605\u8BFB)", icon: "\u{1F4D6}", questions: [...genMcFromWord(pool, 15, "read-mc"), ...genMcReverse(pool, 15)] },
-        { key: "writing", title: "\u0E40\u0E02\u0E35\u0E22\u0E19 (\u4E66\u5199)", icon: "\u270D\uFE0F", questions: [...genWriteOrder(5), ...genWritePinyinChar(pool, 5)] }
+        { key: "listening", title: "\u0E1F\u0E31\u0E07 (\u542C\u529B)", questions: [...genTf(pool, 15, "listen-tf"), ...genMcFromWord(pool, 25, "listen-mc")] },
+        { key: "reading", title: "\u0E2D\u0E48\u0E32\u0E19 (\u9605\u8BFB)", questions: [...genMcFromWord(pool, 15, "read-mc"), ...genMcReverse(pool, 15)] },
+        { key: "writing", title: "\u0E40\u0E02\u0E35\u0E22\u0E19 (\u4E66\u5199)", questions: [...genWriteOrder(5), ...genWritePinyinChar(pool, 5)] }
       ]
     };
   }
@@ -1629,12 +1694,82 @@
 2) "\u0E04\u0E33\u0E2D\u0E18\u0E34\u0E1A\u0E32\u0E22:" \u0E2D\u0E18\u0E34\u0E1A\u0E32\u0E22\u0E2A\u0E31\u0E49\u0E19\u0E46 \u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E27\u0E48\u0E32\u0E17\u0E33\u0E44\u0E21\u0E16\u0E39\u0E01/\u0E1C\u0E34\u0E14 \u0E41\u0E25\u0E30\u0E16\u0E49\u0E32\u0E1C\u0E34\u0E14\u0E04\u0E27\u0E23\u0E41\u0E01\u0E49\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E44\u0E23`;
   const TRANSLATE_REMINDER = '\u0E22\u0E49\u0E33: \u0E15\u0E23\u0E27\u0E08\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E04\u0E33\u0E41\u0E1B\u0E25\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14\u0E17\u0E35\u0E48\u0E1C\u0E39\u0E49\u0E40\u0E23\u0E35\u0E22\u0E19\u0E40\u0E1E\u0E34\u0E48\u0E07\u0E2A\u0E48\u0E07\u0E21\u0E32\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19 \u0E40\u0E23\u0E34\u0E48\u0E21\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E14\u0E49\u0E27\u0E22 "\u0E1C\u0E25\u0E01\u0E32\u0E23\u0E15\u0E23\u0E27\u0E08:" \u0E15\u0E32\u0E21\u0E14\u0E49\u0E27\u0E22 "\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07" \u0E2B\u0E23\u0E37\u0E2D "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07" \u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19 (\u0E2B\u0E49\u0E32\u0E21\u0E43\u0E0A\u0E49\u0E04\u0E33\u0E2D\u0E37\u0E48\u0E19) \u0E41\u0E25\u0E49\u0E27\u0E15\u0E32\u0E21\u0E14\u0E49\u0E27\u0E22 "\u0E04\u0E33\u0E2D\u0E18\u0E34\u0E1A\u0E32\u0E22:" \u0E2B\u0E49\u0E32\u0E21\u0E15\u0E2D\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E37\u0E48\u0E19\u0E19\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E44\u0E17\u0E22';
   function AiFeedbackErrorNote({ children }) {
-    return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-err-ink mt-3" }, "\u274C ", children);
+    return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-err-ink mt-3" }, children);
+  }
+  const PALM_MS = 3e3;
+  const PEN_BOX = { touchAction: "none", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" };
+  function attachPen(el, h) {
+    let act = null, penAt = -Infinity;
+    const pos = (e) => {
+      const r = el.getBoundingClientRect();
+      return { x: (e.clientX - r.left - el.clientLeft) / (el.clientWidth || r.width), y: (e.clientY - r.top - el.clientTop) / (el.clientHeight || r.height), clientX: e.clientX, clientY: e.clientY };
+    };
+    const finish = (drop) => {
+      if (!act) return;
+      if (act.type === "pen") penAt = Date.now();
+      act = null;
+      if (drop) h.cancel();
+      else h.end();
+    };
+    const down = (e) => {
+      if (e.button > 0) return;
+      const type = e.pointerType;
+      if (type === "touch" && (act ? act.type === "pen" : Date.now() - penAt < PALM_MS)) return;
+      if (act) {
+        if (type === "pen" && act.type === "touch") finish(true);
+        else if (e.isPrimary && type === act.type) finish(false);
+        else return;
+      }
+      e.preventDefault();
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch (x) {
+      }
+      act = { id: e.pointerId, type };
+      h.start(pos(e), type);
+    };
+    const move = (e) => {
+      if (!act || e.pointerId !== act.id) return;
+      e.preventDefault();
+      const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      h.move((all.length ? all : [e]).map(pos));
+    };
+    const up = (e) => {
+      if (act && e.pointerId === act.id) finish(e.type === "pointercancel" && act.type === "touch");
+    };
+    const hold = (e) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    const ev = [
+      ["pointerdown", down],
+      ["pointermove", move],
+      ["pointerup", up],
+      ["pointercancel", up],
+      ["lostpointercapture", up],
+      ["touchstart", hold, { passive: false }],
+      ["touchmove", hold, { passive: false }]
+    ];
+    ev.forEach(([t, f, o]) => el.addEventListener(t, f, o));
+    return () => {
+      finish(true);
+      ev.forEach(([t, f, o]) => el.removeEventListener(t, f, o));
+    };
+  }
+  function usePen(elRef, h, on) {
+    const cur = useRef(h);
+    cur.current = h;
+    useEffect(() => {
+      if (!on || !elRef.current) return;
+      return attachPen(elRef.current, { start: (p, t) => cur.current.start(p, t), move: (ps) => cur.current.move(ps), end: () => cur.current.end(), cancel: () => cur.current.cancel() });
+    }, [on]);
   }
   function HandwritingCanvas({ value, onChange, onReady, height }) {
     const canvasRef = useRef(null);
-    const drawingRef = useRef(false);
-    const lastPointRef = useRef(null);
+    const lastRef = useRef(null);
+    const undoRef = useRef(null);
+    const saveRef = useRef(null);
+    const onChangeRef = useRef(onChange);
+    onChangeRef.current = onChange;
     useEffect(() => {
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -1656,1051 +1791,618 @@
         img.src = value;
       }
       if (onReady) onReady(canvas);
+      const flush = () => {
+        if (!saveRef.current) return;
+        clearTimeout(saveRef.current);
+        saveRef.current = null;
+        if (onChangeRef.current) onChangeRef.current(canvas.toDataURL("image/png"));
+      };
+      canvas._flush = flush;
+      const hide = () => {
+        if (document.visibilityState === "hidden") flush();
+      };
+      window.addEventListener("pagehide", flush);
+      document.addEventListener("visibilitychange", hide);
+      return () => {
+        flush();
+        window.removeEventListener("pagehide", flush);
+        document.removeEventListener("visibilitychange", hide);
+      };
     }, []);
-    const getPos = (e) => {
-      const rect = canvasRef.current.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    };
-    const start = (e) => {
-      e.preventDefault();
-      canvasRef.current.setPointerCapture(e.pointerId);
-      drawingRef.current = true;
-      lastPointRef.current = getPos(e);
-    };
-    const move = (e) => {
-      if (!drawingRef.current) return;
-      e.preventDefault();
-      const ctx = canvasRef.current.getContext("2d");
-      const p = getPos(e);
+    const line = (ps) => {
+      const canvas = canvasRef.current, ctx = canvas.getContext("2d"), k = ctx.getTransform().a || 1;
       ctx.beginPath();
-      ctx.moveTo(lastPointRef.current.x, lastPointRef.current.y);
-      ctx.lineTo(p.x, p.y);
+      ctx.moveTo(lastRef.current.x, lastRef.current.y);
+      ps.forEach((p) => {
+        lastRef.current = { x: p.x * canvas.width / k, y: p.y * canvas.height / k };
+        ctx.lineTo(lastRef.current.x, lastRef.current.y);
+      });
       ctx.stroke();
-      lastPointRef.current = p;
     };
-    const finish = () => {
-      if (!drawingRef.current) return;
-      drawingRef.current = false;
-      if (onChange) onChange(canvasRef.current.toDataURL("image/png"));
-    };
+    usePen(canvasRef, {
+      start: (p, type) => {
+        const canvas = canvasRef.current, k = canvas.getContext("2d").getTransform().a || 1;
+        clearTimeout(saveRef.current);
+        if (saveRef.current) saveRef.current = -1;
+        undoRef.current = null;
+        if (type === "touch") {
+          const u = document.createElement("canvas");
+          u.width = canvas.width;
+          u.height = canvas.height;
+          u.getContext("2d").drawImage(canvas, 0, 0);
+          undoRef.current = u;
+        }
+        lastRef.current = { x: p.x * canvas.width / k, y: p.y * canvas.height / k };
+        line([p]);
+      },
+      move: line,
+      end: () => {
+        clearTimeout(saveRef.current);
+        saveRef.current = setTimeout(canvasRef.current._flush, 600);
+      },
+      cancel: () => {
+        const canvas = canvasRef.current;
+        if (canvas && undoRef.current) {
+          const ctx = canvas.getContext("2d"), k = ctx.getTransform().a || 1;
+          ctx.drawImage(undoRef.current, 0, 0, canvas.width / k, canvas.height / k);
+        }
+        if (canvas && saveRef.current) saveRef.current = setTimeout(canvas._flush, 600);
+      }
+    }, true);
     const clear = () => {
       const canvas = canvasRef.current;
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d"), k = ctx.getTransform().a || 1;
+      clearTimeout(saveRef.current);
+      saveRef.current = null;
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+      ctx.fillRect(0, 0, canvas.width / k, canvas.height / k);
       if (onChange) onChange("");
     };
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
-      "canvas",
-      {
-        ref: canvasRef,
-        style: { width: "100%", height: (height || 220) + "px", touchAction: "none", background: "#fff", borderRadius: "12px", border: "2px solid #e5e7eb", display: "block" },
-        onPointerDown: start,
-        onPointerMove: move,
-        onPointerUp: finish,
-        onPointerLeave: finish,
-        onPointerCancel: finish
-      }
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: clear, className: "btn ghost sm mt-1.5" }, tx("\u0E25\u0E49\u0E32\u0E07\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19")));
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "lp-ink-pad" }, /* @__PURE__ */ React.createElement("canvas", { ref: canvasRef, "data-k": "pad", style: { width: "100%", height: (height || 220) + "px", ...PEN_BOX, display: "block" } })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: clear, className: "btn ghost sm mt-1.5" }, tx("\u0E25\u0E49\u0E32\u0E07\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19")));
   }
-  function HangulStrokeDiagram({ char }) {
-    const svg = KR_STROKE_SVG[char];
-    if (!svg) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement(
-      "div",
-      {
-        className: "hangul-stroke-svg mx-auto",
-        style: { width: 160, height: 160 },
-        dangerouslySetInnerHTML: { __html: svg }
-      }
-    ), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 text-center mt-1 leading-relaxed" }, tx("\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E08\u0E32\u0E01"), " ", /* @__PURE__ */ React.createElement("a", { href: "https://github.com/MagisterAdamus/hangeul-stroke-order", target: "_blank", rel: "noopener", className: "underline" }, "Hangeul Stroke Order"), " ", tx("\u0E42\u0E14\u0E22 Adam Stone (CC BY-SA 4.0)")));
-  }
-  function polylineLength(points) {
-    let len = 0;
-    for (let i = 1; i < points.length; i++) {
-      len += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
-    }
-    return len;
-  }
-  function resamplePolyline(points, n) {
-    const total = polylineLength(points);
-    if (total < 1e-6) return Array.from({ length: n }, () => points[0]);
-    const step = total / (n - 1);
-    const out = [points[0]];
-    let segIdx = 0, segStart = points[0], segAccum = 0;
-    for (let i = 1; i < n; i++) {
-      const targetDist = step * i;
-      while (segIdx < points.length - 1) {
-        const segLen = Math.hypot(points[segIdx + 1][0] - points[segIdx][0], points[segIdx + 1][1] - points[segIdx][1]);
-        if (segAccum + segLen >= targetDist - 1e-9 || segIdx === points.length - 2) {
-          const t = segLen < 1e-9 ? 0 : (targetDist - segAccum) / segLen;
-          const tt = Math.max(0, Math.min(1, t));
-          out.push([
-            points[segIdx][0] + (points[segIdx + 1][0] - points[segIdx][0]) * tt,
-            points[segIdx][1] + (points[segIdx + 1][1] - points[segIdx][1]) * tt
-          ]);
-          break;
-        }
-        segAccum += segLen;
-        segIdx++;
-      }
-    }
-    return out;
-  }
-  const STROKE_MATCH_TOLERANCE = 17;
-  function scoreStrokeMatch(drawnRaw, refPoints) {
-    const drawnLen = polylineLength(drawnRaw);
-    const refLen = polylineLength(refPoints) || 1;
-    if (drawnRaw.length < 2 || drawnLen < refLen * 0.35) {
-      return { ok: false, avgDist: null, reason: "\u0E2A\u0E31\u0E49\u0E19\u0E44\u0E1B" };
-    }
-    if (drawnLen > refLen * 3.5) {
-      return { ok: false, avgDist: null, reason: "\u0E22\u0E32\u0E27/\u0E27\u0E19\u0E44\u0E1B\u0E21\u0E32\u0E40\u0E01\u0E34\u0E19\u0E44\u0E1B" };
-    }
-    const N = 24;
-    const a = resamplePolyline(drawnRaw, N);
-    const b = resamplePolyline(refPoints, N);
-    let sum = 0;
-    for (let i = 0; i < N; i++) sum += Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1]);
-    const avgDist = sum / N;
-    return { ok: avgDist <= STROKE_MATCH_TOLERANCE, avgDist };
-  }
-  function HangulStrokeQuiz({ char, onAllDone }) {
-    const strokes = KR_STROKE_PATHS[char];
-    const svgRef = useRef(null);
-    const [strokeIdx, setStrokeIdx] = useState(0);
-    const [drawing, setDrawing] = useState(false);
-    const [curPoints, setCurPoints] = useState([]);
-    const [doneStrokes, setDoneStrokes] = useState([]);
-    const [feedback, setFeedback] = useState("");
-    const doneRef = useRef(false);
+  Object.assign(LP_EN, {
+    "\u0E0B\u0E48\u0E2D\u0E19\u0E40\u0E07\u0E32": "Hide outline",
+    "\u0E15\u0E31\u0E27\u0E16\u0E31\u0E14\u0E44\u0E1B": "Next letter",
+    "\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49\u0E40\u0E23\u0E34\u0E48\u0E21\u0E41\u0E25\u0E30\u0E25\u0E32\u0E01\u0E41\u0E1A\u0E1A\u0E19\u0E35\u0E49": "This stroke goes like this",
+    "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07": "Not quite, trace it again",
+    "\u0E2D\u0E2D\u0E01\u0E19\u0E2D\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23 \u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07": "Outside the letter, trace it again",
+    "\u0E25\u0E32\u0E01\u0E17\u0E31\u0E1A\u0E41\u0E25\u0E49\u0E27 {p}%": "{p}% traced",
+    "\u0E25\u0E32\u0E01\u0E17\u0E31\u0E1A\u0E04\u0E23\u0E1A {p}%": "Traced {p}%",
+    "\u0E25\u0E32\u0E01\u0E17\u0E31\u0E1A\u0E04\u0E23\u0E1A {p}% \xB7 \u0E2D\u0E2D\u0E01\u0E19\u0E2D\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23 {n} \u0E04\u0E23\u0E31\u0E49\u0E07": "Traced {p}% \xB7 outside the letter {n} times"
+  });
+  const PAD_GHOST = "color-mix(in srgb, var(--lp-ink) 15%, var(--lp-paper))";
+  const PAD_INK = "var(--lp-bright, var(--lp-accent))";
+  const PAD_NOW = `color-mix(in srgb, ${PAD_INK} 45%, var(--lp-paper))`;
+  const PAD_BOX = { background: "var(--lp-paper)", borderColor: "var(--lp-line)" };
+  const HANZI_LANGS = ["lang-cn", "lang-jp", "lang-yue"];
+  function useThemeTick() {
+    const [n, setN] = useState(0);
     useEffect(() => {
-      setStrokeIdx(0);
-      setCurPoints([]);
-      setDoneStrokes([]);
-      setFeedback("");
-      doneRef.current = false;
-    }, [char]);
-    if (!strokes || !strokes.length) return null;
-    const finished = strokeIdx >= strokes.length;
-    if (finished && !doneRef.current) {
-      doneRef.current = true;
-      if (onAllDone) onAllDone();
-    }
-    const toLocal = (e) => {
-      const rect = svgRef.current.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width * 100;
-      const y = (e.clientY - rect.top) / rect.height * 100;
-      return [x, y];
-    };
-    const onDown = (e) => {
-      if (finished) return;
-      e.preventDefault();
-      svgRef.current.setPointerCapture(e.pointerId);
-      setDrawing(true);
-      setFeedback("");
-      setCurPoints([toLocal(e)]);
-    };
-    const onMove = (e) => {
-      if (!drawing) return;
-      e.preventDefault();
-      setCurPoints((prev) => [...prev, toLocal(e)]);
-    };
-    const onUp = () => {
-      if (!drawing) return;
-      setDrawing(false);
-      setCurPoints((prev) => {
-        if (prev.length >= 2) {
-          const ref = strokes[strokeIdx].points;
-          const result = scoreStrokeMatch(prev, ref);
-          if (result.ok) {
-            setDoneStrokes((d) => [...d, prev]);
-            setStrokeIdx((i) => i + 1);
-            setFeedback("");
-            return [];
-          } else {
-            setFeedback("wrong");
-          }
-        }
-        return prev;
-      });
-    };
-    const skipStroke = () => {
-      setStrokeIdx((i) => i + 1);
-      setCurPoints([]);
-      setFeedback("");
-    };
-    const restart = () => {
-      setStrokeIdx(0);
-      setCurPoints([]);
-      setDoneStrokes([]);
-      setFeedback("");
-      doneRef.current = false;
-    };
-    const toPath = (pts) => pts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement(HangulStrokeDiagram, { char }), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2" }, finished ? tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E41\u0E25\u0E49\u0E27 \u{1F389}") : tx("\u0E14\u0E39\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E0A\u0E48\u0E27\u0E22 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E25\u0E32\u0E01\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {i}/{n} \u0E43\u0E19\u0E01\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49", { i: strokeIdx + 1, n: strokes.length })), /* @__PURE__ */ React.createElement(
-      "svg",
-      {
-        ref: svgRef,
-        viewBox: "0 0 100 100",
-        className: "mx-auto block rounded-xl border-2 touch-none",
-        style: { width: 200, height: 200, background: "#fff", borderColor: feedback === "wrong" ? "#fca5a5" : "#e5e7eb", touchAction: "none" },
-        onPointerDown: onDown,
-        onPointerMove: onMove,
-        onPointerUp: onUp,
-        onPointerLeave: onUp,
-        onPointerCancel: onUp
-      },
-      doneStrokes.map((pts, i) => /* @__PURE__ */ React.createElement("path", { key: i, d: toPath(pts), fill: "none", stroke: "#111827", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })),
-      !finished && curPoints.length > 1 && /* @__PURE__ */ React.createElement("path", { d: toPath(curPoints), fill: "none", stroke: feedback === "wrong" ? "#ef4444" : "#0f766e", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })
-    ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-3 mt-1.5" }, feedback === "wrong" && /* @__PURE__ */ React.createElement("span", { className: "text-xs max-sm:text-sm text-err-ink font-semibold" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")), !finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: skipStroke, className: "btn ghost sm" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49")), finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: restart, className: "btn ghost sm" }, tx("\u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E23\u0E2D\u0E1A"))));
+      const o = new MutationObserver(() => setN((x) => x + 1));
+      o.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent", "data-line"] });
+      return () => o.disconnect();
+    }, []);
+    return n;
+  }
+  function padColor(el, css) {
+    const s = document.createElement("i");
+    s.style.color = css;
+    el.appendChild(s);
+    const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    c.fillStyle = getComputedStyle(s).color;
+    c.fillRect(0, 0, 1, 1);
+    s.remove();
+    const d = c.getImageData(0, 0, 1, 1).data;
+    return `rgb(${d[0]},${d[1]},${d[2]})`;
+  }
+  const calmMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function PadFoot({ mode, watch, write, msg, bad }) {
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-1.5 mt-1.5 flex-wrap" }, watch && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pad-watch", onClick: watch, className: "chip", "aria-pressed": mode === "view" }, tx("\u0E14\u0E39")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pad-write", onClick: write, className: "chip", "aria-pressed": mode === "quiz" }, tx("\u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19"))), /* @__PURE__ */ React.createElement("p", { "data-k": "pad-msg", "aria-live": "polite", className: `text-sm text-center mt-1 min-h-[1.5em] ${bad ? "text-err-ink" : "text-gray-500"}` }, txs(msg)));
   }
   function smoothPathD(pts) {
-    if (pts.length < 2) return "";
-    if (pts.length === 2) return `M${pts[0][0]},${pts[0][1]} L${pts[1][0]},${pts[1][1]}`;
-    let d = `M${pts[0][0]},${pts[0][1]} `;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[i - 1] || pts[i];
-      const p1 = pts[i];
-      const p2 = pts[i + 1];
-      const p3 = pts[i + 2] || p2;
-      const c1x = p1[0] + (p2[0] - p0[0]) / 6;
-      const c1y = p1[1] + (p2[1] - p0[1]) / 6;
-      const c2x = p2[0] - (p3[0] - p1[0]) / 6;
-      const c2y = p2[1] - (p3[1] - p1[1]) / 6;
-      d += `C${c1x},${c1y} ${c2x},${c2y} ${p2[0]},${p2[1]} `;
+    if (pts.length < 2) return `M${pts[0]} l0.01,0`;
+    const dir = (a, b) => {
+      const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1;
+      return [x / l, y / l];
+    };
+    const tan = pts.map((p, i) => {
+      if (!i || i === pts.length - 1) return null;
+      const a = dir(pts[i - 1], p), b = dir(p, pts[i + 1]);
+      return a[0] * b[0] + a[1] * b[1] < 0.64 ? null : dir([0, 0], [a[0] + b[0], a[1] + b[1]]);
+    });
+    let d = `M${pts[0]} `;
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1], q = pts[i], s = Math.hypot(q[0] - p[0], q[1] - p[1]) / 3, own = dir(p, q), u = tan[i - 1] || own, v = tan[i] || own;
+      d += `C${p[0] + u[0] * s},${p[1] + u[1] * s} ${q[0] - v[0] * s},${q[1] - v[1] * s} ${q[0]},${q[1]} `;
     }
     return d;
   }
-  function RuStrokeDiagram({ upperChar }) {
-    const strokes = RU_STROKE_PATHS[upperChar];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
-    useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".ru-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
-      });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
-      }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
-          }
-        }
-        rafId = requestAnimationFrame(frame);
-      }
-      rafId = requestAnimationFrame(frame);
-      return () => {
-        if (rafId) cancelAnimationFrame(rafId);
-      };
-    }, [upperChar, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "24", x2: "96", y2: "24", stroke: "#e5e7eb", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "76", x2: "96", y2: "76", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
-      {
-        key: i,
-        className: "ru-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
-      }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "ru-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
+  function StartMark({ pts, unit }) {
+    const a = pts[0], far = (k) => pts.find((p) => Math.hypot(p[0] - a[0], p[1] - a[1]) >= k * unit), b = far(14) || far(5) && pts[pts.length - 1];
+    return /* @__PURE__ */ React.createElement("g", { "data-k": "start", transform: `translate(${a[0]} ${a[1]})${b ? ` rotate(${Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI})` : ""} scale(${unit})`, style: { fill: "var(--lp-ink)" } }, /* @__PURE__ */ React.createElement("circle", { r: "3" }), b && /* @__PURE__ */ React.createElement("path", { d: "M5 -3 L12.5 0 L5 3 Z" }));
   }
-  function RuStrokeQuiz({ upperChar, onAllDone }) {
-    const strokes = RU_STROKE_PATHS[upperChar];
-    const svgRef = useRef(null);
-    const [strokeIdx, setStrokeIdx] = useState(0);
-    const [drawing, setDrawing] = useState(false);
-    const [curPoints, setCurPoints] = useState([]);
-    const [doneStrokes, setDoneStrokes] = useState([]);
-    const [feedback, setFeedback] = useState("");
-    const doneRef = useRef(false);
+  const linePathD = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  function StrokePad({ char, strokes: main, alts, width, size, hide, onDone }) {
+    const svgRef = useRef(null), liveRef = useRef(null), animRef = useRef(null), ptsRef = useRef([]), stop = useRef(null);
+    const [mode, setMode] = useState("quiz");
+    const [idx, setIdx] = useState(0);
+    const [run, setRun] = useState(null);
+    const [slips, setSlips] = useState({ all: 0, here: 0 });
+    const [wrong, setWrong] = useState(false);
+    const [msg, setMsg] = useState("");
+    const [strokes, setStrokes] = useState(main);
+    const n = strokes.length, finished = mode === "quiz" && idx >= n, quiz = mode === "quiz" && !finished;
+    const paths = useMemo(() => strokes.map((s) => smoothPathD(s.points)), [strokes]);
+    const live = (pts) => {
+      ptsRef.current = pts;
+      if (liveRef.current) liveRef.current.setAttribute("d", pts.length ? linePathD(pts.length > 1 ? pts : [pts[0], pts[0]]) : "");
+    };
+    const write = () => {
+      setMode("quiz");
+      setStrokes(main);
+      setIdx(0);
+      setRun(null);
+      setSlips({ all: 0, here: 0 });
+      setWrong(false);
+      setMsg("");
+      live([]);
+    };
+    const watch = () => {
+      setMode("view");
+      setStrokes(main);
+      setRun({ i: 0 });
+      setWrong(false);
+      setMsg("");
+      live([]);
+    };
     useEffect(() => {
-      setStrokeIdx(0);
-      setCurPoints([]);
-      setDoneStrokes([]);
-      setFeedback("");
-      doneRef.current = false;
-    }, [upperChar]);
-    if (!strokes || !strokes.length) return null;
-    const finished = strokeIdx >= strokes.length;
-    if (finished && !doneRef.current) {
-      doneRef.current = true;
-      if (onAllDone) onAllDone();
-    }
-    const toLocal = (e) => {
-      const rect = svgRef.current.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width * 100;
-      const y = (e.clientY - rect.top) / rect.height * 100;
-      return [x, y];
-    };
-    const onDown = (e) => {
-      if (finished) return;
-      e.preventDefault();
-      svgRef.current.setPointerCapture(e.pointerId);
-      setDrawing(true);
-      setFeedback("");
-      setCurPoints([toLocal(e)]);
-    };
-    const onMove = (e) => {
-      if (!drawing) return;
-      e.preventDefault();
-      setCurPoints((prev) => [...prev, toLocal(e)]);
-    };
-    const onUp = () => {
-      if (!drawing) return;
-      setDrawing(false);
-      setCurPoints((prev) => {
-        if (prev.length >= 2) {
-          const ref = strokes[strokeIdx].points;
-          const result = scoreStrokeMatch(prev, ref);
-          if (result.ok) {
-            setDoneStrokes((d) => [...d, prev]);
-            setStrokeIdx((i) => i + 1);
-            setFeedback("");
-            return [];
-          } else {
-            setFeedback("wrong");
+      const p = animRef.current;
+      if (!run || !p) return;
+      const L = p.getTotalLength(), ms = calmMotion() || L < 1 ? 0 : Math.min(1100, 320 + L * 7);
+      let raf = 0, timer = 0, t0 = 0;
+      const end = () => {
+        timer = setTimeout(() => {
+          if (run.hint) setRun(null);
+          else if (run.i + 1 < n) setRun({ i: run.i + 1 });
+          else write();
+        }, run.hint || run.i + 1 >= n ? 650 : ms ? 200 : 550);
+      };
+      const step = (t) => {
+        t0 = t0 || t;
+        const k = Math.min(1, (t - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        p.style.strokeDashoffset = String(L * (1 - e));
+        if (k < 1) raf = requestAnimationFrame(step);
+        else end();
+      };
+      p.style.strokeDasharray = ms ? `${L} ${L + 20}` : "none";
+      p.style.strokeDashoffset = ms ? String(L) : "0";
+      if (ms) raf = requestAnimationFrame(step);
+      else end();
+      return () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(timer);
+      };
+    }, [run]);
+    usePen(svgRef, {
+      start: (p) => {
+        setRun(null);
+        setWrong(false);
+        live([[p.x * 100, p.y * 100]]);
+      },
+      move: (ps) => live(ptsRef.current.concat(ps.map((p) => [p.x * 100, p.y * 100]))),
+      cancel: () => live([]),
+      end: () => {
+        const pts = ptsRef.current;
+        const hit = [LangCalc.pen.dotFirst(pts, strokes, idx), ...idx ? [] : alts || []].find((s2) => s2 && LangCalc.pen.match(pts, s2, idx)), n2 = hit && hit.length;
+        if (hit) {
+          live([]);
+          setStrokes(hit);
+          setIdx(idx + 1);
+          setSlips({ all: slips.all, here: 0 });
+          if (idx + 1 < n2) setMsg(["\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 (\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {n})", { n: idx + 1 }]);
+          else {
+            setMsg(slips.all ? ["\u0E1E\u0E25\u0E32\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07\u0E17\u0E32\u0E07", { n: slips.all }] : "\u0E16\u0E39\u0E01\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E40\u0E25\u0E22!");
+            if (onDone) onDone();
           }
+          return;
         }
-        return prev;
-      });
-    };
-    const skipStroke = () => {
-      setStrokeIdx((i) => i + 1);
-      setCurPoints([]);
-      setFeedback("");
-    };
-    const restart = () => {
-      setStrokeIdx(0);
-      setCurPoints([]);
-      setDoneStrokes([]);
-      setFeedback("");
-      doneRef.current = false;
-    };
-    const toPath = (pts) => pts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement(RuStrokeDiagram, { upperChar }), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2" }, finished ? tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E41\u0E25\u0E49\u0E27 \u{1F389}") : tx("\u0E14\u0E39\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E0A\u0E48\u0E27\u0E22 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E25\u0E32\u0E01\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {i}/{n} \u0E43\u0E19\u0E01\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49", { i: strokeIdx + 1, n: strokes.length })), /* @__PURE__ */ React.createElement(
+        if (LangCalc.pen.len(pts) < 3) return live([]);
+        const s = { all: slips.all + 1, here: slips.here + 1 };
+        setSlips(s);
+        setWrong(true);
+        setMsg(s.here >= 2 ? "\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49\u0E40\u0E23\u0E34\u0E48\u0E21\u0E41\u0E25\u0E30\u0E25\u0E32\u0E01\u0E41\u0E1A\u0E1A\u0E19\u0E35\u0E49" : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07");
+        if (s.here >= 2) setRun({ i: idx, hint: true });
+      }
+    }, quiz);
+    const shown = mode === "view" ? run ? run.i : n : idx;
+    const now = quiz && !hide ? strokes[idx].points : null;
+    const ink = { fill: "none", strokeWidth: width, strokeLinecap: "round", strokeLinejoin: "round" };
+    return /* @__PURE__ */ React.createElement("div", { style: { width: size } }, /* @__PURE__ */ React.createElement(
       "svg",
       {
         ref: svgRef,
         viewBox: "0 0 100 100",
-        className: "mx-auto block rounded-xl border-2 touch-none",
-        style: { width: 200, height: 200, background: "#fff", borderColor: feedback === "wrong" ? "#fca5a5" : "#e5e7eb", touchAction: "none" },
-        onPointerDown: onDown,
-        onPointerMove: onMove,
-        onPointerUp: onUp,
-        onPointerLeave: onUp,
-        onPointerCancel: onUp
+        "data-k": "stroke-pad",
+        "data-stroke": idx,
+        "data-of": n,
+        role: "img",
+        "aria-label": char,
+        className: "mx-auto block rounded-xl border-2",
+        style: { width: size, height: size, ...PAD_BOX, ...quiz ? PEN_BOX : {} }
       },
-      doneStrokes.map((pts, i) => /* @__PURE__ */ React.createElement("path", { key: i, d: toPath(pts), fill: "none", stroke: "#111827", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })),
-      !finished && curPoints.length > 1 && /* @__PURE__ */ React.createElement("path", { d: toPath(curPoints), fill: "none", stroke: feedback === "wrong" ? "#ef4444" : "#0f766e", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })
-    ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-3 mt-1.5" }, feedback === "wrong" && /* @__PURE__ */ React.createElement("span", { className: "text-xs max-sm:text-sm text-err-ink font-semibold" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")), !finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: skipStroke, className: "btn ghost sm" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49")), finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: restart, className: "btn ghost sm" }, tx("\u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E23\u0E2D\u0E1A"))));
+      !hide && /* @__PURE__ */ React.createElement("g", { "data-k": "ghost" }, paths.map((d, i) => /* @__PURE__ */ React.createElement("path", { key: i, d, style: { ...ink, stroke: PAD_GHOST } }))),
+      now && /* @__PURE__ */ React.createElement("path", { d: paths[idx], style: { ...ink, stroke: PAD_NOW } }),
+      paths.slice(0, shown).map((d, i) => /* @__PURE__ */ React.createElement("path", { key: i, "data-k": "done", d, style: { ...ink, stroke: PAD_INK } })),
+      run && /* @__PURE__ */ React.createElement("path", { ref: animRef, "data-k": "show", key: run.i, d: paths[run.i], style: { ...ink, stroke: PAD_INK } }),
+      now && !run && /* @__PURE__ */ React.createElement(StartMark, { pts: now, unit: 1 }),
+      /* @__PURE__ */ React.createElement("path", { ref: liveRef, fill: "none", strokeWidth: "4", strokeLinecap: "round", strokeLinejoin: "round", style: { stroke: wrong ? "var(--ome-err-ink)" : "var(--lp-ink)", opacity: wrong ? 0.55 : 1 } })
+    ), /* @__PURE__ */ React.createElement(PadFoot, { mode, watch, write, msg, bad: wrong }));
   }
-  function HiStrokeDiagram({ char }) {
-    const strokes = HI_STROKE_PATHS[char];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
-    useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".hi-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
-      });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
-      }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
-          }
-        }
-        rafId = requestAnimationFrame(frame);
-      }
-      rafId = requestAnimationFrame(frame);
-      return () => {
-        if (rafId) cancelAnimationFrame(rafId);
-      };
-    }, [char, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "24", x2: "96", y2: "24", stroke: "#e5e7eb", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "76", x2: "96", y2: "76", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
-      {
-        key: i,
-        className: "hi-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
-      }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "hi-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
-  }
-  function ArStrokeDiagram({ char }) {
-    const strokes = AR_STROKE_PATHS[char];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
-    useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".ar-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
-      });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
-      }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
-          }
-        }
-        rafId = requestAnimationFrame(frame);
-      }
-      rafId = requestAnimationFrame(frame);
-      return () => {
-        if (rafId) cancelAnimationFrame(rafId);
-      };
-    }, [char, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
-      {
-        key: i,
-        className: "ar-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
-      }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "ar-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
-  }
-  function MmStrokeDiagram({ char }) {
-    const strokes = MM_STROKE_PATHS[char];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
-    useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".mm-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
-      });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
-      }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
-          }
-        }
-        rafId = requestAnimationFrame(frame);
-      }
-      rafId = requestAnimationFrame(frame);
-      return () => {
-        if (rafId) cancelAnimationFrame(rafId);
-      };
-    }, [char, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
-      {
-        key: i,
-        className: "mm-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
-      }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "mm-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
-  }
-  function KhStrokeDiagram({ char }) {
-    const strokes = KH_STROKE_PATHS[char];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
-    useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".kh-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
-      });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
-      }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
-          }
-        }
-        rafId = requestAnimationFrame(frame);
-      }
-      rafId = requestAnimationFrame(frame);
-      return () => {
-        if (rafId) cancelAnimationFrame(rafId);
-      };
-    }, [char, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
-      {
-        key: i,
-        className: "kh-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
-      }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "kh-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
-  }
-  function LaStrokeDiagram({ char }) {
-    const strokes = LA_STROKE_PATHS[char];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
-    useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".la-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
-      });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
-      }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
-          }
-        }
-        rafId = requestAnimationFrame(frame);
-      }
-      rafId = requestAnimationFrame(frame);
-      return () => {
-        if (rafId) cancelAnimationFrame(rafId);
-      };
-    }, [char, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
-      {
-        key: i,
-        className: "la-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
-      }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "la-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
-  }
-  function LatinStrokeDiagram({ upperChar, pathsData }) {
-    const strokes = (pathsData || LATIN_STROKE_PATHS)[upperChar];
-    const svgRef = useRef(null);
-    const penRef = useRef(null);
-    useEffect(() => {
-      if (!strokes || !strokes.length || !svgRef.current) return;
-      const svg = svgRef.current;
-      const paths = Array.from(svg.querySelectorAll(".latin-anim-stroke"));
-      const lens = paths.map((p) => p.getTotalLength());
-      paths.forEach((p, i) => {
-        p.style.strokeDasharray = String(lens[i]);
-        p.style.strokeDashoffset = String(lens[i]);
-      });
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        paths.forEach((p) => {
-          p.style.strokeDashoffset = "0";
-        });
-        return;
-      }
-      const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-      const totalPer = STROKE_MS + GAP_MS;
-      const totalTime = paths.length * totalPer + END_PAUSE_MS;
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      let start = null;
-      let rafId = null;
-      function frame(now) {
-        if (start === null) start = now;
-        const elapsed = (now - start) % totalTime;
-        const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-        const localT = elapsed - idx * totalPer;
-        const progress = Math.min(1, localT / STROKE_MS);
-        const eased = easeInOutCubic(progress);
-        paths.forEach((p, i) => {
-          if (i < idx) p.style.strokeDashoffset = "0";
-          else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-          else p.style.strokeDashoffset = String(lens[i]);
-        });
-        if (penRef.current) {
-          if (elapsed < paths.length * totalPer) {
-            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-            penRef.current.setAttribute("cx", pt.x);
-            penRef.current.setAttribute("cy", pt.y);
-            penRef.current.style.opacity = progress < 1 ? "1" : "0";
-          } else {
-            penRef.current.style.opacity = "0";
-          }
-        }
-        rafId = requestAnimationFrame(frame);
-      }
-      rafId = requestAnimationFrame(frame);
-      return () => {
-        if (rafId) cancelAnimationFrame(rafId);
-      };
-    }, [upperChar, strokes]);
-    if (!strokes || !strokes.length) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("svg", { ref: svgRef, viewBox: "0 0 100 100", className: "mx-auto block", style: { width: 160, height: 160 } }, /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "24", x2: "96", y2: "24", stroke: "#e5e7eb", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "50", x2: "96", y2: "50", stroke: "#e5e7eb", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("line", { x1: "4", y1: "76", x2: "96", y2: "76", stroke: "#e5e7eb", strokeWidth: "0.5" }), strokes.map((s, i) => s.points.length < 2 ? /* @__PURE__ */ React.createElement(
-      "circle",
-      {
-        key: i,
-        className: "latin-anim-stroke",
-        cx: s.points[0][0],
-        cy: s.points[0][1],
-        r: "3",
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "6"
-      }
-    ) : /* @__PURE__ */ React.createElement(
-      "path",
-      {
-        key: i,
-        className: "latin-anim-stroke",
-        d: smoothPathD(s.points),
-        fill: "none",
-        stroke: "#1e2761",
-        strokeWidth: "7",
-        strokeLinecap: "round",
-        strokeLinejoin: "round"
-      }
-    )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
-  }
-  function LatinStrokeQuiz({ upperChar, onAllDone, pathsData }) {
-    const strokes = (pathsData || LATIN_STROKE_PATHS)[upperChar];
-    const svgRef = useRef(null);
-    const [strokeIdx, setStrokeIdx] = useState(0);
-    const [drawing, setDrawing] = useState(false);
-    const [curPoints, setCurPoints] = useState([]);
-    const [doneStrokes, setDoneStrokes] = useState([]);
-    const [feedback, setFeedback] = useState("");
-    const doneRef = useRef(false);
-    useEffect(() => {
-      setStrokeIdx(0);
-      setCurPoints([]);
-      setDoneStrokes([]);
-      setFeedback("");
-      doneRef.current = false;
-    }, [upperChar]);
-    if (!strokes || !strokes.length) return null;
-    const finished = strokeIdx >= strokes.length;
-    if (finished && !doneRef.current) {
-      doneRef.current = true;
-      if (onAllDone) onAllDone();
-    }
-    const toLocal = (e) => {
-      const rect = svgRef.current.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width * 100;
-      const y = (e.clientY - rect.top) / rect.height * 100;
-      return [x, y];
+  const PAD_LATIN = /[A-Za-z\u00c0-\u024f\u0400-\u04ff\u1e00-\u1eff]/;
+  function padText(ctx, t, w, h, family) {
+    const latin = PAD_LATIN.test(t);
+    const set = (px2) => {
+      ctx.font = `500 ${px2}px ${family}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      return ctx.measureText(t);
     };
-    const onDown = (e) => {
-      if (finished) return;
-      e.preventDefault();
-      svgRef.current.setPointerCapture(e.pointerId);
-      setDrawing(true);
-      setFeedback("");
-      setCurPoints([toLocal(e)]);
+    let px = h * (latin ? 1.15 : 0.62), m = set(px);
+    const wide = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, tall = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    const k = Math.min(1, w * (latin ? 0.84 : 0.88) / wide, h * (latin ? 0.84 : 0.8) / tall);
+    if (k < 1) m = set(px *= k);
+    const x = (w + m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2;
+    const y = (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    ctx.fillText(t, x, y);
+  }
+  function TracePad({ text, langId, w, h, hide, onDone }) {
+    const ref = useRef(null), g = useRef(null), inks = useRef([]), cur = useRef([]);
+    const theme = useThemeTick();
+    const [st, setSt] = useState({ done: false, bad: false, slips: 0, msg: "" });
+    const code = LANGS[langId].code;
+    const mask = () => {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      padText(x, text, w, h, getComputedStyle(ref.current).fontFamily);
+      const d = x.getImageData(0, 0, w, h).data, out = new Uint8Array(w * h);
+      for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+      g.current = LangCalc.pen.glyph(out, w, h, 8);
     };
-    const onMove = (e) => {
-      if (!drawing) return;
-      e.preventDefault();
-      setCurPoints((prev) => [...prev, toLocal(e)]);
-    };
-    const onUp = () => {
-      if (!drawing) return;
-      setDrawing(false);
-      setCurPoints((prev) => {
-        if (prev.length >= 2) {
-          const ref = strokes[strokeIdx].points;
-          const result = scoreStrokeMatch(prev, ref);
-          if (result.ok) {
-            setDoneStrokes((d) => [...d, prev]);
-            setStrokeIdx((i) => i + 1);
-            setFeedback("");
-            return [];
-          } else {
-            setFeedback("wrong");
-          }
+    const paint = (s) => {
+      const cv = ref.current;
+      if (!cv) return;
+      const k = Math.min(window.devicePixelRatio || 1, 2), ctx = cv.getContext("2d"), fam = getComputedStyle(cv).fontFamily, box = cv.parentElement;
+      if (cv.width !== w * k) {
+        cv.width = w * k;
+        cv.height = h * k;
+      }
+      const line = (c, pts, width) => {
+        c.lineWidth = width;
+        c.lineCap = c.lineJoin = "round";
+        c.beginPath();
+        c.moveTo(pts[0][0], pts[0][1]);
+        (pts.length > 1 ? pts : [[pts[0][0] + 0.01, pts[0][1]]]).forEach((p) => c.lineTo(p[0], p[1]));
+        c.stroke();
+      };
+      const accent = padColor(box, PAD_INK);
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      if (!hide || s.done) {
+        ctx.fillStyle = s.done ? accent : padColor(box, PAD_GHOST);
+        padText(ctx, text, w, h, fam);
+      }
+      if (!s.done && inks.current.length) {
+        if (hide || inks.current.free) {
+          ctx.strokeStyle = padColor(box, "var(--lp-ink)");
+          inks.current.forEach((p) => line(ctx, p, 5));
+        } else {
+          const o = document.createElement("canvas"), c = o.getContext("2d");
+          o.width = cv.width;
+          o.height = cv.height;
+          c.scale(k, k);
+          c.strokeStyle = accent;
+          inks.current.forEach((p) => line(c, p, g.current.stem + 2 * g.current.reach));
+          c.globalCompositeOperation = "destination-in";
+          padText(c, text, w, h, fam);
+          ctx.drawImage(o, 0, 0, w, h);
         }
-        return prev;
-      });
-    };
-    const skipStroke = () => {
-      setStrokeIdx((i) => i + 1);
-      setCurPoints([]);
-      setFeedback("");
+      }
+      if (cur.current.length) {
+        ctx.strokeStyle = padColor(box, s.bad ? "var(--ome-err-ink)" : "var(--lp-ink)");
+        ctx.globalAlpha = s.bad ? 0.55 : 1;
+        line(ctx, cur.current, 5);
+        ctx.globalAlpha = 1;
+      }
     };
     const restart = () => {
-      setStrokeIdx(0);
-      setCurPoints([]);
-      setDoneStrokes([]);
-      setFeedback("");
-      doneRef.current = false;
+      inks.current = [];
+      cur.current = [];
+      if (g.current) g.current.seen.fill(0);
+      setSt({ done: false, bad: false, slips: 0, msg: "" });
     };
-    const toPath = (pts) => pts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement(LatinStrokeDiagram, { upperChar, pathsData }), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2" }, finished ? tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E41\u0E25\u0E49\u0E27 \u{1F389}") : tx("\u0E14\u0E39\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E0A\u0E48\u0E27\u0E22 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E25\u0E32\u0E01\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {i}/{n} \u0E43\u0E19\u0E01\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49", { i: strokeIdx + 1, n: strokes.length })), /* @__PURE__ */ React.createElement(
-      "svg",
-      {
-        ref: svgRef,
-        viewBox: "0 0 100 100",
-        className: "mx-auto block rounded-xl border-2 touch-none",
-        style: { width: 200, height: 200, background: "#fff", borderColor: feedback === "wrong" ? "#fca5a5" : "#e5e7eb", touchAction: "none" },
-        onPointerDown: onDown,
-        onPointerMove: onMove,
-        onPointerUp: onUp,
-        onPointerLeave: onUp,
-        onPointerCancel: onUp
+    useEffect(() => {
+      paint(st);
+    }, [st, theme, hide, text, w, h]);
+    useEffect(() => {
+      let on = true;
+      mask();
+      restart();
+      if (document.fonts && document.fonts.load) document.fonts.load(`500 40px ${getComputedStyle(ref.current).fontFamily}`, text).then(() => {
+        if (on && !inks.current.length && !cur.current.length) {
+          mask();
+          restart();
+        }
+      }).catch(() => {
+      });
+      return () => {
+        on = false;
+      };
+    }, [text, w, h]);
+    const at = (p) => [p.x * w, p.y * h];
+    usePen(ref, {
+      start: (p) => {
+        cur.current = [at(p)];
+        if (st.bad) setSt({ ...st, bad: false });
+        else paint(st);
       },
-      doneStrokes.map((pts, i) => /* @__PURE__ */ React.createElement("path", { key: i, d: toPath(pts), fill: "none", stroke: "#111827", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })),
-      !finished && curPoints.length > 1 && /* @__PURE__ */ React.createElement("path", { d: toPath(curPoints), fill: "none", stroke: feedback === "wrong" ? "#ef4444" : "#0f766e", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })
-    ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-3 mt-1.5" }, feedback === "wrong" && /* @__PURE__ */ React.createElement("span", { className: "text-xs max-sm:text-sm text-err-ink font-semibold" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")), !finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: skipStroke, className: "btn ghost sm" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49")), finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: restart, className: "btn ghost sm" }, tx("\u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E23\u0E2D\u0E1A"))));
+      move: (ps) => {
+        const ctx = ref.current.getContext("2d"), from = cur.current[cur.current.length - 1], add = ps.map(at);
+        cur.current = cur.current.concat(add);
+        ctx.strokeStyle = getComputedStyle(ref.current).color;
+        ctx.lineWidth = 5;
+        ctx.lineCap = ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(from[0], from[1]);
+        add.forEach((p) => ctx.lineTo(p[0], p[1]));
+        ctx.stroke();
+      },
+      cancel: () => {
+        cur.current = [];
+        paint(st);
+      },
+      end: () => {
+        const pts = cur.current;
+        if (hide || !g.current || inks.current.free) {
+          cur.current = [];
+          inks.current.push(pts);
+          inks.current.free = true;
+          return setSt({ ...st, msg: "" });
+        }
+        if (!LangCalc.pen.trace(g.current, pts).ok) {
+          if (LangCalc.pen.len(pts) < 8) {
+            cur.current = [];
+            return paint(st);
+          }
+          return setSt({ ...st, bad: true, slips: st.slips + 1, msg: "\u0E2D\u0E2D\u0E01\u0E19\u0E2D\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23 \u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07" });
+        }
+        cur.current = [];
+        inks.current.push(pts);
+        const c = LangCalc.pen.covered(g.current), p = Math.floor(c.cover * 100);
+        setSt({ done: c.done, bad: false, slips: st.slips, msg: !c.done ? ["\u0E25\u0E32\u0E01\u0E17\u0E31\u0E1A\u0E41\u0E25\u0E49\u0E27 {p}%", { p }] : st.slips ? ["\u0E25\u0E32\u0E01\u0E17\u0E31\u0E1A\u0E04\u0E23\u0E1A {p}% \xB7 \u0E2D\u0E2D\u0E01\u0E19\u0E2D\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23 {n} \u0E04\u0E23\u0E31\u0E49\u0E07", { p, n: st.slips }] : ["\u0E25\u0E32\u0E01\u0E17\u0E31\u0E1A\u0E04\u0E23\u0E1A {p}%", { p }] });
+        if (c.done && onDone) onDone();
+      }
+    }, !st.done);
+    return /* @__PURE__ */ React.createElement("div", { style: { width: w } }, /* @__PURE__ */ React.createElement(
+      "canvas",
+      {
+        ref,
+        "data-k": "trace-pad",
+        "data-done": st.done || void 0,
+        "data-i18n-skip": true,
+        lang: code,
+        role: "img",
+        "aria-label": text,
+        className: "mx-auto block rounded-xl border-2",
+        style: { width: w, height: h, boxSizing: "content-box", margin: -2, ...PAD_BOX, color: "var(--lp-ink)", ...st.done ? {} : PEN_BOX }
+      }
+    ), /* @__PURE__ */ React.createElement(PadFoot, { mode: "quiz", write: restart, msg: st.msg, bad: st.bad }));
   }
   const JP_HANZI_WRITER_DATA_VERSION = "0.8.0";
   function jpCharDataLoader(char, onLoad, onError) {
     fetch(`https://cdn.jsdelivr.net/npm/@k1low/hanzi-writer-data-jp@${JP_HANZI_WRITER_DATA_VERSION}/${encodeURIComponent(char)}.json`).then((res) => {
       if (!res.ok) throw new Error("char data not found");
       return res.json();
-    }).then(onLoad).catch(onError);
+    }).then((d) => onLoad(LangCalc.pen.mergeParts(char, d))).catch(onError);
   }
-  function SingleCharStrokeDiagram({ char, size, langId }) {
+  function HanziPad({ char, size, langId, hide, onDone, onFail }) {
     const containerRef = useRef(null);
     const writerRef = useRef(null);
-    const [mode, setMode] = useState("view");
+    const theme = useThemeTick();
+    const [mode, setMode] = useState("quiz");
     const [quizMsg, setQuizMsg] = useState("");
-    const [libErr, setLibErr] = useState(false);
-    const dim = size || 220;
+    const [bad, setBad] = useState(false);
+    const [quizOn, setQuizOn] = useState(false);
+    const [starts, setStarts] = useState(null);
+    const [at, setAt] = useState(0);
+    const pad = Math.round(size * 0.06);
+    const strokeOn = useRef(false);
+    const send = (type, p) => {
+      const svg = containerRef.current && containerRef.current.querySelector("svg");
+      const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: p ? p.clientX : 0, clientY: p ? p.clientY : 0 });
+      e.tanotPen = true;
+      const to = type === "mouseup" ? document : svg;
+      if (to) to.dispatchEvent(e);
+    };
+    usePen(containerRef, {
+      start: (p) => {
+        strokeOn.current = true;
+        send("mousedown", p);
+      },
+      move: (ps) => ps.forEach((p) => send("mousemove", p)),
+      end: () => {
+        strokeOn.current = false;
+        send("mouseup");
+      },
+      cancel: () => {
+        strokeOn.current = false;
+        const q = writerRef.current && writerRef.current._quiz;
+        if (q && q._userStroke) q._userStroke.points.length = 1;
+        send("mouseup");
+      }
+    }, quizOn);
     useEffect(() => {
-      if (!containerRef.current) return;
+      if (!quizOn) return;
+      const el = containerRef.current;
+      const block = (e) => {
+        if (!e.tanotPen) {
+          e.stopPropagation();
+          if (e.cancelable) e.preventDefault();
+        }
+      };
+      const inBox = ["mousedown", "mousemove", "touchstart", "touchmove"], onDoc = ["mouseup", "touchend"];
+      inBox.forEach((t) => el.addEventListener(t, block, true));
+      const blockDoc = (e) => {
+        if (!e.tanotPen && (strokeOn.current || el.contains(e.target))) e.stopPropagation();
+      };
+      onDoc.forEach((t) => window.addEventListener(t, blockDoc, true));
+      return () => {
+        inBox.forEach((t) => el.removeEventListener(t, block, true));
+        onDoc.forEach((t) => window.removeEventListener(t, blockDoc, true));
+      };
+    }, [quizOn]);
+    const colors = () => {
+      const el = containerRef.current.parentElement, c = (v) => padColor(el, v);
+      return { strokeColor: c(PAD_INK), outlineColor: c(PAD_GHOST), highlightColor: c(PAD_NOW), drawingColor: c("var(--lp-ink)") };
+    };
+    useEffect(() => {
       if (!window.HanziWriter) {
-        setLibErr(true);
+        onFail();
         return;
       }
-      setLibErr(false);
-      containerRef.current.innerHTML = "";
-      setQuizMsg("");
-      setMode("view");
-      writerRef.current = window.HanziWriter.create(containerRef.current, char, {
-        width: dim,
-        height: dim,
-        padding: Math.round(dim * 0.06),
+      let live = true;
+      const el = containerRef.current;
+      el.innerHTML = "";
+      writerRef.current = window.HanziWriter.create(el, char, {
+        width: size,
+        height: size,
+        padding: pad,
         showOutline: true,
-        strokeColor: "#0f766e",
-        highlightColor: "#facc15",
-        drawingWidth: Math.max(18, Math.round(dim * 0.15)),
+        ...colors(),
+        drawingWidth: Math.max(18, Math.round(size * 0.15)),
+        onLoadCharDataError: () => {
+          if (live) onFail();
+        },
         ...langId === "lang-jp" ? { charDataLoader: jpCharDataLoader } : {}
       });
-    }, [char, langId]);
+      startQuiz();
+      Promise.resolve(writerRef.current.getCharacterData()).then((c) => {
+        if (live && c && c.strokes) setStarts(c.strokes.map((s) => s.points.map((q) => [q.x, q.y])));
+      }).catch(() => {
+      });
+      return () => {
+        live = false;
+        if (writerRef.current) writerRef.current.cancelQuiz();
+        writerRef.current = null;
+      };
+    }, []);
+    useEffect(() => {
+      const w = writerRef.current;
+      if (w && theme) Object.entries(colors()).forEach(([k, v]) => w.updateColor(k, v, { duration: 0 }));
+    }, [theme]);
+    useEffect(() => {
+      const w = writerRef.current;
+      if (w) w[hide ? "hideOutline" : "showOutline"]({ duration: 0 });
+    }, [hide]);
     const playAnimation = () => {
       setMode("view");
+      setQuizOn(false);
       setQuizMsg("");
-      writerRef.current && writerRef.current.animateCharacter();
+      setBad(false);
+      const w = writerRef.current;
+      if (!w) return;
+      w.cancelQuiz();
+      w.animateCharacter({ onComplete: (r) => {
+        if (!(r && r.canceled) && writerRef.current === w) startQuiz();
+      } });
     };
     const startQuiz = () => {
       setMode("quiz");
-      setQuizMsg(["\u0E25\u0E2D\u0E07\u0E25\u0E32\u0E01\u0E15\u0E32\u0E21 {c} \u0E14\u0E39\u0E2A\u0E34", { c: char }]);
-      writerRef.current && writerRef.current.quiz({
-        onCorrectStroke: (info) => setQuizMsg(["\u2705 \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 (\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {n})", { n: info.strokeNum + 1 }]),
-        onMistake: () => setQuizMsg("\u274C \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E2D\u0E07\u0E14\u0E39\u0E40\u0E2A\u0E49\u0E19\u0E08\u0E32\u0E07\u0E46 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E32\u0E01\u0E15\u0E32\u0E21\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"),
-        onComplete: (summary) => setQuizMsg(summary.totalMistakes === 0 ? "\u{1F389} \u0E16\u0E39\u0E01\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E40\u0E25\u0E22!" : ["\u{1F389} \u0E1E\u0E25\u0E32\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07\u0E17\u0E32\u0E07", { n: summary.totalMistakes }])
+      setQuizOn(true);
+      setAt(0);
+      setQuizMsg("");
+      setBad(false);
+      const w = writerRef.current;
+      if (w) w.quiz({
+        showHintAfterMisses: 2,
+        onCorrectStroke: (info) => {
+          setAt(info.strokeNum + 1);
+          setBad(false);
+          setQuizMsg(["\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 (\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {n})", { n: info.strokeNum + 1 }]);
+        },
+        onMistake: (info) => {
+          setBad(true);
+          setQuizMsg(info.mistakesOnStroke >= 2 ? "\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49\u0E40\u0E23\u0E34\u0E48\u0E21\u0E41\u0E25\u0E30\u0E25\u0E32\u0E01\u0E41\u0E1A\u0E1A\u0E19\u0E35\u0E49" : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07");
+        },
+        onComplete: (summary) => {
+          setQuizOn(false);
+          setBad(false);
+          setQuizMsg(summary.totalMistakes === 0 ? "\u0E16\u0E39\u0E01\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E40\u0E25\u0E22!" : ["\u0E1E\u0E25\u0E32\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07\u0E17\u0E32\u0E07", { n: summary.totalMistakes }]);
+          if (onDone) onDone();
+        }
       });
     };
-    if (libErr) return /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mt-2" }, tx("\u0E42\u0E2B\u0E25\u0E14\u0E41\u0E1C\u0E19\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48"));
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { ref: containerRef, className: "mx-auto rounded-xl border-2 border-gray-100 bg-white", style: { width: dim, height: dim } }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-1.5 mt-1.5 flex-wrap" }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: playAnimation,
-        className: "chip",
-        "aria-pressed": mode === "view"
-      },
-      tx("\u25B6 \u0E14\u0E39")
-    ), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: startQuiz,
-        className: "chip",
-        "aria-pressed": mode === "quiz"
-      },
-      tx("\u270F\uFE0F \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19")
-    )), quizMsg && /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-center text-gray-500 mt-1 max-w-[140px]" }, txs(quizMsg)));
+    const dot = quizOn && !hide && starts && starts[at];
+    const tf = dot && window.HanziWriter.getScalingTransform(size, size, pad);
+    return /* @__PURE__ */ React.createElement("div", { style: { width: size } }, /* @__PURE__ */ React.createElement("div", { className: "relative", style: { width: size, height: size } }, /* @__PURE__ */ React.createElement("div", { ref: containerRef, "data-k": "hanzi-pad", className: "rounded-xl border-2 border-gray-100 bg-white", style: { width: size, height: size, boxSizing: "content-box", margin: -2, ...PAD_BOX, ...quizOn ? PEN_BOX : {} } }), dot && /* @__PURE__ */ React.createElement("svg", { width: size, height: size, className: "absolute inset-0 pointer-events-none", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("g", { transform: tf.transform }, /* @__PURE__ */ React.createElement(StartMark, { pts: dot, unit: 10.24 })))), /* @__PURE__ */ React.createElement(PadFoot, { mode, watch: playAnimation, write: startQuiz, msg: quizMsg, bad }));
   }
-  function StrokeOrderDiagram({ char, langId }) {
-    const chars = useMemo(() => Array.from(char || ""), [char]);
-    if (!chars.length) return null;
-    const size = chars.length > 1 ? 150 : 220;
-    return /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex items-start justify-center gap-2 flex-wrap" }, chars.map((ch, i) => /* @__PURE__ */ React.createElement(SingleCharStrokeDiagram, { key: `${char}-${i}`, char: ch, size, langId })));
+  function UnitPad({ t, langId, size, wide, hide, onDone }) {
+    const [noData, setNoData] = useState(false);
+    const data = useMemo(() => LangCalc.pen.strokesFor(t, langId, window.LANG_STROKES), [t, langId]);
+    if (HANZI_LANGS.includes(langId) && !noData) return /* @__PURE__ */ React.createElement(HanziPad, { char: t, size, langId, hide, onDone, onFail: () => setNoData(true) });
+    if (data) return /* @__PURE__ */ React.createElement(StrokePad, { char: t, strokes: data.strokes, alts: data.alts, width: data.width, size, hide, onDone });
+    return /* @__PURE__ */ React.createElement(TracePad, { text: t, langId, w: wide || size, h: wide ? Math.min(size, Math.round(wide * 0.62)) : size, hide, onDone });
+  }
+  function WritePad({ text, langId, script }) {
+    const { units, joined } = useMemo(() => LangCalc.pen.units(text, langId), [text, langId]);
+    const [at, setAt] = useState(0);
+    const [done, setDone] = useState({});
+    const [hide, setHide] = useState(false);
+    const timer = useRef(0);
+    const [room] = useState(() => Math.min(window.innerWidth - 44, 600));
+    useEffect(() => () => clearTimeout(timer.current), []);
+    if (!units.length) return null;
+    const n = units.length, tiles = n <= 4 && !joined;
+    const cols = room >= 560 && n === 3 ? 3 : 2;
+    const size = n > 1 && tiles ? Math.min(220, Math.floor((room - 8 * (cols - 1)) / cols)) : Math.min(280, room);
+    const finish = (i) => {
+      setDone((d) => ({ ...d, [i]: true }));
+      if (!tiles && i + 1 < n) timer.current = setTimeout(() => setAt(i + 1), 900);
+    };
+    const go = (i) => {
+      clearTimeout(timer.current);
+      setAt(i);
+    };
+    const pad = (i) => /* @__PURE__ */ React.createElement(UnitPad, { key: i, t: units[i].t, langId, size, wide: joined && !script ? Math.min(room, 440) : 0, hide, onDone: () => finish(i) });
+    return /* @__PURE__ */ React.createElement("div", { "data-k": "write-pad", "data-units": n }, !tiles && n > 1 && /* @__PURE__ */ React.createElement("p", { "data-k": "pad-word", "data-i18n-skip": true, dir: langId === "lang-ar" ? "rtl" : void 0, className: "text-center text-xl mb-2 break-words" }, units.map((u, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, text.normalize("NFC").slice(i ? units[i - 1].at + units[i - 1].t.length : 0, u.at), /* @__PURE__ */ React.createElement("span", { "aria-current": i === at || void 0, style: { color: done[i] || i === at ? PAD_INK : "var(--lp-ink-2)", fontWeight: i === at ? 700 : 400, textDecoration: i === at ? "underline" : "none", textUnderlineOffset: "0.25em" } }, u.t)))), /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-center gap-2 flex-wrap" }, tiles ? units.map((u, i) => pad(i)) : pad(at)), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-1.5 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pad-hide", onClick: () => setHide(!hide), className: "chip", "aria-pressed": hide }, tx("\u0E0B\u0E48\u0E2D\u0E19\u0E40\u0E07\u0E32")), !tiles && n > 1 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pad-next", onClick: () => go((at + 1) % n), className: "chip" }, tx("\u0E15\u0E31\u0E27\u0E16\u0E31\u0E14\u0E44\u0E1B"))));
+  }
+  function useWriteQueue(srs, langId) {
+    const [poolMode, setPoolMode] = useState("script");
+    const [round, setRound] = useState(0);
+    const [step, setStep] = useState(0);
+    const srsRef = useRef(srs);
+    srsRef.current = srs;
+    const { queue, first } = useMemo(() => {
+      const now = Date.now(), cards = srsRef.current;
+      if (poolMode === "word") {
+        const due = dueWord(langId, cards);
+        return { queue: due.length ? due : wordPool(langId).slice(0, 10), first: 0 };
+      }
+      const all = scriptPool(langId);
+      return { queue: all, first: Math.max(0, all.findIndex((it) => !cards[it.key] || (cards[it.key].dueAt || 0) <= now)) };
+    }, [langId, poolMode, round]);
+    useEffect(() => {
+      setStep(0);
+    }, [langId, poolMode]);
+    const i = queue.length ? (first + step) % queue.length : 0;
+    const next = () => {
+      if (poolMode === "word" && step + 1 >= queue.length) {
+        setRound((r) => r + 1);
+        setStep(0);
+      } else setStep(step + 1);
+    };
+    return { poolMode, setPoolMode, queue, i, item: queue[i], next, turn: `${langId}:${poolMode}:${round}:${step}` };
   }
   function PoolModeToggle({ mode, setMode }) {
     return /* @__PURE__ */ React.createElement("div", { className: "segmented mb-3" }, /* @__PURE__ */ React.createElement(
@@ -2728,43 +2430,27 @@
     ));
   }
   function ScriptPanel({ srs, recordSrs, awardXp, langId }) {
-    const [poolMode, setPoolMode] = useState("script");
-    const queue = useMemo(() => {
-      if (poolMode === "word") {
-        const due = dueWord(langId, srs);
-        return due.length ? due : wordPool(langId).slice(0, 10);
-      }
-      return scriptPool(langId);
-    }, [srs, langId, poolMode]);
-    const [qIdx, setQIdx] = useState(0);
+    const { poolMode, setPoolMode, queue, i, item, next: nextItem, turn } = useWriteQueue(srs, langId);
     const [revealed, setRevealed] = useState(false);
     const [readingTyped, setReadingTyped] = useState("");
     const [readingResult, setReadingResult] = useState(null);
     useEffect(() => {
-      setQIdx(0);
       setRevealed(false);
       setReadingTyped("");
       setReadingResult(null);
-    }, [langId, poolMode]);
+    }, [turn]);
     if (!queue.length) return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(PoolModeToggle, { mode: poolMode, setMode: setPoolMode }), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400" }, poolMode === "word" ? tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E2B\u0E49\u0E1D\u0E36\u0E01") : tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23\u0E43\u0E2B\u0E49\u0E1D\u0E36\u0E01")));
-    const item = queue[qIdx % queue.length];
     const c = item.extra;
     const langCode = LANGS[langId].code;
     const reading = c.pinyin || c.reading;
     const readingLabel = langId === "lang-jp" ? tx("\u0E42\u0E23\u0E21\u0E32\u0E08\u0E34") : langId === "lang-yue" ? tx("\u0E08\u0E22\u0E38\u0E15\u0E1C\u0E34\u0E07") : "pinyin";
     const checkReading = () => setReadingResult(gradeAnswer(readingTyped, reading));
-    const next = () => {
-      setQIdx((i) => i + 1);
-      setRevealed(false);
-      setReadingTyped("");
-      setReadingResult(null);
-    };
     const rate = (rating) => {
       recordSrs(item.key, rating);
       if (rating >= 3) awardXp(10);
-      next();
+      nextItem();
     };
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(PoolModeToggle, { mode: poolMode, setMode: setPoolMode }), /* @__PURE__ */ React.createElement("div", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-3" }, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, c.set), " \xB7 ", poolMode === "script" ? tx("\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14") : tx("\u0E04\u0E49\u0E32\u0E07\u0E17\u0E27\u0E19"), " ", tx("{n} \u0E15\u0E31\u0E27", { n: queue.length })), /* @__PURE__ */ React.createElement("div", { className: "text-center py-6" }, /* @__PURE__ */ React.createElement("div", { className: "text-7xl font-bold text-gray-900 mb-4 pt-3 leading-[1.3]" }, c.char), !revealed ? /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HeadProgress, { i: i + 1, n: queue.length }), /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "lp-top" }, /* @__PURE__ */ React.createElement("p", { className: `lp-word small${c.char.length > 14 ? " long" : ""}` }, c.char), revealed && /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-i18n-skip": true }, reading), revealed && /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { onClick: () => speak(c.char, langCode), className: "btn icon lp-say", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: c.char, code: langCode }))), revealed && c.meaningTh && /* @__PURE__ */ React.createElement("p", { "data-i18n-skip": true, className: "text-gray-500" }, c.meaningTh), revealed && c.radical && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400 mt-2" }, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, tx("\u0E23\u0E32\u0E01: {r} ({m}) \xB7 {n} \u0E02\u0E35\u0E14", { r: c.radical, m: c.radicalMeaningTh, n: c.strokeCount }))), revealed && !c.radical && c.strokeCount && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400 mt-2" }, tx("{n} \u0E02\u0E35\u0E14", { n: c.strokeCount })), /* @__PURE__ */ React.createElement("div", { className: "lp-pad" }, /* @__PURE__ */ React.createElement(WritePad, { key: turn, text: c.char, langId, script: poolMode === "script" }))), !revealed && /* @__PURE__ */ React.createElement(
       "button",
       {
         "data-k": "reveal",
@@ -2772,10 +2458,10 @@
           setRevealed(true);
           speak(c.char, langCode);
         },
-        className: "btn"
+        className: "btn primary lg w-full"
       },
       tx("\u0E41\u0E15\u0E30\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19/\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22")
-    ) : /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, /* @__PURE__ */ React.createElement("p", { className: "text-xl font-bold text-gray-800", "data-i18n-skip": true }, reading), c.meaningTh && /* @__PURE__ */ React.createElement("p", { className: "text-gray-500" }, c.meaningTh), c.radical && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400 mt-2" }, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, tx("\u0E23\u0E32\u0E01: {r} ({m}) \xB7 {n} \u0E02\u0E35\u0E14", { r: c.radical, m: c.radicalMeaningTh, n: c.strokeCount }))), !c.radical && c.strokeCount && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400 mt-2" }, tx("{n} \u0E02\u0E35\u0E14", { n: c.strokeCount })), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(c.char, langCode), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")), /* @__PURE__ */ React.createElement(StrokeOrderDiagram, { char: c.char, langId }))), revealed && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "border-t border-gray-100 pt-4 mt-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19 ({label}) \u0E02\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49:", { label: readingLabel })), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(
+    )), revealed && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-foot lp-rate", role: "group", "aria-label": tx("\u0E08\u0E33\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49\u0E41\u0E04\u0E48\u0E44\u0E2B\u0E19?") }, ["\u0E25\u0E37\u0E21", "\u0E22\u0E32\u0E01", "\u0E08\u0E33\u0E44\u0E14\u0E49", "\u0E07\u0E48\u0E32\u0E22"].map((t, n) => /* @__PURE__ */ React.createElement("button", { key: t, type: "button", "data-k": "rate" + (n + 1), onClick: () => rate(n + 1), className: "btn lp-grade" }, /* @__PURE__ */ React.createElement("span", null, tx(t)), /* @__PURE__ */ React.createElement("small", null, tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, Date.now()))))))), /* @__PURE__ */ React.createElement("details", { className: "lp-fold", "data-k": "readFold" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", null, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19"))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19 ({label}) \u0E02\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49:", { label: readingLabel })), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         "data-k": "reading",
@@ -2796,7 +2482,7 @@
         className: "btn primary"
       },
       tx("\u0E15\u0E23\u0E27\u0E08")
-    )), readingResult && /* @__PURE__ */ React.createElement("p", { className: `text-sm mt-2 font-semibold ${readingResult === "correct" ? "text-ok-ink" : readingResult === "almost" ? "text-warn-ink" : "text-err-ink"}` }, readingResult === "correct" ? tx("\u2705 \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07") : readingResult === "almost" ? tx("\u{1F7E1} \u0E40\u0E01\u0E37\u0E2D\u0E1A\u0E16\u0E39\u0E01") : tx("\u274C \u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E04\u0E37\u0E2D {a}", { a: reading }))), /* @__PURE__ */ React.createElement("div", { className: "mt-6" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E08\u0E33\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49\u0E41\u0E04\u0E48\u0E44\u0E2B\u0E19?")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-4 gap-2" }, /* @__PURE__ */ React.createElement("button", { "data-k": "rate1", onClick: () => rate(1), className: "btn danger w-full h-auto min-h-[40px] whitespace-normal py-2" }, tx("\u0E25\u0E37\u0E21\u0E41\u0E25\u0E49\u0E27")), /* @__PURE__ */ React.createElement("button", { "data-k": "rate2", onClick: () => rate(2), className: "btn w-full h-auto min-h-[40px] whitespace-normal py-2" }, tx("\u0E22\u0E32\u0E01")), /* @__PURE__ */ React.createElement("button", { "data-k": "rate3", onClick: () => rate(3), className: "btn w-full h-auto min-h-[40px] whitespace-normal py-2" }, tx("\u0E08\u0E33\u0E44\u0E14\u0E49 (+10)")), /* @__PURE__ */ React.createElement("button", { "data-k": "rate4", onClick: () => rate(4), className: "btn primary w-full h-auto min-h-[40px] whitespace-normal py-2" }, tx("\u0E07\u0E48\u0E32\u0E22\u0E21\u0E32\u0E01 (+10)"))))));
+    )), readingResult && /* @__PURE__ */ React.createElement("p", { className: `text-sm mt-2 font-semibold ${readingResult === "correct" ? "text-ok-ink" : readingResult === "almost" ? "text-warn-ink" : "text-err-ink"}` }, readingResult === "correct" ? tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07") : readingResult === "almost" ? tx("\u0E40\u0E01\u0E37\u0E2D\u0E1A\u0E16\u0E39\u0E01") : tx("\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E04\u0E37\u0E2D {a}", { a: reading }))))), /* @__PURE__ */ React.createElement("div", { className: "lp-end" }, /* @__PURE__ */ React.createElement(PoolModeToggle, { mode: poolMode, setMode: setPoolMode }), /* @__PURE__ */ React.createElement("small", { "data-i18n-skip": true }, c.set)));
   }
   function VnToneGuide() {
     const [open, setOpen] = useState(false);
@@ -2807,49 +2493,32 @@
         onClick: () => setOpen((o) => !o),
         className: "btn ghost w-full justify-between"
       },
-      /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-700" }, tx("\u{1F4D0} \u0E01\u0E0E\u0E01\u0E32\u0E23\u0E27\u0E32\u0E07\u0E27\u0E23\u0E23\u0E13\u0E22\u0E38\u0E01\u0E15\u0E4C 6 \u0E40\u0E2A\u0E35\u0E22\u0E07 (thanh \u0111i\u1EC7u)")),
+      /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-700" }, tx("\u0E01\u0E0E\u0E01\u0E32\u0E23\u0E27\u0E32\u0E07\u0E27\u0E23\u0E23\u0E13\u0E22\u0E38\u0E01\u0E15\u0E4C 6 \u0E40\u0E2A\u0E35\u0E22\u0E07 (thanh \u0111i\u1EC7u)")),
       /* @__PURE__ */ React.createElement("span", { className: "text-gray-500 text-xs max-sm:text-sm" }, open ? tx("\u0E0B\u0E48\u0E2D\u0E19 \u25B2") : tx("\u0E14\u0E39 \u25BC"))
     ), open && /* @__PURE__ */ React.createElement("div", { className: "p-4 space-y-5" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 gap-2" }, VN_TONE_DATA.tones.map((t) => /* @__PURE__ */ React.createElement("div", { key: t.id, className: "rounded-lg border border-gray-100 p-2.5 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-gray-800 text-sm" }, t.nameVn), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1" }, t.nameTh), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1" }, t.symbol), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-500 mb-1.5" }, t.desc), /* @__PURE__ */ React.createElement("p", { className: "text-brandStrong font-bold text-sm" }, t.examples.join(" \xB7 "))))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E15\u0E31\u0E14\u0E2A\u0E34\u0E19\u0E43\u0E08")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, VN_TONE_DATA.rules.map((r) => /* @__PURE__ */ React.createElement("div", { key: r.step, className: "flex gap-2.5 text-sm" }, /* @__PURE__ */ React.createElement("span", { className: "shrink-0 w-5 h-5 rounded-full bg-brand text-white text-xs max-sm:text-sm font-bold flex items-center justify-center" }, r.step), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-gray-700" }, r.titleTh), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-500" }, r.descTh), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mt-0.5" }, r.examples.join(" \xB7 "))))))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E02\u0E49\u0E2D\u0E22\u0E01\u0E40\u0E27\u0E49\u0E19 (\u0E15\u0E31\u0E27\u0E2B\u0E25\u0E2D\u0E01)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, VN_TONE_DATA.exceptions.map((ex, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "rounded-lg bg-amber-50 border border-amber-100 p-2.5" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-warn-ink text-sm" }, ex.titleTh), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-warn-ink mt-0.5" }, ex.descTh), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-warn-ink mt-1" }, ex.examples.join(" \xB7 "))))))));
   }
   function LetterPanel({ srs, recordSrs, awardXp, langId }) {
-    const [poolMode, setPoolMode] = useState("script");
-    const queue = useMemo(() => {
-      if (poolMode === "word") {
-        const due = dueWord(langId, srs);
-        return due.length ? due : wordPool(langId).slice(0, 10);
-      }
-      return scriptPool(langId);
-    }, [srs, langId, poolMode]);
-    const [qIdx, setQIdx] = useState(0);
+    const { poolMode, setPoolMode, queue, i, item, next: nextItem, turn } = useWriteQueue(srs, langId);
     const [revealed, setRevealed] = useState(false);
     const [readingTyped, setReadingTyped] = useState("");
     const [readingResult, setReadingResult] = useState(null);
     useEffect(() => {
-      setQIdx(0);
       setRevealed(false);
       setReadingTyped("");
       setReadingResult(null);
-    }, [langId, poolMode]);
+    }, [turn]);
     if (!queue.length) return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(PoolModeToggle, { mode: poolMode, setMode: setPoolMode }), langId === "lang-vn" && /* @__PURE__ */ React.createElement(VnToneGuide, null), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400" }, poolMode === "word" ? tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E2B\u0E49\u0E1D\u0E36\u0E01") : tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23\u0E43\u0E2B\u0E49\u0E1D\u0E36\u0E01")));
-    const item = queue[qIdx % queue.length];
     const c = item.extra;
     const langCode = LANGS[langId].code;
     const readingLabelSuffix = langId === "lang-kr" ? " (romaja)" : "";
     const readingPlaceholder = langId === "lang-kr" ? tx("\u0E40\u0E0A\u0E48\u0E19 g/k") : tx("\u0E40\u0E0A\u0E48\u0E19 ei");
     const checkReading = () => setReadingResult(gradeAnswer(readingTyped, c.reading));
-    const next = () => {
-      setQIdx((i) => i + 1);
-      setRevealed(false);
-      setReadingTyped("");
-      setReadingResult(null);
-    };
     const rate = (rating) => {
       recordSrs(item.key, rating);
       if (rating >= 3) awardXp(10);
-      next();
+      nextItem();
     };
-    const isScriptItem = item.key.includes("::script::");
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(PoolModeToggle, { mode: poolMode, setMode: setPoolMode }), langId === "lang-vn" && /* @__PURE__ */ React.createElement(VnToneGuide, null), /* @__PURE__ */ React.createElement("div", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-3" }, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, c.set), " \xB7 ", poolMode === "script" ? tx("\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14") : tx("\u0E04\u0E49\u0E32\u0E07\u0E17\u0E27\u0E19"), " ", tx("{n} \u0E15\u0E31\u0E27", { n: queue.length })), /* @__PURE__ */ React.createElement("div", { className: "text-center py-6" }, /* @__PURE__ */ React.createElement("div", { className: "text-7xl font-bold text-gray-900 mb-4 pt-3 leading-[1.3]" }, c.char), !revealed ? /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HeadProgress, { i: i + 1, n: queue.length }), /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "lp-top" }, /* @__PURE__ */ React.createElement("p", { className: `lp-word small${c.char.length > 14 ? " long" : ""}` }, c.char), revealed && /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-i18n-skip": true }, c.name), revealed && /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { onClick: () => speak(c.char, langCode), className: "btn icon lp-say", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: c.char, code: langCode }))), revealed && c.reading && /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 text-sm" }, tx("\u0E40\u0E2A\u0E35\u0E22\u0E07:"), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, c.reading)), revealed && c.note && /* @__PURE__ */ React.createElement("p", { "data-i18n-skip": true, className: "text-xs max-sm:text-sm text-gray-400 mt-1" }, c.note), revealed && c.formedFrom && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400 mt-2" }, tx("\u0E1B\u0E23\u0E30\u0E01\u0E2D\u0E1A\u0E08\u0E32\u0E01:"), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, c.formedFrom)), /* @__PURE__ */ React.createElement("div", { className: "lp-pad" }, /* @__PURE__ */ React.createElement(WritePad, { key: turn, text: c.char, langId, script: poolMode === "script" }))), !revealed && /* @__PURE__ */ React.createElement(
       "button",
       {
         "data-k": "reveal",
@@ -2857,10 +2526,10 @@
           setRevealed(true);
           speak(c.char, langCode);
         },
-        className: "btn"
+        className: "btn primary lg w-full"
       },
       tx("\u0E41\u0E15\u0E30\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E0A\u0E37\u0E48\u0E2D/\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19")
-    ) : /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, /* @__PURE__ */ React.createElement("p", { className: "text-xl font-bold text-gray-800", "data-i18n-skip": true }, c.name), c.reading && /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 text-sm" }, tx("\u0E40\u0E2A\u0E35\u0E22\u0E07:"), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, c.reading)), c.note && /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mt-1" }, c.note), c.formedFrom && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400 mt-2" }, tx("\u0E1B\u0E23\u0E30\u0E01\u0E2D\u0E1A\u0E08\u0E32\u0E01:"), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, c.formedFrom)), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(c.char, langCode), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")), /* @__PURE__ */ React.createElement("div", { className: "mt-4 max-w-xs mx-auto" }, langId === "lang-kr" && KR_STROKE_PATHS[c.char] ? /* @__PURE__ */ React.createElement(HangulStrokeQuiz, { char: c.char }) : isScriptItem && langId === "lang-ru" && RU_STROKE_PATHS[c.char[0]] ? /* @__PURE__ */ React.createElement(RuStrokeQuiz, { upperChar: c.char[0] }) : isScriptItem && ["lang-en", "lang-de", "lang-fr", "lang-it", "lang-es", "lang-pt", "lang-my"].includes(langId) && LATIN_STROKE_PATHS[c.char[0]] ? /* @__PURE__ */ React.createElement(LatinStrokeQuiz, { upperChar: c.char[0] }) : isScriptItem && ["lang-de", "lang-fr", "lang-it", "lang-es", "lang-pt"].includes(langId) && LATIN_ACCENT_STROKE_PATHS[c.char[0]] ? /* @__PURE__ */ React.createElement(LatinStrokeQuiz, { upperChar: c.char[0], pathsData: LATIN_ACCENT_STROKE_PATHS }) : langId === "lang-vn" && VN_STROKE_PATHS[c.char] ? /* @__PURE__ */ React.createElement(LatinStrokeQuiz, { upperChar: c.char, pathsData: VN_STROKE_PATHS }) : /* @__PURE__ */ React.createElement(React.Fragment, null, langId === "lang-kr" && /* @__PURE__ */ React.createElement(HangulStrokeDiagram, { char: c.char }), langId === "lang-in" && HI_STROKE_PATHS[c.char] && /* @__PURE__ */ React.createElement(HiStrokeDiagram, { char: c.char }), langId === "lang-ar" && AR_STROKE_PATHS[c.char] && /* @__PURE__ */ React.createElement(ArStrokeDiagram, { char: c.char }), langId === "lang-mm" && MM_STROKE_PATHS[c.char] && /* @__PURE__ */ React.createElement(MmStrokeDiagram, { char: c.char }), langId === "lang-kh" && KH_STROKE_PATHS[c.char] && /* @__PURE__ */ React.createElement(KhStrokeDiagram, { char: c.char }), langId === "lang-la" && LA_STROKE_PATHS[c.char] && /* @__PURE__ */ React.createElement(LaStrokeDiagram, { char: c.char }), /* @__PURE__ */ React.createElement(HandwritingCanvas, { height: 140 }))))), revealed && /* @__PURE__ */ React.createElement(React.Fragment, null, c.reading && /* @__PURE__ */ React.createElement("div", { className: "border-t border-gray-100 pt-4 mt-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19\u0E02\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49:"), readingLabelSuffix), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(
+    )), revealed && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-foot lp-rate", role: "group", "aria-label": tx("\u0E08\u0E33\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49\u0E41\u0E04\u0E48\u0E44\u0E2B\u0E19?") }, ["\u0E25\u0E37\u0E21", "\u0E22\u0E32\u0E01", "\u0E08\u0E33\u0E44\u0E14\u0E49", "\u0E07\u0E48\u0E32\u0E22"].map((t, n) => /* @__PURE__ */ React.createElement("button", { key: t, type: "button", "data-k": "rate" + (n + 1), onClick: () => rate(n + 1), className: "btn lp-grade" }, /* @__PURE__ */ React.createElement("span", null, tx(t)), /* @__PURE__ */ React.createElement("small", null, tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, Date.now()))))))), c.reading && /* @__PURE__ */ React.createElement("details", { className: "lp-fold", "data-k": "readFold" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", null, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19"))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19\u0E02\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49:"), readingLabelSuffix), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         "data-k": "reading",
@@ -2881,32 +2550,96 @@
         className: "btn primary"
       },
       tx("\u0E15\u0E23\u0E27\u0E08")
-    )), readingResult && /* @__PURE__ */ React.createElement("p", { className: `text-sm mt-2 font-semibold ${readingResult === "correct" ? "text-ok-ink" : readingResult === "almost" ? "text-warn-ink" : "text-err-ink"}` }, readingResult === "correct" ? tx("\u2705 \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07") : readingResult === "almost" ? tx("\u{1F7E1} \u0E40\u0E01\u0E37\u0E2D\u0E1A\u0E16\u0E39\u0E01") : tx("\u274C \u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E04\u0E37\u0E2D {a}", { a: c.reading }))), /* @__PURE__ */ React.createElement("div", { className: "mt-6" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E08\u0E33\u0E15\u0E31\u0E27\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49\u0E41\u0E04\u0E48\u0E44\u0E2B\u0E19?")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-4 gap-2" }, /* @__PURE__ */ React.createElement("button", { "data-k": "rate1", onClick: () => rate(1), className: "btn danger w-full h-auto min-h-[40px] whitespace-normal py-2" }, tx("\u0E25\u0E37\u0E21\u0E41\u0E25\u0E49\u0E27")), /* @__PURE__ */ React.createElement("button", { "data-k": "rate2", onClick: () => rate(2), className: "btn w-full h-auto min-h-[40px] whitespace-normal py-2" }, tx("\u0E22\u0E32\u0E01")), /* @__PURE__ */ React.createElement("button", { "data-k": "rate3", onClick: () => rate(3), className: "btn w-full h-auto min-h-[40px] whitespace-normal py-2" }, tx("\u0E08\u0E33\u0E44\u0E14\u0E49 (+10)")), /* @__PURE__ */ React.createElement("button", { "data-k": "rate4", onClick: () => rate(4), className: "btn primary w-full h-auto min-h-[40px] whitespace-normal py-2" }, tx("\u0E07\u0E48\u0E32\u0E22\u0E21\u0E32\u0E01 (+10)"))))));
+    )), readingResult && /* @__PURE__ */ React.createElement("p", { className: `text-sm mt-2 font-semibold ${readingResult === "correct" ? "text-ok-ink" : readingResult === "almost" ? "text-warn-ink" : "text-err-ink"}` }, readingResult === "correct" ? tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07") : readingResult === "almost" ? tx("\u0E40\u0E01\u0E37\u0E2D\u0E1A\u0E16\u0E39\u0E01") : tx("\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E04\u0E37\u0E2D {a}", { a: c.reading }))))), /* @__PURE__ */ React.createElement("div", { className: "lp-end" }, /* @__PURE__ */ React.createElement(PoolModeToggle, { mode: poolMode, setMode: setPoolMode }), /* @__PURE__ */ React.createElement("small", { "data-i18n-skip": true }, c.set)), langId === "lang-vn" && /* @__PURE__ */ React.createElement(VnToneGuide, null));
+  }
+  function HandInput({ langId, value, onChange, disabled, doneMsg, children }) {
+    const [mode, setMode] = useState("type");
+    const [status, setStatus] = useState("");
+    const [busy, setBusy] = useState(false);
+    const [lastRead, setLastRead] = useState(null);
+    const canvasRef = useRef(null);
+    const live = useRef({});
+    live.current = { value, onChange, disabled, on: true };
+    useEffect(() => () => {
+      live.current.on = false;
+    }, []);
+    const reader = LangCalc.hand.readerOf(langId);
+    const vision = !!(window.TanotOcr && TanotOcr.available());
+    const read = (run) => {
+      const cv = canvasRef.current;
+      if (!cv || busy) return;
+      const boxes = LangCalc.hand.lines(cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height);
+      if (!boxes.length) {
+        setStatus("\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
+        return;
+      }
+      setBusy(true);
+      setStatus("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...");
+      Promise.resolve().then(() => run(cv, boxes)).then((parts) => {
+        const cur = live.current;
+        if (!cur.on) return;
+        setBusy(false);
+        if (cur.disabled) {
+          setStatus("");
+          return;
+        }
+        const t = LangCalc.hand.join(langId, parts);
+        if (!t) {
+          setStatus("\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
+          return;
+        }
+        const all = LangCalc.hand.join(langId, [cur.value, t]);
+        cur.onChange(all);
+        setLastRead(all);
+        setMode("type");
+        setStatus(doneMsg);
+      }).catch((e) => {
+        if (!live.current.on) return;
+        setBusy(false);
+        const T = window.TanotOcr;
+        setStatus(T && T.isCancel(e) ? "" : ["\u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}", { m: e && e.frKey ? TanotFileReader.errorText(e) : T ? T.errorText(e) : String(e && e.message || e) }]);
+      });
+    };
+    const readFree = () => read((cv, boxes) => TanotFileReader.readHandwriting(cv, reader, boxes, {
+      onProgress: (p) => {
+        if (p.stage === "model" && live.current.on) setStatus(["\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E15\u0E31\u0E27\u0E2D\u0E48\u0E32\u0E19 {p}%", { p: p.total ? Math.min(100, Math.round(p.loaded / p.total * 100)) : 0 }]);
+      }
+    }));
+    const readVision = () => read((cv) => new Promise((ok, no) => cv.toBlob((b) => b ? ok(b) : no(new Error("canvas")), "image/png")).then((b) => TanotOcr.ocrImage(b)).then((r) => r.text.split("\n")));
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setMode("type"),
+        disabled,
+        title: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
+        "aria-label": tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
+        "aria-pressed": mode === "type"
+      },
+      /* @__PURE__ */ React.createElement(KeyboardIcon, null)
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          setMode("write");
+          setStatus("");
+        },
+        disabled,
+        title: tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
+        "aria-label": tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
+        "aria-pressed": mode === "write"
+      },
+      /* @__PURE__ */ React.createElement(PencilSmallIcon, null)
+    )), mode === "type" ? children : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HandwritingCanvas, { onReady: (c) => {
+      canvasRef.current = c;
+    }, height: 200 }), (reader || vision) && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, reader && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: readFree, disabled: busy || disabled, "data-k": "runOcr", className: "btn sm" }, tx("\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), vision && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: readVision, disabled: busy || disabled, "data-k": "visionOcr", className: "btn ghost sm" }, tx("\u0E2D\u0E48\u0E32\u0E19\u0E14\u0E49\u0E27\u0E22 Claude Vision"))), value && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14:"), ' "', /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, value), '"')), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2 empty:hidden", role: "status", "data-k": "ocrStatus" }, !disabled && (mode === "write" || value === lastRead) ? txs(status) : ""));
   }
   function ComposePanel({ langId, lang, awardXp, addWritingRecord }) {
     const [text, setText] = useState("");
     const [feedback, setFeedback] = useState("");
     const [status, setStatus] = useState("");
     const [errMsg, setErrMsg] = useState("");
-    const [inputMode, setInputMode] = useState("type");
-    const [canvasEl, setCanvasEl] = useState(null);
-    const [ocrStatus, setOcrStatus] = useState("");
-    const runOcr = () => {
-      if (!canvasEl) return;
-      if (!window.Tesseract) {
-        setOcrStatus("\u274C \u0E42\u0E2B\u0E25\u0E14 Tesseract.js \u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48");
-        return;
-      }
-      setOcrStatus("\u23F3 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...");
-      (window.TanotFileReader ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE }) : window.Tesseract.recognize(canvasEl, "eng+tha").then((r) => (r.data.text || "").trim())).then((r) => {
-        const t = (r || "").trim();
-        if (t) {
-          setText((prev) => (prev ? prev + " " : "") + t);
-          setInputMode("type");
-          setOcrStatus("\u2705 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E2A\u0E48\u0E07\u0E15\u0E23\u0E27\u0E08");
-        } else setOcrStatus("\u26A0\uFE0F \u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
-      }).catch((e) => setOcrStatus(["\u274C \u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}", { m: e && e.message ? e.message : String(e) }]));
-    };
     const submit = () => {
       if (!text.trim()) return;
       if (isIOS() && !cloudChatOn()) {
@@ -2925,9 +2658,9 @@
         if (!msg || msg.jobId !== jobId) return;
         if (msg.type === "model-progress") {
           const pct = msg.progress != null ? Math.round(msg.progress) + "%" : "";
-          setFeedback(["\u23F3 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E42\u0E21\u0E40\u0E14\u0E25 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19) {f} {p}", { f: msg.file, p: pct }]);
+          setFeedback(["\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E42\u0E21\u0E40\u0E14\u0E25 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19) {f} {p}", { f: msg.file, p: pct }]);
         } else if (msg.type === "fallback") {
-          setFeedback("\u26A0\uFE0F " + msg.message);
+          setFeedback("" + msg.message);
         } else if (msg.type === "token") {
           acc += msg.token;
           setFeedback(acc);
@@ -2964,27 +2697,7 @@
         ]
       });
     };
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-1" }, tx("\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32{l}\u0E2D\u0E30\u0E44\u0E23\u0E01\u0E47\u0E44\u0E14\u0E49 \u0E41\u0E25\u0E49\u0E27\u0E43\u0E2B\u0E49 AI \u0E0A\u0E48\u0E27\u0E22\u0E15\u0E23\u0E27\u0E08", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("type"),
-        title: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-label": tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-pressed": inputMode === "type"
-      },
-      /* @__PURE__ */ React.createElement(KeyboardIcon, null)
-    ), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("write"),
-        title: tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-label": tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-pressed": inputMode === "write"
-      },
-      /* @__PURE__ */ React.createElement(PencilSmallIcon, null)
-    )), inputMode === "type" ? /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("h3", { className: "lp-ask sm" }, tx("\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32{l}\u0E2D\u0E30\u0E44\u0E23\u0E01\u0E47\u0E44\u0E14\u0E49 \u0E41\u0E25\u0E49\u0E27\u0E43\u0E2B\u0E49 AI \u0E0A\u0E48\u0E27\u0E22\u0E15\u0E23\u0E27\u0E08", { l: langTitle(langId) }))), /* @__PURE__ */ React.createElement(HandInput, { key: langId, langId, value: text, onChange: setText, doneMsg: "\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E2A\u0E48\u0E07\u0E15\u0E23\u0E27\u0E08" }, /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: text,
@@ -2993,7 +2706,7 @@
         placeholder: tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l}\u0E15\u0E23\u0E07\u0E19\u0E35\u0E49...", { l: langTitle(langId) }),
         className: "textarea w-full resize-y"
       }
-    ) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HandwritingCanvas, { onReady: setCanvasEl, height: 200 }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: runOcr, "data-k": "runOcr", className: "btn ghost sm" }, tx("\u2728 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), ocrStatus && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, txs(ocrStatus))), text && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14:"), ' "', /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, text), '"')), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement(
       "button",
       {
         "data-k": "aiSubmit",
@@ -3005,49 +2718,45 @@
     ), status === "error" && /* @__PURE__ */ React.createElement(AiFeedbackErrorNote, null, txs(errMsg)), feedback && /* @__PURE__ */ React.createElement("div", { className: "mt-4 p-4 rounded-xl bg-gray-50 border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(feedback)));
   }
   function SrsComposePanel({ langId, lang, srs, recordSrs, awardXp, addWritingRecord }) {
-    const words = useMemo(() => dueVocab(langId, srs).slice(0, 5), [langId, srs]);
+    const [words, setWords] = useState(() => dueWord(langId, srs).slice(0, 5));
+    const seen = useRef(new Set(words.map((w) => w.key)));
+    const rewarded = useRef(/* @__PURE__ */ new Set());
+    const spelled = useRef(/* @__PURE__ */ new Set());
     const [text, setText] = useState("");
     const [checked, setChecked] = useState(null);
+    const [round, setRound] = useState(0);
     const [aiFeedback, setAiFeedback] = useState("");
     const [aiStatus, setAiStatus] = useState("");
-    const [inputMode, setInputMode] = useState("type");
-    const [canvasEl, setCanvasEl] = useState(null);
-    const [ocrStatus, setOcrStatus] = useState("");
-    useEffect(() => {
-      setText("");
-      setChecked(null);
-      setAiFeedback("");
-      setAiStatus("");
-      setInputMode("type");
-      setOcrStatus("");
-    }, [langId]);
     if (!words.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E2B\u0E49\u0E17\u0E27\u0E19\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49"));
-    const runOcr = () => {
-      if (!canvasEl) return;
-      if (!window.Tesseract) {
-        setOcrStatus("\u274C \u0E42\u0E2B\u0E25\u0E14 Tesseract.js \u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48");
-        return;
-      }
-      setOcrStatus("\u23F3 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...");
-      (window.TanotFileReader ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE }) : window.Tesseract.recognize(canvasEl, "eng+tha").then((r) => (r.data.text || "").trim())).then((r) => {
-        const t = (r || "").trim();
-        if (t) {
-          setText((prev) => (prev ? prev + " " : "") + t);
-          setInputMode("type");
-          setOcrStatus("\u2705 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E2A\u0E48\u0E07\u0E15\u0E23\u0E27\u0E08");
-        } else setOcrStatus("\u26A0\uFE0F \u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
-      }).catch((e) => setOcrStatus(["\u274C \u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}", { m: e && e.message ? e.message : String(e) }]));
-    };
     const checkUsage = () => {
       const norm = normalizeAnswer(text);
       const results = words.map((w) => ({ ...w, used: norm.includes(normalizeAnswer(w.word)) }));
       setChecked(results);
-      recordSpellPairs(langId, LangCalc.spell.nearIn(words.map((w) => w.word), text));
-      results.forEach((r) => {
-        if (r.used) recordSrs(r.key, 3);
+      const pairs = LangCalc.spell.nearIn(words.map((w) => w.word), text).filter((p) => !spelled.current.has(p.word + "|" + p.typed));
+      pairs.forEach((p) => spelled.current.add(p.word + "|" + p.typed));
+      recordSpellPairs(langId, pairs);
+      const fresh = results.filter((r) => r.used && !rewarded.current.has(r.key));
+      fresh.forEach((r) => {
+        rewarded.current.add(r.key);
+        recordSrs(r.key, 3);
       });
-      const usedCount = results.filter((r) => r.used).length;
-      if (usedCount > 0) awardXp(usedCount * 5);
+      if (fresh.length) awardXp(fresh.length * 5);
+    };
+    const newWords = () => {
+      const due = dueWord(langId, srs);
+      let pool = due.filter((w) => !seen.current.has(w.key));
+      if (!pool.length) {
+        seen.current = new Set(words.map((w) => w.key));
+        pool = due.filter((w) => !seen.current.has(w.key));
+      }
+      const picked = (pool.length ? pool : due).slice(0, 5);
+      picked.forEach((w) => seen.current.add(w.key));
+      setWords(picked);
+      setText("");
+      setChecked(null);
+      setAiFeedback("");
+      setAiStatus("");
+      setRound((r) => r + 1);
     };
     const checkWithAi = () => {
       if (isIOS() && !cloudChatOn()) {
@@ -3099,30 +2808,10 @@
         ]
       });
     };
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-1" }, tx("\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32{l} \u0E42\u0E14\u0E22\u0E43\u0E0A\u0E49\u0E04\u0E33\u0E40\u0E2B\u0E25\u0E48\u0E32\u0E19\u0E35\u0E49\u0E43\u0E2B\u0E49\u0E44\u0E14\u0E49\u0E21\u0E32\u0E01\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 my-3" }, words.map((w) => {
+    return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("h3", { className: "lp-ask sm" }, tx("\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32{l} \u0E42\u0E14\u0E22\u0E43\u0E0A\u0E49\u0E04\u0E33\u0E40\u0E2B\u0E25\u0E48\u0E32\u0E19\u0E35\u0E49\u0E43\u0E2B\u0E49\u0E44\u0E14\u0E49\u0E21\u0E32\u0E01\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-center gap-2" }, words.map((w) => {
       const used = checked && checked.find((c) => c.key === w.key);
       return /* @__PURE__ */ React.createElement("span", { key: w.key, className: `badge wrap ${used && used.used ? "ok" : "accent"}`, "data-i18n-skip": true }, w.word, " (", w.thai, ")");
-    })), /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("type"),
-        title: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-label": tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-pressed": inputMode === "type"
-      },
-      /* @__PURE__ */ React.createElement(KeyboardIcon, null)
-    ), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("write"),
-        title: tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-label": tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-pressed": inputMode === "write"
-      },
-      /* @__PURE__ */ React.createElement(PencilSmallIcon, null)
-    )), inputMode === "type" ? /* @__PURE__ */ React.createElement(
+    })), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "newWords", onClick: newWords, disabled: aiStatus === "loading", className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(ShuffleIcon, null), " ", tx("\u0E40\u0E2D\u0E32\u0E04\u0E33\u0E0A\u0E38\u0E14\u0E43\u0E2B\u0E21\u0E48"))), /* @__PURE__ */ React.createElement(HandInput, { key: round, langId, value: text, onChange: setText, doneMsg: "\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E2A\u0E48\u0E07\u0E15\u0E23\u0E27\u0E08" }, /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: text,
@@ -3131,7 +2820,7 @@
         placeholder: tx("\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32{l}\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48...", { l: langTitle(langId) }),
         className: "textarea w-full resize-y"
       }
-    ) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HandwritingCanvas, { onReady: setCanvasEl, height: 200 }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: runOcr, "data-k": "runOcr", className: "btn ghost sm" }, tx("\u2728 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), ocrStatus && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, txs(ocrStatus))), text && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14:"), ' "', /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, text), '"')), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mt-3" }, /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mt-3" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         "data-k": "checkUsage",
@@ -3149,41 +2838,16 @@
         className: "btn"
       },
       aiStatus === "loading" ? tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08...") : tx("\u0E15\u0E23\u0E27\u0E08\u0E44\u0E27\u0E22\u0E32\u0E01\u0E23\u0E13\u0E4C\u0E14\u0E49\u0E27\u0E22 AI")
-    )), checked && /* @__PURE__ */ React.createElement("p", { className: "text-sm mt-3 font-semibold text-gray-700" }, tx("\u0E43\u0E0A\u0E49\u0E04\u0E33\u0E04\u0E23\u0E1A {a}/{b} \u0E04\u0E33", { a: checked.filter((c) => c.used).length, b: checked.length }), " ", checked.every((c) => c.used) ? tx("\u{1F389} \u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E04\u0E33!") : ""), aiFeedback && /* @__PURE__ */ React.createElement("div", { className: "mt-3 p-4 rounded-xl bg-gray-50 border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(aiFeedback)));
+    )), checked && /* @__PURE__ */ React.createElement("p", { className: "text-sm mt-3 font-semibold text-gray-700" }, tx("\u0E43\u0E0A\u0E49\u0E04\u0E33\u0E04\u0E23\u0E1A {a}/{b} \u0E04\u0E33", { a: checked.filter((c) => c.used).length, b: checked.length }), " ", checked.every((c) => c.used) ? tx("\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E04\u0E33!") : ""), aiFeedback && /* @__PURE__ */ React.createElement("div", { className: "mt-3 p-4 rounded-xl bg-gray-50 border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(aiFeedback)));
   }
   function SrsDictationPanel({ langId, lang, srs, recordSrs, awardXp }) {
-    const words = useMemo(() => dueVocab(langId, srs), [langId, srs]);
+    const [words, setWords] = useState(() => dueWord(langId, srs));
     const [qIdx, setQIdx] = useState(0);
     const [typed, setTyped] = useState("");
     const [result, setResult] = useState(null);
-    const [inputMode, setInputMode] = useState("type");
-    const [canvasEl, setCanvasEl] = useState(null);
-    const [ocrStatus, setOcrStatus] = useState("");
-    useEffect(() => {
-      setQIdx(0);
-      setTyped("");
-      setResult(null);
-      setInputMode("type");
-      setOcrStatus("");
-    }, [langId]);
+    const [round, setRound] = useState(0);
     if (!words.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E2B\u0E49\u0E17\u0E27\u0E19\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49"));
-    const item = words[qIdx % words.length];
-    const runOcr = () => {
-      if (!canvasEl) return;
-      if (!window.Tesseract) {
-        setOcrStatus("\u274C \u0E42\u0E2B\u0E25\u0E14 Tesseract.js \u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48");
-        return;
-      }
-      setOcrStatus("\u23F3 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...");
-      (window.TanotFileReader ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE }) : window.Tesseract.recognize(canvasEl, "eng+tha").then((r) => (r.data.text || "").trim())).then((r) => {
-        const t = (r || "").trim();
-        if (t) {
-          setTyped((prev) => (prev ? prev + " " : "") + t);
-          setInputMode("type");
-          setOcrStatus("\u2705 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E01\u0E14\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A");
-        } else setOcrStatus("\u26A0\uFE0F \u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
-      }).catch((e) => setOcrStatus(["\u274C \u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}", { m: e && e.message ? e.message : String(e) }]));
-    };
+    const item = words[qIdx];
     const check = () => {
       const grade = gradeAnswer(typed, item.word);
       setResult(grade);
@@ -3193,44 +2857,16 @@
       else if (grade === "almost") awardXp(8);
     };
     const next = () => {
-      setQIdx((i) => i + 1);
+      if (qIdx + 1 < words.length) setQIdx(qIdx + 1);
+      else {
+        setWords(dueWord(langId, srs));
+        setQIdx(0);
+      }
       setTyped("");
       setResult(null);
-      setInputMode("type");
-      setOcrStatus("");
+      setRound((r) => r + 1);
     };
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-2" }, tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l} \u0E15\u0E32\u0E21\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19:", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "mb-4" }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        onClick: () => speak(item.word, lang.code),
-        className: "btn"
-      },
-      /* @__PURE__ */ React.createElement(Volume2, null),
-      " ",
-      tx("\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)")
-    )), /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("type"),
-        disabled: !!result,
-        title: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-label": tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-pressed": inputMode === "type"
-      },
-      /* @__PURE__ */ React.createElement(KeyboardIcon, null)
-    ), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("write"),
-        disabled: !!result,
-        title: tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-label": tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-pressed": inputMode === "write"
-      },
-      /* @__PURE__ */ React.createElement(PencilSmallIcon, null)
-    )), inputMode === "type" ? /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l} \u0E15\u0E32\u0E21\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19:", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { onClick: () => speak(item.word, lang.code), className: "btn icon lp-hear", "aria-label": tx("\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: item.word, code: lang.code }))), /* @__PURE__ */ React.createElement(HandInput, { key: round, langId, value: typed, onChange: setTyped, disabled: !!result, doneMsg: "\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E01\u0E14\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         "data-k": "dictInput",
@@ -3239,9 +2875,12 @@
         onKeyDown: (e) => e.key === "Enter" && !result && check(),
         disabled: !!result,
         placeholder: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19..."),
+        autoCapitalize: "off",
+        autoCorrect: "off",
+        spellCheck: false,
         className: "input w-full"
       }
-    ) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HandwritingCanvas, { onReady: setCanvasEl, height: 200 }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: runOcr, "data-k": "runOcr", className: "btn ghost sm" }, tx("\u2728 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), ocrStatus && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, txs(ocrStatus))), typed && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14:"), ' "', /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, typed), '"')), result && /* @__PURE__ */ React.createElement("div", { className: `mt-4 p-4 rounded-xl border ${result === "correct" ? "bg-green-50 border-green-100" : result === "almost" ? "bg-amber-50 border-amber-100" : "bg-red-50 border-red-100"}` }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700" }, tx("\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E04\u0E37\u0E2D"), " ", /* @__PURE__ */ React.createElement("strong", { "data-i18n-skip": true }, item.word), " (", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, item.thai), ")"), result !== "correct" && /* @__PURE__ */ React.createElement(SpellDiff, { typed, correct: item.word })), !result ? /* @__PURE__ */ React.createElement(
+    )), result && /* @__PURE__ */ React.createElement("div", { className: `mt-4 p-4 rounded-xl border ${result === "correct" ? "bg-green-50 border-green-100" : result === "almost" ? "bg-amber-50 border-amber-100" : "bg-red-50 border-red-100"}` }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700" }, tx("\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E04\u0E37\u0E2D"), " ", /* @__PURE__ */ React.createElement("strong", { "data-i18n-skip": true }, item.word), " (", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, item.thai), ")"), result !== "correct" && /* @__PURE__ */ React.createElement(SpellDiff, { typed, correct: item.word })), !result ? /* @__PURE__ */ React.createElement(
       "button",
       {
         "data-k": "dictCheck",
@@ -3257,29 +2896,11 @@
     const [qIdx, setQIdx] = useState(() => Math.floor(Math.random() * allPhrases.length));
     const [typed, setTyped] = useState("");
     const [heuristicResult, setHeuristicResult] = useState(null);
+    const [round, setRound] = useState(0);
     const [aiFeedback, setAiFeedback] = useState("");
     const [aiStatus, setAiStatus] = useState("");
     const [aiVerdict, setAiVerdict] = useState(null);
-    const [inputMode, setInputMode] = useState("type");
-    const [canvasEl, setCanvasEl] = useState(null);
-    const [ocrStatus, setOcrStatus] = useState("");
     const item = allPhrases[qIdx % allPhrases.length];
-    const runOcr = () => {
-      if (!canvasEl) return;
-      if (!window.Tesseract) {
-        setOcrStatus("\u274C \u0E42\u0E2B\u0E25\u0E14 Tesseract.js \u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48");
-        return;
-      }
-      setOcrStatus("\u23F3 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...");
-      (window.TanotFileReader ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE }) : window.Tesseract.recognize(canvasEl, "eng+tha").then((r) => (r.data.text || "").trim())).then((r) => {
-        const t = (r || "").trim();
-        if (t) {
-          setTyped((prev) => (prev ? prev + " " : "") + t);
-          setInputMode("type");
-          setOcrStatus("\u2705 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E01\u0E14\u0E15\u0E23\u0E27\u0E08");
-        } else setOcrStatus("\u26A0\uFE0F \u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
-      }).catch((e) => setOcrStatus(["\u274C \u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}", { m: e && e.message ? e.message : String(e) }]));
-    };
     const checkHeuristic = () => {
       const grade = gradeAnswer(typed, item.target);
       setHeuristicResult(grade);
@@ -3354,30 +2975,9 @@
       setAiFeedback("");
       setAiStatus("");
       setAiVerdict(null);
-      setInputMode("type");
-      setOcrStatus("");
+      setRound((r) => r + 1);
     };
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-2" }, tx("\u0E41\u0E1B\u0E25\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l}:", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("p", { className: "text-xl font-bold text-gray-900 mb-4", "data-i18n-skip": true }, item.thai), /* @__PURE__ */ React.createElement("div", { className: "segmented mb-2" }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("type"),
-        title: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-label": tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C"),
-        "aria-pressed": inputMode === "type"
-      },
-      /* @__PURE__ */ React.createElement(KeyboardIcon, null)
-    ), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        onClick: () => setInputMode("write"),
-        title: tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-label": tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D"),
-        "aria-pressed": inputMode === "write"
-      },
-      /* @__PURE__ */ React.createElement(PencilSmallIcon, null)
-    )), inputMode === "type" ? /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("h3", { className: "lp-read" }, tx("\u0E41\u0E1B\u0E25\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l}:", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("p", { className: "lp-ask", "data-i18n-skip": true }, item.thai)), /* @__PURE__ */ React.createElement(HandInput, { key: langId + round, langId, value: typed, onChange: setTyped, doneMsg: "\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E04\u0E27\u0E32\u0E21\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E01\u0E14\u0E15\u0E23\u0E27\u0E08" }, /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: typed,
@@ -3386,7 +2986,7 @@
         placeholder: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E41\u0E1B\u0E25\u0E20\u0E32\u0E29\u0E32{l}...", { l: langTitle(langId) }),
         className: "textarea w-full resize-y"
       }
-    ) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(HandwritingCanvas, { onReady: setCanvasEl, height: 200 }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: runOcr, "data-k": "runOcr", className: "btn ghost sm" }, tx("\u2728 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), ocrStatus && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, txs(ocrStatus))), typed && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mt-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14:"), ' "', /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, typed), '"')), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mt-3" }, /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mt-3" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         "data-k": "quick",
@@ -3404,7 +3004,7 @@
         className: "btn"
       },
       aiStatus === "loading" ? tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08...") : tx("\u0E15\u0E23\u0E27\u0E08\u0E14\u0E49\u0E27\u0E22 AI (\u0E41\u0E21\u0E48\u0E19\u0E01\u0E27\u0E48\u0E32)")
-    ), /* @__PURE__ */ React.createElement("button", { "data-k": "skip", onClick: next, className: "btn ghost" }, tx("\u0E02\u0E49\u0E32\u0E21/\u0E02\u0E49\u0E2D\u0E43\u0E2B\u0E21\u0E48"))), heuristicResult && /* @__PURE__ */ React.createElement("p", { className: `text-sm mt-3 font-semibold ${heuristicResult === "correct" ? "text-ok-ink" : heuristicResult === "almost" ? "text-warn-ink" : "text-err-ink"}` }, heuristicResult === "correct" ? tx("\u2705 \u0E15\u0E23\u0E07\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E2D\u0E49\u0E32\u0E07\u0E2D\u0E34\u0E07 (+10 XP)") : heuristicResult === "almost" ? tx("\u{1F7E1} \u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07") : tx("\u274C \u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E2D\u0E49\u0E32\u0E07\u0E2D\u0E34\u0E07"), /* @__PURE__ */ React.createElement("span", { className: "block text-gray-500 font-normal mt-1" }, tx("\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E04\u0E33\u0E41\u0E1B\u0E25:"), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, item.target))), aiFeedback && /* @__PURE__ */ React.createElement("div", { className: `mt-3 p-4 rounded-xl border text-sm whitespace-pre-wrap leading-relaxed ${aiVerdict === "correct" ? "bg-green-50 border-green-100 text-ok-ink" : aiVerdict === "wrong" ? "bg-red-50 border-red-100 text-err-ink" : "bg-gray-50 border-gray-100 text-gray-700"}`, "data-i18n-skip": true }, txs(aiFeedback)));
+    ), /* @__PURE__ */ React.createElement("button", { "data-k": "skip", onClick: next, className: "btn ghost" }, tx("\u0E02\u0E49\u0E32\u0E21/\u0E02\u0E49\u0E2D\u0E43\u0E2B\u0E21\u0E48"))), heuristicResult && /* @__PURE__ */ React.createElement("p", { className: `text-sm mt-3 font-semibold ${heuristicResult === "correct" ? "text-ok-ink" : heuristicResult === "almost" ? "text-warn-ink" : "text-err-ink"}` }, heuristicResult === "correct" ? tx("\u0E15\u0E23\u0E07\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E2D\u0E49\u0E32\u0E07\u0E2D\u0E34\u0E07 (+10 XP)") : heuristicResult === "almost" ? tx("\u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07") : tx("\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E2D\u0E49\u0E32\u0E07\u0E2D\u0E34\u0E07"), /* @__PURE__ */ React.createElement("span", { className: "block text-gray-500 font-normal mt-1" }, tx("\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E04\u0E33\u0E41\u0E1B\u0E25:"), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, item.target))), aiFeedback && /* @__PURE__ */ React.createElement("div", { className: `mt-3 p-4 rounded-xl border text-sm whitespace-pre-wrap leading-relaxed ${aiVerdict === "correct" ? "bg-green-50 border-green-100 text-ok-ink" : aiVerdict === "wrong" ? "bg-red-50 border-red-100 text-err-ink" : "bg-gray-50 border-gray-100 text-gray-700"}`, "data-i18n-skip": true }, txs(aiFeedback)));
   }
   const SPELL_KIND_LABEL = {
     "suffix": "\u0E17\u0E49\u0E32\u0E22\u0E04\u0E33 (tion/sion, able/ible\u2026)",
@@ -3443,7 +3043,7 @@
     if (done) {
       return /* @__PURE__ */ React.createElement("div", { className: "text-center py-4", "data-k": "spell-done" }, /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 mb-3" }, tx("\u0E1D\u0E36\u0E01\u0E04\u0E23\u0E1A {n} \u0E04\u0E33\u0E41\u0E25\u0E49\u0E27", { n: words.length })), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "spell-back", onClick: onClose, className: "btn primary" }, tx("\u0E01\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E2A\u0E21\u0E38\u0E14\u0E04\u0E33")));
     }
-    return /* @__PURE__ */ React.createElement("div", { "data-k": "spell-drill" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-3 flex-wrap" }, /* @__PURE__ */ React.createElement("span", { className: "badge accent" }, tx(SPELL_KIND_LABEL[group.kind])), /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, i + 1, " / ", words.length)), /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "spell-hear", onClick: () => speak(item.word, lang.code), className: "btn" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)"))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { "data-k": "spell-drill" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-3 flex-wrap" }, /* @__PURE__ */ React.createElement("span", { className: "badge accent" }, tx(SPELL_KIND_LABEL[group.kind])), /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, i + 1, " / ", words.length)), /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "spell-hear", onClick: () => speak(item.word, lang.code), className: "btn" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)")), /* @__PURE__ */ React.createElement(SaySlow, { text: item.word, code: lang.code }))), /* @__PURE__ */ React.createElement(
       "input",
       {
         "data-k": "spell-input",
@@ -3486,21 +3086,30 @@
     if (!groups.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400", "data-k": "spell-empty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14"));
     return /* @__PURE__ */ React.createElement("div", { className: "space-y-5", "data-k": "spell-book" }, groups.map((g) => /* @__PURE__ */ React.createElement("section", { key: g.kind, "data-k": "spell-group", "data-kind": g.kind }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-2" }, /* @__PURE__ */ React.createElement("h3", { className: "text-base font-semibold text-gray-800" }, tx(SPELL_KIND_LABEL[g.kind]), " ", /* @__PURE__ */ React.createElement("span", { className: "badge", "data-k": "spell-count" }, tx("{w} \u0E04\u0E33 \xB7 {n} \u0E04\u0E23\u0E31\u0E49\u0E07", { w: g.n, n: g.total }))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "spell-drill-btn", onClick: () => setDrill(g.kind), className: "btn primary sm" }, tx("\u0E1D\u0E36\u0E01\u0E01\u0E25\u0E38\u0E48\u0E21\u0E19\u0E35\u0E49"))), /* @__PURE__ */ React.createElement("ul", { className: "list plain", "data-i18n-skip": true }, g.words.map((e) => /* @__PURE__ */ React.createElement("li", { key: e.lang + e.word, className: "list-row", "data-k": "spell-word" }, /* @__PURE__ */ React.createElement("span", { className: "flex-1 min-w-0 truncate font-mono" }, e.word), /* @__PURE__ */ React.createElement("span", { className: "badge" }, e.count, "\xD7"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "spell-del", onClick: () => remove(LangCalc.spell.keyOf(e.lang, e.word)), className: "btn ghost icon sm", "aria-label": tx("\u0E25\u0E1A") }, "\u2715")))))));
   }
-  function WritingView({ langId, setLangId, xp, setXp, srs, setSrs, writing, setWriting, dueCounts, startSub, onSub }) {
+  const HISTORY_MODE_LABEL = { compose: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", srsCompose: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", translate: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32" };
+  function WritingHistoryPanel({ langId, writing }) {
+    const list = (Array.isArray(writing) ? writing : []).filter((r) => r && r.langId === langId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    return /* @__PURE__ */ React.createElement("div", null, list.map((r, i) => {
+      const text = String(r.userText || "");
+      const ask = (String(r.prompt || "").match(/^(?:ประโยคไทยต้นฉบับ: (.*)|คำที่ต้องใช้: (.*?)\. ประโยคของฉัน:)/) || []).slice(1).find(Boolean);
+      return /* @__PURE__ */ React.createElement("details", { key: r.id || i, className: "lp-fold", "data-k": "history-item" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "block truncate", "data-i18n-skip": true }, text || "\u2014"), /* @__PURE__ */ React.createElement("span", { className: "block text-sm text-gray-500" }, tx(HISTORY_MODE_LABEL[r.subMode] || "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19"), r.createdAt ? " \xB7 " + fmtDateTime(r.createdAt) : "")), (r.grade === "correct" || r.grade === "wrong") && /* @__PURE__ */ React.createElement("span", { className: `badge ${r.grade === "correct" ? "ok" : "err"}` }, tx(r.grade === "correct" ? "\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07" : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2", "data-i18n-skip": true }, ask && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500" }, ask), /* @__PURE__ */ React.createElement("p", { className: "text-gray-800 whitespace-pre-wrap break-words", "data-k": "history-text" }, text), r.feedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-gray-50 border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap break-words leading-relaxed", "data-k": "history-feedback" }, String(r.feedback))));
+    }));
+  }
+  function WritingView({ langId, setLangId, xp, setXp, srs, setSrs, writing, setWriting, startSub, onSub }) {
     const lang = LANGS[langId];
     const hasScript = langId === "lang-cn" || langId === "lang-jp" || langId === "lang-kr" || langId === "lang-en" || langId === "lang-yue" || langId === "lang-de" || langId === "lang-fr" || langId === "lang-it" || langId === "lang-es" || langId === "lang-pt" || langId === "lang-ru" || langId === "lang-in" || langId === "lang-ar" || langId === "lang-vn" || langId === "lang-my" || langId === "lang-mm" || langId === "lang-kh" || langId === "lang-la";
+    const hasHistory = (Array.isArray(writing) ? writing : []).some((r) => r && r.langId === langId);
     const SUB_MODES = [
       ...hasScript ? [{ key: "script", label: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", Icon: BrushIcon, srsBased: true }] : [],
       { key: "compose", label: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", Icon: PenToolIcon },
       { key: "srsCompose", label: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", Icon: ShuffleIcon, srsBased: true },
       { key: "dictation", label: "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19", Icon: EarIcon, srsBased: true },
       { key: "translate", label: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32", Icon: LanguagesSmallIcon },
-      ...LangCalc.spell.eligible(langId) ? [{ key: "spell", label: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14", Icon: SpellIcon }] : []
+      ...LangCalc.spell.eligible(langId) ? [{ key: "spell", label: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14", Icon: SpellIcon }] : [],
+      ...hasHistory ? [{ key: "history", label: "\u0E07\u0E32\u0E19\u0E40\u0E02\u0E35\u0E22\u0E19\u0E17\u0E35\u0E48\u0E1C\u0E48\u0E32\u0E19\u0E21\u0E32" }] : []
     ];
-    const langDue = dueCounts && dueCounts[langId] || 0;
     const [subMode, setSubMode] = useState(startSub || (hasScript ? "script" : "compose"));
     useSubReport(onSub, subMode);
-    const [langPickerOpen, setLangPickerOpen] = useState(false);
     const [modeNotice, setModeNotice] = useState(null);
     useEffect(() => {
       if (subMode === "script" && !hasScript) {
@@ -3511,6 +3120,9 @@
     useEffect(() => {
       if (subMode === "spell" && !LangCalc.spell.eligible(langId)) setSubMode("compose");
     }, [langId]);
+    useEffect(() => {
+      if (subMode === "history" && !hasHistory) setSubMode("compose");
+    }, [langId, hasHistory]);
     useEffect(() => {
       if (!modeNotice) return;
       const t = setTimeout(() => setModeNotice(null), 6e3);
@@ -3523,31 +3135,7 @@
       createdAt: Date.now(),
       ...rec
     }]));
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto p-4 sm:p-6 space-y-5" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500 font-semibold shrink-0" }, tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19:")), /* @__PURE__ */ React.createElement("span", { className: "badge accent truncate" }, langTitle(langId))), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        "data-k": "pickLang",
-        onClick: () => setLangPickerOpen((o) => !o),
-        className: "btn sm shrink-0"
-      },
-      langPickerOpen ? tx("\u0E1B\u0E34\u0E14") : tx("\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E20\u0E32\u0E29\u0E32")
-    )), langPickerOpen && /* @__PURE__ */ React.createElement("div", { className: "card flex flex-wrap gap-2 mt-3 p-3" }, LANG_IDS.map((id) => /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        key: id,
-        "data-k": "pickLangItem",
-        "data-lang": id,
-        onClick: () => {
-          setLangId(id);
-          setLangPickerOpen(false);
-        },
-        className: "chip relative",
-        "aria-pressed": langId === id
-      },
-      langTitle(id),
-      dueCounts && dueCounts[id] > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge err" }, dueCounts[id] > 9 ? "9+" : dueCounts[id])
-    )))), modeNotice && /* @__PURE__ */ React.createElement("div", { className: "callout warn flex items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", null, "\u2139\uFE0F ", tx(modeNotice[0], { l: langTitle(modeNotice[1].id) })), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "noticeClose", onClick: () => setModeNotice(null), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1B\u0E34\u0E14") }, "\u2715")), /* @__PURE__ */ React.createElement("div", { className: "segmented flex-wrap" }, SUB_MODES.map((m) => /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto p-4 sm:p-6 space-y-5" }, modeNotice && /* @__PURE__ */ React.createElement("div", { className: "callout warn flex items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", null, tx(modeNotice[0], { l: langTitle(modeNotice[1].id) })), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "noticeClose", onClick: () => setModeNotice(null), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1B\u0E34\u0E14") }, "\u2715")), /* @__PURE__ */ React.createElement(HeadModes, { name: (SUB_MODES.find((m) => m.key === subMode) || {}).label }, SUB_MODES.map((m) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: m.key,
@@ -3555,11 +3143,8 @@
         onClick: () => setSubMode(m.key),
         "aria-pressed": subMode === m.key
       },
-      /* @__PURE__ */ React.createElement(m.Icon, null),
-      " ",
-      tx(m.label),
-      m.srsBased && langDue > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge err" }, langDue > 99 ? "99+" : langDue)
-    ))), /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-6" }, subMode === "script" && hasScript && (langId === "lang-kr" || langId === "lang-en" || langId === "lang-de" || langId === "lang-fr" || langId === "lang-it" || langId === "lang-es" || langId === "lang-pt" || langId === "lang-ru" || langId === "lang-in" || langId === "lang-ar" || langId === "lang-vn" || langId === "lang-my" || langId === "lang-mm" || langId === "lang-kh" || langId === "lang-la" ? /* @__PURE__ */ React.createElement(LetterPanel, { srs, recordSrs, awardXp, langId }) : /* @__PURE__ */ React.createElement(ScriptPanel, { srs, recordSrs, awardXp, langId })), subMode === "compose" && /* @__PURE__ */ React.createElement(ComposePanel, { langId, lang, awardXp, addWritingRecord }), subMode === "srsCompose" && /* @__PURE__ */ React.createElement(SrsComposePanel, { langId, lang, srs, recordSrs, awardXp, addWritingRecord }), subMode === "dictation" && /* @__PURE__ */ React.createElement(SrsDictationPanel, { langId, lang, srs, recordSrs, awardXp }), subMode === "translate" && /* @__PURE__ */ React.createElement(TranslatePanel, { langId, lang, awardXp, addWritingRecord }), subMode === "spell" && /* @__PURE__ */ React.createElement(SpellBookPanel, { langId, lang, awardXp }))));
+      tx(m.label)
+    ))), /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-6" }, subMode === "script" && hasScript && (langId === "lang-kr" || langId === "lang-en" || langId === "lang-de" || langId === "lang-fr" || langId === "lang-it" || langId === "lang-es" || langId === "lang-pt" || langId === "lang-ru" || langId === "lang-in" || langId === "lang-ar" || langId === "lang-vn" || langId === "lang-my" || langId === "lang-mm" || langId === "lang-kh" || langId === "lang-la" ? /* @__PURE__ */ React.createElement(LetterPanel, { srs, recordSrs, awardXp, langId }) : /* @__PURE__ */ React.createElement(ScriptPanel, { srs, recordSrs, awardXp, langId })), subMode === "compose" && /* @__PURE__ */ React.createElement(ComposePanel, { langId, lang, awardXp, addWritingRecord }), subMode === "srsCompose" && /* @__PURE__ */ React.createElement(SrsComposePanel, { key: langId, langId, lang, srs, recordSrs, awardXp, addWritingRecord }), subMode === "dictation" && /* @__PURE__ */ React.createElement(SrsDictationPanel, { key: langId, langId, lang, srs, recordSrs, awardXp }), subMode === "translate" && /* @__PURE__ */ React.createElement(TranslatePanel, { langId, lang, awardXp, addWritingRecord }), subMode === "spell" && /* @__PURE__ */ React.createElement(SpellBookPanel, { langId, lang, awardXp }), subMode === "history" && /* @__PURE__ */ React.createElement(WritingHistoryPanel, { langId, writing }))));
   }
   const BCT_VOCAB = [
     { word: "\u4F1A\u8BAE", pinyin: "hu\xECy\xEC", thai: "\u0E01\u0E32\u0E23\u0E1B\u0E23\u0E30\u0E0A\u0E38\u0E21" },
@@ -3656,9 +3241,9 @@
         level,
         passPct: 60,
         sections: [
-          { key: "listening", title: "\u0E1F\u0E31\u0E07 (\u542C\u529B)", icon: "\u{1F3A7}", questions: [...genTf(pool, 15, "listen-tf"), ...genMcFromWord(pool, 15, "listen-mc")] },
-          { key: "reading", title: "\u0E2D\u0E48\u0E32\u0E19 (\u9605\u8BFB)", icon: "\u{1F4D6}", questions: [...genMcFromWord(pool, 15, "read-mc"), ...genMcReverse(pool, 15)] },
-          { key: "writing", title: "\u0E40\u0E02\u0E35\u0E22\u0E19 (\u4E66\u5199)", icon: "\u270D\uFE0F", questions: genBctWriteOrder(10) }
+          { key: "listening", title: "\u0E1F\u0E31\u0E07 (\u542C\u529B)", questions: [...genTf(pool, 15, "listen-tf"), ...genMcFromWord(pool, 15, "listen-mc")] },
+          { key: "reading", title: "\u0E2D\u0E48\u0E32\u0E19 (\u9605\u8BFB)", questions: [...genMcFromWord(pool, 15, "read-mc"), ...genMcReverse(pool, 15)] },
+          { key: "writing", title: "\u0E40\u0E02\u0E35\u0E22\u0E19 (\u4E66\u5199)", questions: genBctWriteOrder(10) }
         ]
       };
     }
@@ -3667,9 +3252,9 @@
       level,
       passPct: 60,
       sections: [
-        { key: "listening", title: "\u0E1F\u0E31\u0E07 (\u542C\u529B)", icon: "\u{1F3A7}", questions: [...genTf(pool, 20, "listen-tf"), ...genMcFromWord(pool, 30, "listen-mc")] },
-        { key: "reading", title: "\u0E2D\u0E48\u0E32\u0E19 (\u9605\u8BFB)", icon: "\u{1F4D6}", questions: [...genMcFromWord(pool, 20, "read-mc"), ...genMcReverse(pool, 20)] },
-        { key: "writing", title: "\u0E40\u0E02\u0E35\u0E22\u0E19 (\u4E66\u5199)", icon: "\u270D\uFE0F", questions: genBctWriteEssay(2) }
+        { key: "listening", title: "\u0E1F\u0E31\u0E07 (\u542C\u529B)", questions: [...genTf(pool, 20, "listen-tf"), ...genMcFromWord(pool, 30, "listen-mc")] },
+        { key: "reading", title: "\u0E2D\u0E48\u0E32\u0E19 (\u9605\u8BFB)", questions: [...genMcFromWord(pool, 20, "read-mc"), ...genMcReverse(pool, 20)] },
+        { key: "writing", title: "\u0E40\u0E02\u0E35\u0E22\u0E19 (\u4E66\u5199)", questions: genBctWriteEssay(2) }
       ]
     };
   }
@@ -3703,16 +3288,16 @@
       );
     }));
   }
-  function ToeicPhotoIllustration({ id }) {
-    const picMap = usePics();
-    const gen = LP_PICS && LP_PICS.enabled() ? LangCalc.pics.photoPic(picMap, id) : "";
-    return gen ? /* @__PURE__ */ React.createElement("img", { "data-k": "toeic-pic", src: gen, alt: "", className: "w-full h-40 sm:h-52 object-contain", draggable: "false" }) : /* @__PURE__ */ React.createElement(
+  function ToeicPhoto({ id }) {
+    return /* @__PURE__ */ React.createElement(
       "img",
       {
-        "data-k": "toeic-pic-fallback",
-        src: `./images/toeic/${id}.svg`,
-        alt: "",
-        className: "w-full h-40 sm:h-52 object-contain",
+        "data-k": "toeic-pic",
+        src: `./images/toeic/${id}.webp`,
+        alt: tx("\u0E20\u0E32\u0E1E\u0E42\u0E08\u0E17\u0E22\u0E4C"),
+        width: "1200",
+        height: "800",
+        className: "block w-full h-auto max-w-xl mx-auto rounded-lg",
         draggable: "false"
       }
     );
@@ -3769,7 +3354,7 @@
       return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-4" }, tx("\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A HSK/BCT \u0E23\u0E2D\u0E07\u0E23\u0E31\u0E1A\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E20\u0E32\u0E29\u0E32\u0E08\u0E35\u0E19\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-cn"), className: "btn primary" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E08\u0E35\u0E19"))));
     }
     if (!examType) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-bold text-gray-800 mb-1" }, tx("\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E20\u0E32\u0E29\u0E32\u0E08\u0E35\u0E19 (\u0E08\u0E33\u0E25\u0E2D\u0E07)")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mb-5" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E1B\u0E23\u0E30\u0E40\u0E20\u0E17\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E01\u0E48\u0E2D\u0E19:")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("button", { onClick: () => setExamType("hsk"), "data-k": "examType", className: "stat-card" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-bold text-brandStrong mb-1" }, "HSK")), /* @__PURE__ */ React.createElement("button", { onClick: () => setExamType("bct"), "data-k": "examType", className: "stat-card" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-bold text-brandStrong mb-1" }, "BCT")))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-bold text-gray-800 mb-1" }, tx("\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E20\u0E32\u0E29\u0E32\u0E08\u0E35\u0E19 (\u0E08\u0E33\u0E25\u0E2D\u0E07)")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("button", { onClick: () => setExamType("hsk"), "data-k": "examType", className: "stat-card" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-bold text-brandStrong mb-1" }, "HSK")), /* @__PURE__ */ React.createElement("button", { onClick: () => setExamType("bct"), "data-k": "examType", className: "stat-card" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-bold text-brandStrong mb-1" }, "BCT")))));
     }
     if (!level || !exam) {
       const hskLevels = [
@@ -3808,11 +3393,11 @@
       const totalCorrect = sectionResults.reduce((s, r) => s + r.correct, 0);
       const totalQ = sectionResults.reduce((s, r) => s + r.total, 0);
       const pct = totalQ ? Math.round(totalCorrect / totalQ * 100) : 0;
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-bold text-gray-800 mb-2" }, tx("\u0E1C\u0E25\u0E2A\u0E2D\u0E1A {l}", { l: examLabel })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl font-bold text-brandStrong my-4" }, totalCorrect, "/", totalQ), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-4" }, pct >= exam.passPct ? tx("{pct}% \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 \u2014 \u0E1C\u0E48\u0E32\u0E19\u0E40\u0E01\u0E13\u0E11\u0E4C\u0E17\u0E32\u0E07\u0E01\u0E32\u0E23 (\u2265{p}%) \u{1F389}", { pct, p: exam.passPct }) : tx("{pct}% \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 \u2014 \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E36\u0E07\u0E40\u0E01\u0E13\u0E11\u0E4C\u0E17\u0E32\u0E07\u0E01\u0E32\u0E23 ({p}%) \u0E25\u0E2D\u0E07\u0E1D\u0E36\u0E01\u0E40\u0E1E\u0E34\u0E48\u0E21", { pct, p: exam.passPct })), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 gap-2 mb-5" }, sectionResults.map((r) => /* @__PURE__ */ React.createElement("div", { key: r.key, className: "bg-white rounded-xl border border-gray-200 p-3" }, /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-500" }, secTitle(r.title)), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-bold text-gray-800" }, r.correct, "/", r.total)))), allWrong.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "text-left bg-white rounded-xl border border-gray-200 p-4 mb-4 max-h-72 overflow-y-auto" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-700 mb-2 sticky top-0 bg-white" }, tx("\u0E02\u0E49\u0E2D\u0E17\u0E35\u0E48\u0E15\u0E2D\u0E1A\u0E1C\u0E34\u0E14 ({n}):", { n: allWrong.length })), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, allWrong.map((w, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "text-sm text-gray-600 flex justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, txs(w.left)), /* @__PURE__ */ React.createElement("span", { className: "text-gray-800 font-semibold text-right", "data-i18n-skip": true }, txs(w.right)))))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 justify-center flex-wrap" }, /* @__PURE__ */ React.createElement("button", { onClick: restart, "data-k": "restart", className: "btn primary" }, tx("\u0E2A\u0E2D\u0E1A\u0E43\u0E2B\u0E21\u0E48\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E14\u0E34\u0E21")), /* @__PURE__ */ React.createElement("button", { onClick: backToLevels, "data-k": "backLevels", className: "btn" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E43\u0E2B\u0E21\u0E48")), /* @__PURE__ */ React.createElement("button", { onClick: backToType, className: "btn" }, tx("\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E40\u0E1B\u0E47\u0E19 {x}", { x: examType === "bct" ? "HSK" : "BCT" })))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-bold text-gray-800 mb-2" }, tx("\u0E1C\u0E25\u0E2A\u0E2D\u0E1A {l}", { l: examLabel })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl font-bold text-brandStrong my-4" }, totalCorrect, "/", totalQ), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-4" }, pct >= exam.passPct ? tx("{pct}% \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 \u2014 \u0E1C\u0E48\u0E32\u0E19\u0E40\u0E01\u0E13\u0E11\u0E4C\u0E17\u0E32\u0E07\u0E01\u0E32\u0E23 (\u2265{p}%)", { pct, p: exam.passPct }) : tx("{pct}% \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 \u2014 \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E36\u0E07\u0E40\u0E01\u0E13\u0E11\u0E4C\u0E17\u0E32\u0E07\u0E01\u0E32\u0E23 ({p}%) \u0E25\u0E2D\u0E07\u0E1D\u0E36\u0E01\u0E40\u0E1E\u0E34\u0E48\u0E21", { pct, p: exam.passPct })), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 gap-2 mb-5" }, sectionResults.map((r) => /* @__PURE__ */ React.createElement("div", { key: r.key, className: "bg-white rounded-xl border border-gray-200 p-3" }, /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-500" }, secTitle(r.title)), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-bold text-gray-800" }, r.correct, "/", r.total)))), allWrong.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "text-left bg-white rounded-xl border border-gray-200 p-4 mb-4 max-h-72 overflow-y-auto" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-700 mb-2 sticky top-0 bg-white" }, tx("\u0E02\u0E49\u0E2D\u0E17\u0E35\u0E48\u0E15\u0E2D\u0E1A\u0E1C\u0E34\u0E14 ({n}):", { n: allWrong.length })), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, allWrong.map((w, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "text-sm text-gray-600 flex justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, txs(w.left)), /* @__PURE__ */ React.createElement("span", { className: "text-gray-800 font-semibold text-right", "data-i18n-skip": true }, txs(w.right)))))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 justify-center flex-wrap" }, /* @__PURE__ */ React.createElement("button", { onClick: restart, "data-k": "restart", className: "btn primary" }, tx("\u0E2A\u0E2D\u0E1A\u0E43\u0E2B\u0E21\u0E48\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E14\u0E34\u0E21")), /* @__PURE__ */ React.createElement("button", { onClick: backToLevels, "data-k": "backLevels", className: "btn" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E43\u0E2B\u0E21\u0E48")), /* @__PURE__ */ React.createElement("button", { onClick: backToType, className: "btn" }, tx("\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E40\u0E1B\u0E47\u0E19 {x}", { x: examType === "bct" ? "HSK" : "BCT" })))));
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, examLabel, " \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, examLabel, " \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -3923,7 +3508,7 @@
       setAnswered(true);
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, examLabel, " \xB7 ", progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), (q.type === "listen-tf" || q.type === "listen-mc") && /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E01\u0E14\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E15\u0E2D\u0E1A")), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "zh"), className: "btn" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)"))), q.type === "listen-tf" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-center text-gray-700 mb-4" }, tx("\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E04\u0E37\u0E2D"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-bold", "data-i18n-skip": true }, '"', q.shownThai, '"'), " ", tx("\u0E43\u0E0A\u0E48\u0E2B\u0E23\u0E37\u0E2D\u0E44\u0E21\u0E48?")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, examLabel, " \xB7 ", progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), (q.type === "listen-tf" || q.type === "listen-mc") && /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "zh"), className: "btn icon lp-hear", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)") }, /* @__PURE__ */ React.createElement(Volume2, null))), q.type === "listen-tf" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-center text-gray-700 mb-4" }, tx("\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E04\u0E37\u0E2D"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-bold", "data-i18n-skip": true }, '"', q.shownThai, '"'), " ", tx("\u0E43\u0E0A\u0E48\u0E2B\u0E23\u0E37\u0E2D\u0E44\u0E21\u0E48?")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => pickTf(true),
@@ -3931,7 +3516,7 @@
         "aria-disabled": answered,
         className: `btn lg ${answered ? q.answer === true ? "bg-green-50 text-ok-ink" : userAnswer === true ? "bg-red-50 text-err-ink" : "text-gray-500" : ""}`
       },
-      tx("\u2705 \u0E16\u0E39\u0E01")
+      tx("\u0E16\u0E39\u0E01")
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -3940,7 +3525,7 @@
         "aria-disabled": answered,
         className: `btn lg ${answered ? q.answer === false ? "bg-green-50 text-ok-ink" : userAnswer === false ? "bg-red-50 text-err-ink" : "text-gray-500" : ""}`
       },
-      tx("\u274C \u0E1C\u0E34\u0E14")
+      tx("\u0E1C\u0E34\u0E14")
     ))), q.type === "read-tf" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-4xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-400", "data-i18n-skip": true }, q.pinyin)), /* @__PURE__ */ React.createElement("p", { className: "text-center text-gray-700 mb-4" }, tx("\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E04\u0E37\u0E2D"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-bold", "data-i18n-skip": true }, '"', q.shownThai, '"'), " ", tx("\u0E43\u0E0A\u0E48\u0E2B\u0E23\u0E37\u0E2D\u0E44\u0E21\u0E48?")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" }, /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -3949,7 +3534,7 @@
         "aria-disabled": answered,
         className: `btn lg ${answered ? q.answer === true ? "bg-green-50 text-ok-ink" : userAnswer === true ? "bg-red-50 text-err-ink" : "text-gray-500" : ""}`
       },
-      tx("\u2705 \u0E16\u0E39\u0E01")
+      tx("\u0E16\u0E39\u0E01")
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -3958,7 +3543,7 @@
         "aria-disabled": answered,
         className: `btn lg ${answered ? q.answer === false ? "bg-green-50 text-ok-ink" : userAnswer === false ? "bg-red-50 text-err-ink" : "text-gray-500" : ""}`
       },
-      tx("\u274C \u0E1C\u0E34\u0E14")
+      tx("\u0E1C\u0E34\u0E14")
     ))), q.type === "listen-mc" && /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc }), q.type === "read-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-5xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "zh"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), (q.type === "read-mc-reverse" || q.type === "write-pinyin-char") && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.thai), q.type === "write-pinyin-char" && /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-500" }, tx("\u0E1E\u0E34\u0E19\u0E2D\u0E34\u0E19:"), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, q.pinyin))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23\u0E08\u0E35\u0E19\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-order" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-center text-gray-700 mb-1" }, tx("\u0E40\u0E23\u0E35\u0E22\u0E07\u0E04\u0E33\u0E43\u0E2B\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E17\u0E35\u0E48\u0E41\u0E1B\u0E25\u0E27\u0E48\u0E32:")), /* @__PURE__ */ React.createElement("p", { className: "text-center font-bold text-gray-900 mb-4", "data-i18n-skip": true }, '"', q.thai, '"'), /* @__PURE__ */ React.createElement("div", { className: "min-h-[64px] bg-white rounded-xl border-2 border-dashed border-gray-200 p-3 mb-3 flex flex-wrap gap-2 items-center" }, placedIdx.length === 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs max-sm:text-sm text-gray-300" }, tx("\u0E41\u0E15\u0E30\u0E04\u0E33\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E35\u0E22\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48")), placedIdx.map((idx, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "px-3 py-1.5 rounded-lg bg-brandLight text-brandStrong font-semibold text-sm" }, q.scrambled[idx]))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mb-4" }, q.scrambled.map((chunk, idx) => !placedIdx.includes(idx) && /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -4035,16 +3620,34 @@
     return picked.map((item) => ({ type: "grammar-mc", sentence: item.sentence, choices: shuffleArr(item.choices), correct: item.correct }));
   }
   const TOEIC_PHOTO_ITEMS = [
-    { scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E01\u0E33\u0E25\u0E31\u0E07\u0E19\u0E31\u0E48\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E2D\u0E22\u0E39\u0E48\u0E17\u0E35\u0E48\u0E42\u0E15\u0E4A\u0E30\u0E17\u0E33\u0E07\u0E32\u0E19", svg: "newspaper", correct: "A man is reading a newspaper at his desk.", distractors: ["A man is writing a letter.", "A woman is reading a book.", "A man is talking on the phone."] },
-    { scene: "\u0E1E\u0E19\u0E31\u0E01\u0E07\u0E32\u0E19\u0E2A\u0E2D\u0E07\u0E04\u0E19\u0E01\u0E33\u0E25\u0E31\u0E07\u0E17\u0E33\u0E07\u0E32\u0E19\u0E23\u0E48\u0E27\u0E21\u0E01\u0E31\u0E19\u0E43\u0E19\u0E2B\u0E49\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E0A\u0E38\u0E21", svg: "meeting", correct: "Two colleagues are working together in a meeting.", distractors: ["A man is standing alone in an office.", "Two people are shaking hands outside.", "Workers are loading boxes onto a truck."] },
-    { scene: "\u0E1C\u0E39\u0E49\u0E2B\u0E0D\u0E34\u0E07\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E14\u0E34\u0E19\u0E1E\u0E23\u0E49\u0E2D\u0E21\u0E16\u0E37\u0E2D\u0E01\u0E23\u0E30\u0E40\u0E1B\u0E4B\u0E32\u0E40\u0E2D\u0E01\u0E2A\u0E32\u0E23", svg: "businesswoman", correct: "A woman is walking while carrying a briefcase.", distractors: ["A woman is sitting on a bench.", "A man is climbing a ladder.", "A woman is opening a door."] },
-    { scene: "\u0E04\u0E19\u0E07\u0E32\u0E19\u0E01\u0E33\u0E25\u0E31\u0E07\u0E22\u0E01\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E02\u0E36\u0E49\u0E19\u0E23\u0E16\u0E1A\u0E23\u0E23\u0E17\u0E38\u0E01", svg: "delivery-truck", correct: "Workers are loading boxes onto a truck.", distractors: ["A truck is parked in an empty lot.", "A man is unloading a car.", "Boxes are stacked in a warehouse."] },
-    { scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E14\u0E34\u0E19\u0E04\u0E38\u0E22\u0E42\u0E17\u0E23\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E2D\u0E22\u0E39\u0E48", svg: "business-call", correct: "A man is talking on the phone.", distractors: ["A customer is signing a document.", "A manager is giving a presentation.", "Two colleagues are having lunch."] },
-    { scene: "\u0E0A\u0E48\u0E32\u0E07\u0E40\u0E17\u0E04\u0E19\u0E34\u0E04\u0E01\u0E33\u0E25\u0E31\u0E07\u0E0B\u0E48\u0E2D\u0E21\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E01\u0E23/\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C", svg: "maintenance", correct: "A technician is repairing a machine.", distractors: ["An employee is cleaning the office.", "A man is installing new software alone at home.", "A woman is printing documents."] }
+    { photo: "newspaper", scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E2D\u0E48\u0E32\u0E19\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C", correct: "He's reading a newspaper.", distractors: ["He's typing on a keyboard.", "He's drinking from a mug.", "He's opening a filing cabinet."] },
+    { photo: "hallway", scene: "\u0E1C\u0E39\u0E49\u0E2B\u0E0D\u0E34\u0E07\u0E40\u0E14\u0E34\u0E19\u0E43\u0E19\u0E42\u0E16\u0E07\u0E17\u0E32\u0E07\u0E40\u0E14\u0E34\u0E19", correct: "She's walking down a hallway.", distractors: ["She's sitting on a chair.", "She's watering a plant.", "She's pinning a notice to a board."] },
+    { photo: "boxes", scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E2A\u0E2D\u0E07\u0E04\u0E19\u0E16\u0E37\u0E2D\u0E01\u0E25\u0E48\u0E2D\u0E07", correct: "The men are holding cardboard boxes.", distractors: ["The men are sweeping the ground.", "The men are stacking wooden pallets.", "One of the men is pushing a hand truck."] },
+    { photo: "repair", scene: "\u0E0A\u0E48\u0E32\u0E07\u0E0B\u0E48\u0E2D\u0E21\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E01\u0E23", correct: "He's working on a machine.", distractors: ["He's putting on a hard hat.", "He's closing a toolbox.", "He's writing on a clipboard."] },
+    { photo: "bicycles", scene: "\u0E08\u0E31\u0E01\u0E23\u0E22\u0E32\u0E19\u0E08\u0E2D\u0E14\u0E40\u0E23\u0E35\u0E22\u0E07\u0E01\u0E31\u0E19", correct: "Some bicycles are parked in a row.", distractors: ["Some people are riding bicycles.", "A man is sitting on a bench.", "Some bicycles are being loaded onto a truck."] },
+    { photo: "meeting", scene: "\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E23\u0E48\u0E27\u0E21\u0E07\u0E32\u0E19\u0E2A\u0E2D\u0E07\u0E04\u0E19\u0E14\u0E39\u0E40\u0E2D\u0E01\u0E2A\u0E32\u0E23", correct: "They're looking at a document.", distractors: ["They're writing on a whiteboard.", "The man is pouring water into a glass.", "The woman is typing on a laptop."] },
+    { photo: "groceries", scene: "\u0E1C\u0E39\u0E49\u0E2B\u0E0D\u0E34\u0E07\u0E16\u0E37\u0E2D\u0E21\u0E30\u0E40\u0E02\u0E37\u0E2D\u0E40\u0E17\u0E28\u0E43\u0E19\u0E23\u0E49\u0E32\u0E19\u0E02\u0E32\u0E22\u0E02\u0E2D\u0E07\u0E0A\u0E33", correct: "She's holding a tomato.", distractors: ["She's pushing a shopping cart.", "She's weighing some vegetables.", "She's tearing off a plastic bag."] },
+    { photo: "cafe", scene: "\u0E1E\u0E19\u0E31\u0E01\u0E07\u0E32\u0E19\u0E23\u0E49\u0E32\u0E19\u0E01\u0E32\u0E41\u0E1F\u0E22\u0E37\u0E48\u0E19\u0E41\u0E01\u0E49\u0E27\u0E43\u0E2B\u0E49\u0E25\u0E39\u0E01\u0E04\u0E49\u0E32", correct: "He's handing a cup to a customer.", distractors: ["He's stacking some paper cups.", "The woman is eating a muffin.", "The woman is taking off her jacket."] },
+    { photo: "restaurant", scene: "\u0E23\u0E49\u0E32\u0E19\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E17\u0E35\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E25\u0E39\u0E01\u0E04\u0E49\u0E32", correct: "The tables have been set.", distractors: ["Diners are seated by the window.", "Plates are being cleared from a table.", "A server is carrying a tray."] },
+    { photo: "wheelbarrow", scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E40\u0E02\u0E47\u0E19\u0E23\u0E16\u0E40\u0E02\u0E47\u0E19\u0E43\u0E1A\u0E44\u0E21\u0E49\u0E43\u0E19\u0E2A\u0E27\u0E19", correct: "He's pushing a wheelbarrow.", distractors: ["He's raking some leaves.", "He's watering the garden.", "He's climbing a tree."] },
+    { photo: "presentation", scene: "\u0E1C\u0E39\u0E49\u0E2B\u0E0D\u0E34\u0E07\u0E19\u0E33\u0E40\u0E2A\u0E19\u0E2D\u0E01\u0E23\u0E32\u0E1F\u0E43\u0E19\u0E2B\u0E49\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E0A\u0E38\u0E21", correct: "A woman is pointing at a screen.", distractors: ["A man is pouring some water.", "They're leaving the meeting room.", "One of the people is typing on a laptop."] },
+    { photo: "platform", scene: "\u0E1C\u0E39\u0E49\u0E42\u0E14\u0E22\u0E2A\u0E32\u0E23\u0E22\u0E37\u0E19\u0E23\u0E2D\u0E1A\u0E19\u0E0A\u0E32\u0E19\u0E0A\u0E32\u0E25\u0E32", correct: "Some people are standing on a platform.", distractors: ["Some people are boarding a train.", "A man is reading a newspaper.", "A woman is opening an umbrella."] },
+    { photo: "copier", scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E43\u0E2A\u0E48\u0E01\u0E23\u0E30\u0E14\u0E32\u0E29\u0E43\u0E19\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E16\u0E48\u0E32\u0E22\u0E40\u0E2D\u0E01\u0E2A\u0E32\u0E23", correct: "He's loading paper into a machine.", distractors: ["He's pinning a notice to a board.", "He's filling a cup with water.", "He's putting a binder on a shelf."] },
+    { photo: "harbor", scene: "\u0E40\u0E23\u0E37\u0E2D\u0E1C\u0E39\u0E01\u0E2D\u0E22\u0E39\u0E48\u0E02\u0E49\u0E32\u0E07\u0E17\u0E48\u0E32\u0E40\u0E23\u0E37\u0E2D", correct: "Some boats are tied to a dock.", distractors: ["Some people are fishing from a pier.", "Crates are being loaded onto a boat.", "A boat is sailing under a bridge."] },
+    { photo: "laboratory", scene: "\u0E1C\u0E39\u0E49\u0E2B\u0E0D\u0E34\u0E07\u0E2A\u0E48\u0E2D\u0E07\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E08\u0E38\u0E25\u0E17\u0E23\u0E23\u0E28\u0E19\u0E4C\u0E43\u0E19\u0E2B\u0E49\u0E2D\u0E07\u0E41\u0E25\u0E47\u0E1A", correct: "She's looking into a microscope.", distractors: ["She's writing in a notebook.", "She's putting on some gloves.", "She's pouring liquid into a beaker."] },
+    { photo: "ladder", scene: "\u0E04\u0E19\u0E07\u0E32\u0E19\u0E2A\u0E2D\u0E07\u0E04\u0E19\u0E41\u0E1A\u0E01\u0E1A\u0E31\u0E19\u0E44\u0E14", correct: "The men are carrying a ladder.", distractors: ["The men are climbing a ladder.", "One of the men is pushing a wheelbarrow.", "The men are laying some bricks."] },
+    { photo: "library", scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E2B\u0E22\u0E34\u0E1A\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E37\u0E2D\u0E43\u0E19\u0E2B\u0E49\u0E2D\u0E07\u0E2A\u0E21\u0E38\u0E14", correct: "He's reaching for a book.", distractors: ["He's standing on a step stool.", "He's pushing a cart.", "He's opening a window."] },
+    { photo: "bus", scene: "\u0E1C\u0E39\u0E49\u0E42\u0E14\u0E22\u0E2A\u0E32\u0E23\u0E15\u0E48\u0E2D\u0E41\u0E16\u0E27\u0E02\u0E36\u0E49\u0E19\u0E23\u0E16\u0E40\u0E21\u0E25\u0E4C", correct: "Some people are boarding a bus.", distractors: ["Some people are sitting in a bus shelter.", "A driver is loading some luggage.", "Some people are crossing the street."] },
+    { photo: "warehouse", scene: "\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E27\u0E32\u0E07\u0E0B\u0E49\u0E2D\u0E19\u0E1A\u0E19\u0E0A\u0E31\u0E49\u0E19\u0E43\u0E19\u0E42\u0E01\u0E14\u0E31\u0E07", correct: "Boxes have been stacked on shelves.", distractors: ["A worker is driving a forklift.", "Some boxes are being loaded onto a truck.", "Some shelves are being assembled."] },
+    { photo: "kitchen", scene: "\u0E40\u0E0A\u0E1F\u0E04\u0E19\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E43\u0E19\u0E2B\u0E21\u0E49\u0E2D", correct: "She's stirring something in a pot.", distractors: ["She's chopping some vegetables.", "She's hanging up a pan.", "She's stacking some plates."] },
+    { photo: "musicians", scene: "\u0E19\u0E31\u0E01\u0E14\u0E19\u0E15\u0E23\u0E35\u0E40\u0E25\u0E48\u0E19\u0E14\u0E19\u0E15\u0E23\u0E35\u0E01\u0E25\u0E32\u0E07\u0E25\u0E32\u0E19", correct: "Some musicians are performing outdoors.", distractors: ["They're packing up their instruments.", "One of the men is folding a chair.", "The woman is singing into a microphone."] },
+    { photo: "painting", scene: "\u0E1C\u0E39\u0E49\u0E2B\u0E0D\u0E34\u0E07\u0E17\u0E32\u0E2A\u0E35\u0E1C\u0E19\u0E31\u0E07", correct: "She's painting a wall.", distractors: ["She's climbing a ladder.", "She's moving a sofa.", "She's closing a window."] },
+    { photo: "waiting-room", scene: "\u0E2B\u0E49\u0E2D\u0E07\u0E23\u0E2D\u0E17\u0E35\u0E48\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E19", correct: "Some pictures are hanging on a wall.", distractors: ["Some people are sitting in a waiting area.", "Some chairs are stacked by the window.", "Magazines are scattered on the floor."] },
+    { photo: "footbridge", scene: "\u0E2A\u0E30\u0E1E\u0E32\u0E19\u0E44\u0E21\u0E49\u0E02\u0E49\u0E32\u0E21\u0E25\u0E33\u0E18\u0E32\u0E23", correct: "There's a bridge over the water.", distractors: ["A boat is passing under a bridge.", "Some people are strolling along a path.", "Some trees are being cut down."] }
   ];
   function genPhotoMc(count) {
     const picked = shuffleArr(TOEIC_PHOTO_ITEMS).slice(0, Math.min(count, TOEIC_PHOTO_ITEMS.length));
-    return picked.map((item, i) => ({ type: "photo-mc", scene: item.scene, svg: item.svg, choices: shuffleArr([item.correct, ...item.distractors]), correct: item.correct, voiceSlot: i }));
+    return picked.map((item, i) => ({ type: "photo-mc", photo: item.photo, scene: item.scene, choices: shuffleArr([item.correct, ...item.distractors]), correct: item.correct, voiceSlot: i }));
   }
   const TOEIC_QR_ITEMS = [
     { q: "Where is the nearest coffee shop?", correct: "It's just around the corner.", distractors: ["I'll have a coffee, please.", "She works in sales."] },
@@ -4390,18 +3993,16 @@
         {
           key: "listening",
           title: "Listening (4 sections)",
-          icon: "\u{1F3A7}",
           questions: [...genTf(pool, 10, "listen-tf"), ...genMcFromWord(pool, 10, "listen-mc"), ...genTf(pool, 10, "listen-tf"), ...genMcFromWord(pool, 10, "listen-mc")]
         },
         {
           key: "reading",
           title: "Reading (3 passages)",
-          icon: "\u{1F4D6}",
           questions: [...genMcFromWord(pool, 20, "read-mc"), ...genMcReverse(pool, 20)]
         },
-        { key: "writing1", title: "Writing Task 1", icon: "\u{1F4CA}", questions: genIeltsTask1(1) },
-        { key: "writing2", title: "Writing Task 2", icon: "\u270D\uFE0F", questions: genIeltsEssay(1) },
-        { key: "speaking", title: "Speaking", icon: "\u{1F5E3}\uFE0F", ungraded: true, questions: [{ type: "speaking-practice" }] }
+        { key: "writing1", title: "Writing Task 1", questions: genIeltsTask1(1) },
+        { key: "writing2", title: "Writing Task 2", questions: genIeltsEssay(1) },
+        { key: "speaking", title: "Speaking", ungraded: true, questions: [{ type: "speaking-practice" }] }
       ]
     };
   }
@@ -4413,13 +4014,11 @@
         {
           key: "listening",
           title: "Listening (Part 1-4)",
-          icon: "\u{1F3A7}",
           questions: [...genPhotoMc(6), ...genQrMc(25), ...genDialogueMc(13), ...genTalkMc(10)]
         },
         {
           key: "reading",
           title: "Reading (Part 5-7)",
-          icon: "\u{1F4D6}",
           questions: [...genGrammarMc(TOEIC_GRAMMAR, 30), ...genBlankMc(), ...genPassageMc(18)]
         }
       ]
@@ -4518,7 +4117,7 @@
       return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-4" }, tx("\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E0A\u0E38\u0E14\u0E19\u0E35\u0E49\u0E23\u0E2D\u0E07\u0E23\u0E31\u0E1A\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-en"), className: "btn primary" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29"))));
     }
     if (!examType) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-bold text-gray-800 mb-1" }, tx("\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29 (\u0E08\u0E33\u0E25\u0E2D\u0E07)")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mb-5" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E1B\u0E23\u0E30\u0E40\u0E20\u0E17\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E01\u0E48\u0E2D\u0E19:")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("button", { onClick: () => start("ielts"), "data-k": "examType", className: "stat-card" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-bold text-brandStrong mb-1" }, "IELTS")), /* @__PURE__ */ React.createElement("button", { onClick: () => start("toeic"), "data-k": "examType", className: "stat-card" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-bold text-brandStrong mb-1" }, "TOEIC")))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-bold text-gray-800 mb-1" }, tx("\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29 (\u0E08\u0E33\u0E25\u0E2D\u0E07)")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("button", { onClick: () => start("ielts"), "data-k": "examType", className: "stat-card" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-bold text-brandStrong mb-1" }, "IELTS")), /* @__PURE__ */ React.createElement("button", { onClick: () => start("toeic"), "data-k": "examType", className: "stat-card" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-bold text-brandStrong mb-1" }, "TOEIC")))));
     }
     const restart = () => start(examType);
     const backToType = () => {
@@ -4534,7 +4133,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, examLabel, " \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, examLabel, " \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -4639,7 +4238,7 @@
       setAnswered(true);
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, examLabel, " \xB7 ", progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), (q.type === "listen-tf" || q.type === "listen-mc") && /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E01\u0E14\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E15\u0E2D\u0E1A")), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "en"), className: "btn" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)"))), q.type === "listen-tf" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-center text-gray-700 mb-4" }, tx("\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E04\u0E37\u0E2D"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-bold", "data-i18n-skip": true }, '"', q.shownThai, '"'), " ", tx("\u0E43\u0E0A\u0E48\u0E2B\u0E23\u0E37\u0E2D\u0E44\u0E21\u0E48?")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, examLabel, " \xB7 ", progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), (q.type === "listen-tf" || q.type === "listen-mc") && /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "en"), className: "btn icon lp-hear", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)") }, /* @__PURE__ */ React.createElement(Volume2, null))), q.type === "listen-tf" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-center text-gray-700 mb-4" }, tx("\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E04\u0E37\u0E2D"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-bold", "data-i18n-skip": true }, '"', q.shownThai, '"'), " ", tx("\u0E43\u0E0A\u0E48\u0E2B\u0E23\u0E37\u0E2D\u0E44\u0E21\u0E48?")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => pickTf(true),
@@ -4647,7 +4246,7 @@
         "aria-disabled": answered,
         className: `btn lg ${answered ? q.answer === true ? "bg-green-50 text-ok-ink" : userAnswer === true ? "bg-red-50 text-err-ink" : "text-gray-500" : ""}`
       },
-      tx("\u2705 \u0E16\u0E39\u0E01")
+      tx("\u0E16\u0E39\u0E01")
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -4656,8 +4255,8 @@
         "aria-disabled": answered,
         className: `btn lg ${answered ? q.answer === false ? "bg-green-50 text-ok-ink" : userAnswer === false ? "bg-red-50 text-err-ink" : "text-gray-500" : ""}`
       },
-      tx("\u274C \u0E1C\u0E34\u0E14")
-    ))), q.type === "listen-mc" && /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc }), q.type === "read-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "en"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "read-mc-reverse" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.thai)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "photo-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2 text-center" }, "\u{1F4F7} Photo Description"), /* @__PURE__ */ React.createElement(ToeicPhotoIllustration, { id: q.svg })), /* @__PURE__ */ React.createElement(
+      tx("\u0E1C\u0E34\u0E14")
+    ))), q.type === "listen-mc" && /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc }), q.type === "read-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "en"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "read-mc-reverse" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.thai)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "photo-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2 text-center" }, "Photo Description"), /* @__PURE__ */ React.createElement(ToeicPhoto, { id: q.photo })), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.choices.forEach((c, i) => setTimeout(() => speakVoice(c, "en", q.voiceSlot), i * 2600)),
@@ -4666,7 +4265,7 @@
       /* @__PURE__ */ React.createElement(Volume2, null),
       " ",
       tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07 (A-D)")
-    ), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29\u0E17\u0E35\u0E48\u0E15\u0E23\u0E07\u0E01\u0E31\u0E1A\u0E20\u0E32\u0E1E\u0E19\u0E35\u0E49:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "qr-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E04\u0E33\u0E16\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.q, "en", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, ln))), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29\u0E17\u0E35\u0E48\u0E15\u0E23\u0E07\u0E01\u0E31\u0E1A\u0E20\u0E32\u0E1E\u0E19\u0E35\u0E49:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "qr-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E04\u0E33\u0E16\u0E32\u0E21\u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.q, "en", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, ln))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln, "en", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -4675,7 +4274,7 @@
       /* @__PURE__ */ React.createElement(Volume2, null),
       " ",
       tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")
-    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "en", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "blank-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21 (\u0E40\u0E15\u0E34\u0E21\u0E04\u0E33\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07 [{n}])", { n: q.blankNum })), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed whitespace-pre-wrap", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07 [{n}] \u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:", { n: q.blankNum })), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay-table" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-2", "data-i18n-skip": true }, q.title), /* @__PURE__ */ React.createElement("div", { className: "overflow-x-auto mb-3" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-sm border border-gray-200 rounded-lg overflow-hidden" }, /* @__PURE__ */ React.createElement("tbody", null, q.rows.map((row, ri) => /* @__PURE__ */ React.createElement("tr", { key: ri, className: ri === 0 ? "bg-gray-50 font-bold text-gray-700" : "text-gray-700" }, row.map((cell, ci) => /* @__PURE__ */ React.createElement("td", { key: ci, className: "border border-gray-200 px-3 py-1.5" }, cell))))))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-600 text-sm mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "en", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "blank-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21 (\u0E40\u0E15\u0E34\u0E21\u0E04\u0E33\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07 [{n}])", { n: q.blankNum })), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed whitespace-pre-wrap", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07 [{n}] \u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:", { n: q.blankNum })), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay-table" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-2", "data-i18n-skip": true }, q.title), /* @__PURE__ */ React.createElement("div", { className: "overflow-x-auto mb-3" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-sm border border-gray-200 rounded-lg overflow-hidden" }, /* @__PURE__ */ React.createElement("tbody", null, q.rows.map((row, ri) => /* @__PURE__ */ React.createElement("tr", { key: ri, className: ri === 0 ? "bg-gray-50 font-bold text-gray-700" : "text-gray-700" }, row.map((cell, ci) => /* @__PURE__ */ React.createElement("td", { key: ci, className: "border border-gray-200 px-3 py-1.5" }, cell))))))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-600 text-sm mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: essayText,
@@ -4693,7 +4292,7 @@
         className: "btn primary flex-1"
       },
       essayStatus === "loading" ? tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32)...") : tx("\u0E2A\u0E48\u0E07\u0E43\u0E2B\u0E49 AI \u0E15\u0E23\u0E27\u0E08")
-    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Part 1 \u2014 Introduction"), IELTS_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "en"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Part 2 \u2014 Cue Card"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, IELTS_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(IELTS_SPEAKING.part2, "en"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Part 3 \u2014 Discussion"), IELTS_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "en"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u23F9 \u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Part 1 \u2014 Introduction"), IELTS_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "en"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Part 2 \u2014 Cue Card"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, IELTS_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(IELTS_SPEAKING.part2, "en"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Part 3 \u2014 Discussion"), IELTS_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "en"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: essayText,
@@ -4858,25 +4457,21 @@
         {
           key: "vocab",
           title: "\u6587\u5B57\u30FB\u8A9E\u5F59 (\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C-\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23)",
-          icon: "\u{1F4DD}",
           questions: [...genKanjiReadingMc(pool, 15), ...genJpWordMeaningMc(pool, 15), ...genJpMeaningWordMc(pool, 10)]
         },
         {
           key: "grammar",
           title: "\u6587\u6CD5 (\u0E44\u0E27\u0E22\u0E32\u0E01\u0E23\u0E13\u0E4C)",
-          icon: "\u{1F4D0}",
           questions: [...genGrammarMc(JP_GRAMMAR1.concat(JP_GRAMMAR2), 23), ...genJpBlankMc()]
         },
         {
           key: "reading",
           title: "\u8AAD\u89E3 (\u0E2D\u0E48\u0E32\u0E19\u0E08\u0E31\u0E1A\u0E43\u0E08\u0E04\u0E27\u0E32\u0E21)",
-          icon: "\u{1F4D6}",
           questions: genJpPassageMc(4)
         },
         {
           key: "listening",
           title: "\u8074\u89E3 (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genJpDialogueMc(6), ...genJpResponseMc(8)]
         }
       ]
@@ -4946,7 +4541,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "JLPT N5 \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "JLPT N5 \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -4986,7 +4581,7 @@
       recordAnswer(isCorrect, isCorrect ? null : { left: leftLabel || "\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49", right: q.correct });
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "JLPT N5 \xB7 ", progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "kanji-reading-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-4xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "ja"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19 (\u3072\u3089\u304C\u306A) \u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "jp-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-400 mb-2", "data-i18n-skip": true }, q.reading), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "ja"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "jp-meaning-word-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.thai)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E20\u0E32\u0E29\u0E32\u0E0D\u0E35\u0E48\u0E1B\u0E38\u0E48\u0E19\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "blank-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u6587\u7AE0\uFF08\u0E0A\u0E48\u0E2D\u0E07\u3010{n}\u3011\uFF09", { n: q.blankNum })), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed whitespace-pre-wrap", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u3010{n}\u3011\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:", { n: q.blankNum })), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "jp-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "JLPT N5 \xB7 ", progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "kanji-reading-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-4xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "ja"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E2D\u0E48\u0E32\u0E19 (\u3072\u3089\u304C\u306A) \u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "jp-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-400 mb-2", "data-i18n-skip": true }, q.reading), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "ja"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "jp-meaning-word-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.thai)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E20\u0E32\u0E29\u0E32\u0E0D\u0E35\u0E48\u0E1B\u0E38\u0E48\u0E19\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "blank-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u6587\u7AE0\uFF08\u0E0A\u0E48\u0E2D\u0E07\u3010{n}\u3011\uFF09", { n: q.blankNum })), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed whitespace-pre-wrap", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u3010{n}\u3011\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:", { n: q.blankNum })), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "jp-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "ja", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -4995,7 +4590,7 @@
       /* @__PURE__ */ React.createElement(Volume2, null),
       " ",
       tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")
-    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "jp-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "ja", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "jp-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "ja", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
   }
   const KR_SPECIALTY_CATS = ["\u0E01\u0E0E\u0E2B\u0E21\u0E32\u0E22 (Legal Korean)", "\u0E27\u0E34\u0E28\u0E27\u0E01\u0E23\u0E23\u0E21 (Engineering Korean)", "\u0E18\u0E38\u0E23\u0E01\u0E34\u0E08\u0E40\u0E0A\u0E34\u0E07\u0E25\u0E36\u0E01 (Business Korean)"];
   function krVocabPool() {
@@ -5155,13 +4750,11 @@
         {
           key: "listening",
           title: "\uB4E3\uAE30 (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genKrResponseMc(8), ...genKrDialogueMc(14), ...genKrTalkMc(4)]
         },
         {
           key: "reading",
           title: "\uC77D\uAE30 (\u0E2D\u0E48\u0E32\u0E19)",
-          icon: "\u{1F4D6}",
           questions: [...genKrWordMeaningMc(pool, 15), ...genGrammarMc(KR_GRAMMAR, 10), ...genKrPassageMc(KR_READING_SHORT, 10), ...genKrPassageMc(KR_READING_LONG, 5)]
         }
       ]
@@ -5233,7 +4826,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "TOPIK I \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "TOPIK I \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -5272,7 +4865,7 @@
       recordAnswer(isCorrect, isCorrect ? null : { left: leftLabel || "\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49", right: q.correct });
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "TOPIK I \xB7 ", progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "kr-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-400 mb-2" }, q.romaja), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "ko"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "kr-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "ko", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "kr-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "TOPIK I \xB7 ", progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "kr-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-400 mb-2" }, q.romaja), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "ko"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "kr-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "ko", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "kr-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "ko", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -5281,7 +4874,7 @@
       /* @__PURE__ */ React.createElement(Volume2, null),
       " ",
       tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")
-    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "kr-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "ko", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "kr-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "ko", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
   }
   const DE_SPECIALTY_CATS = ["\u0E01\u0E0E\u0E2B\u0E21\u0E32\u0E22 (Legal German)", "\u0E27\u0E34\u0E28\u0E27\u0E01\u0E23\u0E23\u0E21 (Engineering German)", "\u0E18\u0E38\u0E23\u0E01\u0E34\u0E08\u0E40\u0E0A\u0E34\u0E07\u0E25\u0E36\u0E01 (Business German)"];
   function deVocabPool() {
@@ -5396,25 +4989,21 @@
         {
           key: "hoeren",
           title: "H\xF6ren (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genDeResponseMc(5), ...genDeDialogueMc(6), ...genDeTalkMc(4)]
         },
         {
           key: "lesen",
           title: "Lesen (\u0E2D\u0E48\u0E32\u0E19)",
-          icon: "\u{1F4D6}",
           questions: [...genDeWordMeaningMc(pool, 6), ...genGrammarMc(DE_GRAMMAR, 5), ...genDePassageMc(DE_READING, 4)]
         },
         {
           key: "schreiben",
           title: "Schreiben (\u0E40\u0E02\u0E35\u0E22\u0E19)",
-          icon: "\u270D\uFE0F",
           questions: genDeEssay(1)
         },
         {
           key: "sprechen",
           title: "Sprechen (\u0E1E\u0E39\u0E14)",
-          icon: "\u{1F5E3}\uFE0F",
           questions: [{ type: "speaking-practice" }]
         }
       ]
@@ -5525,7 +5114,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "Goethe A1 \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "Goethe A1 \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -5617,7 +5206,7 @@
       setAnswered(true);
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "Goethe A1 \xB7 ", progressLabel), (section.key === "hoeren" || section.key === "lesen") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "de-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "de"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "de-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "de", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "de-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "Goethe A1 \xB7 ", progressLabel), (section.key === "hoeren" || section.key === "lesen") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "de-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "de"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "de-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "de", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "de-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "de", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -5626,7 +5215,7 @@
       /* @__PURE__ */ React.createElement(Volume2, null),
       " ",
       tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")
-    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "de-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "de", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "de-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "de", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: essayText,
@@ -5644,7 +5233,7 @@
         className: "btn primary flex-1"
       },
       essayStatus === "loading" ? tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32)...") : tx("\u0E2A\u0E48\u0E07\u0E43\u0E2B\u0E49 AI \u0E15\u0E23\u0E27\u0E08")
-    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Teil 1 \u2014 Sich vorstellen"), DE_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "de"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Teil 2 \u2014 Informationen erfragen und geben"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, DE_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(DE_SPEAKING.part2, "de"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Teil 3 \u2014 Bitte formulieren"), DE_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "de"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u23F9 \u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
+    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Teil 1 \u2014 Sich vorstellen"), DE_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "de"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Teil 2 \u2014 Informationen erfragen und geben"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, DE_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(DE_SPEAKING.part2, "de"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Teil 3 \u2014 Bitte formulieren"), DE_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "de"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
   }
   const FR_SPECIALTY_CATS = ["\u0E01\u0E0E\u0E2B\u0E21\u0E32\u0E22 (Legal French)", "\u0E27\u0E34\u0E28\u0E27\u0E01\u0E23\u0E23\u0E21 (Engineering French)", "\u0E18\u0E38\u0E23\u0E01\u0E34\u0E08\u0E40\u0E0A\u0E34\u0E07\u0E25\u0E36\u0E01 (Business French)"];
   function frVocabPool() {
@@ -5759,25 +5348,21 @@
         {
           key: "oral-comp",
           title: "Compr\xE9hension orale (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genFrResponseMc(5), ...genFrDialogueMc(6), ...genFrTalkMc(4)]
         },
         {
           key: "ecrite-comp",
           title: "Compr\xE9hension \xE9crite (\u0E2D\u0E48\u0E32\u0E19)",
-          icon: "\u{1F4D6}",
           questions: [...genFrWordMeaningMc(pool, 6), ...genGrammarMc(FR_GRAMMAR, 5), ...genFrPassageMc(FR_READING, 4)]
         },
         {
           key: "ecrite-prod",
           title: "Production \xE9crite (\u0E40\u0E02\u0E35\u0E22\u0E19)",
-          icon: "\u270D\uFE0F",
           questions: genFrEssay(1)
         },
         {
           key: "orale-prod",
           title: "Production orale (\u0E1E\u0E39\u0E14)",
-          icon: "\u{1F5E3}\uFE0F",
           questions: [{ type: "speaking-practice" }]
         }
       ]
@@ -5888,7 +5473,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "DELF A1 \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "DELF A1 \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -5980,7 +5565,7 @@
       setAnswered(true);
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "DELF A1 \xB7 ", progressLabel), (section.key === "oral-comp" || section.key === "ecrite-comp") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "fr-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "fr"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "fr-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "fr", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "fr-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "DELF A1 \xB7 ", progressLabel), (section.key === "oral-comp" || section.key === "ecrite-comp") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "fr-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "fr"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "fr-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "fr", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "fr-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "fr", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -5989,7 +5574,7 @@
       /* @__PURE__ */ React.createElement(Volume2, null),
       " ",
       tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")
-    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "fr-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "fr", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "fr-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "fr", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: essayText,
@@ -6007,7 +5592,7 @@
         className: "btn primary flex-1"
       },
       essayStatus === "loading" ? tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32)...") : tx("\u0E2A\u0E48\u0E07\u0E43\u0E2B\u0E49 AI \u0E15\u0E23\u0E27\u0E08")
-    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Partie 1 \u2014 Entretien dirig\xE9"), FR_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "fr"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Partie 2 \u2014 \xC9change d'informations"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, FR_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(FR_SPEAKING.part2, "fr"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Partie 3 \u2014 Dialogue simul\xE9"), FR_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "fr"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u23F9 \u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
+    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Partie 1 \u2014 Entretien dirig\xE9"), FR_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "fr"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Partie 2 \u2014 \xC9change d'informations"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, FR_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(FR_SPEAKING.part2, "fr"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Partie 3 \u2014 Dialogue simul\xE9"), FR_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "fr"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
   }
   const IT_SPECIALTY_CATS = ["\u0E01\u0E0E\u0E2B\u0E21\u0E32\u0E22 (Legal Italian)", "\u0E27\u0E34\u0E28\u0E27\u0E01\u0E23\u0E23\u0E21 (Engineering Italian)", "\u0E18\u0E38\u0E23\u0E01\u0E34\u0E08\u0E40\u0E0A\u0E34\u0E07\u0E25\u0E36\u0E01 (Business Italian)"];
   function itVocabPool() {
@@ -6122,25 +5707,21 @@
         {
           key: "ascolto",
           title: "Ascolto (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genItResponseMc(5), ...genItDialogueMc(6), ...genItTalkMc(4)]
         },
         {
           key: "lettura",
           title: "Lettura (\u0E2D\u0E48\u0E32\u0E19)",
-          icon: "\u{1F4D6}",
           questions: [...genItWordMeaningMc(pool, 6), ...genGrammarMc(IT_GRAMMAR, 5), ...genItPassageMc(IT_READING, 4)]
         },
         {
           key: "scrittura",
           title: "Scrittura (\u0E40\u0E02\u0E35\u0E22\u0E19)",
-          icon: "\u270D\uFE0F",
           questions: genItEssay(1)
         },
         {
           key: "parlato",
           title: "Parlato (\u0E1E\u0E39\u0E14)",
-          icon: "\u{1F5E3}\uFE0F",
           questions: [{ type: "speaking-practice" }]
         }
       ]
@@ -6251,7 +5832,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "PLIDA A1 \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "PLIDA A1 \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -6343,7 +5924,7 @@
       setAnswered(true);
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "PLIDA A1 \xB7 ", progressLabel), (section.key === "ascolto" || section.key === "lettura") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "it-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "it"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "it-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "it", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "it-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "PLIDA A1 \xB7 ", progressLabel), (section.key === "ascolto" || section.key === "lettura") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "it-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "it"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "it-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "it", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "it-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "it", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -6352,7 +5933,7 @@
       /* @__PURE__ */ React.createElement(Volume2, null),
       " ",
       tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")
-    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "it-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "it", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "it-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "it", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: essayText,
@@ -6370,7 +5951,7 @@
         className: "btn primary flex-1"
       },
       essayStatus === "loading" ? tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32)...") : tx("\u0E2A\u0E48\u0E07\u0E43\u0E2B\u0E49 AI \u0E15\u0E23\u0E27\u0E08")
-    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 1 \u2014 Presentarsi"), IT_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "it"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 2 \u2014 Parlare di un argomento"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, IT_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(IT_SPEAKING.part2, "it"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 3 \u2014 Fare una richiesta"), IT_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "it"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u23F9 \u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
+    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 1 \u2014 Presentarsi"), IT_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "it"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 2 \u2014 Parlare di un argomento"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, IT_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(IT_SPEAKING.part2, "it"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 3 \u2014 Fare una richiesta"), IT_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "it"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
   }
   const ES_SPECIALTY_CATS = ["\u0E01\u0E0E\u0E2B\u0E21\u0E32\u0E22 (Legal Spanish)", "\u0E27\u0E34\u0E28\u0E27\u0E01\u0E23\u0E23\u0E21 (Engineering Spanish)", "\u0E18\u0E38\u0E23\u0E01\u0E34\u0E08\u0E40\u0E0A\u0E34\u0E07\u0E25\u0E36\u0E01 (Business Spanish)"];
   function esVocabPool() {
@@ -6485,25 +6066,21 @@
         {
           key: "auditiva",
           title: "Comprensi\xF3n auditiva (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genEsResponseMc(5), ...genEsDialogueMc(6), ...genEsTalkMc(4)]
         },
         {
           key: "lectura",
           title: "Comprensi\xF3n de lectura (\u0E2D\u0E48\u0E32\u0E19)",
-          icon: "\u{1F4D6}",
           questions: [...genEsWordMeaningMc(pool, 6), ...genGrammarMc(ES_GRAMMAR, 5), ...genEsPassageMc(ES_READING, 4)]
         },
         {
           key: "escrita",
           title: "Expresi\xF3n escrita (\u0E40\u0E02\u0E35\u0E22\u0E19)",
-          icon: "\u270D\uFE0F",
           questions: genEsEssay(1)
         },
         {
           key: "oral",
           title: "Expresi\xF3n oral (\u0E1E\u0E39\u0E14)",
-          icon: "\u{1F5E3}\uFE0F",
           questions: [{ type: "speaking-practice" }]
         }
       ]
@@ -6614,7 +6191,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "DELE A1 \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "DELE A1 \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -6706,7 +6283,7 @@
       setAnswered(true);
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "DELE A1 \xB7 ", progressLabel), (section.key === "auditiva" || section.key === "lectura") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "es-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "es"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "es-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "es", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "es-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "DELE A1 \xB7 ", progressLabel), (section.key === "auditiva" || section.key === "lectura") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "es-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "es"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "es-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "es", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "es-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "es", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -6715,7 +6292,7 @@
       /* @__PURE__ */ React.createElement(Volume2, null),
       " ",
       tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")
-    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "es-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "es", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "es-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "es", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: essayText,
@@ -6733,7 +6310,7 @@
         className: "btn primary flex-1"
       },
       essayStatus === "loading" ? tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32)...") : tx("\u0E2A\u0E48\u0E07\u0E43\u0E2B\u0E49 AI \u0E15\u0E23\u0E27\u0E08")
-    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 1 \u2014 Presentarse"), ES_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "es"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 2 \u2014 Hablar de un tema"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, ES_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(ES_SPEAKING.part2, "es"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 3 \u2014 Hacer una petici\xF3n"), ES_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "es"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u23F9 \u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
+    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 1 \u2014 Presentarse"), ES_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "es"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 2 \u2014 Hablar de un tema"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, ES_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(ES_SPEAKING.part2, "es"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 3 \u2014 Hacer una petici\xF3n"), ES_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "es"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
   }
   const PT_SPECIALTY_CATS = ["\u0E01\u0E0E\u0E2B\u0E21\u0E32\u0E22 (Legal Portuguese)", "\u0E27\u0E34\u0E28\u0E27\u0E01\u0E23\u0E23\u0E21 (Engineering Portuguese)", "\u0E18\u0E38\u0E23\u0E01\u0E34\u0E08\u0E40\u0E0A\u0E34\u0E07\u0E25\u0E36\u0E01 (Business Portuguese)"];
   function ptVocabPool() {
@@ -6848,19 +6425,16 @@
         {
           key: "compreensao",
           title: "Compreens\xE3o (\u0E1F\u0E31\u0E07+\u0E2D\u0E48\u0E32\u0E19 \u0E40\u0E2A\u0E23\u0E34\u0E21)",
-          icon: "\u{1F3A7}",
           questions: [...genPtResponseMc(5), ...genPtDialogueMc(6), ...genPtTalkMc(4), ...genPtWordMeaningMc(pool, 6), ...genGrammarMc(PT_GRAMMAR, 5), ...genPtPassageMc(PT_READING, 4)]
         },
         {
           key: "parte-escrita",
           title: "Parte Escrita (\u0E40\u0E02\u0E35\u0E22\u0E19)",
-          icon: "\u270D\uFE0F",
           questions: genPtEssay(1)
         },
         {
           key: "parte-oral",
           title: "Parte Oral (\u0E1E\u0E39\u0E14)",
-          icon: "\u{1F5E3}\uFE0F",
           questions: [{ type: "speaking-practice" }]
         }
       ]
@@ -6971,7 +6545,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "CELPE-Bras \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "CELPE-Bras \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -7063,7 +6637,7 @@
       setAnswered(true);
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "CELPE-Bras \xB7 ", progressLabel), section.key === "compreensao" && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "pt-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "pt-BR"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "pt-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "pt-BR", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "pt-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "CELPE-Bras \xB7 ", progressLabel), section.key === "compreensao" && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "pt-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "pt-BR"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "pt-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "pt-BR", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "pt-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "pt-BR", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -7072,7 +6646,7 @@
       /* @__PURE__ */ React.createElement(Volume2, null),
       " ",
       tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")
-    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "pt-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "pt-BR", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3 whitespace-pre-wrap", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "pt-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "pt-BR", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3 whitespace-pre-wrap", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: essayText,
@@ -7090,7 +6664,7 @@
         className: "btn primary flex-1"
       },
       essayStatus === "loading" ? tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32)...") : tx("\u0E2A\u0E48\u0E07\u0E43\u0E2B\u0E49 AI \u0E15\u0E23\u0E27\u0E08")
-    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 1 \u2014 Apresenta\xE7\xE3o pessoal"), PT_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "pt-BR"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 2 \u2014 Troca de informa\xE7\xF5es"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, PT_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(PT_SPEAKING.part2, "pt-BR"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 3 \u2014 Interpreta\xE7\xE3o"), PT_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "pt-BR"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u23F9 \u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
+    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 1 \u2014 Apresenta\xE7\xE3o pessoal"), PT_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "pt-BR"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 2 \u2014 Troca de informa\xE7\xF5es"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, PT_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(PT_SPEAKING.part2, "pt-BR"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Parte 3 \u2014 Interpreta\xE7\xE3o"), PT_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "pt-BR"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
   }
   const RU_SPECIALTY_CATS = ["\u0E01\u0E0E\u0E2B\u0E21\u0E32\u0E22 (Legal Russian)", "\u0E27\u0E34\u0E28\u0E27\u0E01\u0E23\u0E23\u0E21 (Engineering Russian)", "\u0E18\u0E38\u0E23\u0E01\u0E34\u0E08\u0E40\u0E0A\u0E34\u0E07\u0E25\u0E36\u0E01 (Business Russian)"];
   function ruVocabPool() {
@@ -7205,31 +6779,26 @@
         {
           key: "leksika-grammatika",
           title: "\u041B\u0435\u043A\u0441\u0438\u043A\u0430. \u0413\u0440\u0430\u043C\u043C\u0430\u0442\u0438\u043A\u0430 (\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C-\u0E44\u0E27\u0E22\u0E32\u0E01\u0E23\u0E13\u0E4C)",
-          icon: "\u{1F4DD}",
           questions: [...genRuWordMeaningMc(pool, 6), ...genGrammarMc(RU_GRAMMAR, 6)]
         },
         {
           key: "chtenie",
           title: "\u0427\u0442\u0435\u043D\u0438\u0435 (\u0E2D\u0E48\u0E32\u0E19)",
-          icon: "\u{1F4D6}",
           questions: genRuPassageMc(RU_READING, 5)
         },
         {
           key: "audirovanie",
           title: "\u0410\u0443\u0434\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435 (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genRuResponseMc(5), ...genRuDialogueMc(6), ...genRuTalkMc(4)]
         },
         {
           key: "pismo",
           title: "\u041F\u0438\u0441\u044C\u043C\u043E (\u0E40\u0E02\u0E35\u0E22\u0E19)",
-          icon: "\u270D\uFE0F",
           questions: genRuEssay(1)
         },
         {
           key: "govorenie",
           title: "\u0413\u043E\u0432\u043E\u0440\u0435\u043D\u0438\u0435 (\u0E1E\u0E39\u0E14)",
-          icon: "\u{1F5E3}\uFE0F",
           questions: [{ type: "speaking-practice" }]
         }
       ]
@@ -7340,7 +6909,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "\u0422\u0420\u041A\u0418-1 \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "\u0422\u0420\u041A\u0418-1 \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -7432,7 +7001,7 @@
       setAnswered(true);
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "\u0422\u0420\u041A\u0418-1 \xB7 ", progressLabel), (section.key === "leksika-grammatika" || section.key === "chtenie" || section.key === "audirovanie") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "ru-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "ru"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "ru-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "ru", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "ru-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "\u0422\u0420\u041A\u0418-1 \xB7 ", progressLabel), (section.key === "leksika-grammatika" || section.key === "chtenie" || section.key === "audirovanie") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "ru-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "ru"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "ru-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "ru", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "ru-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "ru", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -7441,7 +7010,7 @@
       /* @__PURE__ */ React.createElement(Volume2, null),
       " ",
       tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")
-    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "ru-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "ru", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "ru-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "ru", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: essayText,
@@ -7459,7 +7028,7 @@
         className: "btn primary flex-1"
       },
       essayStatus === "loading" ? tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32)...") : tx("\u0E2A\u0E48\u0E07\u0E43\u0E2B\u0E49 AI \u0E15\u0E23\u0E27\u0E08")
-    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "\u0427\u0430\u0441\u0442\u044C 1 \u2014 \u041F\u0440\u0435\u0434\u0441\u0442\u0430\u0432\u0438\u0442\u044C\u0441\u044F"), RU_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "ru"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "\u0427\u0430\u0441\u0442\u044C 2 \u2014 \u0420\u0430\u0437\u0433\u043E\u0432\u043E\u0440 \u043D\u0430 \u0442\u0435\u043C\u0443"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, RU_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(RU_SPEAKING.part2, "ru"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "\u0427\u0430\u0441\u0442\u044C 3 \u2014 \u041F\u0440\u043E\u0441\u044C\u0431\u0430"), RU_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "ru"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u23F9 \u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
+    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "\u0427\u0430\u0441\u0442\u044C 1 \u2014 \u041F\u0440\u0435\u0434\u0441\u0442\u0430\u0432\u0438\u0442\u044C\u0441\u044F"), RU_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "ru"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "\u0427\u0430\u0441\u0442\u044C 2 \u2014 \u0420\u0430\u0437\u0433\u043E\u0432\u043E\u0440 \u043D\u0430 \u0442\u0435\u043C\u0443"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, RU_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(RU_SPEAKING.part2, "ru"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "\u0427\u0430\u0441\u0442\u044C 3 \u2014 \u041F\u0440\u043E\u0441\u044C\u0431\u0430"), RU_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "ru"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
   }
   const AR_SPECIALTY_CATS = ["\u0E01\u0E0E\u0E2B\u0E21\u0E32\u0E22 (Legal Arabic)", "\u0E27\u0E34\u0E28\u0E27\u0E01\u0E23\u0E23\u0E21 (Engineering Arabic)", "\u0E18\u0E38\u0E23\u0E01\u0E34\u0E08\u0E40\u0E0A\u0E34\u0E07\u0E25\u0E36\u0E01 (Business Arabic)"];
   function arVocabPool() {
@@ -7574,31 +7143,26 @@
         {
           key: "structure",
           title: "\u0627\u0644\u062A\u0631\u0627\u0643\u064A\u0628 \u0648\u0627\u0644\u0645\u0641\u0631\u062F\u0627\u062A (Structure & Vocabulary)",
-          icon: "\u{1F4DD}",
           questions: [...genArWordMeaningMc(pool, 6), ...genGrammarMc(AR_GRAMMAR, 6)]
         },
         {
           key: "reading",
           title: "\u0627\u0644\u0642\u0631\u0627\u0621\u0629 (Reading)",
-          icon: "\u{1F4D6}",
           questions: genArPassageMc(AR_READING, 5)
         },
         {
           key: "listening",
           title: "\u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 (Listening)",
-          icon: "\u{1F3A7}",
           questions: [...genArResponseMc(5), ...genArDialogueMc(6), ...genArTalkMc(4)]
         },
         {
           key: "writing",
           title: "\u0627\u0644\u0643\u062A\u0627\u0628\u0629 (Writing)",
-          icon: "\u270D\uFE0F",
           questions: genArEssay(1)
         },
         {
           key: "speaking",
           title: "\u0627\u0644\u0645\u062D\u0627\u062F\u062B\u0629 (Speaking)",
-          icon: "\u{1F5E3}\uFE0F",
           questions: [{ type: "speaking-practice" }]
         }
       ]
@@ -7709,7 +7273,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "ALPT \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "ALPT \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -7801,7 +7365,7 @@
       setAnswered(true);
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "ALPT \xB7 ", progressLabel), (section.key === "structure" || section.key === "reading" || section.key === "listening") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "ar-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4", dir: "rtl" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "ar"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4", dir: "rtl" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4", dir: "rtl" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", dir: "rtl" }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "ar-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", dir: "rtl" }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "ar", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "ar-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4", dir: "rtl" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "ALPT \xB7 ", progressLabel), (section.key === "structure" || section.key === "reading" || section.key === "listening") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "ar-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4", dir: "rtl" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "ar"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4", dir: "rtl" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4", dir: "rtl" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", dir: "rtl" }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "ar-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", dir: "rtl" }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "ar", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "ar-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4", dir: "rtl" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "ar", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -7810,7 +7374,7 @@
       /* @__PURE__ */ React.createElement(Volume2, null),
       " ",
       tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")
-    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", dir: "rtl" }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "ar-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4", dir: "rtl" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "ar", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", dir: "rtl" }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", dir: "rtl" }, q.prompt), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", dir: "rtl" }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "ar-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4", dir: "rtl" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "ar", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", dir: "rtl" }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", dir: "rtl" }, q.prompt), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: essayText,
@@ -7829,7 +7393,7 @@
         className: "btn primary flex-1"
       },
       essayStatus === "loading" ? tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32)...") : tx("\u0E2A\u0E48\u0E07\u0E43\u0E2B\u0E49 AI \u0E15\u0E23\u0E27\u0E08")
-    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Part 1 \u2014 \u0627\u0644\u062A\u0639\u0631\u064A\u0641 \u0628\u0627\u0644\u0646\u0641\u0633"), AR_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700", dir: "rtl" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "ar"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Part 2 \u2014 \u0627\u0644\u062D\u062F\u064A\u062B \u0639\u0646 \u0645\u0648\u0636\u0648\u0639"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", dir: "rtl" }, AR_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(AR_SPEAKING.part2, "ar"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Part 3 \u2014 \u0637\u0644\u0628"), AR_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700", dir: "rtl" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "ar"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u23F9 \u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
+    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Part 1 \u2014 \u0627\u0644\u062A\u0639\u0631\u064A\u0641 \u0628\u0627\u0644\u0646\u0641\u0633"), AR_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700", dir: "rtl" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "ar"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Part 2 \u2014 \u0627\u0644\u062D\u062F\u064A\u062B \u0639\u0646 \u0645\u0648\u0636\u0648\u0639"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", dir: "rtl" }, AR_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(AR_SPEAKING.part2, "ar"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Part 3 \u2014 \u0637\u0644\u0628"), AR_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700", dir: "rtl" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "ar"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
   }
   const VN_SPECIALTY_CATS = ["\u0E01\u0E0E\u0E2B\u0E21\u0E32\u0E22 (Legal Vietnamese)", "\u0E27\u0E34\u0E28\u0E27\u0E01\u0E23\u0E23\u0E21 (Engineering Vietnamese)", "\u0E18\u0E38\u0E23\u0E01\u0E34\u0E08\u0E40\u0E0A\u0E34\u0E07\u0E25\u0E36\u0E01 (Business Vietnamese)"];
   function vnVocabPool() {
@@ -7944,25 +7508,21 @@
         {
           key: "nghe",
           title: "Nghe (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genVnResponseMc(5), ...genVnDialogueMc(6), ...genVnTalkMc(4)]
         },
         {
           key: "doc",
           title: "\u0110\u1ECDc (\u0E2D\u0E48\u0E32\u0E19)",
-          icon: "\u{1F4D6}",
           questions: [...genVnWordMeaningMc(pool, 6), ...genGrammarMc(VN_GRAMMAR, 5), ...genVnPassageMc(VN_READING, 4)]
         },
         {
           key: "viet",
           title: "Vi\u1EBFt (\u0E40\u0E02\u0E35\u0E22\u0E19)",
-          icon: "\u270D\uFE0F",
           questions: genVnEssay(1)
         },
         {
           key: "noi",
           title: "N\xF3i (\u0E1E\u0E39\u0E14)",
-          icon: "\u{1F5E3}\uFE0F",
           questions: [{ type: "speaking-practice" }]
         }
       ]
@@ -8073,7 +7633,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "VLPT \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, "VLPT \xB7 ", tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -8165,7 +7725,7 @@
       setAnswered(true);
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "VLPT \xB7 ", progressLabel), (section.key === "nghe" || section.key === "doc") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "vn-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "vi"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "vn-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "vi", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "vn-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, "VLPT \xB7 ", progressLabel), (section.key === "nghe" || section.key === "doc") && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "vn-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "vi"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "vn-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "vi", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "vn-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "vi", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -8174,7 +7734,7 @@
       /* @__PURE__ */ React.createElement(Volume2, null),
       " ",
       tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")
-    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "vn-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "vi", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "vn-talk-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.text, "vi", q.voiceSlot), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E1A\u0E17\u0E1E\u0E39\u0E14\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "write-essay" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1", "data-i18n-skip": true }, q.context), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.prompt), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         value: essayText,
@@ -8192,7 +7752,7 @@
         className: "btn primary flex-1"
       },
       essayStatus === "loading" ? tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32)...") : tx("\u0E2A\u0E48\u0E07\u0E43\u0E2B\u0E49 AI \u0E15\u0E23\u0E27\u0E08")
-    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Ph\u1EA7n 1 \u2014 Gi\u1EDBi thi\u1EC7u b\u1EA3n th\xE2n"), VN_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "vi"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Ph\u1EA7n 2 \u2014 Trao \u0111\u1ED5i th\xF4ng tin"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, VN_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(VN_SPEAKING.part2, "vi"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Ph\u1EA7n 3 \u2014 Y\xEAu c\u1EA7u"), VN_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "vi"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u23F9 \u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
+    ), /* @__PURE__ */ React.createElement("button", { onClick: skipEssay, "data-k": "skipEssay", className: "btn" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49"))), essayFeedback && /* @__PURE__ */ React.createElement("div", { className: "p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed", "data-i18n-skip": true }, txs(essayFeedback))), q.type === "speaking-practice" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Ph\u1EA7n 1 \u2014 Gi\u1EDBi thi\u1EC7u b\u1EA3n th\xE2n"), VN_SPEAKING.part1.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "vi"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Ph\u1EA7n 2 \u2014 Trao \u0111\u1ED5i th\xF4ng tin"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, VN_SPEAKING.part2), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(VN_SPEAKING.part2, "vi"), className: "btn ghost sm mt-2" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-brandStrong uppercase mb-2" }, "Ph\u1EA7n 3 \u2014 Y\xEAu c\u1EA7u"), VN_SPEAKING.part3.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-700" }, p), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p, "vi"), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !spIsRecording ? /* @__PURE__ */ React.createElement("button", { onClick: spStartRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E0B\u0E49\u0E2D\u0E21\u0E1E\u0E39\u0E14")) : /* @__PURE__ */ React.createElement("button", { onClick: spStopRecording, className: "btn primary lg" }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14"))), spRecordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: spRecordedUrl, className: "mx-auto w-full" })), !answered && /* @__PURE__ */ React.createElement("button", { onClick: markSpeakingDone, "data-k": "speakDone", className: "btn primary lg w-full" }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27"))), answered && /* @__PURE__ */ React.createElement("button", { onClick: nextQuestion, "data-k": "nextQ", className: "btn primary lg w-full mt-4" }, qIdx + 1 >= section.questions.length ? sectionIdx + 1 >= exam.sections.length ? tx("\u0E14\u0E39\u0E1C\u0E25\u0E2A\u0E2D\u0E1A") : tx("\u0E44\u0E1B\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E48\u0E2D\u0E44\u0E1B") : tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
   }
   const HI_SPECIALTY_CATS = ["\u0E01\u0E0E\u0E2B\u0E21\u0E32\u0E22 (Legal Hindi)", "\u0E27\u0E34\u0E28\u0E27\u0E01\u0E23\u0E23\u0E21 (Engineering Hindi)", "\u0E18\u0E38\u0E23\u0E01\u0E34\u0E08\u0E40\u0E0A\u0E34\u0E07\u0E25\u0E36\u0E01 (Business Hindi)"];
   function hiVocabPool() {
@@ -8283,13 +7843,11 @@
         {
           key: "listening",
           title: "\u0938\u0941\u0928\u0928\u093E (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genHiResponseMc(6), ...genHiDialogueMc(8)]
         },
         {
           key: "reading",
           title: "\u092A\u0922\u093C\u0928\u093E (\u0E2D\u0E48\u0E32\u0E19)",
-          icon: "\u{1F4D6}",
           questions: [...genHiWordMeaningMc(pool, 15), ...genGrammarMc(HI_GRAMMAR, 10), ...genHiPassageMc(HI_READING, 5)]
         }
       ]
@@ -8359,7 +7917,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -8398,7 +7956,7 @@
       recordAnswer(isCorrect, isCorrect ? null : { left: leftLabel || "\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49", right: q.correct });
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "hi-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-400 mb-2" }, q.translit), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "hi"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "hi-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "hi", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "hi-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "hi-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-400 mb-2" }, q.translit), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "hi"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "hi-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "hi", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "hi-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "hi", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -8498,13 +8056,11 @@
         {
           key: "listening",
           title: "Mendengar (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genMyResponseMc(6), ...genMyDialogueMc(8)]
         },
         {
           key: "reading",
           title: "Membaca (\u0E2D\u0E48\u0E32\u0E19)",
-          icon: "\u{1F4D6}",
           questions: [...genMyWordMeaningMc(pool, 15), ...genGrammarMc(MY_GRAMMAR, 10), ...genMyPassageMc(MY_READING, 5)]
         }
       ]
@@ -8574,7 +8130,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -8613,7 +8169,7 @@
       recordAnswer(isCorrect, isCorrect ? null : { left: leftLabel || "\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49", right: q.correct });
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "my-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "ms"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "my-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "ms", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "my-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "my-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "ms"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "my-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "ms", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "my-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "ms", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -8713,13 +8269,11 @@
         {
           key: "listening",
           title: "\u1014\u102C\u1038\u1011\u1031\u102C\u1004\u103A\u1001\u103C\u1004\u103A\u1038 (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genMmResponseMc(6), ...genMmDialogueMc(8)]
         },
         {
           key: "reading",
           title: "\u1016\u1010\u103A\u1001\u103C\u1004\u103A\u1038 (\u0E2D\u0E48\u0E32\u0E19)",
-          icon: "\u{1F4D6}",
           questions: [...genMmWordMeaningMc(pool, 15), ...genGrammarMc(MM_GRAMMAR, 10), ...genMmPassageMc(MM_READING, 5)]
         }
       ]
@@ -8789,7 +8343,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -8828,7 +8382,7 @@
       recordAnswer(isCorrect, isCorrect ? null : { left: leftLabel || "\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49", right: q.correct });
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "mm-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "my"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "mm-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "my", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "mm-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "mm-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "my"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "mm-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "my", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "mm-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "my", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -8928,13 +8482,11 @@
         {
           key: "listening",
           title: "\u1780\u17B6\u179A\u179F\u17D2\u178F\u17B6\u1794\u17CB (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genKhResponseMc(6), ...genKhDialogueMc(8)]
         },
         {
           key: "reading",
           title: "\u1780\u17B6\u179A\u17A2\u17B6\u1793 (\u0E2D\u0E48\u0E32\u0E19)",
-          icon: "\u{1F4D6}",
           questions: [...genKhWordMeaningMc(pool, 15), ...genGrammarMc(KH_GRAMMAR, 10), ...genKhPassageMc(KH_READING, 5)]
         }
       ]
@@ -9004,7 +8556,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -9043,7 +8595,7 @@
       recordAnswer(isCorrect, isCorrect ? null : { left: leftLabel || "\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49", right: q.correct });
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "kh-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "km"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "kh-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "km", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "kh-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "kh-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "km"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "kh-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "km", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "kh-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "km", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -9143,13 +8695,11 @@
         {
           key: "listening",
           title: "\u0E81\u0EB2\u0E99\u0E9F\u0EB1\u0E87 (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genLaResponseMc(6), ...genLaDialogueMc(8)]
         },
         {
           key: "reading",
           title: "\u0E81\u0EB2\u0E99\u0EAD\u0EC8\u0EB2\u0E99 (\u0E2D\u0E48\u0E32\u0E19)",
-          icon: "\u{1F4D6}",
           questions: [...genLaWordMeaningMc(pool, 15), ...genGrammarMc(LA_GRAMMAR, 10), ...genLaPassageMc(LA_READING, 5)]
         }
       ]
@@ -9219,7 +8769,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -9258,7 +8808,7 @@
       recordAnswer(isCorrect, isCorrect ? null : { left: leftLabel || "\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49", right: q.correct });
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "la-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "lo"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "la-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "lo", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "la-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "la-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "lo"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "la-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "lo", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "la-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "lo", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -9361,13 +8911,11 @@
         {
           key: "listening",
           title: "\u807D\u529B (\u0E1F\u0E31\u0E07)",
-          icon: "\u{1F3A7}",
           questions: [...genYueResponseMc(6), ...genYueDialogueMc(8)]
         },
         {
           key: "reading",
           title: "\u95B1\u8B80 (\u0E2D\u0E48\u0E32\u0E19)",
-          icon: "\u{1F4D6}",
           questions: [...genYueWordMeaningMc(pool, 15), ...genGrammarMc(YUE_GRAMMAR, 10), ...genYuePassageMc(YUE_READING, 5)]
         }
       ]
@@ -9437,7 +8985,7 @@
     }
     const section = exam.sections[sectionIdx];
     if (showIntro) {
-      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("div", { className: "text-5xl mb-3" }, section.icon), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-intro" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase mb-2" }, tx("\u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48 {i}/{n}", { i: sectionIdx + 1, n: exam.sections.length })), /* @__PURE__ */ React.createElement("h2", { className: "text-xl sm:text-2xl font-bold text-gray-800 mb-2" }, secTitle(section.title)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-6" }, tx("{n} \u0E02\u0E49\u0E2D", { n: section.questions.length })), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowIntro(false), "data-k": "sectionStart", className: "btn primary lg" }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E17\u0E33\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49"))));
     }
     const q = section.questions[qIdx];
     const finishSection = () => {
@@ -9476,7 +9024,7 @@
       recordAnswer(isCorrect, isCorrect ? null : { left: leftLabel || "\u0E02\u0E49\u0E2D\u0E19\u0E35\u0E49", right: q.correct });
     };
     const progressLabel = `${secTitle(section.title)} \xB7 ${tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: section.questions.length })}`;
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-4 sm:p-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "yue-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-400 mb-2" }, q.jyutping), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "zh-HK"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "yue-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u{1F3A7} \u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "zh-HK", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "yue-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u{1F3A7} \u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto lp-exam" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: qIdx + 1, n: section.questions.length }), /* @__PURE__ */ React.createElement("div", { className: "sr-only" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-gray-500 uppercase" }, progressLabel), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-brandStrong" }, tx("\u0E16\u0E39\u0E01 {n} \u0E02\u0E49\u0E2D", { n: correctInSection }))), q.type === "yue-word-meaning-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-400 mb-2" }, q.jyutping), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "zh-HK"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\uFF08\uFF3F\uFF09\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "passage-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed", "data-i18n-skip": true }, q.text)), /* @__PURE__ */ React.createElement("p", { className: "text-gray-700 font-semibold mb-3", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "yue-response-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-3" }, tx("\u0E1F\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E2A\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900 mb-2", "data-i18n-skip": true }, q.phrase), /* @__PURE__ */ React.createElement("button", { onClick: () => speakVoice(q.phrase, "zh-HK", q.voiceSlot), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "yue-dialogue-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2" }, tx("\u0E1A\u0E17\u0E2A\u0E19\u0E17\u0E19\u0E32 (\u0E2A\u0E25\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14 2 \u0E04\u0E19)")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, q.lines.map((ln, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "text-sm text-gray-700" }, /* @__PURE__ */ React.createElement("b", null, ln.speaker, ":"), " ", ln.text))), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.lines.forEach((ln, i) => setTimeout(() => speakVoice(ln.text, "zh-HK", q.dialogueSlot * 2 + i % 2), i * 1800)),
@@ -9738,7 +9286,7 @@
       title: "\u308A\u3087\u3053\u3046\u306E \u3051\u3044\u304B\u304F",
       lines: [
         { speaker: "A", target: "\u306A\u3064\u3084\u3059\u307F\u306B \u3069\u3053\u3078 \u308A\u3087\u3053\u3046\u3059\u308B \u3088\u3066\u3044\u3067\u3059\u304B\u3002", thai: "\u0E1B\u0E34\u0E14\u0E40\u0E17\u0E2D\u0E21\u0E19\u0E35\u0E49\u0E04\u0E38\u0E13\u0E08\u0E30\u0E44\u0E1B\u0E40\u0E17\u0E35\u0E48\u0E22\u0E27\u0E17\u0E35\u0E48\u0E44\u0E2B\u0E19" },
-        { speaker: "B", target: "\u304D\u3087\u3046\u3068\u3078 \u3044\u304F \u3088\u3066\u3044\u3067\u3059\u3002\u3051\u3057\u304D\u304C \u3068\u3066\u3082 \u304D\u308C\u3044\u3067\u3059\u3002", thai: "\u0E09\u0E31\u0E19\u0E15\u0E31\u0E49\u0E07\u0E43\u0E08\u0E08\u0E30\u0E44\u0E1B\u0E40\u0E0A\u0E35\u0E22\u0E07\u0E43\u0E2B\u0E21\u0E48 \u0E17\u0E35\u0E48\u0E19\u0E31\u0E48\u0E19\u0E27\u0E34\u0E27\u0E2A\u0E27\u0E22\u0E21\u0E32\u0E01" },
+        { speaker: "B", target: "\u304D\u3087\u3046\u3068\u3078 \u3044\u304F \u3088\u3066\u3044\u3067\u3059\u3002\u3051\u3057\u304D\u304C \u3068\u3066\u3082 \u304D\u308C\u3044\u3067\u3059\u3002", thai: "\u0E09\u0E31\u0E19\u0E15\u0E31\u0E49\u0E07\u0E43\u0E08\u0E08\u0E30\u0E44\u0E1B\u0E40\u0E01\u0E35\u0E22\u0E27\u0E42\u0E15 \u0E17\u0E35\u0E48\u0E19\u0E31\u0E48\u0E19\u0E27\u0E34\u0E27\u0E2A\u0E27\u0E22\u0E21\u0E32\u0E01" },
         { speaker: "A", target: "\u3072\u3068\u308A\u3067 \u3044\u304D\u307E\u3059\u304B\u3002", thai: "\u0E44\u0E1B\u0E04\u0E19\u0E40\u0E14\u0E35\u0E22\u0E27\u0E40\u0E2B\u0E23\u0E2D" },
         { speaker: "B", target: "\u3044\u3044\u3048\u3001\u304B\u308C\u3057\u3068 \u3044\u3063\u3057\u3087\u306B \u3044\u304D\u307E\u3059\u3002\u3067\u3093\u3057\u3083\u3067 \u3044\u304F \u3088\u3066\u3044\u3067\u3059\u3002", thai: "\u0E40\u0E1B\u0E25\u0E48\u0E32 \u0E09\u0E31\u0E19\u0E44\u0E1B\u0E01\u0E31\u0E1A\u0E41\u0E1F\u0E19 \u0E40\u0E23\u0E32\u0E15\u0E31\u0E49\u0E07\u0E43\u0E08\u0E08\u0E30\u0E19\u0E31\u0E48\u0E07\u0E23\u0E16\u0E44\u0E1F\u0E44\u0E1B" }
       ],
@@ -9922,30 +9470,56 @@
       ]
     }
   ];
+  const COMICS = [
+    { id: "phone", at: [[1, 48], [2, 38], [1, 48], [3, 62]] },
+    { id: "shop", at: [[1, 25], [1, 77], [2, 25], [3, 77]] },
+    { id: "plans", at: [[1, 47], [2, 60], [1, 47], [2, 60], [3, 27]] },
+    { id: "weather", at: [[1, 36], [2, 32], [2, 62], [3, 34]] },
+    { id: "job", at: [[1, 28], [2, 72], [2, 28], [3, 72]] },
+    { id: "travel", at: [[1, 32], [2, 26], [2, 76], [3, 26]] }
+  ];
+  const comicSrc = (id, panel) => `./images/comic/${id}-${panel}.webp`;
   function ListeningPanel({ awardXp, langId }) {
     const passages = langId === "lang-jp" ? LISTENING_PASSAGES_JP : langId === "lang-kr" ? LISTENING_PASSAGES_KR : langId === "lang-yue" ? LISTENING_PASSAGES_YUE : langId === "lang-en" ? LISTENING_PASSAGES_EN : langId === "lang-de" ? LISTENING_PASSAGES_DE : langId === "lang-fr" ? LISTENING_PASSAGES_FR : langId === "lang-it" ? LISTENING_PASSAGES_IT : langId === "lang-es" ? LISTENING_PASSAGES_ES : langId === "lang-pt" ? LISTENING_PASSAGES_PT : langId === "lang-ru" ? LISTENING_PASSAGES_RU : langId === "lang-in" ? LISTENING_PASSAGES_HI : langId === "lang-ar" ? LISTENING_PASSAGES_AR : langId === "lang-vn" ? LISTENING_PASSAGES_VN : langId === "lang-my" ? LISTENING_PASSAGES_MY : langId === "lang-mm" ? LISTENING_PASSAGES_MM : langId === "lang-kh" ? LISTENING_PASSAGES_KH : langId === "lang-la" ? LISTENING_PASSAGES_LA : LISTENING_PASSAGES;
     const langCode = LANGS[langId].code;
     const levelBadge = langId === "lang-en" || langId === "lang-jp" || langId === "lang-kr" || langId === "lang-yue" || langId === "lang-de" || langId === "lang-fr" || langId === "lang-it" || langId === "lang-es" || langId === "lang-pt" || langId === "lang-ru" || langId === "lang-in" || langId === "lang-ar" || langId === "lang-vn" ? "Level " : "HSK";
     const [passageIdx, setPassageIdx] = useState(null);
-    const [revealedLines, setRevealedLines] = useState([]);
-    const [showQuiz, setShowQuiz] = useState(false);
+    const [line, setLine] = useState(0);
+    const [showThai, setShowThai] = useState(false);
+    const timers = useRef([]);
+    const stopAll = () => {
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+    };
+    useEffect(() => stopAll, []);
     const [answers, setAnswers] = useState({});
     const [checked, setChecked] = useState(false);
     useEffect(() => {
+      stopAll();
       setPassageIdx(null);
     }, [langId]);
+    const go = (p, n) => {
+      stopAll();
+      setLine(n);
+      setShowThai(false);
+      if (p.lines[n]) speak(p.lines[n].target, langCode);
+    };
+    const open = (i) => {
+      setPassageIdx(i);
+      setAnswers({});
+      setChecked(false);
+      go(passages[i], 0);
+      [1, 2, 3].forEach((n) => {
+        new Image().src = comicSrc(COMICS[i].id, n);
+      });
+    };
     if (passageIdx === null) {
-      return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-4" }, tx("\u0E1F\u0E31\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, passages.map((p, i) => /* @__PURE__ */ React.createElement(
+      return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E1F\u0E31\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, passages.map((p, i) => /* @__PURE__ */ React.createElement(
         "button",
         {
           key: i,
-          onClick: () => {
-            setPassageIdx(i);
-            setRevealedLines([]);
-            setShowQuiz(false);
-            setAnswers({});
-            setChecked(false);
-          },
+          "data-k": "story",
+          onClick: () => open(i),
           className: "stat-card"
         },
         /* @__PURE__ */ React.createElement("span", { className: "badge accent self-start", "data-i18n-skip": true }, levelBadge, p.level),
@@ -9955,15 +9529,25 @@
     }
     const passage = passages[passageIdx];
     const playAll = () => {
-      passage.lines.forEach((l, i) => setTimeout(() => speak(l.target, langCode), i * 2200));
+      stopAll();
+      timers.current = passage.lines.map((l, i) => setTimeout(() => speak(l.target, langCode), i * 2200));
     };
-    const toggleReveal = (i) => setRevealedLines((r) => r.includes(i) ? r.filter((x) => x !== i) : [...r, i]);
     const checkQuiz = () => {
       setChecked(true);
       const correctCount = passage.questions.filter((q, i) => answers[i] === q.correct).length;
       if (correctCount > 0) awardXp(correctCount * 5);
     };
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { onClick: () => setPassageIdx(null), className: "btn ghost sm mb-3" }, tx("\u2190 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2D\u0E37\u0E48\u0E19")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800", "data-i18n-skip": true }, passage.title), /* @__PURE__ */ React.createElement("span", { className: "badge accent", "data-i18n-skip": true }, levelBadge, passage.level)), /* @__PURE__ */ React.createElement("button", { onClick: playAll, className: "btn mb-4" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E17\u0E31\u0E49\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 mb-5" }, passage.lines.map((l, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-start gap-2 p-3 rounded-xl bg-gray-50 border border-gray-100" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs max-sm:text-sm font-bold text-gray-400 shrink-0 mt-0.5" }, l.speaker), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "font-medium text-gray-800", "data-i18n-skip": true }, l.target), revealedLines.includes(i) && /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-500 mt-0.5", "data-i18n-skip": true }, l.thai)), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(l.target, langCode), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement("button", { onClick: () => toggleReveal(i), className: "btn ghost sm shrink-0" }, revealedLines.includes(i) ? tx("\u0E0B\u0E48\u0E2D\u0E19") : tx("\u0E41\u0E1B\u0E25"))))), !showQuiz ? /* @__PURE__ */ React.createElement("button", { onClick: () => setShowQuiz(true), className: "btn primary lg w-full" }, tx("\u0E17\u0E33\u0E04\u0E33\u0E16\u0E32\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E32\u0E43\u0E08")) : /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, passage.questions.map((q, i) => /* @__PURE__ */ React.createElement("div", { key: i }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2", "data-i18n-skip": true }, q.choices.map((c, ci) => {
+    const toList = () => {
+      stopAll();
+      setPassageIdx(null);
+    };
+    if (line < passage.lines.length) {
+      const l = passage.lines[line];
+      const comic = COMICS[passageIdx];
+      const [panel, x] = comic.at[line];
+      return /* @__PURE__ */ React.createElement("div", { className: "lp-stage", "data-k": "comic" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: line + 1, n: passage.lines.length }), /* @__PURE__ */ React.createElement("h3", { className: "sr-only", "data-i18n-skip": true }, passage.title), /* @__PURE__ */ React.createElement("div", { className: "lp-mid lp-comic-mid" }, /* @__PURE__ */ React.createElement("figure", { className: "lp-comic" }, /* @__PURE__ */ React.createElement("figcaption", { style: { "--x": `${x}%` } }, /* @__PURE__ */ React.createElement("span", { className: "lp-word", "data-k": "comicText", lang: langCode, dir: "auto", "data-i18n-skip": true }, l.target), showThai && /* @__PURE__ */ React.createElement("span", { className: "block", "data-k": "comicThai", "data-i18n-skip": true }, l.thai)), /* @__PURE__ */ React.createElement("img", { "data-k": "comicPic", src: comicSrc(comic.id, panel), alt: "", width: "793", height: "1000", draggable: "false" })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { "data-k": "comicSay", onClick: () => speak(l.target, langCode), className: "btn lp-say icon", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: l.target, code: langCode })), /* @__PURE__ */ React.createElement("button", { "data-k": "comicThaiBtn", onClick: () => setShowThai((v) => !v), className: "btn ghost" }, showThai ? tx("\u0E0B\u0E48\u0E2D\u0E19") : tx("\u0E41\u0E1B\u0E25")))), /* @__PURE__ */ React.createElement("div", { className: "lp-comic-nav" }, /* @__PURE__ */ React.createElement("button", { "data-k": "comicPrev", onClick: () => line ? go(passage, line - 1) : toList(), className: "btn ghost lg" }, line ? tx("\u0E01\u0E48\u0E2D\u0E19\u0E2B\u0E19\u0E49\u0E32") : tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2D\u0E37\u0E48\u0E19")), /* @__PURE__ */ React.createElement("button", { "data-k": "comicNext", onClick: () => go(passage, line + 1), className: "btn primary lg" }, tx("\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
+    }
+    return /* @__PURE__ */ React.createElement("div", { "data-k": "storyQuiz" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800", "data-i18n-skip": true }, passage.title), /* @__PURE__ */ React.createElement("div", { className: "lp-links" }, /* @__PURE__ */ React.createElement("button", { "data-k": "playAll", onClick: playAll, className: "btn ghost" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E17\u0E31\u0E49\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07")), /* @__PURE__ */ React.createElement("button", { "data-k": "comicAgain", onClick: () => go(passage, 0), className: "btn ghost" }, tx("\u0E14\u0E39\u0E01\u0E32\u0E23\u0E4C\u0E15\u0E39\u0E19\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, passage.questions.map((q, i) => /* @__PURE__ */ React.createElement("div", { key: i }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2", "data-i18n-skip": true }, q.choices.map((c, ci) => {
       const picked = answers[i] === c;
       let cls = "";
       if (checked) {
@@ -9991,7 +9575,7 @@
         className: "btn primary lg w-full"
       },
       tx("\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A")
-    ) : /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-center text-gray-700" }, tx("\u0E16\u0E39\u0E01 {a}/{b} \u0E02\u0E49\u0E2D", { a: passage.questions.filter((q, i) => answers[i] === q.correct).length, b: passage.questions.length }))));
+    ) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-center text-gray-700" }, tx("\u0E16\u0E39\u0E01 {a}/{b} \u0E02\u0E49\u0E2D", { a: passage.questions.filter((q, i) => answers[i] === q.correct).length, b: passage.questions.length })), /* @__PURE__ */ React.createElement("button", { "data-k": "storyDone", onClick: toList, className: "btn primary lg w-full" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2D\u0E37\u0E48\u0E19")))));
   }
   let asrWorker = null;
   function getAsrWorker() {
@@ -10133,11 +9717,11 @@
       }, { once: true });
       mediaRef.current.stop();
     };
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3 mb-4" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-0" }, tx("\u0E1E\u0E39\u0E14\u0E15\u0E32\u0E21 (Shadowing)")), /* @__PURE__ */ React.createElement("select", { "data-k": "shCat", value: cat, onChange: (e) => {
+    return /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E1E\u0E39\u0E14\u0E15\u0E32\u0E21 (Shadowing)")), /* @__PURE__ */ React.createElement("select", { "data-k": "shCat", value: cat, onChange: (e) => {
       setCat(e.target.value);
       setIdx(0);
       reset();
-    }, "aria-label": tx("\u0E2B\u0E21\u0E27\u0E14"), className: "select w-auto max-w-full" }, /* @__PURE__ */ React.createElement("option", { value: "" }, tx("\u0E17\u0E38\u0E01\u0E2B\u0E21\u0E27\u0E14")), Object.keys(cats).map((c) => /* @__PURE__ */ React.createElement("option", { key: c, value: c }, catLabel(c))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, current.target), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-400 mb-3", "data-i18n-skip": true }, current.thai), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(current.target, langCode), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !isRecording ? /* @__PURE__ */ React.createElement("button", { onClick: startRecording, className: "btn danger lg" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07")) : /* @__PURE__ */ React.createElement("button", { onClick: stopRecording, className: "btn primary lg" }, tx("\u23F9 \u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14")), status === "transcribing" && /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400" }, tx("\u23F3 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32 \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E42\u0E21\u0E40\u0E14\u0E25)..."))), recordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: recordedUrl, className: "mx-auto w-full" })), status === "done" && /* @__PURE__ */ React.createElement("div", { className: `p-4 rounded-xl border mb-4 ${grade === "correct" ? "bg-green-50 border-green-100" : grade === "almost" ? "bg-amber-50 border-amber-100" : "bg-red-50 border-red-100"}` }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1" }, tx("\u0E23\u0E30\u0E1A\u0E1A\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E27\u0E48\u0E32:")), /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-gray-800 mb-2" }, transcript || tx("(\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1E\u0E39\u0E14)")), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold" }, grade === "correct" ? tx("\u2705 \u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A\u0E21\u0E32\u0E01") : grade === "almost" ? tx("\u{1F7E1} \u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07 \u0E41\u0E15\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14") : tx("\u274C \u0E22\u0E31\u0E07\u0E15\u0E48\u0E32\u0E07\u0E08\u0E32\u0E01\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A\u0E1E\u0E2D\u0E2A\u0E21\u0E04\u0E27\u0E23"))), status === "error" && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-err-ink mb-4" }, "\u274C ", txs(transcript)), /* @__PURE__ */ React.createElement("button", { onClick: next, className: "btn primary lg w-full" }, tx("\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E15\u0E48\u0E2D\u0E44\u0E1B")));
+    }, "aria-label": tx("\u0E2B\u0E21\u0E27\u0E14"), className: "select w-auto max-w-full" }, /* @__PURE__ */ React.createElement("option", { value: "" }, tx("\u0E17\u0E38\u0E01\u0E2B\u0E21\u0E27\u0E14")), Object.keys(cats).map((c) => /* @__PURE__ */ React.createElement("option", { key: c, value: c }, catLabel(c))))), /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("div", { className: "lp-ask", "data-i18n-skip": true }, current.target), /* @__PURE__ */ React.createElement("div", { className: "lp-read", "data-i18n-skip": true }, current.thai), /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { onClick: () => speak(current.target, langCode), className: "btn icon lp-say", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: current.target, code: langCode }))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 mb-4" }, !isRecording ? /* @__PURE__ */ React.createElement("button", { onClick: startRecording, className: "btn lg w-full" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07")) : /* @__PURE__ */ React.createElement("button", { onClick: stopRecording, className: "btn primary lg" }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14")), status === "transcribing" && /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400" }, tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E04\u0E23\u0E31\u0E49\u0E07\u0E41\u0E23\u0E01\u0E2D\u0E32\u0E08\u0E0A\u0E49\u0E32 \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E42\u0E21\u0E40\u0E14\u0E25)..."))), recordedUrl && /* @__PURE__ */ React.createElement("div", { className: "mb-4 text-center" }, /* @__PURE__ */ React.createElement("audio", { controls: true, src: recordedUrl, className: "mx-auto w-full" })), status === "done" && /* @__PURE__ */ React.createElement("div", { className: `p-4 rounded-xl border mb-4 ${grade === "correct" ? "bg-green-50 border-green-100" : grade === "almost" ? "bg-amber-50 border-amber-100" : "bg-red-50 border-red-100"}` }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1" }, tx("\u0E23\u0E30\u0E1A\u0E1A\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E27\u0E48\u0E32:")), /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-gray-800 mb-2" }, transcript || tx("(\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1E\u0E39\u0E14)")), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold" }, grade === "correct" ? tx("\u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A\u0E21\u0E32\u0E01") : grade === "almost" ? tx("\u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07 \u0E41\u0E15\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14") : tx("\u0E22\u0E31\u0E07\u0E15\u0E48\u0E32\u0E07\u0E08\u0E32\u0E01\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A\u0E1E\u0E2D\u0E2A\u0E21\u0E04\u0E27\u0E23"))), status === "error" && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-err-ink mb-4" }, txs(transcript)), /* @__PURE__ */ React.createElement("button", { onClick: next, className: "btn primary lg w-full" }, tx("\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E15\u0E48\u0E2D\u0E44\u0E1B")));
   }
   const SUBS_CLOUD_MAX_SEC = 1800;
   const SUBS_ASR_MODEL = "Xenova/whisper-base";
@@ -10490,9 +10074,9 @@
     const hasTh = merged.some((c) => c.thai);
     const hasCues = merged.length > 0;
     const b = rec.score != null ? L.band(rec.score) : "";
-    return /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800" }, tx("\u0E0B\u0E31\u0E1A\u0E44\u0E15\u0E40\u0E15\u0E34\u0E25")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("input", { ref: mediaInput, type: "file", accept: "audio/*,video/*", className: "hidden", "data-k": "subs-media", onChange: onMedia }), /* @__PURE__ */ React.createElement("input", { ref: subsInput, type: "file", accept: ".srt,.vtt,text/vtt,application/x-subrip,text/plain", className: "hidden", "data-k": "subs-file", onChange: onSubs(false) }), /* @__PURE__ */ React.createElement("input", { ref: thInput, type: "file", accept: ".srt,.vtt,text/vtt,application/x-subrip,text/plain", className: "hidden", "data-k": "subs-file-th", onChange: onSubs(true) }), /* @__PURE__ */ React.createElement("button", { className: "btn", "data-k": "subs-pick-media", onClick: () => mediaInput.current.click() }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E2A\u0E35\u0E22\u0E07/\u0E27\u0E34\u0E14\u0E35\u0E42\u0E2D")), /* @__PURE__ */ React.createElement("button", { className: "btn", "data-k": "subs-pick-subs", onClick: () => subsInput.current.click() }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E0B\u0E31\u0E1A (.srt/.vtt)")), hasCues && /* @__PURE__ */ React.createElement("button", { className: "btn ghost", "data-k": "subs-pick-th", onClick: () => thInput.current.click() }, tx("\u0E0B\u0E31\u0E1A\u0E44\u0E17\u0E22 (\u0E44\u0E21\u0E48\u0E1A\u0E31\u0E07\u0E04\u0E31\u0E1A)"))), (media || hasCues) && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500", "data-i18n-skip": true }, media ? media.name : "", media && hasCues ? " \xB7 " : "", hasCues ? tx("{n} \u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04", { n: merged.length }) : ""), subsErr && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-err-ink", role: "alert" }, tx(subsErr)), media && (media.video ? /* @__PURE__ */ React.createElement("video", { ...mediaProps, playsInline: true, className: "w-full rounded-xl max-h-[40vh]", "data-k": "subs-el" }) : /* @__PURE__ */ React.createElement("audio", { ...mediaProps, className: "w-full", "data-k": "subs-el" })), media && !hasCues && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, gen && gen.msg ? /* @__PURE__ */ React.createElement("button", { className: "btn", "data-k": "subs-gen-cancel", onClick: () => {
+    return /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E0B\u0E31\u0E1A\u0E44\u0E15\u0E40\u0E15\u0E34\u0E25")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("input", { ref: mediaInput, type: "file", accept: "audio/*,video/*", className: "hidden", "data-k": "subs-media", onChange: onMedia }), /* @__PURE__ */ React.createElement("input", { ref: subsInput, type: "file", accept: ".srt,.vtt,text/vtt,application/x-subrip,text/plain", className: "hidden", "data-k": "subs-file", onChange: onSubs(false) }), /* @__PURE__ */ React.createElement("input", { ref: thInput, type: "file", accept: ".srt,.vtt,text/vtt,application/x-subrip,text/plain", className: "hidden", "data-k": "subs-file-th", onChange: onSubs(true) }), /* @__PURE__ */ React.createElement("button", { className: "btn", "data-k": "subs-pick-media", onClick: () => mediaInput.current.click() }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E2A\u0E35\u0E22\u0E07/\u0E27\u0E34\u0E14\u0E35\u0E42\u0E2D")), /* @__PURE__ */ React.createElement("button", { className: "btn", "data-k": "subs-pick-subs", onClick: () => subsInput.current.click() }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E0B\u0E31\u0E1A (.srt/.vtt)")), hasCues && /* @__PURE__ */ React.createElement("button", { className: "btn ghost", "data-k": "subs-pick-th", onClick: () => thInput.current.click() }, tx("\u0E0B\u0E31\u0E1A\u0E44\u0E17\u0E22 (\u0E44\u0E21\u0E48\u0E1A\u0E31\u0E07\u0E04\u0E31\u0E1A)"))), (media || hasCues) && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500", "data-i18n-skip": true }, media ? media.name : "", media && hasCues ? " \xB7 " : "", hasCues ? tx("{n} \u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04", { n: merged.length }) : ""), subsErr && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-err-ink", role: "alert" }, tx(subsErr)), media && (media.video ? /* @__PURE__ */ React.createElement("video", { ...mediaProps, playsInline: true, className: "w-full rounded-xl max-h-[40vh]", "data-k": "subs-el" }) : /* @__PURE__ */ React.createElement("audio", { ...mediaProps, className: "w-full", "data-k": "subs-el" })), media && !hasCues && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, gen && gen.msg ? /* @__PURE__ */ React.createElement("button", { className: "btn", "data-k": "subs-gen-cancel", onClick: () => {
       if (genCtrl.current) genCtrl.current.abort();
-    } }, tx("\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01")) : /* @__PURE__ */ React.createElement("button", { className: "btn primary", "data-k": "subs-gen", onClick: generate }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E0B\u0E31\u0E1A\u0E14\u0E49\u0E27\u0E22\u0E01\u0E32\u0E23\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07")), gen && gen.msg && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500", role: "status" }, txs(gen.msg)), gen && gen.err && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-err-ink", role: "alert" }, txs(gen.err))), hasCues && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { className: "btn icon", "data-k": "subs-prev", "aria-label": tx("\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E01\u0E48\u0E2D\u0E19\u0E2B\u0E19\u0E49\u0E32"), onClick: () => go(-1), disabled: !media }, /* @__PURE__ */ React.createElement(SkipBackIcon, null)), /* @__PURE__ */ React.createElement("button", { className: "btn primary", "data-k": "subs-play", disabled: !media, onClick: () => playing ? pauseEl() : playSentence(cur) }, playing ? /* @__PURE__ */ React.createElement(PauseIcon, null) : /* @__PURE__ */ React.createElement(PlayIcon, null), " ", playing ? tx("\u0E2B\u0E22\u0E38\u0E14") : tx("\u0E40\u0E25\u0E48\u0E19\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E19\u0E35\u0E49")), /* @__PURE__ */ React.createElement("button", { className: "btn icon", "data-k": "subs-next", "aria-label": tx("\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E16\u0E31\u0E14\u0E44\u0E1B"), onClick: () => go(1), disabled: !media }, /* @__PURE__ */ React.createElement(SkipForwardIcon, null)), /* @__PURE__ */ React.createElement("button", { className: "btn", "data-k": "subs-loop", "aria-pressed": loop, onClick: () => setLoop((v) => !v) }, /* @__PURE__ */ React.createElement(RepeatIcon, null), " ", tx("\u0E27\u0E19\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04")), /* @__PURE__ */ React.createElement("div", { className: "segmented" }, /* @__PURE__ */ React.createElement("button", { "data-k": "subs-rate-075", "aria-pressed": rate === 0.75, onClick: () => setRate(0.75) }, "0.75\xD7"), /* @__PURE__ */ React.createElement("button", { "data-k": "subs-rate-1", "aria-pressed": rate === 1, onClick: () => setRate(1) }, "1\xD7")), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", "data-k": "subs-hide", "aria-pressed": !showSub, onClick: () => setShowSub((v) => !v) }, showSub ? tx("\u0E0B\u0E48\u0E2D\u0E19\u0E0B\u0E31\u0E1A") : tx("\u0E41\u0E2A\u0E14\u0E07\u0E0B\u0E31\u0E1A")), hasTh && /* @__PURE__ */ React.createElement("button", { className: "btn ghost", "data-k": "subs-hide-th", "aria-pressed": !showTh, onClick: () => setShowTh((v) => !v) }, showTh ? tx("\u0E0B\u0E48\u0E2D\u0E19\u0E0B\u0E31\u0E1A\u0E44\u0E17\u0E22") : tx("\u0E41\u0E2A\u0E14\u0E07\u0E0B\u0E31\u0E1A\u0E44\u0E17\u0E22"))), hasCues && /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, rec.status !== "recording" ? /* @__PURE__ */ React.createElement("button", { className: "btn danger", "data-k": "subs-rec", disabled: rec.status === "transcribing", onClick: startRec }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E1E\u0E39\u0E14\u0E15\u0E32\u0E21\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E19\u0E35\u0E49")) : /* @__PURE__ */ React.createElement("button", { className: "btn primary", "data-k": "subs-rec-stop", onClick: stopRec }, tx("\u23F9 \u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14")), rec.status === "transcribing" && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500", role: "status" }, tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07...")), curCard && /* @__PURE__ */ React.createElement("button", { className: "btn", "data-k": "subs-card", "aria-pressed": curSaved, disabled: curSaved, onClick: saveCue }, curSaved ? tx("\u0E40\u0E01\u0E47\u0E1A\u0E41\u0E25\u0E49\u0E27") : tx("\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E32\u0E23\u0E4C\u0E14"))), rec.status === "done" && /* @__PURE__ */ React.createElement("div", { className: `p-4 rounded-xl border ${b === "correct" ? "bg-green-50 border-green-100" : b === "almost" ? "bg-amber-50 border-amber-100" : "bg-red-50 border-red-100"}`, "data-k": "subs-result" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1" }, tx("\u0E23\u0E30\u0E1A\u0E1A\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E27\u0E48\u0E32:")), /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-gray-800 mb-2", "data-i18n-skip": true }, rec.heard || tx("(\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1E\u0E39\u0E14)")), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold", "data-k": "subs-score" }, tx("\u0E04\u0E27\u0E32\u0E21\u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07 {n}%", { n: Math.round(rec.score * 100) }), " \xB7 ", b === "correct" ? tx("\u2705 \u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A\u0E21\u0E32\u0E01") : b === "almost" ? tx("\u{1F7E1} \u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07 \u0E41\u0E15\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14") : tx("\u274C \u0E22\u0E31\u0E07\u0E15\u0E48\u0E32\u0E07\u0E08\u0E32\u0E01\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A\u0E1E\u0E2D\u0E2A\u0E21\u0E04\u0E27\u0E23")), rec.heard && /* @__PURE__ */ React.createElement(SpellDiff, { typed: L.normalize(rec.heard), correct: L.normalize(merged[cur].text), typedLabel: tx("\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19:") })), rec.status === "error" && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-err-ink", role: "alert" }, "\u274C ", txs(rec.err))), hasCues && /* @__PURE__ */ React.createElement("ol", { ref: listRef, className: "relative space-y-2 max-h-[40vh] overflow-y-auto", "data-k": "subs-list" }, merged.map((c, i) => /* @__PURE__ */ React.createElement("li", { key: i, style: { contentVisibility: "auto", containIntrinsicSize: "auto 44px" } }, /* @__PURE__ */ React.createElement(
+    } }, tx("\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01")) : /* @__PURE__ */ React.createElement("button", { className: "btn primary", "data-k": "subs-gen", onClick: generate }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E0B\u0E31\u0E1A\u0E14\u0E49\u0E27\u0E22\u0E01\u0E32\u0E23\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07")), gen && gen.msg && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500", role: "status" }, txs(gen.msg)), gen && gen.err && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-err-ink", role: "alert" }, txs(gen.err))), hasCues && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { className: "btn icon", "data-k": "subs-prev", "aria-label": tx("\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E01\u0E48\u0E2D\u0E19\u0E2B\u0E19\u0E49\u0E32"), onClick: () => go(-1), disabled: !media }, /* @__PURE__ */ React.createElement(SkipBackIcon, null)), /* @__PURE__ */ React.createElement("button", { className: "btn primary", "data-k": "subs-play", disabled: !media, onClick: () => playing ? pauseEl() : playSentence(cur) }, playing ? /* @__PURE__ */ React.createElement(PauseIcon, null) : /* @__PURE__ */ React.createElement(PlayIcon, null), " ", playing ? tx("\u0E2B\u0E22\u0E38\u0E14") : tx("\u0E40\u0E25\u0E48\u0E19\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E19\u0E35\u0E49")), /* @__PURE__ */ React.createElement("button", { className: "btn icon", "data-k": "subs-next", "aria-label": tx("\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E16\u0E31\u0E14\u0E44\u0E1B"), onClick: () => go(1), disabled: !media }, /* @__PURE__ */ React.createElement(SkipForwardIcon, null)), /* @__PURE__ */ React.createElement("button", { className: "btn", "data-k": "subs-loop", "aria-pressed": loop, onClick: () => setLoop((v) => !v) }, /* @__PURE__ */ React.createElement(RepeatIcon, null), " ", tx("\u0E27\u0E19\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04")), /* @__PURE__ */ React.createElement("div", { className: "segmented" }, /* @__PURE__ */ React.createElement("button", { "data-k": "subs-rate-075", "aria-pressed": rate === 0.75, onClick: () => setRate(0.75) }, "0.75\xD7"), /* @__PURE__ */ React.createElement("button", { "data-k": "subs-rate-1", "aria-pressed": rate === 1, onClick: () => setRate(1) }, "1\xD7")), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", "data-k": "subs-hide", "aria-pressed": !showSub, onClick: () => setShowSub((v) => !v) }, showSub ? tx("\u0E0B\u0E48\u0E2D\u0E19\u0E0B\u0E31\u0E1A") : tx("\u0E41\u0E2A\u0E14\u0E07\u0E0B\u0E31\u0E1A")), hasTh && /* @__PURE__ */ React.createElement("button", { className: "btn ghost", "data-k": "subs-hide-th", "aria-pressed": !showTh, onClick: () => setShowTh((v) => !v) }, showTh ? tx("\u0E0B\u0E48\u0E2D\u0E19\u0E0B\u0E31\u0E1A\u0E44\u0E17\u0E22") : tx("\u0E41\u0E2A\u0E14\u0E07\u0E0B\u0E31\u0E1A\u0E44\u0E17\u0E22"))), hasCues && /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, rec.status !== "recording" ? /* @__PURE__ */ React.createElement("button", { className: "btn danger", "data-k": "subs-rec", disabled: rec.status === "transcribing", onClick: startRec }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E1E\u0E39\u0E14\u0E15\u0E32\u0E21\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E19\u0E35\u0E49")) : /* @__PURE__ */ React.createElement("button", { className: "btn primary", "data-k": "subs-rec-stop", onClick: stopRec }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14")), rec.status === "transcribing" && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500", role: "status" }, tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07...")), curCard && /* @__PURE__ */ React.createElement("button", { className: "btn", "data-k": "subs-card", "aria-pressed": curSaved, disabled: curSaved, onClick: saveCue }, curSaved ? tx("\u0E40\u0E01\u0E47\u0E1A\u0E41\u0E25\u0E49\u0E27") : tx("\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E32\u0E23\u0E4C\u0E14"))), rec.status === "done" && /* @__PURE__ */ React.createElement("div", { className: `p-4 rounded-xl border ${b === "correct" ? "bg-green-50 border-green-100" : b === "almost" ? "bg-amber-50 border-amber-100" : "bg-red-50 border-red-100"}`, "data-k": "subs-result" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-1" }, tx("\u0E23\u0E30\u0E1A\u0E1A\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E27\u0E48\u0E32:")), /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-gray-800 mb-2", "data-i18n-skip": true }, rec.heard || tx("(\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1E\u0E39\u0E14)")), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold", "data-k": "subs-score" }, tx("\u0E04\u0E27\u0E32\u0E21\u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07 {n}%", { n: Math.round(rec.score * 100) }), " \xB7 ", b === "correct" ? tx("\u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A\u0E21\u0E32\u0E01") : b === "almost" ? tx("\u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07 \u0E41\u0E15\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14") : tx("\u0E22\u0E31\u0E07\u0E15\u0E48\u0E32\u0E07\u0E08\u0E32\u0E01\u0E15\u0E49\u0E19\u0E09\u0E1A\u0E31\u0E1A\u0E1E\u0E2D\u0E2A\u0E21\u0E04\u0E27\u0E23")), rec.heard && /* @__PURE__ */ React.createElement(SpellDiff, { typed: L.normalize(rec.heard), correct: L.normalize(merged[cur].text), typedLabel: tx("\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19:") })), rec.status === "error" && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-err-ink", role: "alert" }, txs(rec.err))), hasCues && /* @__PURE__ */ React.createElement("ol", { ref: listRef, className: "relative space-y-2 max-h-[40vh] overflow-y-auto", "data-k": "subs-list" }, merged.map((c, i) => /* @__PURE__ */ React.createElement("li", { key: i, style: { contentVisibility: "auto", containIntrinsicSize: "auto 44px" } }, /* @__PURE__ */ React.createElement(
       "button",
       {
         className: "btn item !h-auto !min-h-11" + (i === cur ? " on" : ""),
@@ -10982,7 +10566,7 @@
       setPassageIdx(null);
     }, [langId]);
     if (passageIdx === null) {
-      return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-4" }, tx("\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E22\u0E32\u0E27")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, passages.map((p, i) => /* @__PURE__ */ React.createElement(
+      return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E22\u0E32\u0E27")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, passages.map((p, i) => /* @__PURE__ */ React.createElement(
         "button",
         {
           key: i,
@@ -11010,7 +10594,7 @@
       const correctCount = passage.questions.filter((q, i) => answers[i] === q.correct).length;
       if (correctCount > 0) awardXp(correctCount * 5);
     };
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { onClick: () => setPassageIdx(null), className: "btn ghost sm mb-3" }, tx("\u2190 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2D\u0E37\u0E48\u0E19")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800", "data-i18n-skip": true }, passage.title), /* @__PURE__ */ React.createElement("span", { className: "badge accent", "data-i18n-skip": true }, levelBadge, passage.level)), /* @__PURE__ */ React.createElement("button", { onClick: playAll, className: "btn mb-4" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E2D\u0E48\u0E32\u0E19\u0E2D\u0E2D\u0E01\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E17\u0E31\u0E49\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 mb-5 leading-relaxed" }, passage.lines.map((l, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-start gap-2 p-3 rounded-xl bg-gray-50 border border-gray-100" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "font-medium text-gray-800 text-base", "data-i18n-skip": true }, l.target), revealedLines.includes(i) && /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-500 mt-0.5", "data-i18n-skip": true }, l.thai)), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(l.target, langCode), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement("button", { onClick: () => toggleReveal(i), className: "btn ghost sm shrink-0" }, revealedLines.includes(i) ? tx("\u0E0B\u0E48\u0E2D\u0E19") : tx("\u0E41\u0E1B\u0E25"))))), !showQuiz ? /* @__PURE__ */ React.createElement("button", { onClick: () => setShowQuiz(true), className: "btn primary lg w-full" }, tx("\u0E17\u0E33\u0E04\u0E33\u0E16\u0E32\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E32\u0E43\u0E08")) : /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, passage.questions.map((q, i) => /* @__PURE__ */ React.createElement("div", { key: i }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2", "data-i18n-skip": true }, q.choices.map((c, ci) => {
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { onClick: () => setPassageIdx(null), className: "btn ghost sm mb-3" }, tx("\u2190 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2D\u0E37\u0E48\u0E19")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800", "data-i18n-skip": true }, passage.title), /* @__PURE__ */ React.createElement("span", { className: "badge accent", "data-i18n-skip": true }, levelBadge, passage.level)), /* @__PURE__ */ React.createElement("button", { onClick: playAll, className: "btn mb-4" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E2D\u0E48\u0E32\u0E19\u0E2D\u0E2D\u0E01\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E17\u0E31\u0E49\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 mb-5 leading-relaxed" }, passage.lines.map((l, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-start gap-2 p-3 rounded-xl bg-gray-50 border border-gray-100" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "font-medium text-gray-800 text-base", "data-i18n-skip": true }, l.target), revealedLines.includes(i) && /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-500 mt-0.5", "data-i18n-skip": true }, l.thai)), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(l.target, langCode), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: l.target, code: langCode, cls: "ghost sm shrink-0" }), /* @__PURE__ */ React.createElement("button", { onClick: () => toggleReveal(i), className: "btn ghost sm shrink-0" }, revealedLines.includes(i) ? tx("\u0E0B\u0E48\u0E2D\u0E19") : tx("\u0E41\u0E1B\u0E25"))))), !showQuiz ? /* @__PURE__ */ React.createElement("button", { onClick: () => setShowQuiz(true), className: "btn primary lg w-full" }, tx("\u0E17\u0E33\u0E04\u0E33\u0E16\u0E32\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E32\u0E43\u0E08")) : /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, passage.questions.map((q, i) => /* @__PURE__ */ React.createElement("div", { key: i }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2", "data-i18n-skip": true }, q.choices.map((c, ci) => {
       const picked = answers[i] === c;
       let cls = "";
       if (checked) {
@@ -11350,7 +10934,7 @@
       setSelected(null);
     };
     if (finished) {
-      return /* @__PURE__ */ React.createElement("div", { className: "text-center py-6" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-1" }, tx("\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02-\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48-\u0E40\u0E27\u0E25\u0E32")), /* @__PURE__ */ React.createElement("p", { className: "text-3xl font-extrabold text-brandStrong my-4" }, score, "/", queue.length), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mb-6" }, tx("\u0E15\u0E2D\u0E1A\u0E16\u0E39\u0E01 {a} \u0E08\u0E32\u0E01 {b} \u0E02\u0E49\u0E2D", { a: score, b: queue.length })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 justify-center" }, NUMBERS_DATES_CATS.map((c) => /* @__PURE__ */ React.createElement(
+      return /* @__PURE__ */ React.createElement("div", { className: "text-center py-6" }, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02-\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48-\u0E40\u0E27\u0E25\u0E32")), /* @__PURE__ */ React.createElement("p", { className: "text-3xl font-extrabold text-brandStrong my-4" }, score, "/", queue.length), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mb-6" }, tx("\u0E15\u0E2D\u0E1A\u0E16\u0E39\u0E01 {a} \u0E08\u0E32\u0E01 {b} \u0E02\u0E49\u0E2D", { a: score, b: queue.length })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 justify-center" }, NUMBERS_DATES_CATS.map((c) => /* @__PURE__ */ React.createElement(
         "button",
         {
           key: c.key,
@@ -11360,7 +10944,7 @@
         tx("\u0E1D\u0E36\u0E01\u0E43\u0E2B\u0E21\u0E48 \xB7 {l}", { l: tx(c.label) })
       ))));
     }
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800" }, tx("\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02-\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48-\u0E40\u0E27\u0E25\u0E32")), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-semibold text-gray-500" }, tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: queue.length }))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mb-5" }, NUMBERS_DATES_CATS.map((c) => /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1" }, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02-\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48-\u0E40\u0E27\u0E25\u0E32")), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-semibold text-gray-500" }, tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: qIdx + 1, n: queue.length }))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mb-5" }, NUMBERS_DATES_CATS.map((c) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: c.key,
@@ -14620,7 +14204,7 @@
       /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, scenePic(s) && /* @__PURE__ */ React.createElement("img", { "data-k": "rp-scene-pic", src: scenePic(s), alt: "", width: "56", height: "56", className: "h-14 w-14 shrink-0 rounded-lg object-contain", draggable: "false" }), /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "font-semibold text-gray-800" }, scName(s)), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-500" }, en ? s.goalEn : s.goal)))
     );
     if (phase === "pick") {
-      return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-4" }, tx("\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2A\u0E27\u0E21\u0E1A\u0E17\u0E1A\u0E32\u0E17")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, LC.scenesFor(langId).filter((s) => s.group !== "work").map(sceneBtn)), LC.scenesFor(langId).some((s) => s.group === "work") && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h4", { className: "text-base font-semibold text-gray-800 mt-5 mb-3", "data-k": "rp-work-head" }, tx("\u0E07\u0E32\u0E19")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, LC.scenesFor(langId).filter((s) => s.group === "work").map(sceneBtn))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap mt-4" }, /* @__PURE__ */ React.createElement("div", { className: "segmented" }, LC.LEVELS.map((l) => /* @__PURE__ */ React.createElement("button", { key: l, "data-k": "rp-level-" + l, "aria-pressed": level === l, onClick: () => setLevel(l) }, l))), /* @__PURE__ */ React.createElement("button", { "data-k": "rp-start", className: "btn primary", disabled: !sceneId, onClick: start }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E09\u0E32\u0E01"))));
+      return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2A\u0E27\u0E21\u0E1A\u0E17\u0E1A\u0E32\u0E17")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, LC.scenesFor(langId).filter((s) => s.group !== "work").map(sceneBtn)), LC.scenesFor(langId).some((s) => s.group === "work") && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h4", { className: "text-base font-semibold text-gray-800 mt-5 mb-3", "data-k": "rp-work-head" }, tx("\u0E07\u0E32\u0E19")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, LC.scenesFor(langId).filter((s) => s.group === "work").map(sceneBtn))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap mt-4" }, /* @__PURE__ */ React.createElement("div", { className: "segmented" }, LC.LEVELS.map((l) => /* @__PURE__ */ React.createElement("button", { key: l, "data-k": "rp-level-" + l, "aria-pressed": level === l, onClick: () => setLevel(l) }, l))), /* @__PURE__ */ React.createElement("button", { "data-k": "rp-start", className: "btn primary", disabled: !sceneId, onClick: start }, tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E09\u0E32\u0E01"))));
     }
     if (phase === "summary") {
       return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-3" }, tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E04\u0E27\u0E23\u0E08\u0E33")), words === null && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 text-sm text-gray-500" }, /* @__PURE__ */ React.createElement("span", { className: "spinner" }), tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2A\u0E23\u0E38\u0E1B\u0E04\u0E33\u2026")), err && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-err-ink", "data-k": "rp-error", role: "alert" }, txs(err)), words && words.length === 0 && !err && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500" }, tx("\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E43\u0E2B\u0E49\u0E40\u0E1E\u0E34\u0E48\u0E21")), words && words.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "list plain", "data-i18n-skip": true }, words.map((x, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: "list-row", "data-k": "rp-word" }, /* @__PURE__ */ React.createElement("label", { className: "check grow" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!picked[i], onChange: (e) => setPicked((p) => ({ ...p, [i]: e.target.checked })) }), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, x.word), " \u2014 ", x.thai))))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap mt-4" }, words && words.length > 0 && !added && /* @__PURE__ */ React.createElement("button", { "data-k": "rp-addcards", className: "btn primary", onClick: addCards, disabled: !Object.values(picked).some(Boolean) }, tx("\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E32\u0E23\u0E4C\u0E14")), added > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge ok", "data-k": "rp-added" }, tx("\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E41\u0E25\u0E49\u0E27 {n} \u0E01\u0E32\u0E23\u0E4C\u0E14", { n: added })), /* @__PURE__ */ React.createElement("button", { "data-k": "rp-new", className: "btn ghost", onClick: reset }, tx("\u0E09\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48"))));
@@ -14846,7 +14430,7 @@
       }, (err) => setNote(err && err.readerLib ? "\u0E42\u0E2B\u0E25\u0E14\u0E15\u0E31\u0E27\u0E2D\u0E48\u0E32\u0E19\u0E44\u0E1F\u0E25\u0E4C\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E2D\u0E34\u0E19\u0E40\u0E17\u0E2D\u0E23\u0E4C\u0E40\u0E19\u0E47\u0E15\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48" : ["{m}", { m: TanotFileReader.errorText(err) }]));
     };
     const classOf = (tok) => R.classify(tok, ctx);
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-3" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800" }, tx("\u0E2D\u0E48\u0E32\u0E19\u0E08\u0E32\u0E01\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), !editing && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "segmented", role: "group", "aria-label": tx("\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E02\u0E2D\u0E07\u0E09\u0E31\u0E19") }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "rd-level-0", "aria-pressed": level === 0, onClick: () => setLevel(0) }, tx("\u0E44\u0E21\u0E48\u0E23\u0E30\u0E1A\u0E38")), [1, 2, 3, 4, 5, 6].map((l) => /* @__PURE__ */ React.createElement("button", { type: "button", key: l, "data-k": "rd-level-" + l, "aria-pressed": level === l, onClick: () => setLevel(l) }, LC.LEVEL_NAMES[l]))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "rd-edit", className: "btn", onClick: () => setEditing(true) }, tx("\u0E41\u0E01\u0E49\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")))), editing ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-3" }, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E2D\u0E48\u0E32\u0E19\u0E08\u0E32\u0E01\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), !editing && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "segmented", role: "group", "aria-label": tx("\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E02\u0E2D\u0E07\u0E09\u0E31\u0E19") }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "rd-level-0", "aria-pressed": level === 0, onClick: () => setLevel(0) }, tx("\u0E44\u0E21\u0E48\u0E23\u0E30\u0E1A\u0E38")), [1, 2, 3, 4, 5, 6].map((l) => /* @__PURE__ */ React.createElement("button", { type: "button", key: l, "data-k": "rd-level-" + l, "aria-pressed": level === l, onClick: () => setLevel(l) }, LC.LEVEL_NAMES[l]))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "rd-edit", className: "btn", onClick: () => setEditing(true) }, tx("\u0E41\u0E01\u0E49\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")))), editing ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
       "textarea",
       {
         "data-k": "rd-input",
@@ -15073,7 +14657,7 @@
     };
     const busy = phase === "transcribing" || phase === "reviewing";
     const nPicked = items.filter((x, i) => picked[i]).length;
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-4" }, tx("\u0E2A\u0E23\u0E38\u0E1B\u0E07\u0E32\u0E19\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49")), phase !== "done" && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap" }, phase === "recording" ? /* @__PURE__ */ React.createElement("button", { "data-k": "ds-stop", className: "btn primary", onClick: () => stopRec(false) }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14")) : /* @__PURE__ */ React.createElement("button", { "data-k": "ds-rec", className: "btn primary", onClick: startRec, disabled: busy }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14")), phase === "recording" && /* @__PURE__ */ React.createElement("span", { role: "timer", "data-k": "ds-timer", className: "text-sm tabular-nums text-gray-600" }, LC.clock(elapsed), " / ", LC.clock(maxSec)), phase === "transcribing" && /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm text-gray-500", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "spinner" }), tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u2026")), phase === "reviewing" && /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm text-gray-500", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "spinner" }), tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u2026")), phase === "idle" && err && textRef.current && /* @__PURE__ */ React.createElement("button", { "data-k": "ds-retry", className: "btn", onClick: review }, tx("\u0E15\u0E23\u0E27\u0E08\u0E43\u0E2B\u0E21\u0E48"))), err && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-err-ink mt-3", "data-k": "ds-error", role: "alert" }, txs(err)), phase === "done" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("ul", { className: "list plain" }, items.map((x, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: "list-row", "data-k": "ds-row" }, /* @__PURE__ */ React.createElement("label", { className: "check grow" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", "data-k": "ds-pick", checked: !!picked[i], disabled: added > 0, onChange: (e) => setPicked((p) => ({ ...p, [i]: e.target.checked })) }), /* @__PURE__ */ React.createElement("span", { className: "grid gap-x-4 gap-y-1 sm:grid-cols-2 grow" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-gray-500" }, tx("\u0E17\u0E35\u0E48\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E1E\u0E39\u0E14")), /* @__PURE__ */ React.createElement("span", { "data-k": "ds-orig", "data-i18n-skip": true }, x.orig)), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-gray-500" }, x.changed ? tx("\u0E09\u0E1A\u0E31\u0E1A\u0E41\u0E01\u0E49") : tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E41\u0E25\u0E49\u0E27")), /* @__PURE__ */ React.createElement("span", { "data-k": "ds-fixed", "data-i18n-skip": true }, x.fixed)), x.note && /* @__PURE__ */ React.createElement("span", { className: "sm:col-span-2 text-sm text-gray-600", "data-k": "ds-note", "data-i18n-skip": true }, x.note)))))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap mt-4" }, !added && /* @__PURE__ */ React.createElement("button", { "data-k": "ds-save", className: "btn primary", onClick: save, disabled: !nPicked }, tx("\u0E40\u0E01\u0E47\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E32\u0E23\u0E4C\u0E14 ({n})", { n: nPicked })), added > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge ok", "data-k": "ds-added" }, tx("\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E41\u0E25\u0E49\u0E27 {n} \u0E01\u0E32\u0E23\u0E4C\u0E14", { n: added })), /* @__PURE__ */ React.createElement("button", { "data-k": "ds-new", className: "btn ghost", onClick: reset }, tx("\u0E2A\u0E23\u0E38\u0E1B\u0E43\u0E2B\u0E21\u0E48")))));
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E2A\u0E23\u0E38\u0E1B\u0E07\u0E32\u0E19\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49")), phase !== "done" && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap" }, phase === "recording" ? /* @__PURE__ */ React.createElement("button", { "data-k": "ds-stop", className: "btn primary", onClick: () => stopRec(false) }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14")) : /* @__PURE__ */ React.createElement("button", { "data-k": "ds-rec", className: "btn primary", onClick: startRec, disabled: busy }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14")), phase === "recording" && /* @__PURE__ */ React.createElement("span", { role: "timer", "data-k": "ds-timer", className: "text-sm tabular-nums text-gray-600" }, LC.clock(elapsed), " / ", LC.clock(maxSec)), phase === "transcribing" && /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm text-gray-500", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "spinner" }), tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u2026")), phase === "reviewing" && /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm text-gray-500", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "spinner" }), tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u2026")), phase === "idle" && err && textRef.current && /* @__PURE__ */ React.createElement("button", { "data-k": "ds-retry", className: "btn", onClick: review }, tx("\u0E15\u0E23\u0E27\u0E08\u0E43\u0E2B\u0E21\u0E48"))), err && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-err-ink mt-3", "data-k": "ds-error", role: "alert" }, txs(err)), phase === "done" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("ul", { className: "list plain" }, items.map((x, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: "list-row", "data-k": "ds-row" }, /* @__PURE__ */ React.createElement("label", { className: "check grow" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", "data-k": "ds-pick", checked: !!picked[i], disabled: added > 0, onChange: (e) => setPicked((p) => ({ ...p, [i]: e.target.checked })) }), /* @__PURE__ */ React.createElement("span", { className: "grid gap-x-4 gap-y-1 sm:grid-cols-2 grow" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-gray-500" }, tx("\u0E17\u0E35\u0E48\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E1E\u0E39\u0E14")), /* @__PURE__ */ React.createElement("span", { "data-k": "ds-orig", "data-i18n-skip": true }, x.orig)), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-gray-500" }, x.changed ? tx("\u0E09\u0E1A\u0E31\u0E1A\u0E41\u0E01\u0E49") : tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E41\u0E25\u0E49\u0E27")), /* @__PURE__ */ React.createElement("span", { "data-k": "ds-fixed", "data-i18n-skip": true }, x.fixed)), x.note && /* @__PURE__ */ React.createElement("span", { className: "sm:col-span-2 text-sm text-gray-600", "data-k": "ds-note", "data-i18n-skip": true }, x.note)))))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap mt-4" }, !added && /* @__PURE__ */ React.createElement("button", { "data-k": "ds-save", className: "btn primary", onClick: save, disabled: !nPicked }, tx("\u0E40\u0E01\u0E47\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E32\u0E23\u0E4C\u0E14 ({n})", { n: nPicked })), added > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge ok", "data-k": "ds-added" }, tx("\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E41\u0E25\u0E49\u0E27 {n} \u0E01\u0E32\u0E23\u0E4C\u0E14", { n: added })), /* @__PURE__ */ React.createElement("button", { "data-k": "ds-new", className: "btn ghost", onClick: reset }, tx("\u0E2A\u0E23\u0E38\u0E1B\u0E43\u0E2B\u0E21\u0E48")))));
   }
   function ListenSpeakView({ langId, setLangId, setXp, srs, setSrs, startSub, onSub }) {
     const [subMode, setSubMode] = useState(startSub && (startSub !== "daily" || dailyMicOk()) ? startSub : "listening");
@@ -15082,7 +14666,7 @@
     if (!LISTEN_SPEAK_LANGS.includes(langId)) {
       return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-4" }, tx("\u0E42\u0E2B\u0E21\u0E14\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14 \u0E23\u0E2D\u0E07\u0E23\u0E31\u0E1A\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E20\u0E32\u0E29\u0E32\u0E08\u0E35\u0E19\u0E01\u0E25\u0E32\u0E07 \u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29 \u0E0D\u0E35\u0E48\u0E1B\u0E38\u0E48\u0E19 \u0E40\u0E01\u0E32\u0E2B\u0E25\u0E35 \u0E08\u0E35\u0E19\u0E01\u0E27\u0E32\u0E07\u0E15\u0E38\u0E49\u0E07 \u0E40\u0E22\u0E2D\u0E23\u0E21\u0E31\u0E19 \u0E1D\u0E23\u0E31\u0E48\u0E07\u0E40\u0E28\u0E2A \u0E2D\u0E34\u0E15\u0E32\u0E25\u0E35 \u0E2A\u0E40\u0E1B\u0E19 \u0E42\u0E1B\u0E23\u0E15\u0E38\u0E40\u0E01\u0E2A \u0E23\u0E31\u0E2A\u0E40\u0E0B\u0E35\u0E22 \u0E2E\u0E34\u0E19\u0E14\u0E35 \u0E2D\u0E32\u0E2B\u0E23\u0E31\u0E1A \u0E41\u0E25\u0E30\u0E40\u0E27\u0E35\u0E22\u0E14\u0E19\u0E32\u0E21\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 justify-center flex-wrap" }, /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-cn"), className: "btn primary" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E08\u0E35\u0E19\u0E01\u0E25\u0E32\u0E07")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-en"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-jp"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E0D\u0E35\u0E48\u0E1B\u0E38\u0E48\u0E19")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-kr"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E40\u0E01\u0E32\u0E2B\u0E25\u0E35")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-yue"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E08\u0E35\u0E19\u0E01\u0E27\u0E32\u0E07\u0E15\u0E38\u0E49\u0E07")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-de"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E40\u0E22\u0E2D\u0E23\u0E21\u0E31\u0E19")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-fr"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E1D\u0E23\u0E31\u0E48\u0E07\u0E40\u0E28\u0E2A")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-it"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E34\u0E15\u0E32\u0E25\u0E35")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-es"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E2A\u0E40\u0E1B\u0E19")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-pt"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E42\u0E1B\u0E23\u0E15\u0E38\u0E40\u0E01\u0E2A")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-ru"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E23\u0E31\u0E2A\u0E40\u0E0B\u0E35\u0E22")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-in"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E2E\u0E34\u0E19\u0E14\u0E35")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-ar"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E32\u0E2B\u0E23\u0E31\u0E1A")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-vn"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E40\u0E27\u0E35\u0E22\u0E14\u0E19\u0E32\u0E21")))));
     }
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto p-4 sm:p-6 space-y-5" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "segmented flex-wrap" }, /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-listening", onClick: () => setSubMode("listening"), "aria-pressed": subMode === "listening" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-shadowing", onClick: () => setSubMode("shadowing"), "aria-pressed": subMode === "shadowing" }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E1E\u0E39\u0E14\u0E15\u0E32\u0E21")), /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-subs", onClick: () => setSubMode("subs"), "aria-pressed": subMode === "subs" }, /* @__PURE__ */ React.createElement(CaptionsIcon, null), " ", tx("\u0E0B\u0E31\u0E1A\u0E44\u0E15\u0E40\u0E15\u0E34\u0E25")), /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-roleplay", onClick: () => setSubMode("roleplay"), "aria-pressed": subMode === "roleplay" }, /* @__PURE__ */ React.createElement(MessageIcon, null), " ", tx("\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2A\u0E27\u0E21\u0E1A\u0E17\u0E1A\u0E32\u0E17")), /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-reader", onClick: () => setSubMode("reader"), "aria-pressed": subMode === "reader" }, /* @__PURE__ */ React.createElement(FileTextIcon, null), " ", tx("\u0E2D\u0E48\u0E32\u0E19\u0E08\u0E32\u0E01\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), dailyMicOk() && /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-daily", onClick: () => setSubMode("daily"), "aria-pressed": subMode === "daily" }, /* @__PURE__ */ React.createElement(ClipboardIcon, null), " ", tx("\u0E2A\u0E23\u0E38\u0E1B\u0E07\u0E32\u0E19\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49")), /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-reading", onClick: () => setSubMode("reading"), "aria-pressed": subMode === "reading" }, /* @__PURE__ */ React.createElement(BookOpen, null), " ", tx("\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E22\u0E32\u0E27"))), /* @__PURE__ */ React.createElement("div", { className: "segmented" }, /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-numbers", onClick: () => setSubMode("numbers"), "aria-pressed": subMode === "numbers" }, /* @__PURE__ */ React.createElement(HashIcon, null), " ", tx("\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02-\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-normal" }, tx("(\u0E41\u0E1A\u0E1A\u0E1D\u0E36\u0E01\u0E2B\u0E31\u0E14\u0E40\u0E2A\u0E23\u0E34\u0E21)"))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-5 sm:p-6" }, subMode === "listening" && /* @__PURE__ */ React.createElement(ListeningPanel, { awardXp, langId }), subMode === "shadowing" && /* @__PURE__ */ React.createElement(ShadowingPanel, { awardXp, langId }), subMode === "subs" && /* @__PURE__ */ React.createElement(SubtitlePanel, { awardXp, langId, srs, setSrs }), subMode === "reading" && /* @__PURE__ */ React.createElement(ReadingPanel, { awardXp, langId }), subMode === "reader" && /* @__PURE__ */ React.createElement(ReaderPanel, { langId, srs, setSrs }), subMode === "roleplay" && /* @__PURE__ */ React.createElement(RoleplayPanel, { awardXp, langId, setSrs }), subMode === "daily" && /* @__PURE__ */ React.createElement(DailySummaryPanel, { awardXp, langId, setSrs }), subMode === "numbers" && /* @__PURE__ */ React.createElement(NumbersDatesPanel, { awardXp, langId }))));
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto p-4 sm:p-6 space-y-5" }, /* @__PURE__ */ React.createElement(HeadModes, { name: RESUME_SUBS.listen[subMode] }, /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-listening", onClick: () => setSubMode("listening"), "aria-pressed": subMode === "listening" }, tx("\u0E1F\u0E31\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-reading", onClick: () => setSubMode("reading"), "aria-pressed": subMode === "reading" }, tx("\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E22\u0E32\u0E27")), /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-shadowing", onClick: () => setSubMode("shadowing"), "aria-pressed": subMode === "shadowing" }, tx("\u0E1E\u0E39\u0E14\u0E15\u0E32\u0E21")), /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-roleplay", onClick: () => setSubMode("roleplay"), "aria-pressed": subMode === "roleplay" }, tx("\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2A\u0E27\u0E21\u0E1A\u0E17\u0E1A\u0E32\u0E17")), /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-numbers", onClick: () => setSubMode("numbers"), "aria-pressed": subMode === "numbers" }, tx("\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02-\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48")), /* @__PURE__ */ React.createElement("p", { className: "lp-view", "data-k": "lsub-tools" }, tx("\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D")), /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-reader", onClick: () => setSubMode("reader"), "aria-pressed": subMode === "reader" }, tx("\u0E2D\u0E48\u0E32\u0E19\u0E08\u0E32\u0E01\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21")), /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-subs", onClick: () => setSubMode("subs"), "aria-pressed": subMode === "subs" }, tx("\u0E0B\u0E31\u0E1A\u0E44\u0E15\u0E40\u0E15\u0E34\u0E25")), dailyMicOk() && /* @__PURE__ */ React.createElement("button", { "data-k": "lsub-daily", onClick: () => setSubMode("daily"), "aria-pressed": subMode === "daily" }, tx("\u0E2A\u0E23\u0E38\u0E1B\u0E07\u0E32\u0E19\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49"))), /* @__PURE__ */ React.createElement("div", null, subMode === "listening" && /* @__PURE__ */ React.createElement(ListeningPanel, { awardXp, langId }), subMode === "shadowing" && /* @__PURE__ */ React.createElement(ShadowingPanel, { awardXp, langId }), subMode === "subs" && /* @__PURE__ */ React.createElement(SubtitlePanel, { awardXp, langId, srs, setSrs }), subMode === "reading" && /* @__PURE__ */ React.createElement(ReadingPanel, { awardXp, langId }), subMode === "reader" && /* @__PURE__ */ React.createElement(ReaderPanel, { langId, srs, setSrs }), subMode === "roleplay" && /* @__PURE__ */ React.createElement(RoleplayPanel, { awardXp, langId, setSrs }), subMode === "daily" && /* @__PURE__ */ React.createElement(DailySummaryPanel, { awardXp, langId, setSrs }), subMode === "numbers" && /* @__PURE__ */ React.createElement(NumbersDatesPanel, { awardXp, langId }))));
   }
   const PACK_FACES_KEY = "lang-practice:faces";
   const LANG_TH_KEY = "tanot:lang:th";
@@ -15179,6 +14763,7 @@
     useEffect(() => LP_PICS ? LP_PICS.on(() => setMap(LP_PICS.read())) : void 0, []);
     return map;
   }
+  const workName = (id) => (LangCalc.sceneOf(id) || {}).en || id;
   function PicsManager({ open, onClose }) {
     const pics = usePics();
     const dlgRef = useRef(null);
@@ -15189,6 +14774,8 @@
     const [note, setNote] = useState(null);
     const [quota, setQuota] = useState(null);
     const [acting, setActing] = useState({});
+    const [zip, setZip] = useState(null);
+    const fileRef = useRef(null);
     const PC = LangCalc.pics;
     const c = PC.counts(pics);
     const nn = Math.max(1, Math.min(PC.MAX_BATCH, Math.floor(Number(n)) || 1));
@@ -15215,15 +14802,14 @@
       if (abortRef.current) abortRef.current.abort();
       onClose();
     };
-    const start = (photos) => {
+    const start = () => {
       if (run) return;
       const ctl = new AbortController();
       abortRef.current = ctl;
       setNote(null);
-      setRun({ i: 0, n: photos ? PC.nextPhotos(pics).length : PC.nextBatch(pics, nn).length });
+      setRun({ i: 0, n: PC.nextBatch(pics, nn).length });
       LP_PICS.run({
         n: nn,
-        photos: !!photos,
         signal: ctl.signal,
         onProgress: (p) => {
           setRun({ i: p.i, n: p.n });
@@ -15239,6 +14825,35 @@
     };
     const stop = () => {
       if (abortRef.current) abortRef.current.abort();
+    };
+    const sendZip = (items2) => {
+      setZip(null);
+      if (!items2.length) {
+        setNote("\u0E44\u0E21\u0E48\u0E21\u0E35\u0E23\u0E39\u0E1B\u0E43\u0E2B\u0E21\u0E48\u0E43\u0E19\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E35\u0E49");
+        return;
+      }
+      const ctl = new AbortController();
+      abortRef.current = ctl;
+      setRun({ i: 0, n: items2.length, zip: true });
+      LP_PICS.importPics(items2, { signal: ctl.signal, onProgress: (p) => setRun({ ...p, zip: true }) }).then((r) => {
+        abortRef.current = null;
+        setRun(null);
+        setView("ok");
+        setNote([r.reason === "done" ? "\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32\u0E04\u0E23\u0E1A {n} \u0E23\u0E39\u0E1B" : "\u0E2B\u0E22\u0E38\u0E14\u0E17\u0E35\u0E48 {n} \u0E08\u0E32\u0E01 {t} \u0E23\u0E39\u0E1B \u2014 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E44\u0E1F\u0E25\u0E4C\u0E40\u0E14\u0E34\u0E21\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E17\u0E33\u0E15\u0E48\u0E2D", { n: r.made, t: r.planned }]);
+      });
+    };
+    const pickZip = (e) => {
+      const f = e.target.files[0];
+      e.target.value = "";
+      if (!f || run) return;
+      setNote(null);
+      setZip(null);
+      LP_PICS.openZip(f).then((all) => {
+        const now = LP_PICS.read(), fresh = all.filter((x) => !(now[x.id] && now[x.id].id));
+        if (!all.length) setNote("\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E23\u0E39\u0E1B\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E19\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E35\u0E49");
+        else if (fresh.length === all.length) sendZip(all);
+        else setZip({ all, fresh });
+      }).catch(() => setNote("\u0E40\u0E1B\u0E34\u0E14\u0E44\u0E1F\u0E25\u0E4C zip \u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49"));
     };
     const act = (concept, fn) => {
       setActing((a) => ({ ...a, [concept]: 1 }));
@@ -15277,7 +14892,7 @@
           onChange: (e) => setN(e.target.value),
           "aria-label": tx("\u0E08\u0E33\u0E19\u0E27\u0E19\u0E20\u0E32\u0E1E")
         }
-      ), !run ? /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-run", className: "btn primary", onClick: () => start(false), disabled: !c.todo }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E2D\u0E35\u0E01 {n} \u0E20\u0E32\u0E1E", { n: nn })) : /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-stop", className: "btn", onClick: stop }, tx("\u0E2B\u0E22\u0E38\u0E14")), !run && c.photosTodo > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-run-photos", className: "btn", onClick: () => start(true) }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E20\u0E32\u0E1E\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A TOEIC {n} \u0E20\u0E32\u0E1E", { n: c.photosTodo }))), run && /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold", role: "status", "data-k": "pics-progress" }, /* @__PURE__ */ React.createElement("span", { className: "spinner mr-2", "aria-hidden": "true" }), tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E41\u0E25\u0E49\u0E27 {i}/{n} \u0E20\u0E32\u0E1E", run)), note && /* @__PURE__ */ React.createElement("p", { className: "form-msg", role: "status", "data-k": "pics-note" }, txs(note)), /* @__PURE__ */ React.createElement("div", { className: "segmented", role: "group", "aria-label": tx("\u0E20\u0E32\u0E1E") }, tab("pending", "\u0E23\u0E2D\u0E15\u0E23\u0E27\u0E08", c.pending), tab("ok", "\u0E1C\u0E48\u0E32\u0E19\u0E41\u0E25\u0E49\u0E27", c.ok)), !items.length ? /* @__PURE__ */ React.createElement("div", { className: "empty", "data-k": "pics-empty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E20\u0E32\u0E1E\u0E43\u0E19\u0E01\u0E25\u0E38\u0E48\u0E21\u0E19\u0E35\u0E49")) : /* @__PURE__ */ React.createElement("ul", { className: "space-y-3", "data-k": "pics-list" }, items.map(({ concept, id }) => {
+      ), !run ? /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-run", className: "btn primary", onClick: start, disabled: !c.todo }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E2D\u0E35\u0E01 {n} \u0E20\u0E32\u0E1E", { n: nn })) : /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-stop", className: "btn", onClick: stop }, tx("\u0E2B\u0E22\u0E38\u0E14")), /* @__PURE__ */ React.createElement("input", { ref: fileRef, type: "file", accept: ".zip,application/zip", hidden: true, "data-k": "pics-file", onChange: pickZip }), !run && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-import", className: "btn", onClick: () => fileRef.current.click() }, tx("\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32\u0E23\u0E39\u0E1B\u0E08\u0E32\u0E01\u0E44\u0E1F\u0E25\u0E4C zip"))), run && /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold", role: "status", "data-k": "pics-progress" }, /* @__PURE__ */ React.createElement("span", { className: "spinner mr-2", "aria-hidden": "true" }), tx(run.zip ? "\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32\u0E41\u0E25\u0E49\u0E27 {i}/{n} \u0E23\u0E39\u0E1B" : "\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E41\u0E25\u0E49\u0E27 {i}/{n} \u0E20\u0E32\u0E1E", run)), zip && /* @__PURE__ */ React.createElement("div", { className: "callout space-y-3", role: "alert", "data-k": "pics-conflict" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold" }, tx("\u0E21\u0E35\u0E23\u0E39\u0E1B\u0E40\u0E14\u0E34\u0E21\u0E2D\u0E22\u0E39\u0E48\u0E41\u0E25\u0E49\u0E27 {n} \u0E23\u0E39\u0E1B", { n: zip.all.length - zip.fresh.length })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-keep", className: "btn primary", onClick: () => sendZip(zip.fresh) }, tx("\u0E40\u0E01\u0E47\u0E1A\u0E23\u0E39\u0E1B\u0E40\u0E14\u0E34\u0E21")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-replace", className: "btn", onClick: () => sendZip(zip.all) }, tx("\u0E41\u0E17\u0E19\u0E14\u0E49\u0E27\u0E22\u0E23\u0E39\u0E1B\u0E43\u0E2B\u0E21\u0E48")))), note && /* @__PURE__ */ React.createElement("p", { className: Array.isArray(note) && /ครบ/.test(note[0]) ? "text-sm font-semibold" : "form-msg", role: "status", "data-k": "pics-note" }, txs(note)), /* @__PURE__ */ React.createElement("div", { className: "segmented", role: "group", "aria-label": tx("\u0E20\u0E32\u0E1E") }, tab("pending", "\u0E23\u0E2D\u0E15\u0E23\u0E27\u0E08", c.pending), tab("ok", "\u0E1C\u0E48\u0E32\u0E19\u0E41\u0E25\u0E49\u0E27", c.ok)), !items.length ? /* @__PURE__ */ React.createElement("div", { className: "empty", "data-k": "pics-empty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E20\u0E32\u0E1E\u0E43\u0E19\u0E01\u0E25\u0E38\u0E48\u0E21\u0E19\u0E35\u0E49")) : /* @__PURE__ */ React.createElement("ul", { className: "space-y-3", "data-k": "pics-list" }, items.map(({ concept, id }) => {
         const busy = !!acting[concept];
         return /* @__PURE__ */ React.createElement("li", { key: concept, className: "flex gap-3 items-start border border-gray-200 rounded-lg p-3", "data-k": "pic-row", "data-concept": concept }, /* @__PURE__ */ React.createElement(
           "img",
@@ -15290,7 +14905,7 @@
             className: "w-24 h-24 object-cover rounded-md bg-gray-100 shrink-0",
             "data-k": "pic-img"
           }
-        ), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 grow space-y-2" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-gray-900 break-words", "data-i18n-skip": true }, PC.promptOf(concept)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, view === "pending" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pic-ok", className: "btn primary", disabled: busy, onClick: () => act(concept, () => LP_PICS.approve(concept, id)) }, tx("\u0E43\u0E0A\u0E49")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pic-redo", className: "btn", disabled: busy, onClick: () => act(concept, () => LP_PICS.regenerate(concept, id)) }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E43\u0E2B\u0E21\u0E48")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pic-no", className: "btn", disabled: busy, onClick: () => act(concept, () => LP_PICS.reject(concept, id)) }, tx(view === "pending" ? "\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E49" : "\u0E40\u0E2D\u0E32\u0E2D\u0E2D\u0E01")))));
+        ), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 grow space-y-2" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-gray-900 break-words", "data-i18n-skip": true }, PC.promptOf(concept) || workName(concept)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, view === "pending" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pic-ok", className: "btn primary", disabled: busy, onClick: () => act(concept, () => LP_PICS.approve(concept, id)) }, tx("\u0E43\u0E0A\u0E49")), PC.promptOf(concept) && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pic-redo", className: "btn", disabled: busy, onClick: () => act(concept, () => LP_PICS.regenerate(concept, id)) }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E43\u0E2B\u0E21\u0E48")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pic-no", className: "btn", disabled: busy, onClick: () => act(concept, () => LP_PICS.reject(concept, id)) }, tx(view === "pending" ? "\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E49" : "\u0E40\u0E2D\u0E32\u0E2D\u0E2D\u0E01")))));
       }))), /* @__PURE__ */ React.createElement("div", { className: "dialog-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-close", className: "btn ghost", onClick: close }, tx("\u0E1B\u0E34\u0E14"))))
     );
   }
@@ -15327,7 +14942,7 @@
       setTest({ items: t.items, checks: t.checks, i: 0, ans: [], cans: [], phase: "words", res: null });
     };
     const finish = (t, cans) => {
-      const res2 = LV.estimate(t.ans, cans.map((ok) => ({ ok })));
+      const res2 = LV.estimate(t.ans, cans.map((ok) => ({ ok })), prep.spans);
       if (res2 && res2.reliable) {
         writeLevel(langId, res2);
         setLevels(readLevels());
@@ -15420,7 +15035,7 @@
     }, [picItems]);
     const candidates = useMemo(() => {
       if (!prep) return [];
-      const q = LangCalc.queue(prep, srs, { kind: pmode === "picword" ? "w" : kind, level, n: pmode === "picword" ? 400 : 40 });
+      const q = LangCalc.queue(prep, srs, { kind: pmode === "picword" ? "w" : kind, level, n: pmode === "picword" ? prep.words.length : 40 });
       return pmode === "translate" ? q.filter((it) => promptOf(it)) : pmode === "picword" ? q.filter((it) => picByKey[it.key]).slice(0, 40) : q;
     }, [prep, srs, kind, level, pmode, thCache, picByKey]);
     const counts = useMemo(() => prep ? {
@@ -15428,12 +15043,12 @@
       fresh: LangCalc.pickNew(prep, srs, { kind, level, n: Infinity }).length
     } : { due: 0, fresh: 0 }, [prep, srs, kind, level]);
     useEffect(() => {
-      if (prep && (pmode === "picword" && !picItems.length || pmode === "picpairs" && picItems.length < 2)) setPmode("flashcard");
+      if (prep && (pmode === "picword" && !picItems.length || pmode === "picpairs" && picItems.length < 2 || pmode === "picpick" && picItems.length < 4)) setPmode("flashcard");
     }, [prep, pmode, picItems.length]);
     const item = cur || candidates[0] || null;
     const sents = useMemo(() => item && item.kind === "w" && prep ? LangCalc.sentencesFor(prep, item.id, 3) : [], [item, prep]);
     const th = item ? LangCalc.thaiOf(item, thCache) : null;
-    const isGame = pmode === "cloze" || pmode === "scramble" || pmode === "pairs" || pmode === "picpairs";
+    const isGame = pmode === "cloze" || pmode === "scramble" || pmode === "pairs" || pmode === "picpairs" || pmode === "picpick" || pmode === "picword" && picItems.length >= 4;
     const aiOn = !!(window.AiClient && AiClient.available());
     const missing = item ? LangCalc.missingThai([item].concat(sents), thCache) : [];
     const rate = (rating) => {
@@ -15494,10 +15109,7 @@
       return /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500", "data-k": k }, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, t.text), t.src === "ai" && /* @__PURE__ */ React.createElement("span", { className: "badge ml-2", "data-k": "aiBadge" }, tx("\u0E41\u0E1B\u0E25\u0E42\u0E14\u0E22 AI")));
     };
     const LEVELS = [0, 1, 2, 3, 4, 5, 6];
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto p-4 sm:p-6 space-y-5" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xl font-bold text-gray-900 mb-0" }, tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E1A\u0E48\u0E2D\u0E22 \u2014 {l}", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 flex-wrap" }, LP_PICS && LP_PICS.admin() && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-open", className: "btn", onClick: () => setPicsOpen(true) }, tx("\u0E20\u0E32\u0E1E\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C")), /* @__PURE__ */ React.createElement(SourceSwitch, { source, setSource }))), LP_PICS && LP_PICS.admin() && /* @__PURE__ */ React.createElement(PicsManager, { open: picsOpen, onClose: () => setPicsOpen(false) }), state.status === "loading" && /* @__PURE__ */ React.createElement("div", { className: "card p-5 flex items-center gap-3", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "spinner", "aria-hidden": "true" }), tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E0A\u0E38\u0E14\u0E04\u0E33\u2026")), state.status === "none" && /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "packEmpty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E0A\u0E38\u0E14\u0E04\u0E33\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E1A\u0E48\u0E2D\u0E22\u0E02\u0E2D\u0E07\u0E20\u0E32\u0E29\u0E32{l}", { l: langTitle(langId) })), state.status === "error" && /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "packError", role: "alert" }, /* @__PURE__ */ React.createElement("p", { className: "mb-3" }, state.code === "unsupported" ? tx("\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E34\u0E14\u0E44\u0E1F\u0E25\u0E4C\u0E0A\u0E38\u0E14\u0E04\u0E33\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E25\u0E2D\u0E07\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E23\u0E38\u0E48\u0E19\u0E43\u0E2B\u0E21\u0E48") : tx("\u0E42\u0E2B\u0E25\u0E14\u0E0A\u0E38\u0E14\u0E04\u0E33\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48")), state.code !== "unsupported" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packRetry", className: "btn", onClick: () => setRetry((r) => r + 1) }, tx("\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48"))), prep && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(LevelPlanCard, { langId, prep, srs, thCache, onLevel: (lv) => {
-      levelTouched.current = false;
-      setLevelRaw(lv);
-    } }), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, !isGame && pmode !== "picword" && /* @__PURE__ */ React.createElement("div", { className: "segmented", role: "group", "aria-label": tx("\u0E0A\u0E19\u0E34\u0E14") }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "kind-w", onClick: () => setKind("w"), "aria-pressed": kind === "w" }, tx("\u0E04\u0E33")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "kind-s", onClick: () => setKind("s"), "aria-pressed": kind === "s" }, tx("\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04"))), /* @__PURE__ */ React.createElement("select", { "data-k": "packLevel", value: level, onChange: (e) => setLevel(+e.target.value), "aria-label": tx("\u0E23\u0E30\u0E14\u0E31\u0E1A"), className: "select w-auto" }, LEVELS.map((l) => /* @__PURE__ */ React.createElement("option", { key: l, value: l }, l ? tx("\u0E23\u0E30\u0E14\u0E31\u0E1A {n} \xB7 {c} \u0E04\u0E33", { n: LangCalc.LEVEL_NAMES[l], c: prep.levels[l] }) : tx("\u0E17\u0E38\u0E01\u0E23\u0E30\u0E14\u0E31\u0E1A"))))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "segmented flex-wrap", role: "group", "aria-label": tx("\u0E42\u0E2B\u0E21\u0E14") }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-flashcard", onClick: () => setPmode("flashcard"), "aria-pressed": pmode === "flashcard" }, tx("\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E04\u0E33")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-translate", onClick: () => setPmode("translate"), "aria-pressed": pmode === "translate" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E41\u0E1B\u0E25")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-dictation", onClick: () => setPmode("dictation"), "aria-pressed": pmode === "dictation" }, tx("\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-cloze", onClick: () => setPmode("cloze"), "aria-pressed": pmode === "cloze" }, tx("\u0E40\u0E15\u0E34\u0E21\u0E04\u0E33")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-scramble", onClick: () => setPmode("scramble"), "aria-pressed": pmode === "scramble" }, tx("\u0E40\u0E23\u0E35\u0E22\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-pairs", onClick: () => setPmode("pairs"), "aria-pressed": pmode === "pairs" }, tx("\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48")), picItems.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-picword", onClick: () => setPmode("picword"), "aria-pressed": pmode === "picword" }, tx("\u0E20\u0E32\u0E1E \u2192 \u0E04\u0E33")), picItems.length > 1 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-picpairs", onClick: () => setPmode("picpairs"), "aria-pressed": pmode === "picpairs" }, tx("\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48\u0E20\u0E32\u0E1E"))), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-semibold text-gray-500", "aria-live": "polite" }, tx("\u0E16\u0E36\u0E07\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E17\u0E27\u0E19 {d} \xB7 \u0E43\u0E2B\u0E21\u0E48 {n}", { d: counts.due, n: counts.fresh }))), isGame ? /* @__PURE__ */ React.createElement(PackGame, { game: pmode, prep, srs, setSrs, setXp, level, thCache, langId, lang, pics }) : !item ? /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "packDone" }, tx("\u0E44\u0E21\u0E48\u0E21\u0E35\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E43\u0E2B\u0E21\u0E48\u0E2B\u0E23\u0E37\u0E2D\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E17\u0E35\u0E48\u0E16\u0E36\u0E07\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E43\u0E19\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E19\u0E35\u0E49")) : /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-6 space-y-4", "data-k": "packCard" }, pmode === "flashcard" || pmode === "picword" ? /* @__PURE__ */ React.createElement(React.Fragment, null, pmode === "picword" && picByKey[item.key] && /* @__PURE__ */ React.createElement("img", { "data-k": "packPic", src: LP_PICS.urlOf(picByKey[item.key]), alt: "", width: "160", height: "160", className: "mx-auto h-40 w-40 object-contain rounded-lg" }), (pmode === "flashcard" || flipped) && /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("p", { className: "text-2xl font-bold text-gray-900 break-words", "data-k": "packWord", "data-i18n-skip": true, lang: lang.code }, item.t), item.ipa && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500", "data-k": "packIpa", "data-i18n-skip": true }, LangCalc.ipaText(item.ipa))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => speak(item.t, lang.code), className: "btn icon shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))), !flipped && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packFlip", onClick: flip, className: "btn primary lg w-full" }, tx(pmode === "picword" ? "\u0E14\u0E39\u0E04\u0E33" : "\u0E14\u0E39\u0E04\u0E33\u0E41\u0E1B\u0E25"))) : /* @__PURE__ */ React.createElement(React.Fragment, null, pmode === "translate" ? /* @__PURE__ */ React.createElement("p", { className: "text-2xl font-bold text-gray-900", "data-k": "packPrompt", "data-i18n-skip": true }, promptOf(item)) : /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packListen", onClick: () => speak(item.t, lang.code), className: "btn" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)")), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto p-4 sm:p-6 space-y-5" }, LP_PICS && LP_PICS.admin() && /* @__PURE__ */ React.createElement(PicsManager, { open: picsOpen, onClose: () => setPicsOpen(false) }), state.status === "loading" && /* @__PURE__ */ React.createElement("div", { className: "card p-5 flex items-center gap-3", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "spinner", "aria-hidden": "true" }), tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E0A\u0E38\u0E14\u0E04\u0E33\u2026")), state.status === "none" && /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "packEmpty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E0A\u0E38\u0E14\u0E04\u0E33\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E1A\u0E48\u0E2D\u0E22\u0E02\u0E2D\u0E07\u0E20\u0E32\u0E29\u0E32{l}", { l: langTitle(langId) })), state.status === "error" && /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "packError", role: "alert" }, /* @__PURE__ */ React.createElement("p", { className: "mb-3" }, state.code === "unsupported" ? tx("\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E34\u0E14\u0E44\u0E1F\u0E25\u0E4C\u0E0A\u0E38\u0E14\u0E04\u0E33\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E25\u0E2D\u0E07\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E23\u0E38\u0E48\u0E19\u0E43\u0E2B\u0E21\u0E48") : tx("\u0E42\u0E2B\u0E25\u0E14\u0E0A\u0E38\u0E14\u0E04\u0E33\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48")), state.code !== "unsupported" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packRetry", className: "btn", onClick: () => setRetry((r) => r + 1) }, tx("\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48"))), prep && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(HeadModes, { name: PMODE_NAMES[pmode] }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-flashcard", onClick: () => setPmode("flashcard"), "aria-pressed": pmode === "flashcard" }, tx("\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E04\u0E33")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-translate", onClick: () => setPmode("translate"), "aria-pressed": pmode === "translate" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E41\u0E1B\u0E25")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-dictation", onClick: () => setPmode("dictation"), "aria-pressed": pmode === "dictation" }, tx("\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-cloze", onClick: () => setPmode("cloze"), "aria-pressed": pmode === "cloze" }, tx("\u0E40\u0E15\u0E34\u0E21\u0E04\u0E33")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-scramble", onClick: () => setPmode("scramble"), "aria-pressed": pmode === "scramble" }, tx("\u0E40\u0E23\u0E35\u0E22\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-pairs", onClick: () => setPmode("pairs"), "aria-pressed": pmode === "pairs" }, tx("\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48")), picItems.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-picword", onClick: () => setPmode("picword"), "aria-pressed": pmode === "picword" }, tx("\u0E20\u0E32\u0E1E \u2192 \u0E04\u0E33")), picItems.length > 3 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-picpick", onClick: () => setPmode("picpick"), "aria-pressed": pmode === "picpick" }, tx("\u0E04\u0E33 \u2192 \u0E20\u0E32\u0E1E")), picItems.length > 1 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-picpairs", onClick: () => setPmode("picpairs"), "aria-pressed": pmode === "picpairs" }, tx("\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48\u0E20\u0E32\u0E1E"))), isGame ? /* @__PURE__ */ React.createElement(PackGame, { game: pmode, prep, srs, setSrs, setXp, level, thCache, langId, lang, pics }) : !item ? /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "packDone" }, tx("\u0E44\u0E21\u0E48\u0E21\u0E35\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E43\u0E2B\u0E21\u0E48\u0E2B\u0E23\u0E37\u0E2D\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E17\u0E35\u0E48\u0E16\u0E36\u0E07\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E43\u0E19\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E19\u0E35\u0E49")) : /* @__PURE__ */ React.createElement("div", { className: "lp-stage", "data-k": "packCard" }, pmode === "flashcard" || pmode === "picword" ? /* @__PURE__ */ React.createElement(React.Fragment, null, pmode === "picword" && picByKey[item.key] && /* @__PURE__ */ React.createElement("img", { "data-k": "packPic", src: LP_PICS.urlOf(picByKey[item.key]), alt: "", width: "160", height: "160", className: "mx-auto h-40 w-40 object-contain rounded-lg" }), (pmode === "flashcard" || flipped) && /* @__PURE__ */ React.createElement("div", { className: flipped ? "lp-top" : "lp-mid" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("p", { className: `lp-word${flipped ? " small" : ""}`, "data-k": "packWord", "data-i18n-skip": true, lang: lang.code }, item.t), item.ipa && /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-k": "packIpa", "data-i18n-skip": true }, LangCalc.ipaText(item.ipa)), flipped && (item.of || item.forms) && /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-k": "packForms", "data-i18n-skip": true, lang: lang.code }, item.of || item.forms.slice(0, 4).join(" \xB7 ")), !flipped && prep.spans && item.lv >= 3 && sents[0] && /* @__PURE__ */ React.createElement("p", { className: "lp-ask sm mt-4", "data-k": "packHint", "data-i18n-skip": true, lang: lang.code }, sents[0].t)), /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => speak(item.t, lang.code), className: "btn icon lp-say shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: item.t, code: lang.code }))), !flipped && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packFlip", onClick: flip, className: "btn primary lg w-full" }, tx(pmode === "picword" ? "\u0E14\u0E39\u0E04\u0E33" : "\u0E14\u0E39\u0E04\u0E33\u0E41\u0E1B\u0E25"))) : /* @__PURE__ */ React.createElement(React.Fragment, null, pmode === "translate" ? /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("p", { className: "lp-ask", "data-k": "packPrompt", "data-i18n-skip": true }, promptOf(item))) : /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packListen", onClick: () => speak(item.t, lang.code), className: "btn icon lp-hear", "aria-label": tx("\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: item.t, code: lang.code }))), /* @__PURE__ */ React.createElement(
       "input",
       {
         "data-k": "packAnswer",
@@ -15515,10 +15127,13 @@
         className: "input w-full",
         lang: lang.code
       }
-    ), result && /* @__PURE__ */ React.createElement("div", { "data-k": "packResult", "data-r": result, className: `callout ${result === "correct" ? "ok" : result === "almost" ? "warn" : "err"}` }, /* @__PURE__ */ React.createElement("p", { className: "font-bold mb-1" }, result === "correct" ? tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07! (+20 XP)") : result === "almost" ? tx("\u0E40\u0E01\u0E37\u0E2D\u0E1A\u0E16\u0E39\u0E01! \u0E15\u0E48\u0E32\u0E07\u0E41\u0E04\u0E48\u0E19\u0E34\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27 (+10 XP)") : tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01")), /* @__PURE__ */ React.createElement("p", { className: "text-sm" }, /* @__PURE__ */ React.createElement("strong", null, tx("\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E04\u0E37\u0E2D:")), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true, lang: lang.code }, item.t)), result !== "correct" && /* @__PURE__ */ React.createElement(SpellDiff, { typed, correct: item.t })), !result ? /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packCheck", onClick: check, disabled: !typed.trim(), className: "btn primary lg w-full" }, tx("\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A")) : /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packNext", onClick: next, className: "btn primary lg w-full" }, tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))), (flipped || result) && /* @__PURE__ */ React.createElement("div", { className: "space-y-3 border-t border-gray-200 pt-4" }, pmode !== "translate" && /* @__PURE__ */ React.createElement("p", { className: "text-lg font-semibold text-gray-800", "data-k": "packThai" }, th.text ? /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, th.text) : /* @__PURE__ */ React.createElement("span", { className: "text-gray-500" }, "\u2014"), th.src === "ai" && /* @__PURE__ */ React.createElement("span", { className: "badge ml-2", "data-k": "aiBadge" }, tx("\u0E41\u0E1B\u0E25\u0E42\u0E14\u0E22 AI"))), sents.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "list plain" }, sents.map((s) => /* @__PURE__ */ React.createElement("li", { key: s.key, className: "list-row", "data-k": "packSent" }, /* @__PURE__ */ React.createElement("div", { className: "grow min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "title whitespace-normal break-words", "data-i18n-skip": true, lang: lang.code }, s.t), /* @__PURE__ */ React.createElement("div", { className: "meta" }, thaiLine(s, "packSentThai"))), /* @__PURE__ */ React.createElement("div", { className: "end" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => speak(s.t, lang.code), className: "btn ghost icon sm", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)))))), aiOn && missing.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packTranslate", onClick: translate, disabled: aiState === "busy", className: "btn" }, aiState === "busy" && /* @__PURE__ */ React.createElement("span", { className: "spinner", "aria-hidden": "true" }), tx("\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22")), aiState && aiState !== "busy" && /* @__PURE__ */ React.createElement("p", { className: "form-msg", role: "alert" }, txs(aiState)), (pmode === "flashcard" || pmode === "picword") && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packGood", onClick: () => {
+    ), result && /* @__PURE__ */ React.createElement("div", { "data-k": "packResult", "data-r": result, className: `callout ${result === "correct" ? "ok" : result === "almost" ? "warn" : "err"}` }, /* @__PURE__ */ React.createElement("p", { className: "font-bold mb-1" }, result === "correct" ? tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07! (+20 XP)") : result === "almost" ? tx("\u0E40\u0E01\u0E37\u0E2D\u0E1A\u0E16\u0E39\u0E01! \u0E15\u0E48\u0E32\u0E07\u0E41\u0E04\u0E48\u0E19\u0E34\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27 (+10 XP)") : tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01")), /* @__PURE__ */ React.createElement("p", { className: "text-sm" }, /* @__PURE__ */ React.createElement("strong", null, tx("\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E04\u0E37\u0E2D:")), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true, lang: lang.code }, item.t)), result !== "correct" && /* @__PURE__ */ React.createElement(SpellDiff, { typed, correct: item.t })), !result ? /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packCheck", onClick: check, disabled: !typed.trim(), className: "btn primary lg w-full" }, tx("\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A")) : /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packNext", onClick: next, className: "btn primary lg w-full" }, tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))), (flipped || result) && /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, pmode !== "translate" && /* @__PURE__ */ React.createElement("p", { className: "lp-ask", "data-k": "packThai" }, th.text ? /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, th.text) : /* @__PURE__ */ React.createElement("span", { className: "text-gray-500" }, "\u2014"), th.src === "ai" && /* @__PURE__ */ React.createElement("span", { className: "badge ml-2", "data-k": "aiBadge" }, tx("\u0E41\u0E1B\u0E25\u0E42\u0E14\u0E22 AI"))), sents.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "list plain" }, sents.map((s) => /* @__PURE__ */ React.createElement("li", { key: s.key, className: "list-row", "data-k": "packSent" }, /* @__PURE__ */ React.createElement("div", { className: "grow min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "title whitespace-normal break-words", "data-i18n-skip": true, lang: lang.code }, s.t), /* @__PURE__ */ React.createElement("div", { className: "meta" }, thaiLine(s, "packSentThai"))), /* @__PURE__ */ React.createElement("div", { className: "end" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => speak(s.t, lang.code), className: "btn ghost icon sm", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: s.t, code: lang.code, cls: "ghost sm shrink-0" }))))), aiOn && missing.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packTranslate", onClick: translate, disabled: aiState === "busy", className: "btn" }, aiState === "busy" && /* @__PURE__ */ React.createElement("span", { className: "spinner", "aria-hidden": "true" }), tx("\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22")), aiState && aiState !== "busy" && /* @__PURE__ */ React.createElement("p", { className: "form-msg", role: "alert" }, txs(aiState)), (pmode === "flashcard" || pmode === "picword") && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packGood", onClick: () => {
       setXp((x) => x + 10);
       rate(3);
-    }, className: "btn primary lg flex-1" }, tx("\u0E08\u0E33\u0E44\u0E14\u0E49 (+10 XP)")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packAgain", onClick: () => rate(1), className: "btn lg flex-1" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49"))))))));
+    }, className: "btn primary lg flex-1" }, tx("\u0E08\u0E33\u0E44\u0E14\u0E49 (+10 XP)")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packAgain", onClick: () => rate(1), className: "btn lg flex-1" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49")))))), /* @__PURE__ */ React.createElement("div", { className: "pt-4" }, /* @__PURE__ */ React.createElement(SourceSwitch, { source, setSource }), /* @__PURE__ */ React.createElement("details", { className: "lp-fold", "data-k": "packMore" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", null, tx("\u0E41\u0E1C\u0E19\u0E41\u0E25\u0E30\u0E23\u0E30\u0E14\u0E31\u0E1A")), prep && /* @__PURE__ */ React.createElement("small", { "aria-live": "polite" }, tx("\u0E16\u0E36\u0E07\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E17\u0E27\u0E19 {d} \xB7 \u0E43\u0E2B\u0E21\u0E48 {n}", { d: counts.due, n: counts.fresh }))), prep && /* @__PURE__ */ React.createElement("div", { className: "space-y-5" }, /* @__PURE__ */ React.createElement(LevelPlanCard, { langId, prep, srs, thCache, onLevel: (lv) => {
+      levelTouched.current = false;
+      setLevelRaw(lv);
+    } }), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, !isGame && pmode !== "picword" && /* @__PURE__ */ React.createElement("div", { className: "segmented", role: "group", "aria-label": tx("\u0E0A\u0E19\u0E34\u0E14") }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "kind-w", onClick: () => setKind("w"), "aria-pressed": kind === "w" }, tx("\u0E04\u0E33")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "kind-s", onClick: () => setKind("s"), "aria-pressed": kind === "s" }, tx("\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04"))), /* @__PURE__ */ React.createElement("select", { "data-k": "packLevel", value: level, onChange: (e) => setLevel(+e.target.value), "aria-label": tx("\u0E23\u0E30\u0E14\u0E31\u0E1A"), className: "select w-auto" }, LEVELS.map((l) => /* @__PURE__ */ React.createElement("option", { key: l, value: l }, l ? tx("\u0E23\u0E30\u0E14\u0E31\u0E1A {n} \xB7 {c} \u0E04\u0E33", { n: LangCalc.LEVEL_NAMES[l], c: prep.levels[l] }) : tx("\u0E17\u0E38\u0E01\u0E23\u0E30\u0E14\u0E31\u0E1A")))))), LP_PICS && LP_PICS.admin() && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-open", className: "btn", onClick: () => setPicsOpen(true) }, tx("\u0E20\u0E32\u0E1E\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C"))))));
   }
   function PackGame({ game, prep, srs, setSrs, setXp, level, thCache, langId, lang, pics }) {
     const [round, setRound] = useState(0);
@@ -15529,10 +15144,12 @@
     const [sel, setSel] = useState(null);
     const [done, setDone] = useState({});
     const [bad, setBad] = useState(false);
+    const [broken, setBroken] = useState(false);
     const srsRef = useRef(srs);
     srsRef.current = srs;
     const picsRef = useRef(pics);
     picsRef.current = pics;
+    const isPicQuiz = game === "picword" || game === "picpick";
     const rated = useRef({});
     const nextRef = useRef(null);
     useEffect(() => {
@@ -15553,10 +15170,17 @@
       setSel(null);
       setDone({});
       setBad(false);
+      setBroken(false);
       const base = { mode: game, level, thCache };
       if (game === "picpairs") {
         const p2 = LangCalc.pics.picPairs(prep, srsRef.current, picsRef.current, { level, seed, n: 5 });
         setQ(p2 ? { game, p: p2, items: p2.items } : { game, empty: true });
+        return;
+      }
+      if (isPicQuiz) {
+        const g2 = LangCalc.pics.picQuiz(prep, srsRef.current, picsRef.current, { level, seed });
+        setQ(g2 ? { game, item: g2.item, g: g2 } : { game, empty: true });
+        if (g2 && game === "picpick") speak(g2.item.t, lang.code);
         return;
       }
       if (game === "pairs") {
@@ -15579,9 +15203,9 @@
         const el = document.activeElement;
         if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
         if (!q || q.empty || q.game !== game) return;
-        if (game === "cloze" && picked === null && /^[1-9]$/.test(e.key) && +e.key <= q.g.options.length) {
+        if ((game === "cloze" || isPicQuiz && !broken) && picked === null && /^[1-9]$/.test(e.key) && +e.key <= q.g.options.length) {
           e.preventDefault();
-          chooseCloze(+e.key - 1);
+          choose(+e.key - 1);
         } else if (game === "scramble" && !res && e.key === "Backspace" && ans.length) {
           e.preventDefault();
           setAns((a) => a.slice(0, -1));
@@ -15590,12 +15214,13 @@
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);
     });
-    const chooseCloze = (i) => {
+    const choose = (i) => {
       if (picked !== null || !q) return;
       const ok = i === q.g.correct;
       setPicked(i);
       rate(q.item, ok ? 3 : 1);
       if (ok) setXp((x) => x + 2);
+      if (isPicQuiz) speak(q.item.t, lang.code);
     };
     const checkScramble = () => {
       const r = LangCalc.checkOrder(q.g, ans);
@@ -15629,10 +15254,35 @@
     if (!q || q.game !== game) return /* @__PURE__ */ React.createElement("div", { className: "card p-5 flex items-center gap-3", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "spinner", "aria-hidden": "true" }));
     if (q.empty) return /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "gameEmpty" }, tx("\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E25\u0E48\u0E19\u0E40\u0E01\u0E21\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49\u0E43\u0E19\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E19\u0E35\u0E49"));
     const btn = "btn lg !h-auto !min-h-11 whitespace-normal break-words";
+    if (isPicQuiz) {
+      const { g, item } = q;
+      const answered = picked !== null, ok = picked === g.correct;
+      const img = (src, size) => /* @__PURE__ */ React.createElement("img", { src, alt: "", width: size, height: size, draggable: "false", onError: () => setBroken(true) });
+      const say = /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "quizSay", onClick: () => speak(item.t, lang.code), className: "btn icon lp-say shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: item.t, code: lang.code }));
+      const shown = g.options.map((o, i) => i).filter((i) => !answered || i === picked || i === g.correct);
+      return /* @__PURE__ */ React.createElement("div", { className: "lp-stage", "data-k": "gameCard" }, broken && !answered ? /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("p", { className: "callout", role: "alert", "data-k": "quizBroken" }, tx("\u0E42\u0E2B\u0E25\u0E14\u0E20\u0E32\u0E1E\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49"))) : /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, game === "picword" && !answered && /* @__PURE__ */ React.createElement("h3", { className: "lp-ask sm" }, tx("\u0E19\u0E35\u0E48\u0E04\u0E37\u0E2D\u0E2D\u0E30\u0E44\u0E23")), game === "picword" && /* @__PURE__ */ React.createElement("div", { className: `lp-pic${answered ? " small" : ""}`, "data-k": "quizPic" }, img(g.options[g.correct].pic, 512)), (game === "picpick" || answered) && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("p", { className: "lp-word small", "data-k": "quizWord", "data-i18n-skip": true, lang: lang.code }, item.t), say), (game === "picpick" || answered) && item.ipa && /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-i18n-skip": true }, LangCalc.ipaText(item.ipa)), answered && /* @__PURE__ */ React.createElement("p", { className: "lp-ask sm", "data-k": "quizThai", "data-i18n-skip": true }, g.options[g.correct].th), answered && /* @__PURE__ */ React.createElement("p", { className: "sr-only", role: "status", "data-k": "gameResult", "data-r": ok ? "correct" : "wrong" }, ok ? tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07") : tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01"))), !(broken && !answered) && /* @__PURE__ */ React.createElement("div", { className: `lp-four${shown.length === 1 ? " one" : ""}`, role: "group", "aria-label": tx("\u0E15\u0E31\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01") }, shown.map((i) => {
+        const o = g.options[i], cls = !answered ? "" : i === g.correct ? "bg-green-50 text-ok-ink" : "bg-red-50 text-err-ink";
+        return /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            key: i,
+            type: "button",
+            "data-k": "quizOpt",
+            "data-i": i,
+            "aria-disabled": answered,
+            onClick: () => choose(i),
+            "aria-label": game === "picpick" && !answered ? tx("\u0E20\u0E32\u0E1E\u0E17\u0E35\u0E48 {n}", { n: i + 1 }) : void 0,
+            className: `btn item ${game === "picpick" ? "pic " : ""}${cls}`
+          },
+          game === "picpick" ? /* @__PURE__ */ React.createElement("span", { className: "lp-pic" }, img(o.pic, 256)) : /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true, lang: lang.code }, o.item.t),
+          answered && !ok && /* @__PURE__ */ React.createElement("small", { "data-i18n-skip": true }, o.th)
+        );
+      })), (answered || broken) && /* @__PURE__ */ React.createElement("button", { type: "button", ref: nextRef, "data-k": "gameNext", onClick: next, className: "btn primary lg w-full" }, tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B")));
+    }
     if (game === "cloze") {
       const { g, item } = q;
       const answered = picked !== null, ok = answered && picked === g.correct;
-      return /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-6 space-y-4", "data-k": "gameCard" }, /* @__PURE__ */ React.createElement("p", { className: "text-xl font-semibold text-gray-900 break-words", "data-k": "clozeSentence", "data-i18n-skip": true, lang: lang.code }, g.before, /* @__PURE__ */ React.createElement("span", { "data-k": "clozeBlank", className: answered ? ok ? "text-emerald-600" : "text-red-600" : "px-2 border-b-2 border-gray-400", "aria-label": tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2B\u0E32\u0E22\u0E44\u0E1B") }, answered ? g.answer : "\uFF3F\uFF3F\uFF3F"), g.after), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", role: "group", "aria-label": tx("\u0E15\u0E31\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01") }, g.options.map((o, i) => /* @__PURE__ */ React.createElement(
+      return /* @__PURE__ */ React.createElement("div", { className: "lp-stage", "data-k": "gameCard" }, /* @__PURE__ */ React.createElement("p", { className: "lp-ask", "data-k": "clozeSentence", "data-i18n-skip": true, lang: lang.code }, g.before, /* @__PURE__ */ React.createElement("span", { "data-k": "clozeBlank", className: answered ? ok ? "text-emerald-600" : "text-red-600" : "px-2 border-b-2 border-gray-400", "aria-label": tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2B\u0E32\u0E22\u0E44\u0E1B") }, answered ? g.answer : "\uFF3F\uFF3F\uFF3F"), g.after), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", role: "group", "aria-label": tx("\u0E15\u0E31\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01") }, g.options.map((o, i) => /* @__PURE__ */ React.createElement(
         "button",
         {
           key: i,
@@ -15640,7 +15290,7 @@
           "data-k": "clozeOpt",
           "data-i": i,
           disabled: answered && i !== picked && i !== g.correct,
-          onClick: () => chooseCloze(i),
+          onClick: () => choose(i),
           className: `${btn} justify-start ${answered && i === g.correct ? "primary" : answered && i === picked ? "danger" : ""}`
         },
         /* @__PURE__ */ React.createElement("span", { className: "opacity-60 mr-2" }, i + 1),
@@ -15666,11 +15316,11 @@
         },
         texts[id]
       );
-      return /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-6 space-y-4", "data-k": "gameCard" }, LangCalc.thaiOf(g.sent, thCache).text && /* @__PURE__ */ React.createElement("p", { className: "text-lg font-semibold text-gray-800", "data-k": "scrMeaning", "data-i18n-skip": true }, LangCalc.thaiOf(g.sent, thCache).text), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 min-h-12 p-2 rounded-lg border border-dashed border-gray-300", "data-k": "scrAns", role: "group", "aria-label": tx("\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13") }, ans.map((id) => piece(id, "a"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2", "data-k": "scrBank", role: "group", "aria-label": tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E25\u0E37\u0E2D") }, bank.map((id) => piece(id, "b"))), !res ? /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "scrCheck", onClick: checkScramble, disabled: ans.length !== texts.length, className: "btn primary lg flex-1" }, tx("\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "scrClear", onClick: () => setAns([]), disabled: !ans.length, className: "btn lg" }, tx("\u0E25\u0E49\u0E32\u0E07"))) : /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { "data-k": "gameResult", "data-r": res.ok ? "correct" : "wrong", className: `callout ${res.ok ? "ok" : "err"}`, role: "status" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold mb-1" }, res.ok ? tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07! (+2 XP)") : tx("\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07")), !res.ok && /* @__PURE__ */ React.createElement("p", { className: "text-sm", "data-i18n-skip": true, lang: lang.code }, texts.join(sep))), /* @__PURE__ */ React.createElement("button", { type: "button", ref: nextRef, "data-k": "gameNext", onClick: next, className: "btn primary lg w-full" }, tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "lp-stage", "data-k": "gameCard" }, LangCalc.thaiOf(g.sent, thCache).text && /* @__PURE__ */ React.createElement("p", { className: "lp-ask", "data-k": "scrMeaning", "data-i18n-skip": true }, LangCalc.thaiOf(g.sent, thCache).text), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 min-h-12 p-2 rounded-lg border border-dashed border-gray-300", "data-k": "scrAns", role: "group", "aria-label": tx("\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13") }, ans.map((id) => piece(id, "a"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2", "data-k": "scrBank", role: "group", "aria-label": tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E25\u0E37\u0E2D") }, bank.map((id) => piece(id, "b"))), !res ? /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "scrCheck", onClick: checkScramble, disabled: ans.length !== texts.length, className: "btn primary lg flex-1" }, tx("\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "scrClear", onClick: () => setAns([]), disabled: !ans.length, className: "btn lg" }, tx("\u0E25\u0E49\u0E32\u0E07"))) : /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { "data-k": "gameResult", "data-r": res.ok ? "correct" : "wrong", className: `callout ${res.ok ? "ok" : "err"}`, role: "status" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold mb-1" }, res.ok ? tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07! (+2 XP)") : tx("\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07")), !res.ok && /* @__PURE__ */ React.createElement("p", { className: "text-sm", "data-i18n-skip": true, lang: lang.code }, texts.join(sep))), /* @__PURE__ */ React.createElement("button", { type: "button", ref: nextRef, "data-k": "gameNext", onClick: next, className: "btn primary lg w-full" }, tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
     }
     const { p } = q;
     const all = p.left.every((l) => done[l.id]);
-    return /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-6 space-y-4", "data-k": "gameCard" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "space-y-3", role: "group", "aria-label": tx("\u0E04\u0E33") }, p.left.map((l) => /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "lp-stage", "data-k": "gameCard" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "space-y-3", role: "group", "aria-label": tx("\u0E04\u0E33") }, p.left.map((l) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: l.id,
@@ -15715,6 +15365,13 @@
   }
   function TtsFallbackToast() {
     const [msg, setMsg] = useState(null);
+    const box = useRef(null);
+    useEffect(() => {
+      try {
+        if (msg) box.current.showPopover();
+      } catch (e) {
+      }
+    }, [!!msg]);
     useEffect(() => {
       const fn = () => {
         setMsg("\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C/\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E20\u0E32\u0E29\u0E32\u0E19\u0E35\u0E49\u0E15\u0E34\u0E14\u0E15\u0E31\u0E49\u0E07\u0E44\u0E27\u0E49 (\u0E02\u0E49\u0E2D\u0E08\u0E33\u0E01\u0E31\u0E14\u0E02\u0E2D\u0E07\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C \u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E40\u0E27\u0E47\u0E1A\u0E1E\u0E31\u0E07) \u0E25\u0E2D\u0E07\u0E40\u0E1B\u0E34\u0E14\u0E14\u0E49\u0E27\u0E22 Chrome \u0E1A\u0E19\u0E04\u0E2D\u0E21\u0E1E\u0E34\u0E27\u0E40\u0E15\u0E2D\u0E23\u0E4C \u0E2B\u0E23\u0E37\u0E2D\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E43\u0E19\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32\u0E23\u0E30\u0E1A\u0E1A\u0E14\u0E39\u0E04\u0E23\u0E31\u0E1A");
@@ -15737,7 +15394,81 @@
       return () => clearTimeout(t);
     }, [msg]);
     if (!msg) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "toast-region", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("div", { className: "toast", "data-k": "ttsToast" }, txs(msg)));
+    return /* @__PURE__ */ React.createElement("div", { ref: box, popover: "manual", className: "toast-region lp-toast", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("div", { className: "toast", "data-k": "ttsToast" }, txs(msg)));
+  }
+  const Spr = ({ i }) => /* @__PURE__ */ React.createElement("svg", { className: "ome-icon", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("use", { href: `icons.svg#i-${i}` }));
+  const stationTitle = (st) => st.parts > 1 ? `${st.name}${/\d$/.test(st.name) ? " \xB7 " : " "}${st.part}` : st.name;
+  function RailStudy({ langId, station, items, srs, setSrs, setXp, onNext, onClose }) {
+    const code = LANGS[langId].code;
+    const dlg = useRef(null);
+    const [queue, setQueue] = useState(items);
+    const [i, setI] = useState(0);
+    const [open, setOpen] = useState(false);
+    const picMap = usePics();
+    const item = queue[i];
+    useEffect(() => {
+      if (!dlg.current.open) dlg.current.showModal();
+    }, []);
+    useEffect(() => {
+      if (item) speak(item.word, code);
+    }, [i]);
+    useEffect(() => {
+      if (item) dlg.current.focus();
+    }, [i, open]);
+    const rate = (rating) => {
+      setSrs((s) => ({ ...s, [item.key]: fsrsSchedule(s[item.key] || {}, rating) }));
+      if (rating >= 3) setXp((x2) => x2 + 10);
+      if (rating === 1) setQueue((q) => q.concat(item));
+      setOpen(false);
+      setI((n) => n + 1);
+    };
+    const onKey = (e) => {
+      if (!item || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (!open && e.key === " " && e.target === dlg.current) {
+        e.preventDefault();
+        setOpen(true);
+      } else if (open && /^[1-4]$/.test(e.key)) {
+        e.preventDefault();
+        rate(+e.key);
+      }
+    };
+    const x = item && item.extra || {};
+    const reading = x.pinyin || x.reading;
+    const pic = item && LP_PICS && LP_PICS.enabled() && langId === "lang-en" ? LangCalc.pics.withPics([{ kind: "w", t: item.word }], picMap, langId)[0] : null;
+    const passed = station && station.items.every((it) => srs[it.key]);
+    const now = Date.now();
+    return /* @__PURE__ */ React.createElement("dialog", { ref: dlg, tabIndex: -1, className: "lp-study", "data-line": LangCalc.rail.line(langId), "data-k": "railStudy", "aria-label": tx("\u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07"), onKeyDown: onKey, onClose }, /* @__PURE__ */ React.createElement("div", { className: "lp-bar" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn ghost icon", "data-k": "railClose", onClick: () => dlg.current.close(), "aria-label": tx("\u0E1B\u0E34\u0E14") }, /* @__PURE__ */ React.createElement(Spr, { i: "x" })), /* @__PURE__ */ React.createElement("div", { className: "lp-track", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": queue.length, "aria-valuenow": i, "aria-label": tx("{i} \u0E08\u0E32\u0E01 {n} \u0E04\u0E33", { i, n: queue.length }) }, /* @__PURE__ */ React.createElement("i", { style: { width: `${i / queue.length * 100}%` } })), /* @__PURE__ */ React.createElement("span", { className: "lp-count" }, Math.min(i + 1, queue.length), "/", queue.length)), !item ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("div", { className: "lp-stamp", "data-k": "railDone" }, /* @__PURE__ */ React.createElement(Spr, { i: "check" }), /* @__PURE__ */ React.createElement("b", { "data-i18n-skip": passed ? true : void 0 }, passed ? stationTitle(station) : tx("\u0E08\u0E1A\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49\u0E41\u0E25\u0E49\u0E27")), /* @__PURE__ */ React.createElement("span", null, tx("{n} \u0E04\u0E33", { n: items.length }))), passed && /* @__PURE__ */ React.createElement("h2", null, tx("\u0E16\u0E36\u0E07\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E41\u0E25\u0E49\u0E27"))), /* @__PURE__ */ React.createElement("div", { className: "lp-foot" }, onNext ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn lg lp-main", "data-k": "railNext", onClick: onNext, autoFocus: true }, tx("\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E16\u0E31\u0E14\u0E44\u0E1B")) : null, /* @__PURE__ */ React.createElement("button", { type: "button", className: onNext ? "btn ghost lg" : "btn lg lp-main", "data-k": "railBack", onClick: () => dlg.current.close() }, tx("\u0E01\u0E25\u0E31\u0E1A\u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07")))) : !open ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("p", { className: `lp-word${item.word.length > 14 ? " long" : ""}`, "data-k": "railWord", "data-i18n-skip": true, lang: code }, item.word), /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn icon lp-say", onClick: () => speak(item.word, code), "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Spr, { i: "volume-2" })), /* @__PURE__ */ React.createElement(SaySlow, { text: item.word, code }))), /* @__PURE__ */ React.createElement("div", { className: "lp-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn lg lp-main", "data-k": "railShow", onClick: () => setOpen(true) }, tx("\u0E14\u0E39\u0E04\u0E33\u0E41\u0E1B\u0E25")))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-top" }, /* @__PURE__ */ React.createElement("p", { className: "lp-word small", "data-i18n-skip": true, lang: code }, item.word), /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn icon lp-say", onClick: () => speak(item.word, code), "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Spr, { i: "volume-2" })), /* @__PURE__ */ React.createElement(SaySlow, { text: item.word, code }))), /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, pic && /* @__PURE__ */ React.createElement("img", { src: LP_PICS.urlOf(pic.id), alt: "", width: "180", height: "180" }), /* @__PURE__ */ React.createElement("h2", { className: "lp-thai", "data-k": "railThai", "data-i18n-skip": true }, item.thai), reading && /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-i18n-skip": true, lang: code }, reading)), /* @__PURE__ */ React.createElement("div", { className: "lp-foot lp-rate" }, ["\u0E25\u0E37\u0E21", "\u0E22\u0E32\u0E01", "\u0E08\u0E33\u0E44\u0E14\u0E49", "\u0E07\u0E48\u0E32\u0E22"].map((t, n) => /* @__PURE__ */ React.createElement("button", { key: t, type: "button", className: "btn lp-grade", "data-k": "railRate" + (n + 1), onClick: () => rate(n + 1) }, /* @__PURE__ */ React.createElement("span", null, tx(t)), /* @__PURE__ */ React.createElement("small", null, tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, now)))))))));
+  }
+  function RailHome({ langId, tabs, onLang, srs, setSrs, setXp }) {
+    const R = LangCalc.rail;
+    const list = useMemo(() => R.stations(wordPool(langId)), [langId]);
+    const st = R.status(list, srs, Date.now());
+    const [all, setAll] = useState(false);
+    const [run, setRun] = useState(null);
+    useEffect(() => {
+      setAll(false);
+    }, [langId]);
+    const start = (station, items) => setRun((r) => ({ station, items, n: (r ? r.n : 0) + 1 }));
+    const cur = st.cur < 0 ? null : list[st.cur];
+    const today = st.due.concat(st.fresh);
+    const go = () => start(cur, today);
+    const at = st.cur < 0 ? list.length : st.cur;
+    const from = all ? 0 : Math.max(0, at - 2), to = all ? list.length : at + 4;
+    const row = (s, k) => /* @__PURE__ */ React.createElement("li", { key: s.id }, /* @__PURE__ */ React.createElement("button", { type: "button", className: `lp-stop${st.done[k] ? " done" : ""}`, "data-k": "railStop", onClick: () => start(s, R.pick(s, srs, Date.now())) }, /* @__PURE__ */ React.createElement("span", { className: "dot", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "nm", "data-i18n-skip": true }, stationTitle(s)), /* @__PURE__ */ React.createElement("span", { className: "wd", "data-i18n-skip": true, lang: LANGS[langId].code }, s.items.slice(0, 3).map((it) => it.word).join(" \xB7 ")), st.done[k] && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, tx("\u0E1C\u0E48\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E19\u0E35\u0E49\u0E41\u0E25\u0E49\u0E27"))));
+    const rows = (a, b) => list.slice(a, b).map((s, k) => row(s, a + k));
+    return /* @__PURE__ */ React.createElement("section", { className: "lp-rail", "data-k": "rail", "data-lang": langId, "data-line": R.line(langId) }, /* @__PURE__ */ React.createElement("div", { className: "lp-langs" }, tabs.map((id) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", "data-k": "railLang", "data-lang": id, "aria-pressed": id === langId, onClick: () => onLang(id) }, langTitle(id))), /* @__PURE__ */ React.createElement("select", { className: "select", "data-k": "railMore", "aria-label": tx("\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E37\u0E48\u0E19"), value: "", onChange: (e) => onLang(e.target.value) }, /* @__PURE__ */ React.createElement("option", { value: "", disabled: true }, tx("\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E37\u0E48\u0E19")), LANG_IDS.filter((id) => tabs.indexOf(id) < 0).map((id) => /* @__PURE__ */ React.createElement("option", { key: id, value: id }, langTitle(id))))), /* @__PURE__ */ React.createElement("ol", null, rows(from, Math.min(at, to))), /* @__PURE__ */ React.createElement("div", { className: "lp-now", "data-k": "railNow" }, /* @__PURE__ */ React.createElement("p", null, cur ? tx("\u0E2A\u0E16\u0E32\u0E19\u0E35 {i}/{n}", { i: st.cur + 1, n: list.length }) : tx("\u0E1C\u0E48\u0E32\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E41\u0E25\u0E49\u0E27")), cur && /* @__PURE__ */ React.createElement("h2", { "data-i18n-skip": true }, stationTitle(cur)), /* @__PURE__ */ React.createElement("p", { "data-k": "railCount" }, tx("\u0E17\u0E27\u0E19 {d} \xB7 \u0E43\u0E2B\u0E21\u0E48 {n}", { d: st.due.length, n: st.fresh.length })), today.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn primary lg lp-go", "data-k": "railGo", onClick: go }, tx("\u0E40\u0E23\u0E35\u0E22\u0E19\u0E15\u0E48\u0E2D"))), /* @__PURE__ */ React.createElement("ol", null, rows(at + 1, to)), !all && (from > 0 || to < list.length) && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn ghost lp-all", "data-k": "railAll", onClick: () => setAll(true) }, tx("\u0E17\u0E38\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E35 ({n})", { n: list.length })), run && /* @__PURE__ */ React.createElement(
+      RailStudy,
+      {
+        key: run.n,
+        langId,
+        ...run,
+        srs,
+        setSrs,
+        setXp,
+        onNext: cur && cur !== run.station ? go : null,
+        onClose: () => setRun(null)
+      }
+    ));
   }
   function App() {
     const hashLang = LANGS[location.hash.slice(1)] ? location.hash.slice(1) : null;
@@ -15766,23 +15497,8 @@
     const [wrong, setWrong] = useState(loadWrong());
     const [srs, setSrs] = useState(loadSrs());
     const [writing, setWriting] = useState(loadWriting());
-    const dueCounts = useMemo(() => {
-      const m = {};
-      LANG_IDS.forEach((id) => {
-        m[id] = dueVocab(id, srs).length;
-      });
-      return m;
-    }, [srs]);
-    const totalDue = useMemo(() => Object.values(dueCounts).reduce((a, b) => a + b, 0), [dueCounts]);
     const [uiLang, setUiLang] = useState(OME_I18N.lang());
     useEffect(() => OME_LANG.onChange((l) => setUiLang(l)), []);
-    const [mobileNavOpen, setMobileNavOpen] = useState(false);
-    const [langFilter, setLangFilter] = useState("");
-    const filteredLangIds = useMemo(() => {
-      const q = langFilter.trim().toLowerCase();
-      if (!q) return LANG_IDS;
-      return LANG_IDS.filter((id) => LANGS[id].title.toLowerCase().includes(q));
-    }, [langFilter]);
     const [noteMode, setNoteMode] = useState("type");
     const [noteOcrStatus, setNoteOcrStatus] = useState("");
     const [noteCanvasEl, setNoteCanvasEl] = useState(null);
@@ -15834,18 +15550,18 @@
     const runNoteOcr = () => {
       if (!noteCanvasEl) return;
       if (!window.Tesseract) {
-        setNoteOcrStatus("\u274C \u0E42\u0E2B\u0E25\u0E14 Tesseract.js \u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48");
+        setNoteOcrStatus("\u0E42\u0E2B\u0E25\u0E14 Tesseract.js \u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48");
         return;
       }
-      setNoteOcrStatus("\u23F3 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...");
+      setNoteOcrStatus("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D...");
       (window.TanotFileReader ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(noteCanvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE }) : window.Tesseract.recognize(noteCanvasEl, "eng+tha").then((r) => (r.data.text || "").trim())).then((r) => {
         const t = (r || "").trim();
         if (t) {
           const prevText = notes[langId] && notes[langId].text || "";
           updateNote((prevText ? prevText + "\n" : "") + t);
-          setNoteOcrStatus('\u2705 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E15\u0E48\u0E2D\u0E17\u0E49\u0E32\u0E22\u0E42\u0E19\u0E49\u0E15\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E43\u0E19\u0E42\u0E2B\u0E21\u0E14 "\u0E1E\u0E34\u0E21\u0E1E\u0E4C"');
-        } else setNoteOcrStatus("\u26A0\uFE0F \u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
-      }).catch((e) => setNoteOcrStatus(["\u274C \u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}", { m: e && e.message ? e.message : String(e) }]));
+          setNoteOcrStatus('\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E15\u0E48\u0E2D\u0E17\u0E49\u0E32\u0E22\u0E42\u0E19\u0E49\u0E15\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E17\u0E32\u0E19\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E43\u0E19\u0E42\u0E2B\u0E21\u0E14 "\u0E1E\u0E34\u0E21\u0E1E\u0E4C"');
+        } else setNoteOcrStatus("\u0E2D\u0E48\u0E32\u0E19\u0E25\u0E32\u0E22\u0E21\u0E37\u0E2D\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01 \u0E25\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E43\u0E2B\u0E49\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48");
+      }).catch((e) => setNoteOcrStatus(["\u0E41\u0E1B\u0E25\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08: {m}", { m: e && e.message ? e.message : String(e) }]));
     };
     const lang = LANGS[langId];
     const categories = Object.keys(lang.phrases);
@@ -15856,10 +15572,6 @@
       const arr = progress[`${id}:${cat}`] || [];
       return l.length > 0 && l.every((_, i) => arr[i]);
     };
-    const allCategoryKeys = useMemo(() => LANG_IDS.flatMap((id) => Object.keys(LANGS[id].phrases).map((cat) => ({ id, cat, title: LANGS[id].title }))), []);
-    const totalCategories = allCategoryKeys.length;
-    const doneCategories = allCategoryKeys.filter((c) => isCategoryDone(c.id, c.cat)).length;
-    const todoCategories = allCategoryKeys.filter((c) => !isCategoryDone(c.id, c.cat));
     const [lastTick, setLastTick] = useState(0);
     useEffect(() => window.TanotData && TanotData.onChange ? TanotData.onChange((keys) => {
       if (!keys.length || keys.includes(LAST_KEY)) setLastTick((n) => n + 1);
@@ -15868,8 +15580,19 @@
       if (view !== "stream") return null;
       const rows = LangCalc.resume.overview(LANGS, { last: readLast(), progress, srs, wrong, notes, writing });
       const started = rows.filter((o) => o.started);
-      return { cont: started[0], started: started.slice(1), rest: rows.filter((o) => !o.started), due: window.LearnCore ? LearnCore.dueCounts([]).lang : 0 };
+      return { cont: started[0], started: started.slice(1), due: window.LearnCore ? LearnCore.dueCounts([]).lang : 0 };
     }, [view, lastTick, progress, srs, wrong, notes, writing]);
+    const [railTabs, setRailTabs] = useState(() => {
+      const known = home ? [home.cont].concat(home.started).filter(Boolean).map((o) => o.id) : [];
+      return [.../* @__PURE__ */ new Set([langId, ...known, "lang-en", "lang-cn", "lang-jp"])].slice(0, 3);
+    });
+    const railLang = (id) => {
+      setLangId(id);
+      setCategory(Object.keys(LANGS[id].phrases)[0]);
+      setIndex(0);
+      resetQuestion();
+      setRailTabs((t) => t.includes(id) ? t : [t[0], t[1], id]);
+    };
     const resetQuestion = () => {
       setTyped("");
       setResult(null);
@@ -15881,7 +15604,6 @@
       setIndex(idx || 0);
       resetQuestion();
       setView("practice");
-      setMobileNavOpen(false);
     };
     const selectLang = (id) => {
       setLangId(id);
@@ -15889,12 +15611,10 @@
       setIndex(0);
       resetQuestion();
       setView("practice");
-      setMobileNavOpen(false);
     };
     const goWriting = (id) => {
       setLangId(id);
       setView("writing");
-      setMobileNavOpen(false);
     };
     const goExam = () => openExam(langId);
     const openExam = (langId2) => {
@@ -15937,17 +15657,20 @@
         setLangId("lang-cn");
         setView("hsk");
       }
-      setMobileNavOpen(false);
     };
     const goListen = () => {
       if (langId !== "lang-en" && langId !== "lang-jp" && langId !== "lang-kr" && langId !== "lang-yue" && langId !== "lang-de" && langId !== "lang-fr" && langId !== "lang-it" && langId !== "lang-es" && langId !== "lang-pt" && langId !== "lang-ru" && langId !== "lang-in" && langId !== "lang-ar" && langId !== "lang-vn" && langId !== "lang-my" && langId !== "lang-mm" && langId !== "lang-kh" && langId !== "lang-la") setLangId("lang-cn");
       setView("listen");
-      setMobileNavOpen(false);
     };
     const selectCategory = (c) => {
       setCategory(c);
       setIndex(0);
       resetQuestion();
+      const fold = document.querySelector('[data-k="catFold"]');
+      if (fold) {
+        fold.open = false;
+        fold.closest(".overflow-y-auto").scrollTop = 0;
+      }
       setTouch((n) => n + 1);
     };
     const selectMode = (m) => {
@@ -16002,7 +15725,6 @@
     };
     const EXAM_VIEWS = ["hsk", "enexam", "jpexam", "krexam", "yueexam", "deexam", "frexam", "itexam", "esexam", "ptexam", "ruexam", "hiexam", "arexam", "vnexam", "myexam", "mmexam", "khexam", "laexam"];
     const isExamView = EXAM_VIEWS.includes(view);
-    const inLangView = view === "practice" || view === "listen" || isExamView;
     const [touch, setTouch] = useState(0);
     const subRef = useRef("");
     const startRef = useRef(null);
@@ -16047,103 +15769,85 @@
       startRef.current = { view: pos.view, sub };
       setLangId(id);
       setView(pos.view);
-      setMobileNavOpen(false);
     };
     const resumeLabel = ({ id, pos }) => pos.view === "practice" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": isWorkCat(pos.cat) ? void 0 : true }, catLabel(pos.cat)), " \xB7 ", tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: pos.idx + 1, n: LANGS[id].phrases[pos.cat].length })) : pos.view === "pack" ? tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E1A\u0E48\u0E2D\u0E22") : pos.view === "exam" ? tx("\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A") : tx(resumeSub(pos.view, pos.sub) ? RESUME_SUBS[pos.view][pos.sub] : pos.view === "writing" ? "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19" : "\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14");
-    const LIST_FEATURE = { icon: ListenIcon, label: "\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14-\u0E2D\u0E48\u0E32\u0E19", act: "listen" };
-    const EXAM_FEATURES = {
-      "lang-cn": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A HSK/BCT" },
-      "lang-en": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", compose: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A IELTS/TOEIC" },
-      "lang-jp": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A JLPT N5" },
-      "lang-kr": { write: "\u0E1D\u0E36\u0E01\u0E2E\u0E31\u0E19\u0E01\u0E36\u0E25", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A TOPIK I" },
-      "lang-yue": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E41\u0E1A\u0E1A\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E32\u0E43\u0E08" },
-      "lang-de": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A Goethe A1" },
-      "lang-fr": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A DELF A1" },
-      "lang-it": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A PLIDA A1" },
-      "lang-es": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A DELE A1" },
-      "lang-pt": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A CELPE-Bras" },
-      "lang-ru": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A \u0422\u0420\u041A\u0418-1 / TORFL A1" },
-      "lang-in": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E41\u0E1A\u0E1A\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E32\u0E43\u0E08\u0E20\u0E32\u0E29\u0E32\u0E2E\u0E34\u0E19\u0E14\u0E35" },
-      "lang-ar": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A ALPT" },
-      "lang-vn": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A VLPT" }
+    const EXAM_NAMES = {
+      "lang-cn": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A HSK/BCT",
+      "lang-en": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A IELTS/TOEIC",
+      "lang-jp": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A JLPT N5",
+      "lang-kr": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A TOPIK I",
+      "lang-yue": "\u0E41\u0E1A\u0E1A\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E32\u0E43\u0E08",
+      "lang-de": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A Goethe A1",
+      "lang-fr": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A DELF A1",
+      "lang-it": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A PLIDA A1",
+      "lang-es": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A DELE A1",
+      "lang-pt": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A CELPE-Bras",
+      "lang-ru": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A \u0422\u0420\u041A\u0418-1 / TORFL A1",
+      "lang-in": "\u0E41\u0E1A\u0E1A\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E32\u0E43\u0E08\u0E20\u0E32\u0E29\u0E32\u0E2E\u0E34\u0E19\u0E14\u0E35",
+      "lang-ar": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A ALPT",
+      "lang-vn": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A VLPT"
     };
-    const featureTiles = EXAM_FEATURES[langId] ? [
-      EXAM_FEATURES[langId].write && { key: "write", Icon: BrushIcon, label: EXAM_FEATURES[langId].write, act: () => goWriting(langId) },
-      EXAM_FEATURES[langId].compose && { key: "compose", Icon: PenToolIcon, label: EXAM_FEATURES[langId].compose, act: () => goWriting(langId) },
-      { key: "exam", Icon: HskIcon, label: EXAM_FEATURES[langId].exam, act: goExam },
-      { key: "listen", Icon: LIST_FEATURE.icon, label: LIST_FEATURE.label, act: goListen }
-    ].filter(Boolean) : [];
-    const renderLangRow = (id) => {
-      const allDone = Object.keys(LANGS[id].phrases).every((c) => isCategoryDone(id, c));
-      const active = langId === id && inLangView;
-      return /* @__PURE__ */ React.createElement("div", { key: id, className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          "data-k": "lang",
-          "data-lang": id,
-          onClick: () => selectLang(id),
-          "aria-current": active ? "true" : void 0,
-          className: `list-row !border-0 flex-1 min-w-0 rounded-lg ${active ? "bg-[var(--ome-accent-soft)] text-[color:var(--ome-accent-strong)] font-semibold" : ""}`
-        },
-        /* @__PURE__ */ React.createElement(Languages, null),
-        " ",
-        /* @__PURE__ */ React.createElement("span", { className: "grow min-w-0 text-left truncate" }, langTitle(id)),
-        allDone && /* @__PURE__ */ React.createElement(CheckCircle, null)
-      ), /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          "data-k": "writeLang",
-          "data-lang": id,
-          onClick: () => goWriting(id),
-          title: dueCounts[id] ? tx("\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E20\u0E32\u0E29\u0E32{l} ({n} \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E16\u0E36\u0E07\u0E40\u0E27\u0E25\u0E32\u0E17\u0E27\u0E19)", { l: langTitle(id), n: dueCounts[id] }) : tx("\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E20\u0E32\u0E29\u0E32{l}", { l: langTitle(id) }),
-          "aria-label": tx("\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E20\u0E32\u0E29\u0E32{l}", { l: langTitle(id) }),
-          "aria-pressed": langId === id && view === "writing",
-          className: "btn ghost sm shrink-0"
-        },
-        /* @__PURE__ */ React.createElement(PencilIcon, null),
-        dueCounts[id] > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge err" }, dueCounts[id] > 9 ? "9+" : dueCounts[id])
-      ));
+    const MODES = [
+      { k: "practice", t: "\u0E1D\u0E36\u0E01\u0E1D\u0E19", go: () => setView("practice"), on: view === "practice" },
+      { k: "writing", t: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19", go: () => setView("writing"), on: view === "writing" },
+      { k: "exam", t: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A", go: goExam, on: isExamView },
+      { k: "listen", t: "\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14", go: goListen, on: view === "listen" }
+    ];
+    const resumeRow = home && [home.cont].concat(home.started).find((o) => o && o.id === langId);
+    const catsDone = categories.filter((c) => isCategoryDone(langId, c)).length;
+    const wrongRows = Object.values(wrong).filter((w) => w.langId === langId).map((w) => ({ w, phrase: (lang.phrases[w.cat] || [])[w.idx] })).filter((x) => x.phrase).sort((a, b) => (b.w.count || 0) - (a.w.count || 0));
+    const barColor = () => {
+      const bg = getComputedStyle(document.documentElement).getPropertyValue("--ome-bg").trim();
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+        m.content = bg;
+      });
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "h-[calc(100vh-48px)] w-full flex bg-gray-50 font-sans text-gray-800 relative" }, /* @__PURE__ */ React.createElement(TtsFallbackToast, null), mobileNavOpen && /* @__PURE__ */ React.createElement("div", { className: "fixed inset-x-0 bottom-0 top-12 bg-black/30 z-30 md:hidden", onClick: () => setMobileNavOpen(false) }), /* @__PURE__ */ React.createElement("aside", { className: `fixed md:static top-12 bottom-0 left-0 z-40 w-72 max-w-[88vw] bg-white border-r border-gray-200 flex flex-col overflow-y-auto transform transition-transform duration-200 md:translate-x-0 ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}` }, /* @__PURE__ */ React.createElement("div", { className: "p-4 border-b border-gray-200 flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-brand text-white p-2 rounded-lg" }, /* @__PURE__ */ React.createElement(BookOpen, null)), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("h1", { className: "font-bold text-lg tracking-tight", "data-i18n-skip": true }, "Language Practice")), /* @__PURE__ */ React.createElement("button", { "data-k": "closeNav", onClick: () => setMobileNavOpen(false), className: "btn ghost icon md:hidden", "aria-label": tx("\u0E1B\u0E34\u0E14\u0E40\u0E21\u0E19\u0E39") }, /* @__PURE__ */ React.createElement(CloseIcon, null))), /* @__PURE__ */ React.createElement("div", { className: "p-4 flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-gray-500 mb-3 px-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E20\u0E32\u0E29\u0E32 {c}", { c: langFilter.trim() ? `(${filteredLangIds.length}/${LANG_IDS.length})` : `(${LANG_IDS.length})` })), /* @__PURE__ */ React.createElement("div", { className: "relative mb-3" }, /* @__PURE__ */ React.createElement("span", { className: "absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" }, /* @__PURE__ */ React.createElement(SearchIcon, null)), /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        "data-k": "langFilter",
-        type: "text",
-        value: langFilter,
-        onChange: (e) => setLangFilter(e.target.value),
-        placeholder: tx("\u0E04\u0E49\u0E19\u0E2B\u0E32\u0E20\u0E32\u0E29\u0E32..."),
-        "aria-label": tx("\u0E04\u0E49\u0E19\u0E2B\u0E32\u0E20\u0E32\u0E29\u0E32..."),
-        className: "input w-full pl-9"
-      }
-    )), /* @__PURE__ */ React.createElement("nav", { className: "space-y-2 mb-6" }, filteredLangIds.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 px-3 py-2" }, tx("\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E20\u0E32\u0E29\u0E32\u0E17\u0E35\u0E48\u0E15\u0E23\u0E07\u0E01\u0E31\u0E1A\u0E04\u0E33\u0E04\u0E49\u0E19\u0E2B\u0E32")), filteredLangIds.map((id) => {
-      if (id === "lang-yue" && filteredLangIds.includes("lang-cn")) return null;
-      const isZhGroup = id === "lang-cn";
-      return /* @__PURE__ */ React.createElement("div", { key: id, className: "space-y-2" }, isZhGroup && /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-1 pb-0.5 text-sm font-bold text-gray-500 uppercase tracking-wider" }, tx("\u0E08\u0E35\u0E19")), renderLangRow(id), isZhGroup && filteredLangIds.includes("lang-yue") && renderLangRow("lang-yue"));
-    })))), /* @__PURE__ */ React.createElement("main", { className: "flex-1 flex flex-col h-full overflow-hidden relative" }, /* @__PURE__ */ React.createElement("header", { className: "bg-white border-b border-gray-200 flex items-center flex-wrap gap-x-3 gap-y-2 justify-between px-2 sm:px-4 py-2 shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 min-w-0" }, /* @__PURE__ */ React.createElement("button", { "data-k": "menu", onClick: () => setMobileNavOpen(true), className: "btn ghost icon md:hidden shrink-0", "aria-label": tx("\u0E40\u0E1B\u0E34\u0E14\u0E40\u0E21\u0E19\u0E39\u0E20\u0E32\u0E29\u0E32") }, /* @__PURE__ */ React.createElement(Menu, null)), /* @__PURE__ */ React.createElement("div", { className: "tabs !border-b-0 min-w-0", role: "tablist" }, /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-stream", onClick: () => setView("stream"), "aria-selected": view === "stream", className: `tab${view === "stream" ? " on" : ""}` }, tx("\u0E2A\u0E15\u0E23\u0E35\u0E21")), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-practice", onClick: () => setView("practice"), "aria-selected": view === "practice", className: `tab${view === "practice" ? " on" : ""}` }, tx("\u0E1D\u0E36\u0E01\u0E1D\u0E19")), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-writing", onClick: () => setView("writing"), "aria-selected": view === "writing", className: `tab inline-flex items-center gap-1.5${view === "writing" ? " on" : ""}` }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19"), totalDue > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge err" }, totalDue > 99 ? "99+" : totalDue)), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-exam", onClick: goExam, "aria-selected": isExamView, className: `tab inline-flex items-center gap-1.5${isExamView ? " on" : ""}` }, /* @__PURE__ */ React.createElement(HskIcon, null), " ", tx("\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A")), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-listen", onClick: goListen, "aria-selected": view === "listen", className: `tab inline-flex items-center gap-1.5${view === "listen" ? " on" : ""}` }, /* @__PURE__ */ React.createElement(ListenIcon, null), " ", tx("\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14")))), /* @__PURE__ */ React.createElement("div", { className: "lp-home flex items-center gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("a", { href: "./index.html", className: "btn ghost sm" }, tx("\u2190 \u0E01\u0E25\u0E31\u0E1A Tanot")))), view === "stream" ? /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-4xl mx-auto p-4 sm:p-6 space-y-5" }, home.cont && /* @__PURE__ */ React.createElement("section", { className: "card p-5", "data-k": "continueCard", "data-lang": home.cont.id }, /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-bold mb-1" }, langTitle(home.cont.id)), /* @__PURE__ */ React.createElement("p", { className: "mb-4", "data-k": "continueAt" }, resumeLabel(home.cont)), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mb-5" }, /* @__PURE__ */ React.createElement("div", { className: "meter flex-1" }, /* @__PURE__ */ React.createElement("i", { style: { width: `${home.cont.done / home.cont.total * 100}%` } })), /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500 shrink-0" }, tx("{a}/{b} \u0E2B\u0E21\u0E27\u0E14", { a: home.cont.done, b: home.cont.total }))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-3" }, /* @__PURE__ */ React.createElement("button", { "data-k": "continue", onClick: () => goResume(home.cont), className: "btn primary lg flex-1 sm:flex-none" }, tx("\u0E40\u0E23\u0E35\u0E22\u0E19\u0E15\u0E48\u0E2D")), home.due > 0 && /* @__PURE__ */ React.createElement("a", { "data-k": "continueReview", href: "review.html#lang", className: "btn lg shrink-0" }, tx("\u0E17\u0E1A\u0E17\u0E27\u0E19 {n} \u0E43\u0E1A", { n: home.due })))), home.started.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-1" }, tx("\u0E20\u0E32\u0E29\u0E32\u0E17\u0E35\u0E48\u0E40\u0E23\u0E35\u0E22\u0E19\u0E2D\u0E22\u0E39\u0E48")), /* @__PURE__ */ React.createElement("div", { className: "list plain" }, home.started.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, "data-k": "langStat", "data-lang": o.id, onClick: () => goResume(o), className: "list-row w-full text-left" }, /* @__PURE__ */ React.createElement("span", { className: "grow min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "title block" }, langTitle(o.id)), /* @__PURE__ */ React.createElement("span", { className: "meta one block" }, resumeLabel(o))), /* @__PURE__ */ React.createElement("span", { className: "end amt" }, tx("{a}/{b} \u0E2B\u0E21\u0E27\u0E14", { a: o.done, b: o.total })))))), home.rest.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-3" }, tx(home.cont ? "\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E37\u0E48\u0E19" : "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E20\u0E32\u0E29\u0E32")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, home.rest.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, "data-k": "langStat", "data-lang": o.id, onClick: () => selectLang(o.id), className: "btn font-normal" }, langTitle(o.id))))), featureTiles.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-4 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(LanguagesSmallIcon, null), " ", tx("\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E20\u0E32\u0E29\u0E32{l}", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: `grid ${featureTiles.length === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-3"} gap-3` }, featureTiles.map((f) => /* @__PURE__ */ React.createElement("button", { key: f.key, "data-k": "feature-" + f.key, onClick: f.act, className: "stat-card" }, /* @__PURE__ */ React.createElement("span", { className: "text-brandStrong" }, /* @__PURE__ */ React.createElement(f.Icon, null)), /* @__PURE__ */ React.createElement("span", { className: "pr" }, tx(f.label)))))), Object.keys(wrong).length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-3 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(XCircle, null), " ", tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E04\u0E22\u0E15\u0E2D\u0E1A\u0E1C\u0E34\u0E14 ({n})", { n: Object.keys(wrong).length })), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, Object.values(wrong).sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 6).map((w) => {
-      const phrase = (LANGS[w.langId] && LANGS[w.langId].phrases[w.cat] || [])[w.idx];
-      if (!phrase) return null;
-      return /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          key: `${w.langId}::${w.cat}::${w.idx}`,
-          "data-k": "wrongRow",
-          onClick: () => goPractice(w.langId, w.cat, w.idx),
-          className: "list-row !border-0 w-full text-left rounded-lg"
-        },
-        /* @__PURE__ */ React.createElement("span", { className: "grow min-w-0 text-sm text-gray-700 truncate", "data-i18n-skip": true }, phrase.target, " ", /* @__PURE__ */ React.createElement("span", { className: "text-gray-500" }, "\u2014 ", phrase.thai)),
-        /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 shrink-0" }, /* @__PURE__ */ React.createElement("span", { className: "badge err" }, tx("\u0E1C\u0E34\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07", { n: w.count })), /* @__PURE__ */ React.createElement("span", { className: "badge" }, langTitle(w.langId)))
-      );
-    }))), /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-3 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(BookOpen, null), " ", tx("\u0E2B\u0E21\u0E27\u0E14\u0E17\u0E35\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E40\u0E2A\u0E23\u0E47\u0E08")), /* @__PURE__ */ React.createElement("div", { className: "meter-row mb-3" }, /* @__PURE__ */ React.createElement("span", { className: "name" }, tx("\u0E04\u0E27\u0E32\u0E21\u0E04\u0E37\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E23\u0E27\u0E21")), /* @__PURE__ */ React.createElement("span", { className: "val" }, doneCategories, "/", totalCategories), /* @__PURE__ */ React.createElement("div", { className: "meter" }, /* @__PURE__ */ React.createElement("i", { style: { width: `${totalCategories ? doneCategories / totalCategories * 100 : 0}%` } }))), todoCategories.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500" }, tx("\u0E1D\u0E36\u0E01\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E2B\u0E21\u0E27\u0E14\u0E41\u0E25\u0E49\u0E27 \u0E40\u0E22\u0E35\u0E48\u0E22\u0E21\u0E21\u0E32\u0E01!")) : /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, todoCategories.slice(0, 6).map((c) => /* @__PURE__ */ React.createElement(
+    React.useLayoutEffect(() => {
+      document.documentElement.setAttribute("data-line", LangCalc.rail.line(langId));
+      barColor();
+    }, [langId]);
+    const modeMenu = useRef(null);
+    React.useLayoutEffect(() => {
+      document.documentElement.setAttribute("data-lp", view === "stream" ? "home" : "in");
+      barColor();
+      const close = (e) => {
+        const m = modeMenu.current;
+        if (m && m.open && (e.type === "keydown" ? e.key === "Escape" : !m.contains(e.target) || e.type === "click" && e.target.closest("button"))) m.open = false;
+      };
+      ["click", "pointerdown", "keydown"].forEach((t) => document.addEventListener(t, close));
+      return () => ["click", "pointerdown", "keydown"].forEach((t) => document.removeEventListener(t, close));
+    }, [view]);
+    useEffect(() => {
+      if (window.OmeTheme) OmeTheme.onChange(barColor);
+    }, []);
+    return /* @__PURE__ */ React.createElement("div", { className: "lp-app w-full flex relative" }, /* @__PURE__ */ React.createElement(TtsFallbackToast, null), /* @__PURE__ */ React.createElement("main", { className: "flex-1 flex flex-col h-full overflow-hidden relative" }, /* @__PURE__ */ React.createElement("h1", { className: "sr-only" }, tx("\u0E1D\u0E36\u0E01\u0E20\u0E32\u0E29\u0E32")), view !== "stream" && /* @__PURE__ */ React.createElement("header", { className: "lp-head lp-bar" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "tab-stream", onClick: () => setView("stream"), className: "btn ghost icon", "aria-label": tx("\u0E01\u0E25\u0E31\u0E1A\u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07") }, /* @__PURE__ */ React.createElement(Spr, { i: "x" })), /* @__PURE__ */ React.createElement("div", { id: "lpProgress" }), /* @__PURE__ */ React.createElement("details", { ref: modeMenu, className: "lp-menu", "data-k": "modeMenu" }, /* @__PURE__ */ React.createElement("summary", { "aria-label": tx("\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E42\u0E2B\u0E21\u0E14") }, /* @__PURE__ */ React.createElement("span", { id: "lpModeName" }), /* @__PURE__ */ React.createElement("span", null, tx(MODES.find((m) => m.on).t)), /* @__PURE__ */ React.createElement(Spr, { i: "chevron-down" })), /* @__PURE__ */ React.createElement("div", null, MODES.map((m) => /* @__PURE__ */ React.createElement(React.Fragment, { key: m.k }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "lp-view", "data-k": "tab-" + m.k, onClick: m.go, "aria-current": m.on ? "true" : void 0 }, tx(m.t)), m.on && /* @__PURE__ */ React.createElement("div", { id: "lpModes", role: "group", "aria-label": tx("\u0E42\u0E2B\u0E21\u0E14") })))))), view === "stream" ? /* @__PURE__ */ React.createElement("div", { className: "lp-page flex-1 overflow-y-auto" }, /* @__PURE__ */ React.createElement(RailHome, { langId, tabs: railTabs, onLang: railLang, srs, setSrs, setXp }), /* @__PURE__ */ React.createElement("div", { className: "lp-more" }, resumeRow && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "continue", onClick: () => goResume(resumeRow) }, /* @__PURE__ */ React.createElement("span", null, tx("\u0E17\u0E33\u0E04\u0E49\u0E32\u0E07\u0E44\u0E27\u0E49")), /* @__PURE__ */ React.createElement("small", { "data-k": "continueAt" }, resumeLabel(resumeRow))), MODES.map((m) => /* @__PURE__ */ React.createElement("button", { key: m.k, type: "button", "data-k": "tab-" + m.k, onClick: m.go }, /* @__PURE__ */ React.createElement("span", null, tx(m.k === "exam" ? EXAM_NAMES[langId] || m.t : m.t)), m.k === "practice" && /* @__PURE__ */ React.createElement("small", { "data-k": "catsDone" }, tx("{a}/{b} \u0E2B\u0E21\u0E27\u0E14", { a: catsDone, b: categories.length })))), home.due > 0 && /* @__PURE__ */ React.createElement("a", { "data-k": "continueReview", href: "review.html#lang" }, /* @__PURE__ */ React.createElement("span", null, tx("\u0E17\u0E1A\u0E17\u0E27\u0E19 {n} \u0E43\u0E1A", { n: home.due }))), wrongRows.length > 0 && /* @__PURE__ */ React.createElement("details", { "data-k": "wrongList" }, /* @__PURE__ */ React.createElement("summary", null, tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E04\u0E22\u0E15\u0E2D\u0E1A\u0E1C\u0E34\u0E14 ({n})", { n: wrongRows.length })), wrongRows.slice(0, 6).map(({ w, phrase }) => /* @__PURE__ */ React.createElement("button", { key: `${w.cat}::${w.idx}`, type: "button", "data-k": "wrongRow", onClick: () => goPractice(w.langId, w.cat, w.idx) }, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true, lang: lang.code }, phrase.target), /* @__PURE__ */ React.createElement("small", null, tx("\u0E1C\u0E34\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07", { n: w.count }))))))) : view === "practice" && vsource === "pack" ? /* @__PURE__ */ React.createElement(PackView, { langId, srs, setSrs, setXp, source: vsource, setSource: setVsource, ...subProps("pack") }) : view === "practice" ? /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto" }, /* @__PURE__ */ React.createElement("div", { className: "lp-col" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "lp-stage" }, /* @__PURE__ */ React.createElement(HeadModes, { name: { translate: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E41\u0E1B\u0E25", dictation: "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C", flashcard: "\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E04\u0E33" }[mode] }, /* @__PURE__ */ React.createElement("button", { "data-k": "mode-translate", onClick: () => selectMode("translate"), "aria-pressed": mode === "translate" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E41\u0E1B\u0E25")), /* @__PURE__ */ React.createElement("button", { "data-k": "mode-dictation", onClick: () => selectMode("dictation"), "aria-pressed": mode === "dictation" }, tx("\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C")), /* @__PURE__ */ React.createElement("button", { "data-k": "mode-flashcard", onClick: () => selectMode("flashcard"), "aria-pressed": mode === "flashcard" }, tx("\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E04\u0E33"))), /* @__PURE__ */ React.createElement(HeadProgress, { i: index + 1, n: list.length }), mode === "flashcard" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
       "button",
       {
-        key: `${c.id}:${c.cat}`,
-        "data-k": "todoRow",
-        onClick: () => goPractice(c.id, c.cat),
-        className: "list-row !border-0 w-full text-left rounded-lg"
+        "data-k": "flashcard",
+        onClick: () => {
+          if (!flashFlipped) {
+            setFlashFlipped(true);
+            speak(current.target, lang.code);
+          }
+        },
+        className: "lp-mid lp-flip"
       },
-      /* @__PURE__ */ React.createElement("span", { className: "grow min-w-0 text-sm text-gray-700", "data-i18n-skip": isWorkCat(c.cat) ? void 0 : true }, catLabel(c.cat)),
-      /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 shrink-0" }, /* @__PURE__ */ React.createElement("span", { className: "badge" }, langTitle(c.id)))
-    )))))) : view === "practice" && vsource === "pack" ? /* @__PURE__ */ React.createElement(PackView, { langId, srs, setSrs, setXp, source: vsource, setSource: setVsource, ...subProps("pack") }) : view === "practice" ? /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "w-full md:w-1/2 md:h-full border-b md:border-b-0 md:border-r border-gray-200 bg-gray-100 p-4 sm:p-6 md:overflow-y-auto" }, /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-8 min-h-full" }, /* @__PURE__ */ React.createElement("div", { className: "border-b border-gray-200 pb-4 mb-4 flex flex-wrap items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xl font-bold text-gray-900 mb-0" }, tx("\u0E27\u0E25\u0E35\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E1D\u0E36\u0E01 \u2014 {l}", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(SourceSwitch, { source: vsource, setSource: setVsource }), /* @__PURE__ */ React.createElement(LangVoicePicker, { code: LANGS[langId].code }))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mb-6" }, categories.filter((c) => !isWorkCat(c)).map((c) => /* @__PURE__ */ React.createElement(
+      !flashFlipped ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lp-ask", "data-i18n-skip": true }, current.thai), /* @__PURE__ */ React.createElement("span", { className: "lp-read" }, tx("\u0E41\u0E15\u0E30\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E04\u0E33\u0E15\u0E2D\u0E1A"))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lp-ask", "data-i18n-skip": true, lang: lang.code }, current.target), /* @__PURE__ */ React.createElement("span", { className: "lp-read", "data-i18n-skip": true }, current.thai))
+    ), flashFlipped && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "lp-says max-sm:w-full" }, /* @__PURE__ */ React.createElement("button", { onClick: () => speak(current.target, lang.code), className: "btn icon lp-say shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: current.target, code: lang.code })), /* @__PURE__ */ React.createElement("button", { "data-k": "remembered", onClick: () => markFlashcard(true), className: "btn primary lg flex-1" }, tx("\u0E08\u0E33\u0E44\u0E14\u0E49 (+10 XP)")), /* @__PURE__ */ React.createElement("button", { "data-k": "notyet", onClick: () => markFlashcard(false), className: "btn lg flex-1" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49")))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, mode === "translate" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h3", { className: "lp-read" }, tx("\u0E41\u0E1B\u0E25\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l}:", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("p", { className: "lp-ask", "data-i18n-skip": true }, current.thai)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l} \u0E15\u0E32\u0E21\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19:", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { onClick: () => speak(current.target, lang.code), className: "btn icon lp-hear", "aria-label": tx("\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: current.target, code: lang.code })))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mb-2" }, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        "data-k": "answer",
+        ref: inputRef,
+        type: "text",
+        value: typed,
+        onChange: (e) => setTyped(e.target.value),
+        onKeyDown: (e) => e.key === "Enter" && !result && checkAnswer(),
+        disabled: result !== null,
+        placeholder: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l}...", { l: langTitle(langId) }),
+        "aria-label": tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l}...", { l: langTitle(langId) }),
+        className: "input flex-1"
+      }
+    ), mode === "translate" && /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { onClick: () => speak(current.target, lang.code), className: "btn icon lp-say shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: current.target, code: lang.code }))), result && /* @__PURE__ */ React.createElement("div", { className: `mt-6 p-5 rounded-xl border ${result === "correct" ? "bg-green-50 border-green-100" : result === "almost" ? "bg-amber-50 border-amber-100" : "bg-red-50 border-red-100"}` }, /* @__PURE__ */ React.createElement("h4", { className: `font-bold mb-2 flex items-center gap-2 ${result === "correct" ? "text-ok-ink" : result === "almost" ? "text-warn-ink" : "text-err-ink"}` }, result === "correct" ? /* @__PURE__ */ React.createElement(CheckCircle, null) : result === "almost" ? /* @__PURE__ */ React.createElement(CheckCircle, null) : /* @__PURE__ */ React.createElement(XCircle, null), result === "correct" ? tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07! (+20 XP)") : result === "almost" ? tx("\u0E40\u0E01\u0E37\u0E2D\u0E1A\u0E16\u0E39\u0E01! \u0E15\u0E48\u0E32\u0E07\u0E41\u0E04\u0E48\u0E19\u0E34\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27 (+10 XP)") : tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01 \u2014 \u0E04\u0E33\u0E19\u0E35\u0E49\u0E08\u0E30\u0E44\u0E1B\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E25\u0E34\u0E2A\u0E15\u0E4C\u0E17\u0E1A\u0E17\u0E27\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", null, tx("\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E04\u0E37\u0E2D:")), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, current.target), mode === "dictation" && /* @__PURE__ */ React.createElement("span", { className: "block text-gray-500 mt-1" }, tx("\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22:"), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, current.thai))), result !== "correct" && (mode === "translate" || mode === "dictation") && /* @__PURE__ */ React.createElement(SpellDiff, { typed, correct: current.target })), !result ? /* @__PURE__ */ React.createElement("button", { "data-k": "check", onClick: checkAnswer, disabled: !typed.trim(), className: "btn primary lg w-full" }, tx("\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A")) : /* @__PURE__ */ React.createElement("button", { "data-k": "next", onClick: nextPhrase, className: "btn primary lg w-full mt-6" }, tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B"))))), /* @__PURE__ */ React.createElement("div", { className: "pt-8" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-x-6" }, /* @__PURE__ */ React.createElement(SourceSwitch, { source: vsource, setSource: setVsource }), /* @__PURE__ */ React.createElement(LangVoicePicker, { code: LANGS[langId].code })), /* @__PURE__ */ React.createElement("details", { className: "lp-fold", "data-k": "catFold" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", null, tx("\u0E2B\u0E21\u0E27\u0E14")), /* @__PURE__ */ React.createElement("small", { "data-i18n-skip": isWorkCat(category) ? void 0 : true }, catLabel(category))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mb-6" }, categories.filter((c) => !isWorkCat(c)).map((c) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: c,
@@ -16166,15 +15870,15 @@
       },
       catLabel(c, true),
       isCategoryDone(langId, c) ? " \u2713" : ""
-    )))), /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, list.map((p, i) => /* @__PURE__ */ React.createElement(
+    ))))), /* @__PURE__ */ React.createElement("details", { className: "lp-fold", "data-k": "listFold" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", null, tx("\u0E27\u0E25\u0E35\u0E43\u0E19\u0E2B\u0E21\u0E27\u0E14\u0E19\u0E35\u0E49")), /* @__PURE__ */ React.createElement("small", null, list.length)), /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, list.map((p, i) => /* @__PURE__ */ React.createElement(
       "div",
       {
         key: i,
         className: `p-4 rounded-xl border flex items-center justify-between gap-3 ${i === index ? "border-brand bg-brandLight" : "border-gray-100"}`
       },
       /* @__PURE__ */ React.createElement("div", { "data-i18n-skip": true }, /* @__PURE__ */ React.createElement("div", { className: "font-semibold text-gray-800", "data-i18n-skip": true }, p.target), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-500", "data-i18n-skip": true }, p.thai), p.note && /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-500 mt-1", "data-i18n-skip": true }, p.note)),
-      /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p.target, lang.code), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))
-    ))), /* @__PURE__ */ React.createElement("div", { className: "mt-6 pt-4 border-t border-gray-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-1" }, /* @__PURE__ */ React.createElement("h4", { className: "text-sm font-bold text-gray-700 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(NotebookIcon, null), " ", tx("\u0E42\u0E19\u0E49\u0E15\u0E02\u0E2D\u0E07\u0E09\u0E31\u0E19 \u2014 {l}", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "segmented shrink-0" }, /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("span", { className: "lp-says" }, /* @__PURE__ */ React.createElement("button", { onClick: () => speak(p.target, lang.code), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement(SaySlow, { text: p.target, code: lang.code, cls: "ghost sm shrink-0" }))
+    )))), /* @__PURE__ */ React.createElement("details", { className: "lp-fold", "data-k": "noteFold" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", null, tx("\u0E42\u0E19\u0E49\u0E15\u0E02\u0E2D\u0E07\u0E09\u0E31\u0E19"))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-1" }, /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("div", { className: "segmented shrink-0" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -16214,34 +15918,7 @@
         onReady: setNoteCanvasEl,
         height: 220
       }
-    ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "noteOcr", onClick: runNoteOcr, className: "btn ghost sm" }, tx("\u2728 \u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21 \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E15\u0E48\u0E2D\u0E17\u0E49\u0E32\u0E22\u0E42\u0E19\u0E49\u0E15")), noteOcrStatus && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, txs(noteOcrStatus))))))), /* @__PURE__ */ React.createElement("div", { className: "w-full md:w-1/2 md:h-full bg-white p-4 sm:p-8 md:overflow-y-auto" }, /* @__PURE__ */ React.createElement("div", { className: "animate-fade-in" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-6" }, /* @__PURE__ */ React.createElement("div", { className: "segmented" }, /* @__PURE__ */ React.createElement("button", { "data-k": "mode-translate", onClick: () => selectMode("translate"), "aria-pressed": mode === "translate" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E41\u0E1B\u0E25")), /* @__PURE__ */ React.createElement("button", { "data-k": "mode-dictation", onClick: () => selectMode("dictation"), "aria-pressed": mode === "dictation" }, tx("\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C")), /* @__PURE__ */ React.createElement("button", { "data-k": "mode-flashcard", onClick: () => selectMode("flashcard"), "aria-pressed": mode === "flashcard" }, tx("\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E04\u0E33"))), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-semibold text-gray-500" }, tx("\u0E02\u0E49\u0E2D {i} \u0E08\u0E32\u0E01 {n}", { i: index + 1, n: list.length }))), mode === "flashcard" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        "data-k": "flashcard",
-        onClick: () => {
-          if (!flashFlipped) {
-            setFlashFlipped(true);
-            speak(current.target, lang.code);
-          }
-        },
-        className: `stat-card w-full min-h-[180px] items-center justify-center text-center ${flashFlipped ? "on" : ""}`
-      },
-      !flashFlipped ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-gray-500 uppercase tracking-wide mb-3" }, tx("\u0E41\u0E15\u0E30\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E04\u0E33\u0E15\u0E2D\u0E1A")), /* @__PURE__ */ React.createElement("p", { className: "text-2xl font-bold text-gray-900", "data-i18n-skip": true }, current.thai)) : /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, /* @__PURE__ */ React.createElement("p", { className: "text-2xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, current.target), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500", "data-i18n-skip": true }, current.thai))
-    ), flashFlipped && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-6" }, /* @__PURE__ */ React.createElement("button", { onClick: () => speak(current.target, lang.code), className: "btn icon lg shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement("button", { "data-k": "remembered", onClick: () => markFlashcard(true), className: "btn primary lg flex-1" }, tx("\u0E08\u0E33\u0E44\u0E14\u0E49 (+10 XP)")), /* @__PURE__ */ React.createElement("button", { "data-k": "notyet", onClick: () => markFlashcard(false), className: "btn lg flex-1" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49")))) : /* @__PURE__ */ React.createElement(React.Fragment, null, mode === "translate" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-2 leading-snug" }, tx("\u0E41\u0E1B\u0E25\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l}:", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("p", { className: "text-2xl font-bold text-gray-900 mb-6", "data-i18n-skip": true }, current.thai)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-2 leading-snug" }, tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l} \u0E15\u0E32\u0E21\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19:", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(current.target, lang.code), className: "btn mb-6" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mb-2" }, /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        "data-k": "answer",
-        ref: inputRef,
-        type: "text",
-        value: typed,
-        onChange: (e) => setTyped(e.target.value),
-        onKeyDown: (e) => e.key === "Enter" && !result && checkAnswer(),
-        disabled: result !== null,
-        placeholder: tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l}...", { l: langTitle(langId) }),
-        "aria-label": tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32{l}...", { l: langTitle(langId) }),
-        className: "input flex-1"
-      }
-    ), mode === "translate" && /* @__PURE__ */ React.createElement("button", { onClick: () => speak(current.target, lang.code), className: "btn icon shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))), result && /* @__PURE__ */ React.createElement("div", { className: `mt-6 p-5 rounded-xl border ${result === "correct" ? "bg-green-50 border-green-100" : result === "almost" ? "bg-amber-50 border-amber-100" : "bg-red-50 border-red-100"}` }, /* @__PURE__ */ React.createElement("h4", { className: `font-bold mb-2 flex items-center gap-2 ${result === "correct" ? "text-ok-ink" : result === "almost" ? "text-warn-ink" : "text-err-ink"}` }, result === "correct" ? /* @__PURE__ */ React.createElement(CheckCircle, null) : result === "almost" ? /* @__PURE__ */ React.createElement(CheckCircle, null) : /* @__PURE__ */ React.createElement(XCircle, null), result === "correct" ? tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07! (+20 XP)") : result === "almost" ? tx("\u0E40\u0E01\u0E37\u0E2D\u0E1A\u0E16\u0E39\u0E01! \u0E15\u0E48\u0E32\u0E07\u0E41\u0E04\u0E48\u0E19\u0E34\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27 (+10 XP)") : tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01 \u2014 \u0E04\u0E33\u0E19\u0E35\u0E49\u0E08\u0E30\u0E44\u0E1B\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E25\u0E34\u0E2A\u0E15\u0E4C\u0E17\u0E1A\u0E17\u0E27\u0E19")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-700 leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", null, tx("\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E04\u0E37\u0E2D:")), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, current.target), mode === "dictation" && /* @__PURE__ */ React.createElement("span", { className: "block text-gray-500 mt-1" }, tx("\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22:"), " ", /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, current.thai))), result !== "correct" && (mode === "translate" || mode === "dictation") && /* @__PURE__ */ React.createElement(SpellDiff, { typed, correct: current.target })), !result ? /* @__PURE__ */ React.createElement("button", { "data-k": "check", onClick: checkAnswer, disabled: !typed.trim(), className: "btn primary lg w-full mt-8" }, tx("\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A")) : /* @__PURE__ */ React.createElement("button", { "data-k": "next", onClick: nextPhrase, className: "btn primary lg w-full mt-6" }, tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B")))))) : view === "writing" ? /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mt-2 flex-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "noteOcr", onClick: runNoteOcr, className: "btn ghost sm" }, tx("\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21 \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E15\u0E48\u0E2D\u0E17\u0E49\u0E32\u0E22\u0E42\u0E19\u0E49\u0E15")), noteOcrStatus && /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500" }, txs(noteOcrStatus))))))))) : view === "writing" ? /* @__PURE__ */ React.createElement(
       WritingView,
       {
         langId,
@@ -16252,7 +15929,6 @@
         setSrs,
         writing,
         setWriting,
-        dueCounts,
         ...subProps("writing")
       }
     ) : view === "hsk" ? /* @__PURE__ */ React.createElement(HskExamView, { langId, setLangId, setXp }) : view === "enexam" ? /* @__PURE__ */ React.createElement(EnExamView, { langId, setLangId, setXp }) : view === "jpexam" ? /* @__PURE__ */ React.createElement(JpExamView, { langId, setLangId, setXp }) : view === "krexam" ? /* @__PURE__ */ React.createElement(KrExamView, { langId, setLangId, setXp }) : view === "yueexam" ? /* @__PURE__ */ React.createElement(YueExamView, { langId, setLangId, setXp }) : view === "deexam" ? /* @__PURE__ */ React.createElement(DeExamView, { langId, setLangId, setXp }) : view === "frexam" ? /* @__PURE__ */ React.createElement(FrExamView, { langId, setLangId, setXp }) : view === "itexam" ? /* @__PURE__ */ React.createElement(ItExamView, { langId, setLangId, setXp }) : view === "esexam" ? /* @__PURE__ */ React.createElement(EsExamView, { langId, setLangId, setXp }) : view === "ptexam" ? /* @__PURE__ */ React.createElement(PtExamView, { langId, setLangId, setXp }) : view === "ruexam" ? /* @__PURE__ */ React.createElement(RuExamView, { langId, setLangId, setXp }) : view === "hiexam" ? /* @__PURE__ */ React.createElement(HiExamView, { langId, setLangId, setXp }) : view === "arexam" ? /* @__PURE__ */ React.createElement(ArExamView, { langId, setLangId, setXp }) : view === "vnexam" ? /* @__PURE__ */ React.createElement(VnExamView, { langId, setLangId, setXp }) : view === "myexam" ? /* @__PURE__ */ React.createElement(MyExamView, { langId, setLangId, setXp }) : view === "mmexam" ? /* @__PURE__ */ React.createElement(MmExamView, { langId, setLangId, setXp }) : view === "khexam" ? /* @__PURE__ */ React.createElement(KhExamView, { langId, setLangId, setXp }) : view === "laexam" ? /* @__PURE__ */ React.createElement(LaExamView, { langId, setLangId, setXp }) : /* @__PURE__ */ React.createElement(ListenSpeakView, { langId, setLangId, setXp, srs, setSrs, ...subProps("listen") })));

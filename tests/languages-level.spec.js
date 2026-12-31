@@ -15,6 +15,14 @@ const PACK = { v: 2, lang: 'lang-en', w: WORDS, s: [] };
 const prep = LC.prepare(PACK, 'lang-en');
 
 test.describe('LangCalc.level — ข้อสอบ + ประมาณระดับ (ตรรกะล้วน)', () => {
+  test('estimate: ชุดรุ่น 3 ใช้จำนวนคำจริงของแต่ละระดับ', () => {
+    const ans = [];
+    for (let k = 0; k < 8; k++) ans.push({ lv: 1, know: true }, { lv: 2, know: true });
+    const checks = [1, 1, 1, 1].map(() => ({ ok: true }));
+    expect(L.estimate(ans, checks).words).toBe(1200);
+    expect(L.estimate(ans, checks, [0, 1000, 1300, 2000, 2000, 900, 800]).words).toBe(2300);
+  });
+
   test('buildTest: แถบละ 8 คำ (ระดับ 1–4 ในชุด 3,000 คำ) + ข้อตรวจ 4 ข้อ ตัวเลือกไม่ซ้ำและมีคำตอบ', () => {
     const t = L.buildTest(prep, null, 7);
     expect(t.items).toHaveLength(32);
@@ -171,8 +179,8 @@ async function open(page, o = {}) {
     if (sync) window.TANOT_SYNC = { enabled: true, initialDelay: 60000, interval: 1e9 };
   }, { seed: o.seed, lang: o.lang, sync: o.sync });
   await page.goto('/languages.html#lang-en');
-  await page.waitForSelector('nav.ome-nav');
-  await page.click('[data-k="src-pack"]');
+  await page.waitForSelector('nav.ome-nav', { state: 'attached' });
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="planCard"]')).toBeVisible();
   return { errors, hits };
 }
@@ -211,7 +219,7 @@ test('หน้า: เปลี่ยนคำใหม่ต่อวัน �
   await expect(page.locator('[data-k="planToday"]')).toHaveText('วันนี้: ใหม่ 0/20 · ทวน 0');
   expect(await lsGet(page, 'lang-practice:plan')).toEqual({ 'lang-en': { n: 20 } });
   await page.reload();
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="planN"]')).toHaveValue('20');
   expect(errors).toEqual([]);
 });
@@ -268,8 +276,8 @@ test('หน้า: ระดับที่วัดไว้เป็นค่
   await page.evaluate(() => window.TanotData.update('lang-practice:level', (m) => ({ ...(m || {}), 'lang-en': { lv: 4, words: 2500, at: 1790000001000 } })));
   await page.waitForTimeout(200);
   await expect(page.locator('[data-k="packLevel"]')).toHaveValue('1');
-  await page.click('[data-k="tab-listen"]');
-  await page.click('[data-k="lsub-roleplay"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-listen"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="lsub-roleplay"]');
   await expect(page.locator('[data-k="rp-level-B2"]')).toHaveAttribute('aria-pressed', 'true');
   await page.click('[data-k="rp-level-A2"]');
   await expect(page.locator('[data-k="rp-level-A2"]')).toHaveAttribute('aria-pressed', 'true');

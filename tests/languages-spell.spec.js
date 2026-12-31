@@ -266,7 +266,7 @@ async function open(page, hash, o = {}) {
   }, { seed: o.seed, lang: o.lang });
   if (o.sync) await page.addInitScript(() => { window.TANOT_SYNC = { enabled: true, initialDelay: 60000, interval: 1e9 }; });
   await page.goto('/languages.html' + (hash || ''));
-  await page.waitForSelector('nav.ome-nav');
+  await page.waitForSelector('nav.ome-nav', { state: 'attached' });
   return { errors, apiReqs };
 }
 const spellStore = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('lang-practice:spell') || '{}'));
@@ -292,8 +292,8 @@ test('ฝึกฝน (พิมพ์คำแปล): พิมพ์ผิด
 
 test('ฟังแล้วเขียน: พิมพ์ผิด → เข้าสมุด · ครั้งที่สองคำเดิม = count 2 · สมุดคำแสดงกลุ่ม/จำนวน · ลบรายคำ', async ({ page }) => {
   const { errors } = await open(page, '', { seed: { 'lang-practice:srs': SRS_ONLY_FRIEND } });
-  await page.click('[data-k="tab-writing"]');
-  await page.click('[data-k="sub-dictation"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-writing"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="sub-dictation"]');
   for (let round = 1; round <= 2; round++) {
     await page.fill('[data-k="dictInput"]', 'freind');
     await page.click('[data-k="dictCheck"]');
@@ -302,13 +302,13 @@ test('ฟังแล้วเขียน: พิมพ์ผิด → เข�
       // ถึงกำหนดคำเดียว — ตอบแล้ว SRS เลื่อนกำหนดออกไป คิวว่าง: ทำให้ถึงกำหนดอีกครั้งแล้วโหลดหน้าใหม่
       await page.evaluate((k) => { const m = JSON.parse(localStorage.getItem('lang-practice:srs')); m[k] = { dueAt: 0 }; localStorage.setItem('lang-practice:srs', JSON.stringify(m)); }, `lang-en::vocab-${EN_CAT0}::${EN_WORD_IDX}`);
       await page.reload();
-      await page.click('[data-k="tab-writing"]');
-      await page.click('[data-k="sub-dictation"]');
+      await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-writing"]');
+      await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="sub-dictation"]');
     }
   }
   const st = await spellStore(page);
   expect(st['lang-en::friend']).toMatchObject({ kind: 'vowel-pair', count: 2 });
-  await page.click('[data-k="sub-spell"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="sub-spell"]');
   const g = page.locator('[data-k="spell-group"][data-kind="vowel-pair"]');
   await expect(g).toContainText('สระคู่');
   await expect(g.locator('[data-k="spell-count"]')).toContainText('1 คำ · 2 ครั้ง');
@@ -321,16 +321,16 @@ test('ฟังแล้วเขียน: พิมพ์ผิด → เข�
 
 test('แต่งจากคำที่ทวน: ใช้คำที่ต้องใช้แต่พิมพ์ผิด → เข้าสมุด · พิมพ์ถูกไม่เข้า', async ({ page }) => {
   const { errors } = await open(page, '', { seed: { 'lang-practice:srs': SRS_ONLY_FRIEND } });
-  await page.click('[data-k="tab-writing"]');
-  await page.click('[data-k="sub-srsCompose"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-writing"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="sub-srsCompose"]');
   await page.locator('textarea.textarea').first().fill('My friend is here');
   await page.click('[data-k="checkUsage"]');
   expect(await spellStore(page)).toEqual({});
   // พิมพ์ถูกแล้ว SRS เลื่อนกำหนดออกไป — ทำให้ถึงกำหนดอีกครั้งแล้วโหลดหน้าใหม่
   await page.evaluate((k) => { const m = JSON.parse(localStorage.getItem('lang-practice:srs')); m[k] = { dueAt: 0 }; localStorage.setItem('lang-practice:srs', JSON.stringify(m)); }, `lang-en::vocab-${EN_CAT0}::${EN_WORD_IDX}`);
   await page.reload();
-  await page.click('[data-k="tab-writing"]');
-  await page.click('[data-k="sub-srsCompose"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-writing"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="sub-srsCompose"]');
   await page.locator('textarea.textarea').first().fill('My freind is here');
   await page.click('[data-k="checkUsage"]');
   expect((await spellStore(page))['lang-en::friend']).toMatchObject({ kind: 'vowel-pair', count: 1 });
@@ -342,7 +342,7 @@ test('ภาษาที่ไม่ใช่อักษรละติน (ญ
   await page.fill('[data-k="answer"]', 'ばばば');
   await page.click('[data-k="check"]');
   expect(await spellStore(page)).toEqual({});
-  await page.click('[data-k="tab-writing"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-writing"]');
   await expect(page.locator('[data-k="sub-spell"]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -359,8 +359,8 @@ const SEED_SPELL = (() => {
 
 test('สมุดคำ: จัดกลุ่มตามรูปแบบ · ฝึกกลุ่มนี้ (ถูก = ข้ามไปข้อต่อไป + XP · ผิด = จดซ้ำ count เพิ่ม) · EN ไม่มีไทยหลุด · ภาษาอื่นไม่ปน', async ({ page }) => {
   const { errors } = await open(page, '', { seed: { 'lang-practice:spell': SEED_SPELL }, lang: 'en' });
-  await page.click('[data-k="tab-writing"]');
-  await page.click('[data-k="sub-spell"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-writing"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="sub-spell"]');
   const book = page.locator('[data-k="spell-book"]');
   await expect(book.locator('[data-k="spell-group"]')).toHaveCount(2);
   await expect(book.locator('[data-k="spell-group"]').first()).toHaveAttribute('data-kind', 'vowel-pair'); // 3 ครั้ง > 1 ครั้ง
@@ -391,8 +391,8 @@ test('สมุดคำ: จัดกลุ่มตามรูปแบบ ·
 test('ข้อมูลซิงก์ที่ผิดรูป (__proto__, ค่าติดลบ, คีย์ไม่ตรงคำ) ถูกล้างก่อนใช้ — หน้าไม่พัง', async ({ page }) => {
   const raw = '{"__proto__":{"word":"x","count":9},"lang-en::cat":{"lang":"lang-en","word":"cat","kind":"double","count":-5,"last":"x","kinds":{"zzz":1}},"lang-en::fake":{"lang":"lang-en","word":"other","kind":"double","count":1,"last":1,"kinds":{}},"lang-en::str":"nope"}';
   const { errors } = await open(page, '', { seed: { 'lang-practice:spell': raw } });
-  await page.click('[data-k="tab-writing"]');
-  await page.click('[data-k="sub-spell"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-writing"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="sub-spell"]');
   await expect(page.locator('[data-k="spell-word"]')).toHaveCount(1);
   await expect(page.locator('[data-k="spell-word"]')).toContainText('cat');
   await expect(page.locator('[data-k="spell-word"]')).toContainText('1×');
@@ -424,7 +424,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8146)', 
     const A = await mk(), B = await mk();
     const sync = (p) => p.evaluate(() => window.TanotData.syncNow().then((s) => s.state));
     const both = async () => { for (let i = 0; i < 2; i++) { await sync(A.page); await sync(B.page); } };
-    for (const d of [A, B]) { await d.page.click('[data-k="tab-writing"]'); await d.page.click('[data-k="sub-spell"]'); }
+    for (const d of [A, B]) { await d.page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await d.page.click('[data-k="tab-writing"]'); await d.page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await d.page.click('[data-k="sub-spell"]'); }
 
     // A จดผ่านหน้า (ฝึกฝน → พิมพ์ผิด 'Hello') แล้วกลับไปสมุด · B จดคำอื่นลง localStorage ตรงๆ (ผ่าน setItem ที่ดักซิงก์)
     await A.page.goto('/languages.html?r=1#lang-en');
@@ -443,8 +443,8 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8146)', 
     await expect(B.page.locator('.ome-reload-bar, [data-reload-bar]')).toHaveCount(0);
 
     // A ลบ 'hello' (นาฬิกา A เดินหน้า) → B หายตาม
-    await A.page.click('[data-k="tab-writing"]');
-    await A.page.click('[data-k="sub-spell"]');
+    await A.page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await A.page.click('[data-k="tab-writing"]');
+    await A.page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await A.page.click('[data-k="sub-spell"]');
     await A.page.clock.setFixedTime(new Date(Date.now() + 120000));
     await A.page.locator('[data-k="spell-word"]', { hasText: 'hello' }).locator('[data-k="spell-del"]').click();
     await both();

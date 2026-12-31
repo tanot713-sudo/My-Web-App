@@ -57,7 +57,7 @@
     var d = ev.data || {};
     if (d.type !== 'craft:boot' || booted || !(d.glue instanceof ArrayBuffer) || !(d.wasm instanceof ArrayBuffer)) return;
     booted = true;
-    if (d.touch && window.TanotCraftTouch) window.TanotCraftTouch(canvas); // ต้องผูกก่อนแอปเริ่ม (ดักท่านิ้วก่อนถึงตัวรับของแอป)
+    if (d.touch && window.TanotCraftTouch) window.TanotCraftTouch(canvas, d.touch === 'cad' && window.TanotCraftTouchCad ? window.TanotCraftTouchCad() : null); // ต้องผูกก่อนแอปเริ่ม (ดักท่านิ้วก่อนถึงตัวรับของแอป)
     // ธีม (สว่าง/มืด) และภาษาเมนู (ไทย/อังกฤษ) ตามเว็บ: แก้ค่า "theme"/"language" ในค่าที่แอปบันทึกเอง
     // (localStorage[id] — eframe storage) ก่อนแอปเริ่ม · ค่าอื่นที่ผู้ใช้ตั้งในแอปคงเดิม
     // แอปที่เก็บค่าแบบอื่น (CADCraft: cadcraft.prefs) หน้าแม่ส่ง prefs:false แล้วตั้งธีมผ่าน window.<prefix>.execute แทน

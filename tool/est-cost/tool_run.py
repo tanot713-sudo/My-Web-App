@@ -12,8 +12,9 @@ tool_run.py — สัญญาเชื่อมต่อ (plugin contract) ข
 → เพิ่มเครื่องมือใหม่ = สร้างโฟลเดอร์ + tool_run.py + เพิ่ม 1 บรรทัดใน tools.json
 """
 
-import os, glob
+import os, glob, json
 import generate_v5
+import summary
 
 TEMPLATE = "Est_Cost_MA_v5_clean.xlsx"
 
@@ -31,6 +32,11 @@ def check(input_path):
     """ตรวจข้อมูลก่อนรัน — คืน (errors, warnings)"""
     cfg = generate_v5.load_input(input_path)
     return generate_v5.validate(cfg)
+
+
+def dashboard(input_path):
+    """ตัวเลขของแดชบอร์ดบนหน้าเว็บ — JSON ข้อความเดียว (โครงอยู่ใน summary.py) ไม่เขียนไฟล์"""
+    return json.dumps(summary.dashboard(input_path, TEMPLATE), ensure_ascii=False, allow_nan=False)
 
 
 def compare(input_path, history_files, threshold=0.25):

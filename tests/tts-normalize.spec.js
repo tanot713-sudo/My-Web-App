@@ -582,7 +582,7 @@ function wav({ seconds, rate = 16000 }) {
 test.describe('C) หน้า text-to-speech', () => {
   test('สร้างไฟล์เสียง: ท่อนที่ส่งเข้าโมเดลอยู่ใน vocab ทั้งหมด · ความเงียบรายท่อน 0.12 / 0.4 วิ ในไฟล์ .wav', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', 'ราคา 3,599 บาท. ลด 15%\n\nย่อหน้าใหม่ 😊');
     await page.click('#dlGenerateBtn');
     await expect(page.locator('#dlStatus')).toHaveClass(/ok/, { timeout: 30000 });
@@ -600,7 +600,7 @@ test.describe('C) หน้า text-to-speech', () => {
 
   test('ข้อความที่ปกติทำให้พัง (เลข 3/5–9, เลขไทย, ๆ ฯ, markdown, อีโมจิ) สร้างไฟล์เสียงได้ไม่ error', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', '**สรุป** 1,250 บาท 3.5% เลข ๓๕๗๙ เด็กๆ ฯลฯ 12 ต.ค. 2569 เวลา 14:30 โทร 081-234-5678 ม.14 ดู https://x.co 😊');
     await page.click('#dlGenerateBtn');
     await expect(page.locator('#dlStatus')).toHaveClass(/ok/, { timeout: 30000 });
@@ -611,7 +611,7 @@ test.describe('C) หน้า text-to-speech', () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     const errors = await setup(ctx, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', 'ราคา 3,599 บาท **ลด 15%** 😊\n\nย่อหน้าสอง');
     await page.locator('#moreBox > summary').click();
     await page.locator('#pvMmsBox > summary').click();
@@ -633,7 +633,7 @@ test.describe('C) หน้า text-to-speech', () => {
   test('ดูข้อความที่จะอ่านจริง: ภาษาอังกฤษ (ome:lang=en) ป้ายครบ ไม่มีไทยหลุด', async ({ context, page }) => {
     await setup(context, page);
     await page.addInitScript(() => localStorage.setItem('ome:lang', 'en'));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await expect(page.locator('#pvMmsBox > summary')).toHaveText('See the text that will be read');
     await expect(page.locator('#pvMms')).toHaveAttribute('aria-label', 'Text that will be read aloud');
     await page.locator('#moreBox > summary').click();
@@ -649,21 +649,21 @@ test.describe('C) ถอดเสียง — ภาษาเริ่มต้
   test('เปิดครั้งแรก = ไทย → Thonburian small · เลือกอังกฤษแล้วโหลดหน้าใหม่ = อังกฤษ (จำใน tanot:asr:lang) · ตรวจจับอัตโนมัติก็จำ', async ({ context, page }) => {
     const errors = await setup(context, page);
     await page.addInitScript(localEngine);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrLang')).toHaveValue('thai');
     await expect(page.locator('#asrModel')).toHaveValue(TH_SMALL);
     expect(await page.evaluate(() => localStorage.getItem('tanot:asr:lang'))).toBeNull(); // ยังไม่เลือกเอง = ไม่เขียนอะไร
     await page.selectOption('#asrLang', 'english');
     await expect(page.locator('#asrModel')).toHaveValue('Xenova/whisper-tiny');
     expect(await page.evaluate(() => localStorage.getItem('tanot:asr:lang'))).toBe('english');
-    await page.reload();
+    await page.reload(); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrLang')).toHaveValue('english');
     await expect(page.locator('#asrModel')).toHaveValue('Xenova/whisper-tiny');
     await page.selectOption('#asrLang', 'auto');
-    await page.reload();
+    await page.reload(); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrLang')).toHaveValue('auto');
     await page.selectOption('#asrLang', 'thai');
-    await page.reload();
+    await page.reload(); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrLang')).toHaveValue('thai');
     await expect(page.locator('#asrModel')).toHaveValue(TH_SMALL);
     expect(errors).toEqual([]);
@@ -672,14 +672,14 @@ test.describe('C) ถอดเสียง — ภาษาเริ่มต้
   test('ค่าที่เก็บไว้เสียหาย → กลับเป็นไทย', async ({ context, page }) => {
     await setup(context, page);
     await page.addInitScript(() => { localStorage.setItem('tanot:asr:lang', 'klingon'); localStorage.setItem('tanot:asr:engine', 'local'); });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrLang')).toHaveValue('thai');
   });
 
   test('เลือกรุ่นเองแล้วไม่ถูกทับ — เปลี่ยนภาษาไปมา รุ่นที่เลือกยังอยู่ (แม้โหลดหน้าใหม่ด้วยภาษาไทยที่จำไว้)', async ({ context, page }) => {
     await setup(context, page);
     await page.addInitScript(localEngine);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrModel')).toHaveValue(TH_SMALL);
     await page.selectOption('#asrModel', 'Xenova/whisper-base');
     await page.selectOption('#asrLang', 'english');
@@ -694,7 +694,7 @@ test.describe('C) ถอดเสียง — ภาษาเริ่มต้
   test('ในเบราว์เซอร์: ไม่แตะอะไรเลย → ถอดด้วย Thonburian small และบังคับภาษา thai', async ({ context, page }) => {
     const errors = await setup(context, page);
     await page.addInitScript(localEngine);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrModel')).toHaveValue(TH_SMALL);
     await page.setInputFiles('#asrFile', { name: 'a.wav', mimeType: 'audio/wav', buffer: wav({ seconds: 2 }) });
     await page.click('#asrGoBtn');
@@ -714,7 +714,7 @@ test.describe('C) ถอดเสียง — ภาษาเริ่มต้
         return true;
       }
     });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     const run = async () => {
       await page.setInputFiles('#asrFile', { name: 'a.wav', mimeType: 'audio/wav', buffer: wav({ seconds: 2 }) });
       await page.click('#asrGoBtn');
@@ -723,12 +723,12 @@ test.describe('C) ถอดเสียง — ภาษาเริ่มต้
     await run();
     expect(langs).toEqual(['th']);
     await page.selectOption('#asrLang', 'english');
-    await page.reload();
+    await page.reload(); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrLang')).toHaveValue('english');
     await run();
     expect(langs).toEqual(['th', 'en']);
     await page.selectOption('#asrLang', 'auto');
-    await page.reload();
+    await page.reload(); await page.click('#asrSetBox > summary');
     await run();
     expect(langs).toEqual(['th', 'en', undefined]);
   });

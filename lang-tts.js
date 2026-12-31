@@ -19,6 +19,7 @@
   var job = null;           // { id, key, model, n, done, fallback, gain }
   var jobSeq = 0;
   var audioCtx = null, sources = [], nextAt = 0;
+  var CLIP_MAX = 12, clips = new Map(); // โมเดล + ข้อความ → [{ audio, rate }] ที่สร้างล่าสุด (หน่วยความจำของหน้านี้เท่านั้น) กดฟังซ้ำ/ฟังแบบช้าไม่ต้องสร้างใหม่
 
   function M() { return window.TanotMediaModels || null; }
   function TM() { return window.TanotMedia || null; }
@@ -113,8 +114,33 @@
     if (m.peak > 0) g = Math.min(g, Math.pow(10, G.PEAK_DB / 20) / m.peak);
     if (g !== 1) for (var i = 0; i < samples.length; i++) samples[i] *= g;
   }
+  /* ยืดเวลาโดยเสียงไม่ทุ้มลง (WSOLA): k < 1 = ช้าลง · เฟรม 40 ms ซ้อน 50% (Hann) เลื่อนหาจุดต่อที่คลื่นตรงกันที่สุดใน ±12 ms */
+  function stretch(x, rate, k) {
+    if (!(k > 0) || k === 1 || !x.length) return x;
+    var H = Math.round(rate * 0.02), N = H * 2, S = Math.round(rate * 0.012);
+    var out = new Float32Array(Math.ceil(x.length / k)), prev = 0;
+    for (var m = 0; m * H < out.length; m++) {
+      var pos = Math.round(m * H * k);
+      if (m) {
+        var ref = prev + H, best = -Infinity, at = pos;
+        for (var p = Math.max(0, pos - S); p <= pos + S && p + H <= x.length; p++) {
+          var c = 0, e = 1e-9;
+          for (var i = 0; i < H && ref + i < x.length; i += 2) { c += x[p + i] * x[ref + i]; e += x[p + i] * x[p + i]; }
+          c /= Math.sqrt(e);
+          if (c > best) { best = c; at = p; }
+        }
+        pos = at;
+      }
+      for (var j = 0; j < N && m * H + j < out.length && pos + j < x.length; j++) {
+        out[m * H + j] += x[pos + j] * (!m && j < H ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * j / H));
+      }
+      prev = pos;
+    }
+    return out;
+  }
   function play(samples, rate) {
-    level(samples, rate, job);
+    if (job && !job.cached) { level(samples, rate, job); job.out.push({ audio: samples, rate: rate }); }
+    if (job) samples = stretch(samples, rate, job.rate);
     var ctx = unlockAudio();
     if (!ctx) return;
     var buf = ctx.createBuffer(1, samples.length, rate);
@@ -155,10 +181,15 @@
     } else if (msg.type === 'item-done') {
       if (job.done === 0) emit({ type: 'speaking', code: job.key });
       play(msg.audio, msg.samplingRate);
-      if (++job.done >= job.n) job = null;
+      if (++job.done >= job.n) { keepClip(job.clip, job.out); job = null; }
     } else if (msg.type === 'item-error') {
       fail({ name: msg.name, message: msg.message, loadFail: msg.loadFail }, msg.loadFail ? 'model-load' : 'synth', false);
     }
+  }
+
+  function keepClip(key, out) {
+    clips.delete(key); clips.set(key, out);
+    if (clips.size > CLIP_MAX) clips.delete(clips.keys().next().value);
   }
 
   function stop() {
@@ -175,13 +206,22 @@
     if (!chunks.length) return false;
     stop();
     unlockAudio();
+    var clip = i.model + '|' + chunks.join('|'), hit = clips.get(clip);
+    if (hit) {
+      keepClip(clip, hit);
+      job = { key: i.key, cached: true, rate: (opts && opts.rate) || 1 };
+      emit({ type: 'speaking', code: i.key });
+      hit.forEach(function (c) { play(c.audio, c.rate); });
+      job = null;
+      return true;
+    }
     var w;
     try { w = getWorker(i.model); } catch (err) {
       job = { id: 0, key: i.key, model: i.model, n: 0, done: 0, fallback: opts && opts.fallback };
       fail({ name: (err && err.name) || 'Error', message: (err && err.message) || 'no worker', code: 'crash' }, 'worker', true);
       return true;
     }
-    job = { id: ++jobSeq, key: i.key, model: i.model, n: chunks.length, done: 0, fallback: opts && opts.fallback };
+    job = { id: ++jobSeq, key: i.key, model: i.model, n: chunks.length, done: 0, clip: clip, out: [], rate: (opts && opts.rate) || 1, fallback: opts && opts.fallback };
     busy = true;
     emit({ type: 'loading', code: i.key, progress: null });
     w.postMessage({ type: 'synthesize-batch', jobId: job.id, modelId: i.model, items: chunks.map(function (t, k) { return { i: k, text: t }; }) });
@@ -205,6 +245,7 @@
     setPref: setPref,
     speak: speak,
     stop: stop,
+    stretch: stretch,
     on: function (fn) { subs.push(fn); return function () { subs = subs.filter(function (f) { return f !== fn; }); }; }
   };
 })();

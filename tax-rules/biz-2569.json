@@ -1,0 +1,30 @@
+{
+  "taxYear": 2569,
+  "review": [
+    "from/to = ช่วงวันที่จ่ายที่ใช้รายการนั้นได้ (null = ไม่มีกำหนด) — ต่ออายุมาตรการแล้วแก้ to ในไฟล์นี้",
+    "VAT: พ้นวัน to แล้วหน้าใช้ statutoryRate (มาตรา 80) พร้อมคำเตือน",
+    "promo = รางวัล/ส่วนลดจากการส่งเสริมการขาย (ท.ป.4/2528 ข้อ 12/2) หัก 3% · contest = รางวัลประกวด แข่งขัน ชิงโชค (ข้อ 9) หัก 5% — คนละรายการ",
+    "ขั้นต่ำ 1,000 บาทดูจากมูลค่าทั้งสัญญา ไม่ใช่งวดที่จ่าย (ข้อ 12/7)",
+    "อัตราใช้กรณีผู้จ่ายเป็นนิติบุคคลและผู้รับอยู่ในไทย",
+    "e-Withholding 1% เริ่ม 1 ม.ค. 2566 (เจ้าของยืนยัน 2026-12-30): เว็บกรมสรรพากรระบุช่วงนี้ไว้กับค่าวิชาชีพ ประกวด/ชิงโชค ส่งเสริมการขาย — ประเภทอื่นยังไม่ได้ตรวจกับต้นฉบับ"
+  ],
+  "vat": {
+    "rate": 0.07, "from": null, "to": "2027-09-30", "statutoryRate": 0.10,
+    "source": "https://prd.go.th/main/article/8af09151-c829-41d7-a777-ee31e5c6416e"
+  },
+  "whtMin": { "amount": 1000, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" },
+  "wht": [
+    { "key": "rent", "rate": 0.05, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" },
+    { "key": "professional", "rate": 0.03, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" },
+    { "key": "hire", "rate": 0.03, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" },
+    { "key": "service", "rate": 0.03, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" },
+    { "key": "promo", "rate": 0.03, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" },
+    { "key": "contest", "rate": 0.05, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" },
+    { "key": "ads", "rate": 0.02, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" },
+    { "key": "transport", "rate": 0.01, "from": null, "to": null, "source": "https://www.rd.go.th/3479.html" }
+  ],
+  "ewht": {
+    "rate": 0.01, "from": "2023-01-01", "to": "2027-12-31",
+    "source": "https://www.bangkokbiznews.com/economics/1262621"
+  }
+}

@@ -68,7 +68,12 @@ const FEATURE_LANGS = ['lang-cn', 'lang-en', 'lang-jp', 'lang-kr', 'lang-yue', '
 function languages(h) {
   const { dom, settle, closeAll, val } = h;
   const k = async (p, key, extra) => { await dom(p, `[data-k="${key}"]${extra || ''}`); await settle(p, 200); };
-  const lang = async (p, id) => { await dom(p, `[data-k="lang"][data-lang="${id}"]`); await settle(p, 250); };
+  const lang = async (p, id) => { // เลือกภาษาบนเส้นทาง
+    if (await p.locator('.lp-head').count()) await k(p, 'tab-stream');
+    if (await p.locator(`[data-k="railLang"][data-lang="${id}"]`).count()) await dom(p, `[data-k="railLang"][data-lang="${id}"]`);
+    else await p.locator('[data-k="railMore"]').selectOption(id);
+    await settle(p, 250);
+  };
   const fsrs = (due) => ({ stability: 3, difficulty: 5, reps: 2, lapses: 0, lastReview: NOW - 2 * DAY, dueAt: NOW + due, srsIdx: 1 });
   const cats = { 'lang-en': ['ทักทายและแนะนำตัว', 'การเดินทางและร้านอาหาร', 'การทำงานและสัมภาษณ์งาน'] };
   const seed = {
@@ -104,16 +109,16 @@ function languages(h) {
     await settle(p, 400);
   };
   const states = [['stream', async () => {}]];
-  FEATURE_LANGS.forEach((id) => states.push([`feature-${id}`, async (p) => { await lang(p, id); await k(p, 'tab-stream'); await settle(p, 250); }]));
+  FEATURE_LANGS.forEach((id) => states.push([`feature-${id}`, async (p) => { await lang(p, id); }]));
   states.push(
-    ['stream-en', async (p) => { await lang(p, 'lang-en'); await k(p, 'tab-stream'); }],
-    ['filter-hit', async (p) => { await val(p, '[data-k=langFilter]', 'จีน'); await settle(p, 300); }],
-    ['filter-none', async (p) => { await val(p, '[data-k=langFilter]', 'zzzqqq'); await settle(p, 300); }],
-    ['filter-clear', async (p) => { await val(p, '[data-k=langFilter]', ''); await settle(p, 300); }],
-    ['drawer-open', async (p) => { await k(p, 'menu'); await settle(p, 400); }],
-    ['drawer-close', async (p) => { await k(p, 'closeNav'); await settle(p, 400); }],
+    ['stream-en', async (p) => { await lang(p, 'lang-en'); }],
+    ['rail-word', async (p) => { await k(p, 'railGo'); }],
+    ['rail-answer', async (p) => { await k(p, 'railShow'); }],
+    ['rail-close', async (p) => { await k(p, 'railClose'); }],
+    ['wrong-open', async (p) => { await dom(p, '[data-k=wrongList] > summary'); }],
     // ฝึกฝน
     ['practice', async (p) => { await lang(p, 'lang-en'); await k(p, 'tab-practice'); }],
+    ['practice-folds', async (p) => { await p.locator('.lp-fold').evaluateAll((d) => d.forEach((x) => { x.open = true; })); }],
     ['practice-speak', async (p) => { await dom(p, '.btn.ghost.icon.sm[aria-label]'); await settle(p, 500); }],
     ['practice-category', async (p) => { await k(p, 'category', ':nth-child(2)'); }],
     ['practice-wrong', async (p) => { await val(p, '[data-k=answer]', 'zzz'); await k(p, 'check'); }],
@@ -131,15 +136,15 @@ function languages(h) {
     ['flashcard-remembered', async (p) => { await k(p, 'remembered'); }],
     ['mode-translate', async (p) => { await k(p, 'mode-translate'); }],
     ['note-type', async (p) => { await val(p, '[data-k=note]', 'Note written by the learner'); await settle(p, 200); }],
-    ['note-write', async (p) => { await dom(p, '.segmented.shrink-0 button:nth-child(2)'); await settle(p, 300); }],
+    ['note-write', async (p) => { await dom(p, '[data-k=noteFold] .segmented button:nth-child(2)'); await settle(p, 300); }],
     ['note-ocr', async (p) => { await k(p, 'noteOcr'); await settle(p, 700); }],
-    ['note-type-back', async (p) => { await dom(p, '.segmented.shrink-0 button:nth-child(1)'); await settle(p, 300); }],
+    ['note-type-back', async (p) => { await dom(p, '[data-k=noteFold] .segmented button:nth-child(1)'); await settle(p, 300); }],
     ['sync', async (p) => { await k(p, 'sync'); await settle(p, 600); }]
   );
   // ฝึกเขียน
-  states.push(['writing-en', async (p) => { await k(p, 'writeLang', '[data-lang="lang-en"]'); await settle(p, 400); }]);
+  states.push(['writing-en', async (p) => { await k(p, 'tab-writing'); await settle(p, 400); }]);
   states.push(['writing-en-reveal', async (p) => { await k(p, 'reveal'); }]);
-  states.push(['writing-en-reading', async (p) => { await val(p, '[data-k=reading]', 'ei'); await k(p, 'checkReading'); }]);
+  states.push(['writing-en-reading', async (p) => { await p.locator('[data-k=readFold]').evaluateAll((d) => d.forEach((x) => { x.open = true; })); await val(p, '[data-k=reading]', 'ei'); await k(p, 'checkReading'); }]);
   states.push(['writing-en-rate', async (p) => { await k(p, 'rate3'); }]);
   states.push(['writing-en-pool-word', async (p) => { await k(p, 'pool-word'); await k(p, 'reveal'); await k(p, 'rate1'); }]);
   states.push(['writing-en-compose', async (p) => { await k(p, 'sub-compose'); await val(p, 'textarea', 'I goed to school yesterday.'); }]);
@@ -152,15 +157,13 @@ function languages(h) {
   states.push(['writing-en-dictation-check', async (p) => { await val(p, '[data-k=dictInput]', 'zzz'); await k(p, 'dictCheck'); await settle(p, 300); }]);
   states.push(['writing-en-translate', async (p) => { await k(p, 'sub-translate'); await settle(p, 300); }]);
   states.push(['writing-en-translate-quick', async (p) => { await val(p, 'textarea', 'zzz'); await k(p, 'quick'); await settle(p, 300); await k(p, 'aiCheck'); await settle(p, 300); }]);
-  states.push(['writing-picker', async (p) => { await k(p, 'pickLang'); await settle(p, 300); }]);
-  states.push(['writing-picker-close', async (p) => { await k(p, 'pickLang'); }]);
-  LANG_IDS.forEach((id) => states.push([`writing-${id}`, async (p) => { await k(p, 'pickLang'); await k(p, 'pickLangItem', `[data-lang="${id}"]`); await settle(p, 350); }]));
+  LANG_IDS.forEach((id) => states.push([`writing-${id}`, async (p) => { await lang(p, id); await k(p, 'tab-writing'); await settle(p, 350); }]));
   ['lang-cn', 'lang-jp', 'lang-kr', 'lang-ru', 'lang-vn', 'lang-in', 'lang-ar', 'lang-de', 'lang-mm'].forEach((id) => {
-    states.push([`script-${id}`, async (p) => { await k(p, 'pickLang'); await k(p, 'pickLangItem', `[data-lang="${id}"]`); await settle(p, 300); await k(p, 'reveal'); await settle(p, 350); }]);
+    states.push([`script-${id}`, async (p) => { await lang(p, id); await k(p, 'tab-writing'); await settle(p, 300); await k(p, 'reveal'); await settle(p, 350); }]);
     states.push([`script-${id}-rate`, async (p) => { await dom(p, '[data-k=rate2]'); await settle(p, 250); }]);
   });
   // ข้อสอบ
-  const examGoto = async (p, id) => { await dom(p, `[data-k="lang"][data-lang="${id}"]`); await settle(p, 200); await k(p, 'tab-exam'); await settle(p, 300); };
+  const examGoto = async (p, id) => { await lang(p, id); await k(p, 'tab-exam'); await settle(p, 300); };
   states.push(['exam-cn-type', async (p) => { await examGoto(p, 'lang-cn'); }]);
   states.push(['exam-cn-levels', async (p) => { await k(p, 'examType', ':nth-child(1)'); }]);
   states.push(['exam-cn-intro', async (p) => { await k(p, 'examLevel', ':nth-child(1)'); }]);
@@ -200,14 +203,20 @@ function languages(h) {
     page: 'languages.html',
     seed,
     user: /^\s*$/,
-    overlay: 'aside.translate-x-0',
+    overlay: '.lp-study[open]',
     init: 'window.google = undefined; window.Tesseract = {}; window.HanziWriter = { create: function () { return { animateCharacter: function () {}, quiz: function (o) { window.__hwQuiz = o; } }; } }; window.TanotFileReader = Object.assign(window.TanotFileReader || {}, { recognizeText: function () { return Promise.resolve("handwritten text"); }, preprocessForOcr: function (c) { return c; }, PSM_SINGLE_LINE: 7 });',
     ignoreErrors: /accounts\.google\.com|gsi\/client|ERR_INTERNET_DISCONNECTED|Failed to load resource|cdn\.jsdelivr\.net|tesseract|hanzi/i,
     states
   };
 }
 
-const ALLOW = [];
+// languages = ธีมสายรถไฟที่เจ้าของอนุมัติ (docs/rules/languages.md "เส้นทาง"): ยกเว้นเฉพาะรูปแบบด้านล่าง สี/ขนาดอื่นต้องเป็น 0
+const ALLOW = [
+  { page: /languages/, metric: 'controlBorder', sel: /segmented|lp-langs|lp-more/, why: 'ตัวสลับและแถวเมนูเป็นข้อความล้วน ไม่มีกล่องโดยออกแบบ' },
+  { page: /languages/, metric: 'nonCentral', sel: /lp-(menu|fold|langs|stop|flip|more)/, why: 'สถานีบนเส้น/เมนูโหมด/แถวพับ มีเฉพาะหน้านี้' },
+  { page: /languages/, metric: 'mobileClip', sel: /sr-only/, why: 'ข้อความสำหรับโปรแกรมอ่านจอ' },
+  { page: /languages/, metric: 'mobileFont', sel: /lp-now|lp-thai/, why: 'คำที่เป็นจุดเด่นเดียวของจอ' },
+];
 
 function targets(h) {
   return [sim(h), languages(h)];

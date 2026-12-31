@@ -26,6 +26,13 @@ node tools/lang-data/build.mjs --lang lang-en \
   --kaikki ~/lang-raw/kaikki.org-dictionary-English.jsonl \
   --freq-commit <sha7 ของ FrequencyWords ที่ดาวน์โหลด> --tatoeba-date YYYY-MM-DD --wikt-date YYYY-MM-DD
 ```
+### อังกฤษรุ่น 3 (ROADMAP แถว 49b)
+เพิ่ม `--cefr cefrj-vocabulary-profile-1.5.csv --cefr octanove-vocabulary-profile-c1c2-1.0.csv` (จาก `openlanguageprofiles/olp-en-cefrj`) และ **`--prev lang-packs/lang-en-<hash>.json.gz` ทุกครั้ง** — ชุดเดิมคือรายการการ์ดที่ห้ามหาย ไม่ส่ง = การ์ดเก่าเปิดไม่ได้
+- คำหลัก = CEFR-J + Octanove + คำเพิ่มใน `th/en.txt` (คำนอก CEFR ได้ระดับจากอันดับ) · `th/en.txt` คำแปลไทยทุกคำ (`ts:'w'` = ตรงกับ Wiktionary ไทย, ไม่มี = AI แปล) · `of/en.txt` รูปผันที่ Wiktionary บอกผิด/ไม่บอก · `ipa/en.txt` เสียงอ่านที่ต้องทับ · แก้คำแปลผิด = แก้ไฟล์พวกนี้แล้วสร้างใหม่
+- ไฟล์: `{v:3, lang, src, w:[{id,r,lv,th,ts?,ipa?,h?,g?}], f:["go went goes …"], s:[{id,t,th?,au?,h?}]}` · `h:1` = คำเก่าที่ไม่สอนแล้ว (ชื่อคน/เศษคำย่อ) หรือประโยคเก่าที่ไม่เหมาะ (`NEVER` ใน `lib.js`) · `f` = คำหลักตามด้วยรูปผัน
+- ประโยค: ของชุดเดิมทุกประโยค → ที่มีคำแปลไทยและมีคำที่ยังมีไม่ถึง 2 ประโยค → ครอบคลุมคำที่เหลือ (A1–B1 คำละ 2, B2 ขึ้นไป 1) · `CAPS_V3.sentences` คุมให้ไฟล์ ≤ 500 KB
+- เร็วขึ้น 3 เท่า: กรอง `links.csv` ให้เหลือแถวที่คอลัมน์ 2 เป็นประโยคไทยก่อน (อังกฤษใช้ลิงก์ไทยเท่านั้น)
+
 `--out <โฟลเดอร์>` เปลี่ยนที่เขียน (ค่าเริ่มต้น `lang-packs/` ที่รากของ repo) · รันซ้ำภาษาเดิม = ไฟล์เก่าของภาษานั้นถูกแทนที่ ภาษาอื่นใน `index.json` ไม่ถูกแตะ
 
 ## กติกา

@@ -80,6 +80,7 @@
 
     // ── สุขภาพ (health.html) — 1 การบันทึก = 1 แถว · intake id = ยา|วัน|เวลา (กดกินพร้อมกัน 2 เครื่อง = แถวเดียวกัน) ──
     // ── เปรียบเทียบข้อมูล (compare.html) — เฉพาะงานให้คะแนนใบเสนอราคา (1 งาน = 1 แถว) · ไฟล์ที่เทียบในแท็บตาราง/เอกสารไม่เก็บ ──
+    { key: 'tanot:est:min', kind: 'sync' }, // ประเมินราคา: กำไรขั้นต่ำ (%)
     { key: 'tanot:compare:quotes', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:compare:ui', kind: 'local' },
     // ── งาน PowerPoint (slides.html) — 1 ชุดสไลด์ = 1 แถว (โครงเรื่อง+ธีม+ref รูปใน R2 ไม่มีไบนารี) · ui = ชุดที่เปิด/มุมมองต่อเครื่อง
@@ -123,6 +124,7 @@
     { key: 'tanot:cooking:recipes', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:cooking:plans', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:cooking:shopping', kind: 'sync', mode: 'list', idField: 'id' },
+    { key: 'tanot:cooking:log', kind: 'sync', mode: 'list', idField: 'id' },     // ทำจริง 1 ครั้ง / เรียนเครื่องครัว 1 ชิ้น = 1 แถว (cook-home.js)
     // ── คลังใบเสร็จ (receipts.html) — 1 ใบเสร็จ = 1 แถว · taxsummary = ยอดป้ายลดหย่อนต่อปีที่หน้าภาษีอ่าน (เขียนใหม่จากรายการได้เสมอ) ──
     { key: 'tanot:receipts:items', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:receipts:taxsummary', kind: 'sync' },
@@ -159,6 +161,7 @@
     { key: 'tanot:invest:globaljournal', kind: 'sync', mode: 'list', idField: 'ts' },
     { key: 'tanot:invest:btc', kind: 'sync', mode: 'list', idField: 'ts' },
     { key: 'tanot:invest:btcjournal', kind: 'sync', mode: 'list', idField: 'ts' },
+    { key: 'tanot:invest:otherjournal', kind: 'sync', mode: 'list', idField: 'ts' }, // ขายทอง/กองทุน
     { key: 'tanot:invest:gold', kind: 'sync', mode: 'list', idField: 'ts' },
     { key: 'tanot:invest:thaifund', kind: 'sync', mode: 'list', idField: 'ts' },
     { key: 'tanot:invest:spfund', kind: 'sync', mode: 'list', idField: 'ts' },
@@ -208,10 +211,21 @@
     { key: 'tanot:rpg:backup', kind: 'local' },
     { key: 'tanot:codespace:save', kind: 'sync', mode: 'map' }, // เกมเขียนโค้ด codespace.html: {ด่าน: {stars: บิต 1 ผ่าน/2 แร่ครบ/4 โค้ดสั้น, at}} ด่านละ doc
     { key: 'tanot:codespace:mute', kind: 'local' }, // ปิดเสียงเกม codespace.html (ต่อเครื่อง)
-    { key: 'tanot:codespace:works', kind: 'sync', mode: 'map' }, // ผลงานของฉัน codespace-make.html: {examdays: {step, code[], name, date, at}, 'examdays:data': {store, at}}
+    { key: 'tanot:codespace:works', kind: 'sync', mode: 'map' }, // ผลงานของฉัน codespace-make.html: {examdays: {step, code[], name, date, at}, 'examdays:data': {store, at}, flashcards: {step, code[]}, 'flashcards:data': {store: {cards}}}
     { key: 'tanot:codespace:workdrafts', kind: 'local' }, // โค้ดที่พิมพ์ค้างในขั้นสร้างของใช้ {examdays: {<ขั้น>: โค้ด}} (ต่อเครื่อง)
     { key: 'tanot:codespace:track', kind: 'local' }, // สายอาชีพที่เลือกในรายชื่อภาษา (front/back/ops/data/ai, ต่อเครื่อง)
     { key: 'tanot:codespace:drafts', kind: 'local' }, // โค้ดที่พิมพ์ค้างไว้ต่อด่าน (ต่อเครื่อง)
+
+    { key: 'tanot:music:play', kind: 'sync', mode: 'map' }, // เกมดนตรี: {'<ด่าน s01… เปียโน / d01… กลอง / r01… ระนาด / t01… จังหวะไทย / c01… กีตาร์ / u01… อูคูเลเล่ / h01… เปียโนสองมือ / m01… มาริมบา / p01… โปงลาง / j01… จะเข้ / b01… เบส / v01… ไวโอลิน / x01… ซอด้วง / f01… ขลุ่ย / n01… แคน>': {good,total,pass,at}, quick: {n,day,at}, ear: {n,day,at}} ผลดีสุดต่อด่าน
+    { key: 'tanot:music:notes', kind: 'sync', mode: 'map' }, // {'<โน้ต>': {hit, miss, at}} ความแม่นรายโน้ต ใช้เลือกวอร์มอัป/โน้ตด่วน
+    { key: 'tanot:music:takes', kind: 'sync', mode: 'list', idField: 'id' }, // ที่อัดไว้ [{id, kind, at, len, ev: [[ms, เสียง]]}] เก็บเป็นการกด ไม่ใช่ไฟล์เสียง
+    { key: 'tanot:music:songs', kind: 'sync', mode: 'list', idField: 'id' }, // เพลงที่แต่งเอง [{id, name, kind, bpm, at, notes: [[เสียง, ความยาว]]}]
+    { key: 'tanot:music:view', kind: 'local' }, // ฉาก ชื่อโน้ต เครื่องที่เลือก ความเร็วเมโทรนอม ค่าชดเชยเสียงช้า และเคยต่อคีย์บอร์ด MIDI ของเครื่องนี้
+    { key: 'tanot:typing:keys', kind: 'sync', mode: 'map' }, // เมืองแป้นพิมพ์: {ตัวอักษร: {hit, miss, at}} ความแม่นรายแป้น ตัวละ doc
+    { key: 'tanot:typing:town', kind: 'sync', mode: 'map' }, // {'earn:<เครื่อง>': เหรียญที่ได้, 'own:<ของแต่ง>': {price, at}}
+    { key: 'tanot:typing:view', kind: 'local' }, // ภาษาที่ฝึก/สายที่ค้าง/ปิดเสียง/ซ่อนแป้น (ต่อเครื่อง)
+
+    { key: 'tanot:report:firm', kind: 'sync' }, // หัวกระดาษฉบับลูกค้าของรายงานกฎหมาย {nm ชื่อสำนักงาน, ad ที่อยู่และเบอร์, logo data:image} (report-dashboard.client.js) — ใช้ร่วมทุกรายงาน
 
     // ── ข้อมูลผู้ใช้อื่นๆ ทั้งก้อน ──
     { prefix: 'tanot:', kind: 'sync' },
@@ -224,6 +238,7 @@
 
   /* IndexedDB ของหน้าเดิม — schema ต้องตรงกับโค้ดของหน้านั้น (ใช้สร้างฐานข้อมูลตอนรับข้อมูลจากเครื่องอื่น
      บนเครื่องที่ยังไม่เคยเปิดหน้านั้น) ทุก store ต้องมี keyPath */
+  // ไม่อยู่ในรายการโดยตั้งใจ: 'tanot-audio' (ไฟล์เสียงที่อัด, rec-page.js) — ไฟล์สำรองแปลง Blob เป็น base64 ทั้งก้อน เสียงหลายชั่วโมงจะทำให้สำรองรายวันล้ม
   var IDB = [
     { db: 'tanot-barprep', version: 1, stores: { notes: { keyPath: 'id' } }, sync: ['notes'] },
     // reports ใช้ id แบบ autoIncrement — แต่ละเครื่องนับ 1,2,3… เอง รายงานคนละฉบับจากคนละเครื่องได้ id ซ้ำแล้วทับกัน → ย้าย/สำรองเท่านั้น
@@ -237,7 +252,9 @@
     { db: 'tanot-craft-recent', version: 1, stores: { files: { keyPath: 'id' } }, sync: [] },
     // คำตอบกฎหมายที่เขียนด้วยปากกา 1 แถวต่อหน้ากระดาษ (law-calc.js packStroke)
     { db: 'tanot-law-ink', version: 1, stores: { pages: { keyPath: 'id' } }, sync: ['pages'] },
-    { db: 'tanot-mnt', version: 1, stores: { wo: { keyPath: 'id' }, woev: { keyPath: 'id' } }, sync: ['wo', 'woev'] }
+    { db: 'tanot-mnt', version: 1, stores: { wo: { keyPath: 'id' }, woev: { keyPath: 'id' } }, sync: ['wo', 'woev'] },
+    // งานประเมินราคา (est-view.js): jobs = ผลสรุป + สถานะงาน ซิงก์ทุกเครื่อง · files = ไฟล์ต้นฉบับ (ไบต์) อยู่เครื่องที่ประเมินเท่านั้น
+    { db: 'tanot-est', version: 1, stores: { jobs: { keyPath: 'id' }, files: { keyPath: 'id' } }, sync: ['jobs'] }
   ];
   // ผลตรวจบำรุงรักษา: 1 ฐานข้อมูลต่อปีของรอบ — ซิงก์เฉพาะปีปัจจุบัน ±1 เพราะ tanot-data อ่านทั้ง store ทุกครั้งที่โหลดหน้า
   // ปีที่เก่ากว่านั้นเป็นย้าย/สำรองเท่านั้น (ทั้ง 2 เครื่องมีครบแล้วตอนที่ยังเป็นปีปัจจุบัน) และหน้าเว็บล็อกให้แก้ไม่ได้

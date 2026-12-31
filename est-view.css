@@ -1,0 +1,160 @@
+/* est-view.css — แดชบอร์ดประเมินราคา (est-view.js ใน run.html) ใช้คู่กับ report-dashboard.view.css · สีจาก --ome-* เท่านั้น */
+.est main.page{max-width:1280px}
+.est [hidden]{display:none!important}
+.es-bar{display:flex;align-items:center;gap:var(--ome-sp-2)}
+.es-bar h1{flex:1 1 auto;min-width:0;margin:0;font-size:var(--ome-fs-xl);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.es-bar :is(button,select){flex:none;width:auto}
+.es-out{display:grid;gap:var(--ome-sp-2)} .es-out>*{min-height:48px;justify-content:flex-start}
+.est #rdSecs{margin:0}
+.est .status:empty{display:none}
+.est #rdView .rv-kpi.lead>b{font-size:34px;line-height:1.2}
+.est :is(.es-job,.es-try) .bad{color:var(--ome-err-ink)} .es-try .good{color:var(--ome-ok-ink)}
+
+/* งานประเมินของฉัน */
+.es-job{display:flex;align-items:center;gap:var(--ome-sp-2);border-top:1px solid var(--ome-border)}
+.es-job:first-child{border-top:0}
+.es-job>[data-open]{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px) 76px;gap:6px 24px;align-items:center;min-height:72px;padding:12px 0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.es-job>[data-open]:hover b:first-child{text-decoration:underline}
+.es-t{min-width:0}
+.es-job b{display:block;font-weight:600;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.es-job small{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.es-job u{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;background:var(--ome-surface-2);text-decoration:none}
+.es-job u i{background:var(--ome-chart-1)} .es-job u i.pf{flex:1;background:var(--ome-ok)}
+.es-job .n{white-space:nowrap}
+.es-job .r{display:grid;gap:4px;justify-items:end}
+.es-job .r .ome-icon{width:16px;height:16px;margin-inline-end:4px;vertical-align:-2px}
+.est .low{color:var(--ome-warn-ink)}
+.es-wins{margin:0 0 var(--ome-sp-2);color:var(--ome-text-2)}
+.es-min{display:flex;align-items:center;gap:var(--ome-sp-2);margin-top:var(--ome-sp-4);color:var(--ome-text-2)} .es-min .input{width:84px;text-align:end}
+#tryOut>p{margin:var(--ome-sp-2) 0 0;text-align:end}
+.es-col{margin-inline-start:auto;padding-inline-end:52px;color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+
+/* ราคาไปอยู่ที่ไหน */
+.es-wf{display:grid;gap:14px;flex:1;align-content:space-evenly}
+.es-wf>*{display:block;width:100%;min-height:0;box-shadow:none;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start}
+.es-wf>button{cursor:pointer} .es-wf>button:hover b{text-decoration:underline}
+.es-wf .tx{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:5px}
+.es-wf b{font-weight:500}
+.es-wf em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.es-wf u{display:block;position:relative;height:18px;border-radius:5px;background:var(--ome-surface-2);text-decoration:none}
+.es-wf u i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--c1)}
+.es-wf .all i{background:var(--ome-text-2)} .es-wf .pf i{background:var(--ome-ok)} .es-wf .ls i{background:var(--ome-err)}
+.es-wf :is(.pf,.ls) :is(b,em){font-weight:700}
+
+/* 12 เดือน กลางวัน/กลางคืน */
+.es-mo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3px,1vw,12px);min-height:230px;flex:1 0 auto}
+.es-mo>div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;color:var(--ome-text-2);font-variant-numeric:tabular-nums}
+.es-mo i{display:block;flex:none;background:var(--c1)} .es-mo i.ng{margin:3px 0 2px;border-radius:4px 4px 0 0;background:var(--ome-chart-7)} .es-mo small{font-size:13px!important} .es-mo i+i+small{margin-top:5px}
+
+/* คน */
+.es-ppl{display:grid;gap:12px} .w12>.es-ppl{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 48px}
+.es-ppl>div{display:grid;align-content:start;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.es-ppl b{font-variant-numeric:tabular-nums} .es-ppl small{color:var(--ome-text-2);font-size:var(--ome-fs-sm)!important}
+.es-ppl .p{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px;color:var(--c1)} .es-ppl .ome-icon{width:22px;height:22px;stroke-width:2.2}
+.es-duo{display:grid;grid-template-columns:minmax(0,1fr)}
+.es-warn{cursor:default} #rdView .es-warn:hover{background:none;box-shadow:inset 0 1px var(--ome-border)} #rdView .es-warn:first-child:hover{box-shadow:none}
+.es-warn .grow :is(b,small){white-space:normal} .es-warn small{font-size:var(--ome-fs-sm)!important}
+
+/* ชั่วโมงแต่ละระบบ × 12 เดือน */
+.es-heat{overflow-x:auto}
+.es-heat table{width:100%;min-width:760px;border-collapse:separate;border-spacing:3px;font-size:var(--ome-fs-sm);font-variant-numeric:tabular-nums}
+.es-heat :is(th,td){padding:0;border:0;background:none}
+.es-heat th{padding:4px;font-weight:500;color:var(--ome-text-2);text-align:center}
+.es-heat :is(th,td):first-child{position:sticky;left:0;z-index:1;min-width:112px;max-width:180px;background:var(--card);color:var(--ome-text-1);text-align:start;overflow-wrap:anywhere}
+.es-heat tbody td{height:40px;border-radius:6px;text-align:center;background:color-mix(in srgb,var(--h,var(--c1)) calc(var(--v)*1%),var(--card))}
+.es-heat tbody td.t{padding-inline-start:8px;background:none;font-weight:600;text-align:end} .es-heat tbody td.m{padding:0;text-align:center}
+
+/* แผนที่ · --h = สีของวง (est-map.js) ผสมสีตัวอักษรให้เลขบนหมุดอ่านออก */
+.es-k{--k:color-mix(in srgb,var(--h,var(--ome-text-2)) 80%,var(--ome-text-1))}
+.es-loops{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);margin-bottom:var(--ome-sp-3)}
+.es-loops i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--k)}
+.es-loops .chip{max-width:100%} .es-loops span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.es-map{position:relative;flex:1 0 420px;min-height:420px;border-radius:var(--ome-radius-md);overflow:hidden;background:color-mix(in srgb,var(--ome-info) 18%,var(--ome-surface-2))}
+.est .rv-grid>.card:has(+.card .es-loop){align-self:start} .card:has(+.card .es-loop) .es-map{flex:none;height:540px}
+.es-map svg{position:absolute;inset:0;width:100%;height:100%}
+.es-map .pv{fill:var(--ome-surface-2);stroke:var(--ome-border-strong);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.es-map text{font-family:var(--ome-f);text-anchor:middle;paint-order:stroke;stroke:var(--ome-surface-2);stroke-width:4;stroke-linejoin:round;pointer-events:none}
+.es-map .pn{fill:var(--ome-text-2);font-size:13px} .es-map .hq text{fill:var(--ome-text-1);font-size:13px;font-weight:600}
+.es-map .rt,.es-map .rt0{fill:none;stroke:var(--k);stroke-width:4;stroke-linejoin:round;stroke-linecap:round} .es-map .rt0{stroke:var(--card);stroke-width:8}
+.es-map :is(.pt,.hit){cursor:pointer} .es-map .hit{fill:transparent} .es-map .pt circle{fill:var(--k,var(--ome-text-2));stroke:var(--card);stroke-width:2.5}
+.es-map .pt text{fill:var(--card);stroke:none;font-size:13px;font-weight:700}
+.es-map .pt:hover circle{stroke:var(--ome-text-1)}
+.es-map .hq rect{fill:var(--ome-text-1);stroke:var(--card);stroke-width:2.5} .es-map use{fill:none;stroke:currentColor;stroke-width:2} .es-map .hq use{color:var(--card)}
+.es-map .dim{opacity:.35} .es-map .on circle{stroke:var(--ome-text-1);stroke-width:4}
+.es-sub{align-self:flex-start}
+
+/* รายการวงข้างแผนที่ → เวลาที่เหลือทำงาน → เส้นเวลา → รายละเอียดสถานี: ทุกชั้นกางในที่เดิม ชื่ออยู่ซ้าย ค่าอยู่ขวาแนวเดียวกัน */
+.w5>.sub-head{margin:var(--ome-sp-5) 0 0}
+.es-loop+.es-loop{border-top:1px solid var(--ome-border)}
+.es-loop>button,.es-ride li>:is(button,div){display:flex;align-items:center;gap:var(--ome-sp-3);width:100%;min-height:44px;padding:0;border:0;border-radius:0;box-shadow:none;background:none;color:inherit;font:inherit;text-align:start}
+.es-loop>button{min-height:52px;cursor:pointer} .es-ride button{cursor:pointer}
+.es-loop button.list-row:hover{background:none;box-shadow:none} @media(hover:hover){.es-loop button.list-row:hover b{text-decoration:underline}}
+.es-loop>button>i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--k)}
+.es-loop button b,.es-ride b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400} .es-loop [aria-expanded=true] b{font-weight:600;white-space:normal;overflow-wrap:anywhere}
+.es-loop :is(button,li)>small,.es-ride div>small{flex:none;color:var(--ome-text-2);font-size:var(--ome-fs-sm)!important;font-variant-numeric:tabular-nums}
+.es-shift{display:grid;gap:6px;margin:var(--ome-sp-2) 0 var(--ome-sp-4)} .es-shift span{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.es-shift .hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--ome-sp-2)} .es-shift .hd>div:first-child>*{display:block}
+.es-shift b{font-size:var(--ome-fs-2xl);line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums} .es-shift b small{font-size:var(--ome-fs-base)!important;font-weight:400;color:var(--ome-text-2)}
+.es-shift u{display:block;height:12px;border-radius:6px;overflow:hidden;background:color-mix(in srgb,var(--k) 22%,var(--card));text-decoration:none} .es-shift u i{display:block;height:100%;background:var(--k)}
+.es-ride{margin:0 0 var(--ome-sp-3);padding:0;list-style:none} .es-ride li{position:relative}
+.es-ride li:not(:last-child)::before{content:"";position:absolute;inset:22px auto -22px 12px;width:4px;background:var(--k)}
+.es-ride li i{position:relative;z-index:1;display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--k);color:var(--card);box-shadow:0 0 0 3px var(--card);font-style:normal;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.es-ride [aria-expanded=true] i{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ome-text-1)}
+.es-ride li i.h{border-radius:9px;background:var(--ome-text-1)} .es-ride .ome-icon{width:17px;height:17px}
+.es-place{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px var(--ome-sp-3);margin:0;padding:2px 0 var(--ome-sp-4);font-variant-numeric:tabular-nums} .es-ride .es-place{padding-inline-start:40px}
+.es-place :is(dt,dd){margin:0;overflow-wrap:anywhere} .es-place dt{color:var(--ome-text-2)} .es-place dd{text-align:end} .es-ride .es-place .s{padding-inline-start:var(--ome-sp-3);color:var(--ome-text-2)} .es-ride .es-place dd.s{padding:0}
+
+/* รายการต้นทุน */
+.es-cost{border-top:1px solid var(--ome-border)} .rv-hd+.es-cost{border-top:0}
+.es-cost summary{display:grid;padding:0;border:0;grid-template-columns:20px minmax(0,1fr) minmax(0,2fr) 56px 96px;align-items:center;gap:var(--ome-sp-3);min-height:52px;cursor:pointer;list-style:none}
+.es-cost summary::-webkit-details-marker{display:none}
+.es-cost summary .ome-icon{color:var(--ome-text-2)} .es-cost[open] summary .ome-icon{transform:rotate(90deg)} .es-cost summary b{font-weight:600}
+.es-cost u{height:12px;border-radius:6px;background:var(--ome-surface-2);text-decoration:none;overflow:hidden} .es-cost u i{display:block;height:100%;border-radius:6px;background:var(--c1)}
+.es-cost ul{display:grid;gap:var(--ome-sp-3);margin:0 0 var(--ome-sp-4);padding:0 0 0 32px;list-style:none}
+.es-cost li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 56px 96px;gap:4px var(--ome-sp-3)} .es-cost small{color:var(--ome-text-2);font-size:var(--ome-fs-sm)!important}
+.es-cost li .n{grid-column:-2}
+.es-cost .n,.es-cost summary small{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* ผลจริงเทียบประเมิน + เทียบ 2 งาน: ค่า · ค่า · ต่าง · มือถือ = ชื่อเต็มบรรทัด ตัวเลขสามช่องข้างใต้ */
+.es-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ome-sp-4)} .es-two .select{width:100%;text-overflow:ellipsis}
+.es-vs{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums} .es-vs :is(th,td):not(:first-child){width:19%}
+.es-vs :is(th,td){padding:10px 0;border:0;border-top:1px solid var(--ome-border);background:none;text-align:end;font-weight:400;overflow-wrap:anywhere} .es-vs :is(th,td):not(:first-child){padding-inline-start:var(--ome-sp-3)}
+.es-vs thead :is(th,td){border:0;padding-block:0 6px;color:var(--ome-text-2);font-size:var(--ome-fs-sm)} .es-vs :is(th,td):first-child{text-align:start}
+.es-vs td:last-child{font-weight:600} .es-vs .good{color:var(--ome-ok-ink)} .es-vs .bad,.est .rv-kpi .bad{color:var(--ome-err-ink)}
+.es-vs tbody th small{display:block;color:var(--ome-text-2);font-size:var(--ome-fs-sm)!important} .es-vs .h th{font-weight:600} .es-vs .h :is(th,td){padding-top:var(--ome-sp-5)} .es-vs tr:not(.h) th:first-child{color:inherit}
+.es-vs .t th{font-weight:600} .es-vs .input{width:100%;text-align:end;font-variant-numeric:tabular-nums}
+.es-vs u{display:flex;position:relative;height:12px;margin-top:6px;margin-inline-end:var(--ome-sp-4);border-radius:6px;overflow:hidden;background:var(--ome-surface-2);text-decoration:none} .es-vs u::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--e);background:color-mix(in srgb,var(--c1) 22%,var(--card))} .es-vs u i{position:relative;background:var(--c1)} .es-vs u .ov{background:var(--ome-err)}
+
+/* ลองปรับราคา */
+.es-try{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ome-sp-5);align-items:center}
+.es-try label{color:var(--ome-text-2)}
+.es-try .now{font-size:var(--ome-fs-3xl);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums} .es-try .now small{font-size:var(--ome-fs-base);font-weight:500;color:var(--ome-text-2)}
+.es-try input{width:100%;height:44px;accent-color:var(--ome-accent)}
+.es-tb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.es-tb :is(th,td){padding:7px 0;border:0;border-bottom:1px solid var(--ome-border);background:none;text-align:end}
+.es-tb th{font-weight:400;color:var(--ome-text-2)} .es-tb :is(th,td):first-child{text-align:start} .es-tb td:last-child{font-weight:600}
+
+@media(max-width:900px){.est .rv-grid>.card{grid-column:1/-1}}
+@media(max-width:800px){
+  .es-try{grid-template-columns:minmax(0,1fr)}
+  .es-mo{min-height:200px} .es-try .row{margin-top:var(--ome-sp-3)}
+  .est #rdView .rv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .est #rdView .rv-kpi{grid-column:auto;box-shadow:inset 0 1px var(--ome-border)}
+  .est #rdView .rv-kpi.lead{grid-column:1/-1;box-shadow:none}
+  .est #rdView .rv-kpi:last-child:nth-child(even):not(.lead){grid-column:1/-1}
+  .es-job>[data-open]{grid-template-columns:minmax(0,1fr) auto}  .es-job u{grid-column:1/-1;order:3}
+}
+@media(max-width:640px){
+  .es-map{flex-basis:340px;min-height:340px} .card:has(+.card .es-loop) .es-map{height:340px}
+  .es-mo>div{white-space:nowrap} .es-mo>:nth-child(even)>small:last-child{visibility:hidden}
+  .es-cost summary{grid-template-columns:20px minmax(0,1fr) 52px 84px;gap:var(--ome-sp-2)} .es-cost u{display:none}
+  .es-cost ul{padding-inline-start:28px} .es-cost li{grid-template-columns:minmax(0,1fr) 84px} .es-cost li small{grid-column:1/-1;order:3} .es-cost li small:empty{display:none}
+  .es-two{grid-template-columns:minmax(0,1fr);gap:var(--ome-sp-3)}
+  .es-vs,.es-vs :is(thead,tbody){display:block} .es-vs tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;border-top:1px solid var(--ome-border);padding:8px 0} .es-vs thead tr{border:0;padding:0} .es-vs :is(th,td):nth-child(n){width:auto;padding:2px 0;border:0} .es-vs :is(th,td):nth-child(n+3){padding-inline-start:var(--ome-sp-2)}
+  #estReal tr{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.1fr)} .es-vs .input{padding-inline:6px} .es-vs td{white-space:nowrap}
+  .es-vs thead td{display:none} .es-vs tbody th{grid-column:1/-1} .es-vs tbody td:nth-child(2),.es-vs thead th:nth-child(2){text-align:start} .es-vs .h{padding-top:var(--ome-sp-5)} .es-vs u{margin:4px 0}
+  .es-bar{flex-wrap:wrap} .es-bar h1{flex-basis:calc(100% - 60px);white-space:normal} .es-bar :is(select,button:not(.icon)){flex:1 1 calc(50% - var(--ome-sp-2));min-width:0;padding-inline:8px} .es-bar button:not(.icon) .ome-icon{display:none} .es-bar select{padding-inline-end:28px}
+  .es-try .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))} .es-try .row button{padding-inline:2px}
+  .es-job>[data-open]{column-gap:12px} .es-job b{white-space:normal}
+  .es-heat table{width:max-content;min-width:0} .es-heat :is(th,td){min-width:40px} .es-heat :is(th,td):first-child{width:104px;min-width:104px}
+}

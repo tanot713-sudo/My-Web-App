@@ -4,7 +4,7 @@
   const cache = new WeakMap();
   function mk() {
     const f = function () {};
-    return new Proxy(f, {
+    const me = new Proxy(f, {
       get(t, k) {
         if (k === Symbol.toPrimitive) return () => 0;
         if (k === "then") return undefined;
@@ -12,7 +12,8 @@
         if (k === "isDown") return false;
         if (k === "length") return 0;
         if (k === "width" || k === "height") return 800;
-        if (k === "visible") return true;
+        if (k === "visible") return t.__vis !== false;
+        if (typeof k === "string" && /^set[A-Z]/.test(k)) return (v) => { if (k === "setVisible") t.__vis = v; return me; }; // เหมือน Phaser: คืนตัวเดิม (แผงที่ปิดต้องนับว่าปิด)
         if (k === "on" || k === "once") return (ev, cb) => { handlers[ev] = cb; return mk(); };
         if (k === "delayedCall") return (ms, fn) => { setTimeout(fn, 0); return mk(); };
         if (k === "add" && t.__tw) return (cfg) => { try { cfg.onUpdate && cfg.onUpdate(); cfg.onComplete && cfg.onComplete(); } catch (e) { window.__errs.push(String(e && e.stack || e)); } return mk(); };
@@ -24,6 +25,7 @@
       apply() { return mk(); },
       construct() { return mk(); },
     });
+    return me;
   }
   const P = mk();
   const real = { Clamp: (v, a, b) => Math.min(b, Math.max(a, v)), DegToRad: (d) => (d * Math.PI) / 180, Between: (a, b) => a + Math.floor(Math.random() * (b - a + 1)) };

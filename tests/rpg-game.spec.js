@@ -49,6 +49,7 @@ test('เกมรันครบเส้นทางหลักด้วย P
   });
   const pa = await pg.evaluate(() => {
     const D = window.__rpgDebug, out = {}, real = Date.now;
+    D.tp(18, 13); // นอกหมู่บ้าน (ในรั้วไม่โดนดาเมจ)
     D.chars().hp = 50; // ไม่ต้องกลัวตายระหว่างเทสต์: ดาเมจสูงมากพอให้ติดสถานะ
     for (let i = 0; i < 40 && !(D.pAil().chill); i++) D.applyPlayerDamage(30, "cold", 5, 0, 0);
     out.pChill = !!D.pAil().chill;
@@ -67,7 +68,7 @@ test('เกมรันครบเส้นทางหลักด้วย P
   if (Object.values(pa).some((v) => v !== true)) errs.push("player ailment check failed: " + JSON.stringify(pa));
   const tg = await pg.evaluate(async () => {
     const D = window.__rpgDebug, out = {}, real = Date.now, ms = D.monsters(); let off = 20000; Date.now = () => real() + off; const wait = async () => { await new Promise((r) => setTimeout(r, 30)); off += 2000; }; // เดินเวลาข้ามช่วงอมตะของการกลิ้ง
-    const mk = () => { const m = ms.find((x) => x.alive && !x.boss && !x.tg); m.tg = true; m.x = D.chars().x; m.y = D.chars().y; m.stunUntil = 0; return m; };
+    const mk = () => { const m = ms.find((x) => x.alive && !x.boss && !x.tg); m.tg = true; [m.x, m.y] = D.me(); m.stunUntil = 0; return m; };
     const hpNow = () => D.chars().hp;
     D.chars().hp = 9999; let m = mk(); let h0 = hpNow(); D.telegraph(m, "slam"); await wait(); out.slamHits = hpNow() < h0;
     m = mk(); h0 = hpNow(); D.dodgeRoll(); D.telegraph(m, "slam"); await wait(); out.rollDodges = hpNow() >= h0;
@@ -111,13 +112,13 @@ test('เกมรันครบเส้นทางหลักด้วย P
   await G((l) => { const d = window.__rpgDebug, p = d.paths(); p.a = 0; d.chars().level = l; d.recalc(); }, lv0); expect(await G(() => JSON.stringify(window.__rpgDebug.stats()))).toBe(hp0);
   const wd = await pg.evaluate(() => {
     const D = window.__rpgDebug, out = {}, ms = D.monsters().filter((m) => !m.area || m.area === "world");
-    out.grid = D.grid()[0] === 120 && D.grid()[1] === 90;
+    out.grid = D.grid()[0] === 160 && D.grid()[1] === 120;
     out.biomes = D.biomeAt(10, 10) === "start" && D.biomeAt(100, 20) === "frost" && D.biomeAt(30, 75) === "wastes" && D.biomeAt(100, 75) === "abyss" && D.biomeAt(60, 12) === "badlands";
-    const far = ms.filter((m) => m.far && !m.boss && m.camp == null); out.farCount = far.length === 85 && far.every((m) => ["frost", "wastes", "abyss"].includes(D.biomeAt(m.homeX, m.homeY)) && m.mapDmg > 1);
-    { const cm = ms.filter((m) => m.camp != null); out.camps = cm.length === 30 && new Set(cm.map((m) => m.camp)).size === 6 && cm.filter((m) => m.campLeader).length === 6 && cm.every((m) => m.fixed); }
+    const far = ms.filter((m) => m.far === true && !m.boss && m.camp == null); out.farCount = far.length === 85 && far.every((m) => ["frost", "wastes", "abyss"].includes(D.biomeAt(m.homeX, m.homeY)) && m.mapDmg > 1);
+    { const cm = ms.filter((m) => m.camp != null); out.camps = cm.length === 110 && new Set(cm.map((m) => m.camp)).size === 22 && cm.filter((m) => m.campLeader).length === 22 && cm.every((m) => m.fixed); }
     out.oldCount = ms.filter((m) => !m.far && !m.boss && m.camp == null).length === 90 && ms.filter((m) => !m.far && !m.boss && m.camp == null).every((m) => !["frost", "wastes", "abyss"].includes(D.biomeAt(m.homeX, m.homeY)));
     out.farBosses = ["frost", "wastes", "abyss"].every((k) => ms.some((m) => m.boss && m.bossKey === k));
-    let ok = true; for (let i = 0; i < 80; i++) { const n = D.spawnMonster(i % 2 === 0), far = ["frost", "wastes", "abyss"].includes(D.biomeAt(n.x, n.y)); if (far !== (i % 2 === 0)) ok = false; } out.spawnSplit = ok;
+    let ok = true; for (let i = 0; i < 80; i++) { const n = D.spawnMonster(i % 2 === 0), far = !!D.pocketAt(n.x, n.y) || ["frost", "wastes", "abyss"].includes(D.biomeAt(n.x, n.y)); if (far !== (i % 2 === 0)) ok = false; } out.spawnSplit = ok;
     return out;
   });
   if (Object.values(wd).some((v) => v !== true)) errs.push("world check failed: " + JSON.stringify(wd));
@@ -156,7 +157,7 @@ test('เกมรันครบเส้นทางหลักด้วย P
     return out;
   });
   if (Object.values(mp).some((v) => v !== true)) errs.push("map check failed: " + JSON.stringify(mp));
-  await pg.keyboard.press("KeyN"); await pg.evaluate(() => window.__tick());
+  await G(() => window.__rpgDebug.tp(18, 13)); await pg.keyboard.press("KeyN"); await pg.evaluate(() => window.__tick());
   await expect(pg.locator(".mp-win.open")).toHaveCount(1); await pg.locator(".mp-card").first().click(); await pg.locator(".mp-go").click({ force: true });
   expect(await G(() => window.__rpgDebug.area())).toBe("world"); await expect(pg.locator(".mp-win.open .hw-note")).not.toBeEmpty(); await pg.keyboard.press("Escape"); // ไกลจาก Map Shrine
   const as = await pg.evaluate(() => {

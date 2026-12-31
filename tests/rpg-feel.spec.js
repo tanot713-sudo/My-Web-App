@@ -14,7 +14,14 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/rpg.html?debug=1');
   await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).click();
   await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
+  // ไปทุ่งโล่งกลางแผนที่ (จุดเริ่มจริงอยู่ในหมู่บ้าน กลิ้งแล้วชนของ) แล้วรอภาพบอสแถวนั้นขึ้นครบ: ตัวขับหยุดลูปแล้วโหลดต่อไม่ได้
+  await page.waitForFunction(() => {
+    const D = /** @type {any} */ (window).__rpgDebug, s = D.scene(); D.tp(18, 13);
+    const near = D.monsters().filter((/** @type {any} */ m) => m.boss && !m.area && !m.dungeon && m.art && Math.hypot(m.x - 18, m.y - 13) < 17);
+    return !s.load.isLoading() && D.monsters().every((/** @type {any} */ m) => !m.artLoading) && near.length > 0 && near.every((/** @type {any} */ m) => m.artOn);
+  });
   await page.addScriptTag({ path: path.join(__dirname, 'fixtures', 'rpg-driver.js') });
+  await page.waitForFunction(() => /** @type {any} */ (window).T.ready);
 });
 test.afterEach(() => { expect(errors).toEqual([]); });
 
@@ -64,14 +71,15 @@ test('สกิลทุกอัน: เอฟเฟกต์+เสียง�
         T.tap(key);
         const sound = T.sounds() - s;
         T.step(); // นับเฉพาะของใหม่ที่อยู่ในจอ: จำนวนรวมลดได้เมื่อ cullWorld ถอดของนอกจอในเฟรมเดียวกัน
-        const fx = T.scene.children.list.filter((o) => !before.has(o)).length, anim = T.attacking();
+        const fx = T.scene.children.list.filter((o) => !before.has(o)).length, anim = T.attacking(), key2 = T.anim().key;
         const hit = T.FRAME + (m.hp < 1e6 ? 0 : T.until(() => m.hp < 1e6, 2000));
         T.run(4500);
-        return { sound, fx, anim, hit, dmg: 1e6 - m.hp };
+        return { sound, fx, anim, key: key2, hit, dmg: 1e6 - m.hp };
       }, { cls, key: KEYS[i] });
       expect(r.sound, id + ' เสียง').toBeGreaterThan(0);
       expect(r.fx, id + ' เอฟเฟกต์').toBeGreaterThan(0);
       expect(r.anim, id + ' ท่า').toBe(true);
+      if (cls === 'knight') expect(r.key, id + ' ท่าของตัวเอง').toContain('_atk_' + id + '_');
       expect(r.dmg, id + ' ดาเมจรวม').toBe(dmg);
       if (dmg) expect(r.hit, id + ' เวลาถึงดาเมจ').toBeLessThanOrEqual(BIG.includes(id) ? 600 : 120);
     }
@@ -288,4 +296,34 @@ test('จอสั่นปิดได้และจำค่าไว้ · �
   expect(r.windup).toBeLessThan(400);
   // เมนู Esc มีปุ่มสลับ (มีทั้งสองภาษา)
   expect(await run(page, () => { const w = /** @type {any} */ (window); return w.RpgText.T('t.shake'); })).toMatch(/\S/);
+});
+
+test('เปิดหน้าต่าง = โลกหยุดทั้งมอน ท่าที่ง้างอยู่ และเวลาต่างๆ · ปิดแล้วเดินต่อจากเดิม', async ({ page }) => {
+  const r = await run(page, () => {
+    const T = /** @type {any} */ (window).T, D = T.D, out = {};
+    const wins = {
+      panel: [() => D.panels.shop(), () => D.panels.close()],
+      talk: [() => D.talk('npc_villager'), () => D.panels.close()],
+      bag: [() => T.scene.game.canvas.ownerDocument.querySelector('.rpg-open').click(), () => document.querySelector('.hw.open [data-k="close"]').click()],
+    };
+    for (const [k, [open, close]] of Object.entries(wins)) {
+      T.reset(); const m = T.target(0.7, 0), c = D.chars(); m.stunUntil = 0; m.nextAtk = 0;
+      T.until(() => m.atkUntil > T.now(), 300); // มอนเริ่มง้างแล้ว ดาเมจจะออกใน 260 ms
+      m.ail = { ignite: { until: T.now() + 3000, next: T.now() + 500, dps: 7 } };
+      const pail = D.pAil(); pail.ignite = { until: T.now() + 3000, next: T.now() + 500, dps: 7 };
+      open(); T.step();
+      const s0 = [c.hp, m.hp, m.x, m.y, m.atkUntil - T.now(), (pail.ignite || { until: 0 }).until - T.now()].map(Math.round), at = D.me().join();
+      T.down('D'); T.tap('SPACE'); T.tap('SHIFT'); T.run(8000); T.up('D');
+      const s1 = [c.hp, m.hp, m.x, m.y, m.atkUntil - T.now(), (pail.ignite || { until: 0 }).until - T.now()].map(Math.round);
+      const still = D.me().join() === at; close(); const hp = c.hp, back = T.until(() => c.hp < hp, 1500); T.run(700);
+      out[k] = { s0, s1, still, back, burn: m.hp < 1e6 };
+    }
+    return out;
+  });
+  for (const [k, w] of Object.entries(r)) {
+    expect(w.s1, k + ' ค่าทุกอย่างต้องนิ่ง').toEqual(w.s0);
+    expect(w.still, k + ' ตัวเราไม่เดิน').toBe(true);
+    expect(w.back, k + ' ปิดแล้วมอนที่ง้างไว้ตีต่อ').toBeLessThanOrEqual(600);
+    expect(w.burn, k + ' ไฟลุกเดินต่อ').toBe(true);
+  }
 });

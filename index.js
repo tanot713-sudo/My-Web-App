@@ -6,7 +6,7 @@
    ตรรกะประกอบ/จัดเรียง/สรุปอยู่ใน home-calc.js (ห้ามมีสูตรของตัวเองที่นี่) · อ่านผ่าน TanotData.read / readIdb แล้ววาดใหม่เมื่อข้อมูลเปลี่ยน
    คีย์ที่อ่าน (รูปแบบต้องตรงกับหน้าเจ้าของข้อมูล — ดูหัว home-calc.js สำหรับคีย์ของหน้านี้เอง tanot:nav:last | tanot:home:layout | tanot:home:cache):
      budget:records|budgets|categories · การ์ดทบทวน/XP/วันติดต่อกันผ่าน learn-core.js (lang-practice:srs, lbe:*:srs, tanot-barprep/notes, tanot:law:cards, tanot:books:cards, tanot:learn:*)
-     ความคืบหน้าวิชา: lang-practice:progress, lbe:business|engineering:completed, tanot:barprep:lessonread, tanot:music|sports|cooking:progress
+     ความคืบหน้าวิชา: lang-practice:progress, lbe:business|engineering:completed, tanot:barprep:lessonread, tanot:sports|cooking:progress, tanot:music:play (ด่านที่ผ่าน)
      สินทรัพย์ลงทุน: tanot:invest:thstock|globalstock|btc|gold|thaifund|spfund|govbond|gsblottery|baaclottery + nav + แคชราคา (ชื่อคีย์/สูตรใน invest-calc.js) + tanot:invest:networth + tanot:invest:hub:watch:thai|global
      tanot:insurance:policies (insurance-calc.js) · tanot:receipts:items (receipts-calc.js) · tanot:car:vehicles|services (car-calc.js) · tanot:appts:items (appt-calc.js — นัดวันนี้/พรุ่งนี้ + ลงทะเบียนเตือน scope appts ชุดเต็ม)
      tanot:mnt:assets|plans|settings + IndexedDB tanot-mnt-<ปีนี้>/insp, tanot-mnt-<ปีก่อน>/insp, tanot-mnt/wo|woev (mnt-calc.js)
@@ -24,7 +24,7 @@
       hTodo: 'ต้องทำวันนี้', todoNone: 'ไม่มีเรื่องค้าง', todoUnit: 'เรื่อง', findErr: 'เลยกำหนด/เกินงบ {n}', findWarn: 'ถึงเวลา/ใกล้ถึง {n}', findInfo: 'ไม่เร่ง {n}', todoAll: 'ดูทั้งหมด ({n})', todoLess: 'แสดงน้อยลง',
       hSpend: 'เงินเดือนนี้', lBudget: 'รายรับรายจ่าย', income: 'รายรับ', expense: 'รายจ่าย', balance: 'คงเหลือ', emptySpend: 'ยังไม่มีรายการเดือนนี้', openBudget: 'เปิดรายรับรายจ่าย',
       unknownCat: 'ไม่ทราบหมวดหมู่', budgetTotal: 'งบรวม', usedPct: 'ใช้ไป {pct}% ของงบ', budgetOf: '{spent} / {budget}', shareOf: '{pct}% ของรายจ่าย',
-      hStock: 'พอร์ตลงทุน', lInvest: 'การลงทุน', emptyInvest: 'ยังไม่มีสินทรัพย์ลงทุน', openInvest: 'เปิดหน้าการลงทุน', changeToday: 'วันนี้', change30: '30 วัน',
+      hStock: 'พอร์ตลงทุน', lInvest: 'การลงทุน', emptyInvest: 'ยังไม่มีสินทรัพย์ลงทุน', openInvest: 'เปิดหน้าการลงทุน', changeToday: 'วันนี้', changeLast: 'รอบล่าสุด', change30: '30 วัน',
       noFx: 'ไม่รวมสินทรัพย์ USD (ยังไม่มีอัตราแลกเปลี่ยน)', priceAt: 'ราคา ณ {d}', sparkAria: 'มูลค่าพอร์ต 30 วันล่าสุด', noQuote: '—', watchAria: 'รายการติดตาม',
       hLearn: 'เรียนต่อ', lLearn: 'การศึกษา', streak: 'ติดต่อกัน', days: 'วัน', week7: '7 วันล่าสุด', xpToday: 'XP วันนี้', cardsDue: 'การ์ดถึงรอบ',
       'dot.done': 'ฝึกแล้ว', 'dot.rest': 'วันพัก', 'dot.miss': 'ขาด', 'dot.today': 'วันนี้ยังไม่ฝึก',
@@ -57,7 +57,7 @@
       hTodo: 'To do today', todoNone: 'Nothing pending', todoUnit: 'items', findErr: 'Overdue/over budget {n}', findWarn: 'Due now/soon {n}', findInfo: 'Can wait {n}', todoAll: 'View all ({n})', todoLess: 'Show less',
       hSpend: "This month's money", lBudget: 'Income & expenses', income: 'Income', expense: 'Expenses', balance: 'Balance', emptySpend: 'No entries this month', openBudget: 'Open income & expenses',
       unknownCat: 'Unknown category', budgetTotal: 'Total budget', usedPct: '{pct}% of budget used', budgetOf: '{spent} / {budget}', shareOf: '{pct}% of spending',
-      hStock: 'Investment portfolio', lInvest: 'Investing', emptyInvest: 'No investment assets yet', openInvest: 'Open investing', changeToday: 'Today', change30: '30 days',
+      hStock: 'Investment portfolio', lInvest: 'Investing', emptyInvest: 'No investment assets yet', openInvest: 'Open investing', changeToday: 'Today', changeLast: 'Latest session', change30: '30 days',
       noFx: 'USD assets excluded (no exchange rate yet)', priceAt: 'Price as of {d}', sparkAria: 'Portfolio value, last 30 days', noQuote: '—', watchAria: 'Watchlist',
       hLearn: 'Keep learning', lLearn: 'Education', streak: 'Streak', days: 'days', week7: 'Last 7 days', xpToday: 'XP today', cardsDue: 'Cards due',
       'dot.done': 'Practised', 'dot.rest': 'Rest day', 'dot.miss': 'Missed', 'dot.today': 'Not practised yet today',
@@ -213,11 +213,11 @@
     var cutoff = IC.thaiDate(now - 30 * 86400000), base = null;
     (isArr(hist) ? hist : []).forEach(function (r) { if (r && typeof r.d === 'string' && r.d <= cutoff && isFinite(r.v) && r.v > 0 && (!base || r.d > base.d)) base = r; });
     var change = base && nw.n > 0 ? (nw.total / base.v - 1) * 100 : null;
-    var dc = HM.dayChange(isArr(hist) ? hist : [], today, nw.total);
+    var dc = IC.dayBook(data, prices, nw, now); // ตัวเดียวกับปกสมุดลงทุน (invest.html)
 
     var html = '<div class="home-big" data-i="total">฿' + num(nw.total, 0) + '</div>';
     var sub = [];
-    if (dc) sub.push('<span data-i="today">' + esc(T('changeToday')) + ' ' + plHtml(dc.delta) + ' (' + pctHtml(dc.pct, '', 2) + ')</span>');
+    if (dc.n) sub.push('<span data-i="today">' + esc(dc.when === 'today' ? T('changeToday') : dc.when === 'mixed' ? T('changeLast') : dstr(new Date(dc.when + 'T12:00:00'), { day: 'numeric', month: 'short' })) + ' ' + plHtml(dc.pl) + ' (' + pctHtml(dc.pct, '', 2) + ')</span>');
     if (nw.cost > 0) sub.push('<span data-i="pl">P/L ' + plHtml(nw.pl) + ' (' + pctHtml(nw.plPct, '', 2) + ')</span>');
     if (change != null) sub.push('<span data-i="change">' + esc(T('change30')) + ' ' + pctHtml(change) + '</span>');
     if (sub.length) html += '<div class="sub">' + sub.join(' · ') + '</div>';
@@ -234,6 +234,7 @@
   }
 
   /* ── เรียนต่อ ── */
+  function musicDone() { var p = rd('tanot:music:play', {}) || {}, o = {}; Object.keys(p).forEach(function (k) { if (p[k] && p[k].pass === true) o[k] = true; }); return o; } // ด่านที่ผ่านในเกมดนตรี
   var STUDY_SRC = ['lang', 'law', 'eng', 'biz', 'music', 'sports', 'cooking'];
   var studyCounts = null;     // การ์ดถึงรอบ (ต้องรอ IndexedDB ของกฎหมาย) — renderAll เติมให้
   var totalsLoading = {};
@@ -270,7 +271,7 @@
     });
     var law = HM.lawRow(rd('tanot:barprep:lessonread', {}));
     if (law) rows.push(law);
-    ['music', 'sports', 'cooking'].forEach(function (src) { var r = HM.hobbyRow(src, rd('tanot:' + src + ':progress', {})); if (r) rows.push(r); });
+    ['music', 'sports', 'cooking'].forEach(function (src) { var r = HM.hobbyRow(src, src === 'music' ? musicDone() : rd('tanot:' + src + ':progress', {})); if (r) rows.push(r); });
     // วิชาที่เปิดไว้/มี XP แต่ยังไม่มีความคืบหน้าให้แสดง → แถวเท่าที่มี (XP + เปิดล่าสุด) ลิงก์ไปหน้านั้น
     STUDY_SRC.forEach(function (src) {
       if (rows.some(function (r) { return r.src === src; })) return;
@@ -516,7 +517,7 @@
   /* ── ไม่อยู่บนหน้าแรก + จัดหน้าแรก ── */
   var BOX_EL = { todo: 'boxTodo', money: 'boxMoney', invest: 'boxInvest', learn: 'boxLearn', health: 'boxHealth', meals: 'boxMeals' };
   var BOX_HREF = { money: 'budget.html', invest: 'invest.html', learn: 'area.html?a=edu', health: 'health.html', meals: 'cooking.html' };
-  var MORE = [['ins', 'insurance.html'], ['car', 'car.html'], ['war', 'receipts.html'], ['mnt', 'maintenance.html'], ['files', 'area.html?a=work']];
+  var MORE = [['ins', 'insurance.html'], ['car', 'car.html'], ['war', 'receipts.html'], ['mnt', 'maintenance.html'], ['files', 'apps.html']];
   function layout() { return HM.cleanLayout(lsGet(LAYOUT_KEY)); }
   function saveLayout(l) { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(l)); } catch (e) {} applyLayout(); renderMore(); }
   function applyLayout() {

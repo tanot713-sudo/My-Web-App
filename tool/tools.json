@@ -17,6 +17,7 @@
       "modules": [
         "routing.py",
         "generate_v5.py",
+        "summary.py",
         "tool_run.py"
       ],
       "assets": [
@@ -27,6 +28,7 @@
       "inputHint": "ต้องมีชีต PROJECT, EQUIPMENT, PM_PLAN, TOOLS_SPARE, PM_ACTIVITY, ROUTE, SHIFT, PARAM",
       "outputHint": "ไฟล์ประมาณราคา 16 ชีต (มีภาพเส้นทางฝังในไฟล์) + ภาพ SVG แยก",
       "hasCheck": true,
+      "dashboard": true,
       "notes": [
         "ชีต PROJECT — ต้องกรอกจำนวนคน เงินเดือน ค่าโทรศัพท์ ค่าใช้จ่ายโครงการ และสำนักงาน (hq_name, hq_lat, hq_lng) ให้ครบ",
         "ชีต PROJECT — จำนวนคนแต่ละตำแหน่ง ต้องแบ่งตามสัดส่วนของสายนั้น ไม่ใช่ตัวเลขรวมทุกสาย",

@@ -83,6 +83,9 @@ jobs:
           cache-dependency-path: tests/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # est-cost.spec.js รัน Python จริงของ tool/est-cost แล้วเทียบตัวเลขกับ Excel
+      - name: Install Python packages for est-cost
+        run: pip install --break-system-packages openpyxl==3.1.5 Pillow
       - name: functional ${{ matrix.shard }}/4
         run: npx playwright test --shard=${{ matrix.shard }}/4 '^(?!.*(visual|-audit|word-pro)\.spec).*\.spec\.js$'
       - name: Upload Playwright report

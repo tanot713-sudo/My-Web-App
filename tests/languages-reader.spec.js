@@ -180,8 +180,8 @@ async function openReader(page, { ai = 'ok', pack = true, lang = 'th', draft = n
     return route.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: ' + JSON.stringify({ t: reply }) + '\n\ndata: {"done":true}\n\n' });
   });
   await page.goto('/languages.html#lang-en');
-  await page.click('[data-k="tab-listen"]');
-  await page.click('[data-k="lsub-reader"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-listen"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="lsub-reader"]');
   return { errors, reqs, chats };
 }
 const lsGet = (page, k) => page.evaluate((key) => localStorage.getItem(key), k);
@@ -296,8 +296,8 @@ test.describe('หน้า: อ่านจากข้อความ', () => 
     expect(await lsGet(page, 'tanot:media:log')).toBeNull();
     expect((await lsGet(page, 'tanot-sync:dirty')) || '').not.toContain('reader');
     await page.reload();
-    await page.click('[data-k="tab-listen"]');
-    await page.click('[data-k="lsub-reader"]');
+    await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-listen"]');
+    await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="lsub-reader"]');
     await expect(page.locator('[data-k="rd-text"]')).toContainText('The dog runs quickly.');   // มีร่าง = เปิดมาที่หน้าอ่านเลย
     await page.click('[data-k="rd-edit"]');
     await expect(page.locator('[data-k="rd-input"]')).toHaveValue(/^The dog runs quickly\./);

@@ -1,0 +1,42 @@
+{
+ "stockTh": {
+  "key": "tanot:invest:thstock",
+  "raw": "[{\"sym\":\"SCB\",\"shares\":100,\"cost\":110.5,\"ts\":1791003600000}]"
+ },
+ "stockUs": {
+  "key": "tanot:invest:globalstock",
+  "raw": "[{\"sym\":\"BRK-B\",\"shares\":0.5,\"cost\":412.35,\"ts\":1791003600000}]"
+ },
+ "crypto": {
+  "key": "tanot:invest:btc",
+  "raw": "[{\"qty\":0.0215,\"cost\":70000.5,\"ts\":1791003600000}]"
+ },
+ "goldBar": {
+  "key": "tanot:invest:gold",
+  "raw": "[{\"type\":\"bar\",\"unit\":\"baht\",\"amt\":10000,\"price\":42050,\"weight\":0.23781212841854935,\"ts\":1791003600000}]"
+ },
+ "goldGram": {
+  "key": "tanot:invest:gold",
+  "raw": "[{\"type\":\"jewelry\",\"unit\":\"gram\",\"amt\":10000,\"price\":2500.75,\"weight\":3.9988003598920323,\"ts\":1791003600000}]"
+ },
+ "fundTh": {
+  "key": "tanot:invest:thaifund",
+  "raw": "[{\"fund\":\"SCB-RMF\",\"cat\":\"rmf\",\"amt\":10000,\"nav\":12.3456,\"units\":810.0051840331779,\"ts\":1791003600000}]"
+ },
+ "fundGlobal": {
+  "key": "tanot:invest:spfund",
+  "raw": "[{\"cls\":\"ปันผล\",\"amt\":3000,\"nav\":15.5,\"units\":193.5483870967742,\"ts\":1791003600000}]"
+ },
+ "bond": {
+  "key": "tanot:invest:govbond",
+  "raw": "[{\"name\":\"ออมทดสอบ\",\"purchDate\":\"2026-09-15\",\"maturity\":\"2031-09-15\",\"face\":50000,\"coupon\":2.75,\"freq\":4,\"ts\":1791003600000}]"
+ },
+ "gsb": {
+  "key": "tanot:invest:gsblottery",
+  "raw": "[{\"name\":\"สลากทดสอบ\",\"purchDate\":\"2026-09-20\",\"maturity\":\"2028-09-20\",\"unitPrice\":20,\"units\":500,\"drawFreq\":\"1,16\",\"evPerDraw\":0.0123,\"results\":{},\"ts\":1791003600000}]"
+ },
+ "baac": {
+  "key": "tanot:invest:baaclottery",
+  "raw": "[{\"name\":\"สลากเกษตร\",\"purchDate\":\"2026-09-20\",\"maturity\":\"2029-09-20\",\"unitPrice\":100,\"units\":10,\"drawFreq\":\"16\",\"evPerDraw\":0,\"results\":{},\"ts\":1791003600000}]"
+ }
+}

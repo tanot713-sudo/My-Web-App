@@ -28,7 +28,7 @@
     'lang-ar': 'ar', 'lang-es': 'es', 'lang-pt': 'pt', 'lang-ru': 'ru'
   };
   var SEGMENTED = { ja: 1, zh: 1, yue: 1, km: 1, lo: 1, my: 1 };
-  var MAX_ROWS = 5000;        // เพดานแถวต่อชนิดที่ยอมรับจากไฟล์ (ตัวสร้างทำ ≤ 3,000)
+  var MAX_ROWS = 20000;       // เพดานแถวต่อชนิดที่ยอมรับจากไฟล์ (ตัวสร้างทำ ≤ 3,000 · อังกฤษรุ่น 3 ≤ ~11,000)
   var AI_BATCH = 20;          // ส่งแปลไทยทีละไม่เกิน 20 รายการ
   var TH_CACHE_MAX = 6000;    // tanot:lang:th เก็บได้ไม่เกินเท่านี้ (เกิน = ตัดรายการเก่าสุด)
 
@@ -65,6 +65,16 @@
     return out;
   }
 
+  // คำย่อ → คำที่ยึด (don't → do) · ต้องตรงกับ contractionBase ใน tools/lang-data/lib.js
+  var CONTRACTIONS = { "can't": 'can', "won't": 'will', "shan't": 'shall', "let's": 'let' };
+  function contractionBase(tok) {
+    if (Object.prototype.hasOwnProperty.call(CONTRACTIONS, tok)) return CONTRACTIONS[tok];
+    var m = /^(.+)n't$/.exec(tok) || /^(.+)'(?:s|re|ve|ll|d|m)$/.exec(tok);
+    return m ? m[1] : '';
+  }
+  // รูปผันในชุดรุ่น 3 → คำหลัก (went → go) · ไม่ใช่รูปผัน = คำเดิม
+  function lemmaOf(prep, tok) { return (prep && prep.lemma && prep.lemma[tok]) || tok; }
+
   // ชื่อไฟล์จาก index.json ใช้ได้เฉพาะรูป <lang>-<hash>.json(.gz) (กันข้อมูลชี้ไปที่อื่น)
   function packFile(index, langId) {
     var p = index && index.packs && Object.prototype.hasOwnProperty.call(index.packs, langId) ? index.packs[langId] : null;
@@ -83,11 +93,13 @@
   function str(v, max) { return typeof v === 'string' ? v.trim().slice(0, max) : ''; }
 
   /* ไฟล์ดิบ → ชุดที่ตรวจแล้ว: words/sents เรียงตายตัว (คำตามอันดับ, ประโยคตาม id) ไม่ขึ้นกับลำดับในไฟล์
+     รุ่น 3: คำมี lv ของตัวเอง · ts 'w' = คำแปลจาก Wiktionary (ไม่มี = AI แปลตอนสร้างชุด) · h = คำเก่าที่ไม่สอนแล้ว ·
+     f = ["go went gone going"] คำหลัก + รูปผัน → prep.hidden (ไม่ถูกเลือกเป็นคำใหม่ แต่การ์ดเก่ายังเปิดและทวนได้) + prep.lemma
      คืน null เมื่อไฟล์ไม่ใช่ชุดของภาษานี้ */
   function prepare(pack, langId) {
-    if (!pack || typeof pack !== 'object' || (pack.v !== 1 && pack.v !== 2) || pack.lang !== langId) return null;
+    if (!pack || typeof pack !== 'object' || (pack.v !== 1 && pack.v !== 2 && pack.v !== 3) || pack.lang !== langId) return null;
     var code = LANG_CODE[langId] || '';
-    var words = [], rank = {}, seen = {}, i;
+    var v3 = pack.v === 3, words = [], hidden = [], lemma = Object.create(null), rank = {}, seen = {}, i;
     var w = Array.isArray(pack.w) ? pack.w.slice(0, MAX_ROWS) : [];
     for (i = 0; i < w.length; i++) {
       var x = w[i];
@@ -95,11 +107,32 @@
       var id = norm(x.id);
       if (!id || id.length > 64 || !ID_RE.test(id) || Object.prototype.hasOwnProperty.call(seen, id)) continue;
       seen[id] = 1;
-      words.push({ kind: 'w', id: id, key: cardKey(langId, 'w', id), r: x.r, lv: levelOf(x.r), t: id, th: str(x.th, 200), ipa: str(x.ipa, 80), en: str(x.g, 200) });
+      var it = { kind: 'w', id: id, key: cardKey(langId, 'w', id), r: x.r, lv: levelOf(x.r), t: id, th: str(x.th, 200), ipa: str(x.ipa, 80), en: str(x.g, 200) };
+      if (v3 && x.lv >= 1 && x.lv <= 6 && Math.floor(x.lv) === x.lv) it.lv = x.lv;
+      if (v3 && it.th && !x.h && x.ts !== 'w') it.ts = 'ai';
+      (v3 && x.h ? hidden : words).push(it);
+    }
+    if (v3) {
+      var head = {};
+      words.forEach(function (x) { head[x.id] = x; });
+      (Array.isArray(pack.f) ? pack.f.slice(0, MAX_ROWS) : []).forEach(function (line) {
+        var fs = str(line, 2000).split(' '), h = Object.prototype.hasOwnProperty.call(head, fs[0]) ? head[fs[0]] : null;
+        if (!h) return;
+        fs.slice(1).forEach(function (f) {
+          if (f.length > 64 || !ID_RE.test(f) || Object.prototype.hasOwnProperty.call(seen, f)) return;
+          seen[f] = 1;
+          lemma[f] = h.id;
+          (h.forms = h.forms || []).push(f);
+          var y = { kind: 'w', id: f, key: cardKey(langId, 'w', f), r: h.r, lv: h.lv, t: f, th: h.th, ipa: '', en: h.en, of: h.id };
+          if (h.ts) y.ts = h.ts;
+          hidden.push(y);
+        });
+      });
     }
     words.sort(function (a, b) { return a.r - b.r || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
-    for (i = 0; i < words.length; i++) if (!Object.prototype.hasOwnProperty.call(rank, words[i].id)) rank[words[i].id] = words[i].r;
-    var sents = [], sseen = {}, byWord = {};
+    for (i = 0; i < words.length; i++) if (!Object.prototype.hasOwnProperty.call(rank, words[i].id)) rank[words[i].id] = words[i].lv;
+    hidden.forEach(function (x) { if (!Object.prototype.hasOwnProperty.call(rank, x.id)) rank[x.id] = x.lv; });
+    var sents = [], hiddenSents = [], sseen = {}, byWord = {};
     var s = Array.isArray(pack.s) ? pack.s.slice(0, MAX_ROWS) : [];
     for (i = 0; i < s.length; i++) {
       var y = s[i];
@@ -107,9 +140,12 @@
       var t = str(y.t, 300);
       if (!t) continue;
       var toks = tokenize(t, code), lv = 0;
-      for (var j = 0; j < toks.length; j++) if (Object.prototype.hasOwnProperty.call(rank, toks[j])) lv = Math.max(lv, levelOf(rank[toks[j]]));
+      for (var j = 0; j < toks.length; j++) {
+        var known = Object.prototype.hasOwnProperty.call(rank, toks[j]) ? toks[j] : v3 ? contractionBase(toks[j]) : '';
+        if (known && Object.prototype.hasOwnProperty.call(rank, known)) lv = Math.max(lv, rank[known]);
+      }
       sseen[y.id] = 1;
-      sents.push({ kind: 's', id: String(y.id), key: cardKey(langId, 's', y.id), n: y.id, lv: lv || 6, t: t, th: str(y.th, 300), en: str(y.en, 300), au: y.au ? 1 : 0, toks: toks });
+      (v3 && y.h ? hiddenSents : sents).push({ kind: 's', id: String(y.id), key: cardKey(langId, 's', y.id), n: y.id, lv: lv || 6, t: t, th: str(y.th, 300), en: str(y.en, 300), au: y.au ? 1 : 0, toks: toks });
     }
     sents.sort(function (a, b) { return a.n - b.n; });
     sents.forEach(function (x, k) {
@@ -118,11 +154,13 @@
         if (u[tk]) return;
         u[tk] = 1;
         (byWord[tk] = byWord[tk] || []).push(k);
+        var h = lemma[tk];
+        if (h && !u[h] && x.toks.indexOf(h) < 0) { u[h] = 1; (byWord[h] = byWord[h] || []).push(k); }
       });
     });
     var levels = [0, 0, 0, 0, 0, 0, 0];
     words.forEach(function (x) { levels[x.lv]++; });
-    return { langId: langId, code: code, words: words, sents: sents, byWord: byWord, levels: levels };
+    return { langId: langId, code: code, words: words, hidden: hidden, lemma: lemma, spans: v3 ? levels.slice() : null, sents: sents, hiddenSents: hiddenSents, byWord: byWord, levels: levels };
   }
 
   function listOf(prep, kind) { return !prep ? [] : kind === 's' ? prep.sents : prep.words; }
@@ -144,6 +182,8 @@
   function dueItems(prep, srs, opts) {
     opts = opts || {};
     var now = opts.now == null ? Date.now() : opts.now, out = [], list = listOf(prep, opts.kind || 'w');
+    var old = prep && (opts.kind === 's' ? prep.hiddenSents : prep.hidden);
+    if (old) list = list.concat(old);
     for (var i = 0; i < list.length; i++) {
       var r = srs && srs[list[i].key];
       if (r && typeof r === 'object' && Number(r.dueAt) <= now) out.push([Number(r.dueAt), list[i]]);
@@ -160,11 +200,12 @@
     return due.concat(pickNew(prep, srs, { kind: opts.kind, level: opts.level, n: n - due.length }));
   }
 
-  // ประโยคที่มีคำนี้ (สั้นก่อน แล้วตาม id)
+  // ประโยคที่มีคำนี้: ชุดรุ่น 3 = มีคำแปลไทยก่อน แล้วรูปที่ตรงคำก่อนรูปผัน · จากนั้นสั้นก่อน แล้วตาม id
   function sentencesFor(prep, wordId, n) {
-    var idx = (prep && prep.byWord[norm(wordId)]) || [];
+    var id = norm(wordId), idx = (prep && prep.byWord[id]) || [], v3 = !!(prep && prep.spans);
+    var cost = function (x) { return v3 ? (x.th ? 0 : 2) + (x.toks.indexOf(id) >= 0 ? 0 : 1) : 0; };
     var list = idx.map(function (k) { return prep.sents[k]; });
-    list.sort(function (a, b) { return a.toks.length - b.toks.length || a.n - b.n; });
+    list.sort(function (a, b) { return cost(a) - cost(b) || a.toks.length - b.toks.length || a.n - b.n; });
     return list.slice(0, n == null ? 3 : n);
   }
 
@@ -176,9 +217,9 @@
   }
 
   function thMap(thCache) { return thCache && thCache.m && typeof thCache.m === 'object' ? thCache.m : {}; }
-  // คำแปลที่จะแสดง: ไทยในไฟล์ → ไทยจาก AI (src 'ai') → อังกฤษ (src 'en') → ว่าง
+  // คำแปลที่จะแสดง: ไทยในไฟล์ (src 'pack' · AI แปลตอนสร้างชุด = 'ai') → ไทยจาก AI (src 'ai') → อังกฤษ (src 'en') → ว่าง
   function thaiOf(it, thCache) {
-    if (it.th) return { text: it.th, src: 'pack' };
+    if (it.th) return { text: it.th, src: it.ts === 'ai' ? 'ai' : 'pack' };
     var m = thMap(thCache);
     if (typeof m[it.key] === 'string' && m[it.key]) return { text: m[it.key], src: 'ai' };
     if (it.en) return { text: it.en, src: 'en' };
@@ -827,30 +868,32 @@
   }
 
   function wordById(prep, id) {
-    var ws = prep.words;
+    var ws = prep.words.concat(prep.hidden || []);
     for (var i = 0; i < ws.length; i++) if (ws[i].id === id) return ws[i];
     return null;
   }
 
-  // เติมคำ: ซ่อนคำ wordId ในประโยค + ตัวเลือก (คำจริง + ตัวหลอกระดับใกล้ ≤ 3) — null เมื่อคำไม่อยู่ในประโยคหรือไม่มีตัวหลอกเลย
+  // เติมคำ: ซ่อนคำ wordId (หรือรูปผันของคำนั้นที่อยู่ในประโยค) ในประโยค + ตัวเลือก (คำจริง + ตัวหลอกระดับใกล้ ≤ 3) — null เมื่อคำไม่อยู่ในประโยคหรือไม่มีตัวหลอกเลย
   function cloze(prep, sent, wordId, seed) {
     if (!prep || !sent) return null;
     var id = norm(wordId), text = String(sent.t).normalize('NFC');
     var sp = spans(text, prep.code), hit = null, i;
     for (i = 0; i < sp.length; i++) if (sp[i].tok === id) { hit = sp[i]; break; }
+    for (i = 0; !hit && i < sp.length; i++) if (lemmaOf(prep, sp[i].tok) === id) hit = sp[i];
     if (!hit) return null;
+    var shown = hit.tok;
     var target = wordById(prep, id), lv = target ? target.lv : 3;
     var inSent = {};
-    sp.forEach(function (x) { inSent[x.tok] = 1; });
+    sp.forEach(function (x) { inSent[x.tok] = 1; inSent[lemmaOf(prep, x.tok)] = 1; });
     var cands = prep.words.filter(function (w) { return !inSent[w.id] && w.id !== id; });
     var tier = function (w) { var d = Math.abs(w.lv - lv); return d <= 1 ? 0 : d; };
     var pick = shuffle(cands, seed).map(function (w, k) { return [tier(w), k, w]; })
       .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).slice(0, GAME_DISTRACTORS).map(function (e) { return e[2].t; });
     if (!pick.length) return null;
-    var options = shuffle([id].concat(pick), Number(seed) + 1);
+    var options = shuffle([shown].concat(pick), Number(seed) + 1);
     return {
       sent: sent, before: text.slice(0, hit.start), answer: text.slice(hit.start, hit.end), after: text.slice(hit.end),
-      options: options, correct: options.indexOf(id), id: id
+      options: options, correct: options.indexOf(shown), id: id
     };
   }
 
@@ -1002,14 +1045,16 @@
       var idx = WORD_INDEX && WORD_INDEX.get(prep);
       if (idx) return idx;
       idx = {};
+      (prep.hidden || []).forEach(function (w) { if (!w.of) idx[w.id] = w; });
       prep.words.forEach(function (w) { idx[w.id] = w; });
       if (WORD_INDEX) WORD_INDEX.set(prep, idx);
       return idx;
     }
     function find(prep, tok) {
       if (!prep || !prep.words) return null;
-      var w = wordIndex(prep)[tok];
-      return w && Object.prototype.hasOwnProperty.call(wordIndex(prep), tok) ? w : null;
+      var idx = wordIndex(prep), has = Object.prototype.hasOwnProperty, id = lemmaOf(prep, tok);
+      if (!has.call(idx, id) && prep.spans) id = lemmaOf(prep, contractionBase(tok));
+      return has.call(idx, id) ? idx[id] : null;
     }
 
     // สถานะของคำ: 'card' มีการ์ดแล้ว (::u:: หรือ ::w::) · 'hard' ใน pack แต่ระดับสูงกว่าที่ผู้ใช้เลือก · 'unknown' ไม่อยู่ใน pack
@@ -1023,6 +1068,7 @@
       if (!ctx.prep) return '';
       var w = find(ctx.prep, tok);
       if (!w) return 'unknown';
+      if (srs && typeof srs === 'object' && Object.prototype.hasOwnProperty.call(srs, w.key)) return 'card';
       return ctx.level && w.lv > ctx.level ? 'hard' : '';
     }
 
@@ -1095,7 +1141,9 @@
     var RP_LEVELS = ['A1', 'A2', 'B1', 'B2'];   // ระดับของฉากสวมบทบาท (L5) มี 4 ขั้น
 
     function isLang(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(LANG_CODE, id); }
-    function bandSpan(lv) {                      // จำนวนอันดับคำของแถบ (ตาม LEVEL_BANDS) — แถบ 6 ไม่มีขอบบน = ไม่ประมาณ
+    // จำนวนคำของแถบ: ชุดรุ่น 3 = จำนวนคำจริงของระดับ (spans) · อื่นๆ ตาม LEVEL_BANDS — แถบ 6 ไม่มีขอบบน = ไม่ประมาณ
+    function bandSpan(lv, spans) {
+      if (spans) return spans[lv] || 0;
       var i = lv - 1;
       if (i < 0 || i >= LEVEL_BANDS.length) return 0;
       return LEVEL_BANDS[i][0] - (i ? LEVEL_BANDS[i - 1][0] : 0);
@@ -1129,7 +1177,7 @@
     }
 
     // answers [{lv, know}] · checks [{ok}] → {lv, name, words, ratios, capped, reliable} หรือ null (ไม่มีคำตอบที่ใช้ได้)
-    function estimate(answers, checks) {
+    function estimate(answers, checks, spans) {
       var tot = {}, yes = {}, any = false;
       (Array.isArray(answers) ? answers : []).forEach(function (a) {
         if (!a || typeof a.know !== 'boolean' || !(a.lv >= 1 && a.lv <= 6) || Math.floor(a.lv) !== a.lv) return;
@@ -1140,7 +1188,7 @@
       for (lvl = 1; lvl <= 6; lvl++) {
         if (!tot[lvl]) continue;
         ratios[lvl] = yes[lvl] / tot[lvl]; top = lvl;
-        words += ratios[lvl] * bandSpan(lvl);
+        words += ratios[lvl] * bandSpan(lvl, spans);
         if (!lv && ratios[lvl] < KNOW_AT) lv = lvl;
       }
       var capped = !lv;
@@ -1368,8 +1416,16 @@
     ];
     var PHOTO = {};
     PHOTOS.forEach(function (x) { PHOTO[x.id] = x; });
-    function known(id) { return typeof id === 'string' && (has(ORDER, id) || has(PHOTO, id)); }
-    function promptOf(id) { return has(PHOTO, id) ? PHOTO[id].prompt : known(id) ? id.replace(/-/g, ' ') : ''; }
+    // ภาพหัวฉากงาน (id = id ฉากสวมบทบาท) — เข้ามาทางนำเข้า zip เท่านั้น ไม่มี prompt/ไม่อยู่ในคิวสร้าง
+    var WORK = ['workmeeting', 'workrepair', 'workhandover', 'workpermit', 'workreport', 'workquote', 'workcontract', 'workpresent', 'workpresales', 'workinterview'];
+    var WORKS = WORK.map(function (id) { return { id: id }; });
+    function known(id) { return typeof id === 'string' && (has(ORDER, id) || has(PHOTO, id) || WORK.indexOf(id) >= 0); }
+    function promptOf(id) { return has(PHOTO, id) ? PHOTO[id].prompt : has(ORDER, id) ? id.replace(/-/g, ' ') : ''; }
+    // ชื่อไฟล์ใน zip → id ('' = ไม่รับ) · vocab/<concept>.webp, roleplay/<ฉากงาน>.webp
+    function zipId(name) {
+      var m = /(?:^|\/)(vocab|roleplay)\/([a-z][a-z0-9-]{1,39})\.webp$/.exec(String(name));
+      return m && (m[1] === 'vocab' ? has(ORDER, m[2]) : WORK.indexOf(m[2]) >= 0) ? m[2] : '';
+    }
     // preset ที่ใช้สร้างภาพของ id นี้ (ฝั่งเซิร์ฟเวอร์ตรวจ prompt ตาม preset เอง)
     function presetOf(id) { return has(PHOTO, id) ? 'scene' : 'vocab'; }
     function photoId(svg) { return typeof svg === 'string' && has(PHOTO, 's-' + svg) ? 's-' + svg : ''; }
@@ -1406,12 +1462,12 @@
     function urlOf(id) { return typeof id === 'string' && ID_RE.test(id) ? '/api/files?id=' + id + '&lp=1' : ''; }
     function okId(map, concept) { var e = map && has(map, concept) ? map[concept] : null; return e && e.status === 'ok' && e.id ? e.id : ''; }
 
-    // L9b ฉากสวมบทบาท 8 ฉากเดิม → concept (ฉากงาน work* ไม่มีภาพ) · preset vocab = วัตถุเดียว ไม่มีคน จึงใช้ของ/สถานที่แทนฉาก
+    // L9b ฉากสวมบทบาท 8 ฉากเดิม → concept (ฉากงาน work* ใช้ id ของตัวเอง) · preset vocab = วัตถุเดียว ไม่มีคน จึงใช้ของ/สถานที่แทนฉาก
     var SCENE_CONCEPT = {
       greet: 'name-tag', restaurant: 'restaurant', interview: 'briefcase', immigration: 'passport',
       housing: 'house', bank: 'bank', shopping: 'shop', hospital: 'hospital'
     };
-    function sceneConcept(sceneId) { return typeof sceneId === 'string' && has(SCENE_CONCEPT, sceneId) ? SCENE_CONCEPT[sceneId] : ''; }
+    function sceneConcept(sceneId) { return typeof sceneId === 'string' && has(SCENE_CONCEPT, sceneId) ? SCENE_CONCEPT[sceneId] : WORK.indexOf(sceneId) >= 0 ? sceneId : ''; }
     // URL ภาพหัวฉาก — เฉพาะที่ผ่านแล้ว ('' = ไม่แสดง)
     function scenePic(map, sceneId) { var c = sceneConcept(sceneId); return c ? urlOf(okId(map, c)) : ''; }
 
@@ -1426,12 +1482,12 @@
     function counts(map) {
       var c = { pending: 0, ok: 0, no: 0, todo: 0, total: CONCEPTS.length };
       CONCEPTS.forEach(function (x) { var e = map && has(map, x.id) ? map[x.id] : null; if (e) c[e.status]++; else c.todo++; });
-      PHOTOS.forEach(function (x) { if (map && has(map, x.id)) c[map[x.id].status]++; });   // ภาพข้อสอบที่มีรายการแล้วนับตามสถานะ (total/todo = คำศัพท์เท่านั้น)
+      PHOTOS.concat(WORKS).forEach(function (x) { if (map && has(map, x.id)) c[map[x.id].status]++; });   // ภาพข้อสอบที่มีรายการแล้วนับตามสถานะ (total/todo = คำศัพท์เท่านั้น)
       c.photosTodo = nextPhotos(map).length;
       return c;
     }
     function list(map, status) {
-      return PHOTOS.concat(CONCEPTS).filter(function (x) { return map && has(map, x.id) && map[x.id].status === status; })
+      return PHOTOS.concat(CONCEPTS, WORKS).filter(function (x) { return map && has(map, x.id) && map[x.id].status === status; })
         .map(function (x) { return { concept: x.id, id: map[x.id].id || '' }; });
     }
     // คำในชุดที่มีภาพที่ผ่านแล้ว · แต่ละ concept ใช้คำเดียว (คำอันดับดีสุดก่อน) → [{item, concept, id}]
@@ -1463,11 +1519,111 @@
       return { left: left, right: right, items: hit.map(function (h) { return h.item; }) };
     }
 
+    // ชื่อไทยของภาพ เรียงตรงกับ CONCEPTS — ชุดคำหลายภาษามีแต่คำแปลอังกฤษหรือนิยามยาว เกมภาพจึงใช้ชื่อของภาพ
+    var THAI = [
+      'แอปเปิล กล้วย ส้ม องุ่น สตรอว์เบอร์รี แตงโม มะม่วง มะนาวเหลือง สับปะรด ลูกแพร์ ลูกพีช มะพร้าว',
+      'มะเขือเทศ มันฝรั่ง แครอท หัวหอม กระเทียม ข้าวโพด แตงกวา เห็ด กะหล่ำปลี ฟักทอง',
+      'ข้าว ขนมปัง เส้นก๋วยเตี๋ยว ไข่ นม ชีส เนย ปลา ไก่ เนื้อหมู เนื้อวัว กุ้ง ซุป สลัด เค้ก คุกกี้ ไอศกรีม ช็อกโกแลต ลูกอม น้ำตาล เกลือ กาแฟ ชา น้ำ น้ำผลไม้ เบียร์ ไวน์ พิซซ่า แฮมเบอร์เกอร์ แซนด์วิช ไส้กรอก น้ำผึ้ง',
+      'หมา แมว นก ม้า วัว หมู แกะ แพะ เป็ด กระต่าย หนู ช้าง เสือ สิงโต หมี ลิง งู เต่า กบ ผีเสื้อ ผึ้ง มด แมงมุม ปู วาฬ โลมา ฉลาม หมาป่า จิ้งจอก กวาง ยีราฟ เพนกวิน นกฮูก นกอินทรี อูฐ จระเข้',
+      'หัว ตา หู จมูก ปาก ฟัน มือ นิ้ว แขน ขา เท้า หัวใจ ผม ลิ้น สมอง เข่า',
+      'ทารก เด็กผู้ชาย เด็กผู้หญิง หมอ ครู พยาบาล ชาวนา เชฟ ตำรวจ',
+      'บ้าน ประตู หน้าต่าง โต๊ะ เก้าอี้ เตียง โซฟา โคมไฟ กุญแจ นาฬิกา กระจก โทรทัศน์ โทรศัพท์ ตู้เย็น ชักโครก ห้องครัว หลังคา บันได ขวด ถ้วย จาน ชาม ช้อน ส้อม มีด ร่ม',
+      'กระเป๋า กระเป๋าเดินทาง หนังสือ ปากกา ดินสอ กระดาษ กรรไกร ผ้าเช็ดตัว สบู่ แปรงสีฟัน เทียน ไม้กวาด บันไดพาด ค้อน คอมพิวเตอร์ แล็ปท็อป กล้อง กระเป๋าสตางค์ แหวน สร้อยคอ กล่อง ตะกร้า ถัง เชือก หนังสือพิมพ์ ซองจดหมาย',
+      'เสื้อเชิ้ต กางเกง ชุดเดรส กระโปรง รองเท้า ถุงเท้า หมวก เสื้อโค้ต แว่นตา ผ้าพันคอ ถุงมือ เข็มขัด นาฬิกาข้อมือ',
+      'รถยนต์ รถเมล์ รถไฟ จักรยาน มอเตอร์ไซค์ เครื่องบิน เรือใหญ่ เรือ รถบรรทุก แท็กซี่ เฮลิคอปเตอร์ สะพาน สนามบิน ไฟจราจร',
+      'ดวงอาทิตย์ ดวงจันทร์ ดาว เมฆ ฝน หิมะ ภูเขา แม่น้ำ ทะเล ชายหาด ทะเลสาบ ต้นไม้ ดอกไม้ ใบไม้ หญ้า ป่า ไฟ รุ้ง เกาะ น้ำตก หิน ทราย ภูเขาไฟ ทะเลทราย ฟ้าผ่า',
+      'โรงเรียน โรงพยาบาล โบสถ์ วัด ร้านค้า ตลาด ร้านอาหาร โรงแรม ธนาคาร ปราสาท หอคอย ฟาร์ม สวนสาธารณะ สวนสัตว์ ห้องสมุด พิพิธภัณฑ์ โรงงาน สนามกีฬา',
+      'เงิน ลูกบอล ของขวัญ ลูกโป่ง กลอง กีตาร์ เปียโน ไวโอลิน ยา ของเล่น ตุ๊กตา ว่าว แผนที่ กระดิ่ง แม่กุญแจ แบตเตอรี่ หลอดไฟ ถ้วยรางวัล มงกุฎ ดาบ เต็นท์ ป้ายชื่อ กระเป๋าเอกสาร หนังสือเดินทาง'
+    ].join(' ').split(' ');
+    function thai(id) { return has(ORDER, id) ? THAI[ORDER[id]] || '' : ''; }
+    // ภาพที่หน้าตาใกล้กันหรือซ้อนกัน (เห็นภาพหนึ่งแล้วตอบอีกคำก็ไม่ผิดชัด) — ห้ามอยู่ข้อเดียวกันในเกมเลือก 1 ใน 4
+    var ALIKE = [
+      'sea lake river beach island waterfall', 'ship boat', 'beef pork', 'orange peach', 'orange lemon', 'grape strawberry', 'rice soup bowl noodles salad',
+      'coffee tea cup', 'water juice milk beer wine bottle', 'cookie bread cake chocolate', 'candy chocolate', 'sugar salt', 'butter cheese', 'hamburger sandwich', 'plate bowl', 'spoon fork',
+      'whale dolphin shark fish', 'eagle owl bird duck chicken', 'wolf fox dog', 'sheep goat', 'cow horse deer', 'tiger lion cat', 'bee ant spider butterfly',
+      'head hair boy girl', 'nose mouth tongue tooth', 'hand finger arm glove', 'leg foot knee', 'boy girl baby', 'doctor nurse hospital medicine', 'teacher school library book',
+      'chef kitchen restaurant', 'house farm door roof window', 'house hotel school hospital bank museum factory', 'church temple castle tower', 'shop market restaurant', 'stadium zoo park',
+      'television computer laptop', 'chair sofa', 'pen pencil', 'paper envelope newspaper map book', 'bag suitcase briefcase basket', 'bag wallet', 'box gift', 'money bank wallet', 'clock watch', 'lamp light-bulb candle fire',
+      'refrigerator kitchen', 'shirt coat dress skirt', 'shoe sock', 'scarf towel', 'car taxi', 'bus truck train', 'bicycle motorcycle', 'airplane airport helicopter', 'key lock',
+      'moon star sun', 'cloud rain snow lightning rainbow', 'umbrella rain', 'mountain volcano', 'tree forest leaf', 'grass park farm', 'flower leaf', 'rock sand desert', 'beach sand sun', 'guitar violin', 'ball balloon', 'toy doll', 'name-tag passport'
+    ].map(function (x) { return x.split(' '); });
+    function alike(a, b) { return a === b || ALIKE.some(function (g) { return g.indexOf(a) >= 0 && g.indexOf(b) >= 0; }); }
+    // เกมเลือก 1 ใน 4 (ภาพ → คำ และ คำ → ภาพ): คำถาม = คำแรกในคิวของระดับที่มีภาพ · ตัวหลอก = คำที่มีภาพในชุดเดียวกัน
+    // เลี่ยงภาพคล้ายกัน (ภาพมีน้อยจนไม่พอ = ยอมใช้) · คำเขียนเหมือนกันไม่อยู่ข้อเดียวกันเสมอ → {options:[{item,pic,th}], correct} | null
+    function picQuiz(prep, srs, map, opts) {
+      opts = opts || {};
+      var words = (prep && prep.words) || [], lang = prep && prep.langId;
+      var hit = withPics(queue(prep, srs, { kind: 'w', level: opts.level, n: words.length, now: opts.now }), map, lang)[0];
+      if (!hit) return null;
+      var got = [hit], pool = shuffle(withPics(words, map, lang), Number(opts.seed) || 0);
+      [true, false].forEach(function (strict) {
+        pool.forEach(function (h) {
+          if (got.length < 4 && !got.some(function (g) { return g.concept === h.concept || g.item.t === h.item.t || (strict && alike(g.concept, h.concept)); })) got.push(h);
+        });
+      });
+      if (got.length < 4) return null;
+      var options = shuffle(got, (Number(opts.seed) || 0) + 1);
+      return { item: hit.item, options: options.map(function (h) { return { item: h.item, pic: urlOf(h.id), th: thai(h.concept) }; }), correct: options.indexOf(hit) };
+    }
+
     return {
       KEY: KEY, MAX_BATCH: MAX_BATCH, MIN_REMAINING: MIN_REMAINING, CONCEPTS: CONCEPTS.map(function (c) { return c.id; }),
-      known: known, promptOf: promptOf, presetOf: presetOf, PHOTOS: PHOTOS.map(function (x) { return x.id; }), photoId: photoId, photoPic: photoPic, nextPhotos: nextPhotos, lookup: lookup, conceptOf: conceptOf, clean: clean, urlOf: urlOf, okId: okId,
-      sceneConcept: sceneConcept, scenePic: scenePic, nextBatch: nextBatch, shouldStop: shouldStop, counts: counts, list: list, withPics: withPics, picPairs: picPairs
+      WORK: WORK, zipId: zipId, known: known, promptOf: promptOf, presetOf: presetOf, PHOTOS: PHOTOS.map(function (x) { return x.id; }), photoId: photoId, photoPic: photoPic, nextPhotos: nextPhotos, lookup: lookup, conceptOf: conceptOf, clean: clean, urlOf: urlOf, okId: okId,
+      sceneConcept: sceneConcept, scenePic: scenePic, nextBatch: nextBatch, shouldStop: shouldStop, counts: counts, list: list, withPics: withPics, picPairs: picPairs, ALIKE: ALIKE, thai: thai, picQuiz: picQuiz
     };
+  })();
+
+  // ── สายรถไฟ (หน้าแรกของหน้าภาษา) ─────────────────────────────────────────
+  // หนึ่งสถานี = คำ ≤ 12 คำจากหมวดเดียวกัน · ไม่มีคีย์เก็บของตัวเอง: "ผ่านแล้ว" = ทุกคำในสถานีมีการ์ดใน lang-practice:srs
+  var rail = (function () {
+    var SIZE = 12, DUE_MAX = 20;
+    function name(key) {
+      var g = String(key).split('::')[1] || '', h = /^hsk(\d)$/.exec(g);
+      return h ? 'HSK ' + h[1] : g.replace(/^vocab-/, '');
+    }
+    function stations(items) {
+      var by = {}, order = [], out = [];
+      (items || []).forEach(function (it) {
+        var g = 'g:' + name(it.key);
+        if (!by[g]) { by[g] = []; order.push(g); }
+        by[g].push(it);
+      });
+      order.forEach(function (g) {
+        var a = by[g], parts = Math.ceil(a.length / SIZE);
+        for (var p = 0; p < parts; p++) {
+          out.push({ id: g.slice(2) + '#' + (p + 1), name: g.slice(2), part: p + 1, parts: parts,
+            items: a.slice(Math.round(p * a.length / parts), Math.round((p + 1) * a.length / parts)) });
+        }
+      });
+      return out;
+    }
+    function card(srs, it) { var r = srs && srs[it.key]; return r && (r.lastReview || r.dueAt) ? r : null; }
+    // → { cur: ลำดับสถานีแรกที่ยังไม่ผ่าน (-1 = ผ่านหมด), done: [bool], due: [คำที่ถึงกำหนด เก่าสุดก่อน ≤ 20], fresh: [คำใหม่ของสถานี cur] }
+    function status(list, srs, now) {
+      var due = [], cur = -1;
+      var done = list.map(function (st, i) {
+        var left = 0;
+        st.items.forEach(function (it) { var r = card(srs, it); if (!r) left++; else if ((r.dueAt || 0) <= now) due.push(it); });
+        if (left && cur < 0) cur = i;
+        return !left;
+      });
+      due.sort(function (a, b) { return (srs[a.key].dueAt || 0) - (srs[b.key].dueAt || 0); });
+      return { cur: cur, done: done, due: due.slice(0, DUE_MAX), fresh: cur < 0 ? [] : list[cur].items.filter(function (it) { return !card(srs, it); }) };
+    }
+    // คำที่จะเรียนเมื่อแตะสถานี: คำใหม่ + ที่ถึงกำหนดของสถานีนั้น · ไม่มีเลย = ทวนทั้งสถานี
+    function pick(st, srs, now) {
+      var a = st.items.filter(function (it) { var r = card(srs, it); return !r || (r.dueAt || 0) <= now; });
+      return a.length ? a : st.items.slice();
+    }
+    // ช่วงห่างถึงครั้งหน้า → [ข้อความ tx, {n}]
+    function gap(ms) {
+      var m = Math.round(ms / 6e4), d = Math.round(ms / 864e5);
+      return m < 60 ? ['{n} นาที', { n: Math.max(1, m) }] : d < 1 ? ['{n} ชม.', { n: Math.round(m / 60) }] : d < 60 ? ['{n} วัน', { n: d }] : ['{n} เดือน', { n: Math.round(d / 30) }];
+    }
+    var LINE = { 'lang-en': 'sky', 'lang-cn': 'peach', 'lang-yue': 'peach', 'lang-jp': 'mint',
+      'lang-de': 'lilac', 'lang-fr': 'lilac', 'lang-it': 'lilac', 'lang-es': 'lilac', 'lang-pt': 'lilac', 'lang-ru': 'lilac' };
+    function line(langId) { return Object.prototype.hasOwnProperty.call(LINE, langId) ? LINE[langId] : 'cream'; }
+    return { SIZE: SIZE, DUE_MAX: DUE_MAX, stations: stations, status: status, pick: pick, gap: gap, line: line };
   })();
 
   // ── เรียนต่อ (หน้าแรกของหน้าภาษา) ─────────────────────────────────────────
@@ -1556,10 +1712,262 @@
     return { clean: clean, put: put, overview: overview };
   })();
 
+  /* ── ลายมือ → ข้อความ (ช่องเขียนด้วยมือของแท็บฝึกเขียน) ──
+     READERS[langId] = ตัวอ่านฟรีในเครื่อง: { engine:'tesseract', data:ชุดภาษา } หรือ { engine:'paddle', rec:คีย์ใน HAND_RECS ของ ocr-paddle-calc.js }
+     · null = ยังไม่มีตัวที่อ่านได้จริง (หน้าไม่แสดงปุ่มแปลงฟรี)
+     ใส่เฉพาะตัวที่วัดกับฟอนต์ลายมือแล้ว CER ≤ 15% (ตารางผลวัด: docs/rules/ocr.md) — ห้ามเพิ่มโดยไม่วัด */
+  var hand = (function () {
+    function tess(data) { return { engine: 'tesseract', data: data }; }
+    function paddle(rec) { return { engine: 'paddle', rec: rec }; }
+    var READERS = {
+      'lang-en': tess('eng'), 'lang-de': tess('deu'), 'lang-fr': tess('fra'), 'lang-it': tess('ita'), 'lang-es': tess('spa'),
+      'lang-pt': tess('por'), 'lang-my': tess('msa'), 'lang-vn': tess('vie'),
+      'lang-cn': paddle('cjk'), 'lang-yue': paddle('cjk'), 'lang-jp': paddle('cjk'), 'lang-kr': paddle('korean'),
+      'lang-ru': null, 'lang-ar': null, 'lang-in': null, 'lang-mm': null, 'lang-kh': null, 'lang-la': null
+    };
+    var NO_SPACE = { 'lang-cn': 1, 'lang-yue': 1, 'lang-jp': 1 };
+    function readerOf(langId) { return Object.prototype.hasOwnProperty.call(READERS, langId) ? READERS[langId] : null; }
+    /* กระดาน (RGBA) → กรอบของแต่ละบรรทัด บน→ล่าง [{x, y, width, height}] · ไม่มีเส้น = []
+       บรรทัด = แถบที่มีหมึก คั่นด้วยแถวว่าง · แถบเตี้ย (จุด วรรณยุกต์ สระบน/ล่าง) รวมกับบรรทัดที่ใกล้ที่สุด */
+    function lines(data, w, h) {
+      var rows = [], x, y, bands = [], cur = null;
+      function ink(px, py) { var i = (py * w + px) * 4; return 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2] < 150; }
+      for (y = 0; y < h; y++) { rows[y] = false; for (x = 0; x < w; x++) if (ink(x, y)) { rows[y] = true; break; } }
+      for (y = 0; y < h; y++) if (rows[y]) { if (cur && y - cur[1] <= 4) cur[1] = y; else { cur = [y, y]; bands.push(cur); } }
+      var tall = bands.reduce(function (m, b) { return Math.max(m, b[1] - b[0]); }, 0);
+      for (var i = 0; i < bands.length && bands.length > 1; i++) {
+        if (bands[i][1] - bands[i][0] >= tall * 0.45) continue;
+        var up = i ? bands[i][0] - bands[i - 1][1] : Infinity, dn = i + 1 < bands.length ? bands[i + 1][0] - bands[i][1] : Infinity;
+        var a = up <= dn ? i - 1 : i;
+        bands.splice(a, 2, [bands[a][0], bands[a + 1][1]]);
+        i = -1;
+      }
+      return bands.map(function (b) {
+        var x0 = w, x1 = 0;
+        for (y = b[0]; y <= b[1]; y++) for (x = 0; x < w; x++) if (ink(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+        var pad = Math.max(4, Math.round((b[1] - b[0]) * 0.12)), l = Math.max(0, x0 - pad), t = Math.max(0, b[0] - pad);
+        return { x: l, y: t, width: Math.min(w, x1 + pad + 1) - l, height: Math.min(h, b[1] + pad + 1) - t };
+      });
+    }
+    // ผลต่อบรรทัด → ข้อความเดียว · จีน/ญี่ปุ่น/กวางตุ้งไม่เว้นวรรคระหว่างตัว
+    function join(langId, parts) {
+      var t = (parts || []).map(function (p) { return String(p || '').trim(); }).filter(Boolean).join(' ').replace(/\s+/g, ' ');
+      return NO_SPACE[langId] ? t.replace(/([\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]) +(?=[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef])/g, '$1') : t;
+    }
+    return { READERS: READERS, readerOf: readerOf, lines: lines, join: join };
+  })();
+
+  // ── ช่องฝึกเขียน: ตรวจทีละขีด (มีข้อมูลขีด) และลากตามเงา (ไม่มีข้อมูลขีด) — พิกัดขีด 0–100 แกน y ชี้ลง ──
+  var pen = (function () {
+    var TOL = 0.15, FAR = 2.2;      // ระยะห่างเฉลี่ย/มากสุดที่ยอมรับ เป็นสัดส่วนของขนาดตัวอักษร (ขีดสั้นเข้มกว่าขีดยาว)
+    var MIN_SIZE = 40;              // ตัวที่เล็กมาก (เช่น จุดเดี่ยว) นับขนาดอย่างน้อยเท่านี้ ไม่งั้นนิ้วแตะไม่โดน
+    var HIT = 0.85, FULL = 0.9, PART = 0.5; // ลากตามเงา: สัดส่วนเส้นที่ต้องอยู่บนตัวอักษร / ตัวอักษรที่ต้องถูกทับ / ทุกชิ้น (จุด วรรณยุกต์) ต้องถูกทับ
+    var MAX_INK = 1.7;              // เส้นที่ลากยาวกว่าส่วนที่ทับได้เกินเท่านี้ = ขีดวนระบายช่อง
+
+    // ch → {strokes, width} พร้อมวาดและตรวจ หรือ null เมื่อไม่มีหลักฐานลำดับขีด (หน้าใช้แบบลากตามเงาแทน)
+    //   sets = window.LANG_STROKES (lang-strokes.js) · ภาษา/ตัวที่เพิ่มในไฟล์นั้นภายหลังได้แบบทีละขีดเองโดยไม่ต้องแก้โค้ด
+    function strokesFor(ch, langId, sets) {
+      var set = sets && own(sets, langId) && sets[langId];
+      if (!set || !own(set, ch) || !set[ch].length) return null;
+      var f = fit(set[ch]);
+      if (/[\u0300-\u0304\u0306]/.test(ch.normalize('NFD'))) f.strokes[f.strokes.length - 1].both = true; // เครื่องหมายเหนือตัว (´ ` ^ ~ ˘): แหล่งสอนทิศต่างกัน
+      // M N Ñ: ข้อมูลลากเสาแรกขึ้นแล้วไปต่อในขีดเดียว แต่ที่สอนกันทั่วไปลากเสาลงก่อนด้วย → alts = แบ่งขีดแบบอื่นของเส้นเดียวกันที่นับว่าถูก
+      var p = f.strokes[0].points, rest = f.strokes.slice(1);
+      if (/^[MN]/.test(ch.normalize('NFD')) && p.length > 2 && p[0][1] - p[1][1] > 20) {
+        f.alts = [[{ points: [p[1], p[0]], both: true }, { points: p.slice(1) }].concat(rest), [{ points: [p[1]].concat(p) }].concat(rest)];
+      }
+      return f;
+    }
+    function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+    function bounds(strokes) {
+      var b = [Infinity, Infinity, -Infinity, -Infinity];
+      strokes.forEach(function (s) { s.points.forEach(function (p) { b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }); });
+      return b;
+    }
+    // ขยายตัวอักษรให้เต็มกรอบ (คงสัดส่วน จัดกลาง) · เงา แอนิเมชัน จุดเริ่ม และตัวตรวจใช้พิกัดชุดที่ได้จากตรงนี้ชุดเดียว
+    // เพดาน ZOOM: ตัวเล็ก/ขีดเดี่ยวไม่พองจนเท่าตัวใหญ่
+    var BOX = 84, ZOOM = 1.8, NIB = 6.8;
+    function fit(strokes) {
+      var b = bounds(strokes), k = Math.min(ZOOM, BOX / (Math.max(b[2] - b[0], b[3] - b[1]) + NIB));
+      var cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+      return { width: NIB * k, strokes: strokes.map(function (s) { return { points: s.points.map(function (p) { return [50 + (p[0] - cx) * k, 50 + (p[1] - cy) * k]; }) }; }) };
+    }
+
+    // คำ → ส่วนที่เขียนทีละช่อง: {units:[{t, at}], joined} · at = ตำแหน่งในคำเดิม
+    //   อักษรเชื่อม/สระซ้อน (อาหรับ ฮินดี พม่า เขมร) ลากทั้งคำ คำยาวตัดเฉพาะรอยที่รูปตัวอักษรไม่เปลี่ยน
+    var JOINED = { 'lang-ar': 5, 'lang-in': 4, 'lang-mm': 4, 'lang-kh': 4 };
+    var CLUSTER, SKIP;
+    try {
+      CLUSTER = new RegExp('\\P{M}[\\p{M}\\u0eb3\\u200c\\u200d]*', 'gu'); SKIP = new RegExp('[^\\p{L}\\p{N}\\p{M}]', 'u');
+    } catch (e) { CLUSTER = /[^\u0300-\u036f][\u0300-\u036f]*/g; SKIP = /[\s.,\-'’/()]/; }
+    var STACK = /[\u094d\u1039\u17d2\u200d]$/, AR_END = /[اأإآٱدذرزوؤةىء][\u064b-\u0652]*$/;
+    function units(word, langId) {
+      var t = String(word || '').normalize('NFC'), max = JOINED[langId], out = [], m, last = null, n = 0;
+      CLUSTER.lastIndex = 0;
+      while ((m = CLUSTER.exec(t))) {
+        if (SKIP.test(m[0].charAt(0)) && SKIP.test(m[0])) { last = null; continue; }
+        var stacked = last && STACK.test(last.t);
+        var cut = max && last && !stacked && n >= max && (langId !== 'lang-ar' || AR_END.test(last.t));
+        if (last && (stacked || (max && !cut))) { last.t += m[0]; if (!stacked) n++; } else { last = { t: m[0], at: m.index }; out.push(last); n = 1; }
+      }
+      return { units: out, joined: !!max };
+    }
+
+    function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+    function len(p) { for (var s = 0, i = 1; i < p.length; i++) s += dist(p[i], p[i - 1]); return s; }
+    // ทิ้งจุดที่ชิดกันเกิน (ปากกาส่งจุดถี่ มือสั่นทำให้ความยาวบวม)
+    function thin(p, gap) {
+      var out = [p[0]];
+      for (var i = 1; i < p.length; i++) if (dist(p[i], out[out.length - 1]) >= gap) out.push(p[i]);
+      if (p.length > 1) { if (out.length > 1) out.pop(); out.push(p[p.length - 1]); }
+      return out;
+    }
+    function resample(p, n) {
+      var total = len(p), out = [p[0]], k = 0, acc = 0;
+      for (var i = 1; i < n; i++) {
+        var want = total * i / (n - 1);
+        while (k < p.length - 2 && acc + dist(p[k + 1], p[k]) < want) { acc += dist(p[k + 1], p[k]); k++; }
+        if (p.length < 2) { out.push(p[0]); continue; }
+        var d = dist(p[k + 1], p[k]), f = d < 1e-9 ? 0 : Math.min(1, (want - acc) / d);
+        out.push([p[k][0] + (p[k + 1][0] - p[k][0]) * f, p[k][1] + (p[k + 1][1] - p[k][1]) * f]);
+      }
+      return out;
+    }
+    function gapOf(drawn, ref) {
+      var a = resample(drawn, 24), b = resample(ref, 24), s = 0;
+      for (var i = 0; i < 24; i++) s += dist(a[i], b[i]);
+      return s / 24;
+    }
+    // ระยะที่คลาดได้ แปรตามขนาดตัวอักษรที่แสดง ไม่ใช่ขนาดช่อง: ตัวเล็กเข้มตาม
+    function slackOf(strokes) { var b = bounds(strokes); return Math.max(MIN_SIZE, b[2] - b[0], b[3] - b[1]) * TOL; }
+    // เส้นที่ลากตรงกับขีดที่ i ไหม: ตำแหน่ง รูปร่าง และทิศ (เทียบจุดต่อจุดตามลำดับ)
+    function match(drawn, strokes, i) {
+      var ref = strokes[i].points, refLen = len(ref), p = thin(drawn, 2), n = len(p), tol = slackOf(strokes);
+      if (strokes[i].both && dist(p[0], ref[0]) > dist(p[0], ref[ref.length - 1])) ref = ref.slice().reverse();
+      if (refLen < 8) return n < 20 && dist(p[0], ref[0]) <= tol * 1.5; // จุด: แตะตรงตำแหน่งก็ผ่าน
+      if (n < refLen * 0.5 || n > refLen * 2.2) return false;
+      var a = resample(p, 24), b = resample(ref, 24), d = 0, far = 0;
+      a.forEach(function (q, k) { var e = dist(q, b[k]); d += e / 24; far = Math.max(far, e); });
+      if (d > Math.min(tol, Math.max(tol * 0.6, refLen * 0.35)) || far > tol * FAR) return false;
+      if (!strokes[i].both && gapOf(p, ref.slice().reverse()) <= d) return false; // ลากย้อนทิศ
+      return !strokes.some(function (s, j) { return j > i && len(s.points) >= 8 && gapOf(p, s.points) < d * 0.6; }); // ลากข้ามไปขีดอื่น
+    }
+
+    // จุดหลายจุดที่ติดกันในลำดับ (ت ث ش ق ي ä) ไม่มีลำดับมาตรฐาน: แตะจุดไหนก่อนก็ได้ → ขีดชุดเดิมที่ย้ายจุดใกล้สุดมาเป็นขีดที่ i
+    // จุดที่ใกล้สุดเขียนไปแล้ว = null (แตะซ้ำจุดเดิมไม่นับเป็นจุดใหม่)
+    function dotFirst(drawn, strokes, i) {
+      var dot = function (k) { return strokes[k] && len(strokes[k].points) < 8; }, a = i, b = i, best = i;
+      if (!dot(i)) return strokes;
+      while (dot(a - 1)) a--;
+      while (dot(b + 1)) b++;
+      for (var k = a; k <= b; k++) if (dist(drawn[0], strokes[k].points[0]) < dist(drawn[0], strokes[best].points[0])) best = k;
+      if (best < i) return null;
+      var out = strokes.slice();
+      out.splice(i, 0, out.splice(best, 1)[0]);
+      return out;
+    }
+
+    // ── ลากตามเงา: mask = พิกเซลของตัวอักษร (1 = มีหมึก) กว้าง w สูง h ──
+    // ระยะ (พิกเซล) ถึงช่องที่ mask เป็น want ที่ใกล้ที่สุด
+    function field(mask, w, h, want) {
+      var f = new Float32Array(w * h), D = Math.SQRT2, x, y, i;
+      for (i = 0; i < f.length; i++) f[i] = !!mask[i] === want ? 0 : 1e6;
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+        i = y * w + x;
+        if (x) f[i] = Math.min(f[i], f[i - 1] + 1);
+        if (y) f[i] = Math.min(f[i], f[i - w] + 1, x ? f[i - w - 1] + D : 1e6, x < w - 1 ? f[i - w + 1] + D : 1e6);
+      }
+      for (y = h - 1; y >= 0; y--) for (x = w - 1; x >= 0; x--) {
+        i = y * w + x;
+        if (x < w - 1) f[i] = Math.min(f[i], f[i + 1] + 1);
+        if (y < h - 1) f[i] = Math.min(f[i], f[i + w] + 1, x ? f[i + w - 1] + D : 1e6, x < w - 1 ? f[i + w + 1] + D : 1e6);
+      }
+      return f;
+    }
+    // วิเคราะห์ตัวอักษรครั้งเดียวต่อช่อง: เส้นกลาง (ridge) แยกชิ้น, ความหนาเส้น, ระยะที่ยอมให้มือสั่น
+    function glyph(mask, w, h, slack) {
+      var inn = field(mask, w, h, false), out = field(mask, w, h, true), i, x, y, area = 0, sum = 0;
+      var x0 = w, x1 = -1, y0 = h, y1 = -1;
+      for (i = 0; i < mask.length; i++) if (mask[i]) {
+        area++; sum += inn[i]; x = i % w; y = (i - x) / w;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      if (!area) return null;
+      var stem = Math.max(2, 4 * sum / area - 2);
+      // ตัวแน่น (คำยาว ตัวซ้อน) ต้องเข้มกว่าตัวโปร่ง ไม่งั้นระบายทั้งช่องก็อยู่ "บน" ตัวอักษร: ให้แถบที่ยอมรับกินไม่เกิน 55% ของกรอบตัวอักษร
+      var near = [];
+      for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) near.push(out[y * w + x]);
+      near.sort(function (a, b) { return a - b; });
+      var reach = Math.max(1.5, Math.min(slack || 8, near[Math.floor(near.length * 0.55)] || 0));
+      if (near.length < 400 || (x1 - x0) < stem * 2.5 || (y1 - y0) < stem * 2.5) reach = slack || 8; // เส้นเดี่ยว เช่น l ー จุด
+      var part = new Int32Array(w * h), parts = [], ridge = [], q;
+      for (i = 0; i < mask.length; i++) if (mask[i] && !part[i]) {
+        parts.push({ n: 0 }); q = [i]; part[i] = parts.length;
+        while (q.length) {
+          var c = q.pop(), cx = c % w;
+          for (var dy = -w; dy <= w; dy += w) for (var dx = -1; dx <= 1; dx++) {
+            var k = c + dy + dx;
+            if (k >= 0 && k < mask.length && cx + dx >= 0 && cx + dx < w && mask[k] && !part[k]) { part[k] = parts.length; q.push(k); }
+          }
+        }
+      }
+      for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) {
+        i = y * w + x;
+        if (!mask[i]) continue;
+        var v = inn[i];
+        if (v >= stem * 0.3 && v >= inn[i - 1] && v >= inn[i + 1] && v >= inn[i - w] && v >= inn[i + w] && v >= inn[i - w - 1] && v >= inn[i - w + 1] && v >= inn[i + w - 1] && v >= inn[i + w + 1]) {
+          ridge.push(i); parts[part[i] - 1].n++;
+        }
+      }
+      return { w: w, h: h, out: out, stem: stem, reach: reach, part: part, parts: parts, ridge: ridge, len: area / stem, seen: new Uint8Array(w * h) };
+    }
+    // ลากหนึ่งเส้น → {ok, hit} · ok = อยู่บนตัวอักษรและไม่ใช่การระบาย แล้วนับส่วนที่ทับสะสมใน g.seen
+    function trace(g, pts) {
+      var p = thin(pts, 2), n = len(p), s = resample(p, Math.max(2, Math.ceil(n / 1.5))), on = 0, r = g.stem / 2 + g.reach, r2 = r * r;
+      s.forEach(function (q) {
+        var x = Math.round(q[0]), y = Math.round(q[1]);
+        if (x >= 0 && y >= 0 && x < g.w && y < g.h && g.out[y * g.w + x] <= g.reach) on++;
+      });
+      var hit = on / s.length, fresh = [];
+      if (hit < HIT) return { ok: false, hit: hit };
+      var got = new Uint8Array(g.w * g.h), area = 0;
+      s.forEach(function (q) {
+        for (var y = Math.max(0, Math.ceil(q[1] - r)); y <= Math.min(g.h - 1, q[1] + r); y++) for (var x = Math.max(0, Math.ceil(q[0] - r)); x <= Math.min(g.w - 1, q[0] + r); x++) {
+          var i = y * g.w + x;
+          if (!got[i] && (x - q[0]) * (x - q[0]) + (y - q[1]) * (y - q[1]) <= r2) { got[i] = 1; fresh.push(i); if (g.part[i]) area++; }
+        }
+      });
+      if (n > MAX_INK * area / g.stem + 2 * g.stem + 8) return { ok: false, hit: hit };
+      fresh.forEach(function (i) { g.seen[i] = 1; });
+      return { ok: true, hit: hit };
+    }
+    // {cover 0–1, done} ของทุกเส้นที่ผ่านแล้ว
+    function covered(g) {
+      var got = g.parts.map(function () { return 0; }), all = 0;
+      g.ridge.forEach(function (i) { if (g.seen[i]) { all++; got[g.part[i] - 1]++; } });
+      var cover = g.ridge.length ? all / g.ridge.length : 0;
+      return { cover: cover, done: cover >= FULL && g.parts.every(function (p, i) { return !p.n || got[i] / p.n >= PART; }) };
+    }
+    // ข้อมูลคานะหั่นขีดที่มีวงไขว้ (あ お ぬ は ま …) เป็นหลายส่วนเพื่อการวาดทับ ส่วนหลังใช้หางเส้นกลางเดียวกันแต่เริ่มนอกช่อง
+    // → รวมกลับเป็นขีดเดียวโดยใช้เส้นกลางของส่วนแรก ไม่งั้นเขียนไม่มีวันจบตัว
+    function mergeParts(ch, data) {
+      if (!/^[\u3040-\u30ff]$/.test(ch) || !data || !data.medians) return data;
+      var strokes = [], medians = [];
+      data.medians.forEach(function (m, i) {
+        var p = i && data.medians[i - 1], k = 0;
+        while (p && k < p.length && k < m.length && String(p[p.length - 1 - k]) === String(m[m.length - 1 - k])) k++;
+        if (k >= 4) strokes[strokes.length - 1] += ' ' + data.strokes[i];
+        else { strokes.push(data.strokes[i]); medians.push(m); }
+      });
+      return { strokes: strokes, medians: medians };
+    }
+    return { mergeParts: mergeParts, strokesFor: strokesFor, fit: fit, dotFirst: dotFirst, units: units, len: len, match: match, glyph: glyph, trace: trace, covered: covered };
+  })();
+
   return {
-    cueCard: cueCard, pics: pics, resume: resume,
+    cueCard: cueCard, hand: hand, pics: pics, rail: rail, resume: resume, pen: pen,
     LEVEL_BANDS: LEVEL_BANDS, LEVEL_NAMES: LEVEL_NAMES, LANG_CODE: LANG_CODE, AI_BATCH: AI_BATCH, TH_CACHE_MAX: TH_CACHE_MAX,
-    levelOf: levelOf, tokenize: tokenize, packFile: packFile, isGzip: isGzip, cardKey: cardKey, parseKey: parseKey,
+    levelOf: levelOf, tokenize: tokenize, contractionBase: contractionBase, lemmaOf: lemmaOf, packFile: packFile, isGzip: isGzip, cardKey: cardKey, parseKey: parseKey,
     prepare: prepare, pickNew: pickNew, dueItems: dueItems, queue: queue, sentencesFor: sentencesFor, toPoolItems: toPoolItems,
     thaiOf: thaiOf, ipaText: ipaText, face: face, missingThai: missingThai, thMessages: thMessages, parseTh: parseTh, mergeTh: mergeTh, chunk: chunk,
     subs: subs, spell: spell, reader: reader,

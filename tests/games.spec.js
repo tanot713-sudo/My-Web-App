@@ -14,7 +14,7 @@ test('แสดงทุกเกม เลือกประเภทแล้�
   const errors = await prepare(page);
   await page.goto('/games.html');
   const all = await shown(page);
-  expect(all).toEqual(['himavanta', 'typing', 'codespace', 'racing', 'words', 'law']);
+  expect(all).toEqual(['himavanta', 'typing', 'music', 'codespace', 'racing', 'words', 'law']);
   const cats = await page.locator('#cats .chip').evaluateAll((n) => n.map((x) => x.dataset.cat));
   expect(cats[0]).toBe('all');
   for (const c of cats.slice(1)) {
@@ -130,10 +130,10 @@ test('ไตเติล: เลือกอาชีพด้วยลูกศ
   await expect(page.locator('.rt-pick')).toHaveCount(4);
   await page.locator('.rt-pick').first().focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('.rt-pick[aria-pressed="true"]')).toHaveText('Rishi');
+  await expect(page.locator('.rt-pick[aria-pressed="true"]')).toHaveText('ฤๅษี');
   await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
   await expect(page.locator('.rt-pick[aria-pressed="true"]')).toBeFocused();
-  await expect(page.locator('.rt-pick[aria-pressed="true"]')).toHaveText('Shadowblade');
+  await expect(page.locator('.rt-pick[aria-pressed="true"]')).toHaveText('จารชน');
   const fits = async (label) => {
     const bad = await page.evaluate(() => [...document.querySelectorAll('main a, main button, main input:not([type=file]), main h2, main .kv > *, #games .gt-name, .rt-pick b')].filter((e) => { if (!e.offsetParent) return false; const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1; }).map((e) => e.outerHTML.slice(0, 90)));
     expect(bad, label).toEqual([]);

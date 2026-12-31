@@ -4,7 +4,8 @@
    คีย์ tanot:lang:pics (sync map concept → {id, status}) เขียนด้วย TanotData.update เท่านั้น (ไม่ถือคีย์ → ไม่เด้งแถบโหลดใหม่)
    สร้างเมื่อเจ้าของกดเท่านั้น (ไม่มี scheduler): AiClient.image({prompt: ชื่อสิ่งของ, preset:'vocab'}) — prompt จริงอยู่ฝั่งเซิร์ฟเวอร์ ส่งข้อความอิสระไม่ได้
    ภาพข้อสอบ TOEIC Part 1 (L9b): id 's-…' ใช้ preset 'scene' (P.presetOf) — คิว/ตรวจ ✓/ย่อ/เก็บเหมือนกันทุกอย่าง · run({photos:true}) สร้างเฉพาะ 6 ภาพนั้น
-   ทุกภาพเริ่มที่ pending · ผ่าน (✓) = ย่อเป็น WebP ≤ 256px แล้วแทนไฟล์เดิม · ไม่ผ่าน/สร้างใหม่ = DELETE ไฟล์ใน R2 */
+   นำเข้าจาก zip (openZip/importPics) = ผ่านแล้วทันที เพราะเจ้าของเลือกไฟล์เอง
+   ภาพที่ AI สร้างเริ่มที่ pending · ผ่าน (✓) = ย่อเป็น WebP ≤ 256px แล้วแทนไฟล์เดิม · ไม่ผ่าน/สร้างใหม่ = DELETE ไฟล์ใน R2 */
 (function () {
   'use strict';
   var LC = window.LangCalc;
@@ -128,7 +129,72 @@
     return Promise.resolve(step(0));
   }
 
+  // ── นำเข้าจาก zip (เจ้าของเลือกไฟล์เอง = ผ่านแล้ว) ──
+  var ZIP_MAX = 60 * 1024 * 1024, PIC_MAX = 1024 * 1024;
+  function isWebp(b) { return b.length > 12 && String.fromCharCode(b[0], b[1], b[2], b[3], b[8], b[9], b[10], b[11]) === 'RIFFWEBP'; }
+  /* อ่านสารบัญ zip → [{ id, bytes() → Promise<Uint8Array> }] เฉพาะชื่อที่ P.zipId รู้จัก (ไม่ซ้ำ) · ไฟล์ไม่ใช่ zip = โยน code 'zip' */
+  function openZip(file) {
+    var bad = function () { var e = new Error('zip'); e.code = 'zip'; return e; };
+    if (!file || file.size > ZIP_MAX) return Promise.reject(bad());
+    return file.arrayBuffer().then(function (buf) {
+      var v = new DataView(buf), end = -1, out = [], seen = {};
+      for (var i = buf.byteLength - 22; i >= 0 && i >= buf.byteLength - 65557; i--) if (v.getUint32(i, true) === 0x06054b50) { end = i; break; }
+      if (end < 0) throw bad();
+      try {
+        for (var n = v.getUint16(end + 10, true), p = v.getUint32(end + 16, true); n > 0; n--) {
+          if (v.getUint32(p, true) !== 0x02014b50) throw bad();
+          var len = v.getUint16(p + 28, true), id = P.zipId(new TextDecoder().decode(new Uint8Array(buf, p + 46, len)));
+          var e = { id: id, method: v.getUint16(p + 10, true), size: v.getUint32(p + 20, true), full: v.getUint32(p + 24, true), at: v.getUint32(p + 42, true) };
+          if (id && !seen[id] && e.full <= PIC_MAX) { seen[id] = 1; out.push(e); }
+          p += 46 + len + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+        }
+      } catch (err) { throw bad(); }
+      return out.map(function (e) {
+        return { id: e.id, bytes: function () {
+          return Promise.resolve().then(function () {
+            var from = e.at + 30 + v.getUint16(e.at + 26, true) + v.getUint16(e.at + 28, true), raw = new Uint8Array(buf, from, e.size);
+            if (e.method === 0) return raw;
+            return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+          }).then(function (b) { if (b.length !== e.full || !isWebp(b)) throw bad(); return b; });
+        } };
+      });
+    });
+  }
+  function upload(id, bytes) {
+    return fetch('/api/files?ns=images&ref=lang-pic&name=' + encodeURIComponent(id + '.webp'), {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'image/webp' }, body: bytes
+    }).then(function (r) { if (!r.ok) throw new Error('post'); return r.json(); }).then(function (f) {
+      if (!f || !P.urlOf(f.id)) throw new Error('id');
+      return f.id;
+    });
+  }
+  /* อัปโหลดทีละ 4 รูป · ไฟล์เดิมถูกลบหลังรูปใหม่ขึ้นสำเร็จเท่านั้น · รูปเดียวพลาดซ้ำ 2 ครั้ง = หยุดทั้งชุด (รูปที่ขึ้นแล้วอยู่ครบ เลือกไฟล์เดิมเพื่อทำต่อได้)
+     → Promise<{ made, planned, reason: 'done'|'cancel'|'error' }> */
+  function importPics(items, opts) {
+    opts = opts || {};
+    var next = 0, made = 0, failed = false;
+    var stopped = function () { return failed || !!(opts.signal && opts.signal.aborted); };
+    function one(it) {
+      var send = function () { return it.bytes().then(function (b) { return upload(it.id, b); }); };
+      return send().catch(function () { return new Promise(function (r) { setTimeout(r, 1000); }).then(send); }).then(function (id) {
+        var old = (read()[it.id] || {}).id;
+        put(it.id, { id: id, status: 'ok' });
+        made++;
+        if (opts.onProgress) opts.onProgress({ i: made, n: items.length });
+        if (old && old !== id) return del(old).then(function () { forget(old); });
+      });
+    }
+    function lane() {
+      if (stopped() || next >= items.length) return Promise.resolve();
+      return one(items[next++]).then(lane, function () { failed = true; });
+    }
+    return Promise.all([lane(), lane(), lane(), lane()]).then(function () {
+      return { made: made, planned: items.length, reason: failed ? 'error' : made < items.length ? 'cancel' : 'done' };
+    });
+  }
+
   window.TanotLangPics = {
+    openZip: openZip, importPics: importPics,
     enabled: enabled, admin: admin, read: read, on: on, put: put, generate: generate, approve: approve, reject: reject,
     regenerate: regenerate, run: run, forget: forget, urlOf: P.urlOf
   };

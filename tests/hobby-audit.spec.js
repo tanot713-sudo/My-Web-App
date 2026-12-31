@@ -10,7 +10,7 @@
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 const fs = require('fs');
-const { prepare } = require('./helpers');
+const { prepare, NO_NAV } = require('./helpers');
 
 const DUMP = process.env.HOBBY_AUDIT_DUMP || '';
 const ONLY = process.env.HOBBY_AUDIT_ONLY ? new RegExp(process.env.HOBBY_AUDIT_ONLY) : null;
@@ -75,7 +75,7 @@ async function open(page, t, { theme, width, lang }) {
   await page.setViewportSize({ width, height: 800 });
   await page.clock.setFixedTime(new Date(NOW));
   await page.goto('/' + t.page, { waitUntil: 'load' });
-  await page.waitForSelector('nav.ome-nav', { timeout: 30000 });
+  await page.waitForSelector('nav.ome-nav', { timeout: 30000, state: NO_NAV[t.page] ? 'attached' : 'visible' });
   await page.evaluate(() => document.fonts && document.fonts.ready);
   await settle(page, 500);
   if (t.wait) await t.wait(page);

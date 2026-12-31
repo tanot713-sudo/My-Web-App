@@ -18,86 +18,13 @@
         // รองรับ) แทนที่ด้วย "formedFrom" ซึ่งเป็นข้อเท็จจริงเชิงโครงสร้าง (ตัวคู่/สระประสมประกอบจาก
         // ตัวเดี่ยวจริง) — ดู LetterPanel ที่ใช้ข้อมูลนี้แทน ScriptPanel/StrokeOrderDiagram (HanziWriter)
         const KR_SCRIPT = JSON.parse(document.getElementById('kr-script-data').textContent);
-        const KR_STROKE_SVG = JSON.parse(document.getElementById('kr-stroke-svg-data').textContent);
-        // ── เส้นทางลากขีดแยกรายขีดของจามอฮันกึล 35/40 ตัว (ไม่รวมพยัญชนะคู่ 5 ตัว เหมือน KR_STROKE_SVG
-        //    ด้านบน) สำหรับให้ HangulStrokeQuiz ด้านล่างตรวจถูก/ผิดแบบอัตโนมัติได้จริง (ต่างจาก
-        //    KR_STROKE_SVG ที่เป็นแค่ภาพนิ่งให้ดูเฉยๆ) — ไม่มีชุดข้อมูลสาธารณะแบบ {strokes,medians} ของ
-        //    hanzi-writer สำหรับฮันกึลอยู่จริง (ค้นแล้วไม่พบ) จึงสร้างขึ้นเองจากไฟล์ SVG ที่ตรวจสอบแล้วชุด
-        //    เดียวกับ KR_STROKE_SVG โดยดึงตำแหน่งเริ่มขีด (วงกลมเลข) และทิศทาง/จุดหักมุมของแต่ละขีด (จาก
-        //    พาธลูกศรกำกับทิศทางในไฟล์ต้นฉบับ) ด้วยสคริปต์ แล้ววาดทับภาพจริงตรวจด้วยตาอีกรอบทีละตัวจนครบ
-        //    35 ตัว (บทเรียนเดียวกับหมายเหตุที่ HangulStrokeDiagram ด้านล่าง: อย่าเดาข้อมูลเอง ให้ตรวจกับ
-        //    ของจริงเสมอ) — พิกัดแต่ละขีดเป็นเส้น polyline หยาบๆ (จุดเริ่ม/จุดหักมุม/จุดจบ ไม่ใช่ทุกจุดบนเส้น
-        //    จริง) จึงตรวจแบบคร่าวๆ เท่านั้น ไม่ละเอียดเท่าข้อมูลของจีน/ญี่ปุ่นที่มาจากโปรเจกต์ตรวจสอบเฉพาะทาง
-        //    (ดู scoreStrokeMatch ที่ตั้ง tolerance ไว้กว้างและมี label บอกผู้ใช้ตรงๆ ว่าเป็นการตรวจคร่าวๆ)
-        const KR_STROKE_PATHS = JSON.parse(document.getElementById('kr-stroke-path-data').textContent);
-        // ── เส้นทางลากขีดตัวพิมพ์ใหญ่ซีริลลิก (รัสเซีย) 33 ตัว — ผ่านการแก้ไขมาหลายรอบ: (1) เดิมสร้างขึ้นเอง
-        //    จากหลักการเขียนตัวพิมพ์บล็อกมาตรฐานสากล (2) ผู้ใช้ส่งไฟล์ Russian_Alphabet_Blueprint.pptx
-        //    (มีภาพลำดับขีดแบบมีลูกศร+เลขกำกับ) มาให้ตรวจ แก้ไป 13 ตัวที่ลำดับ/ทิศทาง/รูปทรงไม่ตรง (3) ผู้ใช้
-        //    ทดลองแสดงเป็นภาพจริงที่ตัดจากไฟล์นั้นตรงๆ แต่พบว่าภาพแต่ละใบพื้นหลัง/สไตล์ไม่เข้ากัน (4) จึงเปลี่ยน
-        //    มาแสดงเป็น "เส้นวาดเคลื่อนไหว" (SVG stroke-dasharray) แทนภาพนิ่ง แล้วตรวจสอบพิกัดทุกตัวซ้ำหลายรอบ
-        //    ด้วยการวางทับ "ตัวอักษรจริงจากฟอนต์ระบบ" (DejaVu Sans) พบและแก้ทรง/จุดต่อที่คลาดเคลื่อนหลายตัว
-        //    รวมถึง Л ที่ลองมาแล้ว 2 แบบ (สามเหลี่ยมยอดแหลมตาม pptx / ทรงปิดหัวแบบ П ตามฟอนต์จริง) ก่อนผู้ใช้
-        //    ยืนยันว่าแบบหลัง (ปิดหัว ขาซ้ายโค้งบาน) คือของจริงที่ต้องการ (5) ตรวจซ้ำอีกรอบพบปัญหาจุดต่อ/
-        //    สัดส่วนกระจัดกระจาย (แต่ละตัวถูกแก้คนละรอบคนละสเกล) จึงปรับความสูงตัวอักษรทั้ง 33 ตัวให้เท่ากัน
-        //    เป็นมาตรฐานเดียว (linear rescale ต่อตัว คงสัดส่วนรูปทรงเดิมไว้) พร้อมแก้จุดต่อที่ขาด/เกินขอบเฟรม
-        //    ที่พบทีละตัว (Б/Д/М/Ц/Щ/Ъ/Я/Й) — ปัจจุบันพิกัดทุกตัวผ่านการตรวจสอบกับฟอนต์จริงและผู้ใช้ยืนยันแล้ว
-        //    เหลือแค่ "การแบ่งขีด/ลำดับ" ที่อิงจากไฟล์ pptx เดิม (สร้างด้วย AI) ซึ่งยังไม่ใช่แหล่งข้อมูลที่มนุษย์
-        //    ตรวจสอบแบบเดียวกับเกาหลี — ผู้ใช้ระบุให้เอาคำอธิบายนี้ออกจากหน้าเว็บ (ดูไม่เป็นทางการ) จึงเก็บ
-        //    หมายเหตุนี้ไว้แค่ในโค้ดแทน
-        const RU_STROKE_PATHS = JSON.parse(document.getElementById('ru-stroke-path-data').textContent);
-        // ── เส้นทางลากขีดตัวพิมพ์ใหญ่ละติน A-Z 26 ตัว ใช้ร่วมกันได้ทุกภาษาที่ใช้อักษรละติน
-        //    (อังกฤษ/เยอรมัน/ฝรั่งเศส/อิตาลี/สเปน/โปรตุเกส) เพราะรูปทรงตัวพิมพ์บล็อกเหมือนกันทุกภาษา —
-        //    ต่างจาก RU_STROKE_PATHS ตรงที่รูปแบบตัวพิมพ์บล็อกละตินเป็นความรู้สากลที่เป็นมาตรฐานเดียวกัน
-        //    ทั่วโลกจริงๆ (สอนเหมือนกันแทบทุกประเทศที่ใช้อักษรละติน) มั่นใจสูงกว่าซีริลลิกมาก บางตัวรูปทรง
-        //    เหมือนกับตัวซีริลลิกที่ทำไปแล้วเป๊ะ (A/К→K/М→M/Н→H/О→O/Р→P/С→C/Т→T/Х→X) จึงใช้พิกัดชุดเดียวกัน
-        //    ขอบเขต: เฉพาะ 26 ตัวพิมพ์ใหญ่พื้นฐานเท่านั้น ไม่รวมตัวเสริมเสียง (Ä/Ö/Ü/ß/é/ñ/ç ฯลฯ) หรือ
-        //    ภาษาเวียดนาม (ใช้ตัวพิมพ์เล็กล้วน ไม่มีคู่ใหญ่-เล็ก โครงสร้างข้อมูลต่างออกไป ทำแยกต่างหาก)
-        const LATIN_STROKE_PATHS = JSON.parse(document.getElementById('latin-stroke-path-data').textContent);
-        // ── เส้นทางลากขีดตัวอักษรพิเศษเฉพาะภาษา (เยอรมัน/ฝรั่งเศส/อิตาลี/สเปน/โปรตุเกส) 21 ตัว — ก่อนหน้านี้
-        //    ตัวพิเศษพวกนี้ (เช่น ñ,ü,ç,é) ไม่มีข้อมูลลำดับขีดเลย ตกไปใช้ HandwritingCanvas ลากมือเปล่า
-        //    ไม่มีระบบตรวจ — ตรวจสอบทุกตัวกับฟอนต์จริง (DejaVu Sans) เหมือนกันหมด: Ä/Ö/Ü ใช้ขีดของ A/O/U
-        //    เดิมจาก LATIN_STROKE_PATHS ตรงๆ (ยืนยันแล้วว่าถูกต้อง) บวกจุดสองจุด (Ää จับคู่ใหญ่ก่อนเล็ก
-        //    เหมือนภาษาอื่น จึงต้อง key เป็นตัวใหญ่) ส่วนฝรั่งเศส/อิตาลี/สเปน/โปรตุเกส จับคู่เล็กก่อนใหญ่ (เช่น
-        //    "éÉ") จึง key เป็นตัวเล็ก ต้องสร้างตัวพิมพ์เล็กฐาน 7 ตัว (a,e,i,o,u,n,c) ขึ้นใหม่ (ตรวจกับฟอนต์จริง
-        //    เช่นกัน คนละชุดกับ VN_STROKE_PATHS เพราะทรงตัวพิมพ์เล็กมาตรฐานสากล ไม่ใช่ทรงเวียดนาม) แล้วเติม
-        //    เครื่องหมาย (สระเสียง/เน้นเสียง) ตามชนิด: acute(é)/grave(è)/circumflex(ê,â)/tilde(ñ,ã,õ)/
-        //    cedilla(ç, อยู่ใต้ตัวอักษรจุดเดียวที่ไม่ใช่เหนือ) — ì/í ใช้ตัว i แบบไม่มีจุดเดิม (dotless) เพราะสระ
-        //    แทนที่จุดเดิมไปแล้ว ไม่ใช่มีทั้งจุดและสระพร้อมกัน — ß/œ เป็นทรงเฉพาะตัวไม่แชร์กับใคร
-        const LATIN_ACCENT_STROKE_PATHS = JSON.parse(document.getElementById('latin-accent-stroke-path-data').textContent);
-        // ── เส้นทางลากขีดตัวพิมพ์เล็กสำหรับเวียดนาม 29 ตัว (a,ă,â,b,c,d,đ,e,ê,g,h,i,k,l,m,n,o,ô,ơ,
-        //    p,q,r,s,t,u,ư,v,x,y — ไม่มี f/j/w/z) — แยกจาก LATIN_STROKE_PATHS เพราะ VN_SCRIPT ใช้
-        //    ตัวพิมพ์เล็กล้วนเป็น key (ไม่มีคู่ใหญ่-เล็กแบบ "Aa") จึงต้องเป็นชุดข้อมูลใหม่ (รูปทรงตัวพิมพ์เล็ก
-        //    ต่างจากตัวพิมพ์ใหญ่มาก ไม่ใช่แค่ย่อขนาด) ใช้หลักการเขียนตัวพิมพ์เล็กมาตรฐานสากลเช่นเดียวกับ
-        //    LATIN_STROKE_PATHS — 7 ตัวที่มีเครื่องหมายกำกับเสียง (ă,â,ê,ô,ơ,ư,đ) สร้างจากขีดของตัวฐาน
-        //    บวกขีดเล็กๆ เพิ่ม 1 ขีดสำหรับเครื่องหมาย (แพทเทิร์นเดียวกับ Ё/Й ของรัสเซีย)
-        const VN_STROKE_PATHS = JSON.parse(document.getElementById('vn-stroke-path-data').textContent);
+        // ลำดับขีดของละติน/ซีริลลิก/เวียดนาม/เกาหลี/ฮินดี มาจาก lang-strokes.js (window.LANG_STROKES) ที่เดียว
         // VN_TONE_DATA: กฎการวางตำแหน่งวรรณยุกต์ 6 เสียงของภาษาเวียดนาม (thanh điệu) — มาจากคู่มือที่ผู้ใช้
         // ให้มา (Vietnamese_Tone_Placement_Rules) สรุป 3 ขั้นตอนหลัก (สระพิเศษ ă/â/ê/ô/ơ/ư ก่อนเสมอ →
         // กึ่งกลางส่วนสัมผัส (rhyme) ถ้าไม่มีสระพิเศษ → จุดวางคงที่ในกลุ่มสระเดียวกัน) และ 2 ข้อยกเว้น (qu, gi
         // ที่ u/i ทำหน้าที่เป็นพยัญชนะ ไม่ใช่สระ จึงรับวรรณยุกต์ไม่ได้) — ดู VnToneGuide ด้านล่างที่ใช้ข้อมูลนี้
         const VN_TONE_DATA = JSON.parse(document.getElementById('vn-tone-data').textContent);
-        // ── เส้นทางลากขีดเทวนาครี (ฮินดี) 46 ตัว (สระเดี่ยว 13 + พยัญชนะ 33) — ต่างจากทุกชุดข้อมูลด้านบน
-        //    ตรงระดับความมั่นใจ: ค้นหาแหล่งข้อมูลลำดับขีดที่ตรวจสอบได้จริง (หมวด stroke order บน
-        //    Wiktionary/Wikimedia Commons ซึ่งมีอยู่จริงและเป็น CC BY-SA) แต่โดเมนเหล่านั้นถูกบล็อกจาก
-        //    เซสชันนี้ทั้งหมด (เช็คแล้วหลายโดเมน) ผู้ใช้เองก็ลองส่งไฟล์มาให้แต่ไม่สำเร็จ (ไฟล์ไม่ชัด/ไม่ใช่ไฟล์
-        //    จริง) จึงขอความยินยอมผู้ใช้เปลี่ยนวิธี (เหมือน RU_STROKE_PATHS): สร้างจาก "รูปทรงตัวอักษรจริง"
-        //    ที่ render ด้วยฟอนต์ระบบจริง (FreeSans ซึ่งรองรับเทวนาครีถูกต้อง ตรวจแล้วว่าตรงกับรูปแบบมาตรฐาน)
-        //    วางกริดพิกัด 0-100 ทับ วาดพิกัดขีดทับรูปจริงทีละตัว แล้ว render ซ้ำแบบขีดสีทับตัวจริงสีเทาเพื่อ
-        //    ตรวจตาอีกรอบ (พบและแก้ไขจุดผิดจริง 4 ตัว: म/न/ण/द ที่โครงร่างขีดที่ร่างไว้ครั้งแรกไม่ตรงกับรูป
-        //    จริงเลย — วัดพิกัดใหม่จากพิกเซลจริงของฟอนต์) — ต่างจาก KR_STROKE_PATHS ตรงที่รูปทรงตัวอักษรเอง
-        //    ไม่ได้เดา (ตรงกับฟอนต์จริง 100%) แต่ "การแบ่งขีด" (segmentation) เป็นการประมาณคร่าวๆ ตามหลัก
-        //    ทั่วไปที่รู้จักกันกว้างขวาง (เขียนตัวก่อน ขีดเส้นบน/ศิโรเรขาทีหลัง) ไม่ใช่ข้อมูลเฉพาะทางที่มนุษย์
-        //    ตรวจสอบทีละขีดแบบเกาหลี — ระดับความเชื่อมั่นใกล้เคียง RU_STROKE_PATHS ผู้ใช้รับทราบและยินยอม
-        //    แล้วก่อนสร้าง (ดู HiStrokeDiagram ด้านล่างที่ระบุไว้ตรงๆ ในหน้าเว็บเช่นเดียวกับรัสเซีย)
-        const HI_STROKE_PATHS = JSON.parse(document.getElementById('hi-stroke-path-data').textContent);
-        const AR_STROKE_PATHS = JSON.parse(document.getElementById('ar-stroke-path-data').textContent);
-        // MM/KH/LA_STROKE_PATHS: เทรซจากฟอนต์จริง (Noto Sans Myanmar/Khmer/Lao) แบบเดียวกับฮินดี/อาหรับ
-        // แล้วจัดลำดับ+ทิศทางขีดตามจุดเริ่มต้นที่คู่มือลำดับขีดที่ผู้ใช้ให้มาระบุไว้ต่อตัว (ไม่ได้ตรวจสอบ
-        // ทีละขีดอย่างละเอียดเท่าอาหรับ/ฮินดี เนื่องจากปริมาณตัวอักษรรวมกัน 93 ตัว — ใช้วิธีจับคู่ตำแหน่ง
-        // เริ่มต้น(มุมของกรอบตัวอักษร)ที่เทรซได้กับคำอธิบายจุดเริ่มต้นในคู่มือโดยอัตโนมัติแทน)
-        const MM_STROKE_PATHS = JSON.parse(document.getElementById('mm-stroke-path-data').textContent);
-        const KH_STROKE_PATHS = JSON.parse(document.getElementById('kh-stroke-path-data').textContent);
-        const LA_STROKE_PATHS = JSON.parse(document.getElementById('la-stroke-path-data').textContent);
+        // คำ/พยางค์/ตัวที่ไม่มีคีย์ใน LANG_STROKES = TracePad จนกว่าจะมีข้อมูลขีดที่ตรวจสอบได้
         // ตัวอักษรภาษาอังกฤษ A-Z 26 ตัว (แสดงคู่ตัวพิมพ์ใหญ่+เล็ก เช่น "Aa") — เหตุผลที่ไม่มีโหมดนี้
         // มาตั้งแต่แรกเหมือนจีน/ญี่ปุ่น/เกาหลี เพราะตัวอักษรละตินคนไทยคุ้นเคย/พิมพ์ได้อยู่แล้วบนคีย์บอร์ด
         // ปกติ (ไม่มีปัญหาการเข้าถึงแบบภาษาอื่น) แต่ผู้ใช้ขอเพิ่มไว้เป็นแบบฝึกเขียน/จำชื่อ-เสียงตัวอักษร
@@ -128,23 +55,25 @@
 
         // ไอคอน lucide ต้องห่อใน span ที่ React เป็นเจ้าของ — ไม่งั้นตอน lucide แทนที่ <i> ด้วย <svg>
         // React จะ unmount ไม่ได้ (removeChild error) เวลาสลับภาษา/โหมด
-        const icon = (name, cls) => () => (
-            <span className="inline-flex" dangerouslySetInnerHTML={{ __html: `<i data-lucide="${name}" class="${cls}"></i>` }} />
-        );
+        let iconsQueued = false; // ทุกหน้าได้ไอคอนเอง ไม่ต้องเรียก createIcons ในแต่ละหน้า
+        const paintIcons = () => {
+            if (iconsQueued) return;
+            iconsQueued = true;
+            queueMicrotask(() => { iconsQueued = false; lucide.createIcons(); });
+        };
+        const icon = (name, cls) => () => {
+            useEffect(paintIcons, []);
+            return <span className="inline-flex" dangerouslySetInnerHTML={{ __html: `<i data-lucide="${name}" class="${cls}"></i>` }} />;
+        };
         const Brain = icon('brain', 'w-5 h-5');
         const BookOpen = icon('book-open', 'w-5 h-5');
         const Volume2 = icon('volume-2', 'w-4 h-4');
+        const Turtle = icon('turtle', 'w-4 h-4');
         const CheckCircle = icon('check-circle-2', 'w-5 h-5 text-ok-ink');
         const XCircle = icon('x-circle', 'w-5 h-5 text-err-ink');
-        const Languages = icon('languages', 'w-4 h-4');
-        const Menu = icon('menu', 'w-5 h-5');
-        const CloseIcon = icon('x', 'w-5 h-5');
         const NotebookIcon = icon('notebook-pen', 'w-4 h-4');
-        const PencilIcon = icon('pencil', 'w-4 h-4');
-        const SearchIcon = icon('search', 'w-4 h-4');
         const KeyboardIcon = icon('keyboard', 'w-3.5 h-3.5');
         const PencilSmallIcon = icon('pencil', 'w-3.5 h-3.5');
-        const HskIcon = icon('graduation-cap', 'w-4 h-4');
         const ListenIcon = icon('headphones', 'w-4 h-4');
         const MicIcon = icon('mic', 'w-5 h-5');
         const CaptionsIcon = icon('captions', 'w-4 h-4');
@@ -217,44 +146,46 @@
             "← กลับ Tanot": "← Back to Tanot",
             "← เปลี่ยนประเภทข้อสอบ": "← Change exam type",
             "← เลือกเรื่องอื่น": "← Choose another story",
-            "⏳ กำลังถอดเสียง (ครั้งแรกอาจช้า เพราะกำลังโหลดโมเดล)...": "⏳ Transcribing (the first time may be slow while the model loads)...",
-            "⏳ กำลังโหลดโมเดล (ครั้งแรกเท่านั้น) {f} {p}": "⏳ Loading the model (first time only) {f} {p}",
-            "⏳ กำลังอ่านลายมือ...": "⏳ Reading the handwriting...",
-            "⏹ หยุดอัด": "⏹ Stop recording",
-            "▶ ดู": "▶ Watch",
-            "⚠️ อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่": "⚠️ Could not read the handwriting — write more clearly and try again",
-            "✅ ใกล้เคียงต้นฉบับมาก": "✅ Very close to the original",
-            "✅ ตรงตัวอย่างอ้างอิง (+10 XP)": "✅ Matches the reference (+10 XP)",
-            "✅ ถูก": "✅ True",
-            "✅ ถูกต้อง": "✅ Correct",
-            "✅ ถูกต้อง (ขีดที่ {n})": "✅ Correct (stroke {n})",
-            "✅ แปลงเป็นข้อความเพิ่มต่อท้ายโน้ตแล้ว — ตรวจทานอีกครั้งในโหมด \"พิมพ์\"": "✅ Converted and appended to the note — review it again in \"Type\" mode",
-            "✅ แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจ": "✅ Converted to text — check it before pressing Check",
-            "✅ แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจคำตอบ": "✅ Converted to text — check it before pressing Check answer",
-            "✅ แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนส่งตรวจ": "✅ Converted to text — check it before submitting",
-            "✏️ ลองเขียน": "✏️ Try writing",
-            "✨ แปลงเป็นข้อความ": "✨ Convert to text",
-            "✨ แปลงเป็นข้อความ เพิ่มต่อท้ายโน้ต": "✨ Convert to text and append to the note",
-            "❌ ที่ถูกคือ {a}": "❌ The correct one is {a}",
-            "❌ แปลงไม่สำเร็จ: {m}": "❌ Conversion failed: {m}",
-            "❌ ผิด": "❌ False",
-            "❌ ไม่ตรงตัวอย่างอ้างอิง": "❌ Does not match the reference",
-            "❌ ยังต่างจากต้นฉบับพอสมควร": "❌ Quite different from the original",
-            "❌ ยังไม่ตรง ลองดูเส้นจางๆ แล้วลากตามอีกครั้ง": "❌ Not quite — follow the faint line and try again",
-            "❌ โหลด Tesseract.js ไม่สำเร็จ ลองรีเฟรชหน้าใหม่": "❌ Could not load Tesseract.js. Try reloading the page",
-            "🎉 ครบทุกคำ!": "🎉 All words used!",
-            "🎉 ถูกทุกขีดเลย!": "🎉 Every stroke correct!",
-            "🎉 พลาด {n} ครั้งระหว่างทาง": "🎉 {n} mistakes along the way",
-            "🎧 กดฟังแล้วตอบ": "🎧 Listen, then answer",
-            "🎧 บทพูดสั้น": "🎧 Short talk",
-            "🎧 บทสนทนา (สลับผู้พูด 2 คน)": "🎧 Conversation (two speakers)",
-            "🎧 ฟังคำถามแล้วเลือกคำตอบที่เหมาะสม": "🎧 Listen to the question, then choose the best answer",
-            "🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด": "🎧 Listen to the sentence, then choose the most suitable reply",
-            "📐 กฎการวางวรรณยุกต์ 6 เสียง (thanh điệu)": "📐 Placement rules for the 6 tones (thanh điệu)",
+            "กำลังถอดเสียง (ครั้งแรกอาจช้า เพราะกำลังโหลดโมเดล)...": "Transcribing (the first time may be slow while the model loads)...",
+            "กำลังโหลดโมเดล (ครั้งแรกเท่านั้น) {f} {p}": "Loading the model (first time only) {f} {p}",
+            "กำลังโหลดตัวอ่าน {p}%": "Loading the reader {p}%",
+            "อ่านด้วย Claude Vision": "Read with Claude Vision",
+            "กำลังอ่านลายมือ...": "Reading the handwriting...",
+            "หยุดอัด": "Stop recording",
+            "ดู": "Watch",
+            "อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่": "Could not read the handwriting — write more clearly and try again",
+            "ใกล้เคียงต้นฉบับมาก": "Very close to the original",
+            "ตรงตัวอย่างอ้างอิง (+10 XP)": "Matches the reference (+10 XP)",
+            "ถูก": "True",
+            "ถูกต้อง": "Correct",
+            "ถูกต้อง (ขีดที่ {n})": "Correct (stroke {n})",
+            "แปลงเป็นข้อความเพิ่มต่อท้ายโน้ตแล้ว — ตรวจทานอีกครั้งในโหมด \"พิมพ์\"": "Converted and appended to the note — review it again in \"Type\" mode",
+            "แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจ": "Converted to text — check it before pressing Check",
+            "แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจคำตอบ": "Converted to text — check it before pressing Check answer",
+            "แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนส่งตรวจ": "Converted to text — check it before submitting",
+            "ลองเขียน": "Try writing",
+            "แปลงเป็นข้อความ": "Convert to text",
+            "แปลงเป็นข้อความ เพิ่มต่อท้ายโน้ต": "Convert to text and append to the note",
+            "ที่ถูกคือ {a}": "The correct one is {a}",
+            "แปลงไม่สำเร็จ: {m}": "Conversion failed: {m}",
+            "ผิด": "False",
+            "ไม่ตรงตัวอย่างอ้างอิง": "Does not match the reference",
+            "ยังต่างจากต้นฉบับพอสมควร": "Quite different from the original",
+            "ยังไม่ตรง ลองดูเส้นจางๆ แล้วลากตามอีกครั้ง": "Not quite — follow the faint line and try again",
+            "โหลด Tesseract.js ไม่สำเร็จ ลองรีเฟรชหน้าใหม่": "Could not load Tesseract.js. Try reloading the page",
+            "ครบทุกคำ!": "All words used!",
+            "ถูกทุกขีดเลย!": "Every stroke correct!",
+            "พลาด {n} ครั้งระหว่างทาง": "{n} mistakes along the way",
+            "กดฟังแล้วตอบ": "Listen, then answer",
+            "บทพูดสั้น": "Short talk",
+            "บทสนทนา (สลับผู้พูด 2 คน)": "Conversation (two speakers)",
+            "ฟังคำถามแล้วเลือกคำตอบที่เหมาะสม": "Listen to the question, then choose the best answer",
+            "ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด": "Listen to the sentence, then choose the most suitable reply",
+            "กฎการวางวรรณยุกต์ 6 เสียง (thanh điệu)": "Placement rules for the 6 tones (thanh điệu)",
             "🔥 วันนี้ยังไม่ได้ฝึกเลย ฝึกอีกนิดเพื่อรักษาสถิติไว้!": "🔥 You haven't practised today — a little more keeps your streak going!",
-            "🟡 เกือบถูก": "🟡 Almost",
-            "🟡 ใกล้เคียง": "🟡 Close",
-            "🟡 ใกล้เคียง แต่ยังไม่ตรงทั้งหมด": "🟡 Close, but not an exact match",
+            "เกือบถูก": "Almost",
+            "ใกล้เคียง": "Close",
+            "ใกล้เคียง แต่ยังไม่ตรงทั้งหมด": "Close, but not an exact match",
             "กดฟังเสียง (ฟังซ้ำได้)": "Play the audio (replay any time)",
             "กลับหน้าเริ่มต้น": "Back to start",
             "กลับหน้าเลือกสอบ": "Back to exam selection",
@@ -313,7 +244,7 @@
             "ข้ามข้อนี้": "Skip this question",
             "ข้าม/ข้อใหม่": "Skip / new item",
             "ข้ามขีดนี้": "Skip this stroke",
-            "เขียนครบทุกขีดแล้ว 🎉": "You have written every stroke 🎉",
+            "เขียนครบทุกขีดแล้ว": "You have written every stroke",
             "เขียนด้วยมือ": "Handwrite",
             "เขียนเป็นภาษาจีนตรงนี้...": "Write in Chinese here...",
             "เขียนเป็นภาษา{l}ตรงนี้...": "Write in {l} here...",
@@ -348,7 +279,6 @@
             "ดูผลสรุป": "See summary",
             "ดูผลสอบ": "See results",
             "ดูภาพลำดับขีดด้านบนเป็นตัวช่วย แล้วลองลากขีดที่ {i}/{n} ในกรอบนี้": "Use the stroke-order picture above as a guide, then draw stroke {i}/{n} in this box",
-            "โดย Adam Stone (CC BY-SA 4.0)": "By Adam Stone (CC BY-SA 4.0)",
             "ตรวจ": "Check",
             "ตรวจคำตอบ": "Check answer",
             "ตรวจด้วย AI (แม่นกว่า)": "Check with AI (more accurate)",
@@ -459,6 +389,8 @@
             "ฟังแล้วเขียน": "Listen & write",
             "ฟังแล้วพิมพ์": "Listen & type",
             "ฟังเสียง": "Play audio",
+            "ฟังแบบช้า": "Play slowly",
+            "เครื่องมือ": "Tools",
             "ฟังเสียง (ฟังซ้ำได้)": "Play the audio (replay any time)",
             "ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:": "Listen and type what you hear in {l}:",
             "ฟังอีกครั้ง": "Listen again",
@@ -467,7 +399,6 @@
             "ฟีเจอร์ตรวจไวยากรณ์ด้วย AI ยังไม่รองรับ iPhone/iPad ในตอนนี้ (ปัญหาหน่วยความจำของเบราว์เซอร์ iOS)": "The AI grammar check is not available on iPhone/iPad yet (iOS browser memory limits)",
             "ฟีเจอร์ถอดเสียงอัตโนมัติยังไม่รองรับ iPhone/iPad — ลองฟังเสียงที่อัดเทียบกับต้นฉบับด้วยหูแทนได้": "Automatic transcription is not available on iPhone/iPad — compare your recording with the original by ear instead",
             "ฟีเจอร์เสริมสำหรับภาษา{l}": "Extras for {l}",
-            "ภาพลำดับขีดจาก": "Stroke-order image from",
             "ภาษา{l}ยังไม่มีโหมด \"ฝึกเขียนตัวอักษร\" (ตอนนี้มีแค่ภาษาจีน ญี่ปุ่น เกาหลี และอังกฤษ) — สลับไปโหมด \"แต่งประโยคอิสระ\" ให้แล้ว": "{l} has no \"Practise writing characters\" mode yet (only Chinese, Japanese, Korean and English for now) — switched to \"Free sentence writing\"",
             "(ไม่ได้ยินเสียงพูด)": "(no speech heard)",
             "ไม่ทราบสาเหตุ": "Unknown cause",
@@ -573,7 +504,7 @@
             "Nghe + Đọc + Viết + Nói ครบ 4 ส่วน ตามโครงสร้างจริง": "Nghe + Đọc + Viết + Nói, all 4 sections as in the real exam",
             "Part 6 · ช่องที่ {n}": "Part 6 · blank {n}",
             "{pct}% ถูกต้อง": "{pct}% correct",
-            "{pct}% ถูกต้อง — ผ่านเกณฑ์ทางการ (≥{p}%) 🎉": "{pct}% correct — passes the official threshold (≥{p}%) 🎉",
+            "{pct}% ถูกต้อง — ผ่านเกณฑ์ทางการ (≥{p}%)": "{pct}% correct — passes the official threshold (≥{p}%)",
             "{pct}% ถูกต้อง — ยังไม่ถึงเกณฑ์ทางการ ({p}%) ลองฝึกเพิ่ม": "{pct}% correct — below the official threshold ({p}%), keep practising",
             "Structure & Vocabulary + Reading + Listening + Writing + Speaking ครบ 5 ส่วน ตามโครงสร้างจริง": "Structure & Vocabulary + Reading + Listening + Writing + Speaking, all 5 sections as in the real exam",
             "Лексика. Грамматика + Чтение + Аудирование + Письмо + Говорение ครบ 5 ส่วน ตามโครงสร้างจริง": "Лексика. Грамматика + Чтение + Аудирование + Письмо + Говорение, all 5 sections as in the real exam",
@@ -759,12 +690,58 @@
         // ── L9 ภาพประกอบคำศัพท์ — แยกบล็อกกันชนกับงานอื่นที่แก้ LP_EN
         Object.assign(LP_EN, {
             'ภาพคำศัพท์': 'Word pictures',
+            'นำเข้ารูปจากไฟล์ zip': 'Import pictures from zip',
+            'นำเข้าแล้ว {i}/{n} รูป': 'Imported {i}/{n} pictures',
+            'นำเข้าครบ {n} รูป': 'Imported all {n} pictures',
+            'หยุดที่ {n} จาก {t} รูป — เลือกไฟล์เดิมอีกครั้งเพื่อทำต่อ': 'Stopped at {n} of {t} pictures — choose the same file again to continue',
+            'มีรูปเดิมอยู่แล้ว {n} รูป': '{n} pictures already exist',
+            'เก็บรูปเดิม': 'Keep existing',
+            'แทนด้วยรูปใหม่': 'Replace with new',
+            'ไม่มีรูปใหม่ในไฟล์นี้': 'No new pictures in this file',
+            'ไม่พบรูปคำศัพท์ในไฟล์นี้': 'No word pictures found in this file',
+            'เปิดไฟล์ zip นี้ไม่ได้': 'Could not open this zip file',
             'ภาพ → คำ': 'Picture → word',
+            'คำ → ภาพ': 'Word → picture',
+            'นี่คืออะไร': 'What is this?',
+            'โหลดภาพไม่ได้': 'Could not load the picture',
             'จับคู่ภาพ': 'Match pictures',
             'ดูคำ': 'Show word',
             'ภาพ': 'Pictures',
             'ภาพที่ {n}': 'Picture {n}',
-            'สร้างภาพข้อสอบ TOEIC {n} ภาพ': 'Make {n} TOEIC picture(s)',
+            'ภาพโจทย์': 'Question photo',
+            'ต่อไป': 'Next',
+            'ก่อนหน้า': 'Back',
+            'เลือกเรื่องอื่น': 'Choose another story',
+            'ดูการ์ตูนอีกครั้ง': 'Watch the comic again',
+            'เส้นทาง': 'Route',
+            'สถานี {i}/{n}': 'Station {i}/{n}',
+            'ทวน {d} · ใหม่ {n}': 'Review {d} · New {n}',
+            'ผ่านสถานีนี้แล้ว': 'Station done',
+            'ผ่านครบทุกสถานีแล้ว': 'All stations done',
+            'ทุกสถานี ({n})': 'All stations ({n})',
+            'ทำค้างไว้': 'Unfinished',
+            'วลีในหมวดนี้': 'Phrases in this category',
+            'โน้ตของฉัน': 'My notes',
+            'แผนและระดับ': 'Plan and level',
+            'พิมพ์คำอ่าน': 'Type the reading',
+            'เปลี่ยนโหมด': 'Change mode',
+            'ฝึกภาษา': 'Language practice',
+            'ปิด': 'Close',
+            'ดูคำแปล': 'Show meaning',
+            '{i} จาก {n} คำ': '{i} of {n} words',
+            'ลืม': 'Forgot',
+            'ยาก': 'Hard',
+            'จำได้': 'Good',
+            'ง่าย': 'Easy',
+            '{n} นาที': '{n} min',
+            '{n} ชม.': '{n} hr',
+            '{n} วัน': '{n} d',
+            '{n} เดือน': '{n} mo',
+            'ถึงสถานีแล้ว': 'Station reached',
+            'จบรอบนี้แล้ว': 'Round finished',
+            '{n} คำ': '{n} words',
+            'สถานีถัดไป': 'Next station',
+            'กลับเส้นทาง': 'Back to route',
             'ผ่านแล้ว {ok} · รอตรวจ {p} · ยังไม่สร้าง {t}': 'Approved {ok} · to review {p} · not made {t}',
             'โควตา AI วันนี้เหลือ {r}': 'AI quota left today: {r}',
             'จำนวนภาพ': 'Number of pictures',
@@ -791,6 +768,13 @@
             'ภาษาที่เรียนอยู่': 'Your languages',
             'ภาษาอื่น': 'Other languages',
             'เลือกภาษา': 'Choose a language'
+        });
+        // ── ฝึกเขียน: ชุดคำใหม่ + ประวัติงานเขียน
+        Object.assign(LP_EN, {
+            'เอาคำชุดใหม่': 'New words',
+            'งานเขียนที่ผ่านมา': 'Past writing',
+            'ยังไม่มีงานเขียน': 'No writing yet',
+            'ยังไม่ถูกต้อง': 'Not correct yet'
         });
         const LANG_EN = { 'lang-en': 'English', 'lang-jp': 'Japanese', 'lang-cn': 'Mandarin Chinese', 'lang-yue': 'Cantonese', 'lang-kr': 'Korean',
             'lang-de': 'German', 'lang-in': 'Hindi', 'lang-fr': 'French', 'lang-it': 'Italian', 'lang-mm': 'Burmese', 'lang-kh': 'Khmer',
@@ -838,25 +822,30 @@
         }
 
         // ── L6 เสียงอ่าน: เครื่องไม่มีเสียงของภาษานี้ หรือผู้ใช้เลือก "เสียงโมเดล" → MMS-TTS ใน lang-tts.js (ล้ม = กลับมาที่เสียงเครื่องผ่าน fallback)
-        function speak(text, langCode) {
+        const SLOW_RATE = 0.6;
+        function speak(text, langCode, slow) {
             const LT = window.TanotLangTts;
             const m = LT ? LT.useModel(langCode) : false;
-            if (m === null) { LT.unlock(); LT.whenVoices().then(() => speak(text, langCode)); return; } // รายชื่อเสียงยังโหลดไม่เสร็จ — รอแล้วตัดสินใหม่ (ไม่โหลดโมเดลก่อนรู้)
+            if (m === null) { LT.unlock(); LT.whenVoices().then(() => speak(text, langCode, slow)); return; } // รายชื่อเสียงยังโหลดไม่เสร็จ — รอแล้วตัดสินใหม่ (ไม่โหลดโมเดลก่อนรู้)
             if (m) {
                 try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
-                if (LT.speak(text, langCode, { fallback: () => speakDevice(text, langCode, true) })) return;
+                if (LT.speak(text, langCode, { rate: slow ? SLOW_RATE : 1, fallback: () => speakDevice(text, langCode, true, slow) })) return;
             } else if (LT) LT.stop();
-            speakDevice(text, langCode);
+            speakDevice(text, langCode, false, slow);
         }
-        function speakDevice(text, langCode, quiet) {
+        function speakDevice(text, langCode, quiet, slow) {
             try {
                 window.speechSynthesis.cancel();
                 const u = new SpeechSynthesisUtterance(text);
                 u.lang = langCode;
+                if (slow) u.rate = SLOW_RATE;
                 window.speechSynthesis.speak(u);
                 if (!quiet) checkVoiceAndNotify(langCode); // quiet = ทางถอยของเสียงโมเดล (หน้าแจ้งเหตุที่ล้มไปแล้ว)
             } catch (e) {}
         }
+
+        // ปุ่มฟังแบบช้า วางคู่ปุ่มลำโพงใน .lp-says (ไม่ใส่ในข้อสอบจำลอง — ข้อสอบจริงฟังความเร็วปกติ)
+        const SaySlow = ({ text, code, cls }) => <button type="button" data-k="saySlow" onClick={() => speak(text, code, true)} className={`btn icon ${cls || 'lp-say'}`} aria-label={tx('ฟังแบบช้า')}><Turtle /></button>;
 
         // ── หลายเสียงพูดสำหรับข้อสอบฟัง TOEIC/IELTS — ข้อสอบจริงสลับผู้พูดหลายคน/หลายสำเนียงเพื่อ
         //    เพิ่มความยาก (ไม่ใช่เสียงเดียวซ้ำทุกข้อแบบ speak() ปกติที่ใช้ทั่วเว็บ) เลือกจากรายชื่อ
@@ -1092,14 +1081,36 @@
         // โหมดย่อยที่กลับไปได้ → ชื่อที่แสดงในกล่องเรียนต่อ
         const RESUME_SUBS = {
             practice: { translate: 1, dictation: 1, flashcard: 1 },
-            pack: { flashcard: 1, translate: 1, dictation: 1, cloze: 1, scramble: 1, pairs: 1, picword: 1, picpairs: 1 },
-            writing: { script: 'ฝึกเขียนตัวอักษร', compose: 'แต่งประโยคอิสระ', srsCompose: 'แต่งจากคำที่ทวน', dictation: 'ฟังแล้วเขียน', translate: 'แปลไทย→ภาษา', spell: 'คำที่สะกดผิด' },
+            pack: { flashcard: 1, translate: 1, dictation: 1, cloze: 1, scramble: 1, pairs: 1, picword: 1, picpick: 1, picpairs: 1 },
+            writing: { script: 'ฝึกเขียนตัวอักษร', compose: 'แต่งประโยคอิสระ', srsCompose: 'แต่งจากคำที่ทวน', dictation: 'ฟังแล้วเขียน', translate: 'แปลไทย→ภาษา', spell: 'คำที่สะกดผิด', history: 'งานเขียนที่ผ่านมา' },
             listen: { listening: 'ฟังเรื่องสั้น', shadowing: 'พูดตาม', subs: 'ซับไตเติล', roleplay: 'สนทนาสวมบทบาท', reader: 'อ่านจากข้อความ', daily: 'สรุปงานวันนี้', reading: 'อ่านเรื่องยาว', numbers: 'ตัวเลข-วันที่' },
         };
         // หน้าลูกแจ้งโหมดย่อยให้ App จดจุดล่าสุด (picked = ผู้ใช้เปลี่ยนโหมด ไม่ใช่ค่าตอนเปิดหน้า)
+        // แถบบนของหน้าเรียน (ปิด · ความคืบหน้า · โหมด) อยู่ใน App — แต่ละมุมมองส่งโหมดกับข้อที่เท่าไรขึ้นไปผ่าน portal
+        function useSlot(id) {
+            const [el, setEl] = useState(null);
+            React.useLayoutEffect(() => { setEl(document.getElementById(id)); }, [id]);
+            return el;
+        }
+        // name = ชื่อโหมดย่อยที่เปิดอยู่ ขึ้นแทนชื่อหมวดบนปุ่มเมนู (languages.html #lpModeName)
+        function HeadModes({ name, children }) {
+            const el = useSlot('lpModes'), title = useSlot('lpModeName');
+            return <>{el && ReactDOM.createPortal(children, el)}{title && name && ReactDOM.createPortal(tx(name), title)}</>;
+        }
+        const PMODE_NAMES = { flashcard: 'การ์ดคำ', translate: 'พิมพ์คำแปล', dictation: 'ฟังแล้วพิมพ์', cloze: 'เติมคำ', scramble: 'เรียงประโยค', pairs: 'จับคู่', picword: 'ภาพ → คำ', picpick: 'คำ → ภาพ', picpairs: 'จับคู่ภาพ' };
+        function HeadProgress({ i, n }) {
+            const el = useSlot('lpProgress');
+            return el && n > 0 ? ReactDOM.createPortal(
+                <>
+                    <div className="lp-track" role="progressbar" aria-valuemin={0} aria-valuemax={n} aria-valuenow={i} aria-label={tx('ข้อ {i} จาก {n}', { i, n })}><i style={{ width: `${Math.min(100, i / n * 100)}%` }}></i></div>
+                    <span className="lp-count">{i}/{n}</span>
+                </>, el) : null;
+        }
         function useSubReport(onSub, sub) {
             const mounted = useRef(false);
-            useEffect(() => { onSub(sub, mounted.current); mounted.current = true; }, [sub]);
+            useEffect(() => {
+                onSub(sub, mounted.current); mounted.current = true;
+            }, [sub]);
         }
         const resumeSub = (view, sub) => (RESUME_SUBS[view] && Object.prototype.hasOwnProperty.call(RESUME_SUBS[view], sub) ? sub : null);
         // ระดับที่วัดไว้ของภาษา (0 = ยังไม่เคยวัด) — ใช้เป็นค่าเริ่มต้นของตัวเลือกระดับ, อัปเดตเมื่ออีกเครื่องวัดใหม่ · ค่าที่ผู้ใช้เลือกเองแล้วไม่ถูกทับ
@@ -1114,7 +1125,7 @@
 
         // ── ระบบทวนคำศัพท์แบบเว้นช่วงเวลา (FSRS) — ตัวคำนวณอยู่ใน fsrs.js (ไฟล์กลาง ใช้ร่วมกับห้องเรียนกฎหมาย
         // และหน้าทบทวนวันนี้) languages.html โหลด fsrs.js ก่อนไฟล์นี้ ─────────────────────────────────
-        function fsrsSchedule(n, rating) { return window.TanotFSRS.schedule(n, rating); } // rating: 1=Again 2=Hard 3=Good 4=Easy
+        function fsrsSchedule(n, rating) { return window.TanotFSRS.schedule6(n, rating); } // rating: 1=Again 2=Hard 3=Good 4=Easy
 
         // ── สโตร์การ์ดทวนคำศัพท์ (คีย์รูปแบบเดียวกับ wrongKey: `${langId}::${cat}::${idx}` — ภาษาจีน
         // ใช้ `lang-cn::script::${i}` ผูกกับ ZH_SCRIPT.characters[i] แทน) ─────────────────────
@@ -1225,7 +1236,7 @@
             }
             if (langId === 'lang-my') {
                 // ตัวอักษร A-Z มาตรฐาน 26 ตัว ไม่มีเครื่องหมายเสริมเสียง (ต่างจากเยอรมัน/ฝรั่งเศส) — ใช้
-                // field shape เดียวกับอังกฤษทุกประการ ใช้ LATIN_STROKE_PATHS ชุดเดียวกับอังกฤษ/เยอรมัน/
+                // field shape เดียวกับอังกฤษทุกประการ ใช้ชุดขีดละตินใน lang-strokes.js ชุดเดียวกับอังกฤษ/เยอรมัน/
                 // ฝรั่งเศส/อิตาลี/สเปน/โปรตุเกสตรงๆ (ไม่ต้องลอกลายฟอนต์ใหม่ รูปทรงตัวพิมพ์บล็อกละตินเหมือนกัน)
                 const script = MY_SCRIPT.characters.map((c, i) => ({
                     key: `lang-my::script::${i}`, word: c.char, thai: c.name || c.reading, extra: c,
@@ -1407,9 +1418,7 @@
                 // อักษรพม่า (မြန်မာအက္ခရာ) 33 พยัญชนะหลัก — เรียงตามลำดับวรรค 5 กลุ่มแบบเดียวกับเทวนาครี/บาลี
                 // (ลิ้นเพดานอ่อน/เพดานแข็ง/ปลายลิ้นม้วน/ฟัน/ริมฝีปาก) + พยัญชนะอื่นๆ อีก 8 ตัว ใช้ field shape
                 // เดียวกับฮินดี/อาหรับ (item.extra.{char,reading,name,set,note}) และ LetterPanel ตัวเดียวกันได้
-                // อัปเดต: ผู้ใช้หาคู่มือลำดับขีดพม่ามาให้ (33 ตัว พร้อมภาพลูกศร+คำอธิบายทิศทางเป็นข้อๆ ต่อตัว)
-                // จึงมีข้อมูลลำดับขีดแล้วผ่าน MM_STROKE_PATHS (ดู MmStrokeDiagram) — เทรซจากฟอนต์ Noto Sans
-                // Myanmar จริงเหมือนฮินดี/อาหรับ แล้วจัดลำดับ/ทิศทางขีดตามจุดเริ่มต้นที่คู่มือระบุต่อตัว
+                // ลำดับขีดอยู่ใน lang-strokes.js
                 // (ข้อ 10 ของคู่มือ = ည ไม่ใช่ ဉ — แก้ MM_SCRIPT ตัวที่ 10 ให้ตรงลำดับ 33 พยัญชนะมาตรฐานแล้ว)
                 const script = MM_SCRIPT.characters.map((c, i) => ({
                     key: `lang-mm::script::${i}`, word: c.char, thai: c.name || c.reading, extra: c,
@@ -1435,9 +1444,7 @@
                 // ที่กำหนดว่าสระเปล่าๆ ผสมกับพยัญชนะตัวนั้นจะออกเสียงอย่างไร (ระบุไว้ใน note ของตัวที่เป็น
                 // O series) ใช้ field shape เดียวกับพม่า/ฮินดี/อาหรับ (item.extra.{char,reading,name,set,note})
                 // และ LetterPanel ตัวเดียวกันได้
-                // อัปเดต: ผู้ใช้หาคู่มือลำดับขีดเขมรมาให้ (33 ตัว มีคำอธิบายทิศทางเป็นข้อความต่อตัว ไม่มีภาพ
-                // ลูกศรเหมือนพม่าแต่มีจุดเริ่มต้น/ทิศทางระบุชัดเจนพอจะใช้ได้) จึงมีข้อมูลลำดับขีดแล้วผ่าน
-                // KH_STROKE_PATHS (ดู KhStrokeDiagram) — เทรซจากฟอนต์ Noto Sans Khmer จริงเหมือนภาษาอื่นๆ
+                // ลำดับขีดอยู่ใน lang-strokes.js
                 const script = KH_SCRIPT.characters.map((c, i) => ({
                     key: `lang-kh::script::${i}`, word: c.char, thai: c.name || c.reading, extra: c,
                 }));
@@ -1464,9 +1471,7 @@
                 // — ภาษาลาวใกล้ชิดกับไทยมากที่สุดในบรรดาภาษาที่ทำมาทั้งหมด (ตระกูลไท-กะได เหมือนกัน)
                 // ใช้ field shape เดียวกับพม่า/เขมร/ฮินดี/อาหรับ (item.extra.{char,reading,name,set,note}) และ
                 // LetterPanel ตัวเดียวกันได้
-                // อัปเดต: ผู้ใช้หาคู่มือลำดับขีดลาวมาให้ (27 ตัว มีคำอธิบายทิศทางเป็นข้อความ 2-3 ขั้นตอนต่อตัว)
-                // จึงมีข้อมูลลำดับขีดแล้วผ่าน LA_STROKE_PATHS (ดู LaStrokeDiagram) — เทรซจากฟอนต์ Noto Sans
-                // Lao จริงเหมือนภาษาอื่นๆ
+                // ลำดับขีดอยู่ใน lang-strokes.js
                 const script = LA_SCRIPT.characters.map((c, i) => ({
                     key: `lang-la::script::${i}`, word: c.char, thai: c.name || c.reading, extra: c,
                 }));
@@ -1557,21 +1562,14 @@
             });
             try { localStorage.setItem('tanot:learn:faces:lang', JSON.stringify({ v: 1, langs, cards })); } catch (e) {}
         }
-        function dueVocab(langId, srs) {
-            const now = Date.now();
-            return vocabPool(langId).filter(item => {
-                const rec = srs[item.key];
-                return !rec || (rec.dueAt || 0) <= now;
-            });
-        }
         // แยก vocabPool รวมออกเป็น 2 กอง — ใช้ใน ScriptPanel/LetterPanel (โหมด "ฝึกเขียน" ตัวอักษร/คำศัพท์
         // มีไอคอนสลับ 2 โหมดนี้ในตัว): (1) scriptPool = เฉพาะ "ตัวอักษร" (คีย์ลงท้าย ::script::) — โหมดนี้
         // ไม่กรองด้วยวันครบทวน (due date) เลย แสดงครบทุกตัวเสมอวนตามลำดับตัวอักษร เพราะเป็นชุดปิด/จำนวนจำกัด
         // ที่ผู้ใช้ต้องเขียนให้ครบ/คล่องก่อนตามที่ระบุ (ถ้ากรองด้วย due แบบ FSRS ปกติ พอ self-rate ไปสักตัว
         // ระบบจะเลื่อน due ออกไปอย่างน้อย 1 ชม. ทำให้ตัวอักษรหายจากคิวเร็วเกินไปในเซสชันเดียว ไม่ตรงจุดประสงค์
         // "เห็น/เขียนให้ครบทุกตัว") (2) wordPool = ส่วนที่เหลือ (คำศัพท์ทั่วไป ไม่รวมตัวอักษร) — โหมดนี้ยัง
-        // ใช้ due-based SRS ตามปกติ (เหมาะกับคำศัพท์ที่มีจำนวนมาก ต้องทวนแบบเว้นช่วง) — โหมดอื่นนอก
-        // ScriptPanel/LetterPanel (dictation/แต่งประโยค) ยังใช้ vocabPool/dueVocab เดิม (รวมทุกอย่าง) เหมือนเดิม
+        // ใช้ due-based SRS ตามปกติ (เหมาะกับคำศัพท์ที่มีจำนวนมาก ต้องทวนแบบเว้นช่วง) — "ฟังแล้วเขียน"
+        // และ "แต่งจากคำที่ทวน" ใช้ dueWord (เฉพาะคำศัพท์) เช่นกัน
         function scriptPool(langId) {
             return vocabPool(langId).filter(item => item.key.includes('::script::'));
         }
@@ -1664,8 +1662,8 @@
                 return {
                     level, passPct: 60,
                     sections: [
-                        { key: 'listening', title: 'ฟัง (听力)', icon: '🎧', questions: [...genTf(pool, 10, 'listen-tf'), ...genMcFromWord(pool, 10, 'listen-mc')] },
-                        { key: 'reading', title: 'อ่าน (阅读)', icon: '📖', questions: [...genMcFromWord(pool, 10, 'read-mc'), ...genMcReverse(pool, 10)] },
+                        { key: 'listening', title: 'ฟัง (听力)', questions: [...genTf(pool, 10, 'listen-tf'), ...genMcFromWord(pool, 10, 'listen-mc')] },
+                        { key: 'reading', title: 'อ่าน (阅读)', questions: [...genMcFromWord(pool, 10, 'read-mc'), ...genMcReverse(pool, 10)] },
                     ],
                 };
             }
@@ -1673,8 +1671,8 @@
                 return {
                     level, passPct: 60,
                     sections: [
-                        { key: 'listening', title: 'ฟัง (听力)', icon: '🎧', questions: [...genTf(pool, 15, 'listen-tf'), ...genMcFromWord(pool, 20, 'listen-mc')] },
-                        { key: 'reading', title: 'อ่าน (阅读)', icon: '📖', questions: [...genMcFromWord(pool, 10, 'read-mc'), ...genMcReverse(pool, 10), ...genTf(pool, 5, 'read-tf')] },
+                        { key: 'listening', title: 'ฟัง (听力)', questions: [...genTf(pool, 15, 'listen-tf'), ...genMcFromWord(pool, 20, 'listen-mc')] },
+                        { key: 'reading', title: 'อ่าน (阅读)', questions: [...genMcFromWord(pool, 10, 'read-mc'), ...genMcReverse(pool, 10), ...genTf(pool, 5, 'read-tf')] },
                     ],
                 };
             }
@@ -1682,9 +1680,9 @@
             return {
                 level, passPct: 60,
                 sections: [
-                    { key: 'listening', title: 'ฟัง (听力)', icon: '🎧', questions: [...genTf(pool, 15, 'listen-tf'), ...genMcFromWord(pool, 25, 'listen-mc')] },
-                    { key: 'reading', title: 'อ่าน (阅读)', icon: '📖', questions: [...genMcFromWord(pool, 15, 'read-mc'), ...genMcReverse(pool, 15)] },
-                    { key: 'writing', title: 'เขียน (书写)', icon: '✍️', questions: [...genWriteOrder(5), ...genWritePinyinChar(pool, 5)] },
+                    { key: 'listening', title: 'ฟัง (听力)', questions: [...genTf(pool, 15, 'listen-tf'), ...genMcFromWord(pool, 25, 'listen-mc')] },
+                    { key: 'reading', title: 'อ่าน (阅读)', questions: [...genMcFromWord(pool, 15, 'read-mc'), ...genMcReverse(pool, 15)] },
+                    { key: 'writing', title: 'เขียน (书写)', questions: [...genWriteOrder(5), ...genWritePinyinChar(pool, 5)] },
                 ],
             };
         }
@@ -1808,7 +1806,7 @@
             '(ห้ามใช้คำอื่น) แล้วตามด้วย "คำอธิบาย:" ห้ามตอบเป็นภาษาอื่นนอกจากไทย';
 
         function AiFeedbackErrorNote({ children }) {
-            return <p className="text-sm text-err-ink mt-3">❌ {children}</p>;
+            return <p className="text-sm text-err-ink mt-3">{children}</p>;
         }
 
         // ── กระดานเขียนด้วยลายมือ (รองรับนิ้ว/สไตลัส/Apple Pencil บน iPad ผ่าน Pointer Events —
@@ -1816,10 +1814,69 @@
         //    ใช้ร่วมกันทั้งโน้ตของฉันและโหมด "แต่งประโยคอิสระ" ในฝึกเขียน — พื้นฐานคือ canvas ธรรมดา
         //    บันทึกภาพเป็น PNG data URL ผ่าน onChange ทุกครั้งที่ยกปากกา ไม่ได้แปลงเป็นข้อความในตัวเอง
         //    (ปุ่ม "แปลงเป็นข้อความ" อยู่ที่ผู้เรียกใช้แต่ละจุดแทน เพราะแต่ละจุดจัดการผลลัพธ์ต่างกัน) ──
+        // ── รับเส้นจากนิ้ว/ปากกา ใช้ร่วมกันทุกช่องเขียนของหน้านี้ ──
+        //    • หนึ่งเส้น = หนึ่ง pointerId · ปากกามาก่อนเสมอ: ฝ่ามือที่แตะระหว่างหรือหลังใช้ปากกา 3 วิ ไม่นับ
+        //    • ฝ่ามือลงก่อนปากกา = ทิ้งเส้นของฝ่ามือ · pointerup ที่หายไป (iOS) ไม่ทำให้ช่องค้าง
+        //    • touchstart/touchmove แบบ non-passive กัน Scribble ของ iPadOS, แว่นขยาย, การเลือกข้อความ และจอเลื่อน
+        //    จุดที่ส่งให้ h = {x, y} สัดส่วน 0–1 ของช่อง + clientX/clientY
+        const PALM_MS = 3000;
+        const PEN_BOX = { touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' };
+        function attachPen(el, h) {
+            let act = null, penAt = -Infinity;
+            const pos = (e) => {
+                const r = el.getBoundingClientRect();
+                return { x: (e.clientX - r.left - el.clientLeft) / (el.clientWidth || r.width), y: (e.clientY - r.top - el.clientTop) / (el.clientHeight || r.height), clientX: e.clientX, clientY: e.clientY };
+            };
+            const finish = (drop) => {
+                if (!act) return;
+                if (act.type === 'pen') penAt = Date.now();
+                act = null;
+                if (drop) h.cancel(); else h.end();
+            };
+            const down = (e) => {
+                if (e.button > 0) return;
+                const type = e.pointerType;
+                if (type === 'touch' && (act ? act.type === 'pen' : Date.now() - penAt < PALM_MS)) return;
+                if (act) {
+                    if (type === 'pen' && act.type === 'touch') finish(true);
+                    else if (e.isPrimary && type === act.type) finish(false);
+                    else return;
+                }
+                e.preventDefault();
+                try { el.setPointerCapture(e.pointerId); } catch (x) { /* ปล่อยไปแล้ว */ }
+                act = { id: e.pointerId, type };
+                h.start(pos(e), type);
+            };
+            const move = (e) => {
+                if (!act || e.pointerId !== act.id) return;
+                e.preventDefault();
+                const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+                h.move((all.length ? all : [e]).map(pos));
+            };
+            const up = (e) => { if (act && e.pointerId === act.id) finish(e.type === 'pointercancel' && act.type === 'touch'); };
+            const hold = (e) => { if (e.cancelable) e.preventDefault(); };
+            const ev = [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['lostpointercapture', up],
+                ['touchstart', hold, { passive: false }], ['touchmove', hold, { passive: false }]];
+            ev.forEach(([t, f, o]) => el.addEventListener(t, f, o));
+            return () => { finish(true); ev.forEach(([t, f, o]) => el.removeEventListener(t, f, o)); };
+        }
+        // h ใหม่ทุก render แต่ผูก listener ครั้งเดียวต่อ on
+        function usePen(elRef, h, on) {
+            const cur = useRef(h);
+            cur.current = h;
+            useEffect(() => {
+                if (!on || !elRef.current) return;
+                return attachPen(elRef.current, { start: (p, t) => cur.current.start(p, t), move: (ps) => cur.current.move(ps), end: () => cur.current.end(), cancel: () => cur.current.cancel() });
+            }, [on]);
+        }
+
         function HandwritingCanvas({ value, onChange, onReady, height }) {
             const canvasRef = useRef(null);
-            const drawingRef = useRef(false);
-            const lastPointRef = useRef(null);
+            const lastRef = useRef(null);
+            const undoRef = useRef(null); // ภาพก่อนเส้นของนิ้ว ไว้คืนเมื่อเส้นนั้นเป็นฝ่ามือ
+            const saveRef = useRef(null);
+            const onChangeRef = useRef(onChange);
+            onChangeRef.current = onChange;
 
             useEffect(() => {
                 const canvas = canvasRef.current;
@@ -1838,1071 +1895,530 @@
                     img.src = value;
                 }
                 if (onReady) onReady(canvas);
+                // toDataURL ทั้งกระดานช้า: บันทึกหลังหยุดเขียน ไม่ใช่ทุกเส้น (ออกจากหน้า/ช่องนี้ = บันทึกทันที)
+                const flush = () => {
+                    if (!saveRef.current) return;
+                    clearTimeout(saveRef.current); saveRef.current = null;
+                    if (onChangeRef.current) onChangeRef.current(canvas.toDataURL('image/png'));
+                };
+                canvas._flush = flush;
+                const hide = () => { if (document.visibilityState === 'hidden') flush(); };
+                window.addEventListener('pagehide', flush);
+                document.addEventListener('visibilitychange', hide);
+                return () => { flush(); window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', hide); };
             }, []);
 
-            const getPos = (e) => {
-                const rect = canvasRef.current.getBoundingClientRect();
-                return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-            };
-            const start = (e) => {
-                e.preventDefault();
-                canvasRef.current.setPointerCapture(e.pointerId);
-                drawingRef.current = true;
-                lastPointRef.current = getPos(e);
-            };
-            const move = (e) => {
-                if (!drawingRef.current) return;
-                e.preventDefault();
-                const ctx = canvasRef.current.getContext('2d');
-                const p = getPos(e);
+            // พิกัดคิดจากขนาดตอนสร้าง หมุนจอแล้วเส้นยังตรงปลายปากกา
+            const line = (ps) => {
+                const canvas = canvasRef.current, ctx = canvas.getContext('2d'), k = ctx.getTransform().a || 1;
                 ctx.beginPath();
-                ctx.moveTo(lastPointRef.current.x, lastPointRef.current.y);
-                ctx.lineTo(p.x, p.y);
+                ctx.moveTo(lastRef.current.x, lastRef.current.y);
+                ps.forEach((p) => { lastRef.current = { x: p.x * canvas.width / k, y: p.y * canvas.height / k }; ctx.lineTo(lastRef.current.x, lastRef.current.y); });
                 ctx.stroke();
-                lastPointRef.current = p;
             };
-            const finish = () => {
-                if (!drawingRef.current) return;
-                drawingRef.current = false;
-                if (onChange) onChange(canvasRef.current.toDataURL('image/png'));
-            };
+            usePen(canvasRef, {
+                start: (p, type) => {
+                    const canvas = canvasRef.current, k = canvas.getContext('2d').getTransform().a || 1;
+                    clearTimeout(saveRef.current);
+                    if (saveRef.current) saveRef.current = -1;
+                    undoRef.current = null;
+                    if (type === 'touch') {
+                        const u = document.createElement('canvas');
+                        u.width = canvas.width; u.height = canvas.height;
+                        u.getContext('2d').drawImage(canvas, 0, 0);
+                        undoRef.current = u;
+                    }
+                    lastRef.current = { x: p.x * canvas.width / k, y: p.y * canvas.height / k };
+                    line([p]);
+                },
+                move: line,
+                end: () => { clearTimeout(saveRef.current); saveRef.current = setTimeout(canvasRef.current._flush, 600); },
+                cancel: () => {
+                    const canvas = canvasRef.current;
+                    if (canvas && undoRef.current) {
+                        const ctx = canvas.getContext('2d'), k = ctx.getTransform().a || 1;
+                        ctx.drawImage(undoRef.current, 0, 0, canvas.width / k, canvas.height / k);
+                    }
+                    if (canvas && saveRef.current) saveRef.current = setTimeout(canvas._flush, 600);
+                }
+            }, true);
             const clear = () => {
                 const canvas = canvasRef.current;
-                const ctx = canvas.getContext('2d');
+                const ctx = canvas.getContext('2d'), k = ctx.getTransform().a || 1;
+                clearTimeout(saveRef.current); saveRef.current = null;
                 ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+                ctx.fillRect(0, 0, canvas.width / k, canvas.height / k);
                 if (onChange) onChange('');
             };
 
             return (
                 <div>
-                    <canvas ref={canvasRef}
-                        style={{ width: '100%', height: (height || 220) + 'px', touchAction: 'none', background: '#fff', borderRadius: '12px', border: '2px solid #e5e7eb', display: 'block' }}
-                        onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerLeave={finish} onPointerCancel={finish}
-                    />
+                    <div className="lp-ink-pad">
+                        <canvas ref={canvasRef} data-k="pad" style={{ width: '100%', height: (height || 220) + 'px', ...PEN_BOX, display: 'block' }} />
+                    </div>
                     <button type="button" onClick={clear} className="btn ghost sm mt-1.5">{tx('ล้างกระดาน')}</button>
                 </div>
             );
         }
 
-        // ── แผนภาพลำดับขีดตัวจามอฮันกึล (เกาหลี) — ต่างจาก ScriptPanel (จีน/ญี่ปุ่น/กวางตุ้ง) ด้านล่างตรงที่
-        //    ไม่มีฐานข้อมูลลำดับขีดรูปแบบ {strokes,medians} ที่ hanzi-writer ต้องการสำหรับฮันกึล (ค้นหาใน
-        //    npm/GitHub แล้วไม่พบชุดข้อมูลแบบนั้น) จึงใช้ภาพ SVG ลำดับขีดสำเร็จรูปที่มนุษย์ออกแบบและตรวจสอบ
-        //    แล้วจากโปรเจกต์ "Hangeul Stroke Order" โดย Adam Stone แทน (นับเลขวงกลม + ลูกศรทิศทางกำกับไว้ในตัว
-        //    ไฟล์ ไม่ใช่แอนิเมชันลากเส้นแบบ HanziWriter แต่เป็นภาพอ้างอิงลำดับขีดที่ถูกต้องแน่นอน) ครอบคลุม
-        //    จามอพื้นฐาน 35/40 ตัว (ไม่รวมพยัญชนะคู่ 5 ตัว ㄲㄸㅃㅆㅉ เพราะเป็นแค่พยัญชนะเดี่ยวเขียนซ้อนกัน 2 ครั้ง
-        //    ไม่มีลำดับขีดแยกต่างหากอยู่แล้ว — ยังคงมีแค่ formedFrom text บอกไว้เหมือนเดิม) สัญญาอนุญาต
-        //    CC BY-SA 4.0 ต้องให้เครดิตเสมอ (ใส่ไว้ใต้ภาพทุกครั้ง ไม่ใช่แค่ในหน้าเครดิตอย่างเดียว ตามข้อกำหนด
-        //    ShareAlike/Attribution) — บทเรียน: เคยลองสร้างแผนภาพลำดับขีดเองด้วยมือสำหรับภาษาจีนมาก่อนแล้วผิด
-        //    ไปกว่าครึ่ง (32/60) จึงตัดสินใจใช้แหล่งข้อมูลที่มนุษย์ตรวจสอบแล้วเสมอ ไม่เดาเอง
-        function HangulStrokeDiagram({ char }) {
-            const svg = KR_STROKE_SVG[char];
-            if (!svg) return null;
+        // ── ช่องฝึกเขียน: กรอบเดียวแบบเดียวกันทุกภาษา (ต้นแบบ = ช่องญี่ปุ่นของ hanzi-writer) ──
+        //    เงาตัวอักษรเต็มตัวเป็นพื้น · "ดู" เล่นทีละขีดในกรอบ · "ลองเขียน" ลากทับเงา ขีดที่ถูกกลายเป็นเส้นของตัวจริง
+        //    ผิดขีดเดิม 2 ครั้ง = ขีดที่ถูกวาดให้ดูแล้วลากต่อ · จบแล้วสรุปจำนวนครั้งที่พลาด
+        //    • HanziPad   จีน/ญี่ปุ่น/กวางตุ้ง — ข้อมูลขีดจาก hanzi-writer
+        //    • StrokePad  ตัวที่มีข้อมูลขีด (LangCalc.pen.strokesFor) — เงากับตัวตรวจใช้พิกัดชุดเดียวกัน
+        //    • TracePad   ตัวที่ไม่มีข้อมูลขีดที่เชื่อได้ — ลากทับรูปจากฟอนต์ บอกแค่ความครบ ไม่อ้างว่าตรวจลำดับขีด
+        //    ตรรกะตรวจทั้งหมดอยู่ใน LangCalc.pen · ห้ามแต่งข้อมูลลำดับขีดขึ้นเอง
+        Object.assign(LP_EN, {
+            'ซ่อนเงา': 'Hide outline',
+            'ตัวถัดไป': 'Next letter',
+            'ขีดนี้เริ่มและลากแบบนี้': 'This stroke goes like this',
+            'ยังไม่ตรง ลากใหม่อีกครั้ง': 'Not quite, trace it again',
+            'ออกนอกตัวอักษร ลากใหม่อีกครั้ง': 'Outside the letter, trace it again',
+            'ลากทับแล้ว {p}%': '{p}% traced',
+            'ลากทับครบ {p}%': 'Traced {p}%',
+            'ลากทับครบ {p}% · ออกนอกตัวอักษร {n} ครั้ง': 'Traced {p}% · outside the letter {n} times'
+        });
+        const PAD_GHOST = 'color-mix(in srgb, var(--lp-ink) 15%, var(--lp-paper))';
+        const PAD_INK = 'var(--lp-bright, var(--lp-accent))'; // --lp-bright มีเฉพาะโหมดมืด (สีหลักเข้มเกินไปบนพื้นมืด)
+        const PAD_NOW = `color-mix(in srgb, ${PAD_INK} 45%, var(--lp-paper))`;
+        const PAD_BOX = { background: 'var(--lp-paper)', borderColor: 'var(--lp-line)' };
+        const HANZI_LANGS = ['lang-cn', 'lang-jp', 'lang-yue'];
+
+        // เปลี่ยนธีมระหว่างเปิดหน้า: canvas และ hanzi-writer ใช้ var() ไม่ได้ ต้องอ่านสีใหม่
+        function useThemeTick() {
+            const [n, setN] = useState(0);
+            useEffect(() => {
+                const o = new MutationObserver(() => setN((x) => x + 1));
+                o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-accent', 'data-line'] });
+                return () => o.disconnect();
+            }, []);
+            return n;
+        }
+        // สีจาก token → rgb() (อ่านจากพิกเซล เพราะ color-mix คืนรูปแบบที่ hanzi-writer ไม่รู้จัก)
+        function padColor(el, css) {
+            const s = document.createElement('i');
+            s.style.color = css;
+            el.appendChild(s);
+            const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+            c.fillStyle = getComputedStyle(s).color;
+            c.fillRect(0, 0, 1, 1);
+            s.remove();
+            const d = c.getImageData(0, 0, 1, 1).data;
+            return `rgb(${d[0]},${d[1]},${d[2]})`;
+        }
+        const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function PadFoot({ mode, watch, write, msg, bad }) {
             return (
-                <div className="mb-3">
-                    <div className="hangul-stroke-svg mx-auto" style={{ width: 160, height: 160 }}
-                        dangerouslySetInnerHTML={{ __html: svg }} />
-                    <p className="text-xs max-sm:text-sm text-gray-400 text-center mt-1 leading-relaxed">
-                        {tx('ภาพลำดับขีดจาก')} <a href="https://github.com/MagisterAdamus/hangeul-stroke-order" target="_blank" rel="noopener" className="underline">Hangeul Stroke Order</a> {tx('โดย Adam Stone (CC BY-SA 4.0)')}
-                    </p>
-                </div>
-            );
-        }
-
-        // ── ตัวช่วยตรวจลายเส้นแบบคร่าวๆ สำหรับ HangulStrokeQuiz ด้านล่าง (ไม่ใช้กับจีน/ญี่ปุ่น — ที่นั่นใช้
-        //    เอนจิน quiz() ของ hanzi-writer ซึ่งละเอียดกว่านี้มาก) หลักการ: สุ่มจุดของเส้นทั้งสองเส้น (ที่วาด
-        //    กับเส้นอ้างอิง) ใหม่ให้มีจำนวนจุดเท่ากันและห่างกันเท่าๆ กันตามความยาวเส้น (resample) แล้วเทียบ
-        //    ระยะห่างเฉลี่ยจุดต่อจุดตามลำดับ — ตรวจทั้ง "รูปร่าง" "ตำแหน่ง" และ "ทิศทาง" ไปพร้อมกัน (ถ้าลาก
-        //    ย้อนทิศจะไม่ตรงกับลำดับจุด คะแนนจะแย่ลงเอง ไม่ต้องเขียนเช็คทิศทางแยก) พิกัดทั้งหมดอยู่ในสเกล
-        //    0-100 (มาตรฐานเดียวกับ KR_STROKE_PATHS)
-        function polylineLength(points) {
-            let len = 0;
-            for (let i = 1; i < points.length; i++) {
-                len += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
-            }
-            return len;
-        }
-        function resamplePolyline(points, n) {
-            const total = polylineLength(points);
-            if (total < 1e-6) return Array.from({ length: n }, () => points[0]);
-            const step = total / (n - 1);
-            const out = [points[0]];
-            let segIdx = 0, segStart = points[0], segAccum = 0;
-            for (let i = 1; i < n; i++) {
-                const targetDist = step * i;
-                while (segIdx < points.length - 1) {
-                    const segLen = Math.hypot(points[segIdx + 1][0] - points[segIdx][0], points[segIdx + 1][1] - points[segIdx][1]);
-                    if (segAccum + segLen >= targetDist - 1e-9 || segIdx === points.length - 2) {
-                        const t = segLen < 1e-9 ? 0 : (targetDist - segAccum) / segLen;
-                        const tt = Math.max(0, Math.min(1, t));
-                        out.push([
-                            points[segIdx][0] + (points[segIdx + 1][0] - points[segIdx][0]) * tt,
-                            points[segIdx][1] + (points[segIdx + 1][1] - points[segIdx][1]) * tt,
-                        ]);
-                        break;
-                    }
-                    segAccum += segLen; segIdx++;
-                }
-            }
-            return out;
-        }
-        const STROKE_MATCH_TOLERANCE = 17; // ระยะห่างเฉลี่ยที่ยอมรับได้ (สเกล 0-100) — ตั้งไว้กว้างเพราะเป็นการตรวจคร่าวๆ ไม่ใช่ระบบมาตรฐาน
-        function scoreStrokeMatch(drawnRaw, refPoints) {
-            const drawnLen = polylineLength(drawnRaw);
-            const refLen = polylineLength(refPoints) || 1;
-            if (drawnRaw.length < 2 || drawnLen < refLen * 0.35) {
-                return { ok: false, avgDist: null, reason: 'สั้นไป' };
-            }
-            if (drawnLen > refLen * 3.5) {
-                return { ok: false, avgDist: null, reason: 'ยาว/วนไปมาเกินไป' };
-            }
-            const N = 24;
-            const a = resamplePolyline(drawnRaw, N);
-            const b = resamplePolyline(refPoints, N);
-            let sum = 0;
-            for (let i = 0; i < N; i++) sum += Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1]);
-            const avgDist = sum / N;
-            return { ok: avgDist <= STROKE_MATCH_TOLERANCE, avgDist };
-        }
-
-        // ── โหมด "ฝึกลากขีดฮันกึลแบบมีระบบตรวจ" — ต่างจาก HangulStrokeDiagram (ภาพนิ่งอ้างอิงอย่างเดียว)
-        //    ตรงที่ให้ลากขีดทีละขีดในกรอบจริงแล้วตรวจถูก/ผิดอัตโนมัติทันที (เหมือนแนวคิด quiz() ของ
-        //    hanzi-writer แต่เขียนเช็คเอง เพราะไม่มีข้อมูล {strokes,medians} มาตรฐานสำหรับฮันกึล) ใช้ได้กับ
-        //    35/40 จามอที่มี KR_STROKE_PATHS เท่านั้น (พยัญชนะคู่ 5 ตัวไม่มีข้อมูล — คืนค่า null ให้ตัวเรียกใช้
-        //    ไปแสดง HandwritingCanvas ธรรมดาแทน) บอกผู้ใช้ตรงๆ ว่าเป็นการตรวจคร่าวๆ ไม่ได้แม่นยำเท่าจีน/ญี่ปุ่น
-        // หมายเหตุสถาปัตยกรรม (แก้ตามคำแนะนำผู้ใช้ หลัง KR_STROKE_PATHS ที่ derive เองทำให้บาง
-        // ตัว (ㄹ/ㅁ) render ผิดรูปสองรอบติด): แยกหน้าที่ของข้อมูล 2 ชุดออกจากกันเด็ดขาด —
-        // (1) KR_STROKE_SVG (ภาพ SVG จริงที่มนุษย์วาด/ตรวจสอบแล้ว) ใช้แสดงผลอย่างเดียว ไม่เคย
-        //     derive เพิ่ม จึงไม่มีทางผิดรูป — วางไว้ด้านบนเป็นภาพอ้างอิงตลอดเวลา
-        // (2) KR_STROKE_PATHS (พิกัด polyline หยาบที่ดึง+แก้เอง) ใช้ "ตรวจ" อย่างเดียว (invisible,
-        //     ไม่เอามา render เป็นเส้น/ตัวอักษรให้เห็นอีกต่อไป) ดังนั้นต่อให้พิกัดของตัวไหนยังไม่
-        //     แม่นยำ 100% ผลกระทบมีแค่ "ตรวจหลวม/ตรวจเข้มไปหน่อย" ไม่ทำให้ตัวอักษรที่แสดงบนจอ
-        //     ผิดรูปเหมือนที่เคยเกิดขึ้น — ไม่ต้องไล่ตรวจสอบด้วยตาทีละตัวอีกเมื่อแก้ไขข้อมูลนี้
-        // ขีดที่ผ่านแล้วจะโชว์เป็น "ลายเส้นที่ผู้ใช้ลากเอง" (เก็บจาก curPoints ตรงๆ) ไม่ใช่เส้น
-        // สังเคราะห์จาก reference อีกต่อไป — จึงไม่มีทางบิดเบี้ยวผิดรูปได้เลยไม่ว่า reference จะ
-        // แม่นแค่ไหน
-        function HangulStrokeQuiz({ char, onAllDone }) {
-            const strokes = KR_STROKE_PATHS[char];
-            const svgRef = useRef(null);
-            const [strokeIdx, setStrokeIdx] = useState(0);
-            const [drawing, setDrawing] = useState(false);
-            const [curPoints, setCurPoints] = useState([]);
-            const [doneStrokes, setDoneStrokes] = useState([]); // ลายเส้นจริงที่ผู้ใช้ลากผ่านแล้ว ทีละขีด
-            const [feedback, setFeedback] = useState(''); // '' | 'wrong'
-            const doneRef = useRef(false);
-
-            useEffect(() => { setStrokeIdx(0); setCurPoints([]); setDoneStrokes([]); setFeedback(''); doneRef.current = false; }, [char]);
-
-            if (!strokes || !strokes.length) return null;
-            const finished = strokeIdx >= strokes.length;
-            if (finished && !doneRef.current) { doneRef.current = true; if (onAllDone) onAllDone(); }
-
-            const toLocal = (e) => {
-                const rect = svgRef.current.getBoundingClientRect();
-                const x = ((e.clientX - rect.left) / rect.width) * 100;
-                const y = ((e.clientY - rect.top) / rect.height) * 100;
-                return [x, y];
-            };
-            const onDown = (e) => {
-                if (finished) return;
-                e.preventDefault();
-                svgRef.current.setPointerCapture(e.pointerId);
-                setDrawing(true); setFeedback('');
-                setCurPoints([toLocal(e)]);
-            };
-            const onMove = (e) => {
-                if (!drawing) return;
-                e.preventDefault();
-                setCurPoints(prev => [...prev, toLocal(e)]);
-            };
-            const onUp = () => {
-                if (!drawing) return;
-                setDrawing(false);
-                setCurPoints(prev => {
-                    if (prev.length >= 2) {
-                        const ref = strokes[strokeIdx].points;
-                        const result = scoreStrokeMatch(prev, ref);
-                        if (result.ok) {
-                            setDoneStrokes(d => [...d, prev]);
-                            setStrokeIdx(i => i + 1);
-                            setFeedback('');
-                            return [];
-                        } else {
-                            setFeedback('wrong');
-                        }
-                    }
-                    return prev;
-                });
-            };
-            const skipStroke = () => { setStrokeIdx(i => i + 1); setCurPoints([]); setFeedback(''); };
-            const restart = () => { setStrokeIdx(0); setCurPoints([]); setDoneStrokes([]); setFeedback(''); doneRef.current = false; };
-
-            const toPath = (pts) => pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-
-            return (
-                <div className="mb-3">
-                    <HangulStrokeDiagram char={char} />
-                    <p className="text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2">
-                        {finished ? tx('เขียนครบทุกขีดแล้ว 🎉') : tx('ดูภาพลำดับขีดด้านบนเป็นตัวช่วย แล้วลองลากขีดที่ {i}/{n} ในกรอบนี้', { i: strokeIdx + 1, n: strokes.length })}
-                    </p>
-                    <svg ref={svgRef} viewBox="0 0 100 100"
-                        className="mx-auto block rounded-xl border-2 touch-none"
-                        style={{ width: 200, height: 200, background: '#fff', borderColor: feedback === 'wrong' ? '#fca5a5' : '#e5e7eb', touchAction: 'none' }}
-                        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp} onPointerCancel={onUp}>
-                        {doneStrokes.map((pts, i) => (
-                            <path key={i} d={toPath(pts)} fill="none" stroke="#111827" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                        ))}
-                        {!finished && curPoints.length > 1 && (
-                            <path d={toPath(curPoints)} fill="none" stroke={feedback === 'wrong' ? '#ef4444' : '#0f766e'} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                        )}
-                    </svg>
-                    <div className="flex items-center justify-center gap-3 mt-1.5">
-                        {feedback === 'wrong' && <span className="text-xs max-sm:text-sm text-err-ink font-semibold">{tx('ยังไม่ตรง ลองใหม่อีกครั้ง')}</span>}
-                        {!finished && <button type="button" onClick={skipStroke} className="btn ghost sm">{tx('ข้ามขีดนี้')}</button>}
-                        {finished && <button type="button" onClick={restart} className="btn ghost sm">{tx('ลากใหม่อีกรอบ')}</button>}
+                <>
+                    <div className="flex items-center justify-center gap-1.5 mt-1.5 flex-wrap">
+                        {watch && <button type="button" data-k="pad-watch" onClick={watch} className="chip" aria-pressed={mode === 'view'}>{tx('ดู')}</button>}
+                        <button type="button" data-k="pad-write" onClick={write} className="chip" aria-pressed={mode === 'quiz'}>{tx('ลองเขียน')}</button>
                     </div>
-                </div>
+                    <p data-k="pad-msg" aria-live="polite" className={`text-sm text-center mt-1 min-h-[1.5em] ${bad ? 'text-err-ink' : 'text-gray-500'}`}>{txs(msg)}</p>
+                </>
             );
         }
 
-        // ── แปลง point array (จุดต่อจุดธรรมดา) เป็นเส้นโค้งเรียบด้วย Catmull-Rom -> cubic Bezier
-        //    เส้นตรง (2 จุด) จะยังตรงเหมือนเดิม (สูตรยุบเหลือเส้นตรงพอดีเมื่อมีแค่ 2 จุด) ส่วนเส้นหลายจุด
-        //    (เช่น ห่วง/วงกลม) จะโค้งมนแทนที่จะเป็นเส้นหักมุม — ใช้กับ RuStrokeDiagram ด้านล่างเท่านั้นตอนนี้
+        // จุดต่อจุด → เส้นโค้งเรียบ · มุมหัก (มากกว่า ~50°) คงเป็นมุม ไม่งั้นขีดที่ย้อนทางเดิม (b n r) บานเป็นห่วง
         function smoothPathD(pts) {
-            if (pts.length < 2) return '';
-            if (pts.length === 2) return `M${pts[0][0]},${pts[0][1]} L${pts[1][0]},${pts[1][1]}`;
-            let d = `M${pts[0][0]},${pts[0][1]} `;
-            for (let i = 0; i < pts.length - 1; i++) {
-                const p0 = pts[i - 1] || pts[i];
-                const p1 = pts[i];
-                const p2 = pts[i + 1];
-                const p3 = pts[i + 2] || p2;
-                const c1x = p1[0] + (p2[0] - p0[0]) / 6;
-                const c1y = p1[1] + (p2[1] - p0[1]) / 6;
-                const c2x = p2[0] - (p3[0] - p1[0]) / 6;
-                const c2y = p2[1] - (p3[1] - p1[1]) / 6;
-                d += `C${c1x},${c1y} ${c2x},${c2y} ${p2[0]},${p2[1]} `;
+            if (pts.length < 2) return `M${pts[0]} l0.01,0`;
+            const dir = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+            const tan = pts.map((p, i) => {
+                if (!i || i === pts.length - 1) return null;
+                const a = dir(pts[i - 1], p), b = dir(p, pts[i + 1]);
+                return a[0] * b[0] + a[1] * b[1] < 0.64 ? null : dir([0, 0], [a[0] + b[0], a[1] + b[1]]);
+            });
+            let d = `M${pts[0]} `;
+            for (let i = 1; i < pts.length; i++) {
+                const p = pts[i - 1], q = pts[i], s = Math.hypot(q[0] - p[0], q[1] - p[1]) / 3, own = dir(p, q), u = tan[i - 1] || own, v = tan[i] || own;
+                d += `C${p[0] + u[0] * s},${p[1] + u[1] * s} ${q[0] - v[0] * s},${q[1] - v[1] * s} ${q[0]},${q[1]} `;
             }
             return d;
         }
+        // จุดเริ่ม + หัวลูกศรชี้ตามแนวขีดจริง (มองข้ามติ่งต้นขีดด้วยจุดที่ห่างออกไป 14% ของช่อง) · unit = ความยาว 1% ของช่อง
+        function StartMark({ pts, unit }) {
+            const a = pts[0], far = (k) => pts.find((p) => Math.hypot(p[0] - a[0], p[1] - a[1]) >= k * unit), b = far(14) || (far(5) && pts[pts.length - 1]);
+            return (
+                <g data-k="start" transform={`translate(${a[0]} ${a[1]})${b ? ` rotate(${Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI})` : ''} scale(${unit})`} style={{ fill: 'var(--lp-ink)' }}>
+                    <circle r="3" />{b && <path d="M5 -3 L12.5 0 L5 3 Z" />}
+                </g>
+            );
+        }
+        const linePathD = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
 
-        // ── แผนภาพลำดับขีดตัวพิมพ์ใหญ่ซีริลลิก (รัสเซีย) — เส้นวาดเคลื่อนไหวทีละขีดวนซ้ำ (ไม่ใช่ภาพนิ่ง
-        //    และไม่ใช่แผนภาพลูกศร+วงกลมเลขแบบที่เคย generate เอง ซึ่งผู้ใช้ทดสอบแล้วบอกว่าไม่เหมือนตัวจริงเลย)
-        //    ใช้เทคนิค SVG stroke-dasharray/dashoffset ผ่าน requestAnimationFrame ร่วมกับ smoothPathD ด้านบน
-        //    ให้เส้นโค้งมนเหมือนลายมือจริง มีจุดสีทองไล่ตามปลายทางที่กำลังลาก — พิกัดทุกตัวตรวจสอบซ้ำกับ
-        //    ตัวอักษรจริงจากฟอนต์ระบบ (DejaVu Sans) แล้ว ไม่ใช่แค่ประมาณจากภาพ pptx เหมือนก่อนหน้านี้
-        function RuStrokeDiagram({ upperChar }) {
-            const strokes = RU_STROKE_PATHS[upperChar];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
+        function StrokePad({ char, strokes: main, alts, width, size, hide, onDone }) {
+            const svgRef = useRef(null), liveRef = useRef(null), animRef = useRef(null), ptsRef = useRef([]), stop = useRef(null);
+            const [mode, setMode] = useState('quiz');   // 'view' | 'quiz'
+            const [idx, setIdx] = useState(0);          // ขีดที่ต้องลากถัดไป
+            const [run, setRun] = useState(null);       // ขีดที่กำลังวาดให้ดู {i, hint}
+            const [slips, setSlips] = useState({ all: 0, here: 0 });
+            const [wrong, setWrong] = useState(false);
+            const [msg, setMsg] = useState('');
+            const [strokes, setStrokes] = useState(main); // main หรือแบบแบ่งขีดอื่นใน alts ที่ผู้เรียนเริ่มลาก
+            const n = strokes.length, finished = mode === 'quiz' && idx >= n, quiz = mode === 'quiz' && !finished;
+            const paths = useMemo(() => strokes.map((s) => smoothPathD(s.points)), [strokes]);
 
+            const live = (pts) => { ptsRef.current = pts; if (liveRef.current) liveRef.current.setAttribute('d', pts.length ? linePathD(pts.length > 1 ? pts : [pts[0], pts[0]]) : ''); };
+            const write = () => { setMode('quiz'); setStrokes(main); setIdx(0); setRun(null); setSlips({ all: 0, here: 0 }); setWrong(false); setMsg(''); live([]); };
+            const watch = () => { setMode('view'); setStrokes(main); setRun({ i: 0 }); setWrong(false); setMsg(''); live([]); };
+
+            // วาดขีด run.i ลง DOM ตรงๆ · จบแล้ว: ดูทั้งตัว = ขีดถัดไป/กลับไปเขียน, บอกใบ้ = ปล่อยให้ลากต่อ
             useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.ru-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
+                const p = animRef.current;
+                if (!run || !p) return;
+                const L = p.getTotalLength(), ms = calmMotion() || L < 1 ? 0 : Math.min(1100, 320 + L * 7);
+                let raf = 0, timer = 0, t0 = 0;
+                const end = () => { timer = setTimeout(() => {
+                    if (run.hint) setRun(null);
+                    else if (run.i + 1 < n) setRun({ i: run.i + 1 });
+                    else write();
+                }, run.hint || run.i + 1 >= n ? 650 : ms ? 200 : 550); };
+                const step = (t) => {
+                    t0 = t0 || t;
+                    const k = Math.min(1, (t - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+                    p.style.strokeDashoffset = String(L * (1 - e));
+                    if (k < 1) raf = requestAnimationFrame(step); else end();
+                };
+                p.style.strokeDasharray = ms ? `${L} ${L + 20}` : 'none';
+                p.style.strokeDashoffset = ms ? String(L) : '0';
+                if (ms) raf = requestAnimationFrame(step); else end();
+                return () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+            }, [run]);
 
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
+            usePen(svgRef, {
+                start: (p) => { setRun(null); setWrong(false); live([[p.x * 100, p.y * 100]]); },
+                move: (ps) => live(ptsRef.current.concat(ps.map((p) => [p.x * 100, p.y * 100]))),
+                cancel: () => live([]),
+                end: () => {
+                    const pts = ptsRef.current;
+                    const hit = [LangCalc.pen.dotFirst(pts, strokes, idx), ...(idx ? [] : alts || [])].find((s) => s && LangCalc.pen.match(pts, s, idx)), n = hit && hit.length;
+                    if (hit) {
+                        live([]); setStrokes(hit);
+                        setIdx(idx + 1); setSlips({ all: slips.all, here: 0 });
+                        if (idx + 1 < n) setMsg(['ถูกต้อง (ขีดที่ {n})', { n: idx + 1 }]);
+                        else { setMsg(slips.all ? ['พลาด {n} ครั้งระหว่างทาง', { n: slips.all }] : 'ถูกทุกขีดเลย!'); if (onDone) onDone(); }
+                        return;
                     }
-                    rafId = requestAnimationFrame(frame);
+                    if (LangCalc.pen.len(pts) < 3) return live([]); // แตะโดนเฉยๆ
+                    const s = { all: slips.all + 1, here: slips.here + 1 };
+                    setSlips(s); setWrong(true);
+                    setMsg(s.here >= 2 ? 'ขีดนี้เริ่มและลากแบบนี้' : 'ยังไม่ตรง ลากใหม่อีกครั้ง');
+                    if (s.here >= 2) setRun({ i: idx, hint: true });
                 }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [upperChar, strokes]);
+            }, quiz);
 
-            if (!strokes || !strokes.length) return null;
+            const shown = mode === 'view' ? (run ? run.i : n) : idx;
+            const now = quiz && !hide ? strokes[idx].points : null;
+            const ink = { fill: 'none', strokeWidth: width, strokeLinecap: 'round', strokeLinejoin: 'round' };
             return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="24" x2="96" y2="24" stroke="#e5e7eb" strokeWidth="0.5" />
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        <line x1="4" y1="76" x2="96" y2="76" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="ru-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="ru-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
+                <div style={{ width: size }}>
+                    <svg ref={svgRef} viewBox="0 0 100 100" data-k="stroke-pad" data-stroke={idx} data-of={n} role="img" aria-label={char}
+                        className="mx-auto block rounded-xl border-2" style={{ width: size, height: size, ...PAD_BOX, ...(quiz ? PEN_BOX : {}) }}>
+                        {!hide && <g data-k="ghost">{paths.map((d, i) => <path key={i} d={d} style={{ ...ink, stroke: PAD_GHOST }} />)}</g>}
+                        {now && <path d={paths[idx]} style={{ ...ink, stroke: PAD_NOW }} />}
+                        {paths.slice(0, shown).map((d, i) => <path key={i} data-k="done" d={d} style={{ ...ink, stroke: PAD_INK }} />)}
+                        {run && <path ref={animRef} data-k="show" key={run.i} d={paths[run.i]} style={{ ...ink, stroke: PAD_INK }} />}
+                        {now && !run && <StartMark pts={now} unit={1} />}
+                        <path ref={liveRef} fill="none" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: wrong ? 'var(--ome-err-ink)' : 'var(--lp-ink)', opacity: wrong ? 0.55 : 1 }} />
                     </svg>
+                    <PadFoot mode={mode} watch={watch} write={write} msg={msg} bad={wrong} />
                 </div>
             );
         }
 
-        // ── โหมด "ฝึกลากขีดตัวพิมพ์ใหญ่ซีริลลิกแบบมีระบบตรวจ" — โครงสร้างเดียวกับ HangulStrokeQuiz
-        //    (ก็อปปี้-ปรับ ตามธรรมเนียมโปรเจกต์) ต่างกันแค่ใช้ RuStrokeDiagram (generate เอง) แทน
-        //    HangulStrokeDiagram (ไฟล์ภายนอก) เป็นภาพอ้างอิงด้านบน — ใช้ scoreStrokeMatch ตัวเดียวกัน
-        function RuStrokeQuiz({ upperChar, onAllDone }) {
-            const strokes = RU_STROKE_PATHS[upperChar];
-            const svgRef = useRef(null);
-            const [strokeIdx, setStrokeIdx] = useState(0);
-            const [drawing, setDrawing] = useState(false);
-            const [curPoints, setCurPoints] = useState([]);
-            const [doneStrokes, setDoneStrokes] = useState([]);
-            const [feedback, setFeedback] = useState('');
-            const doneRef = useRef(false);
+        // ลากทับเงาจากฟอนต์: ภาพที่เห็นกับภาพที่ใช้ตรวจวาดด้วยค่าชุดเดียวกัน (padText)
+        const PAD_LATIN = /[A-Za-z\u00c0-\u024f\u0400-\u04ff\u1e00-\u1eff]/;
+        function padText(ctx, t, w, h, family) {
+            const latin = PAD_LATIN.test(t);
+            const set = (px) => { ctx.font = `500 ${px}px ${family}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; return ctx.measureText(t); };
+            // ละตินขยายเต็มกรอบเท่ากับ LangCalc.pen.fit (BOX/ZOOM) ให้ตัวที่ไม่มีข้อมูลขีดขนาดเท่าช่องข้างๆ
+            let px = h * (latin ? 1.15 : 0.62), m = set(px);
+            const wide = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, tall = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+            const k = Math.min(1, w * (latin ? 0.84 : 0.88) / wide, h * (latin ? 0.84 : 0.8) / tall);
+            if (k < 1) m = set(px *= k);
+            const x = (w + m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2;
+            const y = (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+            ctx.fillText(t, x, y);
+        }
+        function TracePad({ text, langId, w, h, hide, onDone }) {
+            const ref = useRef(null), g = useRef(null), inks = useRef([]), cur = useRef([]);
+            const theme = useThemeTick();
+            const [st, setSt] = useState({ done: false, bad: false, slips: 0, msg: '' });
+            const code = LANGS[langId].code;
 
-            useEffect(() => { setStrokeIdx(0); setCurPoints([]); setDoneStrokes([]); setFeedback(''); doneRef.current = false; }, [upperChar]);
-
-            if (!strokes || !strokes.length) return null;
-            const finished = strokeIdx >= strokes.length;
-            if (finished && !doneRef.current) { doneRef.current = true; if (onAllDone) onAllDone(); }
-
-            const toLocal = (e) => {
-                const rect = svgRef.current.getBoundingClientRect();
-                const x = ((e.clientX - rect.left) / rect.width) * 100;
-                const y = ((e.clientY - rect.top) / rect.height) * 100;
-                return [x, y];
+            const mask = () => {
+                const c = document.createElement('canvas');
+                c.width = w; c.height = h;
+                const x = c.getContext('2d', { willReadFrequently: true });
+                padText(x, text, w, h, getComputedStyle(ref.current).fontFamily);
+                const d = x.getImageData(0, 0, w, h).data, out = new Uint8Array(w * h);
+                for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+                g.current = LangCalc.pen.glyph(out, w, h, 8);
             };
-            const onDown = (e) => {
-                if (finished) return;
-                e.preventDefault();
-                svgRef.current.setPointerCapture(e.pointerId);
-                setDrawing(true); setFeedback('');
-                setCurPoints([toLocal(e)]);
+            const paint = (s) => {
+                const cv = ref.current;
+                if (!cv) return;
+                const k = Math.min(window.devicePixelRatio || 1, 2), ctx = cv.getContext('2d'), fam = getComputedStyle(cv).fontFamily, box = cv.parentElement;
+                if (cv.width !== w * k) { cv.width = w * k; cv.height = h * k; }
+                const line = (c, pts, width) => {
+                    c.lineWidth = width; c.lineCap = c.lineJoin = 'round';
+                    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); (pts.length > 1 ? pts : [[pts[0][0] + 0.01, pts[0][1]]]).forEach((p) => c.lineTo(p[0], p[1])); c.stroke();
+                };
+                const accent = padColor(box, PAD_INK);
+                ctx.setTransform(k, 0, 0, k, 0, 0);
+                ctx.clearRect(0, 0, w, h);
+                if (!hide || s.done) { ctx.fillStyle = s.done ? accent : padColor(box, PAD_GHOST); padText(ctx, text, w, h, fam); }
+                if (!s.done && inks.current.length) {
+                    if (hide || inks.current.free) { ctx.strokeStyle = padColor(box, 'var(--lp-ink)'); inks.current.forEach((p) => line(ctx, p, 5)); } else {
+                        const o = document.createElement('canvas'), c = o.getContext('2d');
+                        o.width = cv.width; o.height = cv.height; c.scale(k, k);
+                        c.strokeStyle = accent;
+                        inks.current.forEach((p) => line(c, p, g.current.stem + 2 * g.current.reach));
+                        c.globalCompositeOperation = 'destination-in';
+                        padText(c, text, w, h, fam);
+                        ctx.drawImage(o, 0, 0, w, h);
+                    }
+                }
+                if (cur.current.length) { ctx.strokeStyle = padColor(box, s.bad ? 'var(--ome-err-ink)' : 'var(--lp-ink)'); ctx.globalAlpha = s.bad ? 0.55 : 1; line(ctx, cur.current, 5); ctx.globalAlpha = 1; }
             };
-            const onMove = (e) => {
-                if (!drawing) return;
-                e.preventDefault();
-                setCurPoints(prev => [...prev, toLocal(e)]);
-            };
-            const onUp = () => {
-                if (!drawing) return;
-                setDrawing(false);
-                setCurPoints(prev => {
-                    if (prev.length >= 2) {
-                        const ref = strokes[strokeIdx].points;
-                        const result = scoreStrokeMatch(prev, ref);
-                        if (result.ok) {
-                            setDoneStrokes(d => [...d, prev]);
-                            setStrokeIdx(i => i + 1);
-                            setFeedback('');
-                            return [];
-                        } else {
-                            setFeedback('wrong');
-                        }
+            const restart = () => { inks.current = []; cur.current = []; if (g.current) g.current.seen.fill(0); setSt({ done: false, bad: false, slips: 0, msg: '' }); };
+            useEffect(() => { paint(st); }, [st, theme, hide, text, w, h]);
+            useEffect(() => { // ฟอนต์ของหน้ามาทีหลังได้: วัดใหม่ตราบใดที่ยังไม่ได้ลาก
+                let on = true;
+                mask(); restart();
+                if (document.fonts && document.fonts.load) document.fonts.load(`500 40px ${getComputedStyle(ref.current).fontFamily}`, text).then(() => { if (on && !inks.current.length && !cur.current.length) { mask(); restart(); } }).catch(() => {});
+                return () => { on = false; };
+            }, [text, w, h]);
+
+            const at = (p) => [p.x * w, p.y * h];
+            usePen(ref, {
+                start: (p) => { cur.current = [at(p)]; if (st.bad) setSt({ ...st, bad: false }); else paint(st); },
+                move: (ps) => { // วาดต่อท้ายเส้นเดิม ไม่วาดทั้งช่องใหม่ทุกจุด
+                    const ctx = ref.current.getContext('2d'), from = cur.current[cur.current.length - 1], add = ps.map(at);
+                    cur.current = cur.current.concat(add);
+                    ctx.strokeStyle = getComputedStyle(ref.current).color; ctx.lineWidth = 5; ctx.lineCap = ctx.lineJoin = 'round';
+                    ctx.beginPath(); ctx.moveTo(from[0], from[1]); add.forEach((p) => ctx.lineTo(p[0], p[1])); ctx.stroke();
+                },
+                cancel: () => { cur.current = []; paint(st); },
+                end: () => {
+                    const pts = cur.current;
+                    if (hide || !g.current || inks.current.free) { // เขียนจากความจำ: ไม่ตรวจ เปิดเงามาเทียบเอง
+                        cur.current = []; inks.current.push(pts); inks.current.free = true;
+                        return setSt({ ...st, msg: '' });
                     }
-                    return prev;
-                });
-            };
-            const skipStroke = () => { setStrokeIdx(i => i + 1); setCurPoints([]); setFeedback(''); };
-            const restart = () => { setStrokeIdx(0); setCurPoints([]); setDoneStrokes([]); setFeedback(''); doneRef.current = false; };
-
-            const toPath = (pts) => pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-
+                    if (!LangCalc.pen.trace(g.current, pts).ok) {
+                        if (LangCalc.pen.len(pts) < 8) { cur.current = []; return paint(st); }
+                        return setSt({ ...st, bad: true, slips: st.slips + 1, msg: 'ออกนอกตัวอักษร ลากใหม่อีกครั้ง' });
+                    }
+                    cur.current = []; inks.current.push(pts);
+                    const c = LangCalc.pen.covered(g.current), p = Math.floor(c.cover * 100);
+                    setSt({ done: c.done, bad: false, slips: st.slips, msg: !c.done ? ['ลากทับแล้ว {p}%', { p }] : st.slips ? ['ลากทับครบ {p}% · ออกนอกตัวอักษร {n} ครั้ง', { p, n: st.slips }] : ['ลากทับครบ {p}%', { p }] });
+                    if (c.done && onDone) onDone();
+                }
+            }, !st.done);
             return (
-                <div className="mb-3">
-                    <RuStrokeDiagram upperChar={upperChar} />
-                    <p className="text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2">
-                        {finished ? tx('เขียนครบทุกขีดแล้ว 🎉') : tx('ดูภาพลำดับขีดด้านบนเป็นตัวช่วย แล้วลองลากขีดที่ {i}/{n} ในกรอบนี้', { i: strokeIdx + 1, n: strokes.length })}
-                    </p>
-                    <svg ref={svgRef} viewBox="0 0 100 100"
-                        className="mx-auto block rounded-xl border-2 touch-none"
-                        style={{ width: 200, height: 200, background: '#fff', borderColor: feedback === 'wrong' ? '#fca5a5' : '#e5e7eb', touchAction: 'none' }}
-                        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp} onPointerCancel={onUp}>
-                        {doneStrokes.map((pts, i) => (
-                            <path key={i} d={toPath(pts)} fill="none" stroke="#111827" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                        ))}
-                        {!finished && curPoints.length > 1 && (
-                            <path d={toPath(curPoints)} fill="none" stroke={feedback === 'wrong' ? '#ef4444' : '#0f766e'} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                        )}
-                    </svg>
-                    <div className="flex items-center justify-center gap-3 mt-1.5">
-                        {feedback === 'wrong' && <span className="text-xs max-sm:text-sm text-err-ink font-semibold">{tx('ยังไม่ตรง ลองใหม่อีกครั้ง')}</span>}
-                        {!finished && <button type="button" onClick={skipStroke} className="btn ghost sm">{tx('ข้ามขีดนี้')}</button>}
-                        {finished && <button type="button" onClick={restart} className="btn ghost sm">{tx('ลากใหม่อีกรอบ')}</button>}
-                    </div>
+                <div style={{ width: w }}>
+                    <canvas ref={ref} data-k="trace-pad" data-done={st.done || undefined} data-i18n-skip lang={code} role="img" aria-label={text}
+                        className="mx-auto block rounded-xl border-2" style={{ width: w, height: h, boxSizing: 'content-box', margin: -2, ...PAD_BOX, color: 'var(--lp-ink)', ...(st.done ? {} : PEN_BOX) }} />
+                    <PadFoot mode="quiz" write={restart} msg={st.msg} bad={st.bad} />
                 </div>
             );
         }
 
-        // ── แผนภาพลำดับขีดเทวนาครี (ฮินดี) — เดิมเป็นภาพนิ่งลูกศร+วงกลมเลขกำกับสี 6 สี ผู้ใช้ทดสอบแล้วบอกว่า
-        //    ดูยาก ขอเปลี่ยนมาใช้ "เส้นวาดเคลื่อนไหว" แบบเดียวกับ RuStrokeDiagram/LatinStrokeDiagram ทุกประการ
-        //    (สีเดียว navy, เส้นโค้งมนด้วย smoothPathD, มีจุดสีทองไล่ตามปลายทางที่กำลังลาก) — ใช้ class ชื่อ
-        //    เฉพาะ (hi-anim-stroke) กันชนกับ animation ของภาษาอื่นที่ mount พร้อมกันได้ พิกัดอยู่ในช่วง 0-100
-        //    พอดีอยู่แล้ว (x:15-88, y:4-80) เลยใช้ viewBox 0 0 100 100 เหมือนภาษาอื่นได้ตรงๆ ไม่ต้องขยายกรอบ
-        function HiStrokeDiagram({ char }) {
-            const strokes = HI_STROKE_PATHS[char];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
-
-            useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.hi-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
-
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
-                    }
-                    rafId = requestAnimationFrame(frame);
-                }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [char, strokes]);
-
-            if (!strokes || !strokes.length) return null;
-            return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="24" x2="96" y2="24" stroke="#e5e7eb" strokeWidth="0.5" />
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        <line x1="4" y1="76" x2="96" y2="76" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="hi-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="hi-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
-                    </svg>
-                </div>
-            );
-        }
-
-        // ── แผนภาพลำดับขีดภาษาอาหรับ — โครงสร้างเดียวกับ HiStrokeDiagram ทุกประการ (เส้นวาดเคลื่อนไหวสีเดียว
-        //    navy + จุดสีทองไล่ตามปลายปากกา) ใช้ class เฉพาะ (ar-anim-stroke) กันชนกับภาษาอื่น ข้อมูล
-        //    AR_STROKE_PATHS ได้จากการ trace ฟอนต์ Noto Naskh Arabic จริง (isolated form เดียวกับ AR_SCRIPT)
-        //    ผสมกับกฎลำดับ/ทิศทางขีดจากคู่มือ Arabic_Script_Mastery.pptx ที่ผู้ใช้ส่งมา (28 ตัวอักษร ครบ
-        //    ทุกตัว) — ไม่มีระบบตรวจ (ไม่มี ArStrokeQuiz) เหมือนฮินดี เพราะเป็นแค่แผนภาพอ้างอิง ผู้ใช้ยังฝึก
-        //    ลากมือได้ในกรอบเปล่าด้านล่าง (HandwritingCanvas เดิม)
-        function ArStrokeDiagram({ char }) {
-            const strokes = AR_STROKE_PATHS[char];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
-
-            useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.ar-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
-
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
-                    }
-                    rafId = requestAnimationFrame(frame);
-                }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [char, strokes]);
-
-            if (!strokes || !strokes.length) return null;
-            return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="ar-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="ar-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
-                    </svg>
-                </div>
-            );
-        }
-
-        // MmStrokeDiagram/KhStrokeDiagram/LaStrokeDiagram — โครงสร้างเดียวกับ ArStrokeDiagram ทุกจุด
-        // (clone-and-adapt ตามธรรมเนียมโปรเจกต์) ต่างแค่ path-data ที่อ้างถึงและชื่อ class animation
-        // (mm-anim-stroke/kh-anim-stroke/la-anim-stroke) เพื่อไม่ให้ปนกันเวลามีหลายภาษา mount พร้อมกัน
-        function MmStrokeDiagram({ char }) {
-            const strokes = MM_STROKE_PATHS[char];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
-
-            useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.mm-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
-
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
-                    }
-                    rafId = requestAnimationFrame(frame);
-                }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [char, strokes]);
-
-            if (!strokes || !strokes.length) return null;
-            return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="mm-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="mm-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
-                    </svg>
-                </div>
-            );
-        }
-
-        function KhStrokeDiagram({ char }) {
-            const strokes = KH_STROKE_PATHS[char];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
-
-            useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.kh-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
-
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
-                    }
-                    rafId = requestAnimationFrame(frame);
-                }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [char, strokes]);
-
-            if (!strokes || !strokes.length) return null;
-            return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="kh-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="kh-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
-                    </svg>
-                </div>
-            );
-        }
-
-        function LaStrokeDiagram({ char }) {
-            const strokes = LA_STROKE_PATHS[char];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
-
-            useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.la-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
-
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
-                    }
-                    rafId = requestAnimationFrame(frame);
-                }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [char, strokes]);
-
-            if (!strokes || !strokes.length) return null;
-            return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="la-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="la-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
-                    </svg>
-                </div>
-            );
-        }
-
-        // ── หมายเหตุ: เดิมมี HiStrokeQuiz (โหมดลากขีดเทวนาครีแบบมีระบบตรวจ) ตรงนี้ แต่ผู้ใช้ขอตัดระบบตรวจ
-        //    ออกสำหรับภาษาฮินดีโดยเฉพาะ (ตัวอักษรอื่นที่ยังมีระบบตรวจอยู่ เช่น ซีริลลิก/ละติน/ฮันกึล ไม่กระทบ)
-        //    ตอนนี้ฮินดีใช้ path fallback เดียวกับภาษาที่ไม่มีระบบตรวจ (ดูจุดที่เรียก HiStrokeDiagram ด้านล่าง
-        //    ในบล็อก JSX ของโหมดฝึกตัวอักษร) คือแสดงแผนภาพอ้างอิง + ให้ลากอิสระในกรอบเปล่าไม่มีการให้คะแนน
-
-        // ── แผนภาพ+โหมดฝึกลากขีดตัวพิมพ์ใหญ่ละติน — ใช้ร่วมกันได้ทุกภาษาละติน (อังกฤษ/เยอรมัน/ฝรั่งเศส/
-        //    อิตาลี/สเปน/โปรตุเกส) เพราะ LATIN_STROKE_PATHS เป็นชุดข้อมูลเดียวกันจริงๆ ไม่ใช่แค่รูปแบบคล้าย
-        //    กัน (รูปทรงตัวพิมพ์บล็อก A-Z เหมือนกันทุกภาษาที่ใช้อักษรละติน) จึงพารามิเตอร์ไรซ์เป็น component
-        //    เดียวแทนการก็อปปี้ 6 รอบ (ต่างจาก HangulStrokeQuiz/RuStrokeQuiz ที่ข้อมูลเฉพาะภาษานั้นจริงๆ)
-        //    โครงสร้างเดียวกับ RuStrokeDiagram/RuStrokeQuiz ทุกประการ (generate ภาพเองจากข้อมูล ไม่มีไฟล์
-        //    ภายนอก แต่ความมั่นใจของข้อมูลสูงกว่าซีริลลิกมาก เพราะตัวพิมพ์บล็อกละตินเป็นมาตรฐานสากลจริง)
-        // ── เปลี่ยนจากภาพลูกศร+เลขกำกับ (นิ่ง) มาเป็น "เส้นวาดเคลื่อนไหว" แบบเดียวกับ RuStrokeDiagram
-        //    (สร้าง+อนุมัติจากผู้ใช้แล้วรอบรัสเซีย) — โครงสร้างเหมือนกันทุกจุด ต่างแค่ชื่อ class เพื่อไม่ให้
-        //    ปนกับ animation ของภาษาอื่นที่ mount พร้อมกันได้ (เช่นตอนสลับภาษาไว) ใช้ pathsData เดียวกับที่
-        //    ส่งต่อให้ LatinStrokeQuiz (VN_STROKE_PATHS ก็ผ่าน component นี้เหมือนกัน)
-        function LatinStrokeDiagram({ upperChar, pathsData }) {
-            const strokes = (pathsData || LATIN_STROKE_PATHS)[upperChar];
-            const svgRef = useRef(null);
-            const penRef = useRef(null);
-
-            useEffect(() => {
-                if (!strokes || !strokes.length || !svgRef.current) return;
-                const svg = svgRef.current;
-                const paths = Array.from(svg.querySelectorAll('.latin-anim-stroke'));
-                const lens = paths.map((p) => p.getTotalLength());
-                paths.forEach((p, i) => {
-                    p.style.strokeDasharray = String(lens[i]);
-                    p.style.strokeDashoffset = String(lens[i]);
-                });
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduceMotion) {
-                    paths.forEach((p) => { p.style.strokeDashoffset = '0'; });
-                    return;
-                }
-                const STROKE_MS = 620, GAP_MS = 240, END_PAUSE_MS = 1500;
-                const totalPer = STROKE_MS + GAP_MS;
-                const totalTime = paths.length * totalPer + END_PAUSE_MS;
-                const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-                let start = null;
-                let rafId = null;
-
-                function frame(now) {
-                    if (start === null) start = now;
-                    const elapsed = (now - start) % totalTime;
-                    const idx = Math.min(paths.length - 1, Math.floor(elapsed / totalPer));
-                    const localT = elapsed - idx * totalPer;
-                    const progress = Math.min(1, localT / STROKE_MS);
-                    const eased = easeInOutCubic(progress);
-                    paths.forEach((p, i) => {
-                        if (i < idx) p.style.strokeDashoffset = '0';
-                        else if (i === idx) p.style.strokeDashoffset = String(lens[i] * (1 - eased));
-                        else p.style.strokeDashoffset = String(lens[i]);
-                    });
-                    if (penRef.current) {
-                        if (elapsed < paths.length * totalPer) {
-                            const pt = paths[idx].getPointAtLength(lens[idx] * eased);
-                            penRef.current.setAttribute('cx', pt.x);
-                            penRef.current.setAttribute('cy', pt.y);
-                            penRef.current.style.opacity = progress < 1 ? '1' : '0';
-                        } else {
-                            penRef.current.style.opacity = '0';
-                        }
-                    }
-                    rafId = requestAnimationFrame(frame);
-                }
-                rafId = requestAnimationFrame(frame);
-                return () => { if (rafId) cancelAnimationFrame(rafId); };
-            }, [upperChar, strokes]);
-
-            if (!strokes || !strokes.length) return null;
-            return (
-                <div className="mb-3">
-                    <svg ref={svgRef} viewBox="0 0 100 100" className="mx-auto block" style={{ width: 160, height: 160 }}>
-                        <line x1="4" y1="24" x2="96" y2="24" stroke="#e5e7eb" strokeWidth="0.5" />
-                        <line x1="4" y1="50" x2="96" y2="50" stroke="#e5e7eb" strokeWidth="0.5" />
-                        <line x1="4" y1="76" x2="96" y2="76" stroke="#e5e7eb" strokeWidth="0.5" />
-                        {strokes.map((s, i) => (
-                            s.points.length < 2 ? (
-                                <circle key={i} className="latin-anim-stroke" cx={s.points[0][0]} cy={s.points[0][1]} r="3"
-                                    fill="none" stroke="#1e2761" strokeWidth="6" />
-                            ) : (
-                                <path key={i} className="latin-anim-stroke" d={smoothPathD(s.points)} fill="none"
-                                    stroke="#1e2761" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                            )
-                        ))}
-                        <circle ref={penRef} r="2.5" fill="#a97a34" style={{ opacity: 0 }} />
-                    </svg>
-                </div>
-            );
-        }
-
-        function LatinStrokeQuiz({ upperChar, onAllDone, pathsData }) {
-            const strokes = (pathsData || LATIN_STROKE_PATHS)[upperChar];
-            const svgRef = useRef(null);
-            const [strokeIdx, setStrokeIdx] = useState(0);
-            const [drawing, setDrawing] = useState(false);
-            const [curPoints, setCurPoints] = useState([]);
-            const [doneStrokes, setDoneStrokes] = useState([]);
-            const [feedback, setFeedback] = useState('');
-            const doneRef = useRef(false);
-
-            useEffect(() => { setStrokeIdx(0); setCurPoints([]); setDoneStrokes([]); setFeedback(''); doneRef.current = false; }, [upperChar]);
-
-            if (!strokes || !strokes.length) return null;
-            const finished = strokeIdx >= strokes.length;
-            if (finished && !doneRef.current) { doneRef.current = true; if (onAllDone) onAllDone(); }
-
-            const toLocal = (e) => {
-                const rect = svgRef.current.getBoundingClientRect();
-                const x = ((e.clientX - rect.left) / rect.width) * 100;
-                const y = ((e.clientY - rect.top) / rect.height) * 100;
-                return [x, y];
-            };
-            const onDown = (e) => {
-                if (finished) return;
-                e.preventDefault();
-                svgRef.current.setPointerCapture(e.pointerId);
-                setDrawing(true); setFeedback('');
-                setCurPoints([toLocal(e)]);
-            };
-            const onMove = (e) => {
-                if (!drawing) return;
-                e.preventDefault();
-                setCurPoints(prev => [...prev, toLocal(e)]);
-            };
-            const onUp = () => {
-                if (!drawing) return;
-                setDrawing(false);
-                setCurPoints(prev => {
-                    if (prev.length >= 2) {
-                        const ref = strokes[strokeIdx].points;
-                        const result = scoreStrokeMatch(prev, ref);
-                        if (result.ok) {
-                            setDoneStrokes(d => [...d, prev]);
-                            setStrokeIdx(i => i + 1);
-                            setFeedback('');
-                            return [];
-                        } else {
-                            setFeedback('wrong');
-                        }
-                    }
-                    return prev;
-                });
-            };
-            const skipStroke = () => { setStrokeIdx(i => i + 1); setCurPoints([]); setFeedback(''); };
-            const restart = () => { setStrokeIdx(0); setCurPoints([]); setDoneStrokes([]); setFeedback(''); doneRef.current = false; };
-
-            const toPath = (pts) => pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-
-            return (
-                <div className="mb-3">
-                    <LatinStrokeDiagram upperChar={upperChar} pathsData={pathsData} />
-                    <p className="text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2">
-                        {finished ? tx('เขียนครบทุกขีดแล้ว 🎉') : tx('ดูภาพลำดับขีดด้านบนเป็นตัวช่วย แล้วลองลากขีดที่ {i}/{n} ในกรอบนี้', { i: strokeIdx + 1, n: strokes.length })}
-                    </p>
-                    <svg ref={svgRef} viewBox="0 0 100 100"
-                        className="mx-auto block rounded-xl border-2 touch-none"
-                        style={{ width: 200, height: 200, background: '#fff', borderColor: feedback === 'wrong' ? '#fca5a5' : '#e5e7eb', touchAction: 'none' }}
-                        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp} onPointerCancel={onUp}>
-                        {doneStrokes.map((pts, i) => (
-                            <path key={i} d={toPath(pts)} fill="none" stroke="#111827" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                        ))}
-                        {!finished && curPoints.length > 1 && (
-                            <path d={toPath(curPoints)} fill="none" stroke={feedback === 'wrong' ? '#ef4444' : '#0f766e'} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                        )}
-                    </svg>
-                    <div className="flex items-center justify-center gap-3 mt-1.5">
-                        {feedback === 'wrong' && <span className="text-xs max-sm:text-sm text-err-ink font-semibold">{tx('ยังไม่ตรง ลองใหม่อีกครั้ง')}</span>}
-                        {!finished && <button type="button" onClick={skipStroke} className="btn ghost sm">{tx('ข้ามขีดนี้')}</button>}
-                        {finished && <button type="button" onClick={restart} className="btn ghost sm">{tx('ลากใหม่อีกรอบ')}</button>}
-                    </div>
-                </div>
-            );
-        }
-
-        // ── แผนภาพ/แบบฝึกลำดับขีดตัวอักษร ใช้ไลบรารี hanzi-writer (ข้อมูลลำดับขีดจริงจากโปรเจกต์
-        //    Make Me a Hanzi ตรวจสอบแล้ว) — ตอนแรกลองสร้างแผนภาพลำดับขีดเองด้วยมือสำหรับ 60 ตัวอักษร
-        //    แต่พอเช็คย้อนกลับกับจำนวนขีดจริงพบว่าผิดไปกว่าครึ่ง (32/60) จึงเปลี่ยนมาใช้ไลบรารีที่มีข้อมูล
-        //    ตรวจสอบแล้วแทน ปลอดภัยกว่าข้อมูลที่เดาเองมาก — มีทั้งโหมดดูภาพเคลื่อนไหวและโหมดลองลากเอง (quiz)
-        //    ซึ่งรองรับนิ้ว/สไตลัส/Apple Pencil ผ่าน pointer/touch events อยู่แล้วในตัวไลบรารี
-        //    hanzi-writer สร้างได้ทีละ "ตัวอักษรเดียว" เท่านั้น (ไม่รองรับคำหลายตัวอักษรในเรียกเดียว) —
-        //    ตอนนี้มีคำศัพท์ HSK เข้ามาผสม (หลายตัวเป็นคำ 2-4 ตัวอักษร เช่น 你好/出租车) จึงแยก
-        //    ตัวอักษรทีละตัวแล้ววาง SingleCharStrokeDiagram เรียงกันเป็นแถว แทนที่จะสร้างตัวเดียวยาวๆ
-        //
-        //    ── ข้อมูลภาษาญี่ปุ่น (langId === 'lang-jp') ──: hanzi-writer โหลดข้อมูลลำดับขีดจาก CDN
-        //    เริ่มต้นของตัวเอง (hanzi-writer-data ของจีน) ไม่มีข้อมูลฮิรางานะ/คาตากานะ/คันจิญี่ปุ่นเลย
-        //    ต้องส่ง charDataLoader เองชี้ไปที่ @k1low/hanzi-writer-data-jp (npm, มาจาก Make Me a Hanzi +
-        //    animCJK เหมือนกัน สัญญาอนุญาตเดียวกัน — ตรวจสอบแล้วว่ามีฮิรางานะ 86/คาตากานะ 91/คันจิ ~6500
-        //    ไฟล์ รูปแบบ JSON {strokes,medians} ตรงกับที่ hanzi-writer ต้องการเป๊ะ) โหลดผ่าน jsdelivr
-        //    (แพทเทิร์นเดียวกับที่ hanzi-writer เองใช้โหลดข้อมูลจีนของตัวเอง แค่เปลี่ยนชื่อแพ็กเกจ)
+        // ── จีน/ญี่ปุ่น/กวางตุ้ง: ไลบรารี hanzi-writer (ข้อมูลขีดจาก Make Me a Hanzi / animCJK) ทีละตัวอักษร
+        //    ญี่ปุ่นใช้ข้อมูลของ @k1low/hanzi-writer-data-jp (มีคะนะ) ผ่าน charDataLoader · โหลดไม่ได้ = onFail → TracePad
         const JP_HANZI_WRITER_DATA_VERSION = '0.8.0';
         function jpCharDataLoader(char, onLoad, onError) {
             fetch(`https://cdn.jsdelivr.net/npm/@k1low/hanzi-writer-data-jp@${JP_HANZI_WRITER_DATA_VERSION}/${encodeURIComponent(char)}.json`)
                 .then(res => { if (!res.ok) throw new Error('char data not found'); return res.json(); })
-                .then(onLoad)
+                .then(d => onLoad(LangCalc.pen.mergeParts(char, d)))
                 .catch(onError);
         }
-        function SingleCharStrokeDiagram({ char, size, langId }) {
+        function HanziPad({ char, size, langId, hide, onDone, onFail }) {
             const containerRef = useRef(null);
             const writerRef = useRef(null);
-            const [mode, setMode] = useState('view'); // 'view' | 'quiz'
+            const theme = useThemeTick();
+            const [mode, setMode] = useState('quiz'); // 'view' | 'quiz'
             const [quizMsg, setQuizMsg] = useState('');
-            const [libErr, setLibErr] = useState(false);
-            const dim = size || 220;
+            const [bad, setBad] = useState(false);
+            const [quizOn, setQuizOn] = useState(false);
+            const [starts, setStarts] = useState(null); // เส้นกลางของแต่ละขีด (พิกัดของไลบรารี)
+            const [at, setAt] = useState(0);
+            const pad = Math.round(size * 0.06);
 
+            const strokeOn = useRef(false);
+            // hanzi-writer ฟัง mouse/touch เอง: ยกนิ้วใดก็ได้บนจอ (รวมฝ่ามือ) = จบเส้น และไม่รู้จัก touchcancel
+            // ทำให้เส้นถัดไปหาย จึงกันอีเวนต์จริงไว้แล้วส่งเส้นจาก attachPen เข้าไปเป็น mouse event แทน
+            const send = (type, p) => {
+                const svg = containerRef.current && containerRef.current.querySelector('svg');
+                const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: p ? p.clientX : 0, clientY: p ? p.clientY : 0 });
+                e.tanotPen = true;
+                const to = type === 'mouseup' ? document : svg;
+                if (to) to.dispatchEvent(e);
+            };
+            usePen(containerRef, {
+                start: (p) => { strokeOn.current = true; send('mousedown', p); },
+                move: (ps) => ps.forEach((p) => send('mousemove', p)),
+                end: () => { strokeOn.current = false; send('mouseup'); },
+                cancel: () => { // เส้นฝ่ามือ: เหลือจุดเดียว ไลบรารีจะทิ้งโดยไม่นับว่าผิด
+                    strokeOn.current = false;
+                    const q = writerRef.current && writerRef.current._quiz;
+                    if (q && q._userStroke) q._userStroke.points.length = 1;
+                    send('mouseup');
+                }
+            }, quizOn);
             useEffect(() => {
-                if (!containerRef.current) return;
-                if (!window.HanziWriter) { setLibErr(true); return; }
-                setLibErr(false);
-                containerRef.current.innerHTML = '';
-                setQuizMsg('');
-                setMode('view');
-                writerRef.current = window.HanziWriter.create(containerRef.current, char, {
-                    width: dim, height: dim, padding: Math.round(dim * 0.06),
-                    showOutline: true,
-                    strokeColor: '#0f766e',
-                    highlightColor: '#facc15',
-                    drawingWidth: Math.max(18, Math.round(dim * 0.15)),
+                if (!quizOn) return;
+                const el = containerRef.current;
+                const block = (e) => { if (!e.tanotPen) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); } };
+                const inBox = ['mousedown', 'mousemove', 'touchstart', 'touchmove'], onDoc = ['mouseup', 'touchend'];
+                inBox.forEach((t) => el.addEventListener(t, block, true));
+                const blockDoc = (e) => { if (!e.tanotPen && (strokeOn.current || el.contains(e.target))) e.stopPropagation(); };
+                onDoc.forEach((t) => window.addEventListener(t, blockDoc, true));
+                return () => {
+                    inBox.forEach((t) => el.removeEventListener(t, block, true));
+                    onDoc.forEach((t) => window.removeEventListener(t, blockDoc, true));
+                };
+            }, [quizOn]);
+
+            const colors = () => {
+                const el = containerRef.current.parentElement, c = (v) => padColor(el, v);
+                return { strokeColor: c(PAD_INK), outlineColor: c(PAD_GHOST), highlightColor: c(PAD_NOW), drawingColor: c('var(--lp-ink)') };
+            };
+            useEffect(() => {
+                if (!window.HanziWriter) { onFail(); return; }
+                let live = true;
+                const el = containerRef.current;
+                el.innerHTML = '';
+                writerRef.current = window.HanziWriter.create(el, char, {
+                    width: size, height: size, padding: pad,
+                    showOutline: true, ...colors(),
+                    drawingWidth: Math.max(18, Math.round(size * 0.15)),
+                    onLoadCharDataError: () => { if (live) onFail(); },
                     ...(langId === 'lang-jp' ? { charDataLoader: jpCharDataLoader } : {}),
                 });
-            }, [char, langId]);
+                startQuiz();
+                Promise.resolve(writerRef.current.getCharacterData()).then((c) => {
+                    if (live && c && c.strokes) setStarts(c.strokes.map((s) => s.points.map((q) => [q.x, q.y])));
+                }).catch(() => {});
+                return () => { live = false; if (writerRef.current) writerRef.current.cancelQuiz(); writerRef.current = null; };
+            }, []);
+            useEffect(() => {
+                const w = writerRef.current;
+                if (w && theme) Object.entries(colors()).forEach(([k, v]) => w.updateColor(k, v, { duration: 0 }));
+            }, [theme]);
+            useEffect(() => {
+                const w = writerRef.current;
+                if (w) w[hide ? 'hideOutline' : 'showOutline']({ duration: 0 });
+            }, [hide]);
 
             const playAnimation = () => {
-                setMode('view'); setQuizMsg('');
-                writerRef.current && writerRef.current.animateCharacter();
+                setMode('view'); setQuizOn(false); setQuizMsg(''); setBad(false);
+                const w = writerRef.current;
+                if (!w) return;
+                w.cancelQuiz();
+                w.animateCharacter({ onComplete: (r) => { if (!(r && r.canceled) && writerRef.current === w) startQuiz(); } });
             };
             const startQuiz = () => {
-                setMode('quiz');
-                setQuizMsg(['ลองลากตาม {c} ดูสิ', { c: char }]);
-                writerRef.current && writerRef.current.quiz({
-                    onCorrectStroke: (info) => setQuizMsg(['✅ ถูกต้อง (ขีดที่ {n})', { n: info.strokeNum + 1 }]),
-                    onMistake: () => setQuizMsg('❌ ยังไม่ตรง ลองดูเส้นจางๆ แล้วลากตามอีกครั้ง'),
-                    onComplete: (summary) => setQuizMsg(summary.totalMistakes === 0 ? '🎉 ถูกทุกขีดเลย!' : ['🎉 พลาด {n} ครั้งระหว่างทาง', { n: summary.totalMistakes }]),
+                setMode('quiz'); setQuizOn(true); setAt(0); setQuizMsg(''); setBad(false);
+                const w = writerRef.current;
+                if (w) w.quiz({
+                    showHintAfterMisses: 2,
+                    onCorrectStroke: (info) => { setAt(info.strokeNum + 1); setBad(false); setQuizMsg(['ถูกต้อง (ขีดที่ {n})', { n: info.strokeNum + 1 }]); },
+                    onMistake: (info) => { setBad(true); setQuizMsg(info.mistakesOnStroke >= 2 ? 'ขีดนี้เริ่มและลากแบบนี้' : 'ยังไม่ตรง ลากใหม่อีกครั้ง'); },
+                    onComplete: (summary) => {
+                        setQuizOn(false); setBad(false);
+                        setQuizMsg(summary.totalMistakes === 0 ? 'ถูกทุกขีดเลย!' : ['พลาด {n} ครั้งระหว่างทาง', { n: summary.totalMistakes }]);
+                        if (onDone) onDone();
+                    },
                 });
             };
 
-            if (libErr) return <p className="text-xs max-sm:text-sm text-gray-400 mt-2">{tx('โหลดแผนภาพลำดับขีดไม่สำเร็จ ลองรีเฟรชหน้าใหม่')}</p>;
-
+            const dot = quizOn && !hide && starts && starts[at];
+            const tf = dot && window.HanziWriter.getScalingTransform(size, size, pad);
             return (
-                <div>
-                    <div ref={containerRef} className="mx-auto rounded-xl border-2 border-gray-100 bg-white" style={{ width: dim, height: dim }}></div>
-                    <div className="flex items-center justify-center gap-1.5 mt-1.5 flex-wrap">
-                        <button type="button" onClick={playAnimation}
-                            className="chip" aria-pressed={mode === 'view'}>{tx('▶ ดู')}</button>
-                        <button type="button" onClick={startQuiz}
-                            className="chip" aria-pressed={mode === 'quiz'}>{tx('✏️ ลองเขียน')}</button>
+                <div style={{ width: size }}>
+                    <div className="relative" style={{ width: size, height: size }}>
+                        <div ref={containerRef} data-k="hanzi-pad" className="rounded-xl border-2 border-gray-100 bg-white" style={{ width: size, height: size, boxSizing: 'content-box', margin: -2, ...PAD_BOX, ...(quizOn ? PEN_BOX : {}) }}></div>
+                        {dot && <svg width={size} height={size} className="absolute inset-0 pointer-events-none" aria-hidden="true"><g transform={tf.transform}><StartMark pts={dot} unit={10.24} /></g></svg>}
                     </div>
-                    {quizMsg && <p className="text-xs max-sm:text-sm text-center text-gray-500 mt-1 max-w-[140px]">{txs(quizMsg)}</p>}
+                    <PadFoot mode={mode} watch={playAnimation} write={startQuiz} msg={quizMsg} bad={bad} />
                 </div>
             );
         }
 
-        // ตัวห่อระดับ "คำ" — แยกเป็นตัวอักษรเดี่ยวๆ (รองรับ surrogate pair ผ่าน Array.from) แล้ววาง
-        // การ์ดลำดับขีดของแต่ละตัวเรียงกัน ตัวเดียวก็ใช้ได้ปกติ (ไซซ์เต็ม 220px) หลายตัวจะย่อขนาดลง
-        function StrokeOrderDiagram({ char, langId }) {
-            const chars = useMemo(() => Array.from(char || ''), [char]);
-            if (!chars.length) return null;
-            const size = chars.length > 1 ? 150 : 220;
+        function UnitPad({ t, langId, size, wide, hide, onDone }) {
+            const [noData, setNoData] = useState(false);
+            const data = useMemo(() => LangCalc.pen.strokesFor(t, langId, window.LANG_STROKES), [t, langId]);
+            if (HANZI_LANGS.includes(langId) && !noData) return <HanziPad char={t} size={size} langId={langId} hide={hide} onDone={onDone} onFail={() => setNoData(true)} />;
+            if (data) return <StrokePad char={t} strokes={data.strokes} alts={data.alts} width={data.width} size={size} hide={hide} onDone={onDone} />;
+            return <TracePad text={t} langId={langId} w={wide || size} h={wide ? Math.min(size, Math.round(wide * 0.62)) : size} hide={hide} onDone={onDone} />;
+        }
+
+        // คำหนึ่งคำ: ไม่เกิน 4 ช่องวางเรียงกัน ยาวกว่านั้น (หรืออักษรเชื่อมที่ต้องตัด) เขียนทีละช่องใหญ่ ครบแล้วเลื่อนไปตัวถัดไปเอง
+        function WritePad({ text, langId, script }) {
+            const { units, joined } = useMemo(() => LangCalc.pen.units(text, langId), [text, langId]);
+            const [at, setAt] = useState(0);
+            const [done, setDone] = useState({});
+            const [hide, setHide] = useState(false);
+            const timer = useRef(0);
+            const [room] = useState(() => Math.min(window.innerWidth - 44, 600));
+            useEffect(() => () => clearTimeout(timer.current), []);
+            if (!units.length) return null;
+            const n = units.length, tiles = n <= 4 && !joined;
+            const cols = room >= 560 && n === 3 ? 3 : 2;
+            const size = n > 1 && tiles ? Math.min(220, Math.floor((room - 8 * (cols - 1)) / cols)) : Math.min(280, room);
+            const finish = (i) => {
+                setDone((d) => ({ ...d, [i]: true }));
+                if (!tiles && i + 1 < n) timer.current = setTimeout(() => setAt(i + 1), 900);
+            };
+            const go = (i) => { clearTimeout(timer.current); setAt(i); };
+            const pad = (i) => <UnitPad key={i} t={units[i].t} langId={langId} size={size} wide={joined && !script ? Math.min(room, 440) : 0} hide={hide} onDone={() => finish(i)} />;
             return (
-                <div className="mt-3 flex items-start justify-center gap-2 flex-wrap">
-                    {chars.map((ch, i) => <SingleCharStrokeDiagram key={`${char}-${i}`} char={ch} size={size} langId={langId} />)}
+                <div data-k="write-pad" data-units={n}>
+                    {!tiles && n > 1 && (
+                        <p data-k="pad-word" data-i18n-skip dir={langId === 'lang-ar' ? 'rtl' : undefined} className="text-center text-xl mb-2 break-words">
+                            {units.map((u, i) => (
+                                <React.Fragment key={i}>
+                                    {text.normalize('NFC').slice(i ? units[i - 1].at + units[i - 1].t.length : 0, u.at)}
+                                    <span aria-current={i === at || undefined} style={{ color: done[i] || i === at ? PAD_INK : 'var(--lp-ink-2)', fontWeight: i === at ? 700 : 400, textDecoration: i === at ? 'underline' : 'none', textUnderlineOffset: '0.25em' }}>{u.t}</span>
+                                </React.Fragment>
+                            ))}
+                        </p>
+                    )}
+                    <div className="flex items-start justify-center gap-2 flex-wrap">{tiles ? units.map((u, i) => pad(i)) : pad(at)}</div>
+                    <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                        <button type="button" data-k="pad-hide" onClick={() => setHide(!hide)} className="chip" aria-pressed={hide}>{tx('ซ่อนเงา')}</button>
+                        {!tiles && n > 1 && <button type="button" data-k="pad-next" onClick={() => go((at + 1) % n)} className="chip">{tx('ตัวถัดไป')}</button>}
+                    </div>
                 </div>
             );
+        }
+
+        // คิวฝึกเขียน: ตรึงไว้ตอนเข้าโหมด/เปลี่ยนภาษา ให้คะแนนแล้วคำบนจอไม่เปลี่ยนและไม่ข้ามคำ · หมดคิวคำศัพท์จึงดึงคิวใหม่
+        // ตัวอักษรวนครบทุกตัวเสมอ เริ่มที่ตัวแรกที่ยังไม่มีการ์ดหรือถึงกำหนดทวน
+        function useWriteQueue(srs, langId) {
+            const [poolMode, setPoolMode] = useState('script');
+            const [round, setRound] = useState(0);
+            const [step, setStep] = useState(0);
+            const srsRef = useRef(srs);
+            srsRef.current = srs;
+            const { queue, first } = useMemo(() => {
+                const now = Date.now(), cards = srsRef.current;
+                if (poolMode === 'word') {
+                    const due = dueWord(langId, cards);
+                    return { queue: due.length ? due : wordPool(langId).slice(0, 10), first: 0 };
+                }
+                const all = scriptPool(langId);
+                return { queue: all, first: Math.max(0, all.findIndex((it) => !cards[it.key] || (cards[it.key].dueAt || 0) <= now)) };
+            }, [langId, poolMode, round]);
+            useEffect(() => { setStep(0); }, [langId, poolMode]);
+            const i = queue.length ? (first + step) % queue.length : 0;
+            const next = () => {
+                if (poolMode === 'word' && step + 1 >= queue.length) { setRound((r) => r + 1); setStep(0); } else setStep(step + 1);
+            };
+            return { poolMode, setPoolMode, queue, i, item: queue[i], next, turn: `${langId}:${poolMode}:${round}:${step}` };
         }
 
         // ── ปุ่มสลับโหมด "ตัวอักษร"/"คำศัพท์" ในหน้า ScriptPanel/LetterPanel — ผู้ใช้ระบุว่าอยากให้คำศัพท์
@@ -2928,20 +2444,12 @@
         //    ผ่าน prop เฉยๆ ตรงนี้ต้อง fallback ฟิลด์ (c.pinyin || c.reading) เพราะ .extra shape ของ
         //    สองภาษาไม่เหมือนกันเป๊ะ (จีนมี radical, ญี่ปุ่นไม่มี / คะนะไม่มี meaningTh) ──────────────────
         function ScriptPanel({ srs, recordSrs, awardXp, langId }) {
-            const [poolMode, setPoolMode] = useState('script');
-            const queue = useMemo(() => {
-                if (poolMode === 'word') {
-                    const due = dueWord(langId, srs);
-                    return due.length ? due : wordPool(langId).slice(0, 10);
-                }
-                return scriptPool(langId);
-            }, [srs, langId, poolMode]);
-            const [qIdx, setQIdx] = useState(0);
+            const { poolMode, setPoolMode, queue, i, item, next: nextItem, turn } = useWriteQueue(srs, langId);
             const [revealed, setRevealed] = useState(false);
             const [readingTyped, setReadingTyped] = useState('');
             const [readingResult, setReadingResult] = useState(null);
 
-            useEffect(() => { setQIdx(0); setRevealed(false); setReadingTyped(''); setReadingResult(null); }, [langId, poolMode]);
+            useEffect(() => { setRevealed(false); setReadingTyped(''); setReadingResult(null); }, [turn]);
 
             if (!queue.length) return (
                 <div>
@@ -2949,46 +2457,48 @@
                     <p className="text-sm text-gray-400">{poolMode === 'word' ? tx('ยังไม่มีคำศัพท์ให้ฝึก') : tx('ยังไม่มีตัวอักษรให้ฝึก')}</p>
                 </div>
             );
-            const item = queue[qIdx % queue.length];
             const c = item.extra;
             const langCode = LANGS[langId].code;
             const reading = c.pinyin || c.reading;
             const readingLabel = langId === 'lang-jp' ? tx('โรมาจิ') : langId === 'lang-yue' ? tx('จยุตผิง') : 'pinyin';
 
             const checkReading = () => setReadingResult(gradeAnswer(readingTyped, reading));
-            const next = () => { setQIdx(i => i + 1); setRevealed(false); setReadingTyped(''); setReadingResult(null); };
-            const rate = (rating) => { recordSrs(item.key, rating); if (rating >= 3) awardXp(10); next(); };
+            const rate = (rating) => { recordSrs(item.key, rating); if (rating >= 3) awardXp(10); nextItem(); };
 
             return (
                 <div>
-                    <PoolModeToggle mode={poolMode} setMode={setPoolMode} />
-                    <div className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-3">
-                        <span data-i18n-skip>{c.set}</span> · {poolMode === 'script' ? tx('ทั้งหมด') : tx('ค้างทวน')} {tx('{n} ตัว', { n: queue.length })}
-                    </div>
-                    <div className="text-center py-6">
-                        <div className="text-7xl font-bold text-gray-900 mb-4 pt-3 leading-[1.3]">{c.char}</div>
-                        {!revealed ? (
+                    <HeadProgress i={i + 1} n={queue.length} />
+                    <div className="lp-stage">
+                        <div>
+                            <div className="lp-top">
+                                <p className={`lp-word small${c.char.length > 14 ? ' long' : ''}`}>{c.char}</p>
+                                {revealed && <p className="lp-read" data-i18n-skip>{reading}</p>}
+                                {revealed && <span className="lp-says"><button onClick={() => speak(c.char, langCode)} className="btn icon lp-say" aria-label={tx('ฟังอีกครั้ง')}><Volume2 /></button><SaySlow text={c.char} code={langCode} /></span>}
+                            </div>
+                            {revealed && c.meaningTh && <p data-i18n-skip className="text-gray-500">{c.meaningTh}</p>}
+                            {revealed && c.radical && <p className="text-sm text-gray-400 mt-2"><span data-i18n-skip>{tx('ราก: {r} ({m}) · {n} ขีด', { r: c.radical, m: c.radicalMeaningTh, n: c.strokeCount })}</span></p>}
+                            {revealed && !c.radical && c.strokeCount && <p className="text-sm text-gray-400 mt-2">{tx('{n} ขีด', { n: c.strokeCount })}</p>}
+                            <div className="lp-pad"><WritePad key={turn} text={c.char} langId={langId} script={poolMode === 'script'} /></div>
+                        </div>
+                        {!revealed && (
                             <button data-k="reveal" onClick={() => { setRevealed(true); speak(c.char, langCode); }}
-                                className="btn">
+                                className="btn primary lg w-full">
                                 {tx('แตะเพื่อดูคำอ่าน/ความหมาย')}
                             </button>
-                        ) : (
-                            <div className="space-y-1">
-                                <p className="text-xl font-bold text-gray-800" data-i18n-skip>{reading}</p>
-                                {c.meaningTh && <p className="text-gray-500">{c.meaningTh}</p>}
-                                {c.radical && <p className="text-sm text-gray-400 mt-2"><span data-i18n-skip>{tx('ราก: {r} ({m}) · {n} ขีด', { r: c.radical, m: c.radicalMeaningTh, n: c.strokeCount })}</span></p>}
-                                {!c.radical && c.strokeCount && <p className="text-sm text-gray-400 mt-2">{tx('{n} ขีด', { n: c.strokeCount })}</p>}
-                                <button onClick={() => speak(c.char, langCode)} className="btn ghost sm mt-2">
-                                    <Volume2 /> {tx('ฟังอีกครั้ง')}
-                                </button>
-                                <StrokeOrderDiagram char={c.char} langId={langId} />
-                            </div>
                         )}
                     </div>
 
                     {revealed && (
                         <>
-                            <div className="border-t border-gray-100 pt-4 mt-2">
+                            <div className="lp-foot lp-rate" role="group" aria-label={tx('จำตัวนี้ได้แค่ไหน?')}>
+                                {['ลืม', 'ยาก', 'จำได้', 'ง่าย'].map((t, n) => (
+                                    <button key={t} type="button" data-k={'rate' + (n + 1)} onClick={() => rate(n + 1)} className="btn lp-grade">
+                                        <span>{tx(t)}</span><small>{tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, Date.now())))}</small>
+                                    </button>
+                                ))}
+                            </div>
+                            <details className="lp-fold" data-k="readFold"><summary><span>{tx('พิมพ์คำอ่าน')}</span></summary>
+                            <div>
                                 <p className="text-sm font-semibold text-gray-700 mb-2">{tx('พิมพ์คำอ่าน ({label}) ของตัวนี้:', { label: readingLabel })}</p>
                                 <div className="flex gap-2">
                                     <input data-k="reading" aria-label={tx('พิมพ์คำอ่านของตัวนี้:')} value={readingTyped} onChange={e => setReadingTyped(e.target.value)}
@@ -3002,37 +2512,24 @@
                                 </div>
                                 {readingResult && (
                                     <p className={`text-sm mt-2 font-semibold ${readingResult === 'correct' ? 'text-ok-ink' : readingResult === 'almost' ? 'text-warn-ink' : 'text-err-ink'}`}>
-                                        {readingResult === 'correct' ? tx('✅ ถูกต้อง') : readingResult === 'almost' ? tx('🟡 เกือบถูก') : tx('❌ ที่ถูกคือ {a}', { a: reading })}
+                                        {readingResult === 'correct' ? tx('ถูกต้อง') : readingResult === 'almost' ? tx('เกือบถูก') : tx('ที่ถูกคือ {a}', { a: reading })}
                                     </p>
                                 )}
                             </div>
+                            </details>
 
-                            <div className="mt-6">
-                                <p className="text-xs max-sm:text-sm text-gray-400 mb-2">{tx('จำตัวนี้ได้แค่ไหน?')}</p>
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <button data-k="rate1" onClick={() => rate(1)} className="btn danger w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('ลืมแล้ว')}</button>
-                                    <button data-k="rate2" onClick={() => rate(2)} className="btn w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('ยาก')}</button>
-                                    <button data-k="rate3" onClick={() => rate(3)} className="btn w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('จำได้ (+10)')}</button>
-                                    <button data-k="rate4" onClick={() => rate(4)} className="btn primary w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('ง่ายมาก (+10)')}</button>
-                                </div>
-                            </div>
                         </>
                     )}
+                    <div className="lp-end">
+                        <PoolModeToggle mode={poolMode} setMode={setPoolMode} />
+                        <small data-i18n-skip>{c.set}</small>
+                    </div>
                 </div>
             );
         }
 
-        // ── โหมด 1 (เกาหลี+อังกฤษ): ฝึกฮันกึล/ตัวอักษร A-Z — แยกจาก ScriptPanel เพราะทั้งสองภาษานี้
-        //    ไม่มีข้อมูลลำดับขีดที่ตรวจสอบได้แบบจีน/ญี่ปุ่น (ฮันกึลเป็นอักษรสัทศาสตร์ไม่มีโปรเจกต์แบบ
-        //    Make Me a Hanzi รองรับ — ดูหมายเหตุที่ KR_SCRIPT/EN_SCRIPT) จึงไม่มี StrokeOrderDiagram/
-        //    HanziWriter — ใช้ HandwritingCanvas เป็นพื้นที่ฝึกลากมือเปล่าแทน (ไม่ผ่าน OCR ตรวจ เพราะ
-        //    โมเดล Tesseract ที่โหลดอยู่ตอนนี้ (eng+tha) ไม่รองรับฮันกึล — ส่วนอังกฤษ OCR แม่นอยู่แล้วแต่
-        //    ไม่จำเป็นเพราะเป็นแค่ฝึกมือ ไม่ได้ต้องแปลงกลับเป็นข้อความ) โครงสร้างการทวน (due queue/
-        //    self-rate FSRS/พิมพ์คำอ่านให้ตรวจ) เหมือน ScriptPanel ทุกอย่าง — คิวทวนใช้ scriptPool/dueScript
-        //    (เฉพาะตัวอักษรล้วนๆ ไม่ปนคำศัพท์ทั่วไป ตามที่ผู้ใช้ระบุ: ต้องเขียนตัวอักษรครบ/คล่องก่อนถึงจะ
-        //    เริ่มฝึกคำศัพท์ได้ — เดิมใช้ vocabPool รวมทุกอย่างทำให้คำศัพท์ปนเข้ามาในโหมดนี้) ดังนั้นบางข้อ
-        //    (คำศัพท์อังกฤษ) อาจไม่มี c.reading แยกจากตัวคำ (สะกดด้วยตัวอักษรเดียวกันอยู่แล้ว) — ส่วน
-        //    "พิมพ์คำอ่านตรวจ" จะซ่อนไปเฉยๆ ถ้าไม่มี c.reading ให้ตรวจ
+        // ── โหมด 1 (ภาษาที่ไม่ใช้ hanzi-writer): ช่องเขียน (WritePad) และคิว (useWriteQueue) ตัวเดียวกับ ScriptPanel
+        //    ต่างแค่ส่วนคำอ่าน: บางข้อ (คำศัพท์อังกฤษ) ไม่มี c.reading แยกจากตัวคำ ส่วน "พิมพ์คำอ่าน" จึงซ่อนเมื่อไม่มีให้ตรวจ
         // ── กฎการวางวรรณยุกต์เวียดนาม 6 เสียง (thanh điệu) — ต่างจาก LetterPanel/VN_STROKE_PATHS ที่สอน
         //    "รูปทรง" ตัวอักษรเดี่ยว ตัวนี้สอน "กฎ" ว่าจะวางเครื่องหมายวรรณยุกต์ตรงไหนในคำ ซึ่งเป็นคนละเรื่อง
         //    กัน (ตัวอักษรเดี่ยวไม่มีวรรณยุกต์ ต้องเป็นคำที่มีสระประสมถึงจะมีประเด็นเรื่องตำแหน่ง) จึงทำเป็น
@@ -3044,7 +2541,7 @@
                 <div className="mb-4 rounded-xl border border-gray-200 overflow-hidden">
                     <button type="button" onClick={() => setOpen(o => !o)}
                         className="btn ghost w-full justify-between">
-                        <span className="text-sm font-bold text-gray-700">{tx('📐 กฎการวางวรรณยุกต์ 6 เสียง (thanh điệu)')}</span>
+                        <span className="text-sm font-bold text-gray-700">{tx('กฎการวางวรรณยุกต์ 6 เสียง (thanh điệu)')}</span>
                         <span className="text-gray-500 text-xs max-sm:text-sm">{open ? tx('ซ่อน ▲') : tx('ดู ▼')}</span>
                     </button>
                     {open && (
@@ -3094,20 +2591,12 @@
         }
 
         function LetterPanel({ srs, recordSrs, awardXp, langId }) {
-            const [poolMode, setPoolMode] = useState('script');
-            const queue = useMemo(() => {
-                if (poolMode === 'word') {
-                    const due = dueWord(langId, srs);
-                    return due.length ? due : wordPool(langId).slice(0, 10);
-                }
-                return scriptPool(langId);
-            }, [srs, langId, poolMode]);
-            const [qIdx, setQIdx] = useState(0);
+            const { poolMode, setPoolMode, queue, i, item, next: nextItem, turn } = useWriteQueue(srs, langId);
             const [revealed, setRevealed] = useState(false);
             const [readingTyped, setReadingTyped] = useState('');
             const [readingResult, setReadingResult] = useState(null);
 
-            useEffect(() => { setQIdx(0); setRevealed(false); setReadingTyped(''); setReadingResult(null); }, [langId, poolMode]);
+            useEffect(() => { setRevealed(false); setReadingTyped(''); setReadingResult(null); }, [turn]);
 
             if (!queue.length) return (
                 <div>
@@ -3116,71 +2605,49 @@
                     <p className="text-sm text-gray-400">{poolMode === 'word' ? tx('ยังไม่มีคำศัพท์ให้ฝึก') : tx('ยังไม่มีตัวอักษรให้ฝึก')}</p>
                 </div>
             );
-            const item = queue[qIdx % queue.length];
             const c = item.extra;
             const langCode = LANGS[langId].code;
             const readingLabelSuffix = langId === 'lang-kr' ? ' (romaja)' : '';
             const readingPlaceholder = langId === 'lang-kr' ? tx('เช่น g/k') : tx('เช่น ei');
 
             const checkReading = () => setReadingResult(gradeAnswer(readingTyped, c.reading));
-            const next = () => { setQIdx(i => i + 1); setRevealed(false); setReadingTyped(''); setReadingResult(null); };
-            const rate = (rating) => { recordSrs(item.key, rating); if (rating >= 3) awardXp(10); next(); };
+            const rate = (rating) => { recordSrs(item.key, rating); if (rating >= 3) awardXp(10); nextItem(); };
 
-            const isScriptItem = item.key.includes('::script::');
             return (
                 <div>
-                    <PoolModeToggle mode={poolMode} setMode={setPoolMode} />
-                    {langId === 'lang-vn' && <VnToneGuide />}
-                    <div className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-3">
-                        <span data-i18n-skip>{c.set}</span> · {poolMode === 'script' ? tx('ทั้งหมด') : tx('ค้างทวน')} {tx('{n} ตัว', { n: queue.length })}
-                    </div>
-                    <div className="text-center py-6">
-                        <div className="text-7xl font-bold text-gray-900 mb-4 pt-3 leading-[1.3]">{c.char}</div>
-                        {!revealed ? (
+                    <HeadProgress i={i + 1} n={queue.length} />
+                    <div className="lp-stage">
+                        <div>
+                            <div className="lp-top">
+                                <p className={`lp-word small${c.char.length > 14 ? ' long' : ''}`}>{c.char}</p>
+                                {revealed && <p className="lp-read" data-i18n-skip>{c.name}</p>}
+                                {revealed && <span className="lp-says"><button onClick={() => speak(c.char, langCode)} className="btn icon lp-say" aria-label={tx('ฟังอีกครั้ง')}><Volume2 /></button><SaySlow text={c.char} code={langCode} /></span>}
+                            </div>
+                            {revealed && c.reading && <p className="text-gray-500 text-sm">{tx('เสียง:')} <span data-i18n-skip>{c.reading}</span></p>}
+                            {revealed && c.note && <p data-i18n-skip className="text-xs max-sm:text-sm text-gray-400 mt-1">{c.note}</p>}
+                            {revealed && c.formedFrom && <p className="text-sm text-gray-400 mt-2">{tx('ประกอบจาก:')} <span data-i18n-skip>{c.formedFrom}</span></p>}
+                            <div className="lp-pad"><WritePad key={turn} text={c.char} langId={langId} script={poolMode === 'script'} /></div>
+                        </div>
+                        {!revealed && (
                             <button data-k="reveal" onClick={() => { setRevealed(true); speak(c.char, langCode); }}
-                                className="btn">
+                                className="btn primary lg w-full">
                                 {tx('แตะเพื่อดูชื่อ/คำอ่าน')}
                             </button>
-                        ) : (
-                            <div className="space-y-1">
-                                <p className="text-xl font-bold text-gray-800" data-i18n-skip>{c.name}</p>
-                                {c.reading && <p className="text-gray-500 text-sm">{tx('เสียง:')} <span data-i18n-skip>{c.reading}</span></p>}
-                                {c.note && <p className="text-xs max-sm:text-sm text-gray-400 mt-1">{c.note}</p>}
-                                {c.formedFrom && <p className="text-sm text-gray-400 mt-2">{tx('ประกอบจาก:')} <span data-i18n-skip>{c.formedFrom}</span></p>}
-                                <button onClick={() => speak(c.char, langCode)} className="btn ghost sm mt-2">
-                                    <Volume2 /> {tx('ฟังอีกครั้ง')}
-                                </button>
-                                <div className="mt-4 max-w-xs mx-auto">
-                                    {langId === 'lang-kr' && KR_STROKE_PATHS[c.char] ? (
-                                        <HangulStrokeQuiz char={c.char} />
-                                    ) : isScriptItem && langId === 'lang-ru' && RU_STROKE_PATHS[c.char[0]] ? (
-                                        <RuStrokeQuiz upperChar={c.char[0]} />
-                                    ) : isScriptItem && ['lang-en', 'lang-de', 'lang-fr', 'lang-it', 'lang-es', 'lang-pt', 'lang-my'].includes(langId) && LATIN_STROKE_PATHS[c.char[0]] ? (
-                                        <LatinStrokeQuiz upperChar={c.char[0]} />
-                                    ) : isScriptItem && ['lang-de', 'lang-fr', 'lang-it', 'lang-es', 'lang-pt'].includes(langId) && LATIN_ACCENT_STROKE_PATHS[c.char[0]] ? (
-                                        <LatinStrokeQuiz upperChar={c.char[0]} pathsData={LATIN_ACCENT_STROKE_PATHS} />
-                                    ) : langId === 'lang-vn' && VN_STROKE_PATHS[c.char] ? (
-                                        <LatinStrokeQuiz upperChar={c.char} pathsData={VN_STROKE_PATHS} />
-                                    ) : (
-                                        <>
-                                            {langId === 'lang-kr' && <HangulStrokeDiagram char={c.char} />}
-                                            {langId === 'lang-in' && HI_STROKE_PATHS[c.char] && <HiStrokeDiagram char={c.char} />}
-                                            {langId === 'lang-ar' && AR_STROKE_PATHS[c.char] && <ArStrokeDiagram char={c.char} />}
-                                            {langId === 'lang-mm' && MM_STROKE_PATHS[c.char] && <MmStrokeDiagram char={c.char} />}
-                                            {langId === 'lang-kh' && KH_STROKE_PATHS[c.char] && <KhStrokeDiagram char={c.char} />}
-                                            {langId === 'lang-la' && LA_STROKE_PATHS[c.char] && <LaStrokeDiagram char={c.char} />}
-                                            <HandwritingCanvas height={140} />
-                                        </>
-                                    )}
-                                </div>
-                            </div>
                         )}
                     </div>
 
                     {revealed && (
                         <>
+                            <div className="lp-foot lp-rate" role="group" aria-label={tx('จำตัวนี้ได้แค่ไหน?')}>
+                                {['ลืม', 'ยาก', 'จำได้', 'ง่าย'].map((t, n) => (
+                                    <button key={t} type="button" data-k={'rate' + (n + 1)} onClick={() => rate(n + 1)} className="btn lp-grade">
+                                        <span>{tx(t)}</span><small>{tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, Date.now())))}</small>
+                                    </button>
+                                ))}
+                            </div>
                             {c.reading && (
-                                <div className="border-t border-gray-100 pt-4 mt-2">
+                                <details className="lp-fold" data-k="readFold"><summary><span>{tx('พิมพ์คำอ่าน')}</span></summary>
+                                <div>
                                     <p className="text-sm font-semibold text-gray-700 mb-2">{tx('พิมพ์คำอ่านของตัวนี้:')}{readingLabelSuffix}</p>
                                     <div className="flex gap-2">
                                         <input data-k="reading" aria-label={tx('พิมพ์คำอ่านของตัวนี้:')} value={readingTyped} onChange={e => setReadingTyped(e.target.value)}
@@ -3194,24 +2661,90 @@
                                     </div>
                                     {readingResult && (
                                         <p className={`text-sm mt-2 font-semibold ${readingResult === 'correct' ? 'text-ok-ink' : readingResult === 'almost' ? 'text-warn-ink' : 'text-err-ink'}`}>
-                                            {readingResult === 'correct' ? tx('✅ ถูกต้อง') : readingResult === 'almost' ? tx('🟡 เกือบถูก') : tx('❌ ที่ถูกคือ {a}', { a: c.reading })}
+                                            {readingResult === 'correct' ? tx('ถูกต้อง') : readingResult === 'almost' ? tx('เกือบถูก') : tx('ที่ถูกคือ {a}', { a: c.reading })}
                                         </p>
                                     )}
                                 </div>
+                                </details>
                             )}
 
-                            <div className="mt-6">
-                                <p className="text-xs max-sm:text-sm text-gray-400 mb-2">{tx('จำตัวนี้ได้แค่ไหน?')}</p>
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <button data-k="rate1" onClick={() => rate(1)} className="btn danger w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('ลืมแล้ว')}</button>
-                                    <button data-k="rate2" onClick={() => rate(2)} className="btn w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('ยาก')}</button>
-                                    <button data-k="rate3" onClick={() => rate(3)} className="btn w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('จำได้ (+10)')}</button>
-                                    <button data-k="rate4" onClick={() => rate(4)} className="btn primary w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('ง่ายมาก (+10)')}</button>
-                                </div>
-                            </div>
                         </>
                     )}
+                    <div className="lp-end">
+                        <PoolModeToggle mode={poolMode} setMode={setPoolMode} />
+                        <small data-i18n-skip>{c.set}</small>
+                    </div>
+                    {langId === 'lang-vn' && <VnToneGuide />}
                 </div>
+            );
+        }
+
+        // ── ช่องตอบ พิมพ์/เขียนด้วยมือ ของแท็บฝึกเขียน (ที่เดียว — แต่งประโยค, แต่งจากคำที่ทวน, ฟังแล้วเขียน, แปล) ──
+        //    children = ช่องพิมพ์ของแต่ละโหมด · ข้อใหม่/สลับภาษา = ผู้เรียกเปลี่ยน key (ผลที่ค้างอยู่ถูกทิ้ง)
+        //    ตัวอ่านฟรีตามภาษา = LangCalc.hand · Claude Vision มีค่าใช้จ่าย: เฉพาะเมื่อกดปุ่มเอง ผ่านรหัสของ TanotOcr
+        function HandInput({ langId, value, onChange, disabled, doneMsg, children }) {
+            const [mode, setMode] = useState('type'); // 'type' | 'write'
+            const [status, setStatus] = useState('');
+            const [busy, setBusy] = useState(false);
+            const [lastRead, setLastRead] = useState(null); // ข้อความหลังแปลงล่าสุด — แก้ต่อแล้วไม่ต้องเตือนตรวจทานอีก
+            const canvasRef = useRef(null);
+            const live = useRef({});
+            live.current = { value, onChange, disabled, on: true };
+            useEffect(() => () => { live.current.on = false; }, []);
+            const reader = LangCalc.hand.readerOf(langId);
+            const vision = !!(window.TanotOcr && TanotOcr.available());
+
+            const read = (run) => {
+                const cv = canvasRef.current;
+                if (!cv || busy) return;
+                const boxes = LangCalc.hand.lines(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height);
+                if (!boxes.length) { setStatus('อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่'); return; }
+                setBusy(true); setStatus('กำลังอ่านลายมือ...');
+                Promise.resolve().then(() => run(cv, boxes)).then(parts => {
+                    const cur = live.current;
+                    if (!cur.on) return;
+                    setBusy(false);
+                    if (cur.disabled) { setStatus(''); return; }
+                    const t = LangCalc.hand.join(langId, parts);
+                    if (!t) { setStatus('อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่'); return; }
+                    const all = LangCalc.hand.join(langId, [cur.value, t]);
+                    cur.onChange(all); setLastRead(all);
+                    setMode('type'); setStatus(doneMsg);
+                }).catch(e => {
+                    if (!live.current.on) return;
+                    setBusy(false);
+                    const T = window.TanotOcr;
+                    setStatus(T && T.isCancel(e) ? '' : ['แปลงไม่สำเร็จ: {m}', { m: e && e.frKey ? TanotFileReader.errorText(e) : T ? T.errorText(e) : String((e && e.message) || e) }]);
+                });
+            };
+            const readFree = () => read((cv, boxes) => TanotFileReader.readHandwriting(cv, reader, boxes, {
+                onProgress: (p) => { if (p.stage === 'model' && live.current.on) setStatus(['กำลังโหลดตัวอ่าน {p}%', { p: p.total ? Math.min(100, Math.round(p.loaded / p.total * 100)) : 0 }]); }
+            }));
+            const readVision = () => read((cv) => new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('canvas')), 'image/png'))
+                .then(b => TanotOcr.ocrImage(b)).then(r => r.text.split('\n')));
+
+            return (
+                <React.Fragment>
+                    <div className="segmented mb-2">
+                        <button type="button" onClick={() => setMode('type')} disabled={disabled} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
+                            aria-pressed={mode === 'type'}><KeyboardIcon /></button>
+                        <button type="button" onClick={() => { setMode('write'); setStatus(''); }} disabled={disabled} title={tx('เขียนด้วยมือ')} aria-label={tx('เขียนด้วยมือ')}
+                            aria-pressed={mode === 'write'}><PencilSmallIcon /></button>
+                    </div>
+                    {mode === 'type' ? children : (
+                        <div>
+                            <HandwritingCanvas onReady={(c) => { canvasRef.current = c; }} height={200} />
+                            {(reader || vision) && (
+                                <div className="flex items-center gap-3 mt-2 flex-wrap">
+                                    {reader && <button type="button" onClick={readFree} disabled={busy || disabled} data-k="runOcr" className="btn sm">{tx('แปลงเป็นข้อความ')}</button>}
+                                    {vision && <button type="button" onClick={readVision} disabled={busy || disabled} data-k="visionOcr" className="btn ghost sm">{tx('อ่านด้วย Claude Vision')}</button>}
+                                </div>
+                            )}
+                            {value && <p className="text-sm text-gray-500 mt-2">{tx('ข้อความล่าสุด:')} "<span data-i18n-skip>{value}</span>"</p>}
+                        </div>
+                    )}
+                    <p className="text-sm text-gray-500 mt-2 empty:hidden" role="status" data-k="ocrStatus">{!disabled && (mode === 'write' || value === lastRead) ? txs(status) : ''}</p>
+                </React.Fragment>
             );
         }
 
@@ -3221,25 +2754,6 @@
             const [feedback, setFeedback] = useState('');
             const [status, setStatus] = useState(''); // '' | 'loading' | 'done' | 'error'
             const [errMsg, setErrMsg] = useState('');
-            const [inputMode, setInputMode] = useState('type'); // 'type' | 'write' — โหมดเขียนด้วยมือ (iPad ฯลฯ)
-            const [canvasEl, setCanvasEl] = useState(null);
-            const [ocrStatus, setOcrStatus] = useState('');
-
-            const runOcr = () => {
-                if (!canvasEl) return;
-                if (!window.Tesseract) { setOcrStatus('❌ โหลด Tesseract.js ไม่สำเร็จ ลองรีเฟรชหน้าใหม่'); return; }
-                setOcrStatus('⏳ กำลังอ่านลายมือ...');
-                /* recognizeText() ตั้ง PSM_SINGLE_LINE ให้เอง (ข้อความสั้นบรรทัดเดียวจากลายมือ แม่นกว่า
-                   default SINGLE_BLOCK ของ Tesseract.js เพราะรู้อยู่แล้วว่าไม่ต้องวิเคราะห์โครงสร้างหน้า) */
-                (window.TanotFileReader
-                  ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE })
-                  : window.Tesseract.recognize(canvasEl, 'eng+tha').then(r => (r.data.text || '').trim())
-                ).then(r => {
-                    const t = (r || '').trim();
-                    if (t) { setText(prev => (prev ? prev + ' ' : '') + t); setInputMode('type'); setOcrStatus('✅ แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนส่งตรวจ'); }
-                    else setOcrStatus('⚠️ อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่');
-                }).catch(e => setOcrStatus(['❌ แปลงไม่สำเร็จ: {m}', { m: e && e.message ? e.message : String(e) }]));
-            };
 
             const submit = () => {
                 if (!text.trim()) return;
@@ -3253,9 +2767,9 @@
                     if (!msg || msg.jobId !== jobId) return;
                     if (msg.type === 'model-progress') {
                         const pct = msg.progress != null ? Math.round(msg.progress) + '%' : '';
-                        setFeedback(['⏳ กำลังโหลดโมเดล (ครั้งแรกเท่านั้น) {f} {p}', { f: msg.file, p: pct }]);
+                        setFeedback(['กำลังโหลดโมเดล (ครั้งแรกเท่านั้น) {f} {p}', { f: msg.file, p: pct }]);
                     } else if (msg.type === 'fallback') {
-                        setFeedback('⚠️ ' + msg.message);
+                        setFeedback('' + msg.message);
                     } else if (msg.type === 'token') {
                         acc += msg.token; setFeedback(acc);
                     } else if (msg.type === 'done') {
@@ -3280,30 +2794,15 @@
             };
 
             return (
-                <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-1">{tx('แต่งประโยคภาษา{l}อะไรก็ได้ แล้วให้ AI ช่วยตรวจ', { l: langTitle(langId) })}</h3>
-
-                    <div className="segmented mb-2">
-                        <button type="button" onClick={() => setInputMode('type')} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
-                            aria-pressed={inputMode === 'type'}><KeyboardIcon /></button>
-                        <button type="button" onClick={() => setInputMode('write')} title={tx('เขียนด้วยมือ')} aria-label={tx('เขียนด้วยมือ')}
-                            aria-pressed={inputMode === 'write'}><PencilSmallIcon /></button>
+                <div className="lp-stage">
+                    <div className="lp-mid">
+                    <h3 className="lp-ask sm">{tx('แต่งประโยคภาษา{l}อะไรก็ได้ แล้วให้ AI ช่วยตรวจ', { l: langTitle(langId) })}</h3>
                     </div>
-
-                    {inputMode === 'type' ? (
+                    <HandInput key={langId} langId={langId} value={text} onChange={setText} doneMsg="แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนส่งตรวจ">
                         <textarea value={text} onChange={e => setText(e.target.value)} rows={4}
                             placeholder={tx('เขียนเป็นภาษา{l}ตรงนี้...', { l: langTitle(langId) })}
                             className="textarea w-full resize-y" />
-                    ) : (
-                        <div>
-                            <HandwritingCanvas onReady={setCanvasEl} height={200} />
-                            <div className="flex items-center gap-3 mt-2 flex-wrap">
-                                <button type="button" onClick={runOcr} data-k="runOcr" className="btn ghost sm">{tx('✨ แปลงเป็นข้อความ')}</button>
-                                {ocrStatus && <span className="text-sm text-gray-500">{txs(ocrStatus)}</span>}
-                            </div>
-                            {text && <p className="text-sm text-gray-500 mt-2">{tx('ข้อความล่าสุด:')} "<span data-i18n-skip>{text}</span>"</p>}
-                        </div>
-                    )}
+                    </HandInput>
 
                     <button data-k="aiSubmit" onClick={submit} disabled={!text.trim() || status === 'loading'}
                         className="btn primary mt-3">
@@ -3319,46 +2818,38 @@
 
         // ── โหมด 3: แต่งประโยคจากคำศัพท์ที่กำลังทวน ────────────────────────────────────────
         function SrsComposePanel({ langId, lang, srs, recordSrs, awardXp, addWritingRecord }) {
-            const words = useMemo(() => dueVocab(langId, srs).slice(0, 5), [langId, srs]);
+            // ชุดคำตรึงไว้จนกว่าจะกดเอาชุดใหม่ — คะแนนที่ให้แล้วไม่เปลี่ยนคำบนจอ (WritingView ให้ key ตามภาษา)
+            const [words, setWords] = useState(() => dueWord(langId, srs).slice(0, 5));
+            const seen = useRef(new Set(words.map(w => w.key))); // คำที่ขึ้นจอแล้ว — ชุดใหม่เลือกคำที่ยังไม่ขึ้นก่อน
+            const rewarded = useRef(new Set()); // คำที่ได้ XP/คะแนนการ์ดแล้ว — ตรวจซ้ำไม่ได้ซ้ำ
+            const spelled = useRef(new Set()); // คำสะกดผิดที่จดเข้าสมุดแล้ว
             const [text, setText] = useState('');
             const [checked, setChecked] = useState(null);
+            const [round, setRound] = useState(0); // ข้อใหม่ = ช่องเขียนชุดใหม่
             const [aiFeedback, setAiFeedback] = useState('');
             const [aiStatus, setAiStatus] = useState('');
-            // โหมดเขียนด้วยมือ (iPad ฯลฯ) — แพทเทิร์นเดียวกับ ComposePanel/SrsDictationPanel/TranslatePanel
-            // จำเป็นสำหรับภาษาที่คีย์บอร์ดมือถือ/แท็บเล็ตทั่วไปไม่มีปุ่มให้พิมพ์ (เช่น จีน/ญี่ปุ่น/เกาหลี
-            // บนคีย์บอร์ดไทยที่มีแค่ไทย-อังกฤษ) — เขียนด้วยลายมือแล้วให้ OCR แปลงเป็นข้อความแทน
-            const [inputMode, setInputMode] = useState('type'); // 'type' | 'write'
-            const [canvasEl, setCanvasEl] = useState(null);
-            const [ocrStatus, setOcrStatus] = useState('');
-
-            useEffect(() => { setText(''); setChecked(null); setAiFeedback(''); setAiStatus(''); setInputMode('type'); setOcrStatus(''); }, [langId]);
 
             if (!words.length) return <p className="text-sm text-gray-400">{tx('ยังไม่มีคำศัพท์ให้ทวนตอนนี้')}</p>;
-
-            const runOcr = () => {
-                if (!canvasEl) return;
-                if (!window.Tesseract) { setOcrStatus('❌ โหลด Tesseract.js ไม่สำเร็จ ลองรีเฟรชหน้าใหม่'); return; }
-                setOcrStatus('⏳ กำลังอ่านลายมือ...');
-                /* recognizeText() ตั้ง PSM_SINGLE_LINE ให้เอง (ข้อความสั้นบรรทัดเดียวจากลายมือ แม่นกว่า
-                   default SINGLE_BLOCK ของ Tesseract.js เพราะรู้อยู่แล้วว่าไม่ต้องวิเคราะห์โครงสร้างหน้า) */
-                (window.TanotFileReader
-                  ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE })
-                  : window.Tesseract.recognize(canvasEl, 'eng+tha').then(r => (r.data.text || '').trim())
-                ).then(r => {
-                    const t = (r || '').trim();
-                    if (t) { setText(prev => (prev ? prev + ' ' : '') + t); setInputMode('type'); setOcrStatus('✅ แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนส่งตรวจ'); }
-                    else setOcrStatus('⚠️ อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่');
-                }).catch(e => setOcrStatus(['❌ แปลงไม่สำเร็จ: {m}', { m: e && e.message ? e.message : String(e) }]));
-            };
 
             const checkUsage = () => {
                 const norm = normalizeAnswer(text);
                 const results = words.map(w => ({ ...w, used: norm.includes(normalizeAnswer(w.word)) }));
                 setChecked(results);
-                recordSpellPairs(langId, LangCalc.spell.nearIn(words.map(w => w.word), text));
-                results.forEach(r => { if (r.used) recordSrs(r.key, 3); });
-                const usedCount = results.filter(r => r.used).length;
-                if (usedCount > 0) awardXp(usedCount * 5);
+                const pairs = LangCalc.spell.nearIn(words.map(w => w.word), text).filter(p => !spelled.current.has(p.word + '|' + p.typed));
+                pairs.forEach(p => spelled.current.add(p.word + '|' + p.typed));
+                recordSpellPairs(langId, pairs);
+                const fresh = results.filter(r => r.used && !rewarded.current.has(r.key));
+                fresh.forEach(r => { rewarded.current.add(r.key); recordSrs(r.key, 3); });
+                if (fresh.length) awardXp(fresh.length * 5);
+            };
+
+            const newWords = () => {
+                const due = dueWord(langId, srs);
+                let pool = due.filter(w => !seen.current.has(w.key));
+                if (!pool.length) { seen.current = new Set(words.map(w => w.key)); pool = due.filter(w => !seen.current.has(w.key)); }
+                const picked = (pool.length ? pool : due).slice(0, 5);
+                picked.forEach(w => seen.current.add(w.key));
+                setWords(picked); setText(''); setChecked(null); setAiFeedback(''); setAiStatus(''); setRound(r => r + 1);
             };
 
             const checkWithAi = () => {
@@ -3392,9 +2883,10 @@
             };
 
             return (
-                <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-1">{tx('แต่งประโยคภาษา{l} โดยใช้คำเหล่านี้ให้ได้มากที่สุด', { l: langTitle(langId) })}</h3>
-                    <div className="flex flex-wrap gap-2 my-3">
+                <div className="lp-stage">
+                    <div className="lp-mid">
+                    <h3 className="lp-ask sm">{tx('แต่งประโยคภาษา{l} โดยใช้คำเหล่านี้ให้ได้มากที่สุด', { l: langTitle(langId) })}</h3>
+                    <div className="flex flex-wrap justify-center gap-2">
                         {words.map(w => {
                             const used = checked && checked.find(c => c.key === w.key);
                             return (
@@ -3404,27 +2896,13 @@
                             );
                         })}
                     </div>
-                    <div className="segmented mb-2">
-                        <button type="button" onClick={() => setInputMode('type')} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
-                            aria-pressed={inputMode === 'type'}><KeyboardIcon /></button>
-                        <button type="button" onClick={() => setInputMode('write')} title={tx('เขียนด้วยมือ')} aria-label={tx('เขียนด้วยมือ')}
-                            aria-pressed={inputMode === 'write'}><PencilSmallIcon /></button>
+                    <button type="button" data-k="newWords" onClick={newWords} disabled={aiStatus === 'loading'} className="btn ghost sm"><ShuffleIcon /> {tx('เอาคำชุดใหม่')}</button>
                     </div>
-
-                    {inputMode === 'type' ? (
+                    <HandInput key={round} langId={langId} value={text} onChange={setText} doneMsg="แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนส่งตรวจ">
                         <textarea value={text} onChange={e => setText(e.target.value)} rows={3}
                             placeholder={tx('แต่งประโยคภาษา{l}ที่นี่...', { l: langTitle(langId) })}
                             className="textarea w-full resize-y" />
-                    ) : (
-                        <div>
-                            <HandwritingCanvas onReady={setCanvasEl} height={200} />
-                            <div className="flex items-center gap-3 mt-2 flex-wrap">
-                                <button type="button" onClick={runOcr} data-k="runOcr" className="btn ghost sm">{tx('✨ แปลงเป็นข้อความ')}</button>
-                                {ocrStatus && <span className="text-sm text-gray-500">{txs(ocrStatus)}</span>}
-                            </div>
-                            {text && <p className="text-sm text-gray-500 mt-2">{tx('ข้อความล่าสุด:')} "<span data-i18n-skip>{text}</span>"</p>}
-                        </div>
-                    )}
+                    </HandInput>
                     <div className="flex flex-wrap gap-2 mt-3">
                         <button data-k="checkUsage" onClick={checkUsage} disabled={!text.trim()}
                             className="btn primary">{tx('ตรวจว่าใช้คำครบไหม')}</button>
@@ -3435,7 +2913,7 @@
                     </div>
                     {checked && (
                         <p className="text-sm mt-3 font-semibold text-gray-700">
-                            {tx('ใช้คำครบ {a}/{b} คำ', { a: checked.filter(c => c.used).length, b: checked.length })} {checked.every(c => c.used) ? tx('🎉 ครบทุกคำ!') : ''}
+                            {tx('ใช้คำครบ {a}/{b} คำ', { a: checked.filter(c => c.used).length, b: checked.length })} {checked.every(c => c.used) ? tx('ครบทุกคำ!') : ''}
                         </p>
                     )}
                     {aiFeedback && <div className="mt-3 p-4 rounded-xl bg-gray-50 border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap leading-relaxed" data-i18n-skip>{txs(aiFeedback)}</div>}
@@ -3445,36 +2923,15 @@
 
         // ── โหมด 4: เขียนตามคำบอกจากคำที่กำลังทวน (Dictation, SRS-sourced) ─────────────────
         function SrsDictationPanel({ langId, lang, srs, recordSrs, awardXp }) {
-            const words = useMemo(() => dueVocab(langId, srs), [langId, srs]);
+            // คิวตรึงต่อรอบ: เฉลยต้องเป็นคำที่เพิ่งได้ยิน และไม่ข้ามคำ — หมดคิวแล้วจึงดึงใหม่ (WritingView ให้ key ตามภาษา)
+            const [words, setWords] = useState(() => dueWord(langId, srs));
             const [qIdx, setQIdx] = useState(0);
             const [typed, setTyped] = useState('');
             const [result, setResult] = useState(null);
-            // โหมดเขียนด้วยมือ (iPad ฯลฯ) — ก็อปปี้แพทเทิร์นเดียวกับ ComposePanel (HandwritingCanvas +
-            // Tesseract OCR แปลงเป็นข้อความ) มาปรับใช้ตรงนี้ ต่างกันแค่ผลลัพธ์ไปเติม typed แทน text
-            const [inputMode, setInputMode] = useState('type'); // 'type' | 'write'
-            const [canvasEl, setCanvasEl] = useState(null);
-            const [ocrStatus, setOcrStatus] = useState('');
-
-            useEffect(() => { setQIdx(0); setTyped(''); setResult(null); setInputMode('type'); setOcrStatus(''); }, [langId]);
+            const [round, setRound] = useState(0); // ข้อใหม่ = ช่องเขียนชุดใหม่
 
             if (!words.length) return <p className="text-sm text-gray-400">{tx('ยังไม่มีคำศัพท์ให้ทวนตอนนี้')}</p>;
-            const item = words[qIdx % words.length];
-
-            const runOcr = () => {
-                if (!canvasEl) return;
-                if (!window.Tesseract) { setOcrStatus('❌ โหลด Tesseract.js ไม่สำเร็จ ลองรีเฟรชหน้าใหม่'); return; }
-                setOcrStatus('⏳ กำลังอ่านลายมือ...');
-                /* recognizeText() ตั้ง PSM_SINGLE_LINE ให้เอง (ข้อความสั้นบรรทัดเดียวจากลายมือ แม่นกว่า
-                   default SINGLE_BLOCK ของ Tesseract.js เพราะรู้อยู่แล้วว่าไม่ต้องวิเคราะห์โครงสร้างหน้า) */
-                (window.TanotFileReader
-                  ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE })
-                  : window.Tesseract.recognize(canvasEl, 'eng+tha').then(r => (r.data.text || '').trim())
-                ).then(r => {
-                    const t = (r || '').trim();
-                    if (t) { setTyped(prev => (prev ? prev + ' ' : '') + t); setInputMode('type'); setOcrStatus('✅ แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจคำตอบ'); }
-                    else setOcrStatus('⚠️ อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่');
-                }).catch(e => setOcrStatus(['❌ แปลงไม่สำเร็จ: {m}', { m: e && e.message ? e.message : String(e) }]));
-            };
+            const item = words[qIdx];
 
             const check = () => {
                 const grade = gradeAnswer(typed, item.word);
@@ -3484,39 +2941,23 @@
                 if (grade === 'correct') awardXp(15);
                 else if (grade === 'almost') awardXp(8);
             };
-            const next = () => { setQIdx(i => i + 1); setTyped(''); setResult(null); setInputMode('type'); setOcrStatus(''); };
+            const next = () => {
+                if (qIdx + 1 < words.length) setQIdx(qIdx + 1);
+                else { setWords(dueWord(langId, srs)); setQIdx(0); }
+                setTyped(''); setResult(null); setRound(r => r + 1);
+            };
 
             return (
-                <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">{tx('ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:', { l: langTitle(langId) })}</h3>
-                    <div className="mb-4">
-                        <button onClick={() => speak(item.word, lang.code)}
-                            className="btn">
-                            <Volume2 /> {tx('กดฟังเสียง (ฟังซ้ำได้)')}
-                        </button>
+                <div className="lp-stage">
+                    <div className="lp-mid">
+                    <h3 className="sr-only">{tx('ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:', { l: langTitle(langId) })}</h3>
+                    <span className="lp-says"><button onClick={() => speak(item.word, lang.code)} className="btn icon lp-hear" aria-label={tx('กดฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button><SaySlow text={item.word} code={lang.code} /></span>
                     </div>
-
-                    <div className="segmented mb-2">
-                        <button type="button" onClick={() => setInputMode('type')} disabled={!!result} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
-                            aria-pressed={inputMode === 'type'}><KeyboardIcon /></button>
-                        <button type="button" onClick={() => setInputMode('write')} disabled={!!result} title={tx('เขียนด้วยมือ')} aria-label={tx('เขียนด้วยมือ')}
-                            aria-pressed={inputMode === 'write'}><PencilSmallIcon /></button>
-                    </div>
-
-                    {inputMode === 'type' ? (
+                    <HandInput key={round} langId={langId} value={typed} onChange={setTyped} disabled={!!result} doneMsg="แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจคำตอบ">
                         <input data-k="dictInput" value={typed} onChange={e => setTyped(e.target.value)} onKeyDown={e => e.key === 'Enter' && !result && check()}
-                            disabled={!!result} placeholder={tx('พิมพ์คำที่ได้ยิน...')}
+                            disabled={!!result} placeholder={tx('พิมพ์คำที่ได้ยิน...')} autoCapitalize="off" autoCorrect="off" spellCheck={false}
                             className="input w-full" />
-                    ) : (
-                        <div>
-                            <HandwritingCanvas onReady={setCanvasEl} height={200} />
-                            <div className="flex items-center gap-3 mt-2 flex-wrap">
-                                <button type="button" onClick={runOcr} data-k="runOcr" className="btn ghost sm">{tx('✨ แปลงเป็นข้อความ')}</button>
-                                {ocrStatus && <span className="text-sm text-gray-500">{txs(ocrStatus)}</span>}
-                            </div>
-                            {typed && <p className="text-sm text-gray-500 mt-2">{tx('ข้อความล่าสุด:')} "<span data-i18n-skip>{typed}</span>"</p>}
-                        </div>
-                    )}
+                    </HandInput>
                     {result && (
                         <div className={`mt-4 p-4 rounded-xl border ${result === 'correct' ? 'bg-green-50 border-green-100' : result === 'almost' ? 'bg-amber-50 border-amber-100' : 'bg-red-50 border-red-100'}`}>
                             <p className="text-sm text-gray-700">{tx('คำตอบที่ถูกต้องคือ')} <strong data-i18n-skip>{item.word}</strong> (<span data-i18n-skip>{item.thai}</span>)</p>
@@ -3539,31 +2980,12 @@
             const [qIdx, setQIdx] = useState(() => Math.floor(Math.random() * allPhrases.length));
             const [typed, setTyped] = useState('');
             const [heuristicResult, setHeuristicResult] = useState(null);
+            const [round, setRound] = useState(0); // ข้อใหม่ = ช่องเขียนชุดใหม่
             const [aiFeedback, setAiFeedback] = useState('');
             const [aiStatus, setAiStatus] = useState('');
             const [aiVerdict, setAiVerdict] = useState(null);
-            // โหมดเขียนด้วยมือ (iPad ฯลฯ) — แพทเทิร์นเดียวกับ ComposePanel/SrsDictationPanel
-            const [inputMode, setInputMode] = useState('type'); // 'type' | 'write'
-            const [canvasEl, setCanvasEl] = useState(null);
-            const [ocrStatus, setOcrStatus] = useState('');
 
             const item = allPhrases[qIdx % allPhrases.length];
-
-            const runOcr = () => {
-                if (!canvasEl) return;
-                if (!window.Tesseract) { setOcrStatus('❌ โหลด Tesseract.js ไม่สำเร็จ ลองรีเฟรชหน้าใหม่'); return; }
-                setOcrStatus('⏳ กำลังอ่านลายมือ...');
-                /* recognizeText() ตั้ง PSM_SINGLE_LINE ให้เอง (ข้อความสั้นบรรทัดเดียวจากลายมือ แม่นกว่า
-                   default SINGLE_BLOCK ของ Tesseract.js เพราะรู้อยู่แล้วว่าไม่ต้องวิเคราะห์โครงสร้างหน้า) */
-                (window.TanotFileReader
-                  ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(canvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE })
-                  : window.Tesseract.recognize(canvasEl, 'eng+tha').then(r => (r.data.text || '').trim())
-                ).then(r => {
-                    const t = (r || '').trim();
-                    if (t) { setTyped(prev => (prev ? prev + ' ' : '') + t); setInputMode('type'); setOcrStatus('✅ แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจ'); }
-                    else setOcrStatus('⚠️ อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่');
-                }).catch(e => setOcrStatus(['❌ แปลงไม่สำเร็จ: {m}', { m: e && e.message ? e.message : String(e) }]));
-            };
 
             const checkHeuristic = () => {
                 const grade = gradeAnswer(typed, item.target);
@@ -3613,35 +3035,20 @@
             const next = () => {
                 setQIdx(Math.floor(Math.random() * allPhrases.length));
                 setTyped(''); setHeuristicResult(null); setAiFeedback(''); setAiStatus(''); setAiVerdict(null);
-                setInputMode('type'); setOcrStatus('');
+                setRound(r => r + 1);
             };
 
             return (
-                <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">{tx('แปลประโยคนี้เป็นภาษา{l}:', { l: langTitle(langId) })}</h3>
-                    <p className="text-xl font-bold text-gray-900 mb-4" data-i18n-skip>{item.thai}</p>
-
-                    <div className="segmented mb-2">
-                        <button type="button" onClick={() => setInputMode('type')} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
-                            aria-pressed={inputMode === 'type'}><KeyboardIcon /></button>
-                        <button type="button" onClick={() => setInputMode('write')} title={tx('เขียนด้วยมือ')} aria-label={tx('เขียนด้วยมือ')}
-                            aria-pressed={inputMode === 'write'}><PencilSmallIcon /></button>
+                <div className="lp-stage">
+                    <div className="lp-mid">
+                    <h3 className="lp-read">{tx('แปลประโยคนี้เป็นภาษา{l}:', { l: langTitle(langId) })}</h3>
+                    <p className="lp-ask" data-i18n-skip>{item.thai}</p>
                     </div>
-
-                    {inputMode === 'type' ? (
+                    <HandInput key={langId + round} langId={langId} value={typed} onChange={setTyped} doneMsg="แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจ">
                         <textarea value={typed} onChange={e => setTyped(e.target.value)} rows={2}
                             placeholder={tx('พิมพ์คำแปลภาษา{l}...', { l: langTitle(langId) })}
                             className="textarea w-full resize-y" />
-                    ) : (
-                        <div>
-                            <HandwritingCanvas onReady={setCanvasEl} height={200} />
-                            <div className="flex items-center gap-3 mt-2 flex-wrap">
-                                <button type="button" onClick={runOcr} data-k="runOcr" className="btn ghost sm">{tx('✨ แปลงเป็นข้อความ')}</button>
-                                {ocrStatus && <span className="text-sm text-gray-500">{txs(ocrStatus)}</span>}
-                            </div>
-                            {typed && <p className="text-sm text-gray-500 mt-2">{tx('ข้อความล่าสุด:')} "<span data-i18n-skip>{typed}</span>"</p>}
-                        </div>
-                    )}
+                    </HandInput>
                     <div className="flex flex-wrap gap-2 mt-3">
                         <button data-k="quick" onClick={checkHeuristic} disabled={!typed.trim()}
                             className="btn primary">{tx('ตรวจแบบเร็ว')}</button>
@@ -3653,7 +3060,7 @@
                     </div>
                     {heuristicResult && (
                         <p className={`text-sm mt-3 font-semibold ${heuristicResult === 'correct' ? 'text-ok-ink' : heuristicResult === 'almost' ? 'text-warn-ink' : 'text-err-ink'}`}>
-                            {heuristicResult === 'correct' ? tx('✅ ตรงตัวอย่างอ้างอิง (+10 XP)') : heuristicResult === 'almost' ? tx('🟡 ใกล้เคียง') : tx('❌ ไม่ตรงตัวอย่างอ้างอิง')}
+                            {heuristicResult === 'correct' ? tx('ตรงตัวอย่างอ้างอิง (+10 XP)') : heuristicResult === 'almost' ? tx('ใกล้เคียง') : tx('ไม่ตรงตัวอย่างอ้างอิง')}
                             <span className="block text-gray-500 font-normal mt-1">
                                 {tx('ตัวอย่างคำแปล:')} <span data-i18n-skip>{item.target}</span>
                             </span>
@@ -3702,7 +3109,7 @@
                         <span className="text-sm text-gray-500">{i + 1} / {words.length}</span>
                     </div>
                     <div className="mb-3">
-                        <button type="button" data-k="spell-hear" onClick={() => speak(item.word, lang.code)} className="btn"><Volume2 /> {tx('กดฟังเสียง (ฟังซ้ำได้)')}</button>
+                        <span className="lp-says"><button type="button" data-k="spell-hear" onClick={() => speak(item.word, lang.code)} className="btn"><Volume2 /> {tx('กดฟังเสียง (ฟังซ้ำได้)')}</button><SaySlow text={item.word} code={lang.code} /></span>
                     </div>
                     <input data-k="spell-input" value={typed} onChange={e => setTyped(e.target.value)} onKeyDown={e => e.key === 'Enter' && !result && check()}
                         disabled={!!result} placeholder={tx('พิมพ์คำที่ได้ยิน...')} autoCapitalize="off" autoCorrect="off" spellCheck={false} className="input w-full" />
@@ -3757,13 +3164,45 @@
             );
         }
 
+        // ── งานเขียนที่ผ่านมา: อ่านจาก writing เดิม (lang-practice:writing) เฉพาะภาษานี้ ล่าสุดก่อน · ระเบียนเก่าอาจขาดฟิลด์ ──
+        const HISTORY_MODE_LABEL = { compose: 'แต่งประโยคอิสระ', srsCompose: 'แต่งจากคำที่ทวน', translate: 'แปลไทย→ภาษา' };
+        function WritingHistoryPanel({ langId, writing }) {
+            const list = (Array.isArray(writing) ? writing : [])
+                .filter(r => r && r.langId === langId)
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            return (
+                <div>
+                    {list.map((r, i) => {
+                        const text = String(r.userText || '');
+                        // โจทย์ของรายการ (ประโยคไทยต้นฉบับ / คำที่ต้องใช้) อยู่ในบรรทัดแรกของ prompt ที่ส่ง AI
+                        const ask = (String(r.prompt || '').match(/^(?:ประโยคไทยต้นฉบับ: (.*)|คำที่ต้องใช้: (.*?)\. ประโยคของฉัน:)/) || []).slice(1).find(Boolean);
+                        return (
+                            <details key={r.id || i} className="lp-fold" data-k="history-item">
+                                <summary>
+                                    <span className="flex-1 min-w-0">
+                                        <span className="block truncate" data-i18n-skip>{text || '—'}</span>
+                                        <span className="block text-sm text-gray-500">{tx(HISTORY_MODE_LABEL[r.subMode] || 'ฝึกเขียน')}{r.createdAt ? ' · ' + fmtDateTime(r.createdAt) : ''}</span>
+                                    </span>
+                                    {(r.grade === 'correct' || r.grade === 'wrong') && <span className={`badge ${r.grade === 'correct' ? 'ok' : 'err'}`}>{tx(r.grade === 'correct' ? 'ถูกต้อง' : 'ยังไม่ถูกต้อง')}</span>}
+                                </summary>
+                                <div className="space-y-2" data-i18n-skip>
+                                    {ask && <p className="text-sm text-gray-500">{ask}</p>}
+                                    <p className="text-gray-800 whitespace-pre-wrap break-words" data-k="history-text">{text}</p>
+                                    {r.feedback && <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 text-sm text-gray-700 whitespace-pre-wrap break-words leading-relaxed" data-k="history-feedback">{String(r.feedback)}</div>}
+                                </div>
+                            </details>
+                        );
+                    })}
+                </div>
+            );
+        }
+
         // ── shell ของหน้า "ฝึกเขียน" — เลือกภาษา + สลับโหมดย่อย 5 แบบ ──────────────────────
-        function WritingView({ langId, setLangId, xp, setXp, srs, setSrs, writing, setWriting, dueCounts, startSub, onSub }) {
+        function WritingView({ langId, setLangId, xp, setXp, srs, setSrs, writing, setWriting, startSub, onSub }) {
             const lang = LANGS[langId];
             const hasScript = langId === 'lang-cn' || langId === 'lang-jp' || langId === 'lang-kr' || langId === 'lang-en' || langId === 'lang-yue' || langId === 'lang-de' || langId === 'lang-fr' || langId === 'lang-it' || langId === 'lang-es' || langId === 'lang-pt' || langId === 'lang-ru' || langId === 'lang-in' || langId === 'lang-ar' || langId === 'lang-vn' || langId === 'lang-my' || langId === 'lang-mm' || langId === 'lang-kh' || langId === 'lang-la';
-            // srsBased: true = โหมดนี้ดึงคิวจาก dueVocab(langId, srs) เหมือนกันหมด (ใช้ pool เดียวกันจริงๆ
-            // ไม่ได้แยกคิวกันคนละโหมด — ทวนคำไหนในโหมดไหนก็ตัดออกจากคิวของอีก 2 โหมดด้วย) เลยโชว์
-            // due-badge ตัวเลขเดียวกันได้ทั้ง 3 ปุ่มอย่างถูกต้อง ไม่ใช่ค่าคนละชุดที่บังเอิญเท่ากัน
+            const hasHistory = (Array.isArray(writing) ? writing : []).some(r => r && r.langId === langId);
+            // srsBased: โหมดที่ให้คะแนนการ์ด FSRS
             const SUB_MODES = [
                 ...(hasScript ? [{ key: 'script', label: 'ฝึกเขียนตัวอักษร', Icon: BrushIcon, srsBased: true }] : []),
                 { key: 'compose', label: 'แต่งประโยคอิสระ', Icon: PenToolIcon },
@@ -3771,13 +3210,12 @@
                 { key: 'dictation', label: 'ฟังแล้วเขียน', Icon: EarIcon, srsBased: true },
                 { key: 'translate', label: 'แปลไทย→ภาษา', Icon: LanguagesSmallIcon },
                 ...(LangCalc.spell.eligible(langId) ? [{ key: 'spell', label: 'คำที่สะกดผิด', Icon: SpellIcon }] : []),
+                ...(hasHistory ? [{ key: 'history', label: 'งานเขียนที่ผ่านมา' }] : []),
             ];
-            const langDue = (dueCounts && dueCounts[langId]) || 0;
             const [subMode, setSubMode] = useState(startSub || (hasScript ? 'script' : 'compose'));
             useSubReport(onSub, subMode);
             // เดิมหน้านี้มีแถวปุ่มเลือกภาษาของตัวเอง (14 ปุ่มโชว์ตลอด) ซึ่งซ้ำกับปุ่มดินสอที่แถบข้าง
             // ตอนนี้พาเข้ามาแบบเลือกภาษาไว้แล้ว เลยยุบเป็น chip + ปุ่ม "เปลี่ยนภาษา" แทน กางออกเฉพาะตอนต้องใช้จริง
-            const [langPickerOpen, setLangPickerOpen] = useState(false);
             // แจ้งเตือนตอนสลับภาษาแล้วโหมด "ฝึกเขียนตัวอักษร" หายไปเงียบๆ (มีแค่ lang-cn/lang-jp) — กันงงว่าทำไมโหมดหาย
             const [modeNotice, setModeNotice] = useState(null); // [ข้อความไทยต้นฉบับ, { id: รหัสภาษา }]
 
@@ -3789,6 +3227,7 @@
             }, [langId]);
 
             useEffect(() => { if (subMode === 'spell' && !LangCalc.spell.eligible(langId)) setSubMode('compose'); }, [langId]);
+            useEffect(() => { if (subMode === 'history' && !hasHistory) setSubMode('compose'); }, [langId, hasHistory]);
 
             useEffect(() => {
                 if (!modeNotice) return;
@@ -3806,50 +3245,21 @@
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
                     <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-5">
-                        <div>
-                            <div className="flex items-center justify-between gap-3 flex-wrap">
-                                <div className="flex items-center gap-2 min-w-0">
-                                    <span className="text-sm text-gray-500 font-semibold shrink-0">{tx('กำลังฝึกเขียน:')}</span>
-                                    <span className="badge accent truncate">{langTitle(langId)}</span>
-                                </div>
-                                <button type="button" data-k="pickLang" onClick={() => setLangPickerOpen(o => !o)}
-                                    className="btn sm shrink-0">
-                                    {langPickerOpen ? tx('ปิด') : tx('เปลี่ยนภาษา')}
-                                </button>
-                            </div>
-                            {langPickerOpen && (
-                                <div className="card flex flex-wrap gap-2 mt-3 p-3">
-                                    {LANG_IDS.map(id => (
-                                        <button key={id} data-k="pickLangItem" data-lang={id} onClick={() => { setLangId(id); setLangPickerOpen(false); }}
-                                            className="chip relative" aria-pressed={langId === id}>
-                                            {langTitle(id)}
-                                            {dueCounts && dueCounts[id] > 0 && (
-                                                <span className="badge err">{dueCounts[id] > 9 ? '9+' : dueCounts[id]}</span>
-                                            )}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-
                         {modeNotice && (
                             <div className="callout warn flex items-center justify-between gap-3">
-                                <span>ℹ️ {tx(modeNotice[0], { l: langTitle(modeNotice[1].id) })}</span>
+                                <span>{tx(modeNotice[0], { l: langTitle(modeNotice[1].id) })}</span>
                                 <button type="button" data-k="noticeClose" onClick={() => setModeNotice(null)} className="btn ghost icon sm shrink-0" aria-label={tx('ปิด')}>✕</button>
                             </div>
                         )}
 
-                        <div className="segmented flex-wrap">
+                        <HeadModes name={(SUB_MODES.find(m => m.key === subMode) || {}).label}>
                             {SUB_MODES.map(m => (
                                 <button key={m.key} data-k={'sub-' + m.key} onClick={() => setSubMode(m.key)}
                                     aria-pressed={subMode === m.key}>
-                                    <m.Icon /> {tx(m.label)}
-                                    {m.srsBased && langDue > 0 && (
-                                        <span className="badge err">{langDue > 99 ? '99+' : langDue}</span>
-                                    )}
+                                    {tx(m.label)}
                                 </button>
                             ))}
-                        </div>
+                        </HeadModes>
 
                         <div className="card p-5 sm:p-6">
                             {subMode === 'script' && hasScript && (
@@ -3858,10 +3268,11 @@
                                     : <ScriptPanel srs={srs} recordSrs={recordSrs} awardXp={awardXp} langId={langId} />
                             )}
                             {subMode === 'compose' && <ComposePanel langId={langId} lang={lang} awardXp={awardXp} addWritingRecord={addWritingRecord} />}
-                            {subMode === 'srsCompose' && <SrsComposePanel langId={langId} lang={lang} srs={srs} recordSrs={recordSrs} awardXp={awardXp} addWritingRecord={addWritingRecord} />}
-                            {subMode === 'dictation' && <SrsDictationPanel langId={langId} lang={lang} srs={srs} recordSrs={recordSrs} awardXp={awardXp} />}
+                            {subMode === 'srsCompose' && <SrsComposePanel key={langId} langId={langId} lang={lang} srs={srs} recordSrs={recordSrs} awardXp={awardXp} addWritingRecord={addWritingRecord} />}
+                            {subMode === 'dictation' && <SrsDictationPanel key={langId} langId={langId} lang={lang} srs={srs} recordSrs={recordSrs} awardXp={awardXp} />}
                             {subMode === 'translate' && <TranslatePanel langId={langId} lang={lang} awardXp={awardXp} addWritingRecord={addWritingRecord} />}
                             {subMode === 'spell' && <SpellBookPanel langId={langId} lang={lang} awardXp={awardXp} />}
+                            {subMode === 'history' && <WritingHistoryPanel langId={langId} writing={writing} />}
                         </div>
                     </div>
                 </div>
@@ -3959,9 +3370,9 @@
                 return {
                     kind: 'bct', level, passPct: 60,
                     sections: [
-                        { key: 'listening', title: 'ฟัง (听力)', icon: '🎧', questions: [...genTf(pool, 15, 'listen-tf'), ...genMcFromWord(pool, 15, 'listen-mc')] },
-                        { key: 'reading', title: 'อ่าน (阅读)', icon: '📖', questions: [...genMcFromWord(pool, 15, 'read-mc'), ...genMcReverse(pool, 15)] },
-                        { key: 'writing', title: 'เขียน (书写)', icon: '✍️', questions: genBctWriteOrder(10) },
+                        { key: 'listening', title: 'ฟัง (听力)', questions: [...genTf(pool, 15, 'listen-tf'), ...genMcFromWord(pool, 15, 'listen-mc')] },
+                        { key: 'reading', title: 'อ่าน (阅读)', questions: [...genMcFromWord(pool, 15, 'read-mc'), ...genMcReverse(pool, 15)] },
+                        { key: 'writing', title: 'เขียน (书写)', questions: genBctWriteOrder(10) },
                     ],
                 };
             }
@@ -3969,9 +3380,9 @@
             return {
                 kind: 'bct', level, passPct: 60,
                 sections: [
-                    { key: 'listening', title: 'ฟัง (听力)', icon: '🎧', questions: [...genTf(pool, 20, 'listen-tf'), ...genMcFromWord(pool, 30, 'listen-mc')] },
-                    { key: 'reading', title: 'อ่าน (阅读)', icon: '📖', questions: [...genMcFromWord(pool, 20, 'read-mc'), ...genMcReverse(pool, 20)] },
-                    { key: 'writing', title: 'เขียน (书写)', icon: '✍️', questions: genBctWriteEssay(2) },
+                    { key: 'listening', title: 'ฟัง (听力)', questions: [...genTf(pool, 20, 'listen-tf'), ...genMcFromWord(pool, 30, 'listen-mc')] },
+                    { key: 'reading', title: 'อ่าน (阅读)', questions: [...genMcFromWord(pool, 20, 'read-mc'), ...genMcReverse(pool, 20)] },
+                    { key: 'writing', title: 'เขียน (书写)', questions: genBctWriteEssay(2) },
                 ],
             };
         }
@@ -4005,23 +3416,11 @@
             );
         }
 
-        // ── ภาพประกอบ TOEIC Part 1 (Photo Description) — ไม่มีคลังรูปถ่ายจริงให้ใช้ในสภาพแวดล้อมนี้
-        //    และดึงรูปจากอินเทอร์เน็ตทั่วไป (Pexels/Unsplash/Pixabay/Wikimedia ฯลฯ) ไม่ได้เลย เพราะ
-        //    เครือข่ายของสภาพแวดล้อมที่ใช้พัฒนาบล็อกโดเมนโฮสต์รูปภาพ/CDN ทั่วไปไว้ — ใช้ภาพประกอบจาก
-        //    unDraw (ใบอนุญาตให้ใช้งานได้อิสระ ไม่ต้องให้เครดิต) แทน ดึงมาผ่าน npm package "undraw-svg"
-        //    (โดเมน registry.npmjs.org ใช้งานได้ปกติ) เก็บไฟล์ไว้ในเครื่อง images/toeic/ ดูรายละเอียด
-        //    แหล่งที่มาที่ images/toeic/README.md — ผู้เรียนต้องตีความภาพเองเหมือนข้อสอบจริง ไม่มี
-        //    label ภาษาไทยบอกใบ้เนื้อหาบนภาพ
-        function ToeicPhotoIllustration({ id }) {
-            // L9b: ภาพที่เจ้าของตรวจผ่านแล้ว (FLUX, preset scene) แทน unDraw — ไม่มี/ไม่ใช่ pages.dev = unDraw เดิม
-            const picMap = usePics();
-            const gen = LP_PICS && LP_PICS.enabled() ? LangCalc.pics.photoPic(picMap, id) : '';
-            return gen ? (
-                <img data-k="toeic-pic" src={gen} alt="" className="w-full h-40 sm:h-52 object-contain" draggable="false" />
-            ) : (
-                <img data-k="toeic-pic-fallback" src={`./images/toeic/${id}.svg`} alt=""
-                    className="w-full h-40 sm:h-52 object-contain" draggable="false" />
-            );
+        // ── ภาพ TOEIC Part 1 (Photo Description) — images/toeic/<photo>.webp (ที่มาใน images/toeic/README.md)
+        //    ไม่มีคำบรรยายใบ้เนื้อหาบนภาพ เหมือนข้อสอบจริง
+        function ToeicPhoto({ id }) {
+            return <img data-k="toeic-pic" src={`./images/toeic/${id}.webp`} alt={tx('ภาพโจทย์')} width="1200" height="800"
+                className="block w-full h-auto max-w-xl mx-auto rounded-lg" draggable="false" />;
         }
 
         // ── ข้อสอบ HSK (จำลอง) — โครงสร้าง/จำนวนข้อยึดตามข้อสอบ HSK 2.0 ทางการ (ดูหมายเหตุที่
@@ -4092,7 +3491,6 @@
                     <div className="flex-1 overflow-y-auto bg-gray-50">
                         <div className="max-w-xl mx-auto p-4 sm:p-6">
                             <h2 className="text-xl font-bold text-gray-800 mb-1">{tx('ข้อสอบภาษาจีน (จำลอง)')}</h2>
-                            <p className="text-sm text-gray-500 mb-5">{tx('เลือกประเภทข้อสอบก่อน:')}</p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <button onClick={() => setExamType('hsk')} data-k="examType" className="stat-card">
                                     <div className="text-lg font-bold text-brandStrong mb-1">HSK</div>
@@ -4151,7 +3549,7 @@
                         <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
                             <h2 className="text-xl font-bold text-gray-800 mb-2">{tx('ผลสอบ {l}', { l: examLabel })}</h2>
                             <div className="text-5xl font-bold text-brandStrong my-4">{totalCorrect}/{totalQ}</div>
-                            <p className="text-gray-500 mb-4">{pct >= exam.passPct ? tx('{pct}% ถูกต้อง — ผ่านเกณฑ์ทางการ (≥{p}%) 🎉', { pct, p: exam.passPct }) : tx('{pct}% ถูกต้อง — ยังไม่ถึงเกณฑ์ทางการ ({p}%) ลองฝึกเพิ่ม', { pct, p: exam.passPct })}</p>
+                            <p className="text-gray-500 mb-4">{pct >= exam.passPct ? tx('{pct}% ถูกต้อง — ผ่านเกณฑ์ทางการ (≥{p}%)', { pct, p: exam.passPct }) : tx('{pct}% ถูกต้อง — ยังไม่ถึงเกณฑ์ทางการ ({p}%) ลองฝึกเพิ่ม', { pct, p: exam.passPct })}</p>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-5">
                                 {sectionResults.map(r => (
                                     <div key={r.key} className="bg-white rounded-xl border border-gray-200 p-3">
@@ -4188,9 +3586,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{examLabel} · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -4292,8 +3689,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{examLabel} · {progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -4301,10 +3699,7 @@
                         {/* ── listen-tf / listen-mc: มีปุ่มฟังเสียงแทนการโชว์ตัวอักษรจีนตรงๆ (จำลองส่วนฟัง) ── */}
                         {(q.type === 'listen-tf' || q.type === 'listen-mc') && (
                             <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 กดฟังแล้วตอบ')}</p>
-                                <button onClick={() => speak(q.word, 'zh')} className="btn">
-                                    <Volume2 /> {tx('ฟังเสียง (ฟังซ้ำได้)')}
-                                </button>
+                                <button onClick={() => speak(q.word, 'zh')} className="btn icon lp-hear" aria-label={tx('ฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button>
                             </div>
                         )}
 
@@ -4313,9 +3708,9 @@
                                 <p className="text-center text-gray-700 mb-4">{tx('ความหมายคือ')} <span className="font-bold" data-i18n-skip>"{q.shownThai}"</span> {tx('ใช่หรือไม่?')}</p>
                                 <div className="grid grid-cols-2 gap-2">
                                     <button onClick={() => pickTf(true)} data-k="tf" aria-disabled={answered}
-                                        className={`btn lg ${answered ? (q.answer === true ? 'bg-green-50 text-ok-ink' : userAnswer === true ? 'bg-red-50 text-err-ink' : 'text-gray-500') : ''}`}>{tx('✅ ถูก')}</button>
+                                        className={`btn lg ${answered ? (q.answer === true ? 'bg-green-50 text-ok-ink' : userAnswer === true ? 'bg-red-50 text-err-ink' : 'text-gray-500') : ''}`}>{tx('ถูก')}</button>
                                     <button onClick={() => pickTf(false)} data-k="tf" aria-disabled={answered}
-                                        className={`btn lg ${answered ? (q.answer === false ? 'bg-green-50 text-ok-ink' : userAnswer === false ? 'bg-red-50 text-err-ink' : 'text-gray-500') : ''}`}>{tx('❌ ผิด')}</button>
+                                        className={`btn lg ${answered ? (q.answer === false ? 'bg-green-50 text-ok-ink' : userAnswer === false ? 'bg-red-50 text-err-ink' : 'text-gray-500') : ''}`}>{tx('ผิด')}</button>
                                 </div>
                             </>
                         )}
@@ -4329,9 +3724,9 @@
                                 <p className="text-center text-gray-700 mb-4">{tx('ความหมายคือ')} <span className="font-bold" data-i18n-skip>"{q.shownThai}"</span> {tx('ใช่หรือไม่?')}</p>
                                 <div className="grid grid-cols-2 gap-2">
                                     <button onClick={() => pickTf(true)} data-k="tf" aria-disabled={answered}
-                                        className={`btn lg ${answered ? (q.answer === true ? 'bg-green-50 text-ok-ink' : userAnswer === true ? 'bg-red-50 text-err-ink' : 'text-gray-500') : ''}`}>{tx('✅ ถูก')}</button>
+                                        className={`btn lg ${answered ? (q.answer === true ? 'bg-green-50 text-ok-ink' : userAnswer === true ? 'bg-red-50 text-err-ink' : 'text-gray-500') : ''}`}>{tx('ถูก')}</button>
                                     <button onClick={() => pickTf(false)} data-k="tf" aria-disabled={answered}
-                                        className={`btn lg ${answered ? (q.answer === false ? 'bg-green-50 text-ok-ink' : userAnswer === false ? 'bg-red-50 text-err-ink' : 'text-gray-500') : ''}`}>{tx('❌ ผิด')}</button>
+                                        className={`btn lg ${answered ? (q.answer === false ? 'bg-green-50 text-ok-ink' : userAnswer === false ? 'bg-red-50 text-err-ink' : 'text-gray-500') : ''}`}>{tx('ผิด')}</button>
                                 </div>
                             </>
                         )}
@@ -4481,17 +3876,36 @@
 
 // __EN_EXAM_FULL_CONTENT_V2__
 
+        // ตัวเลือกหลอกใช้ของที่เห็นอยู่ในภาพจริง แต่ไม่มีใครทำสิ่งนั้น — เพิ่มข้อ = เปิดภาพดูก่อนเขียน
         const TOEIC_PHOTO_ITEMS = [
-            { scene: "ผู้ชายกำลังนั่งอ่านหนังสือพิมพ์อยู่ที่โต๊ะทำงาน", svg: "newspaper", correct: "A man is reading a newspaper at his desk.", distractors: ["A man is writing a letter.", "A woman is reading a book.", "A man is talking on the phone."] },
-            { scene: "พนักงานสองคนกำลังทำงานร่วมกันในห้องประชุม", svg: "meeting", correct: "Two colleagues are working together in a meeting.", distractors: ["A man is standing alone in an office.", "Two people are shaking hands outside.", "Workers are loading boxes onto a truck."] },
-            { scene: "ผู้หญิงกำลังเดินพร้อมถือกระเป๋าเอกสาร", svg: "businesswoman", correct: "A woman is walking while carrying a briefcase.", distractors: ["A woman is sitting on a bench.", "A man is climbing a ladder.", "A woman is opening a door."] },
-            { scene: "คนงานกำลังยกกล่องขึ้นรถบรรทุก", svg: "delivery-truck", correct: "Workers are loading boxes onto a truck.", distractors: ["A truck is parked in an empty lot.", "A man is unloading a car.", "Boxes are stacked in a warehouse."] },
-            { scene: "ผู้ชายกำลังเดินคุยโทรศัพท์อยู่", svg: "business-call", correct: "A man is talking on the phone.", distractors: ["A customer is signing a document.", "A manager is giving a presentation.", "Two colleagues are having lunch."] },
-            { scene: "ช่างเทคนิคกำลังซ่อมเครื่องจักร/อุปกรณ์", svg: "maintenance", correct: "A technician is repairing a machine.", distractors: ["An employee is cleaning the office.", "A man is installing new software alone at home.", "A woman is printing documents."] },
+            { photo: "newspaper", scene: "ผู้ชายอ่านหนังสือพิมพ์", correct: "He's reading a newspaper.", distractors: ["He's typing on a keyboard.", "He's drinking from a mug.", "He's opening a filing cabinet."] },
+            { photo: "hallway", scene: "ผู้หญิงเดินในโถงทางเดิน", correct: "She's walking down a hallway.", distractors: ["She's sitting on a chair.", "She's watering a plant.", "She's pinning a notice to a board."] },
+            { photo: "boxes", scene: "ผู้ชายสองคนถือกล่อง", correct: "The men are holding cardboard boxes.", distractors: ["The men are sweeping the ground.", "The men are stacking wooden pallets.", "One of the men is pushing a hand truck."] },
+            { photo: "repair", scene: "ช่างซ่อมเครื่องจักร", correct: "He's working on a machine.", distractors: ["He's putting on a hard hat.", "He's closing a toolbox.", "He's writing on a clipboard."] },
+            { photo: "bicycles", scene: "จักรยานจอดเรียงกัน", correct: "Some bicycles are parked in a row.", distractors: ["Some people are riding bicycles.", "A man is sitting on a bench.", "Some bicycles are being loaded onto a truck."] },
+            { photo: "meeting", scene: "เพื่อนร่วมงานสองคนดูเอกสาร", correct: "They're looking at a document.", distractors: ["They're writing on a whiteboard.", "The man is pouring water into a glass.", "The woman is typing on a laptop."] },
+            { photo: "groceries", scene: "ผู้หญิงถือมะเขือเทศในร้านขายของชำ", correct: "She's holding a tomato.", distractors: ["She's pushing a shopping cart.", "She's weighing some vegetables.", "She's tearing off a plastic bag."] },
+            { photo: "cafe", scene: "พนักงานร้านกาแฟยื่นแก้วให้ลูกค้า", correct: "He's handing a cup to a customer.", distractors: ["He's stacking some paper cups.", "The woman is eating a muffin.", "The woman is taking off her jacket."] },
+            { photo: "restaurant", scene: "ร้านอาหารที่ยังไม่มีลูกค้า", correct: "The tables have been set.", distractors: ["Diners are seated by the window.", "Plates are being cleared from a table.", "A server is carrying a tray."] },
+            { photo: "wheelbarrow", scene: "ผู้ชายเข็นรถเข็นใบไม้ในสวน", correct: "He's pushing a wheelbarrow.", distractors: ["He's raking some leaves.", "He's watering the garden.", "He's climbing a tree."] },
+            { photo: "presentation", scene: "ผู้หญิงนำเสนอกราฟในห้องประชุม", correct: "A woman is pointing at a screen.", distractors: ["A man is pouring some water.", "They're leaving the meeting room.", "One of the people is typing on a laptop."] },
+            { photo: "platform", scene: "ผู้โดยสารยืนรอบนชานชาลา", correct: "Some people are standing on a platform.", distractors: ["Some people are boarding a train.", "A man is reading a newspaper.", "A woman is opening an umbrella."] },
+            { photo: "copier", scene: "ผู้ชายใส่กระดาษในเครื่องถ่ายเอกสาร", correct: "He's loading paper into a machine.", distractors: ["He's pinning a notice to a board.", "He's filling a cup with water.", "He's putting a binder on a shelf."] },
+            { photo: "harbor", scene: "เรือผูกอยู่ข้างท่าเรือ", correct: "Some boats are tied to a dock.", distractors: ["Some people are fishing from a pier.", "Crates are being loaded onto a boat.", "A boat is sailing under a bridge."] },
+            { photo: "laboratory", scene: "ผู้หญิงส่องกล้องจุลทรรศน์ในห้องแล็บ", correct: "She's looking into a microscope.", distractors: ["She's writing in a notebook.", "She's putting on some gloves.", "She's pouring liquid into a beaker."] },
+            { photo: "ladder", scene: "คนงานสองคนแบกบันได", correct: "The men are carrying a ladder.", distractors: ["The men are climbing a ladder.", "One of the men is pushing a wheelbarrow.", "The men are laying some bricks."] },
+            { photo: "library", scene: "ผู้ชายหยิบหนังสือในห้องสมุด", correct: "He's reaching for a book.", distractors: ["He's standing on a step stool.", "He's pushing a cart.", "He's opening a window."] },
+            { photo: "bus", scene: "ผู้โดยสารต่อแถวขึ้นรถเมล์", correct: "Some people are boarding a bus.", distractors: ["Some people are sitting in a bus shelter.", "A driver is loading some luggage.", "Some people are crossing the street."] },
+            { photo: "warehouse", scene: "กล่องวางซ้อนบนชั้นในโกดัง", correct: "Boxes have been stacked on shelves.", distractors: ["A worker is driving a forklift.", "Some boxes are being loaded onto a truck.", "Some shelves are being assembled."] },
+            { photo: "kitchen", scene: "เชฟคนอาหารในหม้อ", correct: "She's stirring something in a pot.", distractors: ["She's chopping some vegetables.", "She's hanging up a pan.", "She's stacking some plates."] },
+            { photo: "musicians", scene: "นักดนตรีเล่นดนตรีกลางลาน", correct: "Some musicians are performing outdoors.", distractors: ["They're packing up their instruments.", "One of the men is folding a chair.", "The woman is singing into a microphone."] },
+            { photo: "painting", scene: "ผู้หญิงทาสีผนัง", correct: "She's painting a wall.", distractors: ["She's climbing a ladder.", "She's moving a sofa.", "She's closing a window."] },
+            { photo: "waiting-room", scene: "ห้องรอที่ไม่มีคน", correct: "Some pictures are hanging on a wall.", distractors: ["Some people are sitting in a waiting area.", "Some chairs are stacked by the window.", "Magazines are scattered on the floor."] },
+            { photo: "footbridge", scene: "สะพานไม้ข้ามลำธาร", correct: "There's a bridge over the water.", distractors: ["A boat is passing under a bridge.", "Some people are strolling along a path.", "Some trees are being cut down."] },
         ];
         function genPhotoMc(count) {
             const picked = shuffleArr(TOEIC_PHOTO_ITEMS).slice(0, Math.min(count, TOEIC_PHOTO_ITEMS.length));
-            return picked.map((item, i) => ({ type: 'photo-mc', scene: item.scene, svg: item.svg, choices: shuffleArr([item.correct, ...item.distractors]), correct: item.correct, voiceSlot: i }));
+            return picked.map((item, i) => ({ type: 'photo-mc', photo: item.photo, scene: item.scene, choices: shuffleArr([item.correct, ...item.distractors]), correct: item.correct, voiceSlot: i }));
         }
 
         const TOEIC_QR_ITEMS = [
@@ -4862,13 +4276,13 @@
             return {
                 kind: 'ielts', passPct: null,
                 sections: [
-                    { key: 'listening', title: 'Listening (4 sections)', icon: '🎧',
+                    { key: 'listening', title: 'Listening (4 sections)',
                         questions: [...genTf(pool, 10, 'listen-tf'), ...genMcFromWord(pool, 10, 'listen-mc'), ...genTf(pool, 10, 'listen-tf'), ...genMcFromWord(pool, 10, 'listen-mc')] },
-                    { key: 'reading', title: 'Reading (3 passages)', icon: '📖',
+                    { key: 'reading', title: 'Reading (3 passages)',
                         questions: [...genMcFromWord(pool, 20, 'read-mc'), ...genMcReverse(pool, 20)] },
-                    { key: 'writing1', title: 'Writing Task 1', icon: '📊', questions: genIeltsTask1(1) },
-                    { key: 'writing2', title: 'Writing Task 2', icon: '✍️', questions: genIeltsEssay(1) },
-                    { key: 'speaking', title: 'Speaking', icon: '🗣️', ungraded: true, questions: [{ type: 'speaking-practice' }] },
+                    { key: 'writing1', title: 'Writing Task 1', questions: genIeltsTask1(1) },
+                    { key: 'writing2', title: 'Writing Task 2', questions: genIeltsEssay(1) },
+                    { key: 'speaking', title: 'Speaking', ungraded: true, questions: [{ type: 'speaking-practice' }] },
                 ],
             };
         }
@@ -4880,9 +4294,9 @@
             return {
                 kind: 'toeic', passPct: null,
                 sections: [
-                    { key: 'listening', title: 'Listening (Part 1-4)', icon: '🎧',
+                    { key: 'listening', title: 'Listening (Part 1-4)',
                         questions: [...genPhotoMc(6), ...genQrMc(25), ...genDialogueMc(13), ...genTalkMc(10)] },
-                    { key: 'reading', title: 'Reading (Part 5-7)', icon: '📖',
+                    { key: 'reading', title: 'Reading (Part 5-7)',
                         questions: [...genGrammarMc(TOEIC_GRAMMAR, 30), ...genBlankMc(), ...genPassageMc(18)] },
                 ],
             };
@@ -4992,7 +4406,6 @@
                     <div className="flex-1 overflow-y-auto bg-gray-50">
                         <div className="max-w-xl mx-auto p-4 sm:p-6">
                             <h2 className="text-xl font-bold text-gray-800 mb-1">{tx('ข้อสอบภาษาอังกฤษ (จำลอง)')}</h2>
-                            <p className="text-sm text-gray-500 mb-5">{tx('เลือกประเภทข้อสอบก่อน:')}</p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <button onClick={() => start('ielts')} data-k="examType" className="stat-card">
                                     <div className="text-lg font-bold text-brandStrong mb-1">IELTS</div>
@@ -5055,9 +4468,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{examLabel} · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -5149,18 +4561,16 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{examLabel} · {progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
 
                         {(q.type === 'listen-tf' || q.type === 'listen-mc') && (
                             <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 กดฟังแล้วตอบ')}</p>
-                                <button onClick={() => speak(q.word, 'en')} className="btn">
-                                    <Volume2 /> {tx('ฟังเสียง (ฟังซ้ำได้)')}
-                                </button>
+                                <button onClick={() => speak(q.word, 'en')} className="btn icon lp-hear" aria-label={tx('ฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button>
                             </div>
                         )}
 
@@ -5169,9 +4579,9 @@
                                 <p className="text-center text-gray-700 mb-4">{tx('ความหมายคือ')} <span className="font-bold" data-i18n-skip>"{q.shownThai}"</span> {tx('ใช่หรือไม่?')}</p>
                                 <div className="grid grid-cols-2 gap-2">
                                     <button onClick={() => pickTf(true)} data-k="tf" aria-disabled={answered}
-                                        className={`btn lg ${answered ? (q.answer === true ? 'bg-green-50 text-ok-ink' : userAnswer === true ? 'bg-red-50 text-err-ink' : 'text-gray-500') : ''}`}>{tx('✅ ถูก')}</button>
+                                        className={`btn lg ${answered ? (q.answer === true ? 'bg-green-50 text-ok-ink' : userAnswer === true ? 'bg-red-50 text-err-ink' : 'text-gray-500') : ''}`}>{tx('ถูก')}</button>
                                     <button onClick={() => pickTf(false)} data-k="tf" aria-disabled={answered}
-                                        className={`btn lg ${answered ? (q.answer === false ? 'bg-green-50 text-ok-ink' : userAnswer === false ? 'bg-red-50 text-err-ink' : 'text-gray-500') : ''}`}>{tx('❌ ผิด')}</button>
+                                        className={`btn lg ${answered ? (q.answer === false ? 'bg-green-50 text-ok-ink' : userAnswer === false ? 'bg-red-50 text-err-ink' : 'text-gray-500') : ''}`}>{tx('ผิด')}</button>
                                 </div>
                             </>
                         )}
@@ -5210,15 +4620,13 @@
                             </>
                         )}
 
-                        {/* Part 1 — ไม่มีคลังรูปถ่ายจริงให้ใช้ในสภาพแวดล้อมนี้ (ดึงรูปจากอินเทอร์เน็ตไม่ได้)
-                            ใช้ภาพประกอบจาก unDraw แทนรูปถ่าย (ToeicPhotoIllustration) ให้ผู้เรียนตีความภาพเอง
-                            เหมือนโจทย์จริง — ไม่โชว์คำบรรยายไทยบอกใบ้ ข้อสอบจริง Part 1 เป็นแบบฟัง (narrator
-                            อ่านตัวเลือก A-D ให้ฟัง ไม่ได้อ่านเอง) จึงมีปุ่มให้ฟังตัวเลือกทั้งหมดตามลำดับด้วย */}
+                        {/* Part 1 — ข้อสอบจริงเป็นแบบฟัง (narrator อ่านตัวเลือก A-D) จึงมีปุ่มให้ฟังตัวเลือกตามลำดับ
+                            ไม่โชว์คำบรรยายไทยบอกใบ้ */}
                         {q.type === 'photo-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2 text-center">📷 Photo Description</p>
-                                    <ToeicPhotoIllustration id={q.svg} />
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2 text-center">Photo Description</p>
+                                    <ToeicPhoto id={q.photo} />
                                 </div>
                                 <button onClick={() => q.choices.forEach((c, i) => setTimeout(() => speakVoice(c, 'en', q.voiceSlot), i * 2600))}
                                     className="btn sm mb-3">
@@ -5232,7 +4640,7 @@
                         {q.type === 'qr-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังคำถามแล้วเลือกคำตอบที่เหมาะสม')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังคำถามแล้วเลือกคำตอบที่เหมาะสม')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.q}</div>
                                     <button onClick={() => speakVoice(q.q, 'en', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -5243,7 +4651,7 @@
                         {q.type === 'dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700">{ln}</p>)}
                                     </div>
@@ -5258,7 +4666,7 @@
                         {q.type === 'talk-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทพูดสั้น')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทพูดสั้น')}</p>
                                     <p className="text-sm text-gray-700 leading-relaxed" data-i18n-skip>{q.text}</p>
                                     <button onClick={() => speakVoice(q.text, 'en', q.voiceSlot)} className="btn ghost sm mt-2"><Volume2 /> {tx('ฟังบทพูดอีกครั้ง')}</button>
                                 </div>
@@ -5353,7 +4761,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -5563,13 +4971,13 @@
             return {
                 kind: 'jlpt',
                 sections: [
-                    { key: 'vocab', title: '文字・語彙 (คำศัพท์-ตัวอักษร)', icon: '📝',
+                    { key: 'vocab', title: '文字・語彙 (คำศัพท์-ตัวอักษร)',
                         questions: [...genKanjiReadingMc(pool, 15), ...genJpWordMeaningMc(pool, 15), ...genJpMeaningWordMc(pool, 10)] },
-                    { key: 'grammar', title: '文法 (ไวยากรณ์)', icon: '📐',
+                    { key: 'grammar', title: '文法 (ไวยากรณ์)',
                         questions: [...genGrammarMc(JP_GRAMMAR1.concat(JP_GRAMMAR2), 23), ...genJpBlankMc()] },
-                    { key: 'reading', title: '読解 (อ่านจับใจความ)', icon: '📖',
+                    { key: 'reading', title: '読解 (อ่านจับใจความ)',
                         questions: genJpPassageMc(4) },
-                    { key: 'listening', title: '聴解 (ฟัง)', icon: '🎧',
+                    { key: 'listening', title: '聴解 (ฟัง)',
                         questions: [...genJpDialogueMc(6), ...genJpResponseMc(8)] },
                 ],
             };
@@ -5691,9 +5099,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">JLPT N5 · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -5739,8 +5146,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">JLPT N5 · {progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -5812,7 +5220,7 @@
                         {q.type === 'jp-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -5827,7 +5235,7 @@
                         {q.type === 'jp-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'ja', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -6021,9 +5429,9 @@
             return {
                 kind: 'topik',
                 sections: [
-                    { key: 'listening', title: '듣기 (ฟัง)', icon: '🎧',
+                    { key: 'listening', title: '듣기 (ฟัง)',
                         questions: [...genKrResponseMc(8), ...genKrDialogueMc(14), ...genKrTalkMc(4)] },
-                    { key: 'reading', title: '읽기 (อ่าน)', icon: '📖',
+                    { key: 'reading', title: '읽기 (อ่าน)',
                         questions: [...genKrWordMeaningMc(pool, 15), ...genGrammarMc(KR_GRAMMAR, 10), ...genKrPassageMc(KR_READING_SHORT, 10), ...genKrPassageMc(KR_READING_LONG, 5)] },
                 ],
             };
@@ -6147,9 +5555,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">TOPIK I · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -6194,8 +5601,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">TOPIK I · {progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -6235,7 +5643,7 @@
                         {q.type === 'kr-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'ko', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -6246,7 +5654,7 @@
                         {q.type === 'kr-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -6261,7 +5669,7 @@
                         {q.type === 'kr-talk-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทพูดสั้น')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทพูดสั้น')}</p>
                                     <p className="text-sm text-gray-700 leading-relaxed" data-i18n-skip>{q.text}</p>
                                     <button onClick={() => speakVoice(q.text, 'ko', q.voiceSlot)} className="btn ghost sm mt-2"><Volume2 /> {tx('ฟังบทพูดอีกครั้ง')}</button>
                                 </div>
@@ -6434,13 +5842,13 @@
             return {
                 kind: 'goethe',
                 sections: [
-                    { key: 'hoeren', title: 'Hören (ฟัง)', icon: '🎧',
+                    { key: 'hoeren', title: 'Hören (ฟัง)',
                         questions: [...genDeResponseMc(5), ...genDeDialogueMc(6), ...genDeTalkMc(4)] },
-                    { key: 'lesen', title: 'Lesen (อ่าน)', icon: '📖',
+                    { key: 'lesen', title: 'Lesen (อ่าน)',
                         questions: [...genDeWordMeaningMc(pool, 6), ...genGrammarMc(DE_GRAMMAR, 5), ...genDePassageMc(DE_READING, 4)] },
-                    { key: 'schreiben', title: 'Schreiben (เขียน)', icon: '✍️',
+                    { key: 'schreiben', title: 'Schreiben (เขียน)',
                         questions: genDeEssay(1) },
-                    { key: 'sprechen', title: 'Sprechen (พูด)', icon: '🗣️',
+                    { key: 'sprechen', title: 'Sprechen (พูด)',
                         questions: [{ type: 'speaking-practice' }] },
                 ],
             };
@@ -6601,9 +6009,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">Goethe A1 · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -6680,8 +6087,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">Goethe A1 · {progressLabel}</span>
                             {(section.key === 'hoeren' || section.key === 'lesen') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -6722,7 +6130,7 @@
                         {q.type === 'de-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'de', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -6733,7 +6141,7 @@
                         {q.type === 'de-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -6748,7 +6156,7 @@
                         {q.type === 'de-talk-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทพูดสั้น')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทพูดสั้น')}</p>
                                     <p className="text-sm text-gray-700 leading-relaxed" data-i18n-skip>{q.text}</p>
                                     <button onClick={() => speakVoice(q.text, 'de', q.voiceSlot)} className="btn ghost sm mt-2"><Volume2 /> {tx('ฟังบทพูดอีกครั้ง')}</button>
                                 </div>
@@ -6810,7 +6218,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -6988,13 +6396,13 @@
             return {
                 kind: 'delf',
                 sections: [
-                    { key: 'oral-comp', title: 'Compréhension orale (ฟัง)', icon: '🎧',
+                    { key: 'oral-comp', title: 'Compréhension orale (ฟัง)',
                         questions: [...genFrResponseMc(5), ...genFrDialogueMc(6), ...genFrTalkMc(4)] },
-                    { key: 'ecrite-comp', title: 'Compréhension écrite (อ่าน)', icon: '📖',
+                    { key: 'ecrite-comp', title: 'Compréhension écrite (อ่าน)',
                         questions: [...genFrWordMeaningMc(pool, 6), ...genGrammarMc(FR_GRAMMAR, 5), ...genFrPassageMc(FR_READING, 4)] },
-                    { key: 'ecrite-prod', title: 'Production écrite (เขียน)', icon: '✍️',
+                    { key: 'ecrite-prod', title: 'Production écrite (เขียน)',
                         questions: genFrEssay(1) },
-                    { key: 'orale-prod', title: 'Production orale (พูด)', icon: '🗣️',
+                    { key: 'orale-prod', title: 'Production orale (พูด)',
                         questions: [{ type: 'speaking-practice' }] },
                 ],
             };
@@ -7152,9 +6560,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">DELF A1 · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -7231,8 +6638,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">DELF A1 · {progressLabel}</span>
                             {(section.key === 'oral-comp' || section.key === 'ecrite-comp') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -7273,7 +6681,7 @@
                         {q.type === 'fr-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'fr', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -7284,7 +6692,7 @@
                         {q.type === 'fr-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -7299,7 +6707,7 @@
                         {q.type === 'fr-talk-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทพูดสั้น')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทพูดสั้น')}</p>
                                     <p className="text-sm text-gray-700 leading-relaxed" data-i18n-skip>{q.text}</p>
                                     <button onClick={() => speakVoice(q.text, 'fr', q.voiceSlot)} className="btn ghost sm mt-2"><Volume2 /> {tx('ฟังบทพูดอีกครั้ง')}</button>
                                 </div>
@@ -7361,7 +6769,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -7531,13 +6939,13 @@
             return {
                 kind: 'plida',
                 sections: [
-                    { key: 'ascolto', title: 'Ascolto (ฟัง)', icon: '🎧',
+                    { key: 'ascolto', title: 'Ascolto (ฟัง)',
                         questions: [...genItResponseMc(5), ...genItDialogueMc(6), ...genItTalkMc(4)] },
-                    { key: 'lettura', title: 'Lettura (อ่าน)', icon: '📖',
+                    { key: 'lettura', title: 'Lettura (อ่าน)',
                         questions: [...genItWordMeaningMc(pool, 6), ...genGrammarMc(IT_GRAMMAR, 5), ...genItPassageMc(IT_READING, 4)] },
-                    { key: 'scrittura', title: 'Scrittura (เขียน)', icon: '✍️',
+                    { key: 'scrittura', title: 'Scrittura (เขียน)',
                         questions: genItEssay(1) },
-                    { key: 'parlato', title: 'Parlato (พูด)', icon: '🗣️',
+                    { key: 'parlato', title: 'Parlato (พูด)',
                         questions: [{ type: 'speaking-practice' }] },
                 ],
             };
@@ -7696,9 +7104,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">PLIDA A1 · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -7775,8 +7182,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">PLIDA A1 · {progressLabel}</span>
                             {(section.key === 'ascolto' || section.key === 'lettura') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -7817,7 +7225,7 @@
                         {q.type === 'it-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'it', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -7828,7 +7236,7 @@
                         {q.type === 'it-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -7843,7 +7251,7 @@
                         {q.type === 'it-talk-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทพูดสั้น')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทพูดสั้น')}</p>
                                     <p className="text-sm text-gray-700 leading-relaxed" data-i18n-skip>{q.text}</p>
                                     <button onClick={() => speakVoice(q.text, 'it', q.voiceSlot)} className="btn ghost sm mt-2"><Volume2 /> {tx('ฟังบทพูดอีกครั้ง')}</button>
                                 </div>
@@ -7905,7 +7313,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -8082,13 +7490,13 @@
             return {
                 kind: 'dele',
                 sections: [
-                    { key: 'auditiva', title: 'Comprensión auditiva (ฟัง)', icon: '🎧',
+                    { key: 'auditiva', title: 'Comprensión auditiva (ฟัง)',
                         questions: [...genEsResponseMc(5), ...genEsDialogueMc(6), ...genEsTalkMc(4)] },
-                    { key: 'lectura', title: 'Comprensión de lectura (อ่าน)', icon: '📖',
+                    { key: 'lectura', title: 'Comprensión de lectura (อ่าน)',
                         questions: [...genEsWordMeaningMc(pool, 6), ...genGrammarMc(ES_GRAMMAR, 5), ...genEsPassageMc(ES_READING, 4)] },
-                    { key: 'escrita', title: 'Expresión escrita (เขียน)', icon: '✍️',
+                    { key: 'escrita', title: 'Expresión escrita (เขียน)',
                         questions: genEsEssay(1) },
-                    { key: 'oral', title: 'Expresión oral (พูด)', icon: '🗣️',
+                    { key: 'oral', title: 'Expresión oral (พูด)',
                         questions: [{ type: 'speaking-practice' }] },
                 ],
             };
@@ -8247,9 +7655,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">DELE A1 · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -8326,8 +7733,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">DELE A1 · {progressLabel}</span>
                             {(section.key === 'auditiva' || section.key === 'lectura') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -8368,7 +7776,7 @@
                         {q.type === 'es-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'es', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -8379,7 +7787,7 @@
                         {q.type === 'es-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -8394,7 +7802,7 @@
                         {q.type === 'es-talk-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทพูดสั้น')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทพูดสั้น')}</p>
                                     <p className="text-sm text-gray-700 leading-relaxed" data-i18n-skip>{q.text}</p>
                                     <button onClick={() => speakVoice(q.text, 'es', q.voiceSlot)} className="btn ghost sm mt-2"><Volume2 /> {tx('ฟังบทพูดอีกครั้ง')}</button>
                                 </div>
@@ -8456,7 +7864,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -8637,11 +8045,11 @@
             return {
                 kind: 'celpe',
                 sections: [
-                    { key: 'compreensao', title: 'Compreensão (ฟัง+อ่าน เสริม)', icon: '🎧',
+                    { key: 'compreensao', title: 'Compreensão (ฟัง+อ่าน เสริม)',
                         questions: [...genPtResponseMc(5), ...genPtDialogueMc(6), ...genPtTalkMc(4), ...genPtWordMeaningMc(pool, 6), ...genGrammarMc(PT_GRAMMAR, 5), ...genPtPassageMc(PT_READING, 4)] },
-                    { key: 'parte-escrita', title: 'Parte Escrita (เขียน)', icon: '✍️',
+                    { key: 'parte-escrita', title: 'Parte Escrita (เขียน)',
                         questions: genPtEssay(1) },
-                    { key: 'parte-oral', title: 'Parte Oral (พูด)', icon: '🗣️',
+                    { key: 'parte-oral', title: 'Parte Oral (พูด)',
                         questions: [{ type: 'speaking-practice' }] },
                 ],
             };
@@ -8801,9 +8209,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">CELPE-Bras · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -8880,8 +8287,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">CELPE-Bras · {progressLabel}</span>
                             {section.key === 'compreensao' && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -8922,7 +8330,7 @@
                         {q.type === 'pt-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'pt-BR', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -8933,7 +8341,7 @@
                         {q.type === 'pt-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -8948,7 +8356,7 @@
                         {q.type === 'pt-talk-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทพูดสั้น')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทพูดสั้น')}</p>
                                     <p className="text-sm text-gray-700 leading-relaxed" data-i18n-skip>{q.text}</p>
                                     <button onClick={() => speakVoice(q.text, 'pt-BR', q.voiceSlot)} className="btn ghost sm mt-2"><Volume2 /> {tx('ฟังบทพูดอีกครั้ง')}</button>
                                 </div>
@@ -9010,7 +8418,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -9203,15 +8611,15 @@
             return {
                 kind: 'trki',
                 sections: [
-                    { key: 'leksika-grammatika', title: 'Лексика. Грамматика (คำศัพท์-ไวยากรณ์)', icon: '📝',
+                    { key: 'leksika-grammatika', title: 'Лексика. Грамматика (คำศัพท์-ไวยากรณ์)',
                         questions: [...genRuWordMeaningMc(pool, 6), ...genGrammarMc(RU_GRAMMAR, 6)] },
-                    { key: 'chtenie', title: 'Чтение (อ่าน)', icon: '📖',
+                    { key: 'chtenie', title: 'Чтение (อ่าน)',
                         questions: genRuPassageMc(RU_READING, 5) },
-                    { key: 'audirovanie', title: 'Аудирование (ฟัง)', icon: '🎧',
+                    { key: 'audirovanie', title: 'Аудирование (ฟัง)',
                         questions: [...genRuResponseMc(5), ...genRuDialogueMc(6), ...genRuTalkMc(4)] },
-                    { key: 'pismo', title: 'Письмо (เขียน)', icon: '✍️',
+                    { key: 'pismo', title: 'Письмо (เขียน)',
                         questions: genRuEssay(1) },
-                    { key: 'govorenie', title: 'Говорение (พูด)', icon: '🗣️',
+                    { key: 'govorenie', title: 'Говорение (พูด)',
                         questions: [{ type: 'speaking-practice' }] },
                 ],
             };
@@ -9370,9 +8778,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">ТРКИ-1 · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -9449,8 +8856,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">ТРКИ-1 · {progressLabel}</span>
                             {(section.key === 'leksika-grammatika' || section.key === 'chtenie' || section.key === 'audirovanie') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -9491,7 +8899,7 @@
                         {q.type === 'ru-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'ru', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -9502,7 +8910,7 @@
                         {q.type === 'ru-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -9517,7 +8925,7 @@
                         {q.type === 'ru-talk-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทพูดสั้น')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทพูดสั้น')}</p>
                                     <p className="text-sm text-gray-700 leading-relaxed" data-i18n-skip>{q.text}</p>
                                     <button onClick={() => speakVoice(q.text, 'ru', q.voiceSlot)} className="btn ghost sm mt-2"><Volume2 /> {tx('ฟังบทพูดอีกครั้ง')}</button>
                                 </div>
@@ -9579,7 +8987,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -9763,15 +9171,15 @@
             return {
                 kind: 'alpt',
                 sections: [
-                    { key: 'structure', title: 'التراكيب والمفردات (Structure & Vocabulary)', icon: '📝',
+                    { key: 'structure', title: 'التراكيب والمفردات (Structure & Vocabulary)',
                         questions: [...genArWordMeaningMc(pool, 6), ...genGrammarMc(AR_GRAMMAR, 6)] },
-                    { key: 'reading', title: 'القراءة (Reading)', icon: '📖',
+                    { key: 'reading', title: 'القراءة (Reading)',
                         questions: genArPassageMc(AR_READING, 5) },
-                    { key: 'listening', title: 'الاستماع (Listening)', icon: '🎧',
+                    { key: 'listening', title: 'الاستماع (Listening)',
                         questions: [...genArResponseMc(5), ...genArDialogueMc(6), ...genArTalkMc(4)] },
-                    { key: 'writing', title: 'الكتابة (Writing)', icon: '✍️',
+                    { key: 'writing', title: 'الكتابة (Writing)',
                         questions: genArEssay(1) },
-                    { key: 'speaking', title: 'المحادثة (Speaking)', icon: '🗣️',
+                    { key: 'speaking', title: 'المحادثة (Speaking)',
                         questions: [{ type: 'speaking-practice' }] },
                 ],
             };
@@ -9930,9 +9338,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">ALPT · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -10009,8 +9416,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">ALPT · {progressLabel}</span>
                             {(section.key === 'structure' || section.key === 'reading' || section.key === 'listening') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -10051,7 +9459,7 @@
                         {q.type === 'ar-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" dir="rtl">{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'ar', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -10062,7 +9470,7 @@
                         {q.type === 'ar-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4" dir="rtl">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -10077,7 +9485,7 @@
                         {q.type === 'ar-talk-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4" dir="rtl">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทพูดสั้น')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทพูดสั้น')}</p>
                                     <p className="text-sm text-gray-700 leading-relaxed" data-i18n-skip>{q.text}</p>
                                     <button onClick={() => speakVoice(q.text, 'ar', q.voiceSlot)} className="btn ghost sm mt-2"><Volume2 /> {tx('ฟังบทพูดอีกครั้ง')}</button>
                                 </div>
@@ -10139,7 +9547,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -10323,13 +9731,13 @@
             return {
                 kind: 'vlpt',
                 sections: [
-                    { key: 'nghe', title: 'Nghe (ฟัง)', icon: '🎧',
+                    { key: 'nghe', title: 'Nghe (ฟัง)',
                         questions: [...genVnResponseMc(5), ...genVnDialogueMc(6), ...genVnTalkMc(4)] },
-                    { key: 'doc', title: 'Đọc (อ่าน)', icon: '📖',
+                    { key: 'doc', title: 'Đọc (อ่าน)',
                         questions: [...genVnWordMeaningMc(pool, 6), ...genGrammarMc(VN_GRAMMAR, 5), ...genVnPassageMc(VN_READING, 4)] },
-                    { key: 'viet', title: 'Viết (เขียน)', icon: '✍️',
+                    { key: 'viet', title: 'Viết (เขียน)',
                         questions: genVnEssay(1) },
-                    { key: 'noi', title: 'Nói (พูด)', icon: '🗣️',
+                    { key: 'noi', title: 'Nói (พูด)',
                         questions: [{ type: 'speaking-practice' }] },
                 ],
             };
@@ -10487,9 +9895,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">VLPT · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -10566,8 +9973,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">VLPT · {progressLabel}</span>
                             {(section.key === 'nghe' || section.key === 'doc') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -10608,7 +10016,7 @@
                         {q.type === 'vn-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'vi', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -10619,7 +10027,7 @@
                         {q.type === 'vn-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -10634,7 +10042,7 @@
                         {q.type === 'vn-talk-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทพูดสั้น')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทพูดสั้น')}</p>
                                     <p className="text-sm text-gray-700 leading-relaxed" data-i18n-skip>{q.text}</p>
                                     <button onClick={() => speakVoice(q.text, 'vi', q.voiceSlot)} className="btn ghost sm mt-2"><Volume2 /> {tx('ฟังบทพูดอีกครั้ง')}</button>
                                 </div>
@@ -10696,7 +10104,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -10840,9 +10248,9 @@
             return {
                 kind: 'hi-comprehension',
                 sections: [
-                    { key: 'listening', title: 'सुनना (ฟัง)', icon: '🎧',
+                    { key: 'listening', title: 'सुनना (ฟัง)',
                         questions: [...genHiResponseMc(6), ...genHiDialogueMc(8)] },
-                    { key: 'reading', title: 'पढ़ना (อ่าน)', icon: '📖',
+                    { key: 'reading', title: 'पढ़ना (อ่าน)',
                         questions: [...genHiWordMeaningMc(pool, 15), ...genGrammarMc(HI_GRAMMAR, 10), ...genHiPassageMc(HI_READING, 5)] },
                 ],
             };
@@ -10961,9 +10369,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -11008,8 +10415,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -11049,7 +10457,7 @@
                         {q.type === 'hi-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'hi', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -11060,7 +10468,7 @@
                         {q.type === 'hi-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -11185,9 +10593,9 @@
             return {
                 kind: 'my-comprehension',
                 sections: [
-                    { key: 'listening', title: 'Mendengar (ฟัง)', icon: '🎧',
+                    { key: 'listening', title: 'Mendengar (ฟัง)',
                         questions: [...genMyResponseMc(6), ...genMyDialogueMc(8)] },
-                    { key: 'reading', title: 'Membaca (อ่าน)', icon: '📖',
+                    { key: 'reading', title: 'Membaca (อ่าน)',
                         questions: [...genMyWordMeaningMc(pool, 15), ...genGrammarMc(MY_GRAMMAR, 10), ...genMyPassageMc(MY_READING, 5)] },
                 ],
             };
@@ -11306,9 +10714,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -11353,8 +10760,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -11393,7 +10801,7 @@
                         {q.type === 'my-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'ms', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -11404,7 +10812,7 @@
                         {q.type === 'my-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -11528,9 +10936,9 @@
             return {
                 kind: 'mm-comprehension',
                 sections: [
-                    { key: 'listening', title: 'နားထောင်ခြင်း (ฟัง)', icon: '🎧',
+                    { key: 'listening', title: 'နားထောင်ခြင်း (ฟัง)',
                         questions: [...genMmResponseMc(6), ...genMmDialogueMc(8)] },
-                    { key: 'reading', title: 'ဖတ်ခြင်း (อ่าน)', icon: '📖',
+                    { key: 'reading', title: 'ဖတ်ခြင်း (อ่าน)',
                         questions: [...genMmWordMeaningMc(pool, 15), ...genGrammarMc(MM_GRAMMAR, 10), ...genMmPassageMc(MM_READING, 5)] },
                 ],
             };
@@ -11649,9 +11057,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -11696,8 +11103,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -11736,7 +11144,7 @@
                         {q.type === 'mm-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'my', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -11747,7 +11155,7 @@
                         {q.type === 'mm-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -11870,9 +11278,9 @@
             return {
                 kind: 'kh-comprehension',
                 sections: [
-                    { key: 'listening', title: 'ការស្តាប់ (ฟัง)', icon: '🎧',
+                    { key: 'listening', title: 'ការស្តាប់ (ฟัง)',
                         questions: [...genKhResponseMc(6), ...genKhDialogueMc(8)] },
-                    { key: 'reading', title: 'ការអាន (อ่าน)', icon: '📖',
+                    { key: 'reading', title: 'ការអាន (อ่าน)',
                         questions: [...genKhWordMeaningMc(pool, 15), ...genGrammarMc(KH_GRAMMAR, 10), ...genKhPassageMc(KH_READING, 5)] },
                 ],
             };
@@ -11991,9 +11399,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -12038,8 +11445,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -12078,7 +11486,7 @@
                         {q.type === 'kh-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'km', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -12089,7 +11497,7 @@
                         {q.type === 'kh-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -12213,9 +11621,9 @@
             return {
                 kind: 'la-comprehension',
                 sections: [
-                    { key: 'listening', title: 'ການຟັງ (ฟัง)', icon: '🎧',
+                    { key: 'listening', title: 'ການຟັງ (ฟัง)',
                         questions: [...genLaResponseMc(6), ...genLaDialogueMc(8)] },
-                    { key: 'reading', title: 'ການອ່ານ (อ่าน)', icon: '📖',
+                    { key: 'reading', title: 'ການອ່ານ (อ่าน)',
                         questions: [...genLaWordMeaningMc(pool, 15), ...genGrammarMc(LA_GRAMMAR, 10), ...genLaPassageMc(LA_READING, 5)] },
                 ],
             };
@@ -12334,9 +11742,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -12381,8 +11788,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -12421,7 +11829,7 @@
                         {q.type === 'la-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'lo', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -12432,7 +11840,7 @@
                         {q.type === 'la-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -12566,9 +11974,9 @@
             return {
                 kind: 'yue-comprehension',
                 sections: [
-                    { key: 'listening', title: '聽力 (ฟัง)', icon: '🎧',
+                    { key: 'listening', title: '聽力 (ฟัง)',
                         questions: [...genYueResponseMc(6), ...genYueDialogueMc(8)] },
-                    { key: 'reading', title: '閱讀 (อ่าน)', icon: '📖',
+                    { key: 'reading', title: '閱讀 (อ่าน)',
                         questions: [...genYueWordMeaningMc(pool, 15), ...genGrammarMc(YUE_GRAMMAR, 10), ...genYuePassageMc(YUE_READING, 5)] },
                 ],
             };
@@ -12689,9 +12097,8 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
-                            <div className="text-5xl mb-3">{section.icon}</div>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
                             <button onClick={() => setShowIntro(false)} data-k="sectionStart" className="btn primary lg">{tx('เริ่มทำส่วนนี้')}</button>
@@ -12736,8 +12143,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -12777,7 +12185,7 @@
                         {q.type === 'yue-response-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('🎧 ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
+                                    <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด')}</p>
                                     <div className="text-lg font-semibold text-gray-900 mb-2" data-i18n-skip>{q.phrase}</div>
                                     <button onClick={() => speakVoice(q.phrase, 'zh-HK', q.voiceSlot)} className="btn ghost sm"><Volume2 /> {tx('ฟังอีกครั้ง')}</button>
                                 </div>
@@ -12788,7 +12196,7 @@
                         {q.type === 'yue-dialogue-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('🎧 บทสนทนา (สลับผู้พูด 2 คน)')}</p>
+                                    <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2">{tx('บทสนทนา (สลับผู้พูด 2 คน)')}</p>
                                     <div className="space-y-1">
                                         {q.lines.map((ln, i) => <p key={i} className="text-sm text-gray-700"><b>{ln.speaker}:</b> {ln.text}</p>)}
                                     </div>
@@ -13059,7 +12467,7 @@
                 level: 3, title: 'りょこうの けいかく',
                 lines: [
                     { speaker: 'A', target: 'なつやすみに どこへ りょこうする よていですか。', thai: 'ปิดเทอมนี้คุณจะไปเที่ยวที่ไหน' },
-                    { speaker: 'B', target: 'きょうとへ いく よていです。けしきが とても きれいです。', thai: 'ฉันตั้งใจจะไปเชียงใหม่ ที่นั่นวิวสวยมาก' },
+                    { speaker: 'B', target: 'きょうとへ いく よていです。けしきが とても きれいです。', thai: 'ฉันตั้งใจจะไปเกียวโต ที่นั่นวิวสวยมาก' },
                     { speaker: 'A', target: 'ひとりで いきますか。', thai: 'ไปคนเดียวเหรอ' },
                     { speaker: 'B', target: 'いいえ、かれしと いっしょに いきます。でんしゃで いく よていです。', thai: 'เปล่า ฉันไปกับแฟน เราตั้งใจจะนั่งรถไฟไป' },
                 ],
@@ -13234,27 +12642,50 @@
             },
         ];
 
+        // การ์ตูนบทฟัง (images/comic/<เรื่อง>-<ช่อง>.webp): เรื่องที่ i ของทุกภาษาเป็นบทเดียวกัน จึงใช้ชุดเดียวกัน
+        // at[บรรทัด] = [ช่อง, ตำแหน่งปากคนพูดเป็น % จากซ้าย] — เปลี่ยนบท/จำนวนบรรทัดต้องแก้ที่นี่ด้วย
+        const COMICS = [
+            { id: 'phone', at: [[1, 48], [2, 38], [1, 48], [3, 62]] },
+            { id: 'shop', at: [[1, 25], [1, 77], [2, 25], [3, 77]] },
+            { id: 'plans', at: [[1, 47], [2, 60], [1, 47], [2, 60], [3, 27]] },
+            { id: 'weather', at: [[1, 36], [2, 32], [2, 62], [3, 34]] },
+            { id: 'job', at: [[1, 28], [2, 72], [2, 28], [3, 72]] },
+            { id: 'travel', at: [[1, 32], [2, 26], [2, 76], [3, 26]] },
+        ];
+        const comicSrc = (id, panel) => `./images/comic/${id}-${panel}.webp`;
+
         function ListeningPanel({ awardXp, langId }) {
             const passages = langId === 'lang-jp' ? LISTENING_PASSAGES_JP : langId === 'lang-kr' ? LISTENING_PASSAGES_KR : langId === 'lang-yue' ? LISTENING_PASSAGES_YUE : langId === 'lang-en' ? LISTENING_PASSAGES_EN : langId === 'lang-de' ? LISTENING_PASSAGES_DE : langId === 'lang-fr' ? LISTENING_PASSAGES_FR : langId === 'lang-it' ? LISTENING_PASSAGES_IT : langId === 'lang-es' ? LISTENING_PASSAGES_ES : langId === 'lang-pt' ? LISTENING_PASSAGES_PT : langId === 'lang-ru' ? LISTENING_PASSAGES_RU : langId === 'lang-in' ? LISTENING_PASSAGES_HI : langId === 'lang-ar' ? LISTENING_PASSAGES_AR : langId === 'lang-vn' ? LISTENING_PASSAGES_VN : langId === 'lang-my' ? LISTENING_PASSAGES_MY : langId === 'lang-mm' ? LISTENING_PASSAGES_MM : langId === 'lang-kh' ? LISTENING_PASSAGES_KH : langId === 'lang-la' ? LISTENING_PASSAGES_LA : LISTENING_PASSAGES;
             const langCode = LANGS[langId].code;
             const levelBadge = langId === 'lang-en' || langId === 'lang-jp' || langId === 'lang-kr' || langId === 'lang-yue' || langId === 'lang-de' || langId === 'lang-fr' || langId === 'lang-it' || langId === 'lang-es' || langId === 'lang-pt' || langId === 'lang-ru' || langId === 'lang-in' || langId === 'lang-ar' || langId === 'lang-vn' ? 'Level ' : 'HSK';
             const [passageIdx, setPassageIdx] = useState(null);
-            const [revealedLines, setRevealedLines] = useState([]);
-            const [showQuiz, setShowQuiz] = useState(false);
+            const [line, setLine] = useState(0); // ถึงจำนวนประโยค = จบเรื่องแล้ว ทำคำถาม
+            const [showThai, setShowThai] = useState(false);
+            const timers = useRef([]);
+            const stopAll = () => { timers.current.forEach(clearTimeout); timers.current = []; };
+            useEffect(() => stopAll, []);
             const [answers, setAnswers] = useState({});
             const [checked, setChecked] = useState(false);
 
             // สลับภาษาระหว่างเปิดเรื่องอยู่ — กลับไปหน้าเลือกเรื่องของภาษาใหม่แทนที่จะค้าง index เรื่อง
             // เก่าซึ่งอาจเกินขอบเขต array ของอีกภาษา (จำนวนเรื่องไม่เท่ากัน)
-            useEffect(() => { setPassageIdx(null); }, [langId]);
+            useEffect(() => { stopAll(); setPassageIdx(null); }, [langId]);
+            const go = (p, n) => {
+                stopAll(); setLine(n); setShowThai(false);
+                if (p.lines[n]) speak(p.lines[n].target, langCode);
+            };
+            const open = (i) => {
+                setPassageIdx(i); setAnswers({}); setChecked(false); go(passages[i], 0);
+                [1, 2, 3].forEach(n => { new Image().src = comicSrc(COMICS[i].id, n); });
+            };
 
             if (passageIdx === null) {
                 return (
                     <div>
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4">{tx('ฟังเรื่องสั้น')}</h3>
+                        <h3 className="sr-only">{tx('ฟังเรื่องสั้น')}</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {passages.map((p, i) => (
-                                <button key={i} onClick={() => { setPassageIdx(i); setRevealedLines([]); setShowQuiz(false); setAnswers({}); setChecked(false); }}
+                                <button key={i} data-k="story" onClick={() => open(i)}
                                     className="stat-card">
                                     <span className="badge accent self-start" data-i18n-skip>{levelBadge}{p.level}</span>
                                     <div className="font-semibold text-gray-800" data-i18n-skip>{p.title}</div>
@@ -13267,41 +12698,51 @@
             }
 
             const passage = passages[passageIdx];
-            const playAll = () => { passage.lines.forEach((l, i) => setTimeout(() => speak(l.target, langCode), i * 2200)); };
-            const toggleReveal = (i) => setRevealedLines(r => r.includes(i) ? r.filter(x => x !== i) : [...r, i]);
+            const playAll = () => { stopAll(); timers.current = passage.lines.map((l, i) => setTimeout(() => speak(l.target, langCode), i * 2200)); };
             const checkQuiz = () => {
                 setChecked(true);
                 const correctCount = passage.questions.filter((q, i) => answers[i] === q.correct).length;
                 if (correctCount > 0) awardXp(correctCount * 5);
             };
 
-            return (
-                <div>
-                    <button onClick={() => setPassageIdx(null)} className="btn ghost sm mb-3">{tx('← เลือกเรื่องอื่น')}</button>
-                    <div className="flex items-center justify-between mb-1">
-                        <h3 className="text-lg font-semibold text-gray-800" data-i18n-skip>{passage.title}</h3>
-                        <span className="badge accent" data-i18n-skip>{levelBadge}{passage.level}</span>
-                    </div>
-                    <button onClick={playAll} className="btn mb-4">
-                        <Volume2 /> {tx('ฟังทั้งเรื่อง')}
-                    </button>
-                    <div className="space-y-2 mb-5">
-                        {passage.lines.map((l, i) => (
-                            <div key={i} className="flex items-start gap-2 p-3 rounded-xl bg-gray-50 border border-gray-100">
-                                <span className="text-xs max-sm:text-sm font-bold text-gray-400 shrink-0 mt-0.5">{l.speaker}</span>
-                                <div className="flex-1">
-                                    <div className="font-medium text-gray-800" data-i18n-skip>{l.target}</div>
-                                    {revealedLines.includes(i) && <div className="text-sm text-gray-500 mt-0.5" data-i18n-skip>{l.thai}</div>}
-                                </div>
-                                <button onClick={() => speak(l.target, langCode)} className="btn ghost icon sm shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
-                                <button onClick={() => toggleReveal(i)} className="btn ghost sm shrink-0">{revealedLines.includes(i) ? tx('ซ่อน') : tx('แปล')}</button>
-                            </div>
-                        ))}
-                    </div>
+            const toList = () => { stopAll(); setPassageIdx(null); };
 
-                    {!showQuiz ? (
-                        <button onClick={() => setShowQuiz(true)} className="btn primary lg w-full">{tx('ทำคำถามความเข้าใจ')}</button>
-                    ) : (
+            if (line < passage.lines.length) {
+                const l = passage.lines[line];
+                const comic = COMICS[passageIdx];
+                const [panel, x] = comic.at[line];
+                return (
+                    <div className="lp-stage" data-k="comic">
+                        <HeadProgress i={line + 1} n={passage.lines.length} />
+                        <h3 className="sr-only" data-i18n-skip>{passage.title}</h3>
+                        <div className="lp-mid lp-comic-mid">
+                            <figure className="lp-comic">
+                                <figcaption style={{ '--x': `${x}%` }}>
+                                    <span className="lp-word" data-k="comicText" lang={langCode} dir="auto" data-i18n-skip>{l.target}</span>
+                                    {showThai && <span className="block" data-k="comicThai" data-i18n-skip>{l.thai}</span>}
+                                </figcaption>
+                                <img data-k="comicPic" src={comicSrc(comic.id, panel)} alt="" width="793" height="1000" draggable="false" />
+                            </figure>
+                            <div className="flex items-center gap-3">
+                                <span className="lp-says"><button data-k="comicSay" onClick={() => speak(l.target, langCode)} className="btn lp-say icon" aria-label={tx('ฟังเสียง')}><Volume2 /></button><SaySlow text={l.target} code={langCode} /></span>
+                                <button data-k="comicThaiBtn" onClick={() => setShowThai(v => !v)} className="btn ghost">{showThai ? tx('ซ่อน') : tx('แปล')}</button>
+                            </div>
+                        </div>
+                        <div className="lp-comic-nav">
+                            <button data-k="comicPrev" onClick={() => (line ? go(passage, line - 1) : toList())} className="btn ghost lg">{line ? tx('ก่อนหน้า') : tx('เลือกเรื่องอื่น')}</button>
+                            <button data-k="comicNext" onClick={() => go(passage, line + 1)} className="btn primary lg">{tx('ต่อไป')}</button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div data-k="storyQuiz">
+                    <h3 className="text-lg font-semibold text-gray-800" data-i18n-skip>{passage.title}</h3>
+                    <div className="lp-links">
+                        <button data-k="playAll" onClick={playAll} className="btn ghost"><Volume2 /> {tx('ฟังทั้งเรื่อง')}</button>
+                        <button data-k="comicAgain" onClick={() => go(passage, 0)} className="btn ghost">{tx('ดูการ์ตูนอีกครั้ง')}</button>
+                    </div>
                         <div className="space-y-4">
                             {passage.questions.map((q, i) => (
                                 <div key={i}>
@@ -13326,12 +12767,14 @@
                                 <button onClick={checkQuiz} disabled={Object.keys(answers).length < passage.questions.length}
                                     className="btn primary lg w-full">{tx('ตรวจคำตอบ')}</button>
                             ) : (
+                                <>
                                 <p className="text-sm font-semibold text-center text-gray-700">
                                     {tx('ถูก {a}/{b} ข้อ', { a: passage.questions.filter((q, i) => answers[i] === q.correct).length, b: passage.questions.length })}
                                 </p>
+                                <button data-k="storyDone" onClick={toList} className="btn primary lg w-full">{tx('เลือกเรื่องอื่น')}</button>
+                                </>
                             )}
                         </div>
-                    )}
                 </div>
             );
         }
@@ -13460,32 +12903,32 @@
             };
 
             return (
-                <div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-0">{tx('พูดตาม (Shadowing)')}</h3>
+                <div className="lp-stage">
+                    <div>
+                        <h3 className="sr-only">{tx('พูดตาม (Shadowing)')}</h3>
                         <select data-k="shCat" value={cat} onChange={e => { setCat(e.target.value); setIdx(0); reset(); }} aria-label={tx('หมวด')} className="select w-auto max-w-full">
                             <option value="">{tx('ทุกหมวด')}</option>
                             {Object.keys(cats).map(c => <option key={c} value={c}>{catLabel(c)}</option>)}
                         </select>
                     </div>
 
-                    <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                        <div className="text-2xl font-bold text-gray-900 mb-1" data-i18n-skip>{current.target}</div>
-                        <div className="text-sm text-gray-400 mb-3" data-i18n-skip>{current.thai}</div>
-                        <button onClick={() => speak(current.target, langCode)} className="btn ghost sm"><Volume2 /> {tx('ฟังต้นฉบับ')}</button>
+                    <div className="lp-mid">
+                        <div className="lp-ask" data-i18n-skip>{current.target}</div>
+                        <div className="lp-read" data-i18n-skip>{current.thai}</div>
+                        <span className="lp-says"><button onClick={() => speak(current.target, langCode)} className="btn icon lp-say" aria-label={tx('ฟังต้นฉบับ')}><Volume2 /></button><SaySlow text={current.target} code={langCode} /></span>
                     </div>
 
                     <div className="flex flex-col items-center gap-3 mb-4">
                         {!isRecording ? (
-                            <button onClick={startRecording} className="btn danger lg">
+                            <button onClick={startRecording} className="btn lg w-full">
                                 <MicIcon /> {tx('เริ่มอัดเสียง')}
                             </button>
                         ) : (
                             <button onClick={stopRecording} className="btn primary lg">
-                                {tx('⏹ หยุดอัด')}
+                                {tx('หยุดอัด')}
                             </button>
                         )}
-                        {status === 'transcribing' && <p className="text-xs max-sm:text-sm text-gray-400">{tx('⏳ กำลังถอดเสียง (ครั้งแรกอาจช้า เพราะกำลังโหลดโมเดล)...')}</p>}
+                        {status === 'transcribing' && <p className="text-xs max-sm:text-sm text-gray-400">{tx('กำลังถอดเสียง (ครั้งแรกอาจช้า เพราะกำลังโหลดโมเดล)...')}</p>}
                     </div>
 
                     {recordedUrl && (
@@ -13499,11 +12942,11 @@
                             <p className="text-xs max-sm:text-sm text-gray-400 mb-1">{tx('ระบบได้ยินว่า:')}</p>
                             <p className="font-semibold text-gray-800 mb-2">{transcript || tx('(ไม่ได้ยินเสียงพูด)')}</p>
                             <p className="text-sm font-semibold">
-                                {grade === 'correct' ? tx('✅ ใกล้เคียงต้นฉบับมาก') : grade === 'almost' ? tx('🟡 ใกล้เคียง แต่ยังไม่ตรงทั้งหมด') : tx('❌ ยังต่างจากต้นฉบับพอสมควร')}
+                                {grade === 'correct' ? tx('ใกล้เคียงต้นฉบับมาก') : grade === 'almost' ? tx('ใกล้เคียง แต่ยังไม่ตรงทั้งหมด') : tx('ยังต่างจากต้นฉบับพอสมควร')}
                             </p>
                         </div>
                     )}
-                    {status === 'error' && <p className="text-sm text-err-ink mb-4">❌ {txs(transcript)}</p>}
+                    {status === 'error' && <p className="text-sm text-err-ink mb-4">{txs(transcript)}</p>}
 
                     <button onClick={next} className="btn primary lg w-full">{tx('ประโยคต่อไป')}</button>
                 </div>
@@ -13758,7 +13201,7 @@
 
             return (
                 <div className="space-y-4">
-                    <h3 className="text-lg font-semibold text-gray-800">{tx('ซับไตเติล')}</h3>
+                    <h3 className="sr-only">{tx('ซับไตเติล')}</h3>
 
                     <div className="flex flex-wrap items-center gap-2">
                         <input ref={mediaInput} type="file" accept="audio/*,video/*" className="hidden" data-k="subs-media" onChange={onMedia} />
@@ -13811,7 +13254,7 @@
                             <div className="flex flex-wrap items-center gap-3">
                                 {rec.status !== 'recording'
                                     ? <button className="btn danger" data-k="subs-rec" disabled={rec.status === 'transcribing'} onClick={startRec}><MicIcon /> {tx('พูดตามประโยคนี้')}</button>
-                                    : <button className="btn primary" data-k="subs-rec-stop" onClick={stopRec}>{tx('⏹ หยุดอัด')}</button>}
+                                    : <button className="btn primary" data-k="subs-rec-stop" onClick={stopRec}>{tx('หยุดอัด')}</button>}
                                 {rec.status === 'transcribing' && <span className="text-sm text-gray-500" role="status">{tx('กำลังถอดเสียง...')}</span>}
                                 {curCard && <button className="btn" data-k="subs-card" aria-pressed={curSaved} disabled={curSaved} onClick={saveCue}>{curSaved ? tx('เก็บแล้ว') : tx('เพิ่มเป็นการ์ด')}</button>}
                             </div>
@@ -13820,12 +13263,12 @@
                                     <p className="text-xs max-sm:text-sm text-gray-400 mb-1">{tx('ระบบได้ยินว่า:')}</p>
                                     <p className="font-semibold text-gray-800 mb-2" data-i18n-skip>{rec.heard || tx('(ไม่ได้ยินเสียงพูด)')}</p>
                                     <p className="text-sm font-semibold" data-k="subs-score">
-                                        {tx('ความใกล้เคียง {n}%', { n: Math.round(rec.score * 100) })} · {b === 'correct' ? tx('✅ ใกล้เคียงต้นฉบับมาก') : b === 'almost' ? tx('🟡 ใกล้เคียง แต่ยังไม่ตรงทั้งหมด') : tx('❌ ยังต่างจากต้นฉบับพอสมควร')}
+                                        {tx('ความใกล้เคียง {n}%', { n: Math.round(rec.score * 100) })} · {b === 'correct' ? tx('ใกล้เคียงต้นฉบับมาก') : b === 'almost' ? tx('ใกล้เคียง แต่ยังไม่ตรงทั้งหมด') : tx('ยังต่างจากต้นฉบับพอสมควร')}
                                     </p>
                                     {rec.heard && <SpellDiff typed={L.normalize(rec.heard)} correct={L.normalize(merged[cur].text)} typedLabel={tx('ที่ได้ยิน:')} />}
                                 </div>
                             )}
-                            {rec.status === 'error' && <p className="text-sm text-err-ink" role="alert">❌ {txs(rec.err)}</p>}
+                            {rec.status === 'error' && <p className="text-sm text-err-ink" role="alert">{txs(rec.err)}</p>}
                         </div>
                     )}
                     {hasCues && (
@@ -14311,7 +13754,7 @@
             if (passageIdx === null) {
                 return (
                     <div>
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4">{tx('อ่านเรื่องยาว')}</h3>
+                        <h3 className="sr-only">{tx('อ่านเรื่องยาว')}</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {passages.map((p, i) => (
                                 <button key={i} onClick={() => { setPassageIdx(i); setRevealedLines([]); setShowQuiz(false); setAnswers({}); setChecked(false); }}
@@ -14352,7 +13795,7 @@
                                     <div className="font-medium text-gray-800 text-base" data-i18n-skip>{l.target}</div>
                                     {revealedLines.includes(i) && <div className="text-sm text-gray-500 mt-0.5" data-i18n-skip>{l.thai}</div>}
                                 </div>
-                                <button onClick={() => speak(l.target, langCode)} className="btn ghost icon sm shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
+                                <button onClick={() => speak(l.target, langCode)} className="btn ghost icon sm shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button><SaySlow text={l.target} code={langCode} cls="ghost sm shrink-0" />
                                 <button onClick={() => toggleReveal(i)} className="btn ghost sm shrink-0">{revealedLines.includes(i) ? tx('ซ่อน') : tx('แปล')}</button>
                             </div>
                         ))}
@@ -14721,7 +14164,7 @@
             if (finished) {
                 return (
                     <div className="text-center py-6">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-1">{tx('ตัวเลข-วันที่-เวลา')}</h3>
+                        <h3 className="sr-only">{tx('ตัวเลข-วันที่-เวลา')}</h3>
                         <p className="text-3xl font-extrabold text-brandStrong my-4">{score}/{queue.length}</p>
                         <p className="text-sm text-gray-500 mb-6">{tx('ตอบถูก {a} จาก {b} ข้อ', { a: score, b: queue.length })}</p>
                         <div className="flex flex-wrap gap-2 justify-center">
@@ -14737,7 +14180,7 @@
             return (
                 <div>
                     <div className="flex items-center justify-between mb-1">
-                        <h3 className="text-lg font-semibold text-gray-800">{tx('ตัวเลข-วันที่-เวลา')}</h3>
+                        <h3 className="sr-only">{tx('ตัวเลข-วันที่-เวลา')}</h3>
                         <span className="text-sm font-semibold text-gray-500">{tx('ข้อ {i}/{n}', { i: qIdx + 1, n: queue.length })}</span>
                     </div>
                                         <div className="flex flex-wrap gap-2 mb-5">
@@ -17945,7 +17388,7 @@
             if (phase === 'pick') {
                 return (
                     <div>
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4">{tx('สนทนาสวมบทบาท')}</h3>
+                        <h3 className="sr-only">{tx('สนทนาสวมบทบาท')}</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {LC.scenesFor(langId).filter(s => s.group !== 'work').map(sceneBtn)}
                         </div>
@@ -18211,7 +17654,7 @@
             return (
                 <div>
                     <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
-                        <h3 className="text-lg font-semibold text-gray-800">{tx('อ่านจากข้อความ')}</h3>
+                        <h3 className="sr-only">{tx('อ่านจากข้อความ')}</h3>
                         {!editing && (
                             <div className="flex items-center gap-2 flex-wrap">
                                 <div className="segmented" role="group" aria-label={tx('ระดับของฉัน')}>
@@ -18407,7 +17850,7 @@
             const nPicked = items.filter((x, i) => picked[i]).length;
             return (
                 <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-4">{tx('สรุปงานวันนี้')}</h3>
+                    <h3 className="sr-only">{tx('สรุปงานวันนี้')}</h3>
                     {phase !== 'done' && (
                         <div className="flex items-center gap-3 flex-wrap">
                             {phase === 'recording'
@@ -18487,41 +17930,36 @@
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
                     <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-5">
-                        {/* แยกเป็น 2 กลุ่มเพราะ "ตัวเลข-วันที่" เป็นแบบฝึกหัดคำศัพท์ ไม่ใช่ทักษะฟัง/พูด/อ่าน
-                            เหมือน 3 ปุ่มแรก — ทำเป็นคนละ pill กันให้เห็นชัดว่าเป็นคนละหมวด ไม่ใช่ทักษะที่ 4 */}
-                        <div className="flex items-center gap-3 flex-wrap">
-                            <div className="segmented flex-wrap">
+                        <HeadModes name={RESUME_SUBS.listen[subMode]}>
                                 <button data-k="lsub-listening" onClick={() => setSubMode('listening')} aria-pressed={subMode === 'listening'}>
-                                    <Volume2 /> {tx('ฟังเรื่องสั้น')}
+                                    {tx('ฟังเรื่องสั้น')}
+                                </button>
+                                <button data-k="lsub-reading" onClick={() => setSubMode('reading')} aria-pressed={subMode === 'reading'}>
+                                    {tx('อ่านเรื่องยาว')}
                                 </button>
                                 <button data-k="lsub-shadowing" onClick={() => setSubMode('shadowing')} aria-pressed={subMode === 'shadowing'}>
-                                    <MicIcon /> {tx('พูดตาม')}
-                                </button>
-                                <button data-k="lsub-subs" onClick={() => setSubMode('subs')} aria-pressed={subMode === 'subs'}>
-                                    <CaptionsIcon /> {tx('ซับไตเติล')}
+                                    {tx('พูดตาม')}
                                 </button>
                                 <button data-k="lsub-roleplay" onClick={() => setSubMode('roleplay')} aria-pressed={subMode === 'roleplay'}>
-                                    <MessageIcon /> {tx('สนทนาสวมบทบาท')}
+                                    {tx('สนทนาสวมบทบาท')}
                                 </button>
+                                <button data-k="lsub-numbers" onClick={() => setSubMode('numbers')} aria-pressed={subMode === 'numbers'}>
+                                    {tx('ตัวเลข-วันที่')}
+                                </button>
+                                <p className="lp-view" data-k="lsub-tools">{tx('เครื่องมือ')}</p>
                                 <button data-k="lsub-reader" onClick={() => setSubMode('reader')} aria-pressed={subMode === 'reader'}>
-                                    <FileTextIcon /> {tx('อ่านจากข้อความ')}
+                                    {tx('อ่านจากข้อความ')}
+                                </button>
+                                <button data-k="lsub-subs" onClick={() => setSubMode('subs')} aria-pressed={subMode === 'subs'}>
+                                    {tx('ซับไตเติล')}
                                 </button>
                                 {dailyMicOk() && (
                                     <button data-k="lsub-daily" onClick={() => setSubMode('daily')} aria-pressed={subMode === 'daily'}>
-                                        <ClipboardIcon /> {tx('สรุปงานวันนี้')}
+                                        {tx('สรุปงานวันนี้')}
                                     </button>
                                 )}
-                                <button data-k="lsub-reading" onClick={() => setSubMode('reading')} aria-pressed={subMode === 'reading'}>
-                                    <BookOpen /> {tx('อ่านเรื่องยาว')}
-                                </button>
-                            </div>
-                            <div className="segmented">
-                                <button data-k="lsub-numbers" onClick={() => setSubMode('numbers')} aria-pressed={subMode === 'numbers'}>
-                                    <HashIcon /> {tx('ตัวเลข-วันที่')} <span className="font-normal">{tx('(แบบฝึกหัดเสริม)')}</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div className="bg-white rounded-xl border border-gray-200 p-5 sm:p-6">
+                        </HeadModes>
+                        <div>
                             {subMode === 'listening' && <ListeningPanel awardXp={awardXp} langId={langId} />}
                             {subMode === 'shadowing' && <ShadowingPanel awardXp={awardXp} langId={langId} />}
                             {subMode === 'subs' && <SubtitlePanel awardXp={awardXp} langId={langId} srs={srs} setSrs={setSrs} />}
@@ -18618,6 +18056,7 @@
             useEffect(() => (LP_PICS ? LP_PICS.on(() => setMap(LP_PICS.read())) : undefined), []);
             return map;
         }
+        const workName = (id) => (LangCalc.sceneOf(id) || {}).en || id;
         function PicsManager({ open, onClose }) {
             const pics = usePics();
             const dlgRef = useRef(null);
@@ -18628,6 +18067,8 @@
             const [note, setNote] = useState(null);
             const [quota, setQuota] = useState(null);
             const [acting, setActing] = useState({});
+            const [zip, setZip] = useState(null);        // null | { all, fresh } — มีรูปเดิมซ้ำ รอเลือกว่าจะแทนไหม
+            const fileRef = useRef(null);
             const PC = LangCalc.pics;
             const c = PC.counts(pics);
             const nn = Math.max(1, Math.min(PC.MAX_BATCH, Math.floor(Number(n)) || 1));
@@ -18643,14 +18084,14 @@
             }, [open]);
             useEffect(() => () => { if (abortRef.current) abortRef.current.abort(); }, []);
             const close = () => { if (abortRef.current) abortRef.current.abort(); onClose(); };
-            const start = (photos) => {
+            const start = () => {
                 if (run) return;
                 const ctl = new AbortController();
                 abortRef.current = ctl;
                 setNote(null);
-                setRun({ i: 0, n: photos ? PC.nextPhotos(pics).length : PC.nextBatch(pics, nn).length });
+                setRun({ i: 0, n: PC.nextBatch(pics, nn).length });
                 LP_PICS.run({
-                    n: nn, photos: !!photos, signal: ctl.signal,
+                    n: nn, signal: ctl.signal,
                     onProgress: (p) => { setRun({ i: p.i, n: p.n }); if (typeof p.remaining === 'number') setQuota(Math.max(0, p.remaining)); },
                 }).then(r => {
                     abortRef.current = null;
@@ -18666,6 +18107,31 @@
                 });
             };
             const stop = () => { if (abortRef.current) abortRef.current.abort(); };
+            const sendZip = (items) => {
+                setZip(null);
+                if (!items.length) { setNote('ไม่มีรูปใหม่ในไฟล์นี้'); return; }
+                const ctl = new AbortController();
+                abortRef.current = ctl;
+                setRun({ i: 0, n: items.length, zip: true });
+                LP_PICS.importPics(items, { signal: ctl.signal, onProgress: (p) => setRun({ ...p, zip: true }) }).then(r => {
+                    abortRef.current = null;
+                    setRun(null);
+                    setView('ok');
+                    setNote([r.reason === 'done' ? 'นำเข้าครบ {n} รูป' : 'หยุดที่ {n} จาก {t} รูป — เลือกไฟล์เดิมอีกครั้งเพื่อทำต่อ', { n: r.made, t: r.planned }]);
+                });
+            };
+            const pickZip = (e) => {
+                const f = e.target.files[0];
+                e.target.value = '';
+                if (!f || run) return;
+                setNote(null); setZip(null);
+                LP_PICS.openZip(f).then(all => {
+                    const now = LP_PICS.read(), fresh = all.filter(x => !(now[x.id] && now[x.id].id));
+                    if (!all.length) setNote('ไม่พบรูปคำศัพท์ในไฟล์นี้');
+                    else if (fresh.length === all.length) sendZip(all);
+                    else setZip({ all, fresh });
+                }).catch(() => setNote('เปิดไฟล์ zip นี้ไม่ได้'));
+            };
             const act = (concept, fn) => {
                 setActing(a => ({ ...a, [concept]: 1 }));
                 setNote(null);
@@ -18687,12 +18153,22 @@
                                 <input type="number" inputMode="numeric" min="1" max={PC.MAX_BATCH} value={n} data-k="pics-n" className="input w-24" disabled={!!run}
                                     onChange={e => setN(e.target.value)} aria-label={tx('จำนวนภาพ')} />
                                 {!run
-                                    ? <button type="button" data-k="pics-run" className="btn primary" onClick={() => start(false)} disabled={!c.todo}>{tx('สร้างอีก {n} ภาพ', { n: nn })}</button>
+                                    ? <button type="button" data-k="pics-run" className="btn primary" onClick={start} disabled={!c.todo}>{tx('สร้างอีก {n} ภาพ', { n: nn })}</button>
                                     : <button type="button" data-k="pics-stop" className="btn" onClick={stop}>{tx('หยุด')}</button>}
-                                {!run && c.photosTodo > 0 && <button type="button" data-k="pics-run-photos" className="btn" onClick={() => start(true)}>{tx('สร้างภาพข้อสอบ TOEIC {n} ภาพ', { n: c.photosTodo })}</button>}
+                                <input ref={fileRef} type="file" accept=".zip,application/zip" hidden data-k="pics-file" onChange={pickZip} />
+                                {!run && <button type="button" data-k="pics-import" className="btn" onClick={() => fileRef.current.click()}>{tx('นำเข้ารูปจากไฟล์ zip')}</button>}
                             </div>
-                            {run && <p className="text-sm font-semibold" role="status" data-k="pics-progress"><span className="spinner mr-2" aria-hidden="true"></span>{tx('สร้างแล้ว {i}/{n} ภาพ', run)}</p>}
-                            {note && <p className="form-msg" role="status" data-k="pics-note">{txs(note)}</p>}
+                            {run && <p className="text-sm font-semibold" role="status" data-k="pics-progress"><span className="spinner mr-2" aria-hidden="true"></span>{tx(run.zip ? 'นำเข้าแล้ว {i}/{n} รูป' : 'สร้างแล้ว {i}/{n} ภาพ', run)}</p>}
+                            {zip && (
+                                <div className="callout space-y-3" role="alert" data-k="pics-conflict">
+                                    <p className="font-semibold">{tx('มีรูปเดิมอยู่แล้ว {n} รูป', { n: zip.all.length - zip.fresh.length })}</p>
+                                    <div className="flex flex-wrap gap-2">
+                                        <button type="button" data-k="pics-keep" className="btn primary" onClick={() => sendZip(zip.fresh)}>{tx('เก็บรูปเดิม')}</button>
+                                        <button type="button" data-k="pics-replace" className="btn" onClick={() => sendZip(zip.all)}>{tx('แทนด้วยรูปใหม่')}</button>
+                                    </div>
+                                </div>
+                            )}
+                            {note && <p className={Array.isArray(note) && /ครบ/.test(note[0]) ? 'text-sm font-semibold' : 'form-msg'} role="status" data-k="pics-note">{txs(note)}</p>}
                             <div className="segmented" role="group" aria-label={tx('ภาพ')}>
                                 {tab('pending', 'รอตรวจ', c.pending)}
                                 {tab('ok', 'ผ่านแล้ว', c.ok)}
@@ -18706,10 +18182,10 @@
                                                 <img src={view === 'ok' ? LP_PICS.urlOf(id) : '/api/files?id=' + id} alt="" width="96" height="96" loading="lazy"
                                                     className="w-24 h-24 object-cover rounded-md bg-gray-100 shrink-0" data-k="pic-img" />
                                                 <div className="min-w-0 grow space-y-2">
-                                                    <p className="font-semibold text-gray-900 break-words" data-i18n-skip>{PC.promptOf(concept)}</p>
+                                                    <p className="font-semibold text-gray-900 break-words" data-i18n-skip>{PC.promptOf(concept) || workName(concept)}</p>
                                                     <div className="flex flex-wrap gap-2">
                                                         {view === 'pending' && <button type="button" data-k="pic-ok" className="btn primary" disabled={busy} onClick={() => act(concept, () => LP_PICS.approve(concept, id))}>{tx('ใช้')}</button>}
-                                                        <button type="button" data-k="pic-redo" className="btn" disabled={busy} onClick={() => act(concept, () => LP_PICS.regenerate(concept, id))}>{tx('สร้างใหม่')}</button>
+                                                        {PC.promptOf(concept) && <button type="button" data-k="pic-redo" className="btn" disabled={busy} onClick={() => act(concept, () => LP_PICS.regenerate(concept, id))}>{tx('สร้างใหม่')}</button>}
                                                         <button type="button" data-k="pic-no" className="btn" disabled={busy} onClick={() => act(concept, () => LP_PICS.reject(concept, id))}>{tx(view === 'pending' ? 'ไม่ใช้' : 'เอาออก')}</button>
                                                     </div>
                                                 </div>
@@ -18762,7 +18238,7 @@
                 setTest({ items: t.items, checks: t.checks, i: 0, ans: [], cans: [], phase: 'words', res: null });
             };
             const finish = (t, cans) => {
-                const res = LV.estimate(t.ans, cans.map(ok => ({ ok })));
+                const res = LV.estimate(t.ans, cans.map(ok => ({ ok })), prep.spans);
                 if (res && res.reliable) { writeLevel(langId, res); setLevels(readLevels()); onLevel(res.lv); }
                 setTest({ ...t, cans, phase: 'result', res });
             };
@@ -18901,7 +18377,7 @@
             const picByKey = useMemo(() => { const m = {}; picItems.forEach(h => { m[h.item.key] = h.id; }); return m; }, [picItems]);
             const candidates = useMemo(() => {
                 if (!prep) return [];
-                const q = LangCalc.queue(prep, srs, { kind: pmode === 'picword' ? 'w' : kind, level, n: pmode === 'picword' ? 400 : 40 });
+                const q = LangCalc.queue(prep, srs, { kind: pmode === 'picword' ? 'w' : kind, level, n: pmode === 'picword' ? prep.words.length : 40 });
                 return pmode === 'translate' ? q.filter(it => promptOf(it)) : pmode === 'picword' ? q.filter(it => picByKey[it.key]).slice(0, 40) : q;
             }, [prep, srs, kind, level, pmode, thCache, picByKey]);
             const counts = useMemo(() => prep ? {
@@ -18910,12 +18386,12 @@
             } : { due: 0, fresh: 0 }, [prep, srs, kind, level]);
             // ภาพหายไป (เอาออก/สลับภาษา) ขณะอยู่โหมดภาพ = กลับโหมดการ์ดคำ — ปุ่มโหมดภาพซ่อนอยู่ ไม่งั้นติดอยู่โหมดที่ไม่มีทางออก
             useEffect(() => {
-                if (prep && ((pmode === 'picword' && !picItems.length) || (pmode === 'picpairs' && picItems.length < 2))) setPmode('flashcard');
+                if (prep && ((pmode === 'picword' && !picItems.length) || (pmode === 'picpairs' && picItems.length < 2) || (pmode === 'picpick' && picItems.length < 4))) setPmode('flashcard');
             }, [prep, pmode, picItems.length]);
             const item = cur || candidates[0] || null;
             const sents = useMemo(() => (item && item.kind === 'w' && prep) ? LangCalc.sentencesFor(prep, item.id, 3) : [], [item, prep]);
             const th = item ? LangCalc.thaiOf(item, thCache) : null;
-            const isGame = pmode === 'cloze' || pmode === 'scramble' || pmode === 'pairs' || pmode === 'picpairs';
+            const isGame = pmode === 'cloze' || pmode === 'scramble' || pmode === 'pairs' || pmode === 'picpairs' || pmode === 'picpick' || (pmode === 'picword' && picItems.length >= 4); // ภาพไม่ถึง 4 = การ์ดเปิดดูแบบเดิม
             const aiOn = !!(window.AiClient && AiClient.available());
             const missing = item ? LangCalc.missingThai([item].concat(sents), thCache) : [];
 
@@ -18974,13 +18450,6 @@
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
                     <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-5">
-                        <div className="flex items-center justify-between gap-3 flex-wrap">
-                            <h3 className="text-xl font-bold text-gray-900 mb-0">{tx('คำที่ใช้บ่อย — {l}', { l: langTitle(langId) })}</h3>
-                            <div className="flex items-center gap-2 flex-wrap">
-                                {LP_PICS && LP_PICS.admin() && <button type="button" data-k="pics-open" className="btn" onClick={() => setPicsOpen(true)}>{tx('ภาพคำศัพท์')}</button>}
-                                <SourceSwitch source={source} setSource={setSource} />
-                            </div>
-                        </div>
                         {LP_PICS && LP_PICS.admin() && <PicsManager open={picsOpen} onClose={() => setPicsOpen(false)} />}
 
                         {state.status === 'loading' && (
@@ -18998,20 +18467,7 @@
 
                         {prep && (
                             <>
-                                <LevelPlanCard langId={langId} prep={prep} srs={srs} thCache={thCache} onLevel={(lv) => { levelTouched.current = false; setLevelRaw(lv); }} />
-                                <div className="flex flex-wrap items-center gap-3">
-                                    {!isGame && pmode !== 'picword' && <div className="segmented" role="group" aria-label={tx('ชนิด')}>
-                                        <button type="button" data-k="kind-w" onClick={() => setKind('w')} aria-pressed={kind === 'w'}>{tx('คำ')}</button>
-                                        <button type="button" data-k="kind-s" onClick={() => setKind('s')} aria-pressed={kind === 's'}>{tx('ประโยค')}</button>
-                                    </div>}
-                                    <select data-k="packLevel" value={level} onChange={e => setLevel(+e.target.value)} aria-label={tx('ระดับ')} className="select w-auto">
-                                        {LEVELS.map(l => (
-                                            <option key={l} value={l}>{l ? tx('ระดับ {n} · {c} คำ', { n: LangCalc.LEVEL_NAMES[l], c: prep.levels[l] }) : tx('ทุกระดับ')}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="flex items-center justify-between gap-2 flex-wrap">
-                                    <div className="segmented flex-wrap" role="group" aria-label={tx('โหมด')}>
+                                <HeadModes name={PMODE_NAMES[pmode]}>
                                         <button type="button" data-k="pmode-flashcard" onClick={() => setPmode('flashcard')} aria-pressed={pmode === 'flashcard'}>{tx('การ์ดคำ')}</button>
                                         <button type="button" data-k="pmode-translate" onClick={() => setPmode('translate')} aria-pressed={pmode === 'translate'}>{tx('พิมพ์คำแปล')}</button>
                                         <button type="button" data-k="pmode-dictation" onClick={() => setPmode('dictation')} aria-pressed={pmode === 'dictation'}>{tx('ฟังแล้วพิมพ์')}</button>
@@ -19019,27 +18475,28 @@
                                         <button type="button" data-k="pmode-scramble" onClick={() => setPmode('scramble')} aria-pressed={pmode === 'scramble'}>{tx('เรียงประโยค')}</button>
                                         <button type="button" data-k="pmode-pairs" onClick={() => setPmode('pairs')} aria-pressed={pmode === 'pairs'}>{tx('จับคู่')}</button>
                                         {picItems.length > 0 && <button type="button" data-k="pmode-picword" onClick={() => setPmode('picword')} aria-pressed={pmode === 'picword'}>{tx('ภาพ → คำ')}</button>}
+                                        {picItems.length > 3 && <button type="button" data-k="pmode-picpick" onClick={() => setPmode('picpick')} aria-pressed={pmode === 'picpick'}>{tx('คำ → ภาพ')}</button>}
                                         {picItems.length > 1 && <button type="button" data-k="pmode-picpairs" onClick={() => setPmode('picpairs')} aria-pressed={pmode === 'picpairs'}>{tx('จับคู่ภาพ')}</button>}
-                                    </div>
-                                    <span className="text-sm font-semibold text-gray-500" aria-live="polite">{tx('ถึงกำหนดทวน {d} · ใหม่ {n}', { d: counts.due, n: counts.fresh })}</span>
-                                </div>
+                                </HeadModes>
 
                                 {isGame ? (
                                     <PackGame game={pmode} prep={prep} srs={srs} setSrs={setSrs} setXp={setXp} level={level} thCache={thCache} langId={langId} lang={lang} pics={pics} />
                                 ) : !item ? (
                                     <div className="card empty" data-k="packDone">{tx('ไม่มีการ์ดใหม่หรือการ์ดที่ถึงกำหนดในระดับนี้')}</div>
                                 ) : (
-                                    <div className="card p-5 sm:p-6 space-y-4" data-k="packCard">
+                                    <div className="lp-stage" data-k="packCard">
                                         {(pmode === 'flashcard' || pmode === 'picword') ? (
                                             <>
                                                 {pmode === 'picword' && picByKey[item.key] && <img data-k="packPic" src={LP_PICS.urlOf(picByKey[item.key])} alt="" width="160" height="160" className="mx-auto h-40 w-40 object-contain rounded-lg" />}
                                                 {(pmode === 'flashcard' || flipped) && (
-                                                    <div className="flex items-start justify-between gap-3">
+                                                    <div className={flipped ? 'lp-top' : 'lp-mid'}>
                                                         <div className="min-w-0">
-                                                            <p className="text-2xl font-bold text-gray-900 break-words" data-k="packWord" data-i18n-skip lang={lang.code}>{item.t}</p>
-                                                            {item.ipa && <p className="text-sm text-gray-500" data-k="packIpa" data-i18n-skip>{LangCalc.ipaText(item.ipa)}</p>}
+                                                            <p className={`lp-word${flipped ? ' small' : ''}`} data-k="packWord" data-i18n-skip lang={lang.code}>{item.t}</p>
+                                                            {item.ipa && <p className="lp-read" data-k="packIpa" data-i18n-skip>{LangCalc.ipaText(item.ipa)}</p>}
+                                                            {flipped && (item.of || item.forms) && <p className="lp-read" data-k="packForms" data-i18n-skip lang={lang.code}>{item.of || item.forms.slice(0, 4).join(' · ')}</p>}
+                                                            {!flipped && prep.spans && item.lv >= 3 && sents[0] && <p className="lp-ask sm mt-4" data-k="packHint" data-i18n-skip lang={lang.code}>{sents[0].t}</p>}
                                                         </div>
-                                                        <button type="button" onClick={() => speak(item.t, lang.code)} className="btn icon shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
+                                                        <span className="lp-says"><button type="button" onClick={() => speak(item.t, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button><SaySlow text={item.t} code={lang.code} /></span>
                                                     </div>
                                                 )}
                                                 {!flipped && <button type="button" data-k="packFlip" onClick={flip} className="btn primary lg w-full">{tx(pmode === 'picword' ? 'ดูคำ' : 'ดูคำแปล')}</button>}
@@ -19047,9 +18504,9 @@
                                         ) : (
                                             <>
                                                 {pmode === 'translate' ? (
-                                                    <p className="text-2xl font-bold text-gray-900" data-k="packPrompt" data-i18n-skip>{promptOf(item)}</p>
+                                                    <div className="lp-mid"><p className="lp-ask" data-k="packPrompt" data-i18n-skip>{promptOf(item)}</p></div>
                                                 ) : (
-                                                    <button type="button" data-k="packListen" onClick={() => speak(item.t, lang.code)} className="btn"><Volume2 /> {tx('กดฟังเสียง (ฟังซ้ำได้)')}</button>
+                                                    <div className="lp-mid"><span className="lp-says"><button type="button" data-k="packListen" onClick={() => speak(item.t, lang.code)} className="btn icon lp-hear" aria-label={tx('กดฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button><SaySlow text={item.t} code={lang.code} /></span></div>
                                                 )}
                                                 <input data-k="packAnswer" ref={inputRef} type="text" value={typed} onChange={e => setTyped(e.target.value)}
                                                     onKeyDown={e => e.key === 'Enter' && !result && check()} disabled={result !== null}
@@ -19070,8 +18527,8 @@
                                         )}
 
                                         {(flipped || result) && (
-                                            <div className="space-y-3 border-t border-gray-200 pt-4">
-                                                {pmode !== 'translate' && <p className="text-lg font-semibold text-gray-800" data-k="packThai">
+                                            <div className="space-y-3">
+                                                {pmode !== 'translate' && <p className="lp-ask" data-k="packThai">
                                                     {th.text ? <span data-i18n-skip>{th.text}</span> : <span className="text-gray-500">—</span>}
                                                     {th.src === 'ai' && <span className="badge ml-2" data-k="aiBadge">{tx('แปลโดย AI')}</span>}
                                                 </p>}
@@ -19084,7 +18541,7 @@
                                                                     <div className="meta">{thaiLine(s, 'packSentThai')}</div>
                                                                 </div>
                                                                 <div className="end">
-                                                                    <button type="button" onClick={() => speak(s.t, lang.code)} className="btn ghost icon sm" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
+                                                                    <button type="button" onClick={() => speak(s.t, lang.code)} className="btn ghost icon sm" aria-label={tx('ฟังเสียง')}><Volume2 /></button><SaySlow text={s.t} code={lang.code} cls="ghost sm shrink-0" />
                                                                 </div>
                                                             </li>
                                                         ))}
@@ -19108,6 +18565,27 @@
                                 )}
                             </>
                         )}
+                        <div className="pt-4">
+                            <SourceSwitch source={source} setSource={setSource} />
+                            <details className="lp-fold" data-k="packMore">
+                                <summary><span>{tx('แผนและระดับ')}</span>{prep && <small aria-live="polite">{tx('ถึงกำหนดทวน {d} · ใหม่ {n}', { d: counts.due, n: counts.fresh })}</small>}</summary>
+                                {prep && <div className="space-y-5">
+                                <LevelPlanCard langId={langId} prep={prep} srs={srs} thCache={thCache} onLevel={(lv) => { levelTouched.current = false; setLevelRaw(lv); }} />
+                                <div className="flex flex-wrap items-center gap-3">
+                                    {!isGame && pmode !== 'picword' && <div className="segmented" role="group" aria-label={tx('ชนิด')}>
+                                        <button type="button" data-k="kind-w" onClick={() => setKind('w')} aria-pressed={kind === 'w'}>{tx('คำ')}</button>
+                                        <button type="button" data-k="kind-s" onClick={() => setKind('s')} aria-pressed={kind === 's'}>{tx('ประโยค')}</button>
+                                    </div>}
+                                    <select data-k="packLevel" value={level} onChange={e => setLevel(+e.target.value)} aria-label={tx('ระดับ')} className="select w-auto">
+                                        {LEVELS.map(l => (
+                                            <option key={l} value={l}>{l ? tx('ระดับ {n} · {c} คำ', { n: LangCalc.LEVEL_NAMES[l], c: prep.levels[l] }) : tx('ทุกระดับ')}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                                </div>}
+                                {LP_PICS && LP_PICS.admin() && <button type="button" data-k="pics-open" className="btn" onClick={() => setPicsOpen(true)}>{tx('ภาพคำศัพท์')}</button>}
+                            </details>
+                        </div>
                     </div>
                 </div>
             );
@@ -19123,8 +18601,10 @@
             const [sel, setSel] = useState(null);       // จับคู่: { side, id }
             const [done, setDone] = useState({});       // จับคู่: id ที่จับถูกแล้ว
             const [bad, setBad] = useState(false);
+            const [broken, setBroken] = useState(false); // เลือก 1 ใน 4: ภาพโหลดไม่ได้ = ข้ามข้อ ไม่ให้คะแนน
             const srsRef = useRef(srs); srsRef.current = srs;
             const picsRef = useRef(pics); picsRef.current = pics;
+            const isPicQuiz = game === 'picword' || game === 'picpick';
             const rated = useRef({});
             const nextRef = useRef(null);
             useEffect(() => { lucide.createIcons(); });
@@ -19138,11 +18618,17 @@
             useEffect(() => {
                 const seed = Math.floor(Math.random() * 1e9);
                 rated.current = {};
-                setPicked(null); setAns([]); setRes(null); setSel(null); setDone({}); setBad(false);
+                setPicked(null); setAns([]); setRes(null); setSel(null); setDone({}); setBad(false); setBroken(false);
                 const base = { mode: game, level, thCache };
                 if (game === 'picpairs') {   // L9: จับคู่คำ ↔ ภาพ (เฉพาะคำที่มีภาพที่ผ่านแล้ว) — ผลเขียนลงการ์ด ::w:: เดิมแบบเดียวกับจับคู่
                     const p = LangCalc.pics.picPairs(prep, srsRef.current, picsRef.current, { level, seed, n: 5 });
                     setQ(p ? { game, p, items: p.items } : { game, empty: true });
+                    return;
+                }
+                if (isPicQuiz) {
+                    const g = LangCalc.pics.picQuiz(prep, srsRef.current, picsRef.current, { level, seed });
+                    setQ(g ? { game, item: g.item, g } : { game, empty: true });
+                    if (g && game === 'picpick') speak(g.item.t, lang.code);
                     return;
                 }
                 if (game === 'pairs') {
@@ -19166,19 +18652,20 @@
                     const el = document.activeElement;
                     if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
                     if (!q || q.empty || q.game !== game) return;
-                    if (game === 'cloze' && picked === null && /^[1-9]$/.test(e.key) && +e.key <= q.g.options.length) { e.preventDefault(); chooseCloze(+e.key - 1); }
+                    if ((game === 'cloze' || (isPicQuiz && !broken)) && picked === null && /^[1-9]$/.test(e.key) && +e.key <= q.g.options.length) { e.preventDefault(); choose(+e.key - 1); }
                     else if (game === 'scramble' && !res && e.key === 'Backspace' && ans.length) { e.preventDefault(); setAns(a => a.slice(0, -1)); }
                 };
                 window.addEventListener('keydown', onKey);
                 return () => window.removeEventListener('keydown', onKey);
             });
 
-            const chooseCloze = (i) => {
+            const choose = (i) => {
                 if (picked !== null || !q) return;
                 const ok = i === q.g.correct;
                 setPicked(i);
                 rate(q.item, ok ? 3 : 1);
                 if (ok) setXp(x => x + 2);
+                if (isPicQuiz) speak(q.item.t, lang.code);
             };
             const checkScramble = () => {
                 const r = LangCalc.checkOrder(q.g, ans);
@@ -19207,18 +18694,62 @@
             if (q.empty) return <div className="card empty" data-k="gameEmpty">{tx('ไม่มีคำที่เล่นเกมนี้ได้ในระดับนี้')}</div>;
             const btn = 'btn lg !h-auto !min-h-11 whitespace-normal break-words';
 
+            // ภาพ → คำ / คำ → ภาพ: ตอบแล้วเหลือแค่ตัวที่เลือกกับตัวที่ถูก (มีคำแปล) ปุ่มเดียวคือข้อต่อไป
+            if (isPicQuiz) {
+                const { g, item } = q;
+                const answered = picked !== null, ok = picked === g.correct;
+                const img = (src, size) => <img src={src} alt="" width={size} height={size} draggable="false" onError={() => setBroken(true)} />;
+                const say = <span className="lp-says"><button type="button" data-k="quizSay" onClick={() => speak(item.t, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button><SaySlow text={item.t} code={lang.code} /></span>;
+                const shown = g.options.map((o, i) => i).filter(i => !answered || i === picked || i === g.correct);
+                return (
+                    <div className="lp-stage" data-k="gameCard">
+                        {broken && !answered ? <div className="lp-mid"><p className="callout" role="alert" data-k="quizBroken">{tx('โหลดภาพไม่ได้')}</p></div> : (
+                            <div className="lp-mid">
+                                {game === 'picword' && !answered && <h3 className="lp-ask sm">{tx('นี่คืออะไร')}</h3>}
+                                {game === 'picword' && <div className={`lp-pic${answered ? ' small' : ''}`} data-k="quizPic">{img(g.options[g.correct].pic, 512)}</div>}
+                                {(game === 'picpick' || answered) && (
+                                    <div className="flex items-center gap-3">
+                                        <p className="lp-word small" data-k="quizWord" data-i18n-skip lang={lang.code}>{item.t}</p>
+                                        {say}
+                                    </div>
+                                )}
+                                {(game === 'picpick' || answered) && item.ipa && <p className="lp-read" data-i18n-skip>{LangCalc.ipaText(item.ipa)}</p>}
+                                {answered && <p className="lp-ask sm" data-k="quizThai" data-i18n-skip>{g.options[g.correct].th}</p>}
+                                {answered && <p className="sr-only" role="status" data-k="gameResult" data-r={ok ? 'correct' : 'wrong'}>{ok ? tx('ถูกต้อง') : tx('ยังไม่ถูก')}</p>}
+                            </div>
+                        )}
+                        {!(broken && !answered) && (
+                            <div className={`lp-four${shown.length === 1 ? ' one' : ''}`} role="group" aria-label={tx('ตัวเลือก')}>
+                                {shown.map(i => {
+                                    const o = g.options[i], cls = !answered ? '' : i === g.correct ? 'bg-green-50 text-ok-ink' : 'bg-red-50 text-err-ink';
+                                    return (
+                                        <button key={i} type="button" data-k="quizOpt" data-i={i} aria-disabled={answered} onClick={() => choose(i)}
+                                            aria-label={game === 'picpick' && !answered ? tx('ภาพที่ {n}', { n: i + 1 }) : undefined}
+                                            className={`btn item ${game === 'picpick' ? 'pic ' : ''}${cls}`}>
+                                            {game === 'picpick' ? <span className="lp-pic">{img(o.pic, 256)}</span> : <span data-i18n-skip lang={lang.code}>{o.item.t}</span>}
+                                            {answered && !ok && <small data-i18n-skip>{o.th}</small>}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+                        {(answered || broken) && <button type="button" ref={nextRef} data-k="gameNext" onClick={next} className="btn primary lg w-full">{tx('ข้อต่อไป')}</button>}
+                    </div>
+                );
+            }
+
             if (game === 'cloze') {
                 const { g, item } = q;
                 const answered = picked !== null, ok = answered && picked === g.correct;
                 return (
-                    <div className="card p-5 sm:p-6 space-y-4" data-k="gameCard">
-                        <p className="text-xl font-semibold text-gray-900 break-words" data-k="clozeSentence" data-i18n-skip lang={lang.code}>
+                    <div className="lp-stage" data-k="gameCard">
+                        <p className="lp-ask" data-k="clozeSentence" data-i18n-skip lang={lang.code}>
                             {g.before}<span data-k="clozeBlank" className={answered ? (ok ? 'text-emerald-600' : 'text-red-600') : 'px-2 border-b-2 border-gray-400'} aria-label={tx('คำที่หายไป')}>{answered ? g.answer : '＿＿＿'}</span>{g.after}
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label={tx('ตัวเลือก')}>
                             {g.options.map((o, i) => (
                                 <button key={i} type="button" data-k="clozeOpt" data-i={i} disabled={answered && i !== picked && i !== g.correct}
-                                    onClick={() => chooseCloze(i)}
+                                    onClick={() => choose(i)}
                                     className={`${btn} justify-start ${answered && i === g.correct ? 'primary' : answered && i === picked ? 'danger' : ''}`}>
                                     <span className="opacity-60 mr-2">{i + 1}</span><span data-i18n-skip lang={lang.code}>{o}</span>
                                 </button>
@@ -19248,8 +18779,8 @@
                         className="btn lg !h-auto !min-h-11 whitespace-normal break-words" data-i18n-skip lang={lang.code}>{texts[id]}</button>
                 );
                 return (
-                    <div className="card p-5 sm:p-6 space-y-4" data-k="gameCard">
-                        {LangCalc.thaiOf(g.sent, thCache).text && <p className="text-lg font-semibold text-gray-800" data-k="scrMeaning" data-i18n-skip>{LangCalc.thaiOf(g.sent, thCache).text}</p>}
+                    <div className="lp-stage" data-k="gameCard">
+                        {LangCalc.thaiOf(g.sent, thCache).text && <p className="lp-ask" data-k="scrMeaning" data-i18n-skip>{LangCalc.thaiOf(g.sent, thCache).text}</p>}
                         <div className="flex flex-wrap gap-2 min-h-12 p-2 rounded-lg border border-dashed border-gray-300" data-k="scrAns" role="group" aria-label={tx('คำตอบของคุณ')}>
                             {ans.map(id => piece(id, 'a'))}
                         </div>
@@ -19277,7 +18808,7 @@
             const { p } = q;
             const all = p.left.every(l => done[l.id]);
             return (
-                <div className="card p-5 sm:p-6 space-y-4" data-k="gameCard">
+                <div className="lp-stage" data-k="gameCard">
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-3" role="group" aria-label={tx('คำ')}>
                             {p.left.map(l => (
@@ -19324,6 +18855,9 @@
 
         function TtsFallbackToast() {
             const [msg, setMsg] = useState(null);
+            const box = useRef(null);
+            // popover = อยู่เหนือการ์ดคำเต็มจอ (<dialog> modal) ด้วย · เบราว์เซอร์ที่ไม่มี popover ยังเห็นเป็นกล่อง fixed ธรรมดา
+            useEffect(() => { try { if (msg) box.current.showPopover(); } catch (e) {} }, [!!msg]);
             useEffect(() => {
                 const fn = () => {
                     setMsg('เบราว์เซอร์/อุปกรณ์นี้ไม่มีเสียงอ่านสำหรับภาษานี้ติดตั้งไว้ (ข้อจำกัดของอุปกรณ์ ไม่ใช่เว็บพัง) ลองเปิดด้วย Chrome บนคอมพิวเตอร์ หรือเพิ่มเสียงอ่านในตั้งค่าระบบดูครับ');
@@ -19347,9 +18881,141 @@
             }, [msg]);
             if (!msg) return null;
             return (
-                <div className="toast-region" role="status" aria-live="polite">
+                <div ref={box} popover="manual" className="toast-region lp-toast" role="status" aria-live="polite">
                     <div className="toast" data-k="ttsToast">{txs(msg)}</div>
                 </div>
+            );
+        }
+
+        // ── สายรถไฟ + การ์ดคำเต็มจอ (ROADMAP 49j) — ตรรกะใน LangCalc.rail · สีต่อภาษา = data-line → --lp-* ใน theme.css
+        const Spr = ({ i }) => <svg className="ome-icon" aria-hidden="true"><use href={`icons.svg#i-${i}`} /></svg>;
+        // ห้ามใส่ ! ติดหน้าตัวแปรชื่อ tabs/card/btn: Tailwind อ่านเป็นคลาส !important แล้วสร้างกฎที่ลบสไตล์ปุ่มทั้งหน้า
+        const stationTitle = (st) => st.parts > 1 ? `${st.name}${/\d$/.test(st.name) ? ' · ' : ' '}${st.part}` : st.name;
+
+        function RailStudy({ langId, station, items, srs, setSrs, setXp, onNext, onClose }) {
+            const code = LANGS[langId].code;
+            const dlg = useRef(null);
+            const [queue, setQueue] = useState(items);
+            const [i, setI] = useState(0);
+            const [open, setOpen] = useState(false);
+            const picMap = usePics();
+            const item = queue[i];
+            useEffect(() => { if (!dlg.current.open) dlg.current.showModal(); }, []);
+            useEffect(() => { if (item) speak(item.word, code); }, [i]);
+            useEffect(() => { if (item) dlg.current.focus(); }, [i, open]); // ปุ่มเดิมถูกถอดออก โฟกัสหลุดจากกล่อง คีย์ลัดจะไม่ทำงาน
+            const rate = (rating) => {
+                setSrs(s => ({ ...s, [item.key]: fsrsSchedule(s[item.key] || {}, rating) }));
+                if (rating >= 3) setXp(x => x + 10);
+                if (rating === 1) setQueue(q => q.concat(item)); // ลืม = เจออีกครั้งท้ายรอบ
+                setOpen(false);
+                setI(n => n + 1);
+            };
+            const onKey = (e) => {
+                if (!item || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+                if (!open && e.key === ' ' && e.target === dlg.current) { e.preventDefault(); setOpen(true); }
+                else if (open && /^[1-4]$/.test(e.key)) { e.preventDefault(); rate(+e.key); }
+            };
+            const x = (item && item.extra) || {};
+            const reading = x.pinyin || x.reading;
+            const pic = item && LP_PICS && LP_PICS.enabled() && langId === 'lang-en'
+                ? LangCalc.pics.withPics([{ kind: 'w', t: item.word }], picMap, langId)[0] : null;
+            const passed = station && station.items.every(it => srs[it.key]);
+            const now = Date.now();
+            return (
+                <dialog ref={dlg} tabIndex={-1} className="lp-study" data-line={LangCalc.rail.line(langId)} data-k="railStudy" aria-label={tx('เส้นทาง')} onKeyDown={onKey} onClose={onClose}>
+                    <div className="lp-bar">
+                        <button type="button" className="btn ghost icon" data-k="railClose" onClick={() => dlg.current.close()} aria-label={tx('ปิด')}><Spr i="x" /></button>
+                        <div className="lp-track" role="progressbar" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={i} aria-label={tx('{i} จาก {n} คำ', { i, n: queue.length })}><i style={{ width: `${i / queue.length * 100}%` }}></i></div>
+                        <span className="lp-count">{Math.min(i + 1, queue.length)}/{queue.length}</span>
+                    </div>
+                    {!item ? (
+                        <>
+                            <div className="lp-mid">
+                                <div className="lp-stamp" data-k="railDone"><Spr i="check" /><b data-i18n-skip={passed ? true : undefined}>{passed ? stationTitle(station) : tx('จบรอบนี้แล้ว')}</b><span>{tx('{n} คำ', { n: items.length })}</span></div>
+                                {passed && <h2>{tx('ถึงสถานีแล้ว')}</h2>}
+                            </div>
+                            <div className="lp-foot">
+                                {onNext ? <button type="button" className="btn lg lp-main" data-k="railNext" onClick={onNext} autoFocus>{tx('สถานีถัดไป')}</button> : null}
+                                <button type="button" className={onNext ? 'btn ghost lg' : 'btn lg lp-main'} data-k="railBack" onClick={() => dlg.current.close()}>{tx('กลับเส้นทาง')}</button>
+                            </div>
+                        </>
+                    ) : !open ? (
+                        <>
+                            <div className="lp-mid">
+                                <p className={`lp-word${item.word.length > 14 ? ' long' : ''}`} data-k="railWord" data-i18n-skip lang={code}>{item.word}</p>
+                                <span className="lp-says"><button type="button" className="btn icon lp-say" onClick={() => speak(item.word, code)} aria-label={tx('ฟังเสียง')}><Spr i="volume-2" /></button><SaySlow text={item.word} code={code} /></span>
+                            </div>
+                            <div className="lp-foot"><button type="button" className="btn lg lp-main" data-k="railShow" onClick={() => setOpen(true)}>{tx('ดูคำแปล')}</button></div>
+                        </>
+                    ) : (
+                        <>
+                            <div className="lp-top">
+                                <p className="lp-word small" data-i18n-skip lang={code}>{item.word}</p>
+                                <span className="lp-says"><button type="button" className="btn icon lp-say" onClick={() => speak(item.word, code)} aria-label={tx('ฟังเสียง')}><Spr i="volume-2" /></button><SaySlow text={item.word} code={code} /></span>
+                            </div>
+                            <div className="lp-mid">
+                                {pic && <img src={LP_PICS.urlOf(pic.id)} alt="" width="180" height="180" />}
+                                <h2 className="lp-thai" data-k="railThai" data-i18n-skip>{item.thai}</h2>
+                                {reading && <p className="lp-read" data-i18n-skip lang={code}>{reading}</p>}
+                            </div>
+                            <div className="lp-foot lp-rate">
+                                {['ลืม', 'ยาก', 'จำได้', 'ง่าย'].map((t, n) => (
+                                    <button key={t} type="button" className="btn lp-grade" data-k={'railRate' + (n + 1)} onClick={() => rate(n + 1)}>
+                                        <span>{tx(t)}</span><small>{tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, now)))}</small>
+                                    </button>
+                                ))}
+                            </div>
+                        </>
+                    )}
+                </dialog>
+            );
+        }
+
+        function RailHome({ langId, tabs, onLang, srs, setSrs, setXp }) {
+            const R = LangCalc.rail;
+            const list = useMemo(() => R.stations(wordPool(langId)), [langId]);
+            const st = R.status(list, srs, Date.now());
+            const [all, setAll] = useState(false);
+            const [run, setRun] = useState(null); // { station, items, n }
+            useEffect(() => { setAll(false); }, [langId]);
+            const start = (station, items) => setRun(r => ({ station, items, n: (r ? r.n : 0) + 1 }));
+            const cur = st.cur < 0 ? null : list[st.cur];
+            const today = st.due.concat(st.fresh);
+            const go = () => start(cur, today);
+            const at = st.cur < 0 ? list.length : st.cur;
+            const from = all ? 0 : Math.max(0, at - 2), to = all ? list.length : at + 4;
+            const row = (s, k) => (
+                <li key={s.id}>
+                    <button type="button" className={`lp-stop${st.done[k] ? ' done' : ''}`} data-k="railStop" onClick={() => start(s, R.pick(s, srs, Date.now()))}>
+                        <span className="dot" aria-hidden="true"></span>
+                        <span className="nm" data-i18n-skip>{stationTitle(s)}</span>
+                        <span className="wd" data-i18n-skip lang={LANGS[langId].code}>{s.items.slice(0, 3).map(it => it.word).join(' · ')}</span>
+                        {st.done[k] && <span className="sr-only">{tx('ผ่านสถานีนี้แล้ว')}</span>}
+                    </button>
+                </li>
+            );
+            const rows = (a, b) => list.slice(a, b).map((s, k) => row(s, a + k));
+            return (
+                <section className="lp-rail" data-k="rail" data-lang={langId} data-line={R.line(langId)}>
+                    <div className="lp-langs">
+                        {tabs.map(id => <button key={id} type="button" data-k="railLang" data-lang={id} aria-pressed={id === langId} onClick={() => onLang(id)}>{langTitle(id)}</button>)}
+                        <select className="select" data-k="railMore" aria-label={tx('ภาษาอื่น')} value="" onChange={e => onLang(e.target.value)}>
+                            <option value="" disabled>{tx('ภาษาอื่น')}</option>
+                            {LANG_IDS.filter(id => tabs.indexOf(id) < 0).map(id => <option key={id} value={id}>{langTitle(id)}</option>)}
+                        </select>
+                    </div>
+                    <ol>{rows(from, Math.min(at, to))}</ol>
+                    <div className="lp-now" data-k="railNow">
+                        <p>{cur ? tx('สถานี {i}/{n}', { i: st.cur + 1, n: list.length }) : tx('ผ่านครบทุกสถานีแล้ว')}</p>
+                        {cur && <h2 data-i18n-skip>{stationTitle(cur)}</h2>}
+                        <p data-k="railCount">{tx('ทวน {d} · ใหม่ {n}', { d: st.due.length, n: st.fresh.length })}</p>
+                        {today.length > 0 && <button type="button" className="btn primary lg lp-go" data-k="railGo" onClick={go}>{tx('เรียนต่อ')}</button>}
+                    </div>
+                    <ol>{rows(at + 1, to)}</ol>
+                    {!all && (from > 0 || to < list.length) && <button type="button" className="btn ghost lp-all" data-k="railAll" onClick={() => setAll(true)}>{tx('ทุกสถานี ({n})', { n: list.length })}</button>}
+                    {run && <RailStudy key={run.n} langId={langId} {...run} srs={srs} setSrs={setSrs} setXp={setXp}
+                        onNext={cur && cur !== run.station ? go : null} onClose={() => setRun(null)} />}
+                </section>
             );
         }
 
@@ -19379,21 +19045,8 @@
             const [writing, setWriting] = useState(loadWriting());
             // จำนวนคำ/ตัวอักษรที่ถึงเวลาทวนแล้วต่อภาษา (ใช้ทำ badge แจ้งเตือนบนปุ่ม "ฝึกเขียน" —
             // ทั้งที่แถบข้างรายภาษาและแท็บรวมด้านบน) — คำนวณจาก srs เท่านั้น ไม่ต้องคิดใหม่ทุก re-render
-            const dueCounts = useMemo(() => {
-                const m = {};
-                LANG_IDS.forEach(id => { m[id] = dueVocab(id, srs).length; });
-                return m;
-            }, [srs]);
-            const totalDue = useMemo(() => Object.values(dueCounts).reduce((a, b) => a + b, 0), [dueCounts]);
             const [uiLang, setUiLang] = useState(OME_I18N.lang());
             useEffect(() => OME_LANG.onChange(l => setUiLang(l)), []);
-            const [mobileNavOpen, setMobileNavOpen] = useState(false);
-            const [langFilter, setLangFilter] = useState(''); // ช่องค้นหาภาษาที่แถบข้าง (14 ภาษาเริ่มยาว)
-            const filteredLangIds = useMemo(() => {
-                const q = langFilter.trim().toLowerCase();
-                if (!q) return LANG_IDS;
-                return LANG_IDS.filter(id => LANGS[id].title.toLowerCase().includes(q));
-            }, [langFilter]);
             const [noteMode, setNoteMode] = useState('type'); // 'type' | 'write' — โน้ตของฉัน: พิมพ์/เขียนด้วยมือ
             const [noteOcrStatus, setNoteOcrStatus] = useState('');
             const [noteCanvasEl, setNoteCanvasEl] = useState(null);
@@ -19432,8 +19085,8 @@
             const updateNoteDrawing = (drawing) => setNotes(n => ({ ...n, [langId]: { ...(n[langId] || {}), drawing, updatedAt: Date.now() } }));
             const runNoteOcr = () => {
                 if (!noteCanvasEl) return;
-                if (!window.Tesseract) { setNoteOcrStatus('❌ โหลด Tesseract.js ไม่สำเร็จ ลองรีเฟรชหน้าใหม่'); return; }
-                setNoteOcrStatus('⏳ กำลังอ่านลายมือ...');
+                if (!window.Tesseract) { setNoteOcrStatus('โหลด Tesseract.js ไม่สำเร็จ ลองรีเฟรชหน้าใหม่'); return; }
+                setNoteOcrStatus('กำลังอ่านลายมือ...');
                 (window.TanotFileReader
                   ? window.TanotFileReader.recognizeText(window.TanotFileReader.preprocessForOcr(noteCanvasEl), { psm: window.TanotFileReader.PSM_SINGLE_LINE })
                   : window.Tesseract.recognize(noteCanvasEl, 'eng+tha').then(r => (r.data.text || '').trim())
@@ -19442,9 +19095,9 @@
                     if (t) {
                         const prevText = (notes[langId] && notes[langId].text) || '';
                         updateNote((prevText ? prevText + '\n' : '') + t);
-                        setNoteOcrStatus('✅ แปลงเป็นข้อความเพิ่มต่อท้ายโน้ตแล้ว — ตรวจทานอีกครั้งในโหมด "พิมพ์"');
-                    } else setNoteOcrStatus('⚠️ อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่');
-                }).catch(e => setNoteOcrStatus(['❌ แปลงไม่สำเร็จ: {m}', { m: e && e.message ? e.message : String(e) }]));
+                        setNoteOcrStatus('แปลงเป็นข้อความเพิ่มต่อท้ายโน้ตแล้ว — ตรวจทานอีกครั้งในโหมด "พิมพ์"');
+                    } else setNoteOcrStatus('อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่');
+                }).catch(e => setNoteOcrStatus(['แปลงไม่สำเร็จ: {m}', { m: e && e.message ? e.message : String(e) }]));
             };
 
 
@@ -19459,11 +19112,6 @@
                 return l.length > 0 && l.every((_, i) => arr[i]);
             };
 
-            const allCategoryKeys = useMemo(() => LANG_IDS.flatMap(id =>
-                Object.keys(LANGS[id].phrases).map(cat => ({ id, cat, title: LANGS[id].title }))), []);
-            const totalCategories = allCategoryKeys.length;
-            const doneCategories = allCategoryKeys.filter(c => isCategoryDone(c.id, c.cat)).length;
-            const todoCategories = allCategoryKeys.filter(c => !isCategoryDone(c.id, c.cat));
             const [lastTick, setLastTick] = useState(0);
             useEffect(() => (window.TanotData && TanotData.onChange
                 ? TanotData.onChange(keys => { if (!keys.length || keys.includes(LAST_KEY)) setLastTick(n => n + 1); }) : undefined), []);
@@ -19471,8 +19119,21 @@
                 if (view !== 'stream') return null;
                 const rows = LangCalc.resume.overview(LANGS, { last: readLast(), progress, srs, wrong, notes, writing });
                 const started = rows.filter(o => o.started);
-                return { cont: started[0], started: started.slice(1), rest: rows.filter(o => !o.started), due: window.LearnCore ? LearnCore.dueCounts([]).lang : 0 };
+                return { cont: started[0], started: started.slice(1), due: window.LearnCore ? LearnCore.dueCounts([]).lang : 0 };
             }, [view, lastTick, progress, srs, wrong, notes, writing]);
+
+            // แท็บภาษาบนเส้นทาง: ที่เรียนล่าสุดก่อน เติมด้วย อังกฤษ/จีน/ญี่ปุ่น ให้ครบ 3 · ลำดับคงที่ตลอดที่เปิดหน้า
+            const [railTabs, setRailTabs] = useState(() => {
+                const known = home ? [home.cont].concat(home.started).filter(Boolean).map(o => o.id) : [];
+                return [...new Set([langId, ...known, 'lang-en', 'lang-cn', 'lang-jp'])].slice(0, 3);
+            });
+            const railLang = (id) => {
+                setLangId(id);
+                setCategory(Object.keys(LANGS[id].phrases)[0]);
+                setIndex(0);
+                resetQuestion();
+                setRailTabs(t => t.includes(id) ? t : [t[0], t[1], id]);
+            };
 
             const resetQuestion = () => { setTyped(''); setResult(null); setFlashFlipped(false); };
 
@@ -19482,7 +19143,6 @@
                 setIndex(idx || 0);
                 resetQuestion();
                 setView('practice');
-                setMobileNavOpen(false);
             };
 
             const selectLang = (id) => {
@@ -19491,13 +19151,11 @@
                 setIndex(0);
                 resetQuestion();
                 setView('practice');
-                setMobileNavOpen(false);
             };
 
             const goWriting = (id) => {
                 setLangId(id);
                 setView('writing');
-                setMobileNavOpen(false);
             };
 
             // ปุ่ม "ข้อสอบ" รองรับ 14 ภาษาแล้ว (จีนกลาง→HSK/BCT, อังกฤษ→IELTS/TOEIC, ญี่ปุ่น→JLPT,
@@ -19546,7 +19204,6 @@
                     setLangId('lang-cn');
                     setView('hsk');
                 }
-                setMobileNavOpen(false);
             };
 
             // โหมดฟัง-พูด รองรับจีนกลาง+อังกฤษ+ญี่ปุ่น+เกาหลี+จีนกวางตุ้งแล้ว — ถ้าอยู่ภาษาอื่นอยู่
@@ -19554,13 +19211,14 @@
             const goListen = () => {
                 if (langId !== 'lang-en' && langId !== 'lang-jp' && langId !== 'lang-kr' && langId !== 'lang-yue' && langId !== 'lang-de' && langId !== 'lang-fr' && langId !== 'lang-it' && langId !== 'lang-es' && langId !== 'lang-pt' && langId !== 'lang-ru' && langId !== 'lang-in' && langId !== 'lang-ar' && langId !== 'lang-vn' && langId !== 'lang-my' && langId !== 'lang-mm' && langId !== 'lang-kh' && langId !== 'lang-la') setLangId('lang-cn');
                 setView('listen');
-                setMobileNavOpen(false);
             };
 
             const selectCategory = (c) => {
                 setCategory(c);
                 setIndex(0);
                 resetQuestion();
+                const fold = document.querySelector('[data-k="catFold"]'); // เลือกแล้วพับ กลับไปที่โจทย์
+                if (fold) { fold.open = false; fold.closest('.overflow-y-auto').scrollTop = 0; }
                 setTouch(n => n + 1);
             };
 
@@ -19613,7 +19271,6 @@
 
             const EXAM_VIEWS = ['hsk', 'enexam', 'jpexam', 'krexam', 'yueexam', 'deexam', 'frexam', 'itexam', 'esexam', 'ptexam', 'ruexam', 'hiexam', 'arexam', 'vnexam', 'myexam', 'mmexam', 'khexam', 'laexam'];
             const isExamView = EXAM_VIEWS.includes(view);
-            const inLangView = view === 'practice' || view === 'listen' || isExamView;
 
             // ── เรียนต่อ: จดจุดที่อยู่เมื่อมีการฝึกจริง (ได้ XP/ให้คะแนนการ์ด/ข้อต่อไป/เลือกหมวดหรือโหมด) — แค่เปิดภาษาดูไม่นับ
             const [touch, setTouch] = useState(0);
@@ -19644,7 +19301,6 @@
                 startRef.current = { view: pos.view, sub };
                 setLangId(id);
                 setView(pos.view);
-                setMobileNavOpen(false);
             };
             // ชื่อจุดที่ค้าง: หมวด · ข้อ หรือชื่อโหมด
             const resumeLabel = ({ id, pos }) => pos.view === 'practice'
@@ -19652,267 +19308,220 @@
                 : pos.view === 'pack' ? tx('คำที่ใช้บ่อย')
                 : pos.view === 'exam' ? tx('ข้อสอบ')
                 : tx(resumeSub(pos.view, pos.sub) ? RESUME_SUBS[pos.view][pos.sub] : pos.view === 'writing' ? 'ฝึกเขียน' : 'ฟัง-พูด');
-            // ฟีเจอร์เสริมของแต่ละภาษา (ปุ่มลัดไปหน้าฝึกเขียน/ข้อสอบ/ฟัง-พูด) — ข้อความเป็นคีย์ tx
-            const LIST_FEATURE = { icon: ListenIcon, label: 'ฟัง-พูด-อ่าน', act: 'listen' };
-            const EXAM_FEATURES = {
-                'lang-cn': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ HSK/BCT' },
-                'lang-en': { write: 'ฝึกเขียนตัวอักษร', compose: 'แต่งประโยคอิสระ', exam: 'ข้อสอบ IELTS/TOEIC' },
-                'lang-jp': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ JLPT N5' },
-                'lang-kr': { write: 'ฝึกฮันกึล', exam: 'ข้อสอบ TOPIK I' },
-                'lang-yue': { write: 'ฝึกเขียนตัวอักษร', exam: 'แบบทดสอบความเข้าใจ' },
-                'lang-de': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ Goethe A1' },
-                'lang-fr': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ DELF A1' },
-                'lang-it': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ PLIDA A1' },
-                'lang-es': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ DELE A1' },
-                'lang-pt': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ CELPE-Bras' },
-                'lang-ru': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ ТРКИ-1 / TORFL A1' },
-                'lang-in': { write: 'ฝึกเขียนตัวอักษร', exam: 'แบบทดสอบความเข้าใจภาษาฮินดี' },
-                'lang-ar': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ ALPT' },
-                'lang-vn': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ VLPT' },
+            const EXAM_NAMES = {
+                'lang-cn': 'ข้อสอบ HSK/BCT',
+                'lang-en': 'ข้อสอบ IELTS/TOEIC',
+                'lang-jp': 'ข้อสอบ JLPT N5',
+                'lang-kr': 'ข้อสอบ TOPIK I',
+                'lang-yue': 'แบบทดสอบความเข้าใจ',
+                'lang-de': 'ข้อสอบ Goethe A1',
+                'lang-fr': 'ข้อสอบ DELF A1',
+                'lang-it': 'ข้อสอบ PLIDA A1',
+                'lang-es': 'ข้อสอบ DELE A1',
+                'lang-pt': 'ข้อสอบ CELPE-Bras',
+                'lang-ru': 'ข้อสอบ ТРКИ-1 / TORFL A1',
+                'lang-in': 'แบบทดสอบความเข้าใจภาษาฮินดี',
+                'lang-ar': 'ข้อสอบ ALPT',
+                'lang-vn': 'ข้อสอบ VLPT',
             };
-            const featureTiles = EXAM_FEATURES[langId] ? [
-                EXAM_FEATURES[langId].write && { key: 'write', Icon: BrushIcon, label: EXAM_FEATURES[langId].write, act: () => goWriting(langId) },
-                EXAM_FEATURES[langId].compose && { key: 'compose', Icon: PenToolIcon, label: EXAM_FEATURES[langId].compose, act: () => goWriting(langId) },
-                { key: 'exam', Icon: HskIcon, label: EXAM_FEATURES[langId].exam, act: goExam },
-                { key: 'listen', Icon: LIST_FEATURE.icon, label: LIST_FEATURE.label, act: goListen },
-            ].filter(Boolean) : [];
+            const MODES = [
+                { k: 'practice', t: 'ฝึกฝน', go: () => setView('practice'), on: view === 'practice' },
+                { k: 'writing', t: 'ฝึกเขียน', go: () => setView('writing'), on: view === 'writing' },
+                { k: 'exam', t: 'ข้อสอบ', go: goExam, on: isExamView },
+                { k: 'listen', t: 'ฟัง-พูด', go: goListen, on: view === 'listen' },
+            ];
+            const resumeRow = home && [home.cont].concat(home.started).find(o => o && o.id === langId);
+            const catsDone = categories.filter(c => isCategoryDone(langId, c)).length;
+            const wrongRows = Object.values(wrong).filter(w => w.langId === langId)
+                .map(w => ({ w, phrase: (lang.phrases[w.cat] || [])[w.idx] })).filter(x => x.phrase)
+                .sort((a, b) => (b.w.count || 0) - (a.w.count || 0));
 
-            const renderLangRow = (id) => {
-                const allDone = Object.keys(LANGS[id].phrases).every(c => isCategoryDone(id, c));
-                const active = langId === id && inLangView;
-                return (
-                    <div key={id} className="flex items-center gap-2">
-                        <button
-                            data-k="lang" data-lang={id}
-                            onClick={() => selectLang(id)}
-                            aria-current={active ? 'true' : undefined}
-                            className={`list-row !border-0 flex-1 min-w-0 rounded-lg ${active ? 'bg-[var(--ome-accent-soft)] text-[color:var(--ome-accent-strong)] font-semibold' : ''}`}
-                        >
-                            <Languages /> <span className="grow min-w-0 text-left truncate">{langTitle(id)}</span>
-                            {allDone && <CheckCircle />}
-                        </button>
-                        <button
-                            data-k="writeLang" data-lang={id}
-                            onClick={() => goWriting(id)}
-                            title={dueCounts[id] ? tx('ฝึกเขียนภาษา{l} ({n} รายการถึงเวลาทวน)', { l: langTitle(id), n: dueCounts[id] }) : tx('ฝึกเขียนภาษา{l}', { l: langTitle(id) })}
-                            aria-label={tx('ฝึกเขียนภาษา{l}', { l: langTitle(id) })}
-                            aria-pressed={langId === id && view === 'writing'}
-                            className="btn ghost sm shrink-0"
-                        >
-                            <PencilIcon />
-                            {dueCounts[id] > 0 && <span className="badge err">{dueCounts[id] > 9 ? '9+' : dueCounts[id]}</span>}
-                        </button>
-                    </div>
-                );
+            // สีของทั้งหน้า (แถบบน กล่อง ปุ่ม) ตามภาษา — theme.css :root[data-line]
+            const barColor = () => { // แถบเบราว์เซอร์ = สีพื้นหน้า (theme-boot ใส่สีตามสีเน้นให้ก่อน)
+                const bg = getComputedStyle(document.documentElement).getPropertyValue('--ome-bg').trim();
+                document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = bg; });
             };
+            React.useLayoutEffect(() => {
+                document.documentElement.setAttribute('data-line', LangCalc.rail.line(langId));
+                barColor();
+            }, [langId]);
+            const modeMenu = useRef(null);
+            React.useLayoutEffect(() => { // กำลังเรียน = ซ่อนแถบบน/ล่างของเว็บ (theme.css :root[data-lp])
+                document.documentElement.setAttribute('data-lp', view === 'stream' ? 'home' : 'in');
+                barColor();
+                const close = (e) => {
+                    const m = modeMenu.current;
+                    if (m && m.open && (e.type === 'keydown' ? e.key === 'Escape' : !m.contains(e.target) || e.type === 'click' && e.target.closest('button'))) m.open = false;
+                };
+                ['click', 'pointerdown', 'keydown'].forEach(t => document.addEventListener(t, close));
+                return () => ['click', 'pointerdown', 'keydown'].forEach(t => document.removeEventListener(t, close));
+            }, [view]);
+            useEffect(() => { if (window.OmeTheme) OmeTheme.onChange(barColor); }, []);
 
             return (
-                <div className="h-[calc(100vh-48px)] w-full flex bg-gray-50 font-sans text-gray-800 relative">
+                <div className="lp-app w-full flex relative">
 
                     <TtsFallbackToast />
 
-                    {mobileNavOpen && (
-                        <div className="fixed inset-x-0 bottom-0 top-12 bg-black/30 z-30 md:hidden" onClick={() => setMobileNavOpen(false)}></div>
-                    )}
-
-                    <aside className={`fixed md:static top-12 bottom-0 left-0 z-40 w-72 max-w-[88vw] bg-white border-r border-gray-200 flex flex-col overflow-y-auto transform transition-transform duration-200 md:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-                        <div className="p-4 border-b border-gray-200 flex items-center gap-3">
-                            <div className="bg-brand text-white p-2 rounded-lg"><BookOpen /></div>
-                            <div className="flex-1">
-                                <h1 className="font-bold text-lg tracking-tight" data-i18n-skip>Language Practice</h1>
-                            </div>
-                            <button data-k="closeNav" onClick={() => setMobileNavOpen(false)} className="btn ghost icon md:hidden" aria-label={tx('ปิดเมนู')}><CloseIcon /></button>
-                        </div>
-
-                        <div className="p-4 flex-1">
-                            <div className="text-sm font-bold text-gray-500 mb-3 px-2">
-                                {tx('เลือกภาษา {c}', { c: langFilter.trim() ? `(${filteredLangIds.length}/${LANG_IDS.length})` : `(${LANG_IDS.length})` })}
-                            </div>
-                            <div className="relative mb-3">
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"><SearchIcon /></span>
-                                <input
-                                    data-k="langFilter"
-                                    type="text"
-                                    value={langFilter}
-                                    onChange={e => setLangFilter(e.target.value)}
-                                    placeholder={tx('ค้นหาภาษา...')}
-                                    aria-label={tx('ค้นหาภาษา...')}
-                                    className="input w-full pl-9"
-                                />
-                            </div>
-                            <nav className="space-y-2 mb-6">
-                                {filteredLangIds.length === 0 && (
-                                    <p className="text-sm text-gray-500 px-3 py-2">{tx('ไม่พบภาษาที่ตรงกับคำค้นหา')}</p>
-                                )}
-                                {filteredLangIds.map(id => {
-                                    // lang-yue แสดงรวมในกลุ่ม "จีน" ใต้ lang-cn แล้ว — ข้ามไม่ให้ขึ้นซ้ำที่นี่
-                                    // (ยกเว้นตอนค้นหาแล้วเจอแค่ lang-yue แต่ไม่เจอ lang-cn ให้โชว์เดี่ยวๆ ตามปกติ)
-                                    if (id === 'lang-yue' && filteredLangIds.includes('lang-cn')) return null;
-                                    const isZhGroup = id === 'lang-cn';
-                                    return (
-                                        <div key={id} className="space-y-2">
-                                            {isZhGroup && (
-                                                <div className="px-3 pt-1 pb-0.5 text-sm font-bold text-gray-500 uppercase tracking-wider">{tx('จีน')}</div>
-                                            )}
-                                            {renderLangRow(id)}
-                                            {isZhGroup && filteredLangIds.includes('lang-yue') && renderLangRow('lang-yue')}
-                                        </div>
-                                    );
-                                })}
-                            </nav>
-                        </div>
-                    </aside>
-
                     <main className="flex-1 flex flex-col h-full overflow-hidden relative">
 
-                        <header className="bg-white border-b border-gray-200 flex items-center flex-wrap gap-x-3 gap-y-2 justify-between px-2 sm:px-4 py-2 shrink-0">
-                            <div className="flex items-center gap-2 min-w-0">
-                                <button data-k="menu" onClick={() => setMobileNavOpen(true)} className="btn ghost icon md:hidden shrink-0" aria-label={tx('เปิดเมนูภาษา')}>
-                                    <Menu />
-                                </button>
-                                <div className="tabs !border-b-0 min-w-0" role="tablist">
-                                    <button role="tab" data-k="tab-stream" onClick={() => setView('stream')} aria-selected={view === 'stream'} className={`tab${view === 'stream' ? ' on' : ''}`}>{tx('สตรีม')}</button>
-                                    <button role="tab" data-k="tab-practice" onClick={() => setView('practice')} aria-selected={view === 'practice'} className={`tab${view === 'practice' ? ' on' : ''}`}>{tx('ฝึกฝน')}</button>
-                                    <button role="tab" data-k="tab-writing" onClick={() => setView('writing')} aria-selected={view === 'writing'} className={`tab inline-flex items-center gap-1.5${view === 'writing' ? ' on' : ''}`}>
-                                        {tx('ฝึกเขียน')}
-                                        {totalDue > 0 && <span className="badge err">{totalDue > 99 ? '99+' : totalDue}</span>}
-                                    </button>
-                                    <button role="tab" data-k="tab-exam" onClick={goExam} aria-selected={isExamView} className={`tab inline-flex items-center gap-1.5${isExamView ? ' on' : ''}`}>
-                                        <HskIcon /> {tx('ข้อสอบ')}
-                                    </button>
-                                    <button role="tab" data-k="tab-listen" onClick={goListen} aria-selected={view === 'listen'} className={`tab inline-flex items-center gap-1.5${view === 'listen' ? ' on' : ''}`}>
-                                        <ListenIcon /> {tx('ฟัง-พูด')}
-                                    </button>
-                                </div>
-                            </div>
-                            <div className="lp-home flex items-center gap-2 flex-wrap">
-                                <a href="./index.html" className="btn ghost sm">{tx('← กลับ Tanot')}</a>
-                            </div>
-                        </header>
+                        <h1 className="sr-only">{tx('ฝึกภาษา')}</h1>
+                        {view !== 'stream' && (
+                            <header className="lp-head lp-bar">
+                                <button type="button" data-k="tab-stream" onClick={() => setView('stream')} className="btn ghost icon" aria-label={tx('กลับเส้นทาง')}><Spr i="x" /></button>
+                                <div id="lpProgress"></div>
+                                <details ref={modeMenu} className="lp-menu" data-k="modeMenu">
+                                    <summary aria-label={tx('เปลี่ยนโหมด')}><span id="lpModeName"></span><span>{tx(MODES.find(m => m.on).t)}</span><Spr i="chevron-down" /></summary>
+                                    <div>
+                                        {MODES.map(m => (
+                                            <React.Fragment key={m.k}>
+                                                <button type="button" className="lp-view" data-k={'tab-' + m.k} onClick={m.go} aria-current={m.on ? 'true' : undefined}>{tx(m.t)}</button>
+                                                {m.on && <div id="lpModes" role="group" aria-label={tx('โหมด')}></div>}
+                                            </React.Fragment>
+                                        ))}
+                                    </div>
+                                </details>
+                            </header>
+                        )}
 
                         {view === 'stream' ? (
-                        <div className="flex-1 overflow-y-auto bg-gray-50">
-                            <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-5">
-                                {home.cont && (
-                                    <section className="card p-5" data-k="continueCard" data-lang={home.cont.id}>
-                                        <h2 className="text-xl font-bold mb-1">{langTitle(home.cont.id)}</h2>
-                                        <p className="mb-4" data-k="continueAt">{resumeLabel(home.cont)}</p>
-                                        <div className="flex items-center gap-3 mb-5">
-                                            <div className="meter flex-1"><i style={{ width: `${home.cont.done / home.cont.total * 100}%` }}></i></div>
-                                            <span className="text-sm text-gray-500 shrink-0">{tx('{a}/{b} หมวด', { a: home.cont.done, b: home.cont.total })}</span>
-                                        </div>
-                                        <div className="flex gap-3">
-                                            <button data-k="continue" onClick={() => goResume(home.cont)} className="btn primary lg flex-1 sm:flex-none">{tx('เรียนต่อ')}</button>
-                                            {home.due > 0 && <a data-k="continueReview" href="review.html#lang" className="btn lg shrink-0">{tx('ทบทวน {n} ใบ', { n: home.due })}</a>}
-                                        </div>
-                                    </section>
+                        <div className="lp-page flex-1 overflow-y-auto">
+                            <RailHome langId={langId} tabs={railTabs} onLang={railLang} srs={srs} setSrs={setSrs} setXp={setXp} />
+                            <div className="lp-more">
+                                {resumeRow && (
+                                    <button type="button" data-k="continue" onClick={() => goResume(resumeRow)}>
+                                        <span>{tx('ทำค้างไว้')}</span><small data-k="continueAt">{resumeLabel(resumeRow)}</small>
+                                    </button>
                                 )}
-
-                                {home.started.length > 0 && (
-                                    <section className="card p-5">
-                                        <h3 className="font-bold mb-1">{tx('ภาษาที่เรียนอยู่')}</h3>
-                                        <div className="list plain">
-                                            {home.started.map(o => (
-                                                <button key={o.id} data-k="langStat" data-lang={o.id} onClick={() => goResume(o)} className="list-row w-full text-left">
-                                                    <span className="grow min-w-0">
-                                                        <span className="title block">{langTitle(o.id)}</span>
-                                                        <span className="meta one block">{resumeLabel(o)}</span>
-                                                    </span>
-                                                    <span className="end amt">{tx('{a}/{b} หมวด', { a: o.done, b: o.total })}</span>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </section>
+                                {MODES.map(m => (
+                                    <button key={m.k} type="button" data-k={'tab-' + m.k} onClick={m.go}>
+                                        <span>{tx(m.k === 'exam' ? (EXAM_NAMES[langId] || m.t) : m.t)}</span>
+                                        {m.k === 'practice' && <small data-k="catsDone">{tx('{a}/{b} หมวด', { a: catsDone, b: categories.length })}</small>}
+                                    </button>
+                                ))}
+                                {home.due > 0 && <a data-k="continueReview" href="review.html#lang"><span>{tx('ทบทวน {n} ใบ', { n: home.due })}</span></a>}
+                                {wrongRows.length > 0 && (
+                                    <details data-k="wrongList">
+                                        <summary>{tx('คำที่เคยตอบผิด ({n})', { n: wrongRows.length })}</summary>
+                                        {wrongRows.slice(0, 6).map(({ w, phrase }) => (
+                                            <button key={`${w.cat}::${w.idx}`} type="button" data-k="wrongRow" onClick={() => goPractice(w.langId, w.cat, w.idx)}>
+                                                <span data-i18n-skip lang={lang.code}>{phrase.target}</span><small>{tx('ผิด {n} ครั้ง', { n: w.count })}</small>
+                                            </button>
+                                        ))}
+                                    </details>
                                 )}
-
-                                {home.rest.length > 0 && (
-                                    <section className="card p-5">
-                                        <h3 className="font-bold mb-3">{tx(home.cont ? 'ภาษาอื่น' : 'เลือกภาษา')}</h3>
-                                        <div className="flex flex-wrap gap-2">
-                                            {home.rest.map(o => (
-                                                <button key={o.id} data-k="langStat" data-lang={o.id} onClick={() => selectLang(o.id)} className="btn font-normal">{langTitle(o.id)}</button>
-                                            ))}
-                                        </div>
-                                    </section>
-                                )}
-
-                                {featureTiles.length > 0 && (
-                                    <section className="card p-5">
-                                        <h3 className="font-bold mb-4 flex items-center gap-2"><LanguagesSmallIcon /> {tx('ฟีเจอร์เสริมสำหรับภาษา{l}', { l: langTitle(langId) })}</h3>
-                                        <div className={`grid ${featureTiles.length === 4 ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'} gap-3`}>
-                                            {featureTiles.map(f => (
-                                                <button key={f.key} data-k={'feature-' + f.key} onClick={f.act} className="stat-card">
-                                                    <span className="text-brandStrong"><f.Icon /></span>
-                                                    <span className="pr">{tx(f.label)}</span>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </section>
-                                )}
-
-                                {Object.keys(wrong).length > 0 && (
-                                    <section className="card p-5">
-                                        <h3 className="font-bold mb-3 flex items-center gap-2"><XCircle /> {tx('คำที่เคยตอบผิด ({n})', { n: Object.keys(wrong).length })}</h3>
-                                        <div className="space-y-2">
-                                            {Object.values(wrong)
-                                                .sort((a, b) => (b.count || 0) - (a.count || 0))
-                                                .slice(0, 6)
-                                                .map(w => {
-                                                    const phrase = (LANGS[w.langId] && LANGS[w.langId].phrases[w.cat] || [])[w.idx];
-                                                    if (!phrase) return null;
-                                                    return (
-                                                        <button key={`${w.langId}::${w.cat}::${w.idx}`} data-k="wrongRow"
-                                                            onClick={() => goPractice(w.langId, w.cat, w.idx)}
-                                                            className="list-row !border-0 w-full text-left rounded-lg">
-                                                            <span className="grow min-w-0 text-sm text-gray-700 truncate" data-i18n-skip>{phrase.target} <span className="text-gray-500">— {phrase.thai}</span></span>
-                                                            <span className="flex items-center gap-2 shrink-0">
-                                                                <span className="badge err">{tx('ผิด {n} ครั้ง', { n: w.count })}</span>
-                                                                <span className="badge">{langTitle(w.langId)}</span>
-                                                            </span>
-                                                        </button>
-                                                    );
-                                                })}
-                                        </div>
-                                    </section>
-                                )}
-
-                                <section className="card p-5">
-                                    <h3 className="font-bold mb-3 flex items-center gap-2"><BookOpen /> {tx('หมวดที่ยังไม่เสร็จ')}</h3>
-                                    <div className="meter-row mb-3">
-                                        <span className="name">{tx('ความคืบหน้ารวม')}</span><span className="val">{doneCategories}/{totalCategories}</span>
-                                        <div className="meter"><i style={{ width: `${totalCategories ? (doneCategories / totalCategories * 100) : 0}%` }}></i></div>
-                                    </div>
-                                    {todoCategories.length === 0 ? (
-                                        <p className="text-sm text-gray-500">{tx('ฝึกครบทุกหมวดแล้ว เยี่ยมมาก!')}</p>
-                                    ) : (
-                                        <div className="space-y-2">
-                                            {todoCategories.slice(0, 6).map(c => (
-                                                <button key={`${c.id}:${c.cat}`} data-k="todoRow" onClick={() => goPractice(c.id, c.cat)}
-                                                    className="list-row !border-0 w-full text-left rounded-lg">
-                                                    <span className="grow min-w-0 text-sm text-gray-700" data-i18n-skip={isWorkCat(c.cat) ? undefined : true}>{catLabel(c.cat)}</span>
-                                                    <span className="flex items-center gap-2 shrink-0"><span className="badge">{langTitle(c.id)}</span></span>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
-                                </section>
                             </div>
                         </div>
                         ) : view === 'practice' && vsource === 'pack' ? (
                         <PackView langId={langId} srs={srs} setSrs={setSrs} setXp={setXp} source={vsource} setSource={setVsource} {...subProps('pack')} />
                         ) : view === 'practice' ? (
-                        <div className="flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden">
+                        <div className="flex-1 overflow-y-auto"><div className="lp-col">
+                            <div>
+                                <div className="lp-stage">
+                                    <HeadModes name={{ translate: 'พิมพ์คำแปล', dictation: 'ฟังแล้วพิมพ์', flashcard: 'การ์ดคำ' }[mode]}>
+                                        <button data-k="mode-translate" onClick={() => selectMode('translate')} aria-pressed={mode === 'translate'}>{tx('พิมพ์คำแปล')}</button>
+                                        <button data-k="mode-dictation" onClick={() => selectMode('dictation')} aria-pressed={mode === 'dictation'}>{tx('ฟังแล้วพิมพ์')}</button>
+                                        <button data-k="mode-flashcard" onClick={() => selectMode('flashcard')} aria-pressed={mode === 'flashcard'}>{tx('การ์ดคำ')}</button>
+                                    </HeadModes>
+                                    <HeadProgress i={index + 1} n={list.length} />
 
-                            <div className="w-full md:w-1/2 md:h-full border-b md:border-b-0 md:border-r border-gray-200 bg-gray-100 p-4 sm:p-6 md:overflow-y-auto">
-                                <div className="card p-5 sm:p-8 min-h-full">
-                                    <div className="border-b border-gray-200 pb-4 mb-4 flex flex-wrap items-center justify-between gap-3">
-                                        <h3 className="text-xl font-bold text-gray-900 mb-0">{tx('วลีสำหรับฝึก — {l}', { l: langTitle(langId) })}</h3>
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <SourceSwitch source={vsource} setSource={setVsource} />
-                                            <LangVoicePicker code={LANGS[langId].code} />
-                                        </div>
-                                    </div>
+                                    {mode === 'flashcard' ? (
+                                        <>
+                                            <button
+                                                data-k="flashcard"
+                                                onClick={() => { if (!flashFlipped) { setFlashFlipped(true); speak(current.target, lang.code); } }}
+                                                className="lp-mid lp-flip"
+                                            >
+                                                {!flashFlipped ? (
+                                                    <>
+                                                        <span className="lp-ask" data-i18n-skip>{current.thai}</span>
+                                                        <span className="lp-read">{tx('แตะการ์ดเพื่อดูคำตอบ')}</span>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <span className="lp-ask" data-i18n-skip lang={lang.code}>{current.target}</span>
+                                                        <span className="lp-read" data-i18n-skip>{current.thai}</span>
+                                                    </>
+                                                )}
+                                            </button>
+                                            {flashFlipped && (
+                                                <div className="flex flex-wrap items-center gap-3">
+                                                    <span className="lp-says max-sm:w-full"><button onClick={() => speak(current.target, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button><SaySlow text={current.target} code={lang.code} /></span>
+                                                    <button data-k="remembered" onClick={() => markFlashcard(true)} className="btn primary lg flex-1">{tx('จำได้ (+10 XP)')}</button>
+                                                    <button data-k="notyet" onClick={() => markFlashcard(false)} className="btn lg flex-1">{tx('ยังไม่ได้')}</button>
+                                                </div>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <>
+                                            <div className="lp-mid">
+                                                {mode === 'translate' ? (
+                                                    <>
+                                                        <h3 className="lp-read">{tx('แปลประโยคนี้เป็นภาษา{l}:', { l: langTitle(langId) })}</h3>
+                                                        <p className="lp-ask" data-i18n-skip>{current.thai}</p>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <h3 className="sr-only">{tx('ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:', { l: langTitle(langId) })}</h3>
+                                                        <span className="lp-says"><button onClick={() => speak(current.target, lang.code)} className="btn icon lp-hear" aria-label={tx('กดฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button><SaySlow text={current.target} code={lang.code} /></span>
+                                                    </>
+                                                )}
+                                            </div>
 
+                                            <div className="flex items-center gap-3 mb-2">
+                                                <input
+                                                    data-k="answer"
+                                                    ref={inputRef}
+                                                    type="text"
+                                                    value={typed}
+                                                    onChange={e => setTyped(e.target.value)}
+                                                    onKeyDown={e => e.key === 'Enter' && !result && checkAnswer()}
+                                                    disabled={result !== null}
+                                                    placeholder={tx('พิมพ์คำตอบเป็นภาษา{l}...', { l: langTitle(langId) })}
+                                                    aria-label={tx('พิมพ์คำตอบเป็นภาษา{l}...', { l: langTitle(langId) })}
+                                                    className="input flex-1"
+                                                />
+                                                {mode === 'translate' && (
+                                                    <span className="lp-says"><button onClick={() => speak(current.target, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}>
+                                                        <Volume2 />
+                                                    </button><SaySlow text={current.target} code={lang.code} /></span>
+                                                )}
+                                            </div>
+
+                                            {result && (
+                                                <div className={`mt-6 p-5 rounded-xl border ${result === 'correct' ? 'bg-green-50 border-green-100' : result === 'almost' ? 'bg-amber-50 border-amber-100' : 'bg-red-50 border-red-100'}`}>
+                                                    <h4 className={`font-bold mb-2 flex items-center gap-2 ${result === 'correct' ? 'text-ok-ink' : result === 'almost' ? 'text-warn-ink' : 'text-err-ink'}`}>
+                                                        {result === 'correct' ? <CheckCircle /> : result === 'almost' ? <CheckCircle /> : <XCircle />}
+                                                        {result === 'correct' ? tx('ถูกต้อง! (+20 XP)') : result === 'almost' ? tx('เกือบถูก! ต่างแค่นิดเดียว (+10 XP)') : tx('ยังไม่ถูก — คำนี้จะไปอยู่ในลิสต์ทบทวน')}
+                                                    </h4>
+                                                    <p className="text-sm text-gray-700 leading-relaxed">
+                                                        <strong>{tx('คำตอบที่ถูกต้องคือ:')}</strong> <span data-i18n-skip>{current.target}</span>
+                                                        {mode === 'dictation' && <span className="block text-gray-500 mt-1">{tx('ความหมาย:')} <span data-i18n-skip>{current.thai}</span></span>}
+                                                    </p>
+                                                    {result !== 'correct' && (mode === 'translate' || mode === 'dictation') && <SpellDiff typed={typed} correct={current.target} />}
+                                                </div>
+                                            )}
+
+                                            {!result ? (
+                                                <button data-k="check" onClick={checkAnswer} disabled={!typed.trim()} className="btn primary lg w-full">
+                                                    {tx('ตรวจคำตอบ')}
+                                                </button>
+                                            ) : (
+                                                <button data-k="next" onClick={nextPhrase} className="btn primary lg w-full mt-6">
+                                                    {tx('ข้อต่อไป')}
+                                                </button>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="pt-8">
+                                <div className="flex flex-wrap items-center justify-between gap-x-6">
+                                    <SourceSwitch source={vsource} setSource={setVsource} />
+                                    <LangVoicePicker code={LANGS[langId].code} />
+                                </div>
+                                <details className="lp-fold" data-k="catFold">
+                                    <summary><span>{tx('หมวด')}</span><small data-i18n-skip={isWorkCat(category) ? undefined : true}>{catLabel(category)}</small></summary>
                                     <div className="flex flex-wrap gap-2 mb-6">
                                         {categories.filter(c => !isWorkCat(c)).map(c => (
                                             <button
@@ -19945,7 +19554,9 @@
                                             </div>
                                         </div>
                                     )}
-
+                                </details>
+                                <details className="lp-fold" data-k="listFold">
+                                    <summary><span>{tx('วลีในหมวดนี้')}</span><small>{list.length}</small></summary>
                                     <div className="space-y-3">
                                         {list.map((p, i) => (
                                             <div
@@ -19957,16 +19568,18 @@
                                                     <div className="text-sm text-gray-500" data-i18n-skip>{p.thai}</div>
                                                     {p.note && <div className="text-sm text-gray-500 mt-1" data-i18n-skip>{p.note}</div>}
                                                 </div>
-                                                <button onClick={() => speak(p.target, lang.code)} className="btn ghost icon sm shrink-0" aria-label={tx('ฟังเสียง')}>
+                                                <span className="lp-says"><button onClick={() => speak(p.target, lang.code)} className="btn ghost icon sm shrink-0" aria-label={tx('ฟังเสียง')}>
                                                     <Volume2 />
-                                                </button>
+                                                </button><SaySlow text={p.target} code={lang.code} cls="ghost sm shrink-0" /></span>
                                             </div>
                                         ))}
                                     </div>
-
-                                    <div className="mt-6 pt-4 border-t border-gray-200">
+                                </details>
+                                <details className="lp-fold" data-k="noteFold">
+                                    <summary><span>{tx('โน้ตของฉัน')}</span></summary>
+                                    <div>
                                         <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
-                                            <h4 className="text-sm font-bold text-gray-700 flex items-center gap-2"><NotebookIcon /> {tx('โน้ตของฉัน — {l}', { l: langTitle(langId) })}</h4>
+                                            <span></span>
                                             <div className="segmented shrink-0">
                                                 <button type="button" onClick={() => setNoteMode('type')} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
                                                     aria-pressed={noteMode === 'type'}><KeyboardIcon /></button>
@@ -19992,128 +19605,22 @@
                                                 <HandwritingCanvas key={langId} value={(notes[langId] && notes[langId].drawing) || ''}
                                                     onChange={updateNoteDrawing} onReady={setNoteCanvasEl} height={220} />
                                                 <div className="flex items-center gap-3 mt-2 flex-wrap">
-                                                    <button type="button" data-k="noteOcr" onClick={runNoteOcr} className="btn ghost sm">{tx('✨ แปลงเป็นข้อความ เพิ่มต่อท้ายโน้ต')}</button>
+                                                    <button type="button" data-k="noteOcr" onClick={runNoteOcr} className="btn ghost sm">{tx('แปลงเป็นข้อความ เพิ่มต่อท้ายโน้ต')}</button>
                                                     {noteOcrStatus && <span className="text-sm text-gray-500">{txs(noteOcrStatus)}</span>}
                                                 </div>
                                             </div>
                                         )}
                                     </div>
-                                </div>
+                                </details>
                             </div>
-
-                            <div className="w-full md:w-1/2 md:h-full bg-white p-4 sm:p-8 md:overflow-y-auto">
-                                <div className="animate-fade-in">
-                                    <div className="flex items-center justify-between gap-2 flex-wrap mb-6">
-                                        <div className="segmented">
-                                            <button data-k="mode-translate" onClick={() => selectMode('translate')} aria-pressed={mode === 'translate'}>{tx('พิมพ์คำแปล')}</button>
-                                            <button data-k="mode-dictation" onClick={() => selectMode('dictation')} aria-pressed={mode === 'dictation'}>{tx('ฟังแล้วพิมพ์')}</button>
-                                            <button data-k="mode-flashcard" onClick={() => selectMode('flashcard')} aria-pressed={mode === 'flashcard'}>{tx('การ์ดคำ')}</button>
-                                        </div>
-                                        <span className="text-sm font-semibold text-gray-500">{tx('ข้อ {i} จาก {n}', { i: index + 1, n: list.length })}</span>
-                                    </div>
-
-                                    {mode === 'flashcard' ? (
-                                        <>
-                                            <button
-                                                data-k="flashcard"
-                                                onClick={() => { if (!flashFlipped) { setFlashFlipped(true); speak(current.target, lang.code); } }}
-                                                className={`stat-card w-full min-h-[180px] items-center justify-center text-center ${flashFlipped ? 'on' : ''}`}
-                                            >
-                                                {!flashFlipped ? (
-                                                    <>
-                                                        <p className="text-sm font-bold text-gray-500 uppercase tracking-wide mb-3">{tx('แตะการ์ดเพื่อดูคำตอบ')}</p>
-                                                        <p className="text-2xl font-bold text-gray-900" data-i18n-skip>{current.thai}</p>
-                                                    </>
-                                                ) : (
-                                                    <span data-i18n-skip>
-                                                        <p className="text-2xl font-bold text-gray-900 mb-2" data-i18n-skip>{current.target}</p>
-                                                        <p className="text-sm text-gray-500" data-i18n-skip>{current.thai}</p>
-                                                    </span>
-                                                )}
-                                            </button>
-                                            {flashFlipped && (
-                                                <div className="flex items-center gap-3 mt-6">
-                                                    <button onClick={() => speak(current.target, lang.code)} className="btn icon lg shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
-                                                    <button data-k="remembered" onClick={() => markFlashcard(true)} className="btn primary lg flex-1">{tx('จำได้ (+10 XP)')}</button>
-                                                    <button data-k="notyet" onClick={() => markFlashcard(false)} className="btn lg flex-1">{tx('ยังไม่ได้')}</button>
-                                                </div>
-                                            )}
-                                        </>
-                                    ) : (
-                                        <>
-                                            {mode === 'translate' ? (
-                                                <>
-                                                    <h3 className="text-lg font-semibold text-gray-800 mb-2 leading-snug">
-                                                        {tx('แปลประโยคนี้เป็นภาษา{l}:', { l: langTitle(langId) })}
-                                                    </h3>
-                                                    <p className="text-2xl font-bold text-gray-900 mb-6" data-i18n-skip>{current.thai}</p>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <h3 className="text-lg font-semibold text-gray-800 mb-2 leading-snug">
-                                                        {tx('ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:', { l: langTitle(langId) })}
-                                                    </h3>
-                                                    <button onClick={() => speak(current.target, lang.code)} className="btn mb-6">
-                                                        <Volume2 /> {tx('กดฟังเสียง (ฟังซ้ำได้)')}
-                                                    </button>
-                                                </>
-                                            )}
-
-                                            <div className="flex items-center gap-3 mb-2">
-                                                <input
-                                                    data-k="answer"
-                                                    ref={inputRef}
-                                                    type="text"
-                                                    value={typed}
-                                                    onChange={e => setTyped(e.target.value)}
-                                                    onKeyDown={e => e.key === 'Enter' && !result && checkAnswer()}
-                                                    disabled={result !== null}
-                                                    placeholder={tx('พิมพ์คำตอบเป็นภาษา{l}...', { l: langTitle(langId) })}
-                                                    aria-label={tx('พิมพ์คำตอบเป็นภาษา{l}...', { l: langTitle(langId) })}
-                                                    className="input flex-1"
-                                                />
-                                                {mode === 'translate' && (
-                                                    <button onClick={() => speak(current.target, lang.code)} className="btn icon shrink-0" aria-label={tx('ฟังเสียง')}>
-                                                        <Volume2 />
-                                                    </button>
-                                                )}
-                                            </div>
-
-                                            {result && (
-                                                <div className={`mt-6 p-5 rounded-xl border ${result === 'correct' ? 'bg-green-50 border-green-100' : result === 'almost' ? 'bg-amber-50 border-amber-100' : 'bg-red-50 border-red-100'}`}>
-                                                    <h4 className={`font-bold mb-2 flex items-center gap-2 ${result === 'correct' ? 'text-ok-ink' : result === 'almost' ? 'text-warn-ink' : 'text-err-ink'}`}>
-                                                        {result === 'correct' ? <CheckCircle /> : result === 'almost' ? <CheckCircle /> : <XCircle />}
-                                                        {result === 'correct' ? tx('ถูกต้อง! (+20 XP)') : result === 'almost' ? tx('เกือบถูก! ต่างแค่นิดเดียว (+10 XP)') : tx('ยังไม่ถูก — คำนี้จะไปอยู่ในลิสต์ทบทวน')}
-                                                    </h4>
-                                                    <p className="text-sm text-gray-700 leading-relaxed">
-                                                        <strong>{tx('คำตอบที่ถูกต้องคือ:')}</strong> <span data-i18n-skip>{current.target}</span>
-                                                        {mode === 'dictation' && <span className="block text-gray-500 mt-1">{tx('ความหมาย:')} <span data-i18n-skip>{current.thai}</span></span>}
-                                                    </p>
-                                                    {result !== 'correct' && (mode === 'translate' || mode === 'dictation') && <SpellDiff typed={typed} correct={current.target} />}
-                                                </div>
-                                            )}
-
-                                            {!result ? (
-                                                <button data-k="check" onClick={checkAnswer} disabled={!typed.trim()} className="btn primary lg w-full mt-8">
-                                                    {tx('ตรวจคำตอบ')}
-                                                </button>
-                                            ) : (
-                                                <button data-k="next" onClick={nextPhrase} className="btn primary lg w-full mt-6">
-                                                    {tx('ข้อต่อไป')}
-                                                </button>
-                                            )}
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
+                        </div></div>
                         ) : view === 'writing' ? (
                         <WritingView
                             langId={langId} setLangId={setLangId}
                             xp={xp} setXp={setXp}
                             srs={srs} setSrs={setSrs}
                             writing={writing} setWriting={setWriting}
-                            dueCounts={dueCounts} {...subProps('writing')}
+                            {...subProps('writing')}
                         />
                         ) : view === 'hsk' ? (
                         <HskExamView langId={langId} setLangId={setLangId} setXp={setXp} />

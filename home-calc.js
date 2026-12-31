@@ -101,13 +101,6 @@
   }
 
   /* ── ลงทุน ── */
-  /** เปลี่ยนแปลงวันนี้ = มูลค่าตอนนี้เทียบ snapshot ล่าสุดของวันก่อนหน้า (d < today) — ไม่มี = null */
-  function dayChange(hist, today, total) {
-    var base = null;
-    (hist || []).forEach(function (r) { if (r && typeof r.d === 'string' && r.d < today && num(r.v) > 0 && (!base || r.d > base.d)) base = r; });
-    if (!base || !isFinite(total)) return null;
-    return { delta: total - base.v, pct: (total / base.v - 1) * 100, base: base };
-  }
   /** จุดกราฟ 30 วันล่าสุด (วันที่ today-29 … today) จาก snapshot รายวัน · วันนี้ใช้มูลค่าสดแทนถ้ามี · เรียงเก่า→ใหม่ */
   function series30(hist, today, total) {
     var from = addDays(today, -29), by = {};
@@ -327,7 +320,7 @@
     URG: URG, CACHE_TTL: CACHE_TTL, ROWS: ROWS, BOXES: BOXES, BOX_IDS: BOX_IDS,
     urgencyOfDays: urgencyOfDays, sortTodos: sortTodos, estMinutes: estMinutes, reviewTodos: reviewTodos,
     monthSummary: monthSummary, budgetTotal: budgetTotal, budgetAlerts: budgetAlerts, medTodos: medTodos, todoSummary: todoSummary, weekBars: weekBars,
-    dayChange: dayChange, series30: series30, spark: spark, watchList: watchList,
+    series30: series30, spark: spark, watchList: watchList,
     weekDots: weekDots, langRows: langRows, lbeRow: lbeRow, lawRow: lawRow, hobbyRow: hobbyRow, sortStudy: sortStudy,
     langMeta: langMeta, lbeTopics: lbeTopics, cacheFresh: cacheFresh,
     cleanLayout: cleanLayout, layoutPlan: layoutPlan, moveRow: moveRow, toggleBox: toggleBox, lastUsed: lastUsed,

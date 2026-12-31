@@ -28,44 +28,58 @@
 
   <nav class="crumb"><a href="invest.html" data-i18n="navInvest">การลงทุน</a><span>›</span><span data-i18n="pageTitleShort">พันธบัตรรัฐบาล</span></nav>
 
-  <div class="page-head"><h1 data-i18n="pageTitle">พันธบัตรรัฐบาล — คำนวณผลตอบแทน + ติดตามตารางจ่ายดอกเบี้ย</h1></div>
+  <div class="page-head"><h1 data-i18n="pageTitle">พันธบัตรรัฐบาล</h1></div>
 
   <div class="stack">
 
+  <section class="card">
+    <div class="stack">
+      <div class="pxblock" id="nextBox" hidden></div>
+      <div class="strip three" id="heldStrip" hidden></div>
+      <div class="trade-row"><button class="btn primary" type="button" data-buy="bond" data-i18n="buyBtn">ซื้อ</button></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="lgTitle">สมุดพันธบัตร</h2>
+    <div id="lgBox"></div>
+  </section>
+
+  <section class="card" id="toolsCard">
+    <h2 data-i18n="toolsHead">เพิ่มเติม</h2>
+    <div class="stack">
   <!-- คำนวณผลตอบแทน -->
-  <div class="card">
-    <h2 data-i18n="calcTitle">คำนวณผลตอบแทนพันธบัตร</h2>
+  <details class="disclosure"><summary data-i18n="calcTitle">ผลตอบแทนพันธบัตร</summary><div class="disclosure-body stack">
     <div class="frow">
       <div class="field"><label data-i18n="lblFace">มูลค่าหน้าตั๋ว (บาท)</label><input type="number" id="bfFace" inputmode="numeric" value="100000"></div>
-      <div class="field"><label data-i18n="lblCoupon">อัตราดอกเบี้ยหน้าตั๋ว/ปี (%)</label><input type="number" id="bfCoupon" inputmode="decimal" step="0.01" value="3"></div>
+      <div class="field"><label data-i18n="lblCoupon">ดอกเบี้ยหน้าตั๋ว/ปี (%)</label><input type="number" id="bfCoupon" inputmode="decimal" step="0.01" value="3"></div>
       <div class="field"><label data-i18n="lblFreq">ความถี่จ่ายดอกเบี้ย</label>
         <select id="bfFreq">
-          <option value="4" data-i18n="freq4">ทุก 3 เดือน (รายไตรมาส)</option>
+          <option value="4" data-i18n="freq4">ทุก 3 เดือน</option>
           <option value="2" selected data-i18n="freq2">ทุก 6 เดือน</option>
           <option value="1" data-i18n="freq1">ทุกปี</option>
         </select></div>
     </div>
     <div class="frow">
       <div class="field"><label data-i18n="lblPrice">ราคาที่ซื้อ (บาท)</label><input type="number" id="bfPrice" inputmode="numeric" value="100000"></div>
-      <div class="field"><label data-i18n="lblYears">จำนวนปีจนครบกำหนด</label><input type="number" id="bfYears" inputmode="numeric" value="5"></div>
+      <div class="field"><label data-i18n="lblYears">อีกกี่ปีครบกำหนด</label><input type="number" id="bfYears" inputmode="numeric" value="5"></div>
     </div>
-    <div><button class="btn primary" id="bfCalcBtn" type="button" data-i18n="calcBtn">คำนวณผลตอบแทน</button></div>
+    <div><button class="btn primary" id="bfCalcBtn" type="button" data-i18n="calcBtn">คำนวณ</button></div>
 
     <div id="bfOut" style="display:none">
       <div class="kpi-grid">
-        <div class="kpi"><div class="kpi-label" data-i18n="lblCouponAnnual">ดอกเบี้ยรับ/ปี (ก่อนภาษี)</div><div class="kpi-value" id="bfCouponAnnual">—</div></div>
-        <div class="kpi"><div class="kpi-label" data-i18n="lblCouponAfterTax">ดอกเบี้ยรับ/ปี (หลังหักภาษี 15%)</div><div class="kpi-value" id="bfCouponAfterTax">—</div><div class="sub" data-i18n="lblWithholding">หัก ณ ที่จ่าย 15%</div></div>
-        <div class="kpi"><div class="kpi-label" data-i18n="lblYtm">อัตราผลตอบแทนแท้จริงจนครบกำหนด (YTM)</div><div class="kpi-value grow" id="bfYtm">—</div><div class="sub" id="bfYtmSub"></div></div>
+        <div class="kpi"><div class="kpi-label" data-i18n="lblCouponAnnual">ดอกเบี้ย/ปี ก่อนภาษี</div><div class="kpi-value" id="bfCouponAnnual">—</div></div>
+        <div class="kpi"><div class="kpi-label" data-i18n="lblCouponAfterTax">ดอกเบี้ย/ปี หลังภาษี 15%</div><div class="kpi-value" id="bfCouponAfterTax">—</div></div>
+        <div class="kpi"><div class="kpi-label" data-i18n="lblYtm">ผลตอบแทนจนครบกำหนด (YTM)</div><div class="kpi-value grow" id="bfYtm">—</div><div class="sub" id="bfYtmSub"></div></div>
       </div>
     </div>
-  </div>
+  </div></details>
 
   <!-- เทียบเงินฝากประจำ -->
-  <div class="card">
-    <h2 data-i18n="cmpTitle">เทียบกับเงินฝากประจำธนาคาร</h2>
+  <details class="disclosure"><summary data-i18n="cmpTitle">เทียบเงินฝากประจำ</summary><div class="disclosure-body stack">
     <div class="frow">
-      <div class="field"><label data-i18n="lblDepRate">อัตราดอกเบี้ยเงินฝากประจำที่จะเทียบ (%)</label><input type="number" id="cmpDepRate" inputmode="decimal" step="0.01" value="1.5"></div>
-      <button class="btn sm" id="cmpBtn" type="button" data-i18n="cmpBtn">เทียบผลตอบแทน</button>
+      <div class="field"><label data-i18n="lblDepRate">ดอกเบี้ยเงินฝาก (%)</label><input type="number" id="cmpDepRate" inputmode="decimal" step="0.01" value="1.5"></div>
+      <button class="btn sm" id="cmpBtn" type="button" data-i18n="cmpBtn">เทียบ</button>
     </div>
     <div id="cmpOut" style="display:none">
       <div class="cmp">
@@ -86,35 +100,16 @@
         <div class="kpi"><div class="kpi-label" data-i18n="cmpSummary">สรุป</div><div class="kpi-value" id="cmpDiff" style="font-size:var(--ome-fs-base)">—</div></div>
       </div>
     </div>
-  </div>
-
-  <!-- สมุดพันธบัตร -->
-  <div class="card">
-    <h2 data-i18n="lgTitle">ตารางจ่ายดอกเบี้ย + สมุดพันธบัตรของฉัน</h2>
-    <div class="frow">
-      <div class="field" style="flex:1 1 160px"><label data-i18n="lblBondName">ชื่อ/รุ่นพันธบัตร</label><input type="text" id="lgName" list="bondNameList" placeholder="เช่น ออมพลัส" data-i18n-placeholder="phBondName"><datalist id="bondNameList"></datalist></div>
-      <div class="field"><label data-i18n="lblPurchDate">วันที่ซื้อ</label><input type="date" id="lgPurchDate"></div>
-      <div class="field"><label data-i18n="lblMaturity">วันครบกำหนด</label><input type="date" id="lgMaturity"></div>
+  </div></details>
     </div>
-    <div class="frow">
-      <div class="field"><label data-i18n="lblFace">มูลค่าหน้าตั๋ว (บาท)</label><input type="number" id="lgFace" inputmode="numeric" value="100000"></div>
-      <div class="field"><label data-i18n="lblCouponShort">อัตราดอกเบี้ย/ปี (%)</label><input type="number" id="lgCoupon" inputmode="decimal" step="0.01" value="3"></div>
-      <div class="field"><label data-i18n="lblFreq">ความถี่จ่ายดอกเบี้ย</label>
-        <select id="lgFreq">
-          <option value="4" data-i18n="freq4Short">ทุก 3 เดือน</option>
-          <option value="2" selected data-i18n="freq2">ทุก 6 เดือน</option>
-          <option value="1" data-i18n="freq1">ทุกปี</option>
-        </select></div>
-      <button class="btn sm" id="lgAdd" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="addBtn">บันทึก</span></button>
-    </div>
-    <div id="lgBox"><div class="log-empty" data-i18n="lgEmptyDefault">ยังไม่มีรายการ</div></div>
-  </div>
+  </section>
 
   </div>
 </main>
 
 <script src="invest-calc.js" defer></script>
 <script src="invest-core.js" defer></script>
+<script src="invest-buy.js" defer></script>
 <script src="invest-gov-bond.js" defer></script>
 </body>
 </html>

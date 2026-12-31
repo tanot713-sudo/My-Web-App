@@ -30,7 +30,7 @@ var I18N = {
     notesLabel: 'บันทึกของฉัน (เห็นเฉพาะคุณ)', notesPlaceholder: 'จดโน้ตส่วนตัวเกี่ยวกับบทเรียนนี้ได้ที่นี่…', notesSaved: 'บันทึกแล้ว',
     convBtn: 'แปลงหน่วยตวง', convTitle: 'ตัวแปลงหน่วยตวง',
     convVolume: 'ปริมาตร', convWeight: 'น้ำหนัก (โดยประมาณ — ขึ้นกับความหนาแน่นของวัตถุดิบจริง)', convTemp: 'อุณหภูมิ',
-    timerStart: 'เริ่ม', timerPause: 'พัก', timerReset: 'รีเซ็ต', timerDone: 'หมดเวลา!'
+    timerStart: 'เริ่ม', timerPause: 'พัก', timerReset: 'รีเซ็ต', timerDone: 'หมดเวลา!', reelPlay: 'เล่น', readFull: 'อ่านเต็ม'
   },
   en: {
     pageTitle: 'Learn Cooking', crumbResp: 'Responsibilities', crumbCooking: 'Learn Cooking',
@@ -46,7 +46,7 @@ var I18N = {
     notesLabel: 'My notes (private to you)', notesPlaceholder: 'Jot down personal notes about this lesson here…', notesSaved: 'Saved',
     convBtn: 'Unit converter', convTitle: 'Unit Converter',
     convVolume: 'Volume', convWeight: 'Weight (approximate — depends on the actual ingredient\'s density)', convTemp: 'Temperature',
-    timerStart: 'Start', timerPause: 'Pause', timerReset: 'Reset', timerDone: 'Time\'s up!'
+    timerStart: 'Start', timerPause: 'Pause', timerReset: 'Reset', timerDone: 'Time\'s up!', reelPlay: 'Play', readFull: 'Read in full'
   }
 };
 function t(key, vars) {
@@ -922,7 +922,7 @@ if (typeof document !== 'undefined' && document.getElementById('cookingRoot')) {
         (passed ? 'circle-check' : unlocked ? 'book-open' : 'lock') + '"/></svg>';
       btn.appendChild(document.createTextNode(itemLabel(track, item)));
       btn.addEventListener('click', function () {
-        if (unlocked) selectItem(i);
+        if (unlocked) { selectItem(i); if (itemHeading.getBoundingClientRect().top < 0) itemHeading.scrollIntoView({ block: 'center' }); }
         else showLockMsg();
       });
       itemList.appendChild(btn);
@@ -973,7 +973,19 @@ if (typeof document !== 'undefined' && document.getElementById('cookingRoot')) {
   function renderStepMode() {
     var track = trackById(state.trackId);
     var item = track.items[state.itemIndex];
-    var paras = pick(item.body);
+    var paras = pick(item.body), rk = progressKey(track.id, state.itemIndex), reel = CkReel.has(rk);
+    CkReel.stop();
+    if (speakBtn) speakBtn.hidden = reel;
+    if (stepModeBtn) stepModeBtn.hidden = reel;
+    if (reel) {   // บทที่มีแอนิเมชันแล้ว: ฉากสั้นนำ เนื้อหาเต็มพับไว้
+      instructionsBox.innerHTML = '<div></div><div></div><details class="disclosure"><summary>' + t('readFull') + '</summary>' + paras.map(function (p) { return '<p data-i18n-skip>' + p + '</p>'; }).join('') + '</details>';
+      if (stepNav) stepNav.style.display = 'none';
+      CkReel.mount(instructionsBox.firstChild, rk, getUILang(), t);
+      var tool = instructionsBox.children[1], dg = item.diagram || '';   // ของที่กดใช้ได้ในบท (จับเวลาลวก, แปลงหน่วย) ไม่พับ
+      if (dg.indexOf('unitConvWidget') !== -1) { tool.innerHTML = unitConverterHtml(); wireUnitConverter(tool); }
+      else if (dg.indexOf('ck-timer') !== -1) { tool.innerHTML = dg.slice(dg.indexOf('<div class="ck-timer"')); wireTimers(tool); }
+      return;
+    }
     if (state.stepMode) {
       instructionsBox.innerHTML = '<p>' + paras[state.stepIdx] + '</p>';
       if (state.stepIdx === paras.length - 1 && item.diagram) instructionsBox.innerHTML += diagramHtml(item.diagram);

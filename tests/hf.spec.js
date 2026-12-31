@@ -386,7 +386,7 @@ export async function pipeline(task, model, opts) {
 
   test('สร้างไฟล์เสียง (tts-worker.js): config ของเสียง Tanotfin ขอผ่าน /api/hf/ ที่ commit ที่ล็อกไว้ (Jori แล้ว Riko) พร้อมคุกกี้ Access · ไม่ขอ huggingface.co ตรง · ไม่มี resolve/main', async ({ context, page }) => {
     const { errors, hf, direct } = await setup(context, page);
-    await page.goto(BASE + '/text-to-speech.html');
+    await page.goto(BASE + '/text-to-speech.html#read');
     await page.fill('#ttsText', TEXT);
     await page.click('#dlGenerateBtn');
     await expect(page.locator('#dlStatus')).toHaveClass(/ok/, { timeout: 30000 });
@@ -401,7 +401,7 @@ export async function pipeline(task, model, opts) {
 
   test('ถอดเสียงในเบราว์เซอร์ (asr-worker.js): Thonburian ผ่าน /api/hf/ · Xenova โหลดตรงจาก huggingface.co', async ({ context, page }) => {
     const { errors, hf, direct } = await setup(context, page);
-    await page.goto(BASE + '/text-to-speech.html');
+    await page.goto(BASE + '/text-to-speech.html#read');
     await page.waitForFunction(() => window.TanotMedia && window.AsrCalc);
     const run = (m) => page.evaluate((id) => TanotMedia.transcribeLocalDetailed({ pcm: new Float32Array(16000 * 2), modelId: id, lang: 'thai' }).then((r) => r.text), m);
     expect(await run('Tanotfin/distill-whisper-th-small-onnx')).toBe('ทดสอบ');
@@ -415,7 +415,7 @@ export async function pipeline(task, model, opts) {
   test('เธรดหลัก (ไม่มี Worker) ก็ผ่าน /api/hf/ — text-to-speech.js loadTtsPipeline', async ({ context, page }) => {
     const { errors, hf } = await setup(context, page);
     await page.addInitScript(() => { delete window.Worker; });
-    await page.goto(BASE + '/text-to-speech.html');
+    await page.goto(BASE + '/text-to-speech.html#read');
     await page.fill('#ttsText', TEXT);
     await page.click('#dlGenerateBtn');
     await expect(page.locator('#dlStatus')).toHaveClass(/ok/, { timeout: 30000 });
@@ -426,7 +426,7 @@ export async function pipeline(task, model, opts) {
   for (const hfStatus of [401, 403, 'redirect']) {
     test(`เซสชันหมดอายุ (/api/hf/ → ${hfStatus}): ข้อความ "เข้าสู่ระบบใหม่" + ถามครั้งเดียว · ไม่ลองซ้ำ/ไม่ถอยรุ่น · problem log code session · กดแล้วไป ?relogin=1`, async ({ context, page }) => {
       const { errors, hf } = await setup(context, page, { hfStatus });
-      await page.goto(BASE + '/text-to-speech.html');
+      await page.goto(BASE + '/text-to-speech.html#read');
       await page.fill('#ttsText', TEXT);
       await page.click('#dlGenerateBtn');
       await expect(page.locator('#dlStatus')).toHaveClass(/err/, { timeout: 30000 });
@@ -446,7 +446,7 @@ export async function pipeline(task, model, opts) {
 
   test('ถอดเสียง Thonburian เซสชันหมดอายุ → error ชนิด session ไม่ถอยไป Xenova', async ({ context, page }) => {
     const { errors, hf, direct } = await setup(context, page, { hfStatus: 401 });
-    await page.goto(BASE + '/text-to-speech.html');
+    await page.goto(BASE + '/text-to-speech.html#read');
     await page.waitForFunction(() => window.TanotMedia && window.AsrCalc);
     const r = await page.evaluate(() => TanotMedia.transcribeLocalDetailed({ pcm: new Float32Array(16000 * 2), modelId: 'Tanotfin/distill-whisper-th-small-onnx', lang: 'thai' })
       .then(() => null, (e) => ({ cls: TanotMedia.classify(e), text: TanotMedia.errorText(e) })));

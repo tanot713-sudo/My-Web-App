@@ -21,7 +21,7 @@
       imp: 'มาตราสำคัญ', impHot: 'มาตราสำคัญ · ออกบ่อย',
       src_law: 'กฎหมาย', src_lang: 'ภาษา', src_biz: 'ธุรกิจ', src_eng: 'วิศวกรรม', src_music: 'ดนตรี', src_sports: 'กีฬา', src_cooking: 'ทำอาหาร',
       src_coding: 'เขียนโค้ด', src_typing: 'พิมพ์ดีด', src_books: 'หนังสือ', src_lecture: 'โน้ตจากเสียง', area_edu: 'การศึกษา', area_hobby: 'งานอดิเรก/ทักษะ',
-      hr: '{n} ชม.', day: '{n} วัน', mon: '{n} เดือน', doneAll: 'ทบทวนครบแล้ว {n} ใบ', none: 'ไม่มีการ์ดค้างทบทวน', rated: 'ทบทวนแล้ว {n} · ', left: 'เหลือ {n}',
+      min: '{n} นาที', hr: '{n} ชม.', day: '{n} วัน', mon: '{n} เดือน', doneAll: 'ทบทวนครบแล้ว {n} ใบ', none: 'ไม่มีการ์ดค้างทบทวน', rated: 'ทบทวนแล้ว {n} · ', left: 'เหลือ {n}',
       kDue: 'ค้างทบทวน', kCards: 'ใบ', kToday: 'XP วันนี้', kStreak: 'ติดต่อกัน', kDays: 'วัน', kTotal: 'XP สะสม', best: 'สูงสุด {n} วัน', restUsed: 'พัก {n} วัน',
       notYet: 'ยังไม่ได้ฝึกวันนี้', legacy: 'ยอดเดิม {n}', today: 'วันนี้ +{n}', noXp: 'ยังไม่มี XP', optXp: '{n} XP', optDays: '{n} วัน', xpUnit: '{n} XP'
     },
@@ -30,7 +30,7 @@
       goal: 'Daily XP goal', rest: 'Rest days per week', all: 'All',
       imp: 'Key section', impHot: 'Key section · often tested', src_law: 'Law', src_lang: 'Languages', src_biz: 'Business', src_eng: 'Engineering', src_music: 'Music', src_sports: 'Sports', src_cooking: 'Cooking',
       src_coding: 'Coding', src_typing: 'Typing', src_books: 'Books', src_lecture: 'Lecture notes', area_edu: 'Education', area_hobby: 'Hobbies / skills',
-      hr: '{n} h', day: '{n} d', mon: '{n} mo', doneAll: 'All {n} cards reviewed', none: 'No cards due for review', rated: 'Reviewed {n} · ', left: '{n} left',
+      min: '{n} min', hr: '{n} h', day: '{n} d', mon: '{n} mo', doneAll: 'All {n} cards reviewed', none: 'No cards due for review', rated: 'Reviewed {n} · ', left: '{n} left',
       kDue: 'Due for review', kCards: 'cards', kToday: 'XP today', kStreak: 'Streak', kDays: 'days', kTotal: 'Total XP', best: 'Best {n} days', restUsed: 'Rested {n} days',
       notYet: 'Not practiced today', legacy: 'Earlier total {n}', today: 'Today +{n}', noXp: 'No XP yet', optXp: '{n} XP', optDays: '{n} days', xpUnit: '{n} XP'
     }
@@ -62,6 +62,7 @@
   function isObj(v) { return v && typeof v === 'object' && !Array.isArray(v); }
   function fmtInterval(ms) {
     var h = ms / 3600000;
+    if (h < 0.75) return T('min', { n: Math.round(h * 60) }); // ลืม (การ์ดภาษา) = 10 นาที
     if (h < 23.5) return T('hr', { n: Math.max(1, Math.round(h)) });
     var d = h / 24;
     if (d < 45) return T('day', { n: Math.round(d) });
@@ -235,7 +236,7 @@
     } else if (card.src === 'lang') {
       LC.update('lang-practice:srs', function (m) {
         m = isObj(m) ? m : {};
-        m[card.id] = FS.schedule(m[card.id] || {}, rating, now);
+        m[card.id] = FS.schedule6(m[card.id] || {}, rating, now);
         return m;
       });
     } else {
@@ -253,7 +254,8 @@
 
   /* ── วาด ── */
   function previewMs(card, r, now) {
-    if (card.src === 'law' || card.src === 'lang' || CARD_STORE[card.src]) return FS.preview(card.rec, r, now);
+    if (card.src === 'lang') return FS.preview6(card.rec, r, now); // การ์ดภาษา = FSRS-6 (เหมือน languages.jsx)
+    if (card.src === 'law' || CARD_STORE[card.src]) return FS.preview(card.rec, r, now);
     return LC.lbeNext(card.rec, r >= 2, now).due - now;
   }
   function renderFilter() {

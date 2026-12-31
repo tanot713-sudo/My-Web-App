@@ -361,7 +361,7 @@ const sentences = (n, tag = '') => Array.from({ length: n }, (_, i) => 'ปร�
 test.describe('B) คำอ่านของฉัน — ช่องในการ์ดสร้างไฟล์เสียง', () => {
   test('พิมพ์หลายบรรทัด → บันทึกเฉพาะแถวที่ผ่าน (blob ใน tanot:lexicon…) · แถวผิด vocab เตือนและไม่บันทึก · โหลดหน้าใหม่ยังอยู่ · คีย์เป็น sync ใน registry', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     expect(await page.evaluate(() => ['tanot:tts:lexicon', 'tanot:tts:opts', 'tanot:tts:gpubad'].map((k) => TanotRegistry.classify(k)))).toEqual([
       expect.objectContaining({ kind: 'sync' }), expect.objectContaining({ kind: 'local' }), expect.objectContaining({ kind: 'cache' })]);
     await openLex(page);
@@ -384,7 +384,7 @@ test.describe('B) คำอ่านของฉัน — ช่องในก
 
   test('ใน Chromium (Intl.Segmenter ของเบราว์เซอร์): ๆ หลังคำอ่านซ้ำทั้งคำ · ไม่แทนกลางคำอื่น — ผลเหมือนใน Node', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     const got = await page.evaluate(([LR, RC, LM, MC]) => {
       const N = window.TanotTtsNorm, lr = N.compileLexicon(LR), lm = N.compileLexicon(LM);
       return { rep: RC.map(([i]) => N.forMms(i, { lexicon: lr })), mid: MC.map(([i]) => N.forMms(i, { lexicon: lm })), seg: typeof Intl.Segmenter };
@@ -397,7 +397,7 @@ test.describe('B) คำอ่านของฉัน — ช่องในก
 
   test('ใต้ช่องคำอ่านของฉัน: "ไม่แทน n จุดที่อยู่กลางคำอื่น" + คำที่ข้าม (เฉพาะเมื่อมี) · อัปเดตตามข้อความ · EN · ส่วนที่แทนได้ยังแทนตอนสร้างไฟล์', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await openLex(page);
     await expect(page.locator('#lexMid')).toBeHidden();
     await page.fill('#lexText', 'ผล = ผน\nจล = จน');
@@ -423,7 +423,7 @@ test.describe('B) คำอ่านของฉัน — ช่องในก
 
   test('ใช้ตอนสร้างไฟล์เสียง: ข้อความที่ส่งเข้าโมเดลมีคำอ่านของฉัน · ข้ามอังกฤษในวงเล็บตามตัวเลือก (เปิด/ปิด) · จำตัวเลือก', async ({ context, page }) => {
     const errors = await setup(context, page, { init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await openLex(page);
     await page.fill('#lexText', 'Asura = อสุรา\nOrigin Blood = ออริจิน บลัด');
     await page.fill('#ttsText', 'อสุรา (Asura) หมุน Origin Blood แล้วริมุรุvsเวลดานาวา');
@@ -444,7 +444,7 @@ test.describe('B) คำอ่านของฉัน — ช่องในก
 
   test('"ดูข้อความที่จะอ่านจริง": รายการคำที่ถูกข้าม + จำนวนครั้ง (ไม่นับวงเล็บ) · ปุ่ม "เพิ่มคำอ่าน" ใส่ "คำ = " ในช่อง · พิมพ์คำอ่านแล้วคำหายจากรายการ', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', 'อสุรา (Asura) แล้วเขาหมุน Origin Blood และ origin blood อีกครั้ง ฟินิกซ์ (Phoenix) Zed ริมุรุvsเวลดานาวา');
     await more(page);
     await page.click('#pvMmsBox > summary');
@@ -486,7 +486,7 @@ test.describe('B) คำอ่านของฉัน — ช่องในก
 test.describe('B) งานยาวไม่หาย', () => {
   test('Screen Wake Lock: ขอตอนเริ่ม · ปล่อยตอนจบ · ขอใหม่เมื่อแท็บกลับมาเห็น · เตือนอย่าสลับแท็บ (ข้อความเปลี่ยนเมื่อเคยสลับ) · ปล่อยตอนยกเลิกด้วย', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { busyMs: 60 }, init: WAKE + BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', sentences(14));
     await page.click('#dlGenerateBtn');
     await expect(page.locator('#dlKeepNote')).toBeVisible();
@@ -521,7 +521,7 @@ test.describe('B) งานยาวไม่หาย', () => {
 
   test('สร้างไฟล์ซ้ำติดกัน (พูลยังไม่ปิด) ใช้ Worker เดิมที่อุ่นแล้ว · ไม่ค้าง · ไม่สร้าง Worker เพิ่ม', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { busyMs: 20 }, init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await asQ8(page);
     await page.fill('#ttsText', sentences(12));
     await page.click('#dlGenerateBtn'); await ok(page);
@@ -539,7 +539,7 @@ test.describe('B) งานยาวไม่หาย', () => {
 
   test('ไม่รองรับ Wake Lock → ข้ามเงียบๆ ยังสร้างไฟล์ได้ และยังเตือน', async ({ context, page }) => {
     const errors = await setup(context, page, { init: `delete Navigator.prototype.wakeLock; try { Object.defineProperty(navigator, 'wakeLock', { value: undefined, configurable: true }); } catch (e) {}` });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', sentences(3));
     await page.click('#dlGenerateBtn'); await ok(page);
     expect(errors).toEqual([]);
@@ -547,7 +547,7 @@ test.describe('B) งานยาวไม่หาย', () => {
 
   test('แบ่งไฟล์ตามตอน: หัวตอน 3 แบบ → ไฟล์ละตอนทันทีที่ตอนนั้นเสร็จ (ชื่อ = เลขตอน + หัวตอน) · ความยาวไฟล์ถูก · ไม่มีหัวตอน = ไม่แบ่งแบบตอน', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { busyMs: 30 }, init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     const book = ['คำนำ', '', '1. ต้นเรื่อง', 'ประโยคแรกของตอนหนึ่ง', 'ประโยคสองของตอนหนึ่ง', '', '2) การเดินทาง', 'เนื้อหาตอนสอง', '', '๓ . ตอนจบ: ปิดฉาก?', 'เนื้อหาตอนสาม'].join('\n');
     await page.fill('#ttsText', book);
     await more(page);
@@ -579,7 +579,7 @@ test.describe('B) งานยาวไม่หาย', () => {
 
   test('แบ่งไฟล์ตามตอน: ไม่พบหัวตอน → ตัดทุก ~30 นาทีเสียงที่ขอบย่อหน้า (ทดสอบด้วย TANOT_TTS.timeSplitSec) · part-001 …', async ({ context, page }) => {
     const errors = await setup(context, page, { init: BIG_DEVICE + 'window.TANOT_TTS = { timeSplitSec: 0.55 };' });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', sentences(12));       // ท่อนละ 0.1 วิ + ช่องว่างย่อหน้า 0.4 → ตัดเมื่อเกิน 0.55 วิ ที่ขอบย่อหน้า
     await more(page);
     await page.check('#optSplit');
@@ -594,7 +594,7 @@ test.describe('B) งานยาวไม่หาย', () => {
 
   test('ยกเลิกกลางทาง: ปุ่มยกเลิกหยุดพูล · ตอนที่เสร็จแล้วยังดาวน์โหลดได้ · ข้อความบอกจำนวนไฟล์ · บันทึกสถิติ (cancelled) ไม่มีเนื้อหา', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { busyMs: 400 }, init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     const book = Array.from({ length: 6 }, (_, i) => (i + 1) + '. ตอนสมมติ\n' + sentences(8, 'ตอน' + (i + 1))).join('\n\n');
     await page.fill('#ttsText', book);
     await more(page);
@@ -618,7 +618,7 @@ test.describe('B) งานยาวไม่หาย', () => {
 
   test('สถานะระหว่างสร้าง: "Worker n ตัว · ~x วิ/ท่อน" + ETA หลังเปิด Worker ครบ · จบแล้วบันทึกสถิติลง problem log (code info) ไม่มีเนื้อหา', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { busyMs: 120, loadMs: 150 }, init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', sentences(40, 'ลับ'));
     await page.click('#dlGenerateBtn');
     await expect(page.locator('#dlStatus')).toContainText(/Worker \d+ ตัว · ~[\d.]+ วิ\/ท่อน/, { timeout: 30000 });
@@ -634,7 +634,7 @@ test.describe('B) งานยาวไม่หาย', () => {
 
   test('data.html แสดงแถวสถิติ (code info) ได้โดยไม่ error', async ({ context, page }) => {
     const errors = await setup(context, page, { init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', sentences(2));
     await page.click('#dlGenerateBtn'); await ok(page);
     await page.goto('/data.html');
@@ -647,7 +647,7 @@ test.describe('B) งานยาวไม่หาย', () => {
 test.describe('B) WebGPU ของเสียงพูด (MMS-TTS) + ถอย WASM', () => {
   const gpuText = () => sentences(6);
   async function run(page, text) {
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await asQ8(page); // Jori/Riko = fp32 (1 Worker) — เทสต์นี้ตรวจพูล/WebGPU ของโมเดล q8
     await more(page);
     await page.fill('#ttsText', text || gpuText());
@@ -690,7 +690,7 @@ test.describe('B) WebGPU ของเสียงพูด (MMS-TTS) + ถอย
     const ctx2 = await context.browser().newContext();
     const p2 = await ctx2.newPage();
     await setup(ctx2, p2, { cfg: { gpu: 'ok' }, init: BIG_DEVICE + GPU_OK + GPU_ON });
-    await p2.goto('/text-to-speech.html');
+    await p2.goto('/text-to-speech.html#read');
     await asQ8(p2);
     await more(p2);
     await expect(p2.locator('#optGpuWrap')).toBeVisible();

@@ -1,0 +1,757 @@
+[
+ {
+  "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    fmt.Println(\"Drones ready\")\n}",
+  "ok": true,
+  "out": "Drones ready\n"
+ },
+ {
+  "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    \n}",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "\"fmt\" imported and not used"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func battery() int {\n    power := 100\n    return power\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(battery()))\n}\n",
+  "ok": true,
+  "out": "@@100\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func battery() int {\n    \n    return power\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(battery()))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "undefined: power"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func lift(a int, b int) int {\n    return a + b\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(lift(4, 3)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(10, 0)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(-2, 5)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(8, 8)))\n}\n",
+  "ok": true,
+  "out": "@@7\n@@10\n@@3\n@@16\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func lift(a int, b int) int {\n    \n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(lift(4, 3)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(10, 0)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(-2, 5)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(8, 8)))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "missing return"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func fly(wind int) string {\n    if wind > 40 {\n        return \"stay\"\n    }\n    return \"go\"\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(fly(55)))\n    fmt.Println(\"@@\" + fmt.Sprint(fly(10)))\n    fmt.Println(\"@@\" + fmt.Sprint(fly(40)))\n    fmt.Println(\"@@\" + fmt.Sprint(fly(41)))\n    fmt.Println(\"@@\" + fmt.Sprint(fly(0)))\n}\n",
+  "ok": true,
+  "out": "@@stay\n@@go\n@@go\n@@stay\n@@go\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func fly(wind int) string {\n    if  {\n        return \"stay\"\n    }\n    return \"go\"\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(fly(55)))\n    fmt.Println(\"@@\" + fmt.Sprint(fly(10)))\n    fmt.Println(\"@@\" + fmt.Sprint(fly(40)))\n    fmt.Println(\"@@\" + fmt.Sprint(fly(41)))\n    fmt.Println(\"@@\" + fmt.Sprint(fly(0)))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "syntax error: missing condition in if statement"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func total(boxes []int) int {\n    sum := 0\n    for _, b := range boxes {\n        sum += b\n    }\n    return sum\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{5, 3, 2})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{7})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{4, -4, 1})))\n}\n",
+  "ok": true,
+  "out": "@@10\n@@7\n@@0\n@@1\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func total(boxes []int) int {\n    sum := 0\n    \n    return sum\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{5, 3, 2})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{7})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{4, -4, 1})))\n}\n",
+  "ok": true,
+  "out": "@@0\n@@0\n@@0\n@@0\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func enlist(team []string, name string) []string {\n    team = append(team, name)\n    return team\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(enlist([]string{\"Kit\"}, \"Ava\")))\n    fmt.Println(\"@@\" + fmt.Sprint(enlist([]string{}, \"Moe\")))\n    fmt.Println(\"@@\" + fmt.Sprint(enlist([]string{\"A\", \"B\"}, \"C\")))\n}\n",
+  "ok": true,
+  "out": "@@[Kit Ava]\n@@[Moe]\n@@[A B C]\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func enlist(team []string, name string) []string {\n    append(team, name)\n    return team\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(enlist([]string{\"Kit\"}, \"Ava\")))\n    fmt.Println(\"@@\" + fmt.Sprint(enlist([]string{}, \"Moe\")))\n    fmt.Println(\"@@\" + fmt.Sprint(enlist([]string{\"A\", \"B\"}, \"C\")))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "append(team, name) (value of type []string) is not used"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func find(bays map[string]int, name string) int {\n    bay, ok := bays[name]\n    if !ok {\n        return -1\n    }\n    return bay\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(find(map[string]int{\"Kit\": 3, \"Ava\": 0}, \"Kit\")))\n    fmt.Println(\"@@\" + fmt.Sprint(find(map[string]int{\"Kit\": 3, \"Ava\": 0}, \"Ava\")))\n    fmt.Println(\"@@\" + fmt.Sprint(find(map[string]int{\"Kit\": 3, \"Ava\": 0}, \"Moe\")))\n    fmt.Println(\"@@\" + fmt.Sprint(find(map[string]int{}, \"Kit\")))\n}\n",
+  "ok": true,
+  "out": "@@3\n@@0\n@@-1\n@@-1\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func find(bays map[string]int, name string) int {\n    \n    if !ok {\n        return -1\n    }\n    return bay\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(find(map[string]int{\"Kit\": 3, \"Ava\": 0}, \"Kit\")))\n    fmt.Println(\"@@\" + fmt.Sprint(find(map[string]int{\"Kit\": 3, \"Ava\": 0}, \"Ava\")))\n    fmt.Println(\"@@\" + fmt.Sprint(find(map[string]int{\"Kit\": 3, \"Ava\": 0}, \"Moe\")))\n    fmt.Println(\"@@\" + fmt.Sprint(find(map[string]int{}, \"Kit\")))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "undefined: ok"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func load(kg int) error {\n    if kg > 20 {\n        return errors.New(\"too heavy\")\n    }\n    return nil\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(load(30)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(5)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(21)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(20)))\n}\n",
+  "ok": true,
+  "out": "@@too heavy\n@@<nil>\n@@too heavy\n@@<nil>\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func load(kg int) error {\n    if kg > 20 {\n        \n    }\n    return nil\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(load(30)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(5)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(21)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(20)))\n}\n",
+  "ok": true,
+  "out": "@@<nil>\n@@<nil>\n@@<nil>\n@@<nil>\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Drone struct {\n    Power int\n}\n\nfunc (d *Drone) Charge() {\n    d.Power = 100\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc charge(d Drone) int { d.Charge(); return d.Power }\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(charge(Drone{5})))\n    fmt.Println(\"@@\" + fmt.Sprint(charge(Drone{80})))\n}\n",
+  "ok": true,
+  "out": "@@100\n@@100\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Drone struct {\n    Power int\n}\n\nfunc (d Drone) Charge() {\n    d.Power = 100\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc charge(d Drone) int { d.Charge(); return d.Power }\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(charge(Drone{5})))\n    fmt.Println(\"@@\" + fmt.Sprint(charge(Drone{80})))\n}\n",
+  "ok": true,
+  "out": "@@5\n@@80\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Flyer interface {\n    Fly() string\n}\n\ntype Bird struct{}\n\nfunc (b Bird) Fly() string {\n    return \"flap\"\n}\n\ntype Drone struct{}\n\nfunc (d Drone) Fly() string {\n    return \"buzz\"\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc send(f Flyer) string { return f.Fly() }\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(send(Bird{})))\n    fmt.Println(\"@@\" + fmt.Sprint(send(Drone{})))\n}\n",
+  "ok": true,
+  "out": "@@flap\n@@buzz\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Flyer interface {\n    Fly() string\n}\n\ntype Bird struct{}\n\nfunc (b Bird) Fly() string {\n    return \"flap\"\n}\n\ntype Drone struct{}\n\n\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc send(f Flyer) string { return f.Fly() }\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(send(Bird{})))\n    fmt.Println(\"@@\" + fmt.Sprint(send(Drone{})))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 18,
+  "says": "cannot use Drone{} (value of struct type Drone) as Flyer value in argument to send: Drone does not implement Flyer (missing method Fly)"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func carry(boxes int, done chan int) {\n    done <- boxes\n}\n\nfunc deliver(loads []int) int {\n    done := make(chan int)\n    for _, n := range loads {\n        go carry(n, done)\n    }\n    sum := 0\n    for range loads {\n        sum += <-done\n    }\n    return sum\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{5, 3, 2})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{7})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{1, 1, 1, 1, 1, 1})))\n}\n",
+  "ok": true,
+  "out": "@@10\n@@7\n@@0\n@@6\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func carry(boxes int, done chan int) {\n    done <- boxes\n}\n\nfunc deliver(loads []int) int {\n    done := make(chan int)\n    for _, n := range loads {\n        carry(n, done)\n    }\n    sum := 0\n    for range loads {\n        sum += <-done\n    }\n    return sum\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{5, 3, 2})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{7})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{1, 1, 1, 1, 1, 1})))\n}\n",
+  "ok": false,
+  "out": "",
+  "ran": true,
+  "line": 2,
+  "says": "fatal error: all goroutines are asleep - deadlock!"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Drone struct {\n    Power int\n}\n\nfunc (d Drone) Check() bool {\n    return d.Power >= 50\n}\n\nfunc launch(drones []Drone) int {\n    done := make(chan bool)\n    for _, d := range drones {\n        go func() {\n            done <- d.Check()\n        }()\n    }\n    ready := 0\n    for range drones {\n        if <-done {\n            ready++\n        }\n    }\n    return ready\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{80}, {20}, {60}})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{50}, {10}})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{49}, {90}, {90}, {51}})))\n}\n",
+  "ok": true,
+  "out": "@@2\n@@1\n@@0\n@@3\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Drone struct {\n    Power int\n}\n\nfunc (d Drone) Check() bool {\n    return d.Power >= 50\n}\n\nfunc launch(drones []Drone) int {\n    done := make(chan bool)\n    for _, d := range drones {\n        \n    }\n    ready := 0\n    for range drones {\n        \n    }\n    return ready\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{80}, {20}, {60}})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{50}, {10}})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{49}, {90}, {90}, {51}})))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 10,
+  "says": "declared and not used: done"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nfmt.Println(7/2, -7/2, -7%3, 7/2.0, 1+2, \"a\"+\"b\", 5 > 3 && !(2 == 3) || false)\nfmt.Println(\"Hi\", 3, 2.5, true, nil, []int{1, 2}, map[string]int{\"b\": 2, \"a\": 1}, 1e21, float64(10))\nvar x int\nvar s string\nvar f float64\nfmt.Println(x, s == \"\", f)\nfmt.Printf(\"%d %s %v %5.2f|%-4s|%q\\n\", 5, \"x\", true, 3.14159, \"ab\", \"q\")\n}\n",
+  "ok": true,
+  "out": "3 -3 -1 3.5 3 ab true\nHi 3 2.5 true <nil> [1 2] map[a:1 b:2] 1e+21 10\n0 true 0\n5 x true  3.14|ab  |\"q\"\n"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nn := 0\nfor i := 0; i < 5; i++ {\nif i == 1 {\ncontinue\n}\nif i == 4 {\nbreak\n}\nn += i\n}\nfor n < 100 {\nn *= 2\n}\nfor i := range 3 {\nn += i\n}\nfmt.Println(n)\nswitch {\ncase n > 100:\nfmt.Println(\"big\")\ndefault:\nfmt.Println(\"small\")\n}\nswitch n % 2 {\ncase 0, 2:\nfmt.Println(\"even\")\ncase 1:\nfmt.Println(\"odd\")\n}\n}\n",
+  "ok": true,
+  "out": "163\nbig\nodd\n"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\na := []int{1, 2, 3}\nb := append(a[:1], 9)\nfmt.Println(a, b, len(b), a[1:])\nc := make([]string, 2)\nc[0] = \"x\"\nfmt.Println(len(c), c)\nfor i, v := range a {\nfmt.Print(i, \":\", v, \" \")\n}\nfmt.Println()\nvar g [3]int\ng[1] = 4\nfmt.Println(g)\n}\n",
+  "ok": true,
+  "out": "[1 9 3] [1 9] 2 [9 3]\n2 [x ]\n0:1 1:9 2:3 \n[0 4 0]\n"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nm := map[string]int{\"a\": 1}\nv, ok := m[\"z\"]\nfmt.Println(v, ok)\nm[\"b\"]++\ndelete(m, \"a\")\nfmt.Println(len(m), m)\nif n, ok := m[\"b\"]; ok {\nfmt.Println(n)\n}\n}\n",
+  "ok": true,
+  "out": "0 false\n1 map[b:1]\n1\n"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\ntype Shape interface{ Area() int }\ntype Box struct{ W, H int }\nfunc (b Box) Area() int { return b.W * b.H }\nfunc (b *Box) Grow() { b.W *= 2 }\n\nvar _ = fmt.Sprint\nfunc main() {\nvar s Shape = Box{2, 3}\nfmt.Println(s.Area(), s)\nb := Box{W: 1, H: 2}\nb.Grow()\np := &b\np.H = 9\nfmt.Println(b.W, b.H, b)\nif q, ok := s.(Box); ok {\nfmt.Println(q.W)\n}\n}\n",
+  "ok": true,
+  "out": "6 {2 3}\n2 9 {2 9}\n2\n"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\nfunc big[T int | string](xs []T) T {\nm := xs[0]\nfor _, x := range xs {\nif x > m {\nm = x\n}\n}\nreturn m\n}\nfunc pair() (int, int) { return 1, 2 }\nvar _ = fmt.Sprint\nfunc main() {\ndefer fmt.Println(\"last\")\nadd := func(a, b int) int { return a + b }\nfmt.Println(add(2, 3), big([]int{3, 9, 2}), big([]string{\"a\", \"z\"}))\na, b := pair()\na, b = b, a\nfmt.Println(a, b)\n}\n",
+  "ok": true,
+  "out": "5 9 z\n2 1\nlast\n"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"errors\"\n    \"fmt\"\n    \"strconv\"\n    \"strings\"\n)\nvar Empty = errors.New(\"empty\")\nfunc find(n int) (int, error) {\nif n == 0 {\nreturn 0, Empty\n}\nreturn n * 10, nil\n}\nfunc main() {\n_, err := find(0)\nfmt.Println(err, err == Empty, errors.Is(fmt.Errorf(\"bay: %w\", err), Empty))\nn, err := find(2)\nfmt.Println(n, err)\nif k, e := strconv.Atoi(\"12\"); e == nil {\nfmt.Println(k + 1)\n}\nfmt.Println(strings.ToUpper(\"kit\"), strings.Split(\"a,b\", \",\"), strings.Contains(\"drone\", \"ro\"), strconv.Itoa(5)+\"x\")\n}\n",
+  "ok": true,
+  "out": "empty true true\n20 <nil>\n13\nKIT [a b] true 5x\n"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nch := make(chan string, 2)\ngo func() {\nfor _, w := range []string{\"a\", \"b\", \"c\"} {\nch <- w\n}\nclose(ch)\n}()\nfor w := range ch {\nfmt.Println(w)\n}\nv, ok := <-ch\nfmt.Println(v == \"\", ok)\n}\n",
+  "ok": true,
+  "out": "a\nb\nc\ntrue false\n"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n    \"sync\"\n)\n\nfunc main() {\nvar wg sync.WaitGroup\nvar mu sync.Mutex\nn := 0\nfor i := range 50 {\nwg.Add(1)\ngo func() {\ndefer wg.Done()\nmu.Lock()\nn += i\nmu.Unlock()\n}()\n}\nwg.Wait()\nfmt.Println(n)\n}\n",
+  "ok": true,
+  "out": "1225\n"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n    \"time\"\n)\n\nfunc main() {\na := make(chan int)\ngo func() {\ntime.Sleep(200 * time.Millisecond)\na <- 1\n}()\nselect {\ncase v := <-a:\nfmt.Println(v)\ncase <-time.After(20 * time.Millisecond):\nfmt.Println(\"late\")\n}\nfmt.Println(<-a)\n}\n",
+  "ok": true,
+  "out": "late\n1\n"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n    \"sort\"\n)\n\nfunc main() {\nx := []int{3, 1, 2}\nsort.Ints(x)\nfmt.Println(x)\nfor _, r := range \"กข\" {\nfmt.Println(string(r), len(\"ก\"))\n}\n}\n",
+  "ok": true,
+  "out": "[1 2 3]\nก 3\nข 3\n"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\nfunc none() {}\nfunc count(k int) int {\nif k > 2 {\n}\nfor i := 0; i < k; i++ {\nfor j := 0; j < 2; j++ {\n}\n}\nreturn k\n}\nvar _ = fmt.Sprint\nfunc main() {\nn := 0\nfor i := 0; i < 5; i++ {\n}\nfor n = 0; n < 7; n++ {\n}\nfor range 3 {\n}\nfor range []int{1} { // ว่าง\n}\nif n > 3 {\n}\nif n > 9 {\n} else {\n}\nswitch n {\ncase 7:\n}\n{\n}\nnone()\nfunc() {}()\nfmt.Println(n)\nfor {\nif n > 9 {\nbreak\n}\nn++\n}\nfmt.Println(n, count(3))\n}\n",
+  "ok": true,
+  "out": "7\n10 3\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func lift(a int, b int) int {\n    c := a\n    c += b\n    return c\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(lift(4, 3)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(10, 0)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(-2, 5)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(8, 8)))\n}\n",
+  "ok": true,
+  "out": "@@7\n@@10\n@@3\n@@16\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func total(boxes []int) int {\n    sum := 0\n    for i := 0; i < len(boxes); i++ {\n        sum += boxes[i]\n    }\n    return sum\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{5, 3, 2})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{7})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{4, -4, 1})))\n}\n",
+  "ok": true,
+  "out": "@@10\n@@7\n@@0\n@@1\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func load(kg int) error {\n    if kg > 20 {\n        return fmt.Errorf(\"too heavy\")\n    }\n    return nil\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(load(30)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(5)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(21)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(20)))\n}\n",
+  "ok": true,
+  "out": "@@too heavy\n@@<nil>\n@@too heavy\n@@<nil>\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func total(boxes []int) int {\n    sum := 0\n    for b, _ := range boxes {\n        sum += b\n    }\n    return sum\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{5, 3, 2})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{7})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{4, -4, 1})))\n}\n",
+  "ok": true,
+  "out": "@@3\n@@0\n@@0\n@@3\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func carry(boxes int, done chan int) {\n    done <- boxes\n}\n\nfunc deliver(loads []int) int {\n    done := make(chan int)\n    for _, n := range loads {\n        go func() { carry(n, done) }()\n    }\n    sum := 0\n    for range loads {\n        sum += <-done\n    }\n    return sum\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{5, 3, 2})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{7})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{1, 1, 1, 1, 1, 1})))\n}\n",
+  "ok": true,
+  "out": "@@10\n@@7\n@@0\n@@6\n"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nx := 1\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "declared and not used: x"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nos.Exit(1)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "undefined: os"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nfmt.Println(y)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "undefined: y"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nvar s string = 5\nfmt.Println(s)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "cannot use 5 (untyped int constant) as string value in variable declaration"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nx := 5\nx = \"a\"\nfmt.Println(x)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 10,
+  "says": "cannot use \"a\" (untyped string constant) as int value in assignment"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nfmt.Println(\"a\"\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "syntax error: unexpected newline in argument list; possibly missing comma or )"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nfmt.Println(\"a)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "newline in string"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nfmt.Println('ab')\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "more than one character in rune literal"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nfmt.println(\"a\")\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "undefined: fmt.println (but have Println)"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nfmt.Printn(\"a\")\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "undefined: fmt.Printn"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nFmt.Println(\"a\")\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "undefined: Fmt"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nx := 1\nx := 2\nfmt.Println(x)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 10,
+  "says": "no new variables on left side of :="
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nx := 1\nif x {\n}\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 10,
+  "says": "non-boolean condition in if statement"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nfmt.Println(1 + \"a\")\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "invalid operation: 1 + \"a\" (mismatched types untyped int and untyped string)"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nx := 1\ny := \"a\"\nfmt.Println(x + y)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 11,
+  "says": "invalid operation: x + y (mismatched types int and string)"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nx := 1\ny := 2.5\nfmt.Println(x + y)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 11,
+  "says": "invalid operation: x + y (mismatched types int and float64)"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\na, b := 1\nfmt.Println(a, b)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "assignment mismatch: 2 variables but 1 value"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nx := []int{1}\nx + 1\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 10,
+  "says": "invalid operation: x + 1 (mismatched types []int and untyped int)"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nx := []int{1}\nappend(x, 2)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 10,
+  "says": "append(x, 2) (value of type []int) is not used"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nx := fmt.Sprint\nx := 2\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "declared and not used: x"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nvar e error = \"a\"\nfmt.Println(e)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "cannot use \"a\" (constant of type string) as error value in variable declaration: string does not implement error (missing method Error)"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nx := []int{1}\nx.push(2)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 10,
+  "says": "x.push undefined (type []int has no field or method push)"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nreturn 5\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "too many return values"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\ngo fmt.Println\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "expression in go must be function call"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\ny := strings.ToUpper(\"a\")\nfmt.Println(y)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "undefined: strings"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nwhile true {\n}\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "syntax error: unexpected name true at end of statement"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nif true\n{\n}\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "syntax error: unexpected newline, expected { after if clause"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nx := []int{1}\ni := 5\nfmt.Println(x[i])\n}\n",
+  "ok": false,
+  "out": "",
+  "ran": true,
+  "line": 11,
+  "says": "panic: runtime error: index out of range [5] with length 1"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nvar m map[string]int\nm[\"a\"] = 1\n}\n",
+  "ok": false,
+  "out": "",
+  "ran": true,
+  "line": 10,
+  "says": "panic: assignment to entry in nil map"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\na := 0\nfmt.Println(1 / a)\n}\n",
+  "ok": false,
+  "out": "",
+  "ran": true,
+  "line": 10,
+  "says": "panic: runtime error: integer divide by zero"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\npanic(\"boom\")\n}\n",
+  "ok": false,
+  "out": "",
+  "ran": true,
+  "line": 9,
+  "says": "panic: boom"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nfmt.Println(\"one\")\nch := make(chan int)\nch <- 1\n}\n",
+  "ok": false,
+  "out": "one\n",
+  "ran": true,
+  "line": 11,
+  "says": "fatal error: all goroutines are asleep - deadlock!"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nch := make(chan int)\nfmt.Println(<-ch)\n}\n",
+  "ok": false,
+  "out": "",
+  "ran": true,
+  "line": 10,
+  "says": "fatal error: all goroutines are asleep - deadlock!"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nvar b *struct{ W int }\nfmt.Println(b.W)\n}\n",
+  "ok": false,
+  "out": "",
+  "ran": true,
+  "line": 10,
+  "says": "panic: runtime error: invalid memory address or nil pointer dereference"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\nch := make(chan int)\nclose(ch)\nclose(ch)\n}\n",
+  "ok": false,
+  "out": "",
+  "ran": true,
+  "line": 11,
+  "says": "panic: close of closed channel"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\n\nvar _ = fmt.Sprint\nfunc main() {\ngo func() { panic(\"boom\") }()\nselect {}\n}\n",
+  "ok": false,
+  "out": "",
+  "ran": true,
+  "line": 9,
+  "says": "panic: boom"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\ntype Shape interface{ Area() int }\ntype Box struct{ W, H int }\nfunc (b Box) Area() int { return b.W * b.H }\nfunc (b *Box) Grow() { b.W *= 2 }\ntype Grower interface{ Grow() }\nvar _ = fmt.Sprint\nfunc main() {\nvar s Shape = &Box{1, 2}\nvar g Grower = Box{1, 2}\nfmt.Println(s, g)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 14,
+  "says": "cannot use Box{…} (value of struct type Box) as Grower value in variable declaration: Box does not implement Grower (method Grow has pointer receiver)"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\ntype Shape interface{ Area() int }\ntype Box struct{ W, H int }\nfunc (b Box) Area() int { return b.W * b.H }\nfunc (b *Box) Grow() { b.W *= 2 }\ntype Cup struct{}\nvar _ = fmt.Sprint\nfunc main() {\nvar s Shape = Cup{}\nfmt.Println(s)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 13,
+  "says": "cannot use Cup{} (value of struct type Cup) as Shape value in variable declaration: Cup does not implement Shape (missing method Area)"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\ntype Shape interface{ Area() int }\ntype Box struct{ W, H int }\nfunc (b Box) Area() int { return b.W * b.H }\nfunc (b *Box) Grow() { b.W *= 2 }\n\nvar _ = fmt.Sprint\nfunc main() {\nfmt.Println(Box{1, 2}.D)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 13,
+  "says": "Box{…}.D undefined (type Box has no field or method D)"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\ntype Shape interface{ Area() int }\ntype Box struct{ W, H int }\nfunc (b Box) Area() int { return b.W * b.H }\nfunc (b *Box) Grow() { b.W *= 2 }\n\nvar _ = fmt.Sprint\nfunc main() {\nBox{1, 2}.Area(1)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 13,
+  "says": "too many arguments in call to Box{…}.Area"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\nfunc go2() { }\nvar _ = fmt.Sprint\nfunc main() {\nx := go2()\nfmt.Println(x)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 9,
+  "says": "go2() (no value) used as value"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n    \"strings\"\n)\n\nfunc main() {\nfmt.Println(1)\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "\"strings\" imported and not used"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\nfunc f() int { }\nvar _ = fmt.Sprint\nfunc main() {\n\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 6,
+  "says": "missing return"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\nfunc f() int { return 1, 2 }\nvar _ = fmt.Sprint\nfunc main() {\n\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 6,
+  "says": "too many return values"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\nfunc f() (int, error) { return 1 }\nvar _ = fmt.Sprint\nfunc main() {\n\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 6,
+  "says": "not enough return values"
+ },
+ {
+  "code": "package main\n\nimport (\n    \"fmt\"\n)\nfunc f() { }\nfunc f() { }\nvar _ = fmt.Sprint\nfunc main() {\n\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 7,
+  "says": "f redeclared in this block"
+ },
+ {
+  "code": "package main\n\nfunc main() {\n    fmt.Println(\"a\")\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 4,
+  "says": "undefined: fmt"
+ },
+ {
+  "code": "import \"fmt\"\n\nfunc main() {\n    fmt.Println(\"a\")\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 1,
+  "says": "expected 'package', found 'import'"
+ },
+ {
+  "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    fmt.Println(\"Drones ready\"\n}",
+  "ok": false,
+  "out": "",
+  "line": 6,
+  "says": "syntax error: unexpected newline in argument list; possibly missing comma or )"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func battery() int {\n    power = 100\n    return power\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(battery()))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "undefined: power"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func battery() int {\n    power := \"100\"\n    return power\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(battery()))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "cannot use power (variable of type string) as int value in return statement"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func battery() int {\n    pow := 100\n    return power\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(battery()))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "declared and not used: pow"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func lift(a int, b int) int {\n    a + b\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(lift(4, 3)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(10, 0)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(-2, 5)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(8, 8)))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "a + b (value of type int) is not used"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func lift(a int, b int) int {\n    \n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(lift(4, 3)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(10, 0)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(-2, 5)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(8, 8)))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "missing return"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func lift(a int, b int) int {\n    return c\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(lift(4, 3)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(10, 0)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(-2, 5)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(8, 8)))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "undefined: c"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func lift(a int, b int) int {\n    return a + b\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(lift(4, 3)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(10, 0)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(-2, 5)))\n    fmt.Println(\"@@\" + fmt.Sprint(lift(8, 8)))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 4,
+  "says": "syntax error: unexpected name main, expected ("
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func fly(wind int) string {\n    if wind >= 40 {\n        return \"stay\"\n    }\n    return \"go\"\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(fly(55)))\n    fmt.Println(\"@@\" + fmt.Sprint(fly(10)))\n    fmt.Println(\"@@\" + fmt.Sprint(fly(40)))\n    fmt.Println(\"@@\" + fmt.Sprint(fly(41)))\n    fmt.Println(\"@@\" + fmt.Sprint(fly(0)))\n}\n",
+  "ok": true,
+  "out": "@@stay\n@@go\n@@stay\n@@stay\n@@go\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func total(boxes []int) int {\n    sum := 0\n    for b := range boxes {\n        sum += b\n    }\n    return sum\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{5, 3, 2})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{7})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{4, -4, 1})))\n}\n",
+  "ok": true,
+  "out": "@@3\n@@0\n@@0\n@@3\n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func total(boxes []int) int {\n    sum := 0\n    for i, b := range boxes {\n        sum += b\n    }\n    return sum\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{5, 3, 2})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{7})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{4, -4, 1})))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "declared and not used: i"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func total(boxes []int) int {\n    sum := 0\n    for _, b in boxes {\n        sum += b\n    }\n    return sum\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{5, 3, 2})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{7})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{})))\n    fmt.Println(\"@@\" + fmt.Sprint(total([]int{4, -4, 1})))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "syntax error: unexpected name in, expected := or = or comma"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func enlist(team []string, name string) []string {\n    team := append(team, name)\n    return team\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(enlist([]string{\"Kit\"}, \"Ava\")))\n    fmt.Println(\"@@\" + fmt.Sprint(enlist([]string{}, \"Moe\")))\n    fmt.Println(\"@@\" + fmt.Sprint(enlist([]string{\"A\", \"B\"}, \"C\")))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "no new variables on left side of :="
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func find(bays map[string]int, name string) int {\n    bay := bays[name]\n    if !ok {\n        return -1\n    }\n    return bay\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(find(map[string]int{\"Kit\": 3, \"Ava\": 0}, \"Kit\")))\n    fmt.Println(\"@@\" + fmt.Sprint(find(map[string]int{\"Kit\": 3, \"Ava\": 0}, \"Ava\")))\n    fmt.Println(\"@@\" + fmt.Sprint(find(map[string]int{\"Kit\": 3, \"Ava\": 0}, \"Moe\")))\n    fmt.Println(\"@@\" + fmt.Sprint(find(map[string]int{}, \"Kit\")))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "undefined: ok"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func load(kg int) error {\n    if kg > 20 {\n        return \"too heavy\"\n    }\n    return nil\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(load(30)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(5)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(21)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(20)))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "cannot use \"too heavy\" (constant of type string) as error value in return statement: string does not implement error (missing method Error)"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func load(kg int) error {\n    if kg > 20 {\n        return error.New(\"too heavy\")\n    }\n    return nil\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(load(30)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(5)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(21)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(20)))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "error.New undefined (type error has no field or method New)"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); import \"errors\"\nfunc load(kg int) error {\n    if kg > 20 {\n        return errors.New(\"too heavy\")\n    }\n    return nil\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(load(30)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(5)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(21)))\n    fmt.Println(\"@@\" + fmt.Sprint(load(20)))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 1,
+  "says": "errors redeclared in this block"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Drone struct {\n    Power int\n}\n\nfunc (d &Drone) Charge() {\n    d.Power = 100\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc charge(d Drone) int { d.Charge(); return d.Power }\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(charge(Drone{5})))\n    fmt.Println(\"@@\" + fmt.Sprint(charge(Drone{80})))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "syntax error: unexpected & in parameter list; possibly missing comma or )"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Flyer interface {\n    Fly() string\n}\n\ntype Bird struct{}\n\nfunc (b Bird) Fly() string {\n    return \"flap\"\n}\n\ntype Drone struct{}\n\nfunc (d Drone) fly() string {\n    return \"buzz\"\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc send(f Flyer) string { return f.Fly() }\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(send(Bird{})))\n    fmt.Println(\"@@\" + fmt.Sprint(send(Drone{})))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 20,
+  "says": "cannot use Drone{} (value of struct type Drone) as Flyer value in argument to send: Drone does not implement Flyer (missing method Fly)"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Flyer interface {\n    Fly() string\n}\n\ntype Bird struct{}\n\nfunc (b Bird) Fly() string {\n    return \"flap\"\n}\n\ntype Drone struct{}\n\nfunc (d Drone) Fly() int {\n    return 1\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc send(f Flyer) string { return f.Fly() }\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(send(Bird{})))\n    fmt.Println(\"@@\" + fmt.Sprint(send(Drone{})))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 20,
+  "says": "cannot use Drone{} (value of struct type Drone) as Flyer value in argument to send: Drone does not implement Flyer (wrong type for method Fly)"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Flyer interface {\n    Fly() string\n}\n\ntype Bird struct{}\n\nfunc (b Bird) Fly() string {\n    return \"flap\"\n}\n\ntype Drone struct{}\n\nfunc (d *Drone) Fly() string {\n    return \"buzz\"\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc send(f Flyer) string { return f.Fly() }\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(send(Bird{})))\n    fmt.Println(\"@@\" + fmt.Sprint(send(Drone{})))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 20,
+  "says": "cannot use Drone{} (value of struct type Drone) as Flyer value in argument to send: Drone does not implement Flyer (method Fly has pointer receiver)"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func carry(boxes int, done chan int) {\n    done <- boxes\n}\n\nfunc deliver(loads []int) int {\n    done := make(chan int)\n    for _, n := range loads {\n        go carry\n    }\n    sum := 0\n    for range loads {\n        sum += <-done\n    }\n    return sum\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{5, 3, 2})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{7})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{1, 1, 1, 1, 1, 1})))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 7,
+  "says": "declared and not used: n"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); func carry(boxes int, done chan int) {\n    done <- boxes\n}\n\nfunc deliver(loads []int) int {\n    done := make(chan int)\n    for _, n := range loads {\n        go carry(n)\n    }\n    sum := 0\n    for range loads {\n        sum += <-done\n    }\n    return sum\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{5, 3, 2})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{7})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{})))\n    fmt.Println(\"@@\" + fmt.Sprint(deliver([]int{1, 1, 1, 1, 1, 1})))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 8,
+  "says": "not enough arguments in call to carry"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Drone struct {\n    Power int\n}\n\nfunc (d Drone) Check() bool {\n    return d.Power >= 50\n}\n\nfunc launch(drones []Drone) int {\n    done := make(chan bool)\n    for _, d := range drones {\n        go func() {\n            d.Check()\n        }()\n    }\n    ready := 0\n    for range drones {\n        if <-done {\n            ready++\n        }\n    }\n    return ready\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{80}, {20}, {60}})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{50}, {10}})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{49}, {90}, {90}, {51}})))\n}\n",
+  "ok": false,
+  "out": "",
+  "ran": true,
+  "line": 18,
+  "says": "fatal error: all goroutines are asleep - deadlock!"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Drone struct {\n    Power int\n}\n\nfunc (d Drone) Check() bool {\n    return d.Power >= 50\n}\n\nfunc launch(drones []Drone) int {\n    done := make(chan bool)\n    for _, d := range drones {\n        go func() {\n            done <- d.Check()\n        }()\n    }\n    ready := 0\n    for range drones {\n        if done {\n            ready++\n        }\n    }\n    return ready\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{80}, {20}, {60}})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{50}, {10}})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{49}, {90}, {90}, {51}})))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 18,
+  "says": "non-boolean condition in if statement"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Drone struct {\n    Power int\n}\n\nfunc (d Drone) Check() bool {\n    return d.Power >= 50\n}\n\nfunc launch(drones []Drone) int {\n    done := make(chan bool)\n    for _, d := range drones {\n        go func() {\n            done <- d.Check()\n        }\n    }\n    ready := 0\n    for range drones {\n        if <-done {\n            ready++\n        }\n    }\n    return ready\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{80}, {20}, {60}})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{50}, {10}})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{49}, {90}, {90}, {51}})))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 12,
+  "says": "expression in go must be function call"
+ },
+ {
+  "code": "package main; import (\"errors\"; \"fmt\"; \"sort\"; \"strconv\"; \"strings\"; \"sync\"; \"time\"); type Drone struct {\n    Power int\n}\n\nfunc (d Drone) Check() bool {\n    return d.Power >= 50\n}\n\nfunc launch(drones []Drone) int {\n    done := make(chan bool)\n    for _, d := range drones {\n        go func() {\n            done <- d.Power\n        }()\n    }\n    ready := 0\n    for range drones {\n        if <-done {\n            ready++\n        }\n    }\n    return ready\n}\nvar _, _, _, _, _, _ = errors.New, sort.Ints, strconv.Itoa, strings.ToUpper, time.Second, new(sync.Mutex)\nfunc main() {\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{80}, {20}, {60}})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{50}, {10}})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{})))\n    fmt.Println(\"@@\" + fmt.Sprint(launch([]Drone{{49}, {90}, {90}, {51}})))\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 13,
+  "says": "cannot use d.Power (variable of type int) as bool value in send"
+ }
+]

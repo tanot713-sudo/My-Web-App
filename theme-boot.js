@@ -16,10 +16,12 @@
     anuphan: { family: "'Hanken Grotesk','Anuphan',system-ui,-apple-system,sans-serif", google: 'Hanken+Grotesk:wght@400;500;600;700&family=Anuphan:wght@400;500;600;700' },
     looped: { family: "'IBM Plex Sans','IBM Plex Sans Thai Looped',system-ui,-apple-system,sans-serif", google: 'IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700' }
   };
-  /* สีแถบเบราว์เซอร์ (theme-color) = สีพื้น nav (--ome-bg) ของแต่ละสีเน้น [สว่าง, มืด] */
+  /* สีแถบเบราว์เซอร์ (theme-color) = สีพื้น nav (--ome-bg) ของแต่ละสีเน้น [สว่าง, มืด, มืดแบบนุ่ม (html[data-night])] */
   var BAR = {
-    teal: ['#F0F1F3', '#0C0F15'], blue: ['#E9EEF8', '#0D1320'], violet: ['#F0EFF8', '#100E1C'],
-    orange: ['#F4EEE4', '#15100A'], graphite: ['#EEEFF2', '#0C0C0E'], olive: ['#EEF0E8', '#0E100A'], plum: ['#F3EEF1', '#120C10']
+    teal: ['#F0F1F3', '#0C0F15', '#14171E'], blue: ['#E9EEF8', '#0D1320', '#111724'], violet: ['#F0EFF8', '#100E1C', '#171624'],
+    orange: ['#F4EEE4', '#15100A', '#1C1610'], graphite: ['#EEEFF2', '#0C0C0E', '#161719'], olive: ['#EEF0E8', '#0E100A', '#151811'], plum: ['#F3EEF1', '#120C10', '#1C1519'],
+    invest: ['#0B1220', '#0B1220', '#0B1220'], // หน้าลงทุน: แถบบนเป็นสีปก (--iv-cover) ไม่ตามสีเน้น
+    tax: ['#0B4A40', '#07302A', '#07302A'] // tax.html: แถบบนต่อเนื่องกับแผงเขียว (--tx-p1 ใน tax-theme.css)
   };
   var BG_LEVELS = ['off', 'soft', 'mid', 'strong'];
   var SIZES = ['small', 'normal', 'large'];
@@ -106,7 +108,7 @@
   }
 
   function setBarColor(accent, theme) {
-    var color = BAR[accent][theme === 'dark' ? 1 : 0];
+    var color = BAR[bgGroup() === 'invest' ? 'invest' : pageName(location.pathname) === 'tax' ? 'tax' : accent][theme !== 'dark' ? 0 : document.documentElement.hasAttribute('data-night') ? 2 : 1];
     var metas = document.querySelectorAll('meta[name="theme-color"]');
     if (!metas.length) {
       var m = document.createElement('meta');
@@ -217,6 +219,11 @@
     onChange: function (fn) { listeners.push(fn); }
   };
   apply();
+
+  /* เปลี่ยนหน้าแบบจาง: กฎต้องอยู่ก่อนสไตล์อื่นทั้งหมด — อยู่ใน theme.css แล้วเฟรมแรกของหน้าใหม่บางครั้งมาก่อนเบราว์เซอร์นำกฎไปใช้ หน้าจึงสลับทันทีไม่จาง (ความเร็วอยู่ที่ theme.css) */
+  var vt = document.createElement('style');
+  vt.textContent = '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}';
+  document.head.appendChild(vt);
 
   /* ภาษา: ตั้ง <html lang> ก่อนวาดจอ (i18n.js ดูแลการสลับ/คำแปลต่อ) — อ่าน 'ome:lang' ตรงนี้ได้เพราะเป็นค่าเดียวกับ OME_LANG */
   var lang = read('ome:lang');

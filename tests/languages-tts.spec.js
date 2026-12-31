@@ -79,6 +79,26 @@ test.describe('A) LANG_TTS + langTtsChunks (known-answer)', () => {
   });
 });
 
+test('alias: ตัวหายากที่โมเดลไม่รู้จัก อ่านด้วยตัวที่เสียงเหมือนกัน และทุกตัวปลายทางอยู่ใน vocab', () => {
+  expect(M.langTtsChunks('my-MM', 'ဃ')).toEqual(['ဂ']);
+  expect(M.langTtsChunks('my', 'ဎဠ')).toEqual(['ဓလ']);
+  expect(M.langTtsChunks('km', 'ឍ')).toEqual(['ធ']);
+  expect(M.langTtsChunks('hi', 'ऋषि')).toEqual(['रिषि']);
+  for (const t of Object.values(M.LANG_TTS)) for (const [a, b] of Object.entries(t.alias || {})) {
+    expect(t.vocab).not.toContain(a);
+    for (const c of b) expect(t.vocab).toContain(c);
+  }
+});
+test('fixTokenizerRegex: regex ที่ JS อ่านไม่ออกเพราะ escape ช่องว่าง (พม่า) ใช้ได้ · regex ที่ถูกอยู่แล้วไม่เปลี่ยน', () => {
+  const ok = '\\d\\s\\\\[^a-z\\-]', n = { normalizers: [{ pattern: { Regex: "[^်ာက'\\ ]" } }, { pattern: { Regex: ok } }, { pattern: { String: '\\ ' } }] };
+  expect(() => new RegExp(n.normalizers[0].pattern.Regex, 'gu')).toThrow();
+  M.fixTokenizerRegex(n);
+  expect('က xာ'.replace(new RegExp(n.normalizers[0].pattern.Regex, 'gu'), '')).toBe('က ာ');
+  expect(n.normalizers[1].pattern.Regex).toBe(ok);
+  expect(n.normalizers[2].pattern.String).toBe('\\ ');
+  expect(M.fixTokenizerRegex(null)).toBe(null);
+});
+
 /* ═══════════════ B) หน้า languages.html ═══════════════ */
 /* cfg.missing = [model ที่โหลดไม่ได้ (404)] · cfg.mem = [model ที่หน่วยความจำไม่พอ] */
 function fakeTransformers(cfg) {
@@ -93,12 +113,16 @@ export async function pipeline(task, model, opts) {
   if ((CFG.missing || []).includes(model)) throw new Error('Could not locate file: "https://huggingface.co/' + model + '/resolve/x/onnx/model.onnx" (404)');
   if ((CFG.mem || []).includes(model)) throw new Error('Aborted(). out of memory');
   const V = new Set([...(VOCAB[model] || '')]);
-  return async (text) => {
+  const tok = { normalizer: { normalizers: [{ pattern: { Regex: '[^\u1000' + String.fromCharCode(92) + ' ]' } }] } }; // escape ช่องว่างแบบไฟล์จริงของพม่า
+  const synth = async (text) => {
+    new RegExp(tok.normalizer.normalizers[0].pattern.Regex, 'gu');
     const out = [...text].filter((c) => !V.has(c));
     if (out.length) throw new Error('Gather node index out of bounds: ' + JSON.stringify(out.join('')));
     const a = new Float32Array(1600); for (let i = 0; i < a.length; i++) a[i] = Math.sin(i / 5) * 0.3;
     return { audio: a, sampling_rate: 16000 };
   };
+  synth.tokenizer = { _tokenizerJSON: tok };
+  return synth;
 }`;
 }
 /* voices = รายชื่อเสียงของเครื่อง (lang) · บันทึก speechSynthesis.speak + batch ที่ส่งเข้า tts-worker + ข้อความจาก Worker + เสียงที่เล่น */
@@ -107,7 +131,7 @@ const SPY = (voices) => `(() => {
   let VOICES = mk(${JSON.stringify(voices)});
   window.__spoken = [];
   const ls = [];
-  const synth = { getVoices: () => VOICES.slice(), speak: (u) => window.__spoken.push({ text: u.text, lang: u.lang }), cancel() {}, pause() {}, resume() {}, speaking: false, pending: false, onvoiceschanged: null,
+  const synth = { getVoices: () => VOICES.slice(), speak: (u) => (window.__spoken.push({ text: u.text, lang: u.lang }), (window.__rates = window.__rates || []).push(u.rate)), cancel() {}, pause() {}, resume() {}, speaking: false, pending: false, onvoiceschanged: null,
     addEventListener(t, f) { if (t === 'voiceschanged') ls.push(f); }, removeEventListener() {} };
   /* จำลอง Chrome: รายชื่อเสียงมาทีหลังพร้อม voiceschanged */
   window.__setVoices = (l) => { VOICES = mk(l); ls.forEach((f) => f({})); if (synth.onvoiceschanged) synth.onvoiceschanged({}); };
@@ -124,7 +148,7 @@ const SPY = (voices) => `(() => {
   Spy.prototype = W.prototype; window.Worker = Spy;
   window.__played = 0;
   const st = AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start = function () { window.__played++; return st.apply(this, arguments); };
+  AudioBufferSourceNode.prototype.start = function () { window.__played++; (window.__durs = window.__durs || []).push(this.buffer.duration); return st.apply(this, arguments); };
 })();`;
 
 async function setup(context, page, { cfg, voices = [], init = '' } = {}) {
@@ -254,6 +278,68 @@ test.describe('B) หน้า languages — เลือกเสียงเ�
     await expect(page.locator('[data-k="ttsToast"]')).toBeVisible();
     expect(await page.evaluate(() => window.__workers.filter((u) => /tts-worker/.test(u)))).toEqual([]);
     expect(await page.evaluate(() => window.__spoken.length)).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('ฟังแบบช้า: เสียงเครื่อง rate 0.6 · เสียงโมเดลยาวขึ้น 1/0.6 โดยระดับเสียงคงเดิม · ปุ่มปกติยังเร็วเท่าเดิม', async ({ context, page }) => {
+    const { errors } = await setup(context, page, { voices: ['km-KH', 'en-US'] });
+    await page.goto('/languages.html#lang-kh');
+    const slow = page.locator('[data-k="saySlow"]:visible').first();
+    await expect(slow).toHaveAttribute('aria-label', 'ฟังแบบช้า');
+    await slow.click();
+    expect(await page.evaluate(() => window.__rates.at(-1))).toBeCloseTo(0.6, 5);
+    await page.evaluate(() => TanotLangTts.setPref('km', 'model'));
+    await slow.click();
+    await expect.poll(() => page.evaluate(() => (window.__durs || []).length)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.__durs[0])).toBeCloseTo(0.1 / 0.6, 2);
+    const r = await page.evaluate(() => {
+      const sr = 16000, x = new Float32Array(sr), hz = (a) => { let n = 0; for (let i = 1601; i < a.length - 1600; i++) if (a[i - 1] < 0 && a[i] >= 0) n++; return n * sr / (a.length - 3200); };
+      for (let i = 0; i < x.length; i++) x[i] = 0.5 * Math.sin(2 * Math.PI * 220 * i / sr + 0.3);
+      const y = TanotLangTts.stretch(x, sr, 0.6);
+      let peak = 0, bad = 0; for (const v of y) { peak = Math.max(peak, Math.abs(v)); if (v !== v) bad++; }
+      return { len: y.length / x.length, hx: hz(x), hy: hz(y), peak, bad, same: TanotLangTts.stretch(x, sr, 1) === x };
+    });
+    expect(r.len).toBeCloseTo(1 / 0.6, 3);
+    expect(Math.abs(r.hy - r.hx)).toBeLessThan(4);
+    expect(r.peak).toBeLessThan(0.52);
+    expect(r.bad).toBe(0);
+    expect(r.same).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('ฟังซ้ำ/ฟังแบบช้าคำเดิม = เล่นจากที่สร้างไว้ ไม่ส่งงานให้โมเดลอีก ความดังไม่เพี้ยน · ข้อความสถานะไม่บังปุ่มล่าง', async ({ context, page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { errors } = await setup(context, page, { voices: ['en-US'] });
+    await page.addInitScript(() => {
+      const /** @type {any} */ w = window; w.__peaks = [];
+      const st = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function () { w.__peaks.push(Math.max(...this.buffer.getChannelData(0))); return st.apply(this, arguments); };
+    });
+    await page.goto('/languages.html#lang-kh');
+    await listen(page);
+    const box = await page.locator('[data-k="ttsToast"]').boundingBox().catch(() => null);
+    await expect.poll(() => page.evaluate(() => window.__played)).toBe(1);
+    if (box) expect(box.y + box.height).toBeLessThan(64); // อยู่ในแถบบน
+    await listen(page);
+    await page.locator('[data-k="saySlow"]:visible').first().click();
+    await listen(page);
+    await expect.poll(() => page.evaluate(() => window.__played)).toBe(4);
+    expect(await page.evaluate(() => window.__batches.length)).toBe(1);
+    const d = await page.evaluate(() => window.__durs), pk = await page.evaluate(() => window.__peaks);
+    expect(d[1]).toBeCloseTo(d[0], 5); expect(d[3]).toBeCloseTo(d[0], 5);
+    expect(d[2]).toBeCloseTo(d[0] / 0.6, 2);
+    expect(Math.max(...pk) - Math.min(...pk)).toBeLessThan(0.02);
+    expect(errors).toEqual([]);
+  });
+
+  test('ข้อความสถานะเห็นได้เหนือการ์ดคำเต็มจอ (dialog)', async ({ context, page }) => {
+    const { errors } = await setup(context, page, { voices: ['th-TH'] });
+    await page.goto('/languages.html');
+    await page.evaluate(() => { const d = document.createElement('dialog'); d.style.cssText = 'width:100vw;height:100vh;max-width:none;max-height:none'; document.body.append(d); d.showModal(); });
+    await page.locator('[data-k="railGo"], .lp-main').first().evaluate((e) => /** @type {HTMLElement} */ (e).click()).catch(() => {});
+    const t = page.locator('[data-k="ttsToast"]');
+    await expect(t).toBeVisible();
+    expect(await t.evaluate((e) => e.parentElement.matches(':popover-open'))).toBe(true);
     expect(errors).toEqual([]);
   });
 });

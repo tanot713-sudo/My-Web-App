@@ -81,7 +81,6 @@
     open: 'เปิด',
     photoQr: 'ถ่ายรูป QR',
     close: 'ปิด',
-    inspect: 'ตรวจเช็ก',
     locked: 'ล็อก',
     prev: 'ก่อนหน้า',
     next: 'ถัดไป',
@@ -93,14 +92,13 @@
     remarks: 'หมายเหตุ',
     woKind: 'ชนิดงาน',
     kindCm: 'ซ่อม (CM)',
-    priority: 'ความสำคัญ',
-    prioHigh: 'สูง',
+    priority: 'ความเร่งด่วน',
+    prioHigh: 'ด่วน',
     prioNormal: 'ปกติ',
-    prioLow: 'ต่ำ',
+    prioLow: 'รอได้',
     symptom: 'อาการ',
     reporter: 'ผู้แจ้ง',
     skip: 'ข้าม',
-    createWo: 'สร้างใบสั่งงาน',
     wos: 'ใบสั่งงาน',
     assignee: 'ผู้รับผิดชอบ / ช่าง',
     planFinish: 'กำหนดเสร็จ',
@@ -110,7 +108,6 @@
     failureMode: 'รูปแบบการเสีย',
     cause: 'สาเหตุ',
     action: 'วิธีแก้',
-    partsUsed: 'อะไหล่ที่ใช้',
     addPart: 'เพิ่มอะไหล่',
     labor: 'ค่าแรง (บาท)',
     otherCost: 'ค่าใช้จ่ายอื่น (บาท)',
@@ -119,7 +116,7 @@
     type: 'ประเภท',
     calendar: 'ปฏิทิน PM',
     month: 'เดือน',
-    io: 'นำเข้า/ส่งออก',
+    io: 'ตั้งค่า',
     labelSize: 'ขนาดป้าย',
     note: 'บันทึก',
     addSiteFirst: 'เพิ่มสถานที่ก่อน',
@@ -212,7 +209,6 @@
     saved: 'บันทึกแล้ว',
     saveFail: 'บันทึกไม่สำเร็จ',
     noneDue: 'ไม่มีอุปกรณ์ที่ครบรอบ',
-    latestResults: 'ผลตรวจล่าสุด',
     failN: 'ไม่ผ่าน {n}',
     daysN: '{n} วัน',
     kpiOnTime: 'ตรงเวลา 12 เดือน',
@@ -287,7 +283,62 @@
     w_planNoEquip: 'PM_PLAN: code "{c}" ไม่มีใน EQUIPMENT',
     w_noPlanSheet: 'ไม่มีชีต PM_PLAN',
     w_equipNoPlan: 'EQUIPMENT: code "{c}" ไม่มีแผนใน PM_PLAN',
-    noOpenWos: 'ไม่มีใบงานที่เปิดอยู่'
+    today: 'วันนี้',
+    asset1: 'อุปกรณ์',
+    filter: 'ตัวกรอง',
+    whatDone: 'ทำอะไรไป',
+    photo1: 'รูป',
+    parts1: 'อะไหล่',
+    pmOf: 'ตรวจ{f}',
+    startPm: 'เริ่มตรวจ',
+    nAssets: '{n} เครื่อง',
+    left: 'เหลือ {t}',
+    over: 'เกิน {t}',
+    lateDays: 'เลย {n} วัน',
+    until: 'ถึง {d}',
+    moreN: 'อีก {n} งาน',
+    history: 'ประวัติ',
+    allPass: 'ผ่านทุกข้อ',
+    tempJobs: 'รอแก้ถาวร',
+    allClear: 'ไม่มีงานค้าง',
+    more: 'เพิ่มเติม',
+    reportedTime: 'เวลาที่แจ้ง',
+    fixType: 'การซ่อม',
+    fixPerm: 'หายแล้ว',
+    fixTemp: 'ใช้ได้ชั่วคราว',
+    arriveAt: 'ถึงหน้างาน',
+    slaReason: 'เหตุผลที่เกิน SLA',
+    rsAccess: 'เข้าพื้นที่ไม่ได้',
+    rsParts: 'รออะไหล่',
+    rsApprove: 'รออนุมัติ',
+    rsBusy: 'ติดงานด่วนอื่น',
+    stArrive: 'ถึงหน้างาน',
+    stStart: 'เริ่มซ่อม',
+    stClose: 'ปิดงาน',
+    stParts: 'รออะไหล่',
+    stResume: 'ซ่อมต่อ',
+    stPerm: 'แก้ถาวรแล้ว',
+    timeOrder: 'ลำดับเวลาไม่ถูกต้อง: แจ้ง → ถึงหน้างาน → เริ่ม → เสร็จ',
+    futureTime: 'เวลาที่แจ้งอยู่ในอนาคต',
+    respLeft: 'เข้าถึงใน {t}',
+    respOver: 'เข้าถึงเกิน {t}',
+    respOk: 'เข้าถึงทัน',
+    fixLeft: 'ซ่อมเสร็จใน {t}',
+    fixOver: 'ซ่อมเกิน {t}',
+    fixOk: 'ซ่อมทัน',
+    slaPaused: 'หยุดนับ SLA',
+    minN: '{n} นาที',
+    slaTitle: 'SLA งานซ่อม (CM)',
+    slaResp: 'เข้าถึง (ชม.)',
+    slaFix: 'ซ่อมเสร็จ (ชม.)',
+    slaClock: 'นับเวลา',
+    clock24: '24 ชั่วโมง',
+    clockWork: 'เวลาทำงาน',
+    workDays: 'วันทำงาน',
+    d5: 'จ–ศ',
+    d6: 'จ–ส',
+    d7: 'ทุกวัน',
+    pauseParts: 'หยุดนับระหว่างรออะไหล่'
   },
   en: {
     title: 'Maintenance log',
@@ -349,7 +400,6 @@
     open: 'Open',
     photoQr: 'Photograph QR',
     close: 'Close',
-    inspect: 'Inspection',
     locked: 'Locked',
     prev: 'Previous',
     next: 'Next',
@@ -361,14 +411,13 @@
     remarks: 'Remarks',
     woKind: 'Work type',
     kindCm: 'Repair (CM)',
-    priority: 'Priority',
-    prioHigh: 'High',
+    priority: 'Urgency',
+    prioHigh: 'Urgent',
     prioNormal: 'Normal',
-    prioLow: 'Low',
+    prioLow: 'Can wait',
     symptom: 'Symptom',
     reporter: 'Reported by',
     skip: 'Skip',
-    createWo: 'Create work order',
     wos: 'Work orders',
     assignee: 'Assignee / technician',
     planFinish: 'Planned finish',
@@ -378,7 +427,6 @@
     failureMode: 'Failure mode',
     cause: 'Cause',
     action: 'Corrective action',
-    partsUsed: 'Parts used',
     addPart: 'Add part',
     labor: 'Labour cost (THB)',
     otherCost: 'Other costs (THB)',
@@ -387,7 +435,7 @@
     type: 'Type',
     calendar: 'PM calendar',
     month: 'Month',
-    io: 'Import / export',
+    io: 'Settings',
     labelSize: 'Label size',
     note: 'Note',
     addSiteFirst: 'Add a site first',
@@ -480,7 +528,6 @@
     saved: 'Saved',
     saveFail: 'Could not save',
     noneDue: 'No equipment is due',
-    latestResults: 'Latest results',
     failN: 'Failed {n}',
     daysN: '{n} d',
     kpiOnTime: 'On time (12 months)',
@@ -555,7 +602,62 @@
     w_planNoEquip: 'PM_PLAN: code "{c}" is not in EQUIPMENT',
     w_noPlanSheet: 'No PM_PLAN sheet',
     w_equipNoPlan: 'EQUIPMENT: code "{c}" has no plan in PM_PLAN',
-    noOpenWos: 'No open work orders'
+    today: 'Today',
+    asset1: 'Equipment',
+    filter: 'Filters',
+    whatDone: 'What was done',
+    photo1: 'Photo',
+    parts1: 'Parts',
+    pmOf: 'Inspection · {f}',
+    startPm: 'Start inspection',
+    nAssets: '{n} units',
+    left: '{t} left',
+    over: '{t} over',
+    lateDays: '{n} days late',
+    until: 'By {d}',
+    moreN: '{n} more',
+    history: 'History',
+    allPass: 'All passed',
+    tempJobs: 'Awaiting permanent fix',
+    allClear: 'Nothing pending',
+    more: 'More',
+    reportedTime: 'Reported at',
+    fixType: 'Repair type',
+    fixPerm: 'Fixed',
+    fixTemp: 'Working for now',
+    arriveAt: 'On site',
+    slaReason: 'Reason SLA was missed',
+    rsAccess: 'No site access',
+    rsParts: 'Waiting for parts',
+    rsApprove: 'Waiting for approval',
+    rsBusy: 'Busy with another urgent job',
+    stArrive: 'Arrived on site',
+    stStart: 'Start repair',
+    stClose: 'Close job',
+    stParts: 'Waiting for parts',
+    stResume: 'Resume repair',
+    stPerm: 'Permanently fixed',
+    timeOrder: 'Times are out of order: reported → on site → start → finish',
+    futureTime: 'Reported time is in the future',
+    respLeft: 'Respond in {t}',
+    respOver: 'Response late by {t}',
+    respOk: 'Responded in time',
+    fixLeft: 'Fix in {t}',
+    fixOver: 'Fix late by {t}',
+    fixOk: 'Fixed in time',
+    slaPaused: 'SLA paused',
+    minN: '{n} min',
+    slaTitle: 'Repair (CM) SLA',
+    slaResp: 'Respond (h)',
+    slaFix: 'Fix (h)',
+    slaClock: 'Clock',
+    clock24: '24 hours',
+    clockWork: 'Working hours',
+    workDays: 'Working days',
+    d5: 'Mon–Fri',
+    d6: 'Mon–Sat',
+    d7: 'Every day',
+    pauseParts: 'Pause while waiting for parts'
   }
   });
 
@@ -619,10 +721,10 @@
   var ui = (function () {
     var v = {};
     try { v = JSON.parse(localStorage.getItem(K.ui)) || {}; } catch (e) {}
-    return { tab: v.tab || 'assets', site: v.site || '', system: v.system || '', type: v.type || '', status: v.status === '' ? '' : (v.status || 'active'), by: v.by || '', q: '' };
+    return { tab: 'today',  site: v.site || '', system: v.system || '', type: v.type || '', status: v.status === '' ? '' : (v.status || 'active'), by: v.by || '', q: '' };
   })();
   function saveUi() {
-    try { localStorage.setItem(K.ui, JSON.stringify({ tab: ui.tab, site: ui.site, system: ui.system, type: ui.type, status: ui.status, by: ui.by })); } catch (e) {}
+    try { localStorage.setItem(K.ui, JSON.stringify({ site: ui.site, system: ui.system, type: ui.type, status: ui.status, by: ui.by })); } catch (e) {}
   }
 
   /* ── IndexedDB (สคีมามาจาก registry) ── */
@@ -728,33 +830,28 @@
     return s && s.lat != null && s.lng != null ? { lat: s.lat, lng: s.lng } : null;
   }
 
-  /* ══════════ แท็บ ══════════ */
-  var TABS = [{ id: 'assets', key: 'assets', icon: 'wrench' }];
+  /* ══════════ หน้าจอ: วันนี้ (hash ว่าง) · #tab=wo|calendar|assets|io · #asset=<id> ══════════ */
+  var TITLES = { today: 'today', wo: 'wos', calendar: 'calendar', assets: 'assets', io: 'io' };
   var renderers = {}; // tab id → ฟังก์ชันวาด
-  function renderTabs() {
-    $('tabs').innerHTML = TABS.map(function (t) {
-      return '<button class="tab" type="button" role="tab" data-tab="' + t.id + '" aria-selected="' + (ui.tab === t.id) + '">' + icon(t.icon) + ' ' + esc(T(t.key)) + '</button>';
-    }).join('');
+  function inAsset() { return /^#asset=/.test(location.hash); }
+  function showTab(id) { location.hash = id === 'today' ? '' : 'tab=' + id; }
+  function renderHead() {
+    var a = inAsset() && assetById(assetViewId()), home = !inAsset() && ui.tab === 'today';
+    $('pageTitle').textContent = a ? a.code : T(inAsset() ? 'asset1' : TITLES[ui.tab]);
+    $('navBack').hidden = home; $('navHome').hidden = !home;
+    $('foot').hidden = !(a || (!inAsset() && (ui.tab === 'today' || ui.tab === 'wo')) );
   }
-  function showTab(id) {
-    if (!TABS.some(function (t) { return t.id === id; })) id = TABS[0].id;
-    ui.tab = id; saveUi();
-    TABS.forEach(function (t) { var el = $('tab-' + t.id); if (el) el.hidden = t.id !== id; });
-    renderTabs();
-    renderCurrent();
-  }
-  $('tabs').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-tab]');
-    if (!b) return;
-    if (/^#asset=/.test(location.hash)) { ui.tab = b.getAttribute('data-tab'); location.hash = ''; } // ออกจากมุมมองอุปกรณ์ (hashchange วาดต่อ)
-    showTab(b.getAttribute('data-tab'));
+  $('navBack').addEventListener('click', function () { showTab(inAsset() ? ui.tab : 'today'); }); // จากอุปกรณ์ → หน้าที่มา
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b && $('listView').parentNode.parentNode.contains(b)) showTab(b.getAttribute('data-tab')); });
+  document.addEventListener('keydown', function (e) { // แถวที่กดได้ทั้งแถว
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.list-row[role="button"]')) { e.preventDefault(); e.target.click(); }
   });
 
   function anyDialogOpen() {
     return Array.prototype.some.call(document.querySelectorAll('dialog'), function (d) { return d.open; });
   }
   function renderCurrent() {
-    registerReminders();
+    registerReminders(); renderHead();
     if (/^#asset=/.test(location.hash)) { renderAssetView(); return; }
     if (renderers[ui.tab]) renderers[ui.tab]();
   }
@@ -820,7 +917,7 @@
             '<div class="badges">' + (a.status === 'retired' ? '<span class="badge">' + esc(T('retired')) + '</span>' : '') +
             (a.missing ? '<span class="badge warn">' + esc(T('missingFile')) + '</span>' : '') +
             '<span class="badge" data-badge="' + esc(a.id) + '"></span></div></div>' +
-          '<div class="end"><button class="btn sm icon" type="button" data-act="edit" aria-label="' + esc(T('edit')) + '">' + icon('pencil') + '</button></div></div>';
+          '</div>';
       }).join('') + '</div>';
     }
     $('sCount').textContent = String(sites.length);
@@ -841,8 +938,7 @@
     if (!row) return;
     var id = row.getAttribute('data-id');
     if (e.target.classList.contains('pick')) { if (e.target.checked) picked[id] = true; else delete picked[id]; renderAssetsPrintState(); return; }
-    var b = e.target.closest('[data-act="edit"]');
-    if (b) openAssetDialog(assetById(id)); else location.hash = '#asset=' + encodeURIComponent(id);
+    location.hash = '#asset=' + encodeURIComponent(id);
   });
   function renderAssetsPrintState() { $('aPrint').disabled = !Object.keys(picked).length && !filteredAssets(getAssets()).length; }
 
@@ -1108,9 +1204,10 @@
   var QR_ERR = { 'โหลด jsQR ไม่ได้': 'qrErrLib', 'เปิดภาพไม่ได้': 'qrErrImg', 'อุปกรณ์นี้เปิดกล้องไม่ได้': 'qrErrCam', 'โหลดตัวอ่าน QR ไม่ได้': 'qrErrReader', 'qrcode-generator ยังไม่ถูกโหลด': 'qrErrGen' };
   function qrErr(err, dflt) { var m = err && err.message; return m && QR_ERR[m] ? T(QR_ERR[m]) : T(dflt); } // ข้อความ error ของ mnt-qr.js เป็นไทย / ของเบราว์เซอร์เป็นอังกฤษ — แสดงข้อความของหน้าตามภาษาแทน
   var scanning = null;
+  var scanTo = null; // fn(asset) = สแกนเพื่อเลือกอุปกรณ์ในฟอร์ม · null = เปิดหน้าอุปกรณ์
   function scanDone(text) {
     var id = Q.parse(text, getAssets());
-    if (id && assetById(id)) { closeScan(); location.hash = '#asset=' + encodeURIComponent(id); return true; }
+    if (id && assetById(id)) { var to = scanTo; closeScan(); if (to) to(assetById(id)); else location.hash = '#asset=' + encodeURIComponent(id); return true; }
     $('scanMsg').textContent = id ? T('scanNoAsset') : T('scanNoMatch');
     return false;
   }
@@ -1126,7 +1223,8 @@
       $('scanMsg').textContent = qrErr(err, 'camFail');
     });
   }
-  function openScan() {
+  function openScan(to) {
+    scanTo = to || null;
     $('scanMsg').textContent = ''; $('scanCode').value = '';
     $('dlgScan').showModal();
     startScan();
@@ -1135,7 +1233,7 @@
     if (scanning) { var p = scanning; scanning = null; p.cancel(); }
     if ($('dlgScan').open) $('dlgScan').close();
   }
-  $('aScan').addEventListener('click', openScan);
+  $('aScan').addEventListener('click', function () { openScan(); });
   $('scanClose').addEventListener('click', closeScan);
   $('dlgScan').addEventListener('close', function () { if (scanning) { var p = scanning; scanning = null; p.cancel(); } });
   $('scanGo').addEventListener('click', function () { var v = $('scanCode').value.trim(); if (v) scanDone(v); });
@@ -1168,16 +1266,12 @@
         '<button class="btn primary" type="button" data-act="scan">' + icon('scan-line') + esc(T('scanAgain')) + '</button> <button class="btn" type="button" data-act="back">' + esc(T('back')) + '</button></div>';
       return;
     }
-    var sites = getSites(), plans = getPlans(), c = coordsOf(a, sites), tn = typeNames(plans);
-    var meta = [siteName(a.site, sites), a.system, tn[a.type] || a.type].filter(Boolean).join(' · ');
-    var head = '<div class="head"><button class="btn sm icon ghost" type="button" data-act="back" aria-label="' + esc(T('back')) + '">' + icon('arrow-left') + '</button>' +
-      '<h2>' + esc(a.code) + ' · ' + esc(a.name) + '</h2>' +
-      (a.status === 'retired' ? '<span class="badge">' + esc(T('retired')) + '</span>' : '') + '<button class="btn sm icon" type="button" data-act="edit" aria-label="' + esc(T('edit')) + '">' + icon('pencil') + '</button></div>' +
-      '<div class="muted">' + esc(meta) + '</div>' +
-      (c ? '<div><a class="btn sm" href="' + mapUrl(c.lat, c.lng) + '" target="_blank" rel="noopener">' + icon('map-pin') + esc(T('map')) + '</a></div>' : '');
-    var qr = '<section class="card"><div class="mnt-qrbox"><div class="qr">' + Q.svg(Q.url(a.id), { cell: 4, margin: 1 }) + '</div>' +
-      '<div><div class="title">' + esc(a.code) + '</div><div class="meta">' + esc(a.name) + '</div>' +
-      '<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-act="print">' + icon('printer') + esc(T('printLabel')) + '</button></div></div></div></section>';
+    var sites = getSites(), c = coordsOf(a, sites);
+    var head = '<div class="mnt-state"><span class="m">' + esc([a.name, siteName(a.site, sites)].filter(Boolean).join(' · ')) + '</span>' +
+      (a.status === 'retired' ? '<span class="badge">' + esc(T('retired')) + '</span>' : '') + '</div>';
+    var qr = '<details class="mnt-more" id="aMore"' + ($('aMore') && $('aMore').open ? ' open' : '') + '><summary class="btn ghost">' + esc(T('more')) + '</summary><div class="mnt-qrbox"><div class="qr">' + Q.svg(Q.url(a.id), { cell: 4, margin: 1 }) + '</div>' +
+      '<div class="mnt-tools"><button class="btn" type="button" data-act="print">' + icon('printer') + esc(T('printLabel')) + '</button><button class="btn" type="button" data-act="edit">' + icon('pencil') + esc(T('edit')) + '</button>' +
+      (c ? '<a class="btn" href="' + mapUrl(c.lat, c.lng) + '" target="_blank" rel="noopener">' + icon('map-pin') + esc(T('map')) + '</a>' : '') + '</div></div></details>';
     el.innerHTML = head + '<div id="viewSections"></div>' + qr;
     Promise.all(viewSections.map(function (f) { return Promise.resolve(f(a)); })).then(function (parts) {
       if (token !== viewToken || assetViewId() !== a.id) return;
@@ -1189,7 +1283,7 @@
     var b = e.target.closest('[data-act]');
     if (!b) return;
     var act = b.getAttribute('data-act'), a = assetById(assetViewId());
-    if (act === 'back') location.hash = '';
+    if (act === 'back') showTab(ui.tab);
     else if (act === 'scan') openScan();
     else if (act === 'edit' && a) openAssetDialog(a);
     else if (act === 'print' && a) printLabels([a]);
@@ -1197,9 +1291,10 @@
   });
 
   function route() {
-    var tab = /^#tab=([a-z]+)$/.exec(location.hash); // ลิงก์จากการแจ้งเตือน เช่น #tab=calendar
-    if (tab) { history.replaceState(null, '', location.pathname + location.search); showTab(tab[1]); }
-    var inView = /^#asset=/.test(location.hash);
+    var tab = (/^#tab=([a-z]+)$/.exec(location.hash) || [])[1]; // รวมลิงก์จากการแจ้งเตือน #tab=calendar
+    var inView = inAsset();
+    if (!inView) ui.tab = TITLES[tab] ? tab : 'today';
+    Object.keys(TITLES).forEach(function (t) { $('tab-' + t).hidden = t !== ui.tab; });
     $('assetView').hidden = !inView; $('listView').hidden = inView;
     if (!inView) { $('assetView').innerHTML = ''; }
     renderCurrent();
@@ -1683,21 +1778,10 @@
       var rows = freqs.map(function (f) {
         var plan = planOf(a.type, f, plans), opts = periodOptions(a, plan, settings, done), per = defaultPeriod(opts, f);
         var st = C.status(a, plan, per, done, t);
-        return '<div class="list-row"><div class="grow"><div class="title">' + esc(fl(f)) + '</div><div class="meta">' + esc(periodLabel(f, per)) + '</div>' +
-          '<div class="badges"><span class="badge ' + (STATE_BADGE[st] || '') + '">' + stateLabel(st) + '</span></div></div>' +
-          '<div class="end"><button class="btn sm primary" type="button" data-act="insp" data-freq="' + f + '" data-period="' + esc(per) + '">' + icon('clipboard-check') + esc(T('inspect')) + '</button></div></div>';
+        var late = st === 'overdue';
+        return jobRow('data-act="insp" data-freq="' + f + '" data-period="' + esc(per) + '"', T('pmOf', { f: fl(f) }), esc(periodLabel(f, per)), stateLabel(st), late ? 'err' : '');
       }).join('');
-      var hist = [];
-      docs.forEach(function (d) { if (d.rows && d.rows[a.id]) hist.push({ d: d, r: d.rows[a.id] }); });
-      hist.sort(function (x, y) { return y.r.at - x.r.at; });
-      var hh = hist.slice(0, 10).map(function (h) {
-        var ng = Object.keys(h.r.res || {}).filter(function (k) { return h.r.res[k] === 'ng'; }).length;
-        return '<div class="list-row"><div class="grow"><div class="title">' + esc(fl(h.d.freq)) + ' · ' + esc(periodLabel(h.d.freq, h.d.period)) + '</div>' +
-          '<div class="meta">' + esc(dateTime(h.r.at)) + (h.d.by ? ' · ' + esc(h.d.by) : '') + '</div>' +
-          '<div class="badges">' + (ng ? '<span class="badge err">' + esc(T('failN', { n: ng })) + '</span>' : '<span class="badge ok">' + esc(T('resOk')) + '</span>') + '</div></div></div>';
-      }).join('');
-      return '<section class="card" data-sec="insp"><div class="card-head"><h2>' + esc(T('inspect')) + '</h2></div><div class="list">' + rows + '</div></section>' +
-        (hh ? '<section class="card" data-sec="hist"><div class="card-head"><h2>' + esc(T('latestResults')) + '</h2></div><div class="list">' + hh + '</div></section>' : '');
+      return '<section class="card" data-sec="insp"><div class="list">' + rows + '</div></section>';
     });
   });
   renderers.viewAction = function (act, b, a) {
@@ -1706,7 +1790,6 @@
   window.addEventListener('load', function () { flushOutbox(); updatePending(); });
 
   /* ══════════ แท็บปฏิทิน PM + compliance ══════════ */
-  TABS.push({ id: 'calendar', key: 'calendar', icon: 'calendar-clock' });
   var calMonth = today().slice(0, 7);
   var calToken = 0;
 
@@ -1828,10 +1911,8 @@
 
   /* ══════════ แท็บใบสั่งงาน ══════════
      wo = header สร้างครั้งเดียว ไม่แก้อีก · woev = event ต่อท้ายอย่างเดียว (แต่ละเครื่องเขียนแต่ของตัวเอง) · สถานะปัจจุบัน = MntCalc.foldWo */
-  TABS.push({ id: 'wo', key: 'wos', icon: 'wrench' });
   var WO_KEYS = { open: 'wsOpen', progress: 'wsProgress', parts: 'wsParts', done: 'wsDone', cancel: 'wsCancel' };
   function woStatus(k) { return WO_KEYS[k] ? T(WO_KEYS[k]) : k; }
-  var WO_BADGE = { open: 'accent', progress: 'info', parts: 'warn', done: 'ok', cancel: '' };
   var PRIO_KEYS = { high: 'prioHigh', normal: 'prioNormal', low: 'prioLow' };
   var woFilter = { status: 'active', site: '', prio: '' };
   var woToken = 0;
@@ -1843,25 +1924,34 @@
       return r.wos.map(function (w) { return C.foldWo(w, by[w.id] || []); });
     });
   }
-  function isOpenWo(f) { return f.status === 'open' || f.status === 'progress' || f.status === 'parts'; }
   renderers.openWoCounts = function () {
     return loadFolded().then(function (list) {
       var m = {};
-      list.forEach(function (f) { if (isOpenWo(f)) m[f.asset] = (m[f.asset] || 0) + 1; });
+      list.forEach(function (f) { if (C.needsWork(f)) m[f.asset] = (m[f.asset] || 0) + 1; });
       return m;
     }).catch(function () { return {}; });
   };
-  function ageText(f) {
-    var end = f.status === 'done' && f.endAt ? f.endAt : Date.now(), d = Math.max(0, Math.floor((end - f.reportedAt) / 86400000));
-    return T('daysN', { n: d });
+  function durText(ms) { var m = Math.max(1, Math.round(Math.abs(ms) / 60000)); return m < 60 ? T('minN', { n: m }) : T('hoursUnit', { n: num(m / 60, 1) }); }
+  function slaNow(f) { return C.slaState(f, getSettings().sla, Date.now()); }
+  function dayText(ms) { return OME_I18N.date(new Date(ms), { day: 'numeric', month: 'short' }); }
+  function jobRow(attrs, title, metaHtml, end, tone) { // แถวงานแบบเดียวทั้งหน้า: ชื่อ / ที่ไหน / เหลือเท่าไร
+    return '<div class="list-row" role="button" tabindex="0" ' + attrs + '><div class="grow"><div class="title">' + esc(title) + '</div><div class="meta">' + metaHtml + '</div></div>' +
+      (end ? '<div class="end tx' + (tone ? ' is-' + tone : '') + '">' + esc(end) + '</div>' : '') + '</div>';
   }
-  function woRow(f, assets, sites) {
+  function slaTone(x, paused) { return x.late ? 'err' : !paused && x.left < x.limit / 4 ? 'warn' : ''; }
+  function woEnd(f) { // [ข้อความท้ายแถว, สี]
+    if (f.status === 'done') return f.fixType === 'temp' ? [T('tempJobs'), 'warn'] : [woStatus('done'), ''];
+    if (f.status === 'cancel') return [woStatus('cancel'), ''];
+    var s = slaNow(f), n = s && s.next;
+    if (n && !s.paused) return [T(n.late ? 'over' : 'left', { t: durText(n.left) }), slaTone(n)];
+    var d = Math.floor((Date.now() - f.reportedAt) / 86400000);
+    return [woStatus(f.status) + (d > 0 ? ' ' + T('daysN', { n: d }) : ''), ''];
+  }
+  function woMeta(f, assets) {
     var a = assets[f.asset];
-    return '<div class="list-row" data-wid="' + esc(f.id) + '"><div class="grow"><div class="title">' + esc(f.no) + ' · ' + esc(a ? a.code : '?') + '</div>' +
-      '<div class="meta">' + esc(f.symptom || '—') + '</div>' +
-      '<div class="badges">' + (f.priority === 'high' ? '<span class="badge err">' + esc(T('prioHigh')) + '</span>' : '') + '<span class="badge ' + (WO_BADGE[f.status] || '') + '">' + esc(woStatus(f.status)) + '</span>' +
-      '<span class="badge">' + esc(ageText(f)) + '</span></div></div></div>';
+    return (f.priority === 'high' && f.status !== 'done' ? '<span class="is-err">' + esc(T('prioHigh')) + '</span> · ' : '') + esc([a ? a.code : '?', siteName(f.site)].filter(Boolean).join(' · '));
   }
+  function woRow(f, assets) { var e = woEnd(f); return jobRow('data-wid="' + esc(f.id) + '"', f.symptom || '—', woMeta(f, assets), e[0], e[1]); }
   function renderWo() {
     var token = ++woToken, assets = {}, sites = getSites();
     getAssets().forEach(function (a) { assets[a.id] = a; });
@@ -1872,14 +1962,15 @@
     loadFolded().then(function (list) {
       if (token !== woToken) return;
       var rows = list.filter(function (f) {
-        if (woFilter.status === 'active' ? !isOpenWo(f) : woFilter.status && f.status !== woFilter.status) return false;
+        if (woFilter.status === 'active' ? !C.needsWork(f) : woFilter.status && f.status !== woFilter.status) return false;
         if (woFilter.site && f.site !== woFilter.site) return false;
         if (woFilter.prio && f.priority !== woFilter.prio) return false;
         return true;
-      }).sort(function (a, b) { return b.reportedAt - a.reportedAt; });
+      });
+      rows = woFilter.status === 'active' ? C.sortWo(rows, getSettings().sla, Date.now()) : rows.sort(function (a, b) { return b.reportedAt - a.reportedAt; });
       $('wList').innerHTML = !list.length ? '<div class="empty">' + icon('wrench') + '<p class="empty-title">' + esc(T('noWos')) + '</p></div>'
         : !rows.length ? '<div class="empty">' + icon('circle-check') + '<p>' + esc(T('noWosFilter')) + '</p></div>'
-        : '<div class="list">' + rows.map(function (f) { return woRow(f, assets, sites); }).join('') + '</div>';
+        : '<section class="card"><div class="list">' + rows.map(function (f) { return woRow(f, assets); }).join('') + '</div></section>';
     });
   }
   renderers.wo = renderWo;
@@ -1891,18 +1982,92 @@
     if (row) openWo(row.getAttribute('data-wid'));
   });
 
+  /* ══════════ วันนี้: รายการเดียว — งานซ่อม (ใกล้หมด SLA ก่อน) → PM เลยกำหนด/ถึงกำหนด (รวมเป็นรอบต่อสถานที่) → ซ่อมชั่วคราว → PM 7 วันข้างหน้า
+     งานแรกเป็นการ์ดพร้อมปุ่มขั้นถัดไป ══════════ */
+  var TODAY_MAX = 8, todayToken = 0, todayAll = false, pmGroups = [];
+  function groupPm(due) {
+    var by = {}, out = [];
+    due.forEach(function (x) {
+      if (x.state === 'upcoming' && (x.plan.freq === 'Daily' || x.plan.freq === 'Weekly')) return;
+      var k = [x.asset.site, x.plan.freq, x.state].join('|'); // dueList เรียงเก่าก่อน → รอบแรก = รอบที่ต้องตรวจก่อน
+      if (!by[k]) out.push(by[k] = { site: x.asset.site, freq: x.plan.freq, period: x.period, state: x.state, daysLate: x.daysLate, window: x.window, assets: [], first: [] });
+      if (by[k].assets.indexOf(x.asset) < 0) by[k].assets.push(x.asset);
+      if (x.period === by[k].period) by[k].first.push(x.asset.id);
+    });
+    return out;
+  }
+  function pmEnd(g) {
+    if (g.state === 'overdue') return [T('lateDays', { n: num(g.daysLate) }), 'err'];
+    var d = g.state === 'upcoming' ? g.window.start : g.window.end;
+    return [d === today() ? T('today') : g.state === 'upcoming' ? dayText(d + 'T00:00') : T('until', { d: dayText(d + 'T00:00') }), ''];
+  }
+  function openPmGroup(g) {
+    var ids = g.first; // ใบตรวจ 1 ใบ = 1 รอบ: ตรวจรอบเก่าสุดก่อน รอบที่เหลือยังอยู่ในรายการ
+    return openInsp(ids[0], g.freq, g.period, ids.length > 1 ? { assets: ids, i: 0, freq: g.freq, period: g.period } : null);
+  }
+  function renderToday() {
+    var token = ++todayToken, assets = getAssets(), by = {};
+    assets.forEach(function (a) { by[a.id] = a; });
+    if (!assets.length) {
+      $('tBody').innerHTML = '<div class="empty">' + icon('box') + '<p class="empty-title">' + esc(T('noAssets')) + '</p><button class="btn" type="button" data-tab="assets">' + icon('plus') + esc(T('addAsset')) + '</button></div>';
+      return;
+    }
+    Promise.all([loadFolded(), loadAllInsp()]).then(function (r) {
+      if (token !== todayToken) return;
+      pmGroups = groupPm(C.dueList({ assets: assets, plans: getPlans(), settings: getSettings(), done: C.doneIndex(r[1]), today: today(), ahead: 7 }));
+      var work = r[0].filter(C.needsWork), items = [];
+      var addWo = function (f) { var e = woEnd(f), k = stepsOf(f)[0]; items.push({ kind: f.status === 'done' ? 'temp' : 'wo', attrs: 'data-wid="' + esc(f.id) + '"', title: f.symptom || '—', meta: woMeta(f, by), end: e, btn: 'data-quick="' + k + '"', label: T(STEP[k][0]) }); };
+      var addPm = function (st) {
+        pmGroups.forEach(function (g, i) {
+          if (g.state !== st) return;
+          items.push({ kind: st, attrs: 'data-pm="' + i + '"', title: T('pmOf', { f: fl(g.freq) }), end: pmEnd(g), btn: '', label: T('startPm'),
+            meta: esc([g.assets.length > 1 ? T('nAssets', { n: num(g.assets.length) }) : g.assets[0].code, siteName(g.site)].filter(Boolean).join(' · ')) });
+        });
+      };
+      C.sortWo(work.filter(function (f) { return f.status !== 'done'; }), getSettings().sla, Date.now()).forEach(addWo);
+      addPm('overdue'); addPm('due');
+      work.filter(function (f) { return f.status === 'done'; }).forEach(addWo);
+      addPm('upcoming');
+      var now = items.length && items[0].kind !== 'upcoming' && items[0].kind !== 'temp' ? items.shift() : null, rest = todayAll ? items : items.slice(0, TODAY_MAX);
+      $('tBody').innerHTML = (now ? '<section class="card mnt-now" data-today="' + now.kind + '" ' + now.attrs + '><div><div class="t">' + esc(now.title) + '</div><div class="m">' + now.meta +
+          (now.end[0] ? ' · <span class="' + (now.end[1] ? 'is-' + now.end[1] : '') + '">' + esc(now.end[0]) + '</span>' : '') + '</div></div><button class="btn" type="button" ' + now.btn + '>' + esc(now.label) + '</button></section>' : '') +
+        (rest.length ? '<section class="card"><div class="list">' + rest.map(function (x) { return jobRow('data-today="' + x.kind + '" ' + x.attrs, x.title, x.meta, x.end[0], x.end[1]); }).join('') + '</div>' +
+          (items.length > rest.length ? '<button class="btn ghost" type="button" id="tMore">' + esc(T('moreN', { n: num(items.length - rest.length) })) + '</button>' : '') + '</section>' : '') +
+        (!now && !rest.length ? '<div class="empty">' + icon('circle-check') + '<p class="empty-title">' + esc(T('allClear')) + '</p></div>' : '') +
+        '<div class="mnt-links"><button class="btn ghost" type="button" data-tab="calendar">' + icon('calendar-clock') + esc(T('calendar')) + '</button><button class="btn ghost" type="button" data-tab="wo">' + icon('wrench') + esc(T('wos')) + '</button></div>';
+    });
+  }
+  renderers.today = renderToday;
+  $('tNew').addEventListener('click', function () { openWoNew(inAsset() ? assetById(assetViewId()) : null); });
+  $('tBody').addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quick]'), w = e.target.closest('[data-wid]'), p = e.target.closest('[data-pm]');
+    if (e.target.closest('#tMore')) { todayAll = true; renderToday(); } else if (w) openWo(w.getAttribute('data-wid'), q && q.getAttribute('data-quick'));
+    else if (p) openPmGroup(pmGroups[+p.getAttribute('data-pm')]);
+  });
+  setInterval(function () { // เวลา SLA เดินต่อแม้ไม่มีใครแตะหน้า
+    if (document.visibilityState === 'visible' && (ui.tab === 'today' || ui.tab === 'wo') && !inAsset() && !anyDialogOpen()) renderers[ui.tab]();
+  }, 60000);
+
   /* ── แจ้งซ่อม / สร้างจากข้อที่ไม่ผ่าน ── */
   var woNew = null; // { offer: {…}|null, done: fn }
   function fillAssetList() {
     $('woAssetList').innerHTML = getAssets().filter(function (a) { return a.status !== 'retired'; }).map(function (a) { return '<option value="' + esc(a.code) + '">' + esc(a.name) + '</option>'; }).join('');
   }
+  function setPrio(p) {
+    woNew.prio = p;
+    $('wnPrio').innerHTML = ['high', 'normal', 'low'].map(function (k) {
+      return '<button type="button" data-prio="' + k + '" aria-pressed="' + (k === p) + '">' + esc(T(PRIO_KEYS[k])) + '</button>';
+    }).join('');
+  }
+  $('wnPrio').addEventListener('click', function (e) { var b = e.target.closest('[data-prio]'); if (b) setPrio(b.getAttribute('data-prio')); });
   function openWoNew(asset, opts) {
     opts = opts || {};
-    woNew = { offer: opts.offer || null, done: opts.done || null };
-    fillAssetList();
+    woNew = { offer: opts.offer || null, done: opts.done || null, photos: [] };
+    fillAssetList(); drawPhotos($('wnPhotos'), woNew.photos); $('wnCam').hidden = !filesAvailable(); $('wnScan').hidden = !!opts.offer;
     $('woNewTitle').textContent = opts.offer ? T('woFromFail') : T('reportFault');
     $('wnAsset').value = asset ? asset.code : ''; $('wnAsset').disabled = !!opts.offer;
-    $('wnKind').value = 'cm'; $('wnPrio').value = 'normal';
+    $('wnKind').value = 'cm'; setPrio('normal'); $('wnMore').open = false;
+    woNew.at = msToLocal(Date.now()); $('wnAt').value = woNew.at;
     $('wnSymptom').value = opts.symptom || '';
     $('wnBy').value = getSettings().inspector || ui.by || '';
     $('wnSkip').hidden = !opts.offer; $('wnMsg').textContent = '';
@@ -1915,11 +2080,18 @@
   };
   function closeWoNew(skipped) {
     var d = woNew && woNew.done;
+    if (woNew) dropPhotos(woNew.photos);
     woNew = null;
     if ($('dlgWoNew').open) $('dlgWoNew').close();
     renderCurrent();
     if (d) d();
   }
+  $('wnScan').addEventListener('click', function () { openScan(function (a) { $('wnAsset').value = a.code; $('wnSymptom').focus(); }); });
+  $('wnCam').addEventListener('click', function () { $('wnFile').click(); });
+  $('wnFile').addEventListener('change', function () {
+    if (woNew) stagePhotos(this, woNew.photos, $('wnPhotos'), $('wnMsg'), 'wo_' + $('wnAsset').value.trim());
+  });
+  $('wnPhotos').addEventListener('click', function (e) { if (woNew) rmPhoto(e, woNew.photos, $('wnPhotos')); });
   $('wnCancel').addEventListener('click', function () { closeWoNew(); });
   $('wnSkip').addEventListener('click', function () { closeWoNew(true); });
   $('dlgWoNew').addEventListener('cancel', function (e) { e.preventDefault(); closeWoNew(); });
@@ -1930,8 +2102,10 @@
     var symptom = $('wnSymptom').value.trim();
     if (!symptom) { $('wnMsg').textContent = T('symptomReq'); return; }
     var now = Date.now(), offer = woNew && woNew.offer;
-    var wo = { id: C.uid('w'), no: C.woNo($('wnKind').value, now), kind: $('wnKind').value, asset: a.id, site: a.site, reportedAt: now, reportedBy: $('wnBy').value.trim(),
-      symptom: symptom, priority: $('wnPrio').value, fromInsp: offer ? { year: offer.year, id: offer.docId, items: offer.items } : null, dev: deviceId(), createdAt: now };
+    var at = $('wnAt').value && $('wnAt').value !== woNew.at ? localToMs($('wnAt').value) : now; // ไม่ได้แก้ = เวลาจริงตอนกด
+    if (at > now) { $('wnMore').open = true; $('wnMsg').textContent = T('futureTime'); return; }
+    var wo = { id: C.uid('w'), no: C.woNo($('wnKind').value, at), kind: $('wnKind').value, asset: a.id, site: a.site, reportedAt: at, reportedBy: $('wnBy').value.trim(),
+      symptom: symptom, priority: woNew.prio, fromInsp: offer ? { year: offer.year, id: offer.docId, items: offer.items } : null, dev: deviceId(), createdAt: now };
     idbPut('tanot-mnt', 'wo', wo).then(function () {
       if (!offer) return;
       // เก็บ id ใบงานกลับในแถวของใบตรวจ
@@ -1940,15 +2114,41 @@
         doc.rows[offer.assetId].wo = wo.id;
         return doc;
       });
+    }).then(function () { // รูปตอนแจ้ง = event แรกของใบงาน
+      if (!woNew || !woNew.photos.length) return;
+      return putEvent(wo.id, {}, '', woNew.photos).then(function () { woNew.photos = []; flushOutbox(); updatePending(); });
     }).then(function () {
       toast(T('woCreated', { no: wo.no }));
       closeWoNew();
     }).catch(function (err) { $('wnMsg').textContent = (err && err.message) || T('createFail'); });
   });
-  $('wNew').addEventListener('click', function () { openWoNew(null); });
 
   /* ── รายละเอียด/แก้ไขใบสั่งงาน: บันทึก = 1 event ที่มีเฉพาะช่องที่เปลี่ยน ── */
-  var W = null; // { wo, f, parts, photos, evAt }
+  var W = null; // { wo, f, parts, photos, … } ใบที่เปิดอยู่
+  /* รูปที่ยังไม่บันทึก: อยู่ใน outbox แบบร่าง (draft กันตัวส่งหยิบไปก่อน) จนได้ id ของ event ตอน putEvent */
+  function dropPhotos(list) { list.forEach(function (p) { if (p.pending) idbDelete(OUTBOX.db, 'q', p.pending).catch(function () {}); }); }
+  function drawPhotos(el, list) {
+    el.innerHTML = list.map(function (p, i) { return evPhotoHtml(p).replace('</span>', '<button class="x" type="button" data-rmph="' + i + '" aria-label="' + esc(T('rmPhoto')) + '">×</button></span>'); }).join('');
+  }
+  function rmPhoto(e, list, el) {
+    var rm = e.target.closest('[data-rmph]');
+    if (rm) { dropPhotos(list.splice(+rm.getAttribute('data-rmph'), 1)); drawPhotos(el, list); }
+  }
+  function stagePhotos(input, list, el, msg, name) {
+    var files = Array.prototype.slice.call(input.files || []);
+    input.value = '';
+    return files.reduce(function (chain, f) {
+      return chain.then(function () { return shrinkImage(f); }).then(function (blob) {
+        return addToOutbox(blob, name + '_' + Date.now() + '.jpg', { db: 'tanot-mnt', store: 'woev', id: '' }, true);
+      }).then(function (rec) { list.push({ item: null, pending: rec.id }); }).catch(function (err) { msg.textContent = (err && err.message) || T('photoAddFail'); });
+    }, Promise.resolve()).then(function () { drawPhotos(el, list); });
+  }
+  function putEvent(woId, set, note, photos) {
+    var at = Date.now(), dev = deviceId(), ev = { id: woId + '|' + at.toString(36) + '|' + dev, wo: woId, at: at, dev: dev, set: set, note: note, photos: photos.slice() };
+    return Promise.all(ev.photos.filter(function (p) { return p.pending; }).map(function (p) {
+      return idbUpdate(OUTBOX.db, 'q', p.pending, function (rec) { return rec ? Object.assign(rec, { owner: { db: 'tanot-mnt', store: 'woev', id: ev.id }, draft: false }) : undefined; });
+    })).then(function () { return idbPut('tanot-mnt', 'woev', ev); });
+  }
   function msToLocal(ms) {
     if (!ms) return '';
     var d = new Date(ms), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -1956,24 +2156,100 @@
   }
   function localToMs(s) { if (!s) return null; var t = new Date(s).getTime(); return isNaN(t) ? null : t; }
   function numField(id) { var v = $(id).value; return v === '' ? null : (isNaN(+v) ? null : +v); }
-  function openWo(id) {
-    loadWos().then(function (r) {
+  function openWo(id, step) { // step = กดขั้นถัดไปจากหน้าวันนี้: ลงเวลาเลยโดยไม่เปิดใบ (ปิดงานเปิดฟอร์มปิด)
+    return loadWos().then(function (r) {
       var wo = r.wos.filter(function (x) { return x.id === id; })[0];
       if (!wo) return;
       var f = C.foldWo(wo, r.events), a = assetById(wo.asset);
       W = { wo: wo, f: f, asset: a, parts: JSON.parse(JSON.stringify(f.parts || [])), photos: [], events: r.events.filter(function (e) { return e.wo === id; }) };
-      $('woTitle').textContent = wo.no;
-      $('woMeta').textContent = [a ? a.code + ' · ' + a.name : '', siteName(wo.site), T('reportedAt', { t: dateTime(wo.reportedAt) }), wo.reportedBy].filter(Boolean).join(' · ');
+      $('woNo').textContent = [wo.no, T('reportedAt', { t: dateTime(wo.reportedAt) }), wo.reportedBy].filter(Boolean).join(' · ');
       $('woStatus').innerHTML = Object.keys(WO_KEYS).map(function (k) { return opt(k, woStatus(k), f.status === k); }).join('');
       $('woPrio').value = f.priority; $('woAssignee').value = f.assignee || ''; $('woSymptom').value = f.symptom || '';
-      $('woPlanFinish').value = f.planFinish || ''; $('woStart').value = msToLocal(f.startAt); $('woEnd').value = msToLocal(f.endAt);
+      $('woPlanFinish').value = f.planFinish || ''; $('woArrive').value = msToLocal(f.arriveAt); $('woStart').value = msToLocal(f.startAt); $('woEnd').value = msToLocal(f.endAt);
       $('woDown').value = f.downtimeH != null ? f.downtimeH : '';
       $('woFailure').value = f.failureMode || ''; $('woCause').value = f.cause || ''; $('woAction').value = f.action || '';
       $('woLabor').value = f.laborCost || ''; $('woOther').value = f.otherCost || ''; $('woNote').value = ''; $('woMsg').textContent = '';
-      renderParts(); renderWoPhotos(); renderTimeline();
-      $('dlgWo').showModal();
+      $('woReason').value = f.slaReason || '';
+      $('woReasonList').innerHTML = ['rsAccess', 'rsParts', 'rsApprove', 'rsBusy'].map(function (k) { return '<option value="' + esc(T(k)) + '">'; }).join('');
+      W.fixType = f.fixType; W.closing = false; W.dirty = false;
+      $('woCam').hidden = !filesAvailable();
+      panel('woPartsBox', W.parts.length > 0); panel('woMore', false);
+      renderParts(); drawPhotos($('woPhotos'), W.photos); renderTimeline(); renderWoHead();
+      if (step === 'close' || step === 'perm') { W.direct = true; doStep(step); } else if (step) { doStep(step); return; }
+      if (!$('dlgWo').open) $('dlgWo').showModal();
+      $('dlgWo').querySelector('.dialog-body').scrollTop = 0;
     });
   }
+  function panel(id, open) {
+    $(id).hidden = !open;
+    document.querySelector('[data-panel="' + id + '"]').setAttribute('aria-expanded', String(open));
+  }
+  $('dlgWo').querySelector('.mnt-tools').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-panel]');
+    if (!b) return;
+    var id = b.getAttribute('data-panel'), open = $(id).hidden;
+    if (id === 'woPartsBox' && open && !W.parts.length) { $('woPartAdd').click(); }
+    panel(id, open);
+    if (open) $(id).scrollIntoView({ block: 'nearest' });
+  });
+
+  /* ── ขั้นถัดไปของงาน: กดครั้งเดียว = ลงเวลา + เปลี่ยนสถานะ + บันทึก (ใช้ทางบันทึกเดียวกับฟอร์ม เวลาแก้ได้ใน "เพิ่มเติม") ── */
+  function stepsOf(f) { // ตัวแรก = ปุ่มหลัก
+    if (f.status === 'open') return [f.arriveAt ? 'start' : 'arrive', 'close'];
+    if (f.status === 'progress') return ['close', 'parts'];
+    if (f.status === 'parts') return ['resume', 'close'];
+    return f.status === 'done' && f.fixType === 'temp' ? ['perm'] : [];
+  }
+  var STEP = { arrive: ['stArrive'], start: ['stStart'], close: ['stClose'], parts: ['stParts'], resume: ['stResume'], perm: ['stPerm'] };
+  function slaFull(k, x) { return T(k + (x.late ? 'Over' : x.done ? 'Ok' : 'Left'), { t: durText(x.left) }); } // k = 'resp' | 'fix'
+  function renderWoHead() { // หัว + ช่องที่แสดงตามจังหวะของงาน + ปุ่มท้าย
+    var f = W.f, s = slaNow(f), n = s && s.next, x = n || (s && (s.fix || s.respond)), wrap = W.closing || f.status === 'done', by = {};
+    if (W.asset) by[f.asset] = W.asset;
+    $('woTitle').textContent = W.closing ? T(f.status === 'done' ? 'stPerm' : 'stClose') : f.symptom || W.wo.no;
+    $('woSub').textContent = W.closing ? f.symptom : '';
+    $('woMeta').innerHTML = woMeta(f, by) + (x ? ' · <span class="' + (slaTone(x, s.paused) ? 'is-' + slaTone(x, s.paused) : '') + '">' + esc(slaFull(x === s.respond ? 'resp' : 'fix', x)) + '</span>' : '') + (s && s.paused ? ' · ' + esc(T('slaPaused')) : '');
+    $('woFix').hidden = $('woDone').hidden = !wrap; $('woNoteBox').hidden = $('woTimeline').hidden = W.closing;
+    $('woLate').hidden = !f.slaReason && !(s && ((s.respond && s.respond.late) || (s.fix && s.fix.late)));
+    $('woFix').innerHTML = [['perm', 'fixPerm'], ['temp', 'fixTemp']].map(function (o) { return '<button type="button" data-fix="' + o[0] + '" aria-pressed="' + (W.fixType === o[0]) + '">' + esc(T(o[1])) + '</button>'; }).join('');
+    renderWoFoot();
+  }
+  function renderWoFoot() { // ไม่เกิน 2 ปุ่ม: แก้ช่องอยู่ = บันทึก + ขั้นถัดไป · ไม่ได้แก้ = ขั้นรอง + ขั้นถัดไป
+    var steps = W.closing ? [] : stepsOf(W.f), btn = function (k, main) { return k ? '<button class="btn' + (main ? ' primary' : '') + '" type="button" data-step="' + k + '">' + esc(T(STEP[k][0])) + '</button>' : ''; };
+    $('woSteps').innerHTML = (W.dirty ? '' : btn(steps[1])) + btn(steps[0], true);
+    $('woSave').hidden = steps.length > 0 && !W.dirty;
+    $('woSave').className = 'btn' + (steps.length ? '' : ' primary');
+    $('woSave').style.order = steps.length ? -1 : 0;
+    $('woSave').textContent = W.closing ? T(W.f.status === 'done' ? 'stPerm' : 'stClose') : T('save');
+  }
+  function setDirty() { if (W && !W.dirty) { W.dirty = true; renderWoFoot(); } }
+  $('formWo').addEventListener('input', setDirty);
+  $('formWo').addEventListener('change', setDirty);
+  $('woFix').addEventListener('click', function (e) { var b = e.target.closest('[data-fix]'); if (b) { W.fixType = b.getAttribute('data-fix'); setDirty(); renderWoHead(); } });
+  function startClosing() { // ยังไม่บันทึกจนกดปุ่มท้ายกล่อง
+    panel('woMore', false); $('dlgWo').querySelector('.dialog-body').scrollTop = 0;
+    W.closing = true;
+    if (W.f.status === 'done' || !W.fixType) W.fixType = 'perm';
+    if (W.f.status !== 'done') {
+      if (!$('woEnd').value) $('woEnd').value = msToLocal(Date.now());
+      if ($('woDown').value === '') { // แนะนำ downtime = เสร็จ − แจ้ง (ชม.) แก้ได้
+        var end = localToMs($('woEnd').value);
+        if (end) $('woDown').value = Math.max(0, Math.round((end - W.wo.reportedAt) / 360000) / 10);
+      }
+    }
+    renderWoHead();
+  }
+  function doStep(k) {
+    var now = msToLocal(Date.now());
+    if (k === 'close' || k === 'perm') { $('woStatus').value = 'done'; startClosing(); return; }
+    if ((k === 'arrive' || k === 'start') && !$('woArrive').value) $('woArrive').value = now;
+    if (k === 'start' && !$('woStart').value) $('woStart').value = now;
+    if (k !== 'arrive') $('woStatus').value = k === 'parts' ? 'parts' : 'progress';
+    saveWo(true);
+  }
+  $('woSteps').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-step]');
+    if (b && !W.busy) doStep(b.getAttribute('data-step'));
+  });
   function matSum() { return W.parts.reduce(function (a, p) { return a + (+p.qty || 0) * (+p.unitCost || 0); }, 0); }
   function renderParts() {
     $('woParts').innerHTML = W.parts.map(function (p, i) {
@@ -1984,7 +2260,7 @@
     }).join('');
     $('woMat').textContent = T('partsCost', { v: num(matSum(), 2) });
   }
-  $('woPartAdd').addEventListener('click', function () { W.parts.push({ name: '', qty: 1, unitCost: 0 }); renderParts(); });
+  $('woPartAdd').addEventListener('click', function () { W.parts.push({ name: '', qty: 1, unitCost: 0 }); renderParts(); setDirty(); });
   $('woParts').addEventListener('input', function (e) {
     var row = e.target.closest('.mnt-item'), f = e.target.getAttribute('data-f');
     if (!row || !f) return;
@@ -1994,71 +2270,46 @@
   });
   $('woParts').addEventListener('click', function (e) {
     var b = e.target.closest('[data-a="rm"]'), row = e.target.closest('.mnt-item');
-    if (b && row) { W.parts.splice(+row.getAttribute('data-i'), 1); renderParts(); }
+    if (b && row) { W.parts.splice(+row.getAttribute('data-i'), 1); renderParts(); setDirty(); }
   });
   $('woStatus').addEventListener('change', function () {
-    if (this.value !== 'done') return;
-    if (!$('woEnd').value) $('woEnd').value = msToLocal(Date.now());
-    if ($('woDown').value === '') { // แนะนำ downtime = เสร็จ − แจ้ง (ชม.) แก้ได้
-      var end = localToMs($('woEnd').value);
-      if (end) $('woDown').value = Math.max(0, Math.round((end - W.wo.reportedAt) / 360000) / 10);
-    }
+    if (this.value === 'done' && W.f.status !== 'done') startClosing();
+    else if (W.closing) { W.closing = false; W.fixType = W.f.fixType; $('woEnd').value = msToLocal(W.f.endAt); $('woDown').value = W.f.downtimeH != null ? W.f.downtimeH : ''; renderWoHead(); }
   });
   function evPhotoHtml(p) {
     var src = p.pending ? thumbUrls[p.pending] : (p.id && filesAvailable() && navigator.onLine !== false ? '/api/files?id=' + encodeURIComponent(p.id) : '');
     return '<span class="insp-ph' + (p.pending ? ' pend' : '') + '">' + (src ? '<img alt="" src="' + esc(src) + '">' : icon('image')) + '</span>';
-  }
-  function renderWoPhotos() {
-    $('woPhotos').innerHTML = W.photos.map(function (p, i) { return evPhotoHtml(p).replace('</span>', '<button class="x" type="button" data-rmph="' + i + '" aria-label="' + esc(T('rmPhoto')) + '">×</button></span>'); }).join('') +
-      (filesAvailable() ? '<button class="btn sm" type="button" id="woCam">' + icon('camera') + esc(T('attachPhoto')) + '</button>' : '');
   }
   function renderTimeline() {
     var evs = W.events.slice().sort(function (a, b) { return b.at - a.at; });
     $('woTimeline').innerHTML = evs.length ? '<div class="list">' + evs.map(function (e) {
       var set = e.set || {}, bits = [];
       if (set.status) bits.push(T('tlStatus', { s: woStatus(set.status) }));
+      if (set.arriveAt) bits.push(T('arriveAt') + ' ' + dateTime(set.arriveAt));
+      if (set.fixType) bits.push(T('fixType') + ': ' + T(set.fixType === 'temp' ? 'fixTemp' : 'fixPerm'));
+      if (set.slaReason) bits.push(T('slaReason') + ': ' + set.slaReason);
       if (set.assignee) bits.push(T('tlAssignee', { a: set.assignee }));
       if (set.parts) bits.push(T('tlParts', { n: set.parts.length }));
       return '<div class="list-row"><div class="grow"><div class="title">' + esc(dateTime(e.at)) + '</div>' +
-        '<div class="meta" style="white-space:normal">' + esc([bits.join(' · '), e.note].filter(Boolean).join(' — ') || T('tlEdited')) + '</div>' +
+        '<div class="meta" style="white-space:normal">' + esc([bits.join(' · '), e.note].filter(Boolean).join(' — ') || T((e.photos || []).length ? 'attachPhoto' : 'tlEdited')) + '</div>' +
         ((e.photos || []).length ? '<div class="insp-photos" style="margin-top:4px">' + e.photos.map(evPhotoHtml).join('') + '</div>' : '') + '</div></div>';
     }).join('') + '</div>' : '';
   }
-  $('woPhotos').addEventListener('click', function (e) {
-    if (e.target.closest('#woCam')) { $('woFile').click(); return; }
-    var rm = e.target.closest('[data-rmph]');
-    if (rm) {
-      var p = W.photos.splice(+rm.getAttribute('data-rmph'), 1)[0];
-      if (p && p.pending) idbDelete(OUTBOX.db, 'q', p.pending).catch(function () {});
-      renderWoPhotos();
-    }
-  });
+  $('woCam').addEventListener('click', function () { $('woFile').click(); });
+  $('woPhotos').addEventListener('click', function (e) { if (W) rmPhoto(e, W.photos, $('woPhotos')); });
   $('woFile').addEventListener('change', function () {
-    var files = Array.prototype.slice.call(this.files || []);
-    this.value = '';
-    if (!files.length || !W) return;
-    files.reduce(function (chain, f) {
-      return chain.then(function () {
-        return shrinkImage(f).then(function (blob) {
-          // เจ้าของ (id ของ event) ยังไม่รู้จนกดบันทึก — ใส่ placeholder แล้วแก้ตอนบันทึก; ธง draft กันตัวส่งหยิบไปก่อน
-          return addToOutbox(blob, (W.asset ? W.asset.code : 'wo') + '_' + W.wo.no + '_' + Date.now() + '.jpg', { db: 'tanot-mnt', store: 'woev', id: '' }, true)
-            .then(function (rec) { W.photos.push({ item: null, pending: rec.id }); });
-        }).catch(function (err) { $('woMsg').textContent = (err && err.message) || T('photoAddFail'); });
-      });
-    }, Promise.resolve()).then(renderWoPhotos);
+    if (W) stagePhotos(this, W.photos, $('woPhotos'), $('woMsg'), (W.asset ? W.asset.code : 'wo') + '_' + W.wo.no).then(setDirty);
   });
-  function closeWo() {
-    if (W) W.photos.forEach(function (p) { if (p.pending) idbDelete(OUTBOX.db, 'q', p.pending).catch(function () {}); });
-    if ($('dlgWo').open) $('dlgWo').close();
-  }
-  $('woClose').addEventListener('click', closeWo);
-  $('dlgWo').addEventListener('cancel', function () { if (W) W.photos.forEach(function (p) { if (p.pending) idbDelete(OUTBOX.db, 'q', p.pending).catch(function () {}); }); });
-  $('dlgWo').addEventListener('close', function () { W = null; renderCurrent(); });
-  $('formWo').addEventListener('submit', function (e) {
-    e.preventDefault();
+  $('woClose').addEventListener('click', function () { // ระหว่างปิดงาน = กลับไปใบงาน (ถ้ามาจากหน้าวันนี้ = กลับหน้าวันนี้)
+    if (W.closing && !W.direct) { dropPhotos(W.photos); openWo(W.wo.id); } else $('dlgWo').close();
+  });
+  $('dlgWo').addEventListener('close', function () { if (W) dropPhotos(W.photos); W = null; renderCurrent(); });
+  $('formWo').addEventListener('submit', function (e) { e.preventDefault(); if (!W.busy) saveWo(false); });
+  function saveWo(stay) { // stay = ปุ่มขั้นถัดไป: บันทึกแล้วเปิดใบเดิมต่อ
     var f = W.f, set = {}, nv = {
       status: $('woStatus').value, priority: $('woPrio').value, assignee: $('woAssignee').value.trim(), symptom: $('woSymptom').value.trim(),
-      planFinish: $('woPlanFinish').value, startAt: localToMs($('woStart').value), endAt: localToMs($('woEnd').value), downtimeH: numField('woDown'),
+      planFinish: $('woPlanFinish').value, arriveAt: localToMs($('woArrive').value), slaReason: $('woReason').value.trim(), fixType: W.fixType,
+      startAt: localToMs($('woStart').value), endAt: localToMs($('woEnd').value), downtimeH: numField('woDown'),
       failureMode: $('woFailure').value.trim(), cause: $('woCause').value.trim(), action: $('woAction').value.trim(),
       parts: W.parts.filter(function (p) { return String(p.name).trim(); }).map(function (p) { return { name: String(p.name).trim(), qty: +p.qty || 0, unitCost: +p.unitCost || 0 }; }),
       laborCost: numField('woLabor') || 0, otherCost: numField('woOther') || 0
@@ -2067,40 +2318,55 @@
       var cur = f[k], v = nv[k];
       if (JSON.stringify(cur == null ? '' : cur) !== JSON.stringify(v == null ? '' : v)) set[k] = v;
     });
+    var times = [Math.floor(W.wo.reportedAt / 60000) * 60000, nv.arriveAt, nv.startAt, nv.endAt].filter(function (t) { return t != null; });
+    if (('arriveAt' in set || 'startAt' in set || 'endAt' in set) && times.some(function (t, i) { return i && t < times[i - 1]; })) { panel('woMore', true); fail(T('timeOrder')); return; }
     var note = $('woNote').value.trim(), photos = W.photos.slice();
-    if (!Object.keys(set).length && !note && !photos.length) { $('woMsg').textContent = T('noChange'); return; }
-    var at = Date.now(), dev = deviceId(), evId = W.wo.id + '|' + at.toString(36) + '|' + dev;
-    var ev = { id: evId, wo: W.wo.id, at: at, dev: dev, set: set, note: note, photos: photos };
-    // รูปของ event นี้: ใส่ id เจ้าของจริงแล้วปลดธงร่าง
-    Promise.all(photos.filter(function (p) { return p.pending; }).map(function (p) {
-      return idbUpdate(OUTBOX.db, 'q', p.pending, function (rec) { return rec ? Object.assign(rec, { owner: { db: 'tanot-mnt', store: 'woev', id: evId }, draft: false }) : undefined; });
-    })).then(function () { return idbPut('tanot-mnt', 'woev', ev); }).then(function () {
+    if (!Object.keys(set).length && !note && !photos.length) { fail(T('noChange')); return; }
+    W.busy = true;
+    var id = W.wo.id;
+    putEvent(id, set, note, photos).then(function () {
       W.photos = []; // ส่งต่อให้ตัวส่งแล้ว — ปิดกล่องไม่ต้องลบ
       toast(T('saved'));
-      $('dlgWo').close();
       flushOutbox(); updatePending();
-    }).catch(function (err) { $('woMsg').textContent = (err && err.message) || T('saveFail'); });
-  });
+      if (!$('dlgWo').open) { W = null; renderCurrent(); } else if (stay) return openWo(id); else $('dlgWo').close();
+    }).catch(function (err) { if (W) W.busy = false; fail((err && err.message) || T('saveFail')); });
+  }
+  function fail(m) { // กดจากหน้าวันนี้ = ไม่มีกล่องให้แสดงข้อความ
+    if ($('dlgWo').open) $('woMsg').textContent = m; else { toast(m, 'err'); W = null; }
+  }
 
   /* ── ส่วนในมุมมองอุปกรณ์: ใบงานที่ยังเปิด + แจ้งซ่อม ── */
   viewSections.push(function (a) {
     return loadFolded().then(function (list) {
-      var open = list.filter(function (f) { return f.asset === a.id && isOpenWo(f); }).sort(function (x, y) { return y.reportedAt - x.reportedAt; });
-      return '<section class="card" data-sec="wo"><div class="card-head"><h2>' + esc(T('wos')) + '</h2><button class="btn sm primary" type="button" data-act="wo-new">' + icon('wrench') + esc(T('reportFault')) + '</button></div>' +
-        (open.length ? '<div class="list">' + open.map(function (f) { return woRow(f, {}, []).replace('data-wid', 'data-act="wo-open" data-wid'); }).join('') + '</div>' : '<div class="empty"><p>' + esc(T('noOpenWos')) + '</p></div>') + '</section>';
+      var by = {}, mine = list.filter(function (f) { return f.asset === a.id; }), open = C.sortWo(mine.filter(C.needsWork), getSettings().sla, Date.now());
+      by[a.id] = a;
+      var act = function (h) { return h.replace('data-wid', 'data-act="wo-open" data-wid'); };
+      return loadAllInsp().then(function (docs) { // ประวัติ = งานที่จบแล้ว + ผลตรวจ เรียงใหม่ → เก่า
+        var hist = mine.filter(function (f) { return !C.needsWork(f); }).map(function (f) {
+          var at = f.endAt || f.updatedAt;
+          return { at: at, h: jobRow('data-act="wo-open" data-wid="' + esc(f.id) + '"', f.symptom || '—', esc(f.action || f.cause || woStatus(f.status)), dayText(at)) };
+        });
+        docs.forEach(function (d) {
+          var row = d.rows && d.rows[a.id];
+          if (!row) return;
+          var ng = Object.keys(row.res || {}).filter(function (k) { return row.res[k] === 'ng'; }).length;
+          hist.push({ at: row.at, h: jobRow('data-act="insp" data-hist data-freq="' + d.freq + '" data-period="' + esc(d.period) + '"', T('pmOf', { f: fl(d.freq) }), ng ? '<span class="is-err">' + esc(T('failN', { n: ng })) + '</span>' : esc(T('allPass')), dayText(row.at)) });
+        });
+        hist.sort(function (x, y) { return y.at - x.at; });
+        return (open.length ? '<section class="card" data-sec="wo"><div class="list">' + open.map(function (f) { return act(woRow(f, by)); }).join('') + '</div></section>' : '') +
+          (hist.length ? '<section class="card" data-sec="hist"><div class="card-head"><h2>' + esc(T('history')) + '</h2></div><div class="list">' + hist.slice(0, 20).map(function (x) { return x.h; }).join('') + '</div></section>' : '');
+      });
     }).catch(function () { return ''; });
   });
   var prevViewAction = renderers.viewAction;
   renderers.viewAction = function (act, b, a) {
-    if (act === 'wo-new' && a) openWoNew(a);
-    else if (act === 'wo-open') openWo(b.getAttribute('data-wid'));
+    if (act === 'wo-open') openWo(b.getAttribute('data-wid'));
     else if (prevViewAction) prevViewAction(act, b, a);
   };
 
   /* ══════════ แท็บนำเข้า/ส่งออก ══════════
      นำเข้า = อ่านไฟล์ input ของ est-cost ที่ผู้ใช้เลือก (อ่านอย่างเดียว ไม่แก้ไฟล์ ไม่แตะ tool/est-cost) · ส่งออก = ชีต WorkOrders ฯลฯ (7.2)
      SheetJS โหลดแบบ lazy จาก CDN เดียวกับ report-dashboard (ใช้แคชร่วม) เฉพาะที่นี่ — ส่วนที่ต้องใช้ออฟไลน์ (QR) ไม่พึ่ง CDN */
-  TABS.push({ id: 'io', key: 'io', icon: 'file-spreadsheet' });
   var XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; // SheetJS (Apache-2.0)
   var xlsxPromise = null;
   function loadXlsx() {
@@ -2252,6 +2518,31 @@
     }).join('');
   }
   function setSetting(k, v) { var s = getSettings(); if (s[k] === v) return; s[k] = v; saveSettings(s); } // อ่านสด→แก้ช่องเดียว→เขียน
+  var slaClock = '24';
+  function renderSla() {
+    var s = getSettings().sla || {}, act = document.activeElement;
+    slaClock = s.clock || '24';
+    ['high', 'normal', 'low'].forEach(function (k) {
+      ['respond', 'fix'].forEach(function (f) { var el = $('sla_' + k + '_' + f), v = s[k] && s[k][f]; if (act !== el) el.value = v || ''; });
+    });
+    if (act !== $('slaFrom')) $('slaFrom').value = s.from || '08:00';
+    if (act !== $('slaTo')) $('slaTo').value = s.to || '17:00';
+    $('slaDays').innerHTML = [5, 6, 7].map(function (d) { return opt(d, T('d' + d), (s.days || 5) === d); }).join('');
+    $('slaPause').checked = !!s.pauseParts;
+    $('slaClock').innerHTML = [['24', 'clock24'], ['work', 'clockWork']].map(function (o) { return '<button type="button" data-c="' + o[0] + '" aria-pressed="' + (slaClock === o[0]) + '">' + esc(T(o[1])) + '</button>'; }).join('');
+    $('slaWork').hidden = slaClock !== 'work';
+  }
+  function saveSla() {
+    var o = { clock: slaClock, from: $('slaFrom').value, to: $('slaTo').value, days: +$('slaDays').value, pauseParts: $('slaPause').checked };
+    ['high', 'normal', 'low'].forEach(function (k) {
+      var n = function (f) { var v = numField('sla_' + k + '_' + f); return v > 0 ? v : null; };
+      o[k] = { respond: n('respond'), fix: n('fix') };
+    });
+    $('slaMsg').textContent = slaClock === 'work' && !(o.from && o.to && o.to > o.from) ? T('badRange') : '';
+    if (!$('slaMsg').textContent) setSetting('sla', o);
+  }
+  $('ioSla').addEventListener('change', saveSla);
+  $('slaClock').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (b) { slaClock = b.getAttribute('data-c'); saveSla(); renderSla(); } });
   $('stStart').addEventListener('change', function () { setSetting('startMonth', this.value); });
   $('stInspector').addEventListener('change', function () { setSetting('inspector', this.value.trim()); });
   $('stProject').addEventListener('change', function () { setSetting('project', this.value.trim()); });
@@ -2264,7 +2555,7 @@
     var t = today();
     if (!$('exFrom').value) $('exFrom').value = t.slice(0, 4) + '-01-01';
     if (!$('exTo').value) $('exTo').value = t;
-    renderExFreqs(); renderIoSettings(); renderIoPreview();
+    renderExFreqs(); renderIoSettings(); renderSla(); renderIoPreview();
   };
 
   /* ── เริ่มต้น ── */
@@ -2280,10 +2571,8 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refresh(); });
 
   window.OME_PAGE_LIVE_LANG = true; // สลับภาษาสด: ข้อความสถิตแปลโดย i18n.js (data-i18n) · ที่เหลือวาดใหม่ที่นี่ (กล่องที่เปิดอยู่ไม่วาดใหม่)
-  OME_LANG.onChange(function () { renderTabs(); updatePending(); refresh(); });
+  OME_LANG.onChange(function () { updatePending(); refresh(); });
 
-  renderTabs();
-  showTab(ui.tab);
   route();
 
   window.__mnt = { // ให้เทสต์ใช้ (ไม่ใช่ API ของหน้า)

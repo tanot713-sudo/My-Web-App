@@ -21,9 +21,10 @@ async function fingers(page) {
   const cdp = await page.context().newCDPSession(page);
   return (type, points = []) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
 }
-// ย้ายมอนสเตอร์ธรรมดาตัวหนึ่งมาประชิดตัวเรา (จุดเกิดเดินได้โล่ง) แล้วเติมเลือดให้ตัวนั้น
+// ออกไปทุ่งโล่งนอกหมู่บ้าน (ในรั้วเป็นเขตปลอดภัย) แล้วย้ายมอนสเตอร์ธรรมดาตัวหนึ่งมาประชิดตัวเรา แล้วเติมเลือดให้ตัวนั้น
 const nearMonster = (page) => page.evaluate(() => {
   const d = /** @type {any} */ (window).__rpgDebug, w = /** @type {any} */ (window);
+  if (d.inVillage(...d.me())) d.tp(18, 13);
   const m = w.__target || d.monsters().find((x) => x.alive && !x.boss && !x.dungeon), [x, y] = d.me();
   for (const o of d.monsters()) if (o !== m && Math.hypot(o.x - x, o.y - y) < 6) { o.alive = false; o.respawnAt = 1e15; o.gfx.setVisible(false); } // ตัวอื่นไม่แย่งเป้า
   m.x = m.patrolOX = m.patrolTX = m.homeX = x + 0.6; m.y = m.patrolOY = m.patrolTY = m.homeY = y;
@@ -33,6 +34,23 @@ const nearMonster = (page) => page.evaluate(() => {
   w.__pin = w.__pin || setInterval(() => { const [px, py] = d.me(); m.x = m.homeX = px + 0.6; m.y = m.homeY = py; }, 16);
 });
 const targetHp = (page) => page.evaluate(() => /** @type {any} */ (window).__target.hp);
+
+test('ระหว่างโหลดภาพ: เห็นตัวโหลด ไม่เห็น HUD ที่ยังไม่จัดวาง', async ({ page }) => {
+  let release; const gate = new Promise((ok) => { release = ok; });
+  await page.route(/\/assets\/rpg\/sprites\/(mon|shd)\//, async (r) => { await gate; await r.continue(); });
+  await page.goto('/rpg.html?debug=1');
+  await page.locator('#rpg-name').fill('ทดสอบ');
+  await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).tap();
+  await page.locator('.rpg-side').waitFor({ state: 'attached', timeout: 45000 });
+  await page.locator('#game-container canvas').waitFor({ state: 'attached', timeout: 45000 });
+  await expect(page.locator('#rpg-loading')).toBeVisible();
+  await expect(page.locator('#rpg-exit')).toBeVisible();
+  for (const q of ['.rpg-side', '.rpg-flask >> nth=0', '.rpg-open']) await expect(page.locator(q)).toBeHidden();
+  release();
+  await expect(page.locator('#t-atk')).toBeVisible({ timeout: 45000 });
+  await expect(page.locator('#rpg-loading')).toBeHidden(SLOW);
+  await expect(page.locator('body')).not.toHaveClass(/rpg-booting/);
+});
 
 test('จอย: เดินตามนิ้ว ปล่อยแล้วหยุด', async ({ page }) => {
   const errors = await play(page);
@@ -229,5 +247,47 @@ test('ของนอกจอถูกถอดจาก display list แล้
   expect(after.lost).toBe(0);
   expect(after.unsorted).toBe(0);
   expect(after.images).toEqual(before.images); // ครบและลำดับชั้นเดิม
+  expect(errors).toEqual([]);
+});
+
+test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไปหา Khem คุย เลือกคำตอบ รับรางวัลครั้งเดียวทั้งกับ NPC และในสมุด', async ({ page }) => {
+  const errors = await play(page);
+  const touch = await fingers(page), D = (fn, a) => page.evaluate(fn, a);
+  const money = () => D(() => { const c = /** @type {any} */ (window).__rpgDebug.chars(); return [c.gold, c.level * 1000 + c.xp, c.questClaimed.join()]; });
+  const guide = () => D(() => { // บรรทัดเควสต์หลักบน HUD: มองเห็นและอยู่ในจอ
+    const sc = /** @type {any} */ (window).__rpgDebug.scene(), t = sc.children.list.find((o) => o.type === 'Text' && o.visible && /^✦/.test(o.text)); if (!t) return null;
+    const b = t.getBounds(); return { text: t.text, fits: b.x >= 0 && b.right < 330 && b.bottom < 110 };
+  });
+  await D(() => { const d = /** @type {any} */ (window).__rpgDebug; d.monsters().forEach((m) => { m.alive = false; m.respawnAt = 1e15; m.gfx.setVisible(false); }); d.tp(3.3, 23.7); });
+  await expect.poll(guide, SLOW).toEqual({ text: '✦ ปราบมอนสเตอร์ในทุ่ง 0/3', fits: true });
+  await D(() => { /** @type {any} */ (window).__rpgDebug.chars().questNagaKills = 3; });
+  await expect.poll(guide, SLOW).toEqual({ text: '✦ กลับไปหา Khem ที่หมู่บ้าน', fits: true });
+  // เดินไปจนปุ่มคุยขึ้น
+  await touch('touchStart', [{ x: 120, y: 260, id: 1 }]); await touch('touchMove', [{ x: 180, y: 260, id: 1 }]);
+  await expect(page.locator('#t-talk')).toHaveText('คุยกับ Khem', SLOW); await touch('touchEnd');
+  const before = await money();
+  await page.locator('#t-talk').tap();
+  const panel = page.locator('#t-panel'), answers = panel.locator('.t-body button');
+  await expect(panel).toBeVisible(); await answers.first().tap(); // รายงาน M01
+  await expect.poll(async () => (await money())[2]).toBe('q1_hunt');
+  const paid = await money(); expect(paid[0]).toBe(before[0] + 50); expect(paid[1]).toBeGreaterThan(before[1]);
+  await answers.first().tap(); await expect(panel).toBeHidden();
+  await expect.poll(guide, SLOW).toEqual({ text: '✦ ปราบ Pret Lord ที่ป่าเหนือ', fits: true });
+  // คุยซ้ำ: บทรับรางวัลไม่โผล่อีก · ในสมุดขึ้นว่ารับแล้ว กดซ้ำไม่ได้
+  await D(() => { const d = /** @type {any} */ (window).__rpgDebug; d.chars().zoneBossKills = { pret: 1 }; d.openQuest(0); });
+  const rows = panel.locator('.t-line'); await expect(rows.first()).toContainText('รับรางวัลแล้ว'); await expect(rows.first().locator('button')).toHaveCount(0);
+  // กลับกัน: รับ M02 ในสมุดก่อน แล้ว Thong ต้องไม่จ่ายซ้ำ
+  await rows.nth(1).locator('button').tap(); await expect.poll(async () => (await money())[2]).toBe('q1_hunt,q8_forest');
+  const book = await money();
+  const node = await D(() => { const w = /** @type {any} */ (window), c = w.__rpgDebug.chars(); return w.RpgStory.entry('npc_farmer', c.story, { level: 1, gold: 0, zoneBossKills: c.zoneBossKills, quests: w.RpgQuests.questMap(c) }); });
+  expect(node).not.toBe('t_pret_done');
+  await D(() => { /** @type {any} */ (window).__rpgDebug.talk('npc_farmer', 't_pret_done'); }); await answers.first().tap(); // บังคับเปิดบทรับรางวัลเดิม
+  expect(await money()).toEqual(book);
+  await panel.locator('header button').tap();
+  // เครื่องหมาย ! กับแถวคุยของ NPC ในร้าน · ปุ่มร้านเดิมยังอยู่
+  for (const [k, name] of [['trainer', 'Krai'], ['cook', 'Prik'], ['smith', 'Lek']]) {
+    await D((p) => { /** @type {any} */ (window).__rpgDebug.panels[p](); }, k);
+    await expect(answers.first()).toHaveText('💬 คุยกับ ' + name); expect(await answers.count()).toBeGreaterThanOrEqual(3);
+  }
   expect(errors).toEqual([]);
 });

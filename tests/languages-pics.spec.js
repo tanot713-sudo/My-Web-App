@@ -267,7 +267,7 @@ async function open(page, o = {}) {
     return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id, name: u.searchParams.get('name'), size: 10, mime: req.headers()['content-type'] }) });
   });
   await page.goto('/languages.html#lang-en');
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packCard"], [data-k="packDone"]').first()).toBeVisible();
   return { errors, api };
 }
@@ -414,15 +414,15 @@ test('ข้อมูลซิงก์ที่ผิดรูป (__proto__, i
   const { errors } = await open(page, { map: null });
   await expect(page.locator('[data-k="pmode-picword"]')).toHaveCount(1);
   await expect(page.locator('[data-k="pmode-picpairs"]')).toHaveCount(0);
-  await page.click('[data-k="pmode-picword"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-picword"]');
   await expect(page.locator('[data-k="packPic"]')).toHaveAttribute('src', '/api/files?id=dog-img-0001&lp=1');
   expect(errors).toEqual([]);
 });
 
 test('การ์ด ภาพ → คำ: เห็นภาพก่อน (ยังไม่เห็นคำ) · ดูคำ → คำ+คำแปล · ให้คะแนนลงการ์ด ::w:: เดิม · เฉพาะภาพที่ผ่านแล้ว (pending/ไม่ใช้ไม่ขึ้น)', async ({ page }) => {
   const { errors, api } = await open(page, { map: OK });
-  await expect(page.locator('[data-k="pmode-picword"]')).toBeVisible();
-  await page.click('[data-k="pmode-picword"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await expect(page.locator('[data-k="pmode-picword"]')).toBeVisible();
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-picword"]');
   const seen = new Set();
   for (let round = 0; round < 3; round++) {
     await expect(page.locator('[data-k="packPic"]')).toBeVisible();
@@ -451,7 +451,7 @@ test('การ์ด ภาพ → คำ: เห็นภาพก่อน (�
 
 test('จับคู่ภาพ: คำซ้าย ภาพขวา · จับถูกครบ = การ์ด ::w:: + XP 2 ต่อคู่ · จับผิด = คะแนน 1 ไม่ได้ XP', async ({ page }) => {
   const { errors } = await open(page, { map: OK });
-  await page.click('[data-k="pmode-picpairs"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-picpairs"]');
   await expect(page.locator('[data-k="gameCard"]')).toBeVisible();
   const left = page.locator('[data-k="pairL"]');
   await expect(left).toHaveCount(3);
@@ -477,7 +477,7 @@ test('จับคู่ภาพ: คำซ้าย ภาพขวา · จ�
 
 test('ภาพหายไประหว่างอยู่โหมดภาพ (เอาออกจากเครื่องอื่น) = กลับโหมดการ์ดคำ ไม่ติดโหมดที่ไม่มีทางออก', async ({ page }) => {
   const { errors } = await open(page, { map: OK });
-  await page.click('[data-k="pmode-picword"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-picword"]');
   await expect(page.locator('[data-k="packPic"]')).toBeVisible();
   await page.evaluate(() => { ['cat', 'dog', 'apple'].forEach((c) => window.TanotLangPics.put(c, { status: 'no' })); });
   await expect(page.locator('[data-k="pmode-picword"]')).toHaveCount(0);
@@ -495,7 +495,7 @@ test('EN: หน้าจัดการภาพไม่มีไทยหล�
   await expect(page.locator('[data-k="pic-row"]')).toHaveCount(2);
   const txt = await page.locator('[data-k="pics-dialog"]').innerText();
   expect(txt).not.toMatch(THAI);
-  const heights = await page.locator('[data-k="pics-dialog"] button, [data-k="pics-dialog"] input').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+  const heights = await page.locator('[data-k="pics-dialog"] button, [data-k="pics-dialog"] input:not([hidden])').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
   heights.forEach((h) => expect(h).toBeGreaterThanOrEqual(40));
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
@@ -591,7 +591,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8150)', 
       await page.route('**/api/files**', (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
       await page.route('**/api/ai/usage', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"remaining":9000}' }));
       await page.goto('/languages.html#lang-en');
-      await page.click('[data-k="src-pack"]');
+      await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
       await expect(page.locator('[data-k="packCard"], [data-k="packDone"]').first()).toBeVisible();
       return { ctx, page, errors };
     };
@@ -604,7 +604,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8150)', 
     await B.page.evaluate(() => window.TanotLangPics.put('apple', { id: 'apple-img-01', status: 'ok' }));
     await both();
     for (const d of [A, B]) expect(Object.keys(await read2(d.page)).sort()).toEqual(['apple', 'cat', 'dog']);
-    await expect(B.page.locator('[data-k="pmode-picword"]')).toBeVisible();      // วาดใหม่เอง
+    await B.page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await expect(B.page.locator('[data-k="pmode-picword"]')).toBeVisible();      // วาดใหม่เอง
     await expect(B.page.locator('[data-k="pmode-picpairs"]')).toBeVisible();
     await expect(B.page.locator('.ome-reload-bar, [data-reload-bar]')).toHaveCount(0);
 
@@ -634,8 +634,11 @@ test('L9b ตรรกะล้วน: concept ของฉากเดิม 8 
   expect(OLD_SCENES.map((id) => P.sceneConcept(id))).toEqual(['name-tag', 'restaurant', 'briefcase', 'passport', 'house', 'bank', 'shop', 'hospital']);
 });
 
-test('L9b sceneConcept/scenePic: ฉากงาน (work*)/ฉากที่ไม่รู้จัก/ค่าแปลก = "" · เฉพาะภาพที่ผ่านแล้วได้ URL (pending/no/ไม่มีรายการ = "")', () => {
-  ['workmeeting', 'workinterview', 'nope', '', null, undefined, '__proto__', 'constructor'].forEach((id) => expect(P.sceneConcept(id), String(id)).toBe(''));
+test('L9b sceneConcept/scenePic: ฉากงาน = id ของตัวเอง · ฉากที่ไม่รู้จัก/ค่าแปลก = "" · เฉพาะภาพที่ผ่านแล้วได้ URL (pending/no/ไม่มีรายการ = "")', () => {
+  expect(P.WORK).toEqual(LC.SCENES.map((x) => x.id).filter((id) => /^work/.test(id)));
+  P.WORK.forEach((id) => { expect(P.sceneConcept(id)).toBe(id); expect(P.known(id)).toBe(true); expect(P.promptOf(id)).toBe(''); });
+  expect(P.scenePic({ workquote: { id: 'work-img-0001', status: 'ok' } }, 'workquote')).toBe('/api/files?id=work-img-0001&lp=1');
+  ['nope', '', null, undefined, '__proto__', 'constructor'].forEach((id) => expect(P.sceneConcept(id), String(id)).toBe(''));
   const map = { restaurant: { id: 'rest-img-0001', status: 'ok' }, bank: { id: 'bank-img-0001', status: 'pending' }, shop: { status: 'no' }, house: { id: 'house-img-001', status: 'ok' } };
   expect(P.scenePic(map, 'restaurant')).toBe('/api/files?id=rest-img-0001&lp=1');
   expect(P.scenePic(map, 'housing')).toBe('/api/files?id=house-img-001&lp=1');   // housing → concept house
@@ -656,7 +659,7 @@ test('L9b คิวสร้าง: concept ใหม่ถูกนับใน
 const scenesMock = async (page) => {
   await page.route('**/api/ai/chat', (r) => r.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: ' + JSON.stringify({ t: 'Hello.\n{"fix": "", "fixTh": "", "th": "สวัสดี"}' }) + '\n\ndata: {"done":true}\n\n' }));
 };
-const openScenes = async (page) => { await page.click('[data-k="tab-listen"]'); await page.click('[data-k="lsub-roleplay"]'); await expect(page.locator('[data-k="rp-scene-restaurant"]')).toBeVisible(); };
+const openScenes = async (page) => { await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-listen"]'); await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="lsub-roleplay"]'); await expect(page.locator('[data-k="rp-scene-restaurant"]')).toBeVisible(); };
 const SCENE_MAP = { restaurant: { id: 'rest-img-0001', status: 'ok' }, hospital: { id: 'hosp-img-0001', status: 'ok' }, bank: { id: 'bank-img-0001', status: 'pending' }, shop: { status: 'no' } };
 
 test('ฉากสวมบทบาท: ภาพที่ผ่านแล้วขึ้นที่หัวฉาก (ปุ่มเลือกฉาก + หัวตอนสนทนา) · pending/ไม่ใช้/ไม่มีรายการ/ฉากงาน = ไม่มีภาพ · ไม่เรียก OCR', async ({ page }) => {
@@ -715,10 +718,7 @@ test('ฉากสวมบทบาท EN: ภาพไม่มี alt ไท�
 /* ══════════ 7) L9b — ภาพข้อสอบ TOEIC Part 1 (preset scene) ══════════ */
 const PHOTO_SVGS = ['newspaper', 'meeting', 'businesswoman', 'delivery-truck', 'business-call', 'maintenance'];
 
-test('L9b scene ตรรกะล้วน: 6 ภาพตรงกับ svg ของ TOEIC_PHOTO_ITEMS · id แยกจาก concept คำศัพท์ (s-…) · prompt ผ่านตัวตรวจฝั่งเซิร์ฟเวอร์ · preset = scene', () => {
-  const jsx = read('languages.jsx');
-  const svgs = [...jsx.slice(jsx.indexOf('const TOEIC_PHOTO_ITEMS')).split('function genPhotoMc')[0].matchAll(/svg: "([a-z-]+)"/g)].map((m) => m[1]);
-  expect(svgs).toEqual(PHOTO_SVGS);
+test('L9b scene ตรรกะล้วน: รายการภาพ FLUX 6 ภาพคงเดิม (ข้อมูลเจ้าของ) · id แยกจาก concept คำศัพท์ (s-…) · prompt ผ่านตัวตรวจฝั่งเซิร์ฟเวอร์ · preset = scene', () => {
   expect(P.PHOTOS).toEqual(PHOTO_SVGS.map((s) => 's-' + s));
   P.PHOTOS.forEach((id) => {
     expect(P.CONCEPTS).not.toContain(id);
@@ -816,54 +816,118 @@ test.describe('เซิร์ฟเวอร์ /api/ai/image — preset scene'
 });
 
 const openToeic = async (page) => {
-  await page.click('[data-k="tab-exam"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-exam"]');
   await page.locator('[data-k="examType"]').nth(1).click();
   await page.click('[data-k="sectionStart"]');
 };
 const PHOTO_OK = Object.fromEntries(P.PHOTOS.map((id, i) => [id, { id: 'toeic-img-000' + i, status: 'ok' }]));
 
-test('TOEIC Part 1: ภาพ FLUX ที่ผ่านแล้วแทน unDraw (ทุกข้อ) · pending/no = unDraw เดิม · ไม่ขอภาพ pending · ไม่เรียก OCR · ไม่สร้างภาพเอง', async ({ page }) => {
-  const { errors, api } = await open(page, { map: { ...PHOTO_OK, 's-newspaper': { id: 'toeic-pend-001', status: 'pending' }, 's-meeting': { status: 'no' } } });
+test('TOEIC Part 1: สุ่ม 6 จาก 24 ภาพใน images/toeic ไม่ซ้ำ โหลดได้จริง คำตอบถูกตรงภาพ · ภาพ FLUX เดิมไม่ถูกใช้และไม่หาย', async ({ page }) => {
+  const { errors, api } = await open(page, { map: PHOTO_OK });
   await openToeic(page);
-  const seen = new Set();
+  const src = fs.readFileSync(path.join(__dirname, '..', 'languages.jsx'), 'utf8');
+  const items = new Function('return ' + src.match(/const TOEIC_PHOTO_ITEMS = (\[[\s\S]*?\n {8}\]);/)[1])();
+  const RIGHT = Object.fromEntries(items.map((x) => [x.photo, x.correct]));
+  expect(items.length).toBe(24);
+  items.forEach((x) => expect(new Set([x.correct, ...x.distractors]).size, x.photo).toBe(4));
+  expect(Object.keys(RIGHT).sort()).toEqual(fs.readdirSync(path.join(__dirname, '..', 'images', 'toeic')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort());
+  const seen = [];
   for (let i = 0; i < 6; i++) {
-    await expect(page.locator('[data-k="toeic-pic"], [data-k="toeic-pic-fallback"]').first()).toBeVisible();
-    const gen = await page.locator('[data-k="toeic-pic"]').count();
-    const src = await (gen ? page.locator('[data-k="toeic-pic"]') : page.locator('[data-k="toeic-pic-fallback"]')).getAttribute('src');
-    if (gen) expect(src).toMatch(/^\/api\/files\?id=toeic-img-000\d&lp=1$/);
-    else expect(src).toMatch(/^\.\/images\/toeic\/(newspaper|meeting)\.svg$/);   // ข้อที่ภาพ pending/no
-    seen.add(gen ? 'gen' : 'svg');
-    await page.locator('[data-k="choice"]').first().click();
+    const img = page.locator('[data-k="toeic-pic"]');
+    await expect.poll(() => img.evaluate((x) => x.complete && x.naturalWidth)).toBe(1200);
+    const id = (await img.getAttribute('src')).match(/^\.\/images\/toeic\/([\w-]+)\.webp$/)[1];
+    seen.push(id);
+    await expect(page.locator('[data-k="choice"]')).toHaveCount(4);
+    await page.locator('[data-k="choice"]', { hasText: RIGHT[id] }).click();
     await page.click('[data-k="nextQ"]');
   }
-  expect([...seen].sort()).toEqual(['gen', 'svg']);      // newspaper (pending) + meeting (ไม่ใช้) ยังเป็น unDraw
-  expect(api.get.map((g) => g.id)).not.toContain('toeic-pend-001');
-  expect(api.ocr).toBe(0);
-  expect(api.image).toEqual([]);
-  expect(errors).toEqual([]);
-});
-
-test('TOEIC Part 1: ไม่ใช่ pages.dev (ไม่มี TANOT_FILES) = unDraw เดิมทุกข้อ ไม่ขอไฟล์', async ({ page }) => {
-  const { errors, api } = await open(page, { enabled: false, ai: false, map: PHOTO_OK });
-  await openToeic(page);
-  await expect(page.locator('[data-k="toeic-pic-fallback"]')).toBeVisible();
-  await expect(page.locator('[data-k="toeic-pic"]')).toHaveCount(0);
+  expect(new Set(seen).size).toBe(6);
   expect(api.get).toEqual([]);
+  expect(api.image).toEqual([]);
+  expect(Object.keys((await store(page)).pics).sort()).toEqual([...P.PHOTOS].sort());
   expect(errors).toEqual([]);
 });
 
-test('จัดการภาพ: ปุ่มสร้างภาพข้อสอบ TOEIC → ส่ง preset scene + prompt ที่ตายตัว 6 ภาพ → pending (ตรวจ ✓ เดิม) · ซ่อนเมื่อสร้างครบ', async ({ page }) => {
-  const { errors, api } = await open(page, { usage: [9000] });
+/* ══════════ 8) นำเข้ารูปจาก zip ══════════ */
+const WEBP = Buffer.concat([Buffer.from('RIFF'), Buffer.from([20, 0, 0, 0]), Buffer.from('WEBPVP8L'), Buffer.alloc(12, 7)]);
+// zip เล็กๆ: [ชื่อ, ไบต์, บีบไหม]
+function makeZip(files) {
+  const body = [], dir = []; let at = 0;
+  files.forEach(([name, data, deflate]) => {
+    const n = Buffer.from(name), d = deflate ? zlib.deflateRawSync(data) : data, crc = zlib.crc32 ? zlib.crc32(data) : 0;
+    const h = Buffer.alloc(30), c = Buffer.alloc(46);
+    h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(deflate ? 8 : 0, 8); h.writeUInt32LE(crc, 14); h.writeUInt32LE(d.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(n.length, 26);
+    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(deflate ? 8 : 0, 10); c.writeUInt32LE(crc, 16); c.writeUInt32LE(d.length, 20); c.writeUInt32LE(data.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(at, 42);
+    body.push(h, n, d); dir.push(c, n); at += 30 + n.length + d.length;
+  });
+  const cd = Buffer.concat(dir), e = Buffer.alloc(22);
+  e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 8); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(at, 16);
+  return { name: 'pics.zip', mimeType: 'application/zip', buffer: Buffer.concat([...body, cd, e]) };
+}
+const pick = (page, zip) => page.locator('[data-k="pics-file"]').setInputFiles(zip);
+
+test('นำเข้า zip — zipId รับเฉพาะโฟลเดอร์และชื่อที่รู้จัก', () => {
+  expect(['vocab/apple.webp', 'x/vocab/ice-cream.webp', 'roleplay/workquote.webp'].map(P.zipId)).toEqual(['apple', 'ice-cream', 'workquote']);
+  ['apple.webp', 'vocab/nope.webp', 'vocab/workquote.webp', 'roleplay/apple.webp', 'vocab/apple.png', 'vocab/../apple.webp', 'xvocab/apple.webp', 'vocab/constructor.webp', '', null].forEach((n) => expect(P.zipId(n), String(n)).toBe(''));
+});
+
+test('นำเข้า zip — ขึ้น R2 เป็นผ่านแล้วทันที ทั้งแบบบีบและไม่บีบ ข้ามไฟล์ที่ไม่รู้จัก รูปขึ้นการ์ดและฉากงาน', async ({ page }) => {
+  const { errors, api } = await open(page, { map: { dog: { status: 'no' } } });
+  await scenesMock(page);
   await openManager(page);
-  const btn = page.locator('[data-k="pics-run-photos"]');
-  await expect(btn).toContainText('6');
-  await btn.click();
-  await expect(page.locator('[data-k="pics-note"]')).toBeVisible();
-  expect(api.image.map((b) => [b.preset, b.prompt])).toEqual(P.PHOTOS.map((id) => ['scene', P.promptOf(id)]));
-  await expect(page.locator('[data-k="pics-run-photos"]')).toHaveCount(0);
-  await expect(page.locator('[data-k="pic-row"]')).toHaveCount(6);
-  expect((await store(page)).pics['s-newspaper'].status).toBe('pending');
-  expect(Object.keys((await store(page)).pics).sort()).toEqual([...P.PHOTOS].sort());
-  expect(api.ocr).toBe(0);
+  await pick(page, makeZip([['vocab/cat.webp', WEBP, true], ['vocab/dog.webp', WEBP], ['vocab/apple.webp', WEBP, true], ['roleplay/workquote.webp', WEBP], ['vocab/zzz.webp', WEBP], ['readme.txt', Buffer.from('x')]]));
+  await expect(page.locator('[data-k="pics-note"]')).toContainText('4');
+  await expect(page.locator('[data-k="pics-note"]')).not.toHaveClass(/form-msg/);   // สำเร็จไม่ใช่สีแดง
+  expect(api.post.map((p) => p.name).sort()).toEqual(['apple.webp', 'cat.webp', 'dog.webp', 'workquote.webp']);
+  expect(api.post.every((p) => p.ns === 'images' && p.ref === 'lang-pic' && p.type === 'image/webp' && p.size === WEBP.length)).toBe(true);
+  expect(api.del).toEqual([]);
+  const { pics } = await store(page);
+  expect(Object.keys(pics).sort()).toEqual(['apple', 'cat', 'dog', 'workquote']);
+  expect(Object.values(pics).every((x) => x.status === 'ok')).toBe(true);
+  await expect(page.locator('[data-k="pic-row"]')).toHaveCount(4);
+  await expect(page.locator('[data-concept="workquote"] [data-k="pic-redo"]')).toHaveCount(0);   // ไม่มี prompt ให้ AI สร้างใหม่
+  await page.click('[data-k="pics-close"]');
+  await expect(page.locator('[data-k="pmode-picword"]')).toHaveCount(1);
+  await openScenes(page);
+  await expect(page.locator('[data-k="rp-scene-workquote"] [data-k="rp-scene-pic"]')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('นำเข้า zip — มีรูปเดิม ถามก่อน เก็บเดิม = ส่งเฉพาะที่ยังไม่มี · แทน = ลบไฟล์เก่าหลังรูปใหม่ขึ้น', async ({ page }) => {
+  const zip = makeZip([['vocab/cat.webp', WEBP], ['vocab/dog.webp', WEBP]]);
+  const { api } = await open(page, { map: { cat: { id: 'cat-old-0001', status: 'ok' } } });
+  await openManager(page);
+  await pick(page, zip);
+  await expect(page.locator('[data-k="pics-conflict"]')).toContainText('1');
+  expect(api.post).toEqual([]);                                             // ยังไม่เลือก = ยังไม่ส่งอะไร
+  await page.click('[data-k="pics-keep"]');
+  await expect(page.locator('[data-k="pic-row"]')).toHaveCount(2);
+  expect(api.post.map((p) => p.name)).toEqual(['dog.webp']);
+  expect((await store(page)).pics.cat.id).toBe('cat-old-0001');
+  await pick(page, zip);
+  await page.click('[data-k="pics-replace"]');
+  await expect(page.locator('[data-k="pics-note"]')).toContainText('2');
+  expect(api.post.length).toBe(3);
+  expect(api.del).toContain('cat-old-0001');
+  expect((await store(page)).pics.cat.id).toMatch(/^thumb-/);
+});
+
+test('นำเข้า zip — หลุดกลางทาง = หยุด รูปเดิมไม่ถูกลบ เลือกไฟล์เดิมทำต่อได้ · ไฟล์เสียมีข้อความบอก', async ({ page }) => {
+  const { api } = await open(page, { map: { cat: { id: 'cat-old-0001', status: 'ok' } } });
+  let down = true;
+  await page.route('**/api/files?ns=images**', (r) => (down && /name=cat/.test(r.request().url()) ? r.fulfill({ status: 500, body: '{}' }) : r.fallback()));
+  await openManager(page);
+  await pick(page, { name: 'x.zip', mimeType: 'application/zip', buffer: Buffer.from('not a zip') });
+  await expect(page.locator('[data-k="pics-note"]')).toContainText('zip');
+  const zip = makeZip([['vocab/cat.webp', WEBP], ['vocab/dog.webp', WEBP]]);
+  await pick(page, zip);
+  await page.click('[data-k="pics-replace"]');
+  await expect(page.locator('[data-k="pics-note"]')).toContainText(/1.*2/);
+  expect(api.del).toEqual([]);
+  expect((await store(page)).pics.cat.id).toBe('cat-old-0001');
+  down = false;
+  await pick(page, zip);
+  await page.click('[data-k="pics-replace"]');
+  await expect(page.locator('[data-k="pics-note"]')).toContainText('2');
+  await expect.poll(async () => (await store(page)).pics.cat.id).toMatch(/^thumb-/);
 });

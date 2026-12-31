@@ -8,6 +8,7 @@
   performance.now = () => perf;
   Math.random = () => 0.5; // ไม่คริ ไม่สุ่มหลบ
   window.RpgCore.setRng(() => 0.99); // ไม่ติดสถานะ (เลือดออก/ไฟลุก)
+  window.RpgCore.weatherMods = () => ({ aggro: 1, xp: 1 }); // ฝน/หมอกตามนาฬิกาจริงลดระยะเห็นของมอน ผลเทสต์จึงไม่นิ่ง
   let sounds = 0;
   for (const S of [window.AudioScheduledSourceNode.prototype, window.AudioBufferSourceNode.prototype]) { // buffer source มี start ของตัวเอง
     const start = S.start; S.start = function (...a) { sounds++; return start.apply(this, a); };
@@ -46,7 +47,7 @@
       const c = D.chars();
       c.classId = cls; c.level = 10; c.mp = 1e6; c.hp = 1e4;
       c.skillLv = {}; D.skillList().forEach((d) => { c.skillLv[d.id] = 1; });
-      D.recalc();
+      D.recalc(); D.syncHero();
     },
     home: me(),
     // กลับจุดเริ่ม ปล่อยทุกปุ่ม รอคูลดาวน์ทุกอย่างหมด
@@ -55,6 +56,12 @@
       T.target(null); T.run(20000, 100); T.hero(cls || 'knight'); D.tp(T.home[0], T.home[1]); T.run(200);
     },
   };
+  // ภาพของทุกอาชีพโหลดไว้ก่อน (เวลาในเทสต์เดินเอง การโหลดกลางทางจะไม่ทัน) และไม่คืนหน่วยความจำระหว่างเทสต์
+  scene.textures.remove = () => {};
+  scene.load.once('complete', () => { T.ready = true; });
+  ['knight', 'mage', 'archer', 'rogue'].forEach((c) => window.RpgSprites.loadHero(scene, window.RpgSprites.heroLook(c, null)));
+  window.RpgSprites.loadHero(scene, 'f_base_sword_sk'); window.RpgFx.load(scene, 'knight'); // ท่าสกิล + เอฟเฟกต์ของ Knight ที่เกมโหลดตามหลัง
+  scene.load.start(); if (!scene.load.isLoading()) T.ready = true;
   T.hero('knight');
   window.T = T;
 })();

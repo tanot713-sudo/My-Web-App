@@ -29,7 +29,7 @@ test.describe('เลือกหน้า', () => {
   test('ไฟล์ที่โหลดทีหลัง: worker, โมดูลที่โหลดเมื่อใช้, fetch ข้อมูล, อ่านหน้าอื่น', () => {
     expect(pagesOf('code-runner-worker.js')).toEqual(['coding.html']);
     expect(pagesOf('vendor/typescript/typescript.min.js')).toEqual(['codespace.html']); expect(pagesOf('vendor/typescript/lib.d.ts')).toEqual(['codespace.html']);
-    expect(pagesOf('report-dashboard.finance.js')).toEqual(['report-dashboard.html']);
+    expect(pagesOf('thai-provinces.js')).toEqual(['report-dashboard.html', 'run.html']);
     expect(pagesOf('tax-rules/2569.json')).toContain('tax.html');
     expect(pagesOf('classroom-business.html')).toEqual(['classroom-business.html', 'index.html', 'review.html']);
     // shell.js โหลด tanot-push.js ทีหลังในทุกหน้าที่มีเมนู
@@ -91,7 +91,7 @@ test.describe('เลือกหน้า', () => {
       process.env.AFFECTED_PAGES = '';
       expect(selectPages(VISUAL_PAGES)).toBe(VISUAL_PAGES);
       process.env.AFFECTED_PAGES = 'area.html tax.html';
-      expect(selectPages(VISUAL_PAGES)).toEqual(['tax.html', 'area.html?a=work', 'area.html?a=edu']);
+      expect(selectPages(VISUAL_PAGES)).toEqual(['tax.html', 'area.html?a=edu']);
       process.env.AFFECTED_PAGES = 'tax.html nope.html';
       expect(() => selectPages(VISUAL_PAGES)).toThrow(/nope\.html/);
     } finally { if (old == null) delete process.env.AFFECTED_PAGES; else process.env.AFFECTED_PAGES = old; }

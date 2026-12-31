@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════════════════
    Tanot — ภาษีเงินได้บุคคลธรรมดา: ตรรกะล้วน (ไม่มี DOM) · UMD — window.TaxCalc ในหน้า tax.html, require() ตรงๆ ใน tests/tax.spec.js
-   ตัวเลขทุกตัว (ขั้นภาษี, เพดาน, อัตราหักค่าใช้จ่าย, กำหนดยื่น) อยู่ใน tax-rules/<ปีภาษี พ.ศ.>.json — ไฟล์นี้มีแต่ลำดับการคำนวณ
+   ตัวเลขทุกตัว (ขั้นภาษี, เพดาน, อัตราหักค่าใช้จ่าย, กำหนดยื่น) อยู่ใน tax-rules/<ปีภาษี พ.ศ.>.json · ประกันสังคม sso.json · VAT/หัก ณ ที่จ่าย biz-<ปี>.json — ไฟล์นี้มีแต่ลำดับการคำนวณ
    กฎที่ไม่มีในปีนั้นใส่ null ในไฟล์ปี (เช่น ssf, eReceipt) → รายการนั้นหักได้ 0 และ items[key].avail = false
 
    ลำดับ (ประมวลรัษฎากร ม.40, 42, 47, 48):
@@ -303,7 +303,65 @@
     return out;
   }
 
+  /* ── ช่วงวันที่ (sso.json, biz-<ปี>.json) ── วันที่ = 'YYYY-MM-DD' (ค.ศ.) เทียบเป็นข้อความได้ตรงๆ · from/to = null คือไม่มีกำหนด */
+  function inPeriod(p, ymd) { return !!p && (p.from == null || ymd >= p.from) && (p.to == null || ymd <= p.to); }
+  /* สตางค์: ปัดครึ่งขึ้น (บวกเศษเล็กน้อยกันเลขทศนิยมฐานสองตกขอบ เช่น 1.005) */
+  function satang(n) { return Math.round(n * 100 + 1e-6) / 100; }
+
+  /** เงินสมทบประกันสังคม ม.33 ส่วนลูกจ้างของเดือนที่จ่าย ymd (บาท/เดือน)
+   *  ฐาน = ค่าจ้าง บีบให้อยู่ใน min–max ของช่วงวันที่ · เงินสมทบ = ฐาน × rate ปัดเป็นบาท (50 สตางค์ขึ้นไปนับ 1 บาท เช่น 1,650 × 5% = 83)
+   *  แหล่ง: ใน tax-rules/sso.json */
+  function ssoMonth(sso, wage, ymd) {
+    var p = sso.periods.filter(function (x) { return inPeriod(x, ymd); })[0];
+    wage = num(wage);
+    if (!p || !wage) return { base: 0, amount: 0 };
+    var base = Math.min(Math.max(wage, p.min), p.max);
+    return { base: base, amount: Math.round(satang(base * p.rate)) };
+  }
+
+  /** เงินสมทบทั้งปี ค.ศ. adYear จากค่าจ้างรายเดือน wages[0..11] (บาท) — เดือนที่เป็น 0 ไม่นับ */
+  function ssoYear(sso, wages, adYear) {
+    return wages.reduce(function (sum, w, i) {
+      return sum + ssoMonth(sso, w, adYear + '-' + (i < 9 ? '0' : '') + (i + 1) + '-01').amount;
+    }, 0);
+  }
+
+  /** เงินเดือนสุทธิ (บาท/เดือน) = เงินเดือน − ประกันสังคม − ภาษีรายเดือนโดยประมาณ · netYear = เงินเดือน × 12 − ประกันสังคมทั้งปี − ภาษีทั้งปี
+   *  ภาษีรายเดือน = ภาษีทั้งปีของ (เงินเดือน × 12) ÷ 12 (วิธีหักภาษี ณ ที่จ่ายของ 40(1), ประมวลรัษฎากร ม.50(1))
+   *  o = { monthly, date 'YYYY-MM-DD', noSso, deductions: ช่องลดหย่อนแบบเดียวกับ compute() — เงินได้/ภาษีหัก/ประกันสังคมในนั้นไม่ใช้ } */
+  function netPay(rules, sso, o) {
+    var m = num(o.monthly), wages = [], inp = {};
+    for (var i = 0; i < 12; i++) wages.push(m);
+    var month = o.noSso ? { base: 0, amount: 0 } : ssoMonth(sso, m, o.date);
+    var year = o.noSso ? 0 : ssoYear(sso, wages, rules.adYear);
+    Object.keys(o.deductions || {}).forEach(function (k) { inp[k] = o.deductions[k]; });
+    inp.salary = m * 12; inp.service = 0; inp.other = 0; inp.withheld = 0; inp.socialSecurity = year;
+    var taxYear = compute(rules, inp).tax, tax = satang(taxYear / 12);
+    return { monthly: m, ssoBase: month.base, sso: month.amount, ssoYear: year, taxYear: taxYear, tax: tax, net: r2(m - month.amount - tax), netYear: r2(m * 12 - year - taxYear) };
+  }
+
+  /** จ่ายค่าสินค้า/บริการ (บาท): VAT + ภาษีหัก ณ ที่จ่าย + ยอดโอนจริง · ตัวเลขและแหล่งอยู่ใน tax-rules/biz-<ปี>.json
+   *  o = { amount, vat: 'add' ยอดก่อน VAT | 'incl' ยอดรวม VAT | 'none' ผู้รับไม่จด VAT, type: คีย์ใน wht | 'none', ewht, contract: มูลค่าทั้งสัญญาก่อน VAT, date }
+   *  ถอด VAT = ราคารวม × อัตรา ÷ (1 + อัตรา) คือ 7/107 · หัก ณ ที่จ่ายคิดจากยอดก่อน VAT · ยอดโอน = ยอดก่อน VAT + VAT − ภาษีที่หัก
+   *  พ้นกำหนด: VAT ใช้อัตราตามกฎหมาย (vatExpired) · e-Withholding ใช้อัตราปกติ (ewhtOut) */
+  function bizPay(biz, o) {
+    var amount = num(o.amount), d = o.date, vatOk = inPeriod(biz.vat, d);
+    var vr = o.vat === 'none' ? 0 : vatOk ? biz.vat.rate : biz.vat.statutoryRate;
+    var vat = satang(o.vat === 'incl' ? amount * vr / (1 + vr) : amount * vr);
+    var base = o.vat === 'incl' ? r2(amount - vat) : amount;
+    var row = biz.wht.filter(function (w) { return w.key === o.type && inPeriod(w, d); })[0];
+    var ewhtOk = inPeriod(biz.ewht, d), rate = row ? row.rate : 0;
+    if (row && o.ewht && ewhtOk) rate = Math.min(rate, biz.ewht.rate);
+    var below = !!row && amount > 0 && inPeriod(biz.whtMin, d) && Math.max(base, num(o.contract)) < biz.whtMin.amount;
+    var wht = below ? 0 : satang(base * rate);
+    return {
+      base: base, vat: vat, vatRate: vr, total: r2(base + vat), whtRate: rate, wht: wht, transfer: r2(base + vat - wht),
+      belowMin: below, vatExpired: o.vat !== 'none' && !vatOk, ewhtOut: !!(row && o.ewht && !ewhtOk)
+    };
+  }
+
   return {
+    ssoMonth: ssoMonth, ssoYear: ssoYear, netPay: netPay, bizPay: bizPay,
     REMIND_LEADS: REMIND_LEADS, reminders: reminders,
     INCOME_KEYS: INCOME_KEYS, GROUPS: GROUPS, COUNT_KEYS: COUNT_KEYS, RETIRE_ORDER: RETIRE_ORDER,
     available: available, progressive: progressive, marginalRate: marginalRate, compute: compute, simulate: simulate, room: room, useful: useful,

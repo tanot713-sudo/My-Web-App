@@ -81,6 +81,7 @@ test.describe('lang-data (ข้อมูล)', () => {
 async function openPractice(page) {
   await page.goto('/languages.html#lang-en');
   await expect(page.locator('[data-k="workCategory"]')).toHaveCount(10);
+  await page.locator('.lp-fold').evaluateAll((d) => d.forEach((x) => { x.open = true; }));
 }
 
 test('หน้า: กลุ่ม "งาน" แยกจากหมวดเดิม → ฟังแล้วพิมพ์ในหมวดงาน → บันทึก progress ด้วยคีย์หมวดงาน', async ({ page }) => {
@@ -98,7 +99,7 @@ test('หน้า: กลุ่ม "งาน" แยกจากหมวด�
   await expect(page.getByText(first.target, { exact: true }).first()).toBeVisible();
   await expect(page.getByText(first.note, { exact: true }).first()).toBeVisible();
 
-  await page.click('[data-k="mode-dictation"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="mode-dictation"]');
   await page.fill('[data-k="answer"]', first.target);
   await page.click('[data-k="check"]');
   await expect(page.locator('[data-k="next"]')).toBeVisible();
@@ -120,8 +121,8 @@ test('หน้า: กลุ่ม "งาน" แยกจากหมวด�
 test('หน้า: พูดตามเลือกหมวดงานได้ (ประโยคแรกของหมวด)', async ({ page }) => {
   const errors = await prepare(page);
   await page.goto('/languages.html#lang-en');
-  await page.click('[data-k="tab-listen"]');
-  await page.click('[data-k="lsub-shadowing"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-listen"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="lsub-shadowing"]');
   const sel = page.locator('[data-k="shCat"]');
   await expect(sel.locator('option')).toHaveCount(1 + 8 + 10);
   await sel.selectOption('งาน: ความปลอดภัย (PTW, LOTO)');

@@ -19,5 +19,37 @@
 - **ล้ม = ไม่สลับเงียบๆ**: error มี `err.paddle = true` + `frKey` (`paddleMissing` 404/403 · `paddleNetwork` · `paddleMemory` · `paddleOther` · `paddleNoWorker`) → หน้าแสดงข้อความ + ปุ่ม `#legacyBtn` "อ่านด้วยแบบเดิม" (Tesseract เฉพาะไฟล์นั้น ไม่เปลี่ยนค่าที่จำ) · problem log: error `paddle-load|paddle-run` + แถวสถิติ `stage:'paddle'` code `info` (`ms load/orient/unwarp/det/rec/total size boxes unwarped angle src` — ไม่มีข้อความ/ชื่อไฟล์) ใช้ดูเวลาบน iPhone ได้ที่ `data.html`
 - **วัดผล**: `tools/media-eval` `ocr:paddle` (กฎจริง) / `ocr:paddle-unwarp` / `ocr:paddle-flat` (`window.TANOT_PADDLE = { unwarp:'yes'|'no' }` ใช้เฉพาะวัดผล) · Tests: `tests/ocr-paddle.spec.js` (known-answer + โมดูล `paddleocr.mjs`/ORT ตัวหลอก + ไฟล์โมเดลหลอก — CI ไม่โหลดโมเดลจริง)
 
+### อ่านลายมือบนกระดานตามภาษา (`TanotFileReader.readHandwriting`, `HAND_RECS`, `LangCalc.hand`)
+- **ทางเดิน**: `LangCalc.hand.lines(rgba,w,h)` ตัดบรรทัด → `readHandwriting(canvas, reader, boxes)` อ่านทีละบรรทัด → `LangCalc.hand.join(langId, บรรทัด)`. ภาพต้องเป็นเส้นเข้มพื้นขาวเสมอ (โหมดมืดกลับสีด้วย CSS เท่านั้น)
+- `recognizeText(image, {psm})` ไม่ระบุ `lang` = worker `eng+tha` ตัวเดิมทุกประการ (โน้ตลายมือ, สลิป, เอกสาร) · ระบุ `lang` = worker แยก ถือทีละภาษา
+- **Worker**: `rec` + `boxes` = ข้ามตัวหากล่อง/คลี่หน้า โหลดเฉพาะ `rec:*`/`dict:*` ของภาษานั้น · ไฟล์ใน `HAND_RECS` มาจาก npm ผ่าน jsDelivr ล็อกเวอร์ชัน + sha256 (ไม่ตรง = error ไม่แคช) · `MODELS` เดิม (Hugging Face) ไม่เกี่ยวกัน
+- **พจนานุกรมต้องตรงกับโมเดลทุกบรรทัด**: `ppocrv5_dict.txt` ใน `pdfmarkdown-ppocrv5-models` มีบรรทัดว่างเกิน 1 บรรทัด ทำให้ตัวอักษรเลื่อน 1 ช่อง (投→抛) โดยไม่มี error — เปลี่ยนไฟล์เมื่อไรต้องอ่านภาพจริงผ่าน Worker จริงซ้ำ mock จับไม่ได้
+- **เกณฑ์เปิดปุ่มฟรี**: CER ≤ 15% กับฟอนต์**ลายมือ** ไม่ผ่าน/ไม่มีหลักฐาน = `READERS[lang] = null` ไม่มีปุ่ม (บน pages.dev เหลือปุ่ม Claude Vision ที่ผู้ใช้กดเอง)
+
+ผลวัด 2026-12-28 — **ภาพสังเคราะห์จากฟอนต์ลายมือ OFL** (เอียง/บิดเส้น บนภาพ 700×400, 51–66 ภาพ/ภาษา) **ไม่ใช่ลายมือคนจริง**; ไม่นับเครื่องหมาย/ตัวพิมพ์ใหญ่เล็ก
+
+| ภาษา | ตัวอ่าน | CER | ตรงทั้งข้อความ | ของเดิม (eng+tha) CER |
+|---|---|---|---|---|
+| อังกฤษ | Tesseract eng | 8% | 42% | 48% |
+| เยอรมัน | Tesseract deu | 3% | 71% | 46% |
+| ฝรั่งเศส | Tesseract fra | 6% | 47% | 40% |
+| อิตาลี | Tesseract ita | 6% | 53% | 37% |
+| สเปน | Tesseract spa | 6% | 56% | 39% |
+| โปรตุเกส | Tesseract por | 6% | 62% | 44% |
+| มลายู | Tesseract msa | 6% | 65% | 48% |
+| เวียดนาม | Tesseract vie | 6% | 50% | 53% |
+| จีน | Paddle cjk | 0% | 100% | 100% |
+| กวางตุ้ง | Paddle cjk | 1% (ฟอนต์เดียว) | 98% | 98% |
+| ญี่ปุ่น | Paddle cjk | 0% | 98% | 100% |
+| เกาหลี | Paddle korean | 3% | 91% | 99% |
+| รัสเซีย | ไม่มีปุ่มฟรี (Tesseract rus) | 21% | 17% | 97% |
+| ฮินดี | ไม่มีปุ่มฟรี (Tesseract hin) | 20% | 35% | 96% |
+| อาหรับ | ไม่มีปุ่มฟรี (Tesseract ara) | 34% | 15% | 94% |
+| เขมร | ไม่มีปุ่มฟรี (Tesseract khm) | 39% | 21% | 100% |
+| พม่า | ไม่มีปุ่มฟรี (Tesseract mya 12% วัดได้แค่ฟอนต์ตัวพิมพ์) | — | — | 100% |
+| ลาว | ไม่มีปุ่มฟรี (Tesseract lao 19% วัดได้แค่ฟอนต์ตัวพิมพ์) | — | — | 100% |
+
+แถวที่มีปุ่มวัดผ่านหน้า languages + Worker จริงใน Chromium ด้วยไฟล์เดียวกันจาก npm. PP-OCRv5 latin/eslav/arabic (แปลงเป็น .rten) ได้ 0–1% / 10% / 10% แต่ยังไม่ใช้ เพราะเข้า Hugging Face เพื่อล็อก revision ทางการไม่ได้; ฮินดียังไม่ได้วัดกับ Paddle
+
 ### Document tooling (`doc-check.js`)
 Client-side file text-extraction already exists here and is the template to reuse for any other "read a file into text" feature: `.txt` via `file.text()`, `.docx` via `mammoth.js`, `.pdf` (with a text layer) via `pdf.js`, images via `Tesseract.js` OCR (`eng+tha`). Grammar/spell-check goes through the public LanguageTool API — note that LanguageTool has **no Thai support** (`ltCode: null` for `th`), so that feature is English-only; Thai text only gets light normalization, not real proofreading. Scanned (image-only) PDF pages — in `doc-check.js` `readPdfFile` (`file-reader.js` has its own `readPdfFile`, used by `extract-text`, where the free Tesseract path does read scanned pages when "use OCR" is on): pages with no text layer (or garbled text) are read by the engine the user picked — Claude Vision sends the whole file via `TanotOcr.ocrPdf` (PIN dialog every time, see "OCR / Claude Vision"), the experimental PaddleOCR option renders each page to a canvas at scale 3 and runs `TanotFileReader.paddleRun`; otherwise `doc-check.js` leaves a "no text found / may be a scanned image" placeholder for that page (Tesseract is used there for image files only).

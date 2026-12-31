@@ -132,7 +132,7 @@ test.describe('ช่องวันที่/เวลา (date input) ไม�
   // ทุกหน้าที่มีช่องวันที่/เวลา (grep type=date|time|datetime-local|month|week ทั้ง repo) ที่ 360px — เปิดกล่อง/แท็บที่ซ่อนอยู่ให้เห็นก่อนวัด
   const PAGES = [
     ['appointments.html', 3], ['books.html', 3], ['budget.html#record', 1], ['classroom-law.html', 3], ['car.html', 7], ['health.html', 4], ['insurance.html', 3],
-    ['invest-gov-bond.html', 2], ['invest-stock.html', 1], ['maintenance.html', 8], ['receipts.html', 1], ['sports.html', 1],
+    ['invest-stock.html', 1], ['maintenance.html', 8], ['receipts.html', 1], ['sports.html', 1],
   ];
   for (const [p, min] of PAGES) {
     test(`360px ไม่มีช่องวันที่ล้นกล่องแม่: ${p}`, async ({ page }) => {
@@ -143,7 +143,7 @@ test.describe('ช่องวันที่/เวลา (date input) ไม�
     });
   }
 
-  test('360px ช่องที่ JS สร้าง: ลอตเตอรี่ออมสิน/ธ.ก.ส. + เวลากินยา + ตัวกรอง report-dashboard', async ({ page }) => {
+  test('360px ช่องที่ JS สร้าง: ลอตเตอรี่ออมสิน/ธ.ก.ส. + เวลากินยา', async ({ page }) => {
     for (const h of ['#gsb', '#baac']) {
       await openAt(page, '/invest-lottery.html' + h, 360);
       await page.waitForFunction(() => document.querySelector('#gbPurchDate,#lgPurchDate'));
@@ -159,21 +159,6 @@ test.describe('ช่องวันที่/เวลา (date input) ไม�
         '<span class="hl-time"><input class="input" type="time" value="20:00"><button class="btn sm icon ghost" type="button">x</button></span>';
     });
     let m = await measureDates(page, { unhide: true });
-    expect(m.bad).toEqual([]);
-    // report-dashboard: ตัวกรองวันที่ (label.db-filter-field ใน .db-filter-controls) + กล่องช่วงวันที่ (.rd-grid2 > .field)
-    await openAt(page, '/report-dashboard.html', 360);
-    await page.evaluate(() => {
-      const host = document.createElement('div');
-      host.id = 'dashboardFilters';
-      host.innerHTML = '<div class="db-filter-controls">' +
-        '<label class="db-filter-field"><span>From</span><input id="dashboardDateFrom" type="date" value="2026-01-01"></label>' +
-        '<label class="db-filter-field"><span>To</span><input id="dashboardDateTo" type="date" value="2026-10-11"></label></div>' +
-        '<div class="rd-grid2"><div class="field"><label>From</label><input class="input" id="f24From" type="date" value="2026-01-01"></div>' +
-        '<div class="field"><label>To</label><input class="input" id="f24To" type="date" value="2026-10-11"></div></div>';
-      (document.querySelector('main') || document.body).prepend(host);
-    });
-    m = await measureDates(page);
-    expect(m.count).toBeGreaterThanOrEqual(4);
     expect(m.bad).toEqual([]);
   });
 

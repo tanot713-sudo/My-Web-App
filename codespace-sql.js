@@ -5,18 +5,18 @@
   else root.CodeSpaceSql = factory(root);
 })(typeof self !== 'undefined' ? self : this, function (root) {
   'use strict';
-  var COLS = { crew: ['id', 'name', 'job', 'height'], cargo: ['id', 'item', 'room', 'weight'], doors: ['id', 'crew_id', 'room', 'hour'], meals: ['id', 'food', 'crew_id'], report: ['name', 'times'] };
+  var COLS = { crew: ['id', 'name', 'job', 'height'], cargo: ['id', 'item', 'room', 'weight'], doors: ['id', 'crew_id', 'room', 'hour'], meals: ['id', 'food', 'crew_id'], report: ['name', 'times'], trips: ['id', 'planet', 'month', 'crates'] };
   /* สมุดเล่มจริง + สมุดเล่มอื่น (ดาวที่ 2: คำสั่งเดียวต้องตอบถูกเมื่อข้อมูลเปลี่ยน) */
   var BOOKS = [{
     crew: [[1, 'Mira', 'captain', 172], [2, 'Otto', 'engineer', 181], [3, 'Suda', 'medic', 158], [4, 'Ken', 'engineer', 165], [5, 'Lin', 'botanist', 169], [6, 'Tao', 'pilot', 175], [7, 'Nibs', 'cat', 25]],
     cargo: [[1, 'water', 'lab', 60], [2, 'battery', 'sleep', 45], [3, 'blanket', 'sleep', 3], [4, 'seeds', 'garden', 12], [5, 'mattress', 'sleep', 40], [6, 'drill', 'power', 55], [7, 'fish', 'kitchen', 8]],
     doors: [[1, 2, 'power', 9], [2, 5, 'garden', 10], [3, 7, 'power', 23], [4, 3, 'lab', 11], [5, 4, 'power', 14], [6, 2, 'power', 16], [7, 7, 'kitchen', 18], [8, 1, 'power', 20], [9, 7, 'sleep', 22]],
-    meals: [[1, 'soup', 1], [2, 'rice', 2], [3, 'tuna', null], [4, 'bread', 5], [5, 'milk', null]], report: []
+    meals: [[1, 'soup', 1], [2, 'rice', 2], [3, 'tuna', null], [4, 'bread', 5], [5, 'milk', null]], report: [], trips: [[1, 'Mars', 1, 40], [2, 'Moon', 1, 25], [3, 'Mars', 2, 60], [4, 'Venus', 2, 10], [5, 'Moon', 3, 35], [6, 'Mars', 3, 20], [7, 'Moon', 4, 80]]
   }, {
     crew: [[1, 'Ada', 'engineer', 170], [2, 'Bo', 'pilot', 160], [3, 'Cy', 'engineer', 190], [4, 'Dee', 'cat', 30]],
     cargo: [[1, 'pillow', 'sleep', 2], [2, 'robot', 'sleep', 70], [3, 'battery', 'lab', 45], [4, 'bed', 'sleep', 41], [5, 'fish', 'kitchen', 9]],
     doors: [[1, 3, 'power', 21], [2, 1, 'power', 5], [3, 2, 'lab', 23], [4, 3, 'sleep', 8], [5, 4, 'power', 12], [6, 3, 'garden', 6]],
-    meals: [[1, 'egg', 2], [2, 'shrimp', null], [3, 'corn', 3]], report: []
+    meals: [[1, 'egg', 2], [2, 'shrimp', null], [3, 'corn', 3]], report: [], trips: [[1, 'Io', 1, 70], [2, 'Venus', 2, 15], [3, 'Io', 2, 5], [4, 'Venus', 3, 90], [5, 'Mars', 4, 30]]
   }];
   var JOIN = 'SELECT crew.name, doors.room\nFROM doors\nJOIN crew ON crew.id = doors.crew_id';
   /* [id, หน้าสมุด, โค้ดตั้งต้น, เฉลย, ปุ่มช่วยพิมพ์, คำที่สอน, สีดาว, ต้องเรียงลำดับ] */
@@ -41,8 +41,19 @@
     ['q16', ['doors'], 'SELECT crew_id, COUNT(*)\nFROM doors\nGROUP BY crew_id\n', 'SELECT crew_id, COUNT(*)\nFROM doors\nGROUP BY crew_id\nHAVING COUNT(*) > 1', ['HAVING ', 'COUNT(*) ', '> ', '1'], 'HAVING', 4],
     ['q17', ['doors'], 'CREATE TABLE visits (\n  id INTEGER PRIMARY KEY,\n  \n)', 'CREATE TABLE visits (\n  id INTEGER PRIMARY KEY,\n  name TEXT,\n  hour INTEGER\n)', ['name ', 'TEXT', ', ', 'hour ', 'INTEGER'], 'CREATE', 4, false, 'visits', 50],
     ['q18', ['doors', 'crew', 'report'], '', "INSERT INTO report\nSELECT crew.name, COUNT(*)\nFROM doors\nJOIN crew ON crew.id = doors.crew_id\nWHERE doors.room = 'power'\nGROUP BY crew.name",
-      ['INSERT INTO ', 'report ', 'SELECT ', 'crew.name', ', ', 'COUNT(*) ', 'FROM ', 'doors ', 'JOIN ', 'crew ', 'ON ', 'crew.id ', '= ', 'doors.crew_id ', 'WHERE ', 'doors.room ', "'power' ", 'GROUP BY '], 'report', 5, false, 'report']
-  ].map(function (r, i, all) { return { id: r[0], web: true, sql: true, kind: 'sql', tables: r[1], starter: r[2], solution: r[3], keys: r[4], tag: r[5], planet: r[6], ordered: !!r[7], after: r[8] || '', part: i < 10 ? 1 : 2, caret: r[0] === 'q7' ? [7, 7] : r[9] ? [r[9], r[9]] : null, par: count(r[3]), boss: i === 9 || i === all.length - 1, win: i > 9 ? 'winSql2' : '' }; });
+      ['INSERT INTO ', 'report ', 'SELECT ', 'crew.name', ', ', 'COUNT(*) ', 'FROM ', 'doors ', 'JOIN ', 'crew ', 'ON ', 'crew.id ', '= ', 'doors.crew_id ', 'WHERE ', 'doors.room ', "'power' ", 'GROUP BY '], 'report', 5, false, 'report'],
+    /* ตอนที่ 3 วิเคราะห์เที่ยวบิน */
+    ['q19', ['trips'], 'SELECT  FROM trips', 'SELECT DISTINCT planet FROM trips', ['DISTINCT ', 'planet'], 'DISTINCT', 1, false, '', 7],
+    ['q20', ['trips'], 'SELECT planet, SUM(crates)\nFROM trips\nGROUP BY planet\n', 'SELECT planet, SUM(crates)\nFROM trips\nGROUP BY planet\nORDER BY SUM(crates) DESC', ['ORDER BY ', 'SUM(crates) ', 'DESC'], 'SUM', 1, true],
+    ['q21', ['trips'], 'SELECT planet, \nFROM trips\nGROUP BY planet', 'SELECT planet, ROUND(AVG(crates), 1)\nFROM trips\nGROUP BY planet', ['ROUND(', 'AVG(crates)', ', ', '1)'], 'AVG', 2, false, '', 15],
+    ['q22', ['trips'], 'SELECT id, \nFROM trips', "SELECT id, CASE WHEN crates >= 40 THEN 'big' ELSE 'small' END AS size\nFROM trips", ['CASE ', 'WHEN ', 'crates >= 40 ', "THEN 'big' ", "ELSE 'small' ", 'END ', 'AS size'], 'CASE', 2, false, '', 11],
+    ['q23', ['trips'], 'SELECT id, crates\nFROM trips\nWHERE crates > ', 'SELECT id, crates\nFROM trips\nWHERE crates > (SELECT AVG(crates) FROM trips)', ['(', 'SELECT ', 'AVG(crates) ', 'FROM ', 'trips', ')'], '( SELECT )', 3],
+    ['q24', ['trips'], 'WITH totals AS (\n  SELECT planet, SUM(crates) AS total\n  FROM trips\n  GROUP BY planet\n)\n', 'WITH totals AS (\n  SELECT planet, SUM(crates) AS total\n  FROM trips\n  GROUP BY planet\n)\nSELECT planet FROM totals WHERE total > 100', ['SELECT ', 'planet ', 'FROM ', 'totals ', 'WHERE ', 'total ', '> ', '100'], 'WITH', 3],
+    ['q25', ['trips'], 'SELECT id, crates, \nFROM trips', 'SELECT id, crates, SUM(crates) OVER (ORDER BY id) AS so_far\nFROM trips', ['SUM(crates) ', 'OVER ', '(ORDER BY id) ', 'AS so_far'], 'OVER', 4, false, '', 19],
+    ['q26', ['trips'], 'SELECT id, crates - \nFROM trips', 'SELECT id, crates - LAG(crates) OVER (ORDER BY id) AS change\nFROM trips', ['LAG(crates) ', 'OVER ', '(ORDER BY id) ', 'AS change'], 'LAG', 4, false, '', 20],
+    ['q27', ['trips'], 'SELECT planet, crates, \nFROM trips', 'SELECT planet, crates, RANK() OVER (PARTITION BY planet ORDER BY crates DESC) AS place\nFROM trips', ['RANK() ', 'OVER (', 'PARTITION BY planet ', 'ORDER BY crates ', 'DESC', ') ', 'AS place'], 'RANK', 5, false, '', 23],
+    ['q28', ['trips'], '', 'WITH ranked AS (\nSELECT planet, crates, RANK() OVER (PARTITION BY planet ORDER BY crates DESC) AS place\nFROM trips\n)\nSELECT planet, crates\nFROM ranked\nWHERE place = 1', ['WITH ranked AS (', 'SELECT ', 'planet, crates', ', RANK() ', 'OVER (', 'PARTITION BY planet ', 'ORDER BY crates ', 'DESC', ')', ' AS place', 'FROM ', 'trips', ')', 'SELECT ', 'planet, crates', 'FROM ', 'ranked', 'WHERE ', 'place = 1'], 'top 1', 5]
+  ].map(function (r, i, all) { return { id: r[0], web: true, sql: true, kind: 'sql', tables: r[1], starter: r[2], solution: r[3], keys: r[4].filter(function (k, n, a) { return a.indexOf(k) === n; }), type: r[4], tag: r[5], planet: r[6], ordered: !!r[7], after: r[8] || '', part: i < 10 ? 1 : i < 18 ? 2 : 3, caret: r[0] === 'q7' ? [7, 7] : r[9] ? [r[9], r[9]] : null, par: count(r[3]), boss: i === 9 || i === 17 || i === all.length - 1, win: i > 17 ? 'winSql3' : i > 9 ? 'winSql2' : '' }; });
 
   function bare(s) { return String(s).replace(/--[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^']|'')*'/g, function (x) { return x.replace(/[^\n]/g, ' '); }); } // ตัดคอมเมนต์กับข้อความในเครื่องหมายคำพูด เลขบรรทัดไม่เลื่อน
   function count(code) { return (bare(code).match(/\b(select|from|where|and|or|join|on|order\s+by|group\s+by|having|limit|union|with|distinct|insert|values|update|set|delete|create)\b/gi) || []).length; }
@@ -113,7 +124,7 @@
     '<path d="M34 44Q30 12 72 12T122 44Z" class="f-hull"/><path d="M120 42Q138 40 130 24" fill="none" class="s-hull" stroke-width="8" stroke-linecap="round"/><path d="M70 13q6 8 0 16M88 14q6 8 1 16" fill="none" class="s-gold" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="30" r="17" class="f-hull"/><path d="M27 23l2-16 11 9ZM45 15l11-9 1 17Z" class="f-hull"/><path d="M31 31q4 4 8 0M46 31q4 4 8 0" fill="none" class="s-dark" stroke-width="2.4" stroke-linecap="round"/><circle cx="42.5" cy="36" r="2" class="f-err"/></svg>';
   function stage(host, lv) {
     return root.CodeSpaceScreen(host, {
-      pages: lv.tables, page: function (n) { return { cols: COLS[n], rows: BOOKS[0][n] }; }, out: TEXT, outKey: 'qresult', noneKey: 'qzero', gift: lv.boss ? CAT : '',
+      pages: lv.tables, page: function (n) { return { cols: COLS[n], rows: BOOKS[0][n] }; }, out: TEXT, outKey: 'qresult', noneKey: 'qzero', gift: lv.boss && lv.part < 3 ? CAT : '',
       /* → {pass, stars: 1 ผลตรง / 2 ตรงกับสมุดเล่มอื่นด้วย / 4 ไม่เกิน par, commands, bad, show: ตารางผล} */
       check: async function (text) {
         var n = count(text); if (!bare(text).trim()) return { pass: false, stars: 0, commands: 0, bad: { why: 'qempty' } };
@@ -166,6 +177,20 @@
       q8h1: 'จัดกลุ่มตามคอลัมน์ที่บอกว่าเป็นใคร', q8h2: 'บรรทัดที่สาม: GROUP BY crew_id',
       q9h1: 'รหัสสองหน้าต้องเท่ากัน', q9h2: 'ON crew.id = doors.crew_id',
       q10h1: 'ลำดับคือ SELECT, FROM, JOIN, WHERE, ORDER BY, LIMIT', q10h2: "ต่อสองหน้าเหมือนด่าน 9 กรอง doors.room = 'power' แล้วเรียง doors.hour DESC เอาแถวเดียว",
+      sqlpart3: 'วิเคราะห์เที่ยวบิน', winSql3: 'รู้แล้วว่าแต่ละดาวขนได้มากสุดเท่าไร',
+      q19: 'ไปดาวไหนมาบ้าง', q20: 'ดาวไหนขนเยอะสุด', q21: 'ปกติขนกี่ลัง', q22: 'เที่ยวใหญ่ เที่ยวเล็ก', q23: 'มากกว่าค่าเฉลี่ย', q24: 'ตั้งชื่อให้ผลลัพธ์', q25: 'ยอดสะสม', q26: 'เทียบกับเที่ยวก่อน', q27: 'อันดับในแต่ละดาว', q28: 'เที่ยวที่ดีที่สุด',
+      q19b: 'หน้า trips จดทุกเที่ยวที่ยานขนลัง ชื่อดาวเลยซ้ำกันหลายแถว `DISTINCT` ตัดแถวที่ซ้ำออก ขอชื่อดาวที่เคยไปดาวละครั้งเดียว',
+      q20b: '`SUM(crates)` บวกลังของแต่ละกลุ่มให้แล้ว เหลือเรียงจากมากไปน้อย ดาวที่ขนเยอะสุดจะได้อยู่บนสุด',
+      q21b: '`AVG()` หาค่าเฉลี่ย แต่ทศนิยมยาวอ่านยาก ครอบด้วย `ROUND(ค่า, 1)` ให้เหลือทศนิยมตำแหน่งเดียว',
+      q22b: '`CASE` แบ่งแถวเป็นกลุ่ม: `WHEN` เงื่อนไข `THEN` ค่า `ELSE` ค่าที่เหลือ แล้วปิดด้วย `END` ลังตั้งแต่ 40 ขึ้นไปคือ `\'big\'` นอกนั้น `\'small\'` ตั้งชื่อคอลัมน์ด้วย `AS size`',
+      q23b: 'เที่ยวไหนขนมากกว่าค่าเฉลี่ย ใส่คำสั่ง `SELECT` อีกตัวในวงเล็บ ข้างในจะทำงานก่อน แล้วส่งตัวเลขออกมาให้เทียบ',
+      q24b: '`WITH` เก็บผลลัพธ์ไว้ในชื่อ `totals` แล้วใช้ต่อเหมือนเป็นหน้าหนึ่งในสมุด ขอชื่อดาวที่ `total` มากกว่า 100',
+      q25b: 'ขนไปแล้วกี่ลังนับถึงแต่ละเที่ยว `OVER (ORDER BY id)` ทำให้ `SUM` บวกสะสมทีละแถวโดยไม่ยุบแถว ตั้งชื่อว่า `so_far`',
+      q26b: '`LAG(crates)` คือค่าของแถวก่อนหน้า เอามาลบก็รู้ว่าเพิ่มหรือลดกี่ลัง ตั้งชื่อว่า `change` เที่ยวแรกไม่มีแถวก่อนหน้า จึงได้ `NULL`',
+      q27b: '`RANK()` ใส่ลำดับที่ ส่วน `PARTITION BY planet` ให้เริ่มนับใหม่ทุกดาว เรียงลังจากมากไปน้อย ตั้งชื่อว่า `place`',
+      q28b: 'กัปตันขอเที่ยวที่ขนเยอะสุดของแต่ละดาว จัดอันดับไว้ใน `WITH ranked` แล้วเลือกเฉพาะที่ 1 ขอ `planet` กับ `crates`',
+      q19h1: 'ใส่ DISTINCT หลัง SELECT', q19h2: 'SELECT DISTINCT planet FROM trips', q20h1: 'เรียงด้วยผลรวมตัวเดิม', q20h2: 'บรรทัดสุดท้าย: ORDER BY SUM(crates) DESC', q21h1: 'AVG อยู่ในวงเล็บของ ROUND', q21h2: 'ROUND(AVG(crates), 1)', q22h1: 'ลำดับคือ CASE WHEN THEN ELSE END', q22h2: "CASE WHEN crates >= 40 THEN 'big' ELSE 'small' END AS size", q23h1: 'ข้างในวงเล็บหาแค่ค่าเฉลี่ยของ crates', q23h2: '(SELECT AVG(crates) FROM trips)',
+      q24h1: 'ใช้ totals หลัง FROM', q24h2: 'SELECT planet FROM totals WHERE total > 100', q25h1: 'OVER อยู่ต่อจาก SUM(crates)', q25h2: 'SUM(crates) OVER (ORDER BY id) AS so_far', q26h1: 'ใช้ OVER เหมือนด่านที่แล้ว', q26h2: 'LAG(crates) OVER (ORDER BY id) AS change', q27h1: 'ในวงเล็บของ OVER ใส่ PARTITION BY ก่อน ORDER BY', q27h2: 'RANK() OVER (PARTITION BY planet ORDER BY crates DESC) AS place', q28h1: 'ข้างใน WITH คือคำสั่งของด่านที่แล้ว', q28h2: 'ปิดวงเล็บแล้วต่อด้วย SELECT planet, crates FROM ranked WHERE place = 1',
       wqempty: 'ยังไม่มีคำสั่ง', wqload: 'เปิดสมุดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง', wqslow: 'คำสั่งนี้ทำงานนานเกินไป',
       wqtable: 'ไม่มีหน้า {v} ในสมุด ดูชื่อหน้าที่แท็บบนจอ', wqnocol: 'ไม่มีคอลัมน์ {v} ดูตัวสะกดที่หัวตาราง ถ้าเป็นข้อความให้ใส่ใน \' \'', wqfunc: 'ไม่รู้จัก {v} ลองดูตัวสะกด', wqboth: '{v} มีอยู่ทั้งสองหน้า ใส่ชื่อหน้าไว้ข้างหน้า เช่น crew.{v}', wqquote: 'เครื่องหมายคำพูดไม่ครบคู่', wqend: 'คำสั่งยังเขียนไม่จบ', wqnear: 'อ่านไม่ออกตรง {v} ลองดูคำก่อนหน้าด้วย', wqother: 'SQLite บอกว่า {v}',
       wqnone: 'คำสั่งนี้ไม่ได้ขอดูข้อมูล เริ่มด้วย SELECT', wqcols: 'คำตอบต้องมี {n} คอลัมน์ ตอนนี้มี {got}', wqcol: 'ยังขาดคอลัมน์ {v}', wqswap: 'เรียงคอลัมน์เป็น {v}', wqmany: 'ได้ {got} แถว มากไป คำตอบมี {n} แถว', wqfew: 'ได้ {got} แถว คำตอบมี {n} แถว', wqorder: 'แถวถูกแล้ว แต่ลำดับยังไม่ใช่', wqvalue: 'จำนวนแถวถูก แต่ข้อมูลข้างในยังไม่ใช่',
@@ -211,6 +236,20 @@
       q8h1: 'Group by the column that says who it was.', q8h2: 'Line three: GROUP BY crew_id',
       q9h1: 'The numbers on the two pages must be equal.', q9h2: 'ON crew.id = doors.crew_id',
       q10h1: 'The order is SELECT, FROM, JOIN, WHERE, ORDER BY, LIMIT.', q10h2: "Join the pages as in level 9, keep doors.room = 'power', sort by doors.hour DESC and take one row.",
+      sqlpart3: 'Read the trips', winSql3: 'Now we know the best trip for each planet',
+      q19: 'Where did we go', q20: 'Busiest planet', q21: 'A usual load', q22: 'Big or small', q23: 'Above average', q24: 'Name a result', q25: 'Total so far', q26: 'Up or down', q27: 'Rank by planet', q28: 'The best trips',
+      q19b: 'The trips page lists every trip that carried crates, so planet names repeat. `DISTINCT` removes repeated rows. Get each planet only once.',
+      q20b: '`SUM(crates)` already adds the crates in each group. Now sort from most to least, so the busiest planet is on top.',
+      q21b: '`AVG()` finds the average, but many decimals are hard to read. Put it inside `ROUND(value, 1)` to keep one decimal.',
+      q22b: '`CASE` puts rows into groups: `WHEN` a test, `THEN` a value, `ELSE` the other value, and `END` to close. 40 crates or more is `\'big\'`, the rest are `\'small\'`. Name the column with `AS size`.',
+      q23b: 'Which trips carried more than the average? Put another `SELECT` inside brackets. It runs first and gives a number to compare with.',
+      q24b: '`WITH` keeps a result under the name `totals`. You can then use it like a page in the log. Get the planets where `total` is more than 100.',
+      q25b: 'How many crates have we moved up to each trip? `OVER (ORDER BY id)` makes `SUM` add row by row and keeps every row. Name it `so_far`.',
+      q26b: '`LAG(crates)` is the value from the row before. Subtract it to see how much changed. Name it `change`. The first trip has no row before it, so it gives `NULL`.',
+      q27b: '`RANK()` gives each row a place. `PARTITION BY planet` starts again for every planet. Sort the crates from most to least and name it `place`.',
+      q28b: 'The captain wants the biggest trip for each planet. Rank them inside `WITH ranked`, then keep only place 1. Get `planet` and `crates`.',
+      q19h1: 'Put DISTINCT after SELECT.', q19h2: 'SELECT DISTINCT planet FROM trips', q20h1: 'Sort by the same sum.', q20h2: 'The last line: ORDER BY SUM(crates) DESC', q21h1: 'AVG goes inside the brackets of ROUND.', q21h2: 'ROUND(AVG(crates), 1)', q22h1: 'The order is CASE WHEN THEN ELSE END.', q22h2: "CASE WHEN crates >= 40 THEN 'big' ELSE 'small' END AS size", q23h1: 'Inside the brackets, find only the average of crates.', q23h2: '(SELECT AVG(crates) FROM trips)',
+      q24h1: 'Use totals after FROM.', q24h2: 'SELECT planet FROM totals WHERE total > 100', q25h1: 'OVER comes right after SUM(crates).', q25h2: 'SUM(crates) OVER (ORDER BY id) AS so_far', q26h1: 'Use OVER the same way as the last level.', q26h2: 'LAG(crates) OVER (ORDER BY id) AS change', q27h1: 'Inside OVER, PARTITION BY comes before ORDER BY.', q27h2: 'RANK() OVER (PARTITION BY planet ORDER BY crates DESC) AS place', q28h1: 'Inside WITH is the query from the last level.', q28h2: 'Close the bracket, then SELECT planet, crates FROM ranked WHERE place = 1',
       wqempty: 'There is no query yet.', wqload: 'The log could not open. Check the internet and try again.', wqslow: 'This query takes too long.',
       wqtable: 'The log has no page called {v}. The page names are on the tabs.', wqnocol: 'There is no column {v}. Check the spelling in the table header. If it is text, put it inside \' \'.', wqfunc: '{v} is not a known function. Check the spelling.', wqboth: 'Both pages have {v}. Put the page name in front, such as crew.{v}.', wqquote: 'A quote mark is missing its pair.', wqend: 'The query is not finished yet.', wqnear: 'Something is wrong near {v}. Check the word before it too.', wqother: 'SQLite says: {v}',
       wqnone: 'This query does not ask for any data. Start with SELECT.', wqcols: 'The answer needs {n} columns. You have {got}.', wqcol: 'The column {v} is missing.', wqswap: 'Put the columns in this order: {v}.', wqmany: 'You got {got} rows, which is too many. The answer has {n}.', wqfew: 'You got {got} rows. The answer has {n}.', wqorder: 'The rows are right but the order is not.', wqvalue: 'The number of rows is right but the data is not.',

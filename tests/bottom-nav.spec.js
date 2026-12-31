@@ -46,7 +46,9 @@ test.describe('แสดงเมื่อไร', () => {
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/index.html');
-      await expect(page.locator('.ome-footer')).toBeAttached();
+      await expect(page.locator('#omeGearBtn')).toBeVisible();
+      await expect(page.locator('footer')).toHaveCount(0); // ลิงก์เครดิตอยู่ในเมนู/หน้าตั้งค่าที่เดียว ไม่มีท้ายหน้า
+      await expect(page.locator('.ome-drawer a[href$="credits.html"]')).toBeAttached();
       await expect(bar(page)).toBeHidden();
       expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe('0px');
       await page.locator('#omeGearBtn').click();
@@ -105,14 +107,18 @@ test.describe('แผ่นเมนู', () => {
     await page.goto('/games.html');
     const sub = await page.locator('main a[href]').evaluateAll((e) => e.map((a) => a.getAttribute('href')));
     await page.goto('/invest.html');
-    sub.push(...await page.locator('#ivSubRow a').evaluateAll((e) => e.map((a) => a.getAttribute('href'))));
+    sub.push(...await page.locator('main a[href]').evaluateAll((e) => e.map((a) => a.getAttribute('href').replace(/\?go=\w+/, ''))));
+    await page.goto('/apps.html'); // "งาน" ในแผ่นพาไปหน้านี้
+    sub.push('apps.html', ...await page.locator('#appGrid a').evaluateAll((e) => e.map((a) => a.getAttribute('href').replace('#open', ''))));
+    await page.goto('/invest.html');
     await openIt(page);
     const r = await page.evaluate((viaInvest) => {
       const w = /** @type {any} */ (window), want = [], got = new Set(viaInvest), cut = [];
       (function walk(a) { a.forEach((n) => { if (n.href && n.status !== 'soon') want.push(n.href); if (n.children) walk(n.children); }); })(w.OME_MENU);
       for (const l of ['en', 'th']) {
         w.OME_LANG.set(l);
-        document.querySelectorAll('.ome-sheet-areas button').forEach((_, i) => {
+        document.querySelectorAll('.ome-sheet-areas button').forEach((b, i) => {
+          if (b.getAttribute('data-area') === 'work') return;
           /** @type {HTMLElement} */ (document.querySelectorAll('.ome-sheet-areas button')[i]).click();
           document.querySelectorAll('.ome-sheet-grid a').forEach((a) => got.add(a.getAttribute('href').replace(/^.*\//, '')));
           document.querySelectorAll('.ome-sheet .tx,.ome-sheet-areas button').forEach((e) => { if (e.scrollWidth > e.clientWidth) cut.push(l + ' ' + e.textContent); });
@@ -128,7 +134,7 @@ test.describe('แผ่นเมนู', () => {
   test('เปิดตรงหมวดของหน้านี้ · ไฮไลต์หน้านี้ · URL ไม่มี .html · สลับหมวดความสูงแผ่นไม่เปลี่ยน', async ({ browser }) => {
     const { ctx, page } = await touch(browser, PHONE);
     await page.route(/\/health$/, (r) => r.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(ROOT, 'health.html'), 'utf8') }));
-    for (const [url, area, key] of [['/index.html', 'work', null], ['/health', 'life', 'health'], ['/invest-news.html', 'life', 'invest'], ['/classroom-law.html', 'edu', 'classroom-law'], ['/typing.html', 'hobby', 'typing'], ['/data.html', 'settings', 'data'], ['/area.html?a=edu', 'edu', 'edu']]) {
+    for (const [url, area, key] of [['/index.html', 'work', null], ['/health', 'life', 'health'], ['/invest-news.html', 'life', 'invest'], ['/classroom-law.html', 'edu', 'classroom-law'], ['/sports.html', 'hobby', 'sports'], ['/data.html', 'settings', 'data'], ['/area.html?a=edu', 'edu', 'edu']]) {
       await page.goto(url);
       await openIt(page);
       await expect(page.locator('.ome-sheet-areas [aria-pressed="true"]'), url).toHaveAttribute('data-area', area);
@@ -137,10 +143,25 @@ test.describe('แผ่นเมนู', () => {
       if (key) await expect(cur, url).toHaveAttribute('data-key', key);
     }
     const h = (await sheet(page).boundingBox()).height;
-    await page.locator('.ome-sheet-areas [data-area="work"]').tap();
+    await page.locator('.ome-sheet-areas [data-area="life"]').tap();
     expect((await sheet(page).boundingBox()).height).toBe(h);
-    await page.locator('.ome-sheet-grid [data-key="maintenance"]').tap();
-    await expect(page).toHaveURL(/maintenance\.html$/);
+    await page.locator('.ome-sheet-grid [data-key="health"]').tap();
+    await expect(page).toHaveURL(/health\.html$/);
+    await ctx.close();
+  });
+  test('แตะ "งาน" ในแผ่น = ไปหน้าเลือกแอป (จากหมวดอื่นและจากหน้างานเอง) · อยู่หน้าเลือกแอปแล้ว = ปิดแผ่น · ปุ่ม "เลือกแอป" ที่เคยตั้งไว้ในแถบล่างยังใช้ได้', async ({ browser }) => {
+    const { ctx, page } = await touch(browser, PHONE, { init: ([k, v]) => localStorage.setItem(k, v), arg: [KEY, '["home","apps"]'] });
+    for (const url of ['/budget.html', '/compare.html']) {
+      await page.goto(url);
+      await openIt(page);
+      await page.locator('.ome-sheet-areas [data-area="work"]').tap();
+      await expect(page, url).toHaveURL(/apps\.html$/);
+    }
+    await expect(page.locator('.ome-tabbar [aria-current="page"]')).toHaveAttribute('data-tab', 'work');
+    await openIt(page);
+    await page.locator('.ome-sheet-areas [data-area="work"]').tap();
+    await shut(page);
+    await expect(page).toHaveURL(/apps\.html$/);
     await ctx.close();
   });
   for (const [name, vp] of Object.entries({ 'iPhone ตั้ง': PHONE, 'iPhone นอน': PHONE_L, 'iPad ตั้ง': PAD, 'iPad นอน': PAD_L })) {
@@ -242,7 +263,7 @@ test.describe('แผ่นเมนู', () => {
 test.describe('กล่องสรุปจำนวนคี่บนจอแคบ', () => {
   test('รวมเป็นกล่องเดียว เรียงแถว ตัวเลขไม่ตัดกลาง (ยอดหลักสิบล้าน จอ 360) · จอกว้างแถวเดียว', async ({ page }) => {
     await prepare(page);
-    for (const [file, sel] of [['budget.html', '.kpi-grid'], ['tax.html', '#txKpi'], ['health.html', '#kpis']]) {
+    for (const [file, sel] of [['budget.html', '.kpi-grid'], ['health.html', '#kpis']]) {
       await page.setViewportSize({ width: 360, height: 740 });
       await page.goto('/' + file);
       const grid = page.locator(sel).first();
@@ -487,7 +508,7 @@ test.describe('ไม่ทับกัน — ทุกหน้าในเม
           barEl.classList.remove('off');
           const top = barEl.getBoundingClientRect().top;
           // ของกดได้ที่จุดกึ่งกลางอยู่ใต้แถบทั้งที่เลื่อนสุดแล้ว (ไม่นับส่วนที่กล่องเลื่อน/กล่องตัดบังไว้เอง)
-          document.querySelectorAll('a[href],button,input,select,textarea,[role=button],[role=tab],.ome-footer').forEach((el) => {
+          document.querySelectorAll('a[href],button,input,select,textarea,[role=button],[role=tab]').forEach((el) => {
             if (el.closest('.ome-tabbar,.ome-drawer,.ome-settings-panel,.ome-ai-panel,dialog')) return;
             const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
             if (!r.width || !r.height || cs.visibility === 'hidden' || r.bottom <= top + 1 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return;

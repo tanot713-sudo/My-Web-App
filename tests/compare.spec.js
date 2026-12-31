@@ -728,24 +728,24 @@ test.describe('หน้า run.html — ไฟล์ประมาณราค
   // Pyodide ปลอม: tool_run.run() "เขียน" ไฟล์ประมาณราคา (bytes จาก Node) + svg
   async function openRun(page, xlsx) {
     const errors = await prepare(page, { theme: 'light' });
-    await page.addInitScript((b64) => {
+    await page.addInitScript(({ b64, dash }) => {
       const xl = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
       window.loadPyodide = async () => ({
         setStdout() {}, setStderr() {}, loadPackage: async () => {}, pyimport: () => ({ install: async () => {} }),
         FS: { writeFile() {}, readFile: (p) => (/\.xlsx$/.test(p) ? xl.slice() : new Uint8Array(16)) },
-        runPythonAsync: async (code) => (code.indexOf('tool_run.run(') >= 0 ? { toJs: () => ['/home/pyodide/out/estimate_v5.xlsx', '/home/pyodide/out/route_map.svg'], destroy() {} } : undefined),
+        runPythonAsync: async (code) => (code.indexOf('tool_run.dashboard(') >= 0 ? dash : code.indexOf('tool_run.run(') >= 0 ? { toJs: () => ['/home/pyodide/out/estimate_v5.xlsx', '/home/pyodide/out/route_map.svg'], destroy() {} } : undefined),
       });
-    }, Buffer.from(xlsx).toString('base64'));
+    }, { b64: Buffer.from(xlsx).toString('base64'), dash: JSON.stringify(require('./est-cost-dash.json')) });
     await page.route(JSZIP_CDN, (r) => r.fulfill({ path: path.join(__dirname, 'node_modules', 'jszip', 'dist', 'jszip.min.js'), contentType: 'application/javascript' }));
     await page.goto('/run.html?tool=est-cost', { waitUntil: 'load' });
     await page.waitForSelector('nav.ome-nav');
-    await expect(page.locator('#status')).toHaveText('พร้อมใช้งาน — เลือกไฟล์ข้อมูล', { timeout: 15000 });
+    await expect(page.locator('body')).toHaveAttribute('data-ready', '1', { timeout: 15000 });
     await page.setInputFiles('#file', { name: 'input.xlsx', mimeType: 'application/octet-stream', buffer: xbuf({ EQUIPMENT: [['a'], [1]] }) });
-    await expect(page.locator('#run')).toBeEnabled();
+    await expect(page.locator('#dash')).toBeVisible();
     return errors;
   }
   async function runAndDownload(page) {
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#run')]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#estOut').then(() => page.click('#estExcel'))]);
     expect(dl.suggestedFilename()).toBe('estimate_v5.xlsx');
     return fs.readFileSync(await dl.path());
   }
@@ -759,7 +759,7 @@ test.describe('หน้า run.html — ไฟล์ประมาณราค
     expect([ws.D4.v, ws.D4.f, ws.E4.v]).toEqual([757.5, 'SUM(D2:D3)', 'เจ็ดร้อยห้าสิบเจ็ดบาทห้าสิบสตางค์']);
     expect(await (await JSZip.loadAsync(got)).file('xl/workbook.xml').async('string')).toContain(FULLCALC);
     expect(hits.some((u) => /gridcraft_recalc_bg\.wasm$/.test(u))).toBe(true);
-    await expect(page.locator('#status')).toHaveText('สร้างเอกสารเสร็จแล้ว');
+    await expect(page.locator('#estStatus')).toHaveText('สร้างเอกสารเสร็จแล้ว');
     await expect(page.locator('#files .callout')).toHaveCount(0);
     await expect(page.locator('#files .list-row')).toHaveCount(2);
     expect(benign(errors)).toEqual([]);
@@ -784,7 +784,7 @@ test.describe('หน้า run.html — ไฟล์ประมาณราค
     expect(Buffer.compare(got, Buffer.from(src))).toBe(0);
     const warn = page.locator('#files .callout.warn');
     await expect(warn).toHaveText('เติมค่าสูตรในไฟล์ไม่สำเร็จ — พรีวิวบนมือถืออาจไม่เห็นยอดรวม');
-    await expect(page.locator('#status')).toHaveText('สร้างเอกสารเสร็จแล้ว');
+    await expect(page.locator('#estStatus')).toHaveText('สร้างเอกสารเสร็จแล้ว');
     await page.evaluate(() => OME_LANG.set('en'));
     await expect(warn).toHaveText("Couldn't fill formula values — mobile previews may show blank totals");
     const log = await page.evaluate(() => localStorage.getItem('tanot:media:log') || '');

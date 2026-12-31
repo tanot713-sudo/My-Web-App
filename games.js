@@ -6,14 +6,15 @@
   var T = root.OME_I18N.scope('games', {
     th: { title: 'เกม', cats: 'ประเภทเกม', all: 'ทั้งหมด', rpg: 'สวมบทบาท', racing: 'แข่งรถ', skill: 'ฝึกทักษะ',
       play: 'เล่น', cont: 'เล่นต่อ', soon: 'เร็วๆ นี้', level: 'เลเวล {n}', wpm: '{n} คำ/นาที',
-      typingName: 'สอนพิมพ์', got: 'ดาว {n} ดวง', racingName: 'แข่งรถ', wordsName: 'เกมคำศัพท์', lawName: 'เกมกฎหมาย' },
+      typingName: 'สอนพิมพ์', musicName: 'เรียนดนตรี', stages: 'ผ่าน {n} ด่าน', got: 'ดาว {n} ดวง', racingName: 'แข่งรถ', wordsName: 'เกมคำศัพท์', lawName: 'เกมกฎหมาย' },
     en: { title: 'Games', cats: 'Game type', all: 'All', rpg: 'Role-playing', racing: 'Racing', skill: 'Skills',
       play: 'Play', cont: 'Continue', soon: 'Coming soon', level: 'Level {n}', wpm: '{n} WPM',
-      typingName: 'Typing', got: '{n} stars', racingName: 'Racing', wordsName: 'Word game', lawName: 'Law game' }
+      typingName: 'Typing', musicName: 'Music', stages: '{n} stages passed', got: '{n} stars', racingName: 'Racing', wordsName: 'Word game', lawName: 'Law game' }
   });
   var GAMES = [
     { id: 'himavanta', name: 'Himavanta', cat: 'rpg', href: 'rpg.html', big: true, meta: heroMeta },
     { id: 'typing', cat: 'skill', href: 'typing.html', meta: typingMeta },
+    { id: 'music', cat: 'skill', href: 'music.html', meta: musicMeta },
     { id: 'codespace', name: 'Homeward', cat: 'skill', href: 'codespace.html', meta: starMeta },
     { id: 'racing', cat: 'racing' },
     { id: 'words', cat: 'skill' },
@@ -41,6 +42,10 @@
     return best > 0 ? T('wpm', { n: root.OME_I18N.number(Math.round(best)) }) : '';
   }
 
+  function musicMeta() {
+    var p = root.TanotData.read('tanot:music:play', null) || {}, n = Object.keys(p).filter(function (k) { return p[k] && p[k].pass === true; }).length;
+    return n ? T('stages', { n: root.OME_I18N.number(n) }) : '';
+  }
   function starMeta() {
     var s = root.TanotData.read('tanot:codespace:save', null) || {}, n = 0;
     Object.keys(s).forEach(function (k) { var b = s[k] && s[k].stars; n += (b & 1) + (b >> 1 & 1) + (b >> 2 & 1); });
@@ -156,5 +161,5 @@
   render();
   if (!calm.matches && Element.prototype.animate) [].forEach.call($('games').children, function (li, i) { pop(li, 120 + i * 75); });
   root.OME_LANG.onChange(render);
-  root.TanotData.onChange(function (keys) { if (['tanot:rpg:save', 'tanot:typing:sprint', 'tanot:codespace:save'].some(function (k) { return keys.indexOf(k) >= 0; })) render(); });
+  root.TanotData.onChange(function (keys) { if (['tanot:rpg:save', 'tanot:typing:sprint', 'tanot:music:play', 'tanot:codespace:save'].some(function (k) { return keys.indexOf(k) >= 0; })) render(); });
 })(window);
