@@ -22,7 +22,9 @@ def to_rest(P, bone, pts):
 def racket_points(P):
     r, p = P["racket"]
     a = np.linspace(0, 2 * np.pi, 24, endpoint=False)
-    loc = [S.V(0.128 * math.cos(k), 0.445 + 0.158 * math.sin(k) - S.GRIP_AT, 0) for k in a]
+    loc = [
+        S.V(0.128 * math.cos(k), 0.445 + 0.158 * math.sin(k) - S.GRIP_AT, 0) for k in a
+    ]
     y, z = T.MX @ S.GRIP_DIR, T.MX @ S.PALM
     f = np.stack([np.cross(y, z), y, z], axis=1)
     return np.array([p + r @ f @ q for q in loc])
@@ -30,7 +32,9 @@ def racket_points(P):
 
 def arm_points(P, s):
     e, w, h = P[f"elbow.{s}"][1], P[f"hand.{s}"][1], P[f"middle_1.{s}"][1]
-    return np.array([e + (w - e) * t for t in (0.4, 0.7, 1)] + [w + (h - w) * t for t in (0.5, 1)])
+    return np.array(
+        [e + (w - e) * t for t in (0.4, 0.7, 1)] + [w + (h - w) * t for t in (0.5, 1)]
+    )
 
 
 def head(p):
@@ -61,7 +65,11 @@ def main():
             for s, m in (("L", 1), ("R", -1)):
                 x, y, z, yaw, pitch = st[f"foot.{s}"]
                 r, a = P[f"foot.{s}"]
-                sole = S.V(0.1 * m, S.BALL[1], 0) if pitch >= 0 else S.V(0.1 * m, S.HEEL_Y, 0)
+                sole = (
+                    S.V(0.1 * m, S.BALL[1], 0)
+                    if pitch >= 0
+                    else S.V(0.1 * m, S.HEEL_Y, 0)
+                )
                 got = a + r @ (sole - Rest[f"foot.{s}"])
                 want = S.V(x, y, z)
                 if pitch < 0:
@@ -69,12 +77,28 @@ def main():
                 note("foot off target mm", np.linalg.norm(got - want) * 1000, t)
                 note("sole under floor mm", -got[2] * 1000, t)
                 arm = arm_points(P, s)
-                note("arm in torso mm", (0.036 - torso(to_rest(P, "chest", arm)).min()) * 1000, t)
-                note("arm in head mm", (0.036 - head(to_rest(P, "head", arm)).min()) * 1000, t)
+                note(
+                    "arm in torso mm",
+                    (0.036 - torso(to_rest(P, "chest", arm)).min()) * 1000,
+                    t,
+                )
+                note(
+                    "arm in head mm",
+                    (0.036 - head(to_rest(P, "head", arm)).min()) * 1000,
+                    t,
+                )
                 note(f"wrist {s} deg", info[f"wrist.{s}"], t)
             q = racket_points(P)
-            note("racket in torso mm", (0.01 - torso(to_rest(P, "chest", q)).min()) * 1000, t)
-            note("racket in head mm", (0.035 - head(to_rest(P, "head", q)).min()) * 1000, t)
+            note(
+                "racket in torso mm",
+                (0.01 - torso(to_rest(P, "chest", q)).min()) * 1000,
+                t,
+            )
+            note(
+                "racket in head mm",
+                (0.035 - head(to_rest(P, "head", q)).min()) * 1000,
+                t,
+            )
             if prev:
                 for b, (r, p) in P.items():
                     par = T.BONES[b][2]
@@ -82,8 +106,14 @@ def main():
                         continue
                     a = prev[par][0].T @ prev[b][0]
                     c = P[par][0].T @ r
-                    step = math.degrees(math.acos(np.clip((np.trace(a.T @ c) - 1) / 2, -1, 1)))
-                    note(f"step deg ({'arm.R' if b.endswith('.R') and 'arm' in b or b in ('hand.R', 'elbow.R') else 'other'})", step, t)
+                    step = math.degrees(
+                        math.acos(np.clip((np.trace(a.T @ c) - 1) / 2, -1, 1))
+                    )
+                    note(
+                        f"step deg ({'arm.R' if b.endswith('.R') and 'arm' in b or b in ('hand.R', 'elbow.R') else 'other'})",
+                        step,
+                        t,
+                    )
             prev, first = P, first or P
         gap = max(np.linalg.norm(P[b][0] - first[b][0]) for b in P)
         print(name, f"loop gap {gap:.4f}")

@@ -16,6 +16,46 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import toon_face as F
 import toon_motion as T
 import toon_shape as S
+import toon_texture as P
+
+
+def picture(kind, layer):
+    """The colour (layer 0) or normal (layer 1) picture of a surface, packed in the file."""
+    name = f"{kind}-{'cn'[layer]}"
+    if name in bpy.data.images:
+        return bpy.data.images[name]
+    img = bpy.data.images.new(name, P.SIZE, P.SIZE)
+    if layer:
+        img.colorspace_settings.name = "Non-Color"
+    rgb = P.pictures(kind)[layer]
+    img.pixels.foreach_set(
+        np.dstack([rgb, np.ones(rgb.shape[:2])]).astype(np.float32).ravel()
+    )
+    img.pack()
+    return img
+
+
+UV_SCALE = {"skin": 5.0, "trim": 12.0}
+
+
+def unwrap(me, M):
+    """Hair follows its strands; everything else is projected along the nearest axis."""
+    v, layer = np.array(M.v), me.uv_layers.new(name="UVMap")
+    out = np.zeros((len(me.loops), 2))
+    for poly in me.polygons:
+        ids, loops = list(poly.vertices), list(poly.loop_indices)
+        mat = me.materials[poly.material_index].name
+        if mat == "hair":
+            uv = np.array([M.uv[i] for i in ids])
+            uv[:, 0] -= np.round(uv[:, 0] - uv[0, 0])  # across the join of the ring
+        else:
+            n = np.abs(poly.normal)
+            uv = v[ids][
+                :,
+                [1, 2] if n[0] > max(n[1], n[2]) else [0, 2] if n[1] > n[2] else [0, 1],
+            ] * UV_SCALE.get(mat, 9.0)
+        out[loops] = uv
+    layer.data.foreach_set("uv", out.ravel())
 
 
 def material(name):
@@ -26,9 +66,32 @@ def material(name):
     mat.use_nodes = True
     b = mat.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*S.MATS[name], 1)
-    rough = {"eye": 0.35, "iris": 0.4, "dark": 0.6, "frame": 0.25, "hair": 0.66, "skin": 0.48}.get(name, 0.66)
+    rough = {
+        "eye": 0.35,
+        "iris": 0.4,
+        "dark": 0.6,
+        "frame": 0.25,
+        "hair": 0.66,
+        "skin": 0.48,
+    }.get(name, 0.66)
     b.inputs["Roughness"].default_value = rough
     b.inputs["Specular IOR Level"].default_value = 0.18 if name == "hair" else 0.35
+    if name in P.USED_BY:
+        nt, kind = mat.node_tree, P.USED_BY[name]
+        tex, mul = nt.nodes.new("ShaderNodeTexImage"), nt.nodes.new("ShaderNodeMix")
+        mul.name, mul.data_type, mul.blend_type = "base", "RGBA", "MULTIPLY"
+        mul.inputs[0].default_value = 1
+        mul.inputs[7].default_value = b.inputs["Base Color"].default_value
+        tex.image = picture(kind, 0)
+        nt.links.new(tex.outputs[0], mul.inputs[6])
+        nt.links.new(mul.outputs[2], b.inputs["Base Color"])
+        bump, nor = (
+            nt.nodes.new("ShaderNodeTexImage"),
+            nt.nodes.new("ShaderNodeNormalMap"),
+        )
+        bump.image = picture(kind, 1)
+        nt.links.new(bump.outputs[0], nor.inputs["Color"])
+        nt.links.new(nor.outputs[0], b.inputs["Normal"])
     if name == "glint":
         b.inputs["Emission Color"].default_value = (1, 1, 1, 1)
         b.inputs["Emission Strength"].default_value = 1.0
@@ -41,11 +104,17 @@ def dress(ob):
         nt = mat.node_tree
         b = nt.nodes["Principled BSDF"]
         if "tint" not in nt.nodes:
-            att, mul = nt.nodes.new("ShaderNodeVertexColor"), nt.nodes.new("ShaderNodeMix")
+            att, mul = (
+                nt.nodes.new("ShaderNodeVertexColor"),
+                nt.nodes.new("ShaderNodeMix"),
+            )
             att.name, att.layer_name = "tint", "Color"
             mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
             mul.inputs[0].default_value = 1
-            mul.inputs[6].default_value = b.inputs["Base Color"].default_value
+            if b.inputs["Base Color"].is_linked:
+                nt.links.new(b.inputs["Base Color"].links[0].from_socket, mul.inputs[6])
+            else:
+                mul.inputs[6].default_value = b.inputs["Base Color"].default_value
             nt.links.new(att.outputs[0], mul.inputs[7])
             nt.links.new(mul.outputs[2], b.inputs["Base Color"])
         if mat.name == "skin":
@@ -64,35 +133,41 @@ def mesh_object(name, M):
         me.materials.append(material(m))
     me.polygons.foreach_set("material_index", M.m)
     me.polygons.foreach_set("use_smooth", [True] * len(M.f))
+    unwrap(me, M)
     bm = bmesh.new()
     bm.from_mesh(me)
-    seen = set()
-    for f in bm.faces:  # closed islands: normals out; open shells keep theirs
-        if f in seen:
+    side = {}  # face -> does it agree with the first face of its island
+    for f in bm.faces:
+        if f in side:
             continue
-        island, stack = [], [f]
-        seen.add(f)
-        closed = True
+        side[f], island, stack, closed = True, [], [f], True
         while stack:
             g = stack.pop()
             island.append(g)
             for e in g.edges:
                 closed &= len(e.link_faces) == 2
                 for h in e.link_faces:
-                    if h not in seen:
-                        seen.add(h)
+                    if h not in side:
+                        side[h] = side[g] == e.is_contiguous
                         stack.append(h)
         if closed:
             bmesh.ops.recalc_face_normals(bm, faces=island)
+        else:  # an open shell keeps the side most of it shows
+            most = sum(side[g] for g in island) * 2 >= len(island)
+            bmesh.ops.reverse_faces(bm, faces=[g for g in island if side[g] != most])
     bad = [e for e in bm.edges if len(e.link_faces) > 2]
-    print(f"{name}: verts {len(bm.verts)}, tris {sum(len(f.verts) - 2 for f in bm.faces)}, non-manifold {len(bad)}")
+    print(
+        f"{name}: verts {len(bm.verts)}, tris {sum(len(f.verts) - 2 for f in bm.faces)}, non-manifold {len(bad)}"
+    )
     bm.to_mesh(me)
     bm.free()
     for i in reversed(range(len(me.materials))):  # drop unused slots
         if i not in set(M.m):
             me.materials.pop(index=i)
     col = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
-    col.data.foreach_set("color", [x for i in range(len(M.v)) for x in (*M.tint.get(i, (1, 1, 1)), 1)])
+    col.data.foreach_set(
+        "color", [x for i in range(len(M.v)) for x in (*M.tint.get(i, (1, 1, 1)), 1)]
+    )
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
     if M.shapes:
@@ -104,7 +179,9 @@ def mesh_object(name, M):
                 k.data[i].co = p
     groups = {}
     for i, w in enumerate(M.w):
-        top = sorted(((x, b) for b, x in w.items() if x > 1e-4), reverse=True)[:4]  # glTF: 4 per vertex
+        top = sorted(((x, b) for b, x in w.items() if x > 1e-4), reverse=True)[
+            :4
+        ]  # glTF: 4 per vertex
         total = sum(x for x, _ in top)
         for x, b in top:
             g = groups.get(b) or groups.setdefault(b, ob.vertex_groups.new(name=b))
@@ -135,7 +212,11 @@ def apply_pose(rig, P):
     for name, (_, _, parent) in T.BONES.items():
         bone = rig.data.bones[name]
         r, pos = P[name]
-        m = Matrix.Translation(pos) @ Matrix(r.tolist()).to_4x4() @ bone.matrix_local.to_3x3().to_4x4()
+        m = (
+            Matrix.Translation(pos)
+            @ Matrix(r.tolist()).to_4x4()
+            @ bone.matrix_local.to_3x3().to_4x4()
+        )
         mats[name] = m
         if parent:
             local = rig.data.bones[parent].matrix_local.inverted() @ bone.matrix_local
@@ -193,11 +274,15 @@ def build(actions=True):
         for data in (rig, body.data.shape_keys):
             data.animation_data.action = bpy.data.actions["idle"]
         keys = body.data.shape_keys
-        for n in T.MOTIONS:  # the glTF exporter only finds other shape key actions as NLA strips
+        for n in (
+            T.MOTIONS
+        ):  # the glTF exporter only finds other shape key actions as NLA strips
             track = keys.animation_data.nla_tracks.new()
             track.name, track.mute = n, True
             strip = track.strips.new(n, 0, bpy.data.actions[n])
-            strip.action_slot = next(s for s in strip.action.slots if s.target_id_type == "KEY")
+            strip.action_slot = next(
+                s for s in strip.action.slots if s.target_id_type == "KEY"
+            )
     return rig, body, racket
 
 
@@ -206,7 +291,10 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     _, *meshes = build()
     bpy.ops.export_scene.gltf(
-        filepath=str(out / "toon_player.glb"), export_animation_mode="ACTIONS", export_yup=True, export_vertex_color="ACTIVE"
+        filepath=str(out / "toon_player.glb"),
+        export_animation_mode="ACTIONS",
+        export_yup=True,
+        export_vertex_color="ACTIVE",
     )
     for ob in meshes:
         dress(ob)
