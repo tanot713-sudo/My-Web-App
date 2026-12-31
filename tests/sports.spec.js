@@ -432,6 +432,18 @@ test('เทนนิส: วงเส้นทึบไม่ออก · จ�
   expect(r).toEqual({ serveStill: true, serveSafe: true, go: [null, 1], served: true, inRing: true, serveIn: true, ran: true, free: false, aimed: true, auto: true, cue: false, hit: true, kind: 'slice', off: [null, null], sure: true, out: 0, tap: [true, true, true] }); expect(errors).toEqual([]);
 });
 
+test('เทนนิส: กดค้างแล้วระบบไม่วิ่งให้ · ลูกแรงที่มุมคู่แข่งรับไม่ทัน ลูกตรงตัวรับได้', async ({ page }) => {
+  const errors = await prepare(page), r = await lab2(page, 'tennis', 1, (G, step) => {
+    const o = {}, ai = G.aiTurn, won = []; G.point = (w) => { won.push(w); G.ph = 'dead'; }; step(() => G.ph === 'serve' && !G.me.goal);
+    const feed = (me, x) => { G.jobs = []; G.clear(); won.length = 0; G.stick.x = G.stick.y = 0; Object.assign(G.me, { x: me, z: 12, vx: 0, vz: 0, goal: null, dive: 0, fast: 0 }); Object.assign(G.ai, { x: 2, z: -12, vx: 0, vz: 0, tg: null, goal: null }); G.ph = 'play'; G.aiTurn = () => {}; G.sh = { segs: [{ p: [1, 1, -11], v: [0, 0, 0], t0: G.t }] }; G.strike(G.ai, { x, z: 8.5 }, 1.2, 'drive'); };
+    feed(-2.5, 2); G.press('T', true); step(() => won.length, 400); o.far = [Math.hypot(G.me.x + 2.5, G.me.z - 12) < .9, won[0]];
+    feed(0, 1.2); G.press('T', true); o.near = step(() => G.sh.by === G.me, 300);
+    const R = Math.random; Math.random = () => .5; const hit = (x, z, pow, D, kind) => { feed(0, 0); G.aiTurn = ai; G.hits = 2; G.pow = pow; G.sh.by = G.ai; G.strike(G.me, { x, z }, D, kind); G.pow = 0; const b = G.sh; step(() => G.sh !== b || won.length, 400); return won.length ? won[0] : 'back'; };
+    o.corner = hit(-3.5, -9, 1, .84, 'heavy'); o.body = hit(1.5, -8, 0, 1.2, 'drive'); Math.random = R; return o;
+  });
+  expect(r).toEqual({ far: [true, 1], near: true, corner: 0, body: 'back' }); expect(errors).toEqual([]);
+});
+
 test('เทนนิส: ปุ่มตี 3 ปุ่มกดด้วยนิ้วพร้อมจอยได้ ไม่ทับกัน และไม่บังป้ายคะแนน', async ({ browser }) => {
   const c = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await c.newPage(), errors = await prepare(page); await noDraw(page); await page.route('**/sport-play.js', async (q) => { await q.fulfill({ contentType: 'text/javascript', body: src('sport-play.js').replace('  frame(dt) {', '  frame(dt) { window.__g = this;') }); });
   await page.goto('/sports.html#tennis/play'); await page.locator('#gGo').tap(); await expect(page.locator('.tn .pl-btns .btn')).toHaveCount(3); await expect(page.locator('#hud')).toHaveAttribute('data-tip', 'serve'); await expect(page.locator('.pl-tip')).toBeHidden(); await expect(page.locator('.pl-pad')).not.toHaveAttribute('hidden');

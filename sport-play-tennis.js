@@ -4,9 +4,9 @@ import { rnd } from './sport-play.js';
 import { Rally } from './sport-play-rally.js';
 import { T, zone3d, whoOf, lerp, clamp } from './sport-3d.js';
 const SR = window.SportRules, W = 4.115, L = 11.885, BOX = 6.4, NET = .914, G = 9.8, R0 = .055;
-const RUN = 5.9, REACH = 1.15, DIVE = 2.5, TOP = 2.65, AHEAD = .55, HOLD = .18; // วิ่ง (ม./วิ), เอื้อมถึง, พุ่งถึง, ตีสูงสุด, จุดตีอยู่หน้าตัว (ม.), กดนานกว่านี้ = ค้าง (วิ)
-/* คู่แข่งตามระดับ: ความเร็ว โอกาสพลาด เล็งชิดเส้นแค่ไหน โอกาสหันหลอก เวลาก่อนออกตัว ความเร็วลูก เวลาลอยของลูกปิดเกมเมื่อเราตีลูกเบา พลาดเพิ่มต่อลูกในแรลลี่ยาว โอกาสตบลูกโด่ง */
-const AI = [{ v: 4.3, err: .09, wide: .55, fake: 0, rt: .42, k: .86, kill: .78, tire: .015, over: .1 }, { v: 5.5, err: .04, wide: .76, fake: .15, rt: .26, k: 1.08, kill: .6, tire: .014, over: .35 }, { v: 6.8, err: .015, wide: .9, fake: .3, rt: .14, k: 1.25, kill: .54, tire: .01, over: .75 }];
+const RUN = 5.9, REACH = 1.15, DIVE = 2.5, TOP = 2.65, AHEAD = .55, HOLD = .18, HELP = .45; // วิ่ง (ม./วิ), เอื้อมถึง, พุ่งถึง, ตีสูงสุด, จุดตีอยู่หน้าตัว (ม.), กดนานกว่านี้ = ค้าง (วิ), ระบบขยับตัวให้ได้ไม่เกินนี้ต่อลูก (ม.)
+/* คู่แข่งตามระดับ: ความเร็ว โอกาสพลาด เล็งชิดเส้นแค่ไหน โอกาสหันหลอก เวลาก่อนออกตัว ความเร็วลูก เวลาลอยของลูกปิดเกมเมื่อเราตีลูกเบา พลาดเพิ่มต่อลูกในแรลลี่ยาว โอกาสตบลูกโด่ง ตีแรงเมื่อสุ่มเกินค่านี้ (atk น้อย = บุกบ่อย) */
+const AI = [{ v: 3.9, err: .09, wide: .72, fake: 0, rt: .5, k: .86, kill: .78, tire: .015, over: .1, atk: .86 }, { v: 4.2, err: .04, wide: .8, fake: .15, rt: .44, k: 1.08, kill: .6, tire: .014, over: .35, atk: .83 }, { v: 4.6, err: .015, wide: .9, fake: .3, rt: .38, k: 1.25, kill: .54, tire: .016, over: .75, atk: .72 }];
 /* การเด้ง: [แนวตั้ง, แนวราบ] */
 const BOUNCE = { drop: [.55, .42], lob: [.72, .6], slice: [.56, .82] }, BASE = [.72, .74];
 const BTN = [{ id: 'T', th: 'ท็อปสปิน', en: 'Topspin', key: 'KeyJ', main: 1, pos: 'tn-t' }, { id: 'S', th: 'สไลซ์', en: 'Slice', key: 'KeyK', pos: 'tn-s' }, { id: 'O', th: 'ลูกโด่ง', en: 'Lob', key: 'KeyL', pos: 'tn-o' }];
@@ -15,7 +15,7 @@ const BTN = [{ id: 'T', th: 'ท็อปสปิน', en: 'Topspin', key: 'Key
 function aimRing() {
   const N = 64, p = new Float32Array(N * 18), g = new T.BufferGeometry(), M = (o) => new T.MeshBasicMaterial(Object.assign({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }, o)), a = new T.BufferAttribute(p, 3); g.setAttribute('position', a);
   const line = new T.Mesh(g, M({})), fill = new T.Mesh(new T.CircleGeometry(1, 48).rotateX(-Math.PI / 2), M({ opacity: .24 })), m = new T.Group(); line.frustumCulled = false; m.add(fill, line); m.visible = false;
-  m.set = (x, z, r, w, ok, color) => { m.position.set(x, .03, z); fill.scale.setScalar(r); line.material.color.set(color); fill.material.color.set(color); for (let i = 0, k = 0; i < N; i++) { const q = !ok && i % 4 > 1 ? r : r + w, c0 = Math.cos(i / N * 2 * Math.PI), s0 = Math.sin(i / N * 2 * Math.PI), c1 = Math.cos((i + 1) / N * 2 * Math.PI), s1 = Math.sin((i + 1) / N * 2 * Math.PI); for (const [c, s, d] of [[c0, s0, r], [c0, s0, q], [c1, s1, r], [c1, s1, r], [c0, s0, q], [c1, s1, q]]) { p[k++] = c * d; p[k++] = 0; p[k++] = s * d; } } a.needsUpdate = true; m.visible = true; };
+  m.set = (x, z, r, w, ok, color) => { m.position.set(x, .03, z); fill.scale.setScalar(r); line.material.color.set(color); fill.material.color.set(color); fill.material.opacity = ok ? .24 : .5; for (let i = 0, k = 0; i < N; i++) { const q = !ok && i % 8 > 4 ? r : r + w, c0 = Math.cos(i / N * 2 * Math.PI), s0 = Math.sin(i / N * 2 * Math.PI), c1 = Math.cos((i + 1) / N * 2 * Math.PI), s1 = Math.sin((i + 1) / N * 2 * Math.PI); for (const [c, s, d] of [[c0, s0, r], [c0, s0, q], [c1, s1, r], [c1, s1, r], [c0, s0, q], [c1, s1, q]]) { p[k++] = c * d; p[k++] = 0; p[k++] = s * d; } } a.needsUpdate = true; m.visible = true; };
   return m;
 }
 /** ตำแหน่งลูกที่เวลา t (คิดจากสูตร ไม่สะสม จึงเหมือนกันทุกอัตราเฟรม) */
@@ -66,14 +66,14 @@ export class Tennis extends Rally {
     const sv = this.ph === 'serve' && this.srv === this.me; if (!sv && !(this.coming() && this.shot)) { this.hoop.visible = false; return; } const r = this.spread(), on = this.held() && Math.hypot(q.x, q.y) > .2; let x, z;
     if (sv) { x = this.box * 2.05; z = -4.3; if (on) { x += q.x * 1.95; z += q.y * 1.9; } if (this.go) { x = this.aim.x; z = this.aim.z; } }
     else if (on) { x = q.x * (W - .15); z = -8 + q.y * (q.y < 0 ? 3.6 : 5.2); this.steered = 1; } else if (this.steered && !this.hold) { x = this.aim.x; z = this.aim.z; } else { x = this.sd * Math.min(W * .5, W - r - .1); z = -Math.min({ T: 8.8, S: 7.4, O: 9.8 }[this.shot], L - r - .1); }
-    const k = 1 - Math.exp(-dt * 13); this.aim.x += (x - this.aim.x) * k; this.aim.z += (z - this.aim.z) * k; const ok = this.safe(r); this.hoop.set(this.aim.x, this.aim.z, r, .09 + this.pow * .07, ok, ok ? (this.pow > .55 ? '#ffd21f' : '#ffffff') : '#ff8a7a');
+    const k = 1 - Math.exp(-dt * 13); this.aim.x += (x - this.aim.x) * k; this.aim.z += (z - this.aim.z) * k; const ok = this.safe(r); this.hoop.set(this.aim.x, this.aim.z, r, (ok ? .09 : .17) + this.pow * .07, ok, ok ? (this.pow > .55 ? '#ffd21f' : '#ffffff') : '#ff5a36');
   }
   land(r) { const u = Math.random() * 2 * Math.PI, q = Math.sqrt(Math.random()) * r; this.stat.shots++; this.sure = this.safe(r); if (this.sure) this.stat.safe++; return { x: this.aim.x + Math.cos(u) * q, z: this.aim.z + Math.sin(u) * q }; }
   /* ── ลูก ── */
   strike(by, to, D, kind, weak) {
     const me = by === this.me, a = kind === 'serve' ? this.top(by) : pos(this.sh, this.t); a[1] = clamp(a[1], .35, TOP); let vy; for (; D < 4; D += .02) { vy = (R0 - a[1] + .5 * G * D * D) / D; const u = a[2] / (a[2] - to.z); if (u <= 0 || u >= 1) break; if (a[1] + vy * u * D - .5 * G * u * u * D * D > NET + .17) break; }
     const [ev, eh] = BOUNCE[kind] || BASE, v = [(to.x - a[0]) / D, vy, (to.z - a[2]) / D], up = (G * D - vy) * ev, d2 = 2 * up / G, p2 = [to.x + v[0] * eh * d2, R0, to.z + v[2] * eh * d2], t0 = this.t;
-    const b = this.sh = { by, kind, weak, to, n: 0, sure: me && this.sure, segs: [{ p: a, v, t0 }, { p: [to.x, R0, to.z], v: [v[0] * eh, up, v[2] * eh], t0: t0 + D }, { p: p2, v: [v[0] * eh * .7, up * .6, v[2] * eh * .7], t0: t0 + D + d2 }, { p: [p2[0] + v[0] * eh * .7 * up * 1.2 / G, R0, p2[2] + v[2] * eh * .7 * up * 1.2 / G], v: [0, 0, 0], t0: t0 + D + d2 + up * 1.2 / G }] }; this.sure = false; b.path = []; for (let t = 0; t < D + d2; t += .02) b.path.push([t0 + t, ...pos(b, t0 + t), t < D ? 0 : 1]);
+    const b = this.sh = { by, kind, weak, to, n: 0, sure: me && this.sure, late: me ? this.pow * .2 : 0, segs: [{ p: a, v, t0 }, { p: [to.x, R0, to.z], v: [v[0] * eh, up, v[2] * eh], t0: t0 + D }, { p: p2, v: [v[0] * eh * .7, up * .6, v[2] * eh * .7], t0: t0 + D + d2 }, { p: [p2[0] + v[0] * eh * .7 * up * 1.2 / G, R0, p2[2] + v[2] * eh * .7 * up * 1.2 / G], v: [0, 0, 0], t0: t0 + D + d2 + up * 1.2 / G }] }; this.sure = false; b.path = []; for (let t = 0; t < D + d2; t += .02) b.path.push([t0 + t, ...pos(b, t0 + t), t < D ? 0 : 1]);
     b.in = kind === 'serve' ? SR.serveIn('tennis', this.side, me ? 1 : -1, to.x, to.z, this.c.r) : SR.inCourt('tennis', to.x, to.z, this.c.r) && to.z * (me ? 1 : -1) < 0;
     const h = by.toolHead(new T.Vector3()).sub(new T.Vector3(...a)); b.off = h.length() < 1.1 ? h : null; this.ph = 'play'; this.hits = kind === 'serve' ? 1 : this.hits + 1; if (this.zn) { this.zn.removeFromParent(); this.zn = null; }
     const hot = kind === 'smash' || kind === 'heavy'; b.hot = hot; this.o.sound(hot ? 'smash' : 'hit'); if (hot && !this.o.reduce) this.stage.shake = Math.max(this.stage.shake, .07); this.tail.forEach((m) => { m.material.color.set(hot ? '#ffb020' : '#ffffff'); m.visible = false; });
@@ -82,19 +82,19 @@ export class Tennis extends Rally {
   /** จุดยืนที่ไม้ตรงลูก (โฟร์แฮนด์ แบ็คแฮนด์ เหนือหัว) */
   stand(a, x, y) { const k = a === this.me ? 1 : -1, d = (x - a.x) * k; return x - k * (y > 1.75 ? .37 : d > -.1 ? .88 : -.5); }
   move1(a, p) { return p[1] > 1.75 ? 'over' : (p[0] - a.x) * (a === this.me ? 1 : -1) > -.1 ? 'fore' : 'back'; }
-  /** คู่แข่งหาจุดรับที่ไปทัน แล้วออกตัวหลังเวลาตอบสนอง */
+  /** คู่แข่งหาจุดรับที่ไปทัน แล้วออกตัวหลังเวลาตอบสนอง (ลูกที่เราเพิ่มแรงทำให้ออกตัวช้าลง = late) */
   plan(b) {
-    const o = this.ai, v = this.v; o.tg = null; if (b.by === o) { this.after(.45, () => { if (this.sh === b) o.tg = { x: o.x * .25, z: -L - .2, v: 3.6 }; }); return; }
-    b.leave = !b.in && Math.random() < .85; if (b.leave) return; const ov = b.kind === 'lob' && Math.random() < v.over; let best = null, last = null; for (const p of b.path) { if (p[4]) last = p; if (p[2] > 2.5 || p[2] < .3 || p[3] > -.8 || (b.kind === 'serve' && !p[4])) continue; const need = Math.max(0, Math.hypot(p[1] - o.x, p[3] - o.z) - REACH * .8) / v.v + v.rt; if (p[0] - this.t < need) continue; const q = (p[4] ? 0 : 1.2) + Math.abs(p[2] - 1.05) + (p[3] > -9 && p[4] ? .15 : 0) - (ov && !p[4] && p[2] > 2.1 ? 3 : 0); if (!best || q < best.q) best = { q, p }; }
-    const p = best ? best.p : last; if (!p) return; b.pt = p[0]; this.after(v.rt + (b.kind === 'heavy' ? .1 : 0), () => { if (this.sh === b) o.tg = { x: this.stand(o, p[1], p[2]), z: p[3] - AHEAD, v: v.v }; });
+    const o = this.ai, v = this.v, rt = v.rt + b.late; o.tg = null; if (b.by === o) { this.after(.45, () => { if (this.sh === b) o.tg = { x: o.x * .4, z: -L - .2, v: 3.2 }; }); return; }
+    b.leave = !b.in && Math.random() < .85; if (b.leave) return; const ov = b.kind === 'lob' && Math.random() < v.over; let best = null, last = null; for (const p of b.path) { if (p[4]) last = p; if (p[2] > 2.5 || p[2] < .3 || p[3] > -.8 || (b.kind === 'serve' && !p[4])) continue; const need = Math.max(0, Math.hypot(p[1] - o.x, p[3] - o.z) - REACH * .8) / v.v + rt; if (p[0] - this.t < need) continue; const q = (p[4] ? 0 : 1.2) + Math.abs(p[2] - 1.05) + (p[3] > -9 && p[4] ? .15 : 0) - (ov && !p[4] && p[2] > 2.1 ? 3 : 0); if (!best || q < best.q) best = { q, p }; }
+    const p = best ? best.p : last; if (!p) return; b.pt = p[0]; this.after(rt, () => { if (this.sh === b) o.tg = { x: this.stand(o, p[1], p[2]), z: p[3] - AHEAD, v: v.v }; });
   }
   choose(b) {
     const v = this.v, m = this.me, far = m.z < 7, away = -(Math.sign(m.x) || (Math.random() < .5 ? 1 : -1)), sd = Math.random() < .68 ? away : -away, u = Math.random(); let k = 'drive', z = rnd(8, 10.9), x = sd * rnd(.35, v.wide) * W * 1.05, D = 1.18 / v.k;
-    if (far) { if (u < .45) { k = 'lob'; D = 2.1; z = rnd(8.8, 10.8); x = rnd(-2.4, 2.4); } else { x = sd * rnd(.6, .9) * W; D = 1 / v.k; } } else if (u < .13) { k = 'drop'; z = rnd(2.2, 3.6); D = 1.15; } else if (b.weak) { k = 'heavy'; x = away * rnd(.82, .96) * W; z = rnd(5, 7.6); D = v.kill; } else if (u > .86 - .02 * this.long()) { k = 'heavy'; D = .92 / v.k; }
-    return { k, x, z, D: k === 'lob' || k === 'drop' ? D : D * (1 - .016 * this.long()), tell: Math.random() < v.fake ? -Math.sign(x) : Math.sign(x) };
+    if (far) { if (u < .45) { k = 'lob'; D = 2.1; z = rnd(8.8, 10.8); x = rnd(-2.4, 2.4); } else { x = sd * rnd(.6, .9) * W; D = 1 / v.k; } } else if (u < .13) { k = 'drop'; z = rnd(2.2, 3.6); D = 1.15; } else if (b.weak) { k = 'heavy'; x = away * rnd(.82, .96) * W; z = rnd(5, 7.6); D = v.kill; } else if (u > v.atk - .02 * this.long()) { k = 'heavy'; D = .92 / v.k; }
+    return { k, x, z, D: k === 'lob' || k === 'drop' ? D : D * (1 - .024 * this.long()), tell: Math.random() < v.fake ? -Math.sign(x) : Math.sign(x) };
   }
-  /** แรลลี่ยาวเกิน 8 ลูก: คู่แข่งตีแรงขึ้นและพลาดมากขึ้น แต้มจึงไม่ยืด */
-  long() { return Math.min(15, Math.max(0, this.hits - 8)); }
+  /** แรลลี่ยาวเกิน 5 ลูก: คู่แข่งตีแรงขึ้นและพลาดมากขึ้น แต้มจึงไม่ยืด */
+  long() { return Math.min(12, Math.max(0, this.hits - 5)); }
   aiTurn() {
     const b = this.sh, o = this.ai; if (!b || b.by === o || this.ph !== 'play' || b.leave || !b.pt) return; const d = b.pt - this.t, c = b.pl || (b.pl = this.choose(b)), p = pos(b, b.pt), at = Math.hypot(p[0] - o.x, p[2] - o.z);
     if (d < .5) o.yaw = c.tell * 24; if (d < .13 && !b.sw && at < REACH * 1.6) { b.sw = 1; this.hitIn(o, this.move1(o, p), Math.max(.03, d)); } if (d > .005) return; b.pt = 0; this.after(.3, () => { o.yaw = 0; }); if (at > REACH * 1.35 || p[1] > TOP) return;
@@ -124,10 +124,10 @@ export class Tennis extends Rally {
   /* ── เดินเกม ── */
   drive(a, x, z, v, dt) { const k = 1 - Math.exp(-dt * 11); a.vx += (x * v - a.vx) * k; a.vz += (z * v - a.vz) * k; }
   runMe(dt, q) {
-    const m = this.me, b = this.coming() ? this.sh : null; if (m.goal) return; let { x, y } = q; if (this.ph !== 'play') { x = this.ph === 'serve' && this.srv === this.ai ? x * .5 : 0; y = 0; } const h = Math.hypot(x, y); if (h > 1) { x /= h; y /= h; }
-    if (b && this.held()) { x = y = 0; const g = this.meet(b); if (g) { const dx = g.x - m.x, dz = g.z - m.z, d = Math.hypot(dx, dz); if (d > .06) { const k = Math.min(1, d * 2.5) * .92 / d; x = dx * k; y = dz * k; } } }
+    const m = this.me, b = this.coming() ? this.sh : null; let help = 0; if (m.goal) return; let { x, y } = q; if (this.ph !== 'play') { x = this.ph === 'serve' && this.srv === this.ai ? x * .5 : 0; y = 0; } const h = Math.hypot(x, y); if (h > 1) { x /= h; y /= h; }
+    if (b && this.held()) { x = y = 0; const g = b.help >= HELP ? null : this.meet(b); if (g) { const dx = g.x - m.x, dz = Math.abs(dx) > .15 ? 0 : g.z - m.z, d = Math.hypot(dx, dz); /* ด้านข้างก่อน ไม่งั้นระยะช่วยหมดไปกับการเดินหน้าหลัง */ if (d > .06) { const k = Math.min(1, d * 2.5) * .92 / d; x = dx * k; y = dz * k; help = k * d * RUN; } } }
     if (m.dive > this.t) { x = m.dx * (m.dive - this.t > .5 ? 1.25 : 0); y = 0; m.air = 0; } this.drive(m, x, y, RUN, dt); m.fast = (m.fast || 0) + (clamp(Math.hypot(m.vx, m.vz) / RUN, 0, 1) - (m.fast || 0)) * (1 - Math.exp(-dt * 7));
-    const c = b && !(m.dive > this.t) && b.hit1; if (c && c[0] >= this.t) { const t = c[0] - this.t, g = this.stand(m, c[1], c[2]) - m.x, idle = !h || this.held(); if (t < (idle ? .75 : .32) && Math.abs(g) < (idle ? 2.4 : 1.4)) { const w = g / Math.max(t, .08), mx = Math.max(idle ? 3.2 : 2.6, w * m.vx > 0 ? Math.abs(m.vx) : 0); m.vx = lerp(m.vx, clamp(w, -mx, mx), idle ? 1 : .5); } } // ขยับให้ไม้ตรงลูกเองช่วงสุดท้าย (ไม่เบรกคนที่กำลังวิ่งไปหาลูก)
+    const c = b && !(m.dive > this.t) && b.hit1; if (c && c[0] >= this.t) { const t = c[0] - this.t, g = this.stand(m, c[1], c[2]) - m.x, idle = !h || this.held(); if (t < (idle ? .75 : .32) && (idle ? !(b.help >= HELP) : Math.abs(g) < 1.4)) { const w = g / Math.max(t, .08), mx = Math.max(idle ? 3.2 : 2.6, w * m.vx > 0 ? Math.abs(m.vx) : 0); m.vx = lerp(m.vx, clamp(w, -mx, mx), idle ? 1 : .5); if (idle) help = Math.max(help, Math.abs(m.vx)); } } if (b) b.help = (b.help || 0) + help * dt; // ขยับให้ไม้ตรงลูกเองช่วงสุดท้าย (ไม่เบรกคนที่กำลังวิ่งไปหาลูก)
     if ((m.x > 7 && m.vx > 0) || (m.x < -7 && m.vx < 0)) m.vx = 0; if ((m.z > L + 3 && m.vz > 0) || (m.z < .9 && m.vz < 0)) m.vz = 0;
   }
   runAi(dt) { const o = this.ai, g = o.tg; if (o.goal) return; let x = 0, z = 0; if (g && this.ph === 'play') { const dx = g.x - o.x, dz = g.z - o.z, d = Math.hypot(dx, dz); if (d > .06) { const k = Math.min(1, d * 2.5) / d; x = dx * k; z = dz * k; } } this.drive(o, x, z, g ? g.v : 3.6, dt); }
