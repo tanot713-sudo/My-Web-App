@@ -224,8 +224,8 @@
     // ----- HUD update (เรียกทุกเฟรม ถูกเมื่อเปลี่ยน) -----
     function updateHud(d) {
       if (d.status) { const sig = JSON.stringify(d.status); if (sig !== stSig) { stSig = sig; stEl.innerHTML = d.status.map((x) => '<span class="rpg-chip">' + x.i + ' ' + x.s + 's</span>').join(''); } }
-      // d: {flaskLife, flaskMana, es, esMax, dodgeFrac}
-      const p = (kind, ch) => { const f = fl[kind], mx = P.FLASK_DEFS[kind].max, y = 66 - Math.min(1, ch / mx) * 60; f.liq.style.y = y + "px"; f.wave.style.y = y + "px"; const n = Math.floor(ch / P.FLASK_DEFS[kind].cost); f.num.textContent = n; f.f.classList.toggle("low", n < 1); f.f.classList.toggle("ready", n >= 1); };
+      // d: {flaskLife, flaskMana, es, esMax, dodgeFrac, wait: {life, mana} = คูลดาวน์ยาที่เหลือ (ms)}
+      const p = (kind, ch) => { const left = d.wait ? Math.ceil(d.wait[kind] / 1000) : 0; const f = fl[kind], mx = P.FLASK_DEFS[kind].max, y = 66 - Math.min(1, ch / mx) * 60; f.liq.style.y = y + "px"; f.wave.style.y = y + "px"; const n = Math.floor(ch / P.FLASK_DEFS[kind].cost); f.num.textContent = left ? left + "s" : n; f.f.classList.toggle("low", n < 1 || left > 0); f.f.classList.toggle("ready", n >= 1 && !left); };
       p("life", d.flaskLife); p("mana", d.flaskMana);
       const showEs = d.esMax > 0; esCap.style.display = esBar.style.display = showEs ? "" : "none";
       if (showEs) { esFill.style.width = Math.round((d.es / d.esMax) * 100) + "%"; esCap.lastChild.textContent = Math.round(d.es) + "/" + d.esMax; }

@@ -690,15 +690,14 @@
   flushSave();
 
   // ================= บอสท้ายปราสาท (เลือดอยู่ในหน่วยความจำ ฟื้นตามเวลา) =================
-  const bossDefault = { hp: 900, maxHp: 900, alive: true, respawnAt: 0 };
+  const TYRANT = P.BALANCE.tyrant, bossDefault = { hp: TYRANT.hp, maxHp: TYRANT.hp, alive: true, respawnAt: 0 };
   let bossState = { ...bossDefault };
   function saveBoss(patch) { bossState = { ...bossState, ...patch }; renderBossBar(); }
   setInterval(() => {
-    if (!bossState.alive && bossState.respawnAt && Date.now() > bossState.respawnAt) saveBoss({ hp: bossDefault.maxHp, maxHp: bossDefault.maxHp, alive: true, respawnAt: 0 });
+    if (!bossState.alive && bossState.respawnAt && Date.now() > bossState.respawnAt) { bossTurn = 0; saveBoss({ hp: bossDefault.maxHp, maxHp: bossDefault.maxHp, alive: true, respawnAt: 0 }); }
   }, 1000);
 
 
-  // XP ต่อเลเวล: เร็วช่วงต้น (เหมือนเดิม) แล้วค่อยๆ เป็นเส้นโค้งเรียบแทนการคูณ 1.35 ซ้ำๆ ที่ชันเกินไปหลังเลเวล 20
   function xpForLevel(L) { return P.xpForLevel(L); } // สูตรอยู่ใน rpg-core.js (มีเทสต์)
   function gainReward(xp, gold, extraMsg) {
     xp = Math.round(xp * (1 + xpBonus()));
@@ -1880,7 +1879,9 @@
       m.patrolOX = m.homeX; m.patrolOY = m.homeY; m.patrolTX = m.homeX; m.patrolTY = m.homeY;
     } else {
       if (m.sid != null) { m.rc = (m.rc || 0) + 1; rnd = seededRng(m.sid * 7919 + m.rc * 104729 + 99); }
-      const fresh = spawnMonster(m.far); rnd = Math.random;
+      if (m.tier0 == null) m.tier0 = m.tier; // เกิดใหม่ในขั้นเดิม ไม่งั้นมอนง่ายหมดโลกเมื่อเลเวลขึ้นช้า
+      let fresh = spawnMonster(m.far); for (let i = 0; i < 60 && fresh.tier !== m.tier0; i++) fresh = spawnMonster(m.far);
+      rnd = Math.random;
       m.x = fresh.x; m.y = fresh.y; m.homeX = fresh.x; m.homeY = fresh.y; m.hp = fresh.maxHp; m.maxHp = fresh.maxHp; m.tier = fresh.tier;
       m.kind = fresh.kind; m.variant = fresh.variant; m.mapDmg = fresh.mapDmg; m.alive = true;
       m.patrolOX = fresh.x; m.patrolOY = fresh.y; m.patrolTX = fresh.x; m.patrolTY = fresh.y;
@@ -2300,21 +2301,30 @@
     }
   }
   // บอสห้องบัลลังก์: ตีพื้นที่เป็นวง เตือนก่อน 0.9 วินาที ต้องวิ่งหนี
-  let bossNextAtk = 0;
+  let bossNextAtk = 0, bossTurn = 0;
   function updateBossAttack(nowMs) {
     if (currentArea.id !== "d3" || !bossState.alive || controlsLocked()) return;
     if (Math.hypot(myX - BOSS_POS.x, myY - BOSS_POS.y) > 6.5 || nowMs < bossNextAtk) return;
-    bossNextAtk = nowMs + 4200;
-    const tx = myX, ty = myY, tp = toIso(tx, ty);
-    const R = 1.7 / 0.9, bp = toIso(BOSS_POS.x, BOSS_POS.y), who = () => ({ ...bp, d: isoDepth(BOSS_POS.x, BOSS_POS.y), dir: 2, sx: 1, sy: 1 });
-    const warn = fx.warn(tp.x, tp.y, R, 900), art = fx.boss("d3", "slam", who, { ...tp, d: isoDepth(tx, ty), soil: groundDust(tx, ty).soil }, R, 900); if (art) sfx.skill(art.id);
-    callMove(C.bossMove.big.d3.name, { get alive() { return bossState.alive; } });
-    scene.time.delayedCall(900, () => {
-      if (warn) warn.stop(); if (art) { if (bossState.alive) { art.strike(); sfx.skill(art.id + "_hit"); } else art.stop(); } shakeCam(200, 0.008);
-      if (controlsLocked() || Date.now() < invulnUntil || !bossState.alive) return;
-      if (Math.hypot(myX - tx, myY - ty) < 1.7) hurtPlayer(Math.round(22 + myChar.level * 1.2), BOSS_POS.x, BOSS_POS.y);
+    const phase = P.bossPhase(bossState.hp, bossState.maxHp), id = P.tyrantMove(++bossTurn, phase), mv = TYRANT.moves[id];
+    bossNextAtk = nowMs + TYRANT.every[phase - 1];
+    callMove(id === "sweep" ? C.bossMove.shared.sweep : C.bossMove.big.d3.name, { get alive() { return bossState.alive; } });
+    for (let i = 0; i < (mv.n || 1); i++) if (i) scene.time.delayedCall(i * mv.gap, () => tyrantStrike(id, mv)); else tyrantStrike(id, mv);
+  }
+  // วงหนึ่งวงของ Shadow Tyrant: sweep รอบตัวบอส ท่าอื่นใต้เท้าผู้เล่นตอนเริ่มง้าง · บอสตายหรือออกจากห้องแล้วไม่โดน
+  function tyrantStrike(id, mv) {
+    const live = () => bossState.alive && !playerDead && currentArea.id === "d3";
+    if (!live()) return;
+    const at = id === "sweep" ? BOSS_POS : { x: myX, y: myY }, tx = at.x, ty = at.y, tp = toIso(tx, ty);
+    const R = mv.r / 0.9, bp = toIso(BOSS_POS.x, BOSS_POS.y), who = () => ({ ...bp, d: isoDepth(BOSS_POS.x, BOSS_POS.y), dir: 2, sx: 1, sy: 1 });
+    const warn = fx.warn(tp.x, tp.y, R, mv.wind), art = fx.boss("d3", id === "sweep" ? "sweep" : "slam", who, { ...tp, d: isoDepth(tx, ty), soil: groundDust(tx, ty).soil }, R, mv.wind); if (art) sfx.skill(art.id);
+    scene.time.delayedCall(mv.wind, () => {
+      const on = live(); if (warn) warn.stop(); if (art) { if (on) { art.strike(); sfx.skill(art.id + "_hit"); } else art.stop(); }
+      if (!on) return; shakeCam(200, 0.008);
+      if (controlsLocked() || Date.now() < invulnUntil) return;
+      if (Math.hypot(myX - tx, myY - ty) < mv.r) hurtPlayer(P.tyrantDamage(myChar.level, id), BOSS_POS.x, BOSS_POS.y);
     });
   }
+  if (window.__rpgDebug) Object.assign(window.__rpgDebug, { respawn: (m) => respawnMonster(m), potionLeft: () => potionLeft(Date.now()), boss: () => bossState, bossPos: () => BOSS_POS });
   function hurtPlayer(dmg, fromGx, fromGy) {
     if (!applyPlayerDamage(dmg, "venom", myChar.level + 4, fromGx, fromGy)) return;
     flashPlayerHurt(); shakeCam(130, 0.008); sfx.hit(); lastCombatAt = Date.now();
@@ -4136,7 +4146,7 @@
         sfx.bossDown();
         saveChar({ questBossKills: (myChar.questBossKills || 0) + 1 });
         addMaterials({ core: 2, soul: 4 }); toast("👑 " + C.ui.bossWin.replace("{name}", C.boss.d3));
-        gainReward(40, 30, RT("m.bossAssist"));
+        gainReward(TYRANT.xp, TYRANT.gold, RT("m.bossAssist"));
         if (Math.random() < 0.25) addGround(BOSS_POS.x, BOSS_POS.y + 1, "d3", { item: P.makeNamed(Math.random() < 0.5 ? "legend_blade" : "plate", myChar.level) }, 0);
       } else {
         saveBoss({ hp: newHp });
@@ -4557,13 +4567,21 @@
       }
     }
   }
+  // คูลดาวน์ยา: ขวดกับยาเม็ดใช้ร่วมกัน เลือดกับมานาแยกกัน เริ่มนับเฉพาะตอนฟื้นได้จริง
+  const potionReadyAt = { life: 0, mana: 0 };
+  function potionLeft(nowMs) { return { life: Math.max(0, potionReadyAt.life - nowMs), mana: Math.max(0, potionReadyAt.mana - nowMs) }; }
+  function potionWaiting(kind) {
+    const left = potionLeft(Date.now())[kind]; if (!left) return false;
+    toast(RT("m.potionWait", { s: Math.ceil(left / 1000) }), true); sfx.deny(); return true;
+  }
+  function potionStart(kind) { trialPotion(); potionReadyAt[kind] = Date.now() + P.BALANCE.potion.cd; }
   function usePotion() {
-    if (controlsLocked()) return;
+    if (controlsLocked() || potionWaiting("life")) return;
     const fq = myChar.gear.flasks;
     if (fq.life.ch >= P.FLASK_DEFS.life.cost) {
       const capF = effMaxHp();
       if (myChar.hp >= capF) { toast(RT("m.hpFull"), true); sfx.deny(); return; }
-      trialPotion(); P.flaskUse(fq, "life");
+      potionStart("life"); P.flaskUse(fq, "life");
       const healF = Math.max(30, Math.round(capF * P.FLASK_DEFS.life.heal));
       saveChar({ hp: Math.min(capF, myChar.hp + healF), gear: myChar.gear }); sfx.potion(); toast(RT("m.flaskLife", { healF }));
       return;
@@ -4571,7 +4589,7 @@
     if (myChar.potions <= 0) { toast(RT("m.noPotion"), true); sfx.deny(); return; }
     const cap = effMaxHp();
     if (myChar.hp >= cap) { toast(RT("m.hpFull"), true); sfx.deny(); return; }
-    trialPotion();
+    potionStart("life");
     const heal = Math.max(30, Math.round(cap * 0.35));
     saveChar({ hp: Math.min(cap, myChar.hp + heal), potions: myChar.potions - 1 });
     sfx.potion();
@@ -4579,12 +4597,12 @@
   }
 
   function useManaPotion() {
-    if (controlsLocked()) return;
+    if (controlsLocked() || potionWaiting("mana")) return;
     const fqm = myChar.gear.flasks;
     if (fqm.mana.ch >= P.FLASK_DEFS.mana.cost) {
       const capM = effMaxMp();
       if (myChar.mp >= capM) { toast(RT("m.resFull", { p1: manaCfg().name }), true); sfx.deny(); return; }
-      trialPotion(); P.flaskUse(fqm, "mana");
+      potionStart("mana"); P.flaskUse(fqm, "mana");
       const gainF = Math.max(25, Math.round(capM * P.FLASK_DEFS.mana.heal));
       saveChar({ mp: Math.min(capM, myChar.mp + gainF), gear: myChar.gear }); sfx.potion(); toast(RT("m.flaskMana", { gainF }));
       return;
@@ -4592,7 +4610,7 @@
     if ((myChar.mpotions || 0) <= 0) { toast(RT("m.noManaPotion"), true); sfx.deny(); return; }
     const cap = effMaxMp();
     if (myChar.mp >= cap) { toast(RT("m.resFull", { p1: manaCfg().name }), true); sfx.deny(); return; }
-    trialPotion();
+    potionStart("mana");
     const gain = Math.max(25, Math.round(cap * 0.4));
     saveChar({ mp: Math.min(cap, myChar.mp + gain), mpotions: myChar.mpotions - 1 });
     sfx.potion();
@@ -4755,7 +4773,7 @@
   function shiftClocks(d) {
     rollUntil += d; rollReadyAt += d; invulnUntil += d; attackReadyAt += d; callUntil += d; bossNextAtk += d; nextBurn += d;
     lastHurtAt += d; lastEsTick += d; lastRegen += d; lastCombatAt += d; atkBuff.until += d;
-    shiftKeys(skillCdMap, Object.keys(skillCdMap), d); shiftKeys(myBody, ["hitAt", "attackUntil"], d); shiftKeys(bossState, ["respawnAt"], d); shiftAil(pAil, d);
+    shiftKeys(skillCdMap, Object.keys(skillCdMap), d); shiftKeys(myBody, ["hitAt", "attackUntil"], d); shiftKeys(bossState, ["respawnAt"], d); shiftKeys(potionReadyAt, ["life", "mana"], d); shiftAil(pAil, d);
     for (const g of groundLoot) shiftKeys(g, ["born", "nextTry"], d);
     for (const n of nests) shiftKeys(n, ["backAt", "nextBorn", "hitAt"], d);
     for (const m of monsters) { shiftKeys(m, MON_CLOCKS, d); shiftAil(m.ail, d); shiftKeys(m.frz, ["at"], d); }
@@ -4833,7 +4851,7 @@
       if (gearUi && now - lastGearHud > 100) {
         lastGearHud = now; const fq = myChar.gear.flasks;
         if (mapsUi) mapsUi.setStatus(mapStatusText());
-        gearUi.updateHud({ flaskLife: fq.life.ch, flaskMana: fq.mana.ch, es: esNow, esMax: gearStats.es, dodgeFrac: Math.max(0, Math.min(1, 1 - (rollReadyAt - now) / ROLL_CD)), status: playerStatusList(now) });
+        gearUi.updateHud({ flaskLife: fq.life.ch, flaskMana: fq.mana.ch, es: esNow, esMax: gearStats.es, dodgeFrac: Math.max(0, Math.min(1, 1 - (rollReadyAt - now) / ROLL_CD)), status: playerStatusList(now), wait: potionLeft(now) });
       }
     }
     if (moved && now - lastPosSave > 4000 && currentArea.id === "world") { lastPosSave = now; saveChar({ x: myX, y: myY }); }
@@ -5666,6 +5684,7 @@
       drawSlotCooldown(slot, remain, lv > 0 ? skillCd(def, lv) : 0);
     }
     const at = hotbarSlots.attack; drawSlotCooldown(at, Math.max(0, attackReadyAt - nowMs), 460); at.cdText.setText("");
+    const wait = potionLeft(nowMs); drawSlotCooldown(hotbarSlots.potion, wait.life, P.BALANCE.potion.cd); drawSlotCooldown(hotbarSlots.mpotion, wait.mana, P.BALANCE.potion.cd);
     const mpt = hotbarSlots.mpotion; mpt.numT.setText(`${myChar.mpotions || 0}`).setColor((myChar.mpotions || 0) > 0 ? "#ffffff" : "#fca5a5"); mpt.icon.setAlpha((myChar.mpotions || 0) > 0 ? 1 : 0.4);
     const pt = hotbarSlots.potion; pt.numT.setText(`${myChar.potions}`).setColor(myChar.potions > 0 ? "#ffffff" : "#fca5a5"); pt.icon.setAlpha(myChar.potions > 0 ? 1 : 0.4);
     const showBoss = currentArea.id === "d3" && Math.hypot(myX - BOSS_POS.x, myY - BOSS_POS.y) < 14;
@@ -5773,12 +5792,13 @@
 
   function openShopUI() {
     const { px, py, panelW, panelH } = openPanelBase(RT("m.shop.title"), 495);
+    const hpPrice = P.potionPrice("life", myChar.level), mpPrice = P.potionPrice("mana", myChar.level);
     let y = py - panelH / 2 + 46;
     shopSectionLabel(px, panelW, y, RT("m.shop.potions")); y += 18;
     const potionLabel = scene.add.text(px - panelW / 2 + 16, y, RT("m.shop.hpPotion"), { fontSize: "11px", color: "#f1e2bd" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
-    const buyBtn = makeTextButton(scene, "10💰", () => {
-      if (myChar.gold < 10) { toast(RT("m.shop.noGold"), true); sfx.deny(); return; }
-      saveChar({ gold: myChar.gold - 10, potions: myChar.potions + 1 });
+    const buyBtn = makeTextButton(scene, `${hpPrice}💰`, () => {
+      if (myChar.gold < hpPrice) { toast(RT("m.shop.noGold"), true); sfx.deny(); return; }
+      saveChar({ gold: myChar.gold - hpPrice, potions: myChar.potions + 1 });
       sfx.buy();
       toast(RT("m.shop.hpBought"));
       openShopUI();
@@ -5787,9 +5807,9 @@
     uiPanelContentObjs.push(potionLabel, buyBtn.bg, buyBtn.text, buyBtn.hit);
     y += 30;
     const mLabel = scene.add.text(px - panelW / 2 + 16, y, RT("m.shop.mpPotion"), { fontSize: "11px", color: "#f1e2bd" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
-    const mBuy = makeTextButton(scene, "12💰", () => {
-      if (myChar.gold < 12) { toast(RT("m.shop.noGold"), true); sfx.deny(); return; }
-      saveChar({ gold: myChar.gold - 12, mpotions: (myChar.mpotions || 0) + 1 });
+    const mBuy = makeTextButton(scene, `${mpPrice}💰`, () => {
+      if (myChar.gold < mpPrice) { toast(RT("m.shop.noGold"), true); sfx.deny(); return; }
+      saveChar({ gold: myChar.gold - mpPrice, mpotions: (myChar.mpotions || 0) + 1 });
       sfx.buy(); toast(RT("m.shop.mpBought")); openShopUI();
     }, { primary: true });
     drawButton(mBuy, px + panelW / 2 - 46, y, 78, 24);
