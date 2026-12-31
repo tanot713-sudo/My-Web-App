@@ -2,6 +2,7 @@
 
 blender --background toon-out/<athlete>.blend --python tools/sports/toon/toon_face.py -- toon-out/face_edit.blend
 
+A second path after the output copies the slider values from that file.
 Run on a file that already has sliders, it only adds the missing ones and keeps every value.
 """
 
@@ -106,7 +107,7 @@ def head_vertices(body):
     return np.array([sum(g.weight for g in v.groups if g.group in names) for v in body.data.vertices])
 
 
-def main(out):
+def main(out, values=None):
     body = bpy.data.objects["Athlete"]
     keys = body.data.shape_keys
     base = np.array([v.co for v in body.data.vertices])
@@ -123,6 +124,15 @@ def main(out):
         key.slider_min, key.slider_max, key.value = (-0.5 if "socket" in name else -1), 1, 0  # tighter lets the eye poke through
         print("SLIDER", name, round(float(np.abs(moved - base).max()) * 1000, 1), "mm")
 
+    if values:  # carry over what was set in an earlier file
+        with bpy.data.libraries.load(str(Path(values).resolve())) as (_, new):
+            new.objects = ["Athlete"]
+        for old in new.objects[0].data.shape_keys.key_blocks[1:]:
+            key = keys.key_blocks.get(old.name)
+            if key and old.name in SLIDERS:
+                key.slider_min, key.slider_max = old.slider_min, old.slider_max
+                key.value = old.value
+        bpy.data.objects.remove(new.objects[0])
     if started:
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(out).resolve()))
         return
@@ -156,4 +166,4 @@ def main(out):
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(out).resolve()))
 
 
-main(sys.argv[sys.argv.index("--") + 1])
+main(*sys.argv[sys.argv.index("--") + 1 :])

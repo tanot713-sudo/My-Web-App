@@ -183,15 +183,35 @@ def laugh_sdf(p, depth=0.013):
     return head_sdf(p) + depth * smooth(0, 0.010, mouth_inside(p[:, 0], p[:, 2])) * (p[:, 1] < -0.06)
 
 
-def eye_holes(pts):
-    """Sink the few head points right behind the eyeballs; the lid rim covers the edge."""
-    for sg in (1, -1):
-        m = V(sg, 1, 1)
-        d = pts - EYE * m
-        ahead = d @ (EYE_FWD * m)
-        off = np.linalg.norm(d - np.outer(ahead, EYE_FWD * m), axis=1)
-        pts[(ahead > 0) & (off < 0.043)] -= EYE_FWD * m * 0.035
-    return pts
+EYE_CUT = 0.0560  # radius of the hole in the face that the eyelid skin is sewn into
+
+
+def around_eye(pts):
+    """Distance from the eye axis and angle round it (0 = outer corner)."""
+    d = pts - EYE
+    up = np.cross(EYE_AXIS, -EYE_FWD)
+    return np.where(d @ EYE_FWD > 0, np.hypot(d @ EYE_AXIS, d @ up), 9), np.arctan2(d @ up, d @ EYE_AXIS)
+
+
+def eye_loop(pts, quads):
+    """Cut the eye opening: the quads that stay, and the edge of the hole moved to a clean circle."""
+    off, _ = around_eye(pts)
+    inside = off < EYE_CUT - 0.006
+    cut = [q for q in quads if any(inside[i] for i in q)]
+    edges = {e for q in cut for e in zip(q, q[1:] + q[:1])}
+    after = dict(e for e in edges if e[::-1] not in edges)
+    loop = [next(iter(after))]
+    while after[loop[-1]] != loop[0]:
+        loop.append(after[loop[-1]])
+    for i in loop:
+        if pts[i][0] > 1e-6:
+            d = pts[i] - EYE
+            side = d - (d @ EYE_FWD) * EYE_FWD
+            o = EYE + side * EYE_CUT / off[i]
+            o[0] = max(o[0], 0.002)
+            pts[i] = ray(head_sdf, o[None], EYE_FWD[None], -0.1, 0.12)[0]
+    gone = {tuple(q) for q in cut}
+    return [q for q in quads if tuple(q) not in gone], loop
 
 
 def open_mouth(shut):
@@ -776,7 +796,8 @@ def build_head(M, neck_top):
     front = np.where(el > -edge, el + ahead * (np.interp(el, steps, rows) - el), el + under)
     el = np.where(el > edge, el + ahead * (rows[-1] - edge), front)
     dirs = np.stack([dirs[:, 0] / flat * np.cos(el), dirs[:, 1] / flat * np.cos(el), np.sin(el)], axis=1)
-    shut = eye_holes(ray(head_sdf, HEAD_C, dirs))
+    shut = ray(head_sdf, HEAD_C, dirs)
+    cells, loop = eye_loop(shut, [[index[k] for k in q] for q in quads])
     pts = open_mouth(shut)
     rim = [(x, -3) for x in range(4)] + [(3, y) for y in range(-2, 4)] + [(x, 3) for x in (2, 1, 0)]
     rim_ids = {index[(x, y, -n // 2)]: neck_top[i] for i, (x, y) in enumerate(rim)}
@@ -800,11 +821,11 @@ def build_head(M, neck_top):
     for i in np.flatnonzero(np.linalg.norm(pts - shut, axis=1) > 1e-4):
         if i not in rim_ids and i not in low:
             key[ids[i]] = shut[i]
-    for q in quads:
-        four = [index[k] for k in q]
+    for four in cells:
         if all(pts[i][2] > 1.612 or (pts[i][1] > 0.09 and pts[i][2] > 1.45) for i in four):  # hidden under band and hair
             continue
         M.face([ids[i] for i in four], "skin")
+    M.eye_loop = [ids[i] for i in loop]
     return f0
 
 
@@ -892,13 +913,36 @@ def build_eye(M):
     radial = np.outer(c, x_ax) + np.outer(s, up)
     for lift in (0.0010, 0.0045):
         ids.append(M.add(EYE + (np.outer(np.cos(hole), fr) + radial * np.sin(hole)[:, None]) * (R + lift), HEAD))
-    for wider, lift, k in ((0.0045, 0.0012, 0.5), (0.0100, 0.0014, 0.95), (0.0180, 0.0009, 1), (0.0270, -0.0012, 1)):
-        o = EYE + radial * (R * np.sin(hole) + wider * (1 - 0.25 * np.clip(-c, 0, 1)))[:, None]
+    for wider, lift, k in ((0.0035, 0.0006, 0.45), (0.0085, 0.0004, 0.92)):
+        o = EYE + radial * (R * np.sin(hole) + wider)[:, None]
         depth = (ray(head_sdf, o, np.tile(fr, (len(a), 1)), -0.1, 0.12) - o) @ fr
         ids.append(M.add(o + np.outer(R * np.cos(hole) * (1 - k) + (depth + lift) * k, fr), HEAD))
     for p, q in itertools.pairwise(ids):
         M.bridge(p, q, "skin")
+    sew(M, list(ids[-1]), M.eye_loop)
     M.face_towards(start, fr)
+
+
+def sew(M, ring, loop):
+    """Triangles between the eyelid skin and the edge of the hole in the face, sharing the vertices of both."""
+
+    def turned(ids):
+        a = around_eye(np.array([M.v[i] for i in ids]))[1]
+        if np.sum(np.sin(np.roll(a, -1) - a)) < 0:
+            ids, a = ids[::-1], a[::-1]
+        k = int(np.argmin(np.abs(a)))
+        ids, a = ids[k:] + ids[:k], np.unwrap(np.roll(a, -k))
+        return [*ids, ids[0]], [*a, a[0] + 2 * np.pi]
+
+    (p, pa), (q, qa) = turned(ring), turned(loop)
+    i = j = 0
+    while i < len(ring) or j < len(loop):
+        if j == len(loop) or (i < len(ring) and pa[i + 1] + pa[i] < qa[j + 1] + qa[j]):
+            M.face((p[i], p[i + 1], q[j]), "skin")
+            i += 1
+        else:
+            M.face((p[i], q[j + 1], q[j]), "skin")
+            j += 1
 
 
 LID_CLOSE = 59
