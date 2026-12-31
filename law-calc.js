@@ -1104,17 +1104,22 @@
     return out;
   }
 
-  // แท็บริมจอ: เฉพาะชุดที่ชั้นบนสุดเป็นบรรพ/ภาคครบ 3–8 ส่วน (ป.พ.พ. วิ.แพ่ง วิ.อาญา) — ชุดอื่น = [] ใช้สารบัญอย่างเดียว
-  function packTabs(p) {
-    var out = packToc(p).filter(function (r) { return !r.lv; }).map(function (r) {
-      var m = /^(?:บรรพ|ภาค)\s*([๐-๙]+)\s+(?!และ)/.exec(r.t);
-      return m ? { no: m[1], t: r.t, a: r.a, z: r.z } : null;
-    }).filter(Boolean);
-    return out.length >= 3 && out.length <= 8 ? out : [];
+  // หน้าแรกของตัวบท: ส่วนชั้นบนสุดของชุด (บรรพ/ภาค/หมวด) + ส่วนท้ายชุด (x = ลำดับใน p.x)
+  // kind = คำนำหน้าที่ทุกส่วนใช้ตรงกัน ('' = ปนกัน หรือไม่มีเลข) — ตรงกันเท่านั้นจึงแยกเลขไปไว้ในแผ่นสีได้
+  function packTops(p) {
+    var kinds = [], rows = packToc(p).filter(function (r) { return !r.lv; }).map(function (r) {
+      var m = /^(บรรพ|ภาค|ลักษณะ|หมวด|ส่วนที่|ส่วน)\s*([๐-๙]+)(?![๐-๙]|\s*และ\s)\s*(.*)$/.exec(r.t);
+      if (m && kinds.indexOf(m[1]) < 0) kinds.push(m[1]);
+      return { t: r.t, no: m ? m[2] : '', name: m && m[3] || r.t, a: r.a, z: r.z };
+    });
+    var kind = kinds.length === 1 ? kinds[0] : '';
+    if (!kind) rows.forEach(function (r) { r.no = ''; r.name = r.t; });
+    (p && p.x || []).forEach(function (e, i) { rows.push({ t: e.h, no: '', name: e.h, x: i }); });
+    return { kind: kind, rows: rows };
   }
 
   return {
-    tocNums: tocNums, packToc: packToc, packTabs: packTabs,
+    tocNums: tocNums, packToc: packToc, packTops: packTops,
     speechRuns: speechRuns, hash53: hash53,
     PAGE_W: PAGE_W, PAGE_H: PAGE_H, packStroke: packStroke, unpackStroke: unpackStroke, pageStrokes: pageStrokes, mergePage: mergePage, inkPageOf: inkPageOf, strokeHit: strokeHit,
     inkId: inkId, cleanInk: cleanInk, cleanInks: cleanInks, inkSimplify: inkSimplify, inkFlow: inkFlow, inkPos: inkPos, inkFrag: inkFrag,

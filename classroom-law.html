@@ -252,11 +252,36 @@ body:has(#viewNotes:is([data-exm="write"][data-tab="exam"],[data-all]):not([styl
 .cl-page .st-bar .input{flex:1 1 auto;min-width:0;width:auto;min-height:44px}
 .st-bar > button{flex:none;min-width:44px;min-height:44px}
 .st-bar [aria-pressed="true"] .ome-icon{fill:currentColor}
-/* กล่องเลือกกว้างพอดีข้อความที่เลือกอยู่ (Safari ที่ไม่มี field-sizing ใช้ selFit ใน .js) · ลูกศรวาดเอง ข้อความของกล่องความเร็วจึงอยู่กลางกล่องจริง */
-.cl-page .select.sel-fit{field-sizing:content;width:auto;max-width:100%;margin-top:0;padding:0 34px 0 14px;text-overflow:ellipsis;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ome-text-2) 50%),linear-gradient(-45deg,transparent 50%,var(--ome-text-2) 50%);background-size:5px 5px;background-position:right 17px center,right 12px center;background-repeat:no-repeat}
-.cl-page .select.sel-fit.ttsbar-rate{flex:none;padding:0 22px;text-align:center;text-align-last:center;background-position:right 13px center,right 8px center}
-.st-info{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-2);margin-top:var(--ome-sp-2)}
-#stMeta{white-space:nowrap}
+/* หัวของตัวบท: ชื่อกฎหมาย + ปุ่มเปลี่ยนฉบับ + ปุ่มความเร็ว อยู่ที่เดิมทั้งหน้าบรรพและหน้าอ่าน
+   ปุ่มทั้งสองเป็น <select> โปร่งใสทับหน้าปุ่ม = ได้ตัวเลือกของเครื่อง (iPhone/iPad) และแป้นพิมพ์/อ่านหน้าจอครบ */
+.st-head{display:flex;align-items:flex-start;gap:var(--ome-sp-2)}
+.st-head > .grow{flex:1;min-width:0;margin-right:var(--ome-sp-1)}
+.cl-page .st-head #stName{margin:0;font:600 calc(clamp(20px,5.6vw,26px)*var(--ome-fz))/1.4 var(--law-serif);text-wrap:balance;overflow-wrap:break-word}
+.cl-page .st-head #stName.long{font-size:calc(18px*var(--ome-fz))}
+.cl-page .st-meta{margin:2px 0 0;font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
+/* ปุ่มขวาของชื่อกฎหมาย = คอลัมน์เดียว ขนาดเท่ากันทุกปุ่ม: ไอคอนซ้าย ค่าขวา */
+.st-side{flex:none;display:grid;gap:var(--ome-sp-2);width:calc(74px*var(--ome-fz))}
+.st-side > *{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;justify-items:center;gap:var(--ome-sp-1);width:100%;height:auto;min-height:40px;padding:0 var(--ome-sp-2);border-radius:var(--ome-radius-md);font:600 calc(14px*var(--ome-fz))/1 var(--ome-f);font-variant-numeric:tabular-nums}
+.st-side > [hidden]{display:none}
+.st-side > :not(.primary){background:var(--ome-surface-2);color:var(--ome-text-1)}
+.st-side .ome-icon{width:20px;height:20px}
+.st-side .ome-icon + .ome-icon{width:16px;height:16px;color:var(--ome-text-2)}
+.cl-page .st-pick select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.st-pick:has(select:focus-visible){outline:2px solid var(--ome-accent);outline-offset:2px}
+@media(hover:hover){.st-pick:hover{background:var(--ome-accent-soft);color:var(--ome-accent-strong)}}
+.st-gauge line{transform-origin:12px 15px;transform:rotate(var(--a,0deg));transition:transform var(--ome-dur-2) var(--ome-ease)}
+@media(prefers-reduced-motion:reduce){.st-gauge line{transition:none}}
+/* หน้าบรรพ: หนึ่งแถวต่อบรรพ/ภาค/หมวด แผ่นเลขเป็นสันเล่มสีเดียวกับแท็บริมจอ */
+.cl-page .st-books{margin:var(--ome-sp-4) 0 0;padding:0;list-style:none}
+.cl-page .st-books li{margin:0;padding:0;border-top:1px solid var(--ome-border)}
+.st-books button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-content:stretch;gap:var(--ome-sp-3);width:100%;height:auto;min-height:56px;padding:var(--ome-sp-2) 0;border:0;border-radius:0;background:none;color:var(--ome-text-1);text-align:start;white-space:normal;cursor:pointer}
+.st-books.nums button{grid-template-columns:46px minmax(0,1fr) auto;min-height:72px}
+.st-books i{display:grid;place-items:center;width:46px;height:56px;border-left:6px solid var(--c,var(--ome-border-strong));border-radius:4px 10px 10px 4px;background:color-mix(in srgb,var(--c,var(--ome-border-strong)) 34%,var(--ome-surface-1));font:600 calc(24px*var(--ome-fz))/1 var(--law-serif)}
+.st-books b{font:600 calc(18px*var(--ome-fz))/1.45 var(--law-serif);overflow-wrap:anywhere}
+.st-books button > span{font:400 var(--ome-fs-sm)/1.4 var(--ome-f);color:var(--ome-text-2);font-variant-numeric:tabular-nums}
+@media(hover:hover){.st-books button:hover b{color:var(--ome-accent-strong)}}
+.st-nb{white-space:nowrap}
+.st-next{margin-top:var(--ome-sp-5);min-height:44px;height:auto;white-space:normal;text-align:start}
 .st-tools{margin-top:var(--ome-sp-3)}
 .st-tools:not(:has(> :not([hidden]))){display:none}
 /* แท็บริมจอตามบรรพ/ภาค (เหมือนแถบติดข้างเล่มประมวล) — สีเดียวกับจุดหน้าหัวข้อ · พื้นที่กดกว้างกว่าแถบที่เห็น */
@@ -264,8 +289,9 @@ body:has(#viewNotes:is([data-exm="write"][data-tab="exam"],[data-all]):not([styl
 .st-idx[hidden]{display:none}
 .st-idx button{width:40px;min-width:0;height:44px;padding:0;border:0;border-left:12px solid transparent;border-radius:20px 0 0 20px/8px 0 0 8px;background:color-mix(in srgb,var(--c) 34%,var(--ome-surface-1)) padding-box;color:var(--ome-text-1);font:600 calc(16px*var(--ome-fz))/1 var(--law-serif);cursor:pointer}
 .st-idx button[aria-current]{border-left-width:4px;border-radius:12px 0 0 12px/8px 0 0 8px;background-color:var(--ome-text-1);color:var(--ome-surface-1)}
-.cl-page #viewStatutes:has(> .st-idx:not([hidden])) > .card{padding-right:calc(var(--ome-sp-4) + 18px)}
-@media (min-width:701px){.cl-page #viewStatutes:has(> .st-idx:not([hidden])) > .card{padding-right:calc(var(--ome-sp-4) + 30px)}}
+/* เผื่อที่แท็บทั้งสองหน้า ปุ่มที่หัวจึงไม่ขยับตอนเปิดบรรพ */
+.cl-page #viewStatutes[data-tabs] > .card{padding-right:calc(var(--ome-sp-4) + 18px)}
+@media (min-width:701px){.cl-page #viewStatutes[data-tabs] > .card{padding-right:calc(var(--ome-sp-4) + 30px)}}
 @media (max-height:480px){.st-idx{display:none}}
 #stList .sub-head[style]::before{content:"";display:inline-block;width:10px;height:10px;margin-right:var(--ome-sp-2);border-radius:2px;background:var(--c)}
 /* มาตราที่ติดดาว = เลขมาตราถูกป้ายไฮไลต์ · แตะเลขมาตรา = ติด/เอาดาวออก (แป้นพิมพ์ใช้ปุ่มดาว) */
@@ -727,7 +753,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
 <!-- ══════════════════ หัววิชา + แท็บ (บทเรียน · ตัวบท · ข้อสอบ · โน้ต) ══════════════════ -->
 <div class="cl-subjhead" id="clSubjHead" hidden>
   <div class="cl-subjbar">
-    <a class="btn ghost icon" href="#home" aria-label="วิชาของฉัน" data-i18n-attr="aria-label:cl.navHome"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></a>
+    <a class="btn ghost icon" id="clSubjBack" href="#home" aria-label="วิชาของฉัน"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></a>
     <h1 id="clSubjTitle" data-i18n-skip></h1>
     <button class="btn ghost icon" id="clMoreBtn" type="button" aria-haspopup="dialog" aria-label="เพิ่มเติม" data-i18n-attr="aria-label:cl.more"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-ellipsis"/></svg></button>
   </div>
@@ -950,16 +976,13 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
     <button class="btn icon ghost" id="stStarOnly" type="button" aria-pressed="false" aria-label="เฉพาะที่ติดดาว" data-i18n-attr="aria-label:cl.stStarOnly,title:cl.stStarOnly"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-star"/></svg></button>
     <button class="btn icon ghost" id="stTocBtn" type="button" aria-haspopup="dialog" aria-label="สารบัญ" data-i18n-attr="aria-label:cl.lrToc,title:cl.lrToc" disabled><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-table-of-contents"/></svg></button>
   </div>
-  <div class="card" id="stMemoCard" hidden>
-    <div class="lhd-row"><h2 data-i18n="cl.stMemo">ท่องมาตรา</h2>
-      <a class="btn primary sm" id="stReviewBtn" href="review.html#law"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-brain"/></svg> <span id="stReviewLbl"></span></a></div>
-    <div class="strip three" id="stMemoStrip"></div>
-  </div>
-
   <div class="card" id="stCard">
-    <h2 class="sr-only" data-i18n="cl.stTitle">ตัวบท</h2>
-    <select class="select sel-fit" id="stPack" aria-label="ชุดตัวบท" data-i18n-attr="aria-label:cl.stPack" data-i18n-skip></select>
-    <div class="st-info"><p class="mini" id="stMeta" aria-live="polite"></p><select class="select ttsbar-rate sel-fit" id="clStTtsRate" aria-label="ความเร็ว" data-i18n-attr="aria-label:cl.speed"><option value="0.85">0.85x</option><option value="1" selected>1x</option><option value="1.15">1.15x</option><option value="1.3">1.3x</option></select></div>
+    <div class="st-head">
+      <div class="grow"><h2 id="stName" data-i18n-skip></h2><p class="st-meta" id="stMeta" aria-live="polite"></p><p class="st-meta" id="stMemo" hidden></p></div>
+      <div class="st-side"><a class="btn primary" id="stReviewBtn" href="review.html#law"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-brain"/></svg> <span id="stReviewLbl"></span></a>
+      <label class="st-pick"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-book-open"/></svg><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-down"/></svg><select class="select" id="stPack" aria-label="เปลี่ยนกฎหมาย" data-i18n-attr="aria-label:cl.stPack" data-i18n-skip></select></label>
+      <label class="st-pick" id="stRateBox"><svg class="ome-icon st-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.2 19a9 9 0 1 1 15.6 0"/><line x1="12" y1="15" x2="12" y2="9"/></svg><span id="stRateLbl" aria-hidden="true" data-i18n-skip>1x</span><select class="select" id="clStTtsRate" aria-label="ความเร็ว" data-i18n-attr="aria-label:cl.speed"><option value="0.85">0.85x</option><option value="1" selected>1x</option><option value="1.15">1.15x</option><option value="1.3">1.3x</option></select></label></div>
+    </div>
     <div class="row st-tools" id="stTools">
       <button class="btn sm" id="stImpOnly" type="button" aria-pressed="false" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-flag"/></svg> <span data-i18n="cl.scImpOnly">เฉพาะมาตราสำคัญ</span></button>
       <button class="btn sm" id="stPlayStars" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-headphones"/></svg> <span data-i18n="cl.stPlayStars">ฟังที่ติดดาว</span></button>
