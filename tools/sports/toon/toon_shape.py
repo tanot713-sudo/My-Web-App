@@ -31,6 +31,10 @@ HEAD_LIFT = V(0, 0, 0.012)
 HEAD_C = V(0, -0.005, 1.515)
 EYE = V(0.0640, -0.0745, 1.5000)
 EYE_R = 0.060
+EYE_W = 0.0370  # half width of the opening
+EYE_TOP = 0.0280  # height of its round top
+EYE_OVAL = 1.32  # width of the iris and pupil against their height
+EYE_BASE = 0.0220  # depth of the rectangle below it
 EYE_YAW = math.radians(17)
 EYE_ROLL = math.radians(5)  # outer corner up
 EYE_FWD = V(math.sin(EYE_YAW), -math.cos(EYE_YAW), 0)
@@ -183,7 +187,7 @@ def laugh_sdf(p, depth=0.013):
     return head_sdf(p) + depth * smooth(0, 0.010, mouth_inside(p[:, 0], p[:, 2])) * (p[:, 1] < -0.06)
 
 
-EYE_CUT = 0.0560  # radius of the hole in the face that the eyelid skin is sewn into
+EYE_CUT = 0.0535  # radius of the hole in the face that the eyelid skin is sewn into
 
 
 def around_eye(pts):
@@ -203,11 +207,12 @@ def eye_loop(pts, quads):
     loop = [next(iter(after))]
     while after[loop[-1]] != loop[0]:
         loop.append(after[loop[-1]])
-    for i in loop:
+    crowd = [i for i in np.flatnonzero(~inside & (off < EYE_CUT + 0.006)) if i not in loop]  # would fold over the edge
+    for i in loop + crowd:
         if pts[i][0] > 1e-6:
             d = pts[i] - EYE
             side = d - (d @ EYE_FWD) * EYE_FWD
-            o = EYE + side * EYE_CUT / off[i]
+            o = EYE + side * (EYE_CUT + 0.006 * (i in crowd)) / off[i]
             o[0] = max(o[0], 0.002)
             pts[i] = ray(head_sdf, o[None], EYE_FWD[None], -0.1, 0.12)[0]
     gone = {tuple(q) for q in cut}
@@ -864,40 +869,41 @@ def build_eye(M):
         for t in angles:
             t = math.radians(t)
             ring = np.outer(np.cos(a) * math.sin(t) * sx, sx_ax) + np.outer(np.sin(a) * math.sin(t), uu)
-            rings.append(EYE + r * (ring + cd * math.cos(t)))
+            ring = ring + cd * math.cos(t)
+            rings.append(EYE + r * ring / np.linalg.norm(ring, axis=1)[:, None])  # an oval stays on the ball
         ids = [M.add(q, HEAD) for q in rings]
         for p, q in itertools.pairwise(ids):
             M.bridge(p, q, mat)
         M.cap(ids[-1], mat, cd * r * (1 - math.cos(math.radians(angles[-1]))))
         M.orient(s, EYE)
 
-    gaze = V(0.17, -1, 0.0)
+    gaze = V(0.21, -1, 0.0)
     cap(fr, (72, 48, 24), EYE_R, "eye", 20)
     first = len(M.v)
-    cap(gaze, (26.5, 22.5, 11), EYE_R + 0.0006, "iris")
+    cap(gaze, (21.0, 18.0, 9), EYE_R + 0.0006, "iris", 16, EYE_OVAL)
     for i in range(first, first + 32):  # dark rim
         M.tint[i] = (0.25,) * 3 if i < first + 16 else (0.75,) * 3
-    cap(gaze, (15.5, 8), EYE_R + 0.0010, "dark", 12)
+    cap(gaze, (12.0, 6), EYE_R + 0.0010, "dark", 12, EYE_OVAL)
 
     R = EYE_R
 
     def lid(betas, r, mats, bone):
         s = len(M.f)
-        al = np.radians(np.linspace(-50, 50, 11))
+        al = np.radians(np.linspace(-48, 48, 11))
         ids = []
         for b, rr in zip(betas, r):
-            b = np.radians(b + 0.0 * al)
+            b = np.radians(b) - np.arcsin(EYE_BASE / (R * np.cos(al))) + math.asin(EYE_BASE / R)  # shuts to a straight line
             p = np.outer(np.sin(al), x_ax) + (np.cos(al) * np.cos(b))[:, None] * fr
             p = p + (np.cos(al) * np.sin(b))[:, None] * up
             rim = np.clip((math.radians(46) - np.abs(al)) / 0.12, 0, 1)[:, None]
-            ids.append(M.add(EYE + p * (R + (rr - R) * rim - 0.002 * (1 - rim)), {bone: 1.0}))
+            ids.append(M.add(EYE + p * (R + (rr - R) * rim - 0.006 * (1 - rim)), {bone: 1.0}))
         for p, q, m in zip(ids, ids[1:], mats):
             M.bridge(p, q, m, closed=False)
         M.orient(s, EYE)
 
     first = len(M.v)
     lid(
-        (38, 32, 27, 31, 36, 46, 60, 76, 94, 112, 130),
+        (33, 28, 24, 28, 33, 44, 60, 76, 94, 112, 130),
         [R + x for x in (0.0030, 0.0040, 0.0062, 0.0066, 0.0050, 0.0036, 0.0036, 0.0036, 0.0036, 0.0034, 0.0030)],
         ["dark"] * 3 + ["skin"] * 7,
         "eyelid.L",
@@ -906,21 +912,34 @@ def build_eye(M):
     M.shapes.setdefault("blink", {}).update({i: EYE + turn @ (M.v[i] - EYE) for i in range(first, len(M.v))})
 
     # skin round the opening: an eyelid edge that flows into the face
-    a = np.linspace(0, 2 * np.pi, 24, endpoint=False)
-    c, s = np.cos(a), np.sin(a)
-    hole = np.radians(np.where(s > 0, 39.0, 35.0)) * s**2 + math.radians(38) * c**2
+    edge = eye_outline()
+    size = np.linalg.norm(edge, axis=1)
+    c, s = edge.T / size
+    hole = np.arcsin(size / R)
     ids, start = [], len(M.f)
     radial = np.outer(c, x_ax) + np.outer(s, up)
     for lift in (0.0010, 0.0045):
         ids.append(M.add(EYE + (np.outer(np.cos(hole), fr) + radial * np.sin(hole)[:, None]) * (R + lift), HEAD))
     for wider, lift, k in ((0.0035, 0.0006, 0.45), (0.0085, 0.0004, 0.92)):
         o = EYE + radial * (R * np.sin(hole) + wider)[:, None]
-        depth = (ray(head_sdf, o, np.tile(fr, (len(a), 1)), -0.1, 0.12) - o) @ fr
+        depth = (ray(head_sdf, o, np.tile(fr, (len(c), 1)), -0.1, 0.12) - o) @ fr
         ids.append(M.add(o + np.outer(R * np.cos(hole) * (1 - k) + (depth + lift) * k, fr), HEAD))
     for p, q in itertools.pairwise(ids):
         M.bridge(p, q, "skin")
     sew(M, list(ids[-1]), M.eye_loop)
     M.face_towards(start, fr)
+
+
+def eye_outline():
+    """Eye opening seen from the front: a half circle standing on a rectangle with softened corners."""
+    top = np.linspace(0, np.pi, 13)
+    pts = [(EYE_W * math.cos(t), EYE_TOP * math.sin(t)) for t in top]
+    r, corner = 0.0075, np.linspace(0, np.pi / 2, 4)
+    x, z = EYE_W - r, EYE_BASE - r
+    left = [(-x - r * math.cos(t), -z - r * math.sin(t)) for t in corner]
+    flat = [(k * x, -EYE_BASE) for k in (-0.5, 0, 0.5)]
+    sides = [(-EYE_W, -0.5 * z)], [(EYE_W, -0.5 * z)]
+    return np.array(pts + sides[0] + left + flat + [(-px, pz) for px, pz in left[::-1]] + sides[1])
 
 
 def sew(M, ring, loop):
@@ -945,15 +964,15 @@ def sew(M, ring, loop):
             j += 1
 
 
-LID_CLOSE = 59
+LID_CLOSE = 47
 
 
 def build_glints(M):
     """Two highlights per eye, on the same side in both eyes."""
     a = np.linspace(0, 2 * np.pi, 8, endpoint=False)
     for sg in (1, -1):
-        gaze = V(0.17 * sg, -1, 0)
-        for dx, dz, size in ((0.125, 0.125, 4.6), (-0.130, 0.105, 2.8)):
+        gaze = V(0.21 * sg, -1, 0)
+        for dx, dz, size in ((0.120, 0.095, 4.0), (-0.130, 0.080, 2.5)):
             d = unit(gaze + V(dx, 0, dz))
             x = unit(np.cross(d, V(0, 0, 1)))
             y = np.cross(x, d)
