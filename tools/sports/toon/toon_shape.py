@@ -29,13 +29,13 @@ HEAD_BIG = 1.17  # the finished head grows from the top of the neck
 HEAD_PIVOT = V(0, 0.004, 1.350)
 HEAD_LIFT = V(0, 0, 0.012)
 HEAD_C = V(0, -0.005, 1.515)
-EYE = V(0.0640, -0.0745, 1.5000)
+EYE = V(0.0705, -0.0632, 1.5120)
 EYE_R = 0.060
 EYE_W = 0.0370  # half width of the opening
 EYE_TOP = 0.0280  # height of its round top
 EYE_OVAL = 1.32  # width of the iris and pupil against their height
 EYE_BASE = 0.0220  # depth of the rectangle below it
-EYE_YAW = math.radians(17)
+EYE_YAW = math.radians(23)
 EYE_ROLL = math.radians(5)  # outer corner up
 EYE_FWD = V(math.sin(EYE_YAW), -math.cos(EYE_YAW), 0)
 EYE_AXIS = np.array([math.cos(EYE_YAW) * math.cos(EYE_ROLL), math.sin(EYE_YAW) * math.cos(EYE_ROLL), math.sin(EYE_ROLL)])
@@ -155,15 +155,15 @@ def head_sdf(p):
     p[:, 0] = np.abs(p[:, 0])
     f = ellipsoid(p, V(0, 0.014, 1.538), V(0.151, 0.172, 0.163))
     f = -smin(-f, 0.146 - p[:, 0], 0.02)  # flat temples
-    f = smin(f, ellipsoid(p, V(0, -0.034, 1.436), V(0.117, 0.112, 0.084)), 0.06)
-    f = smin(f, cone(p, V(0.090, 0.004, 1.425), V(0.029, -0.102, 1.371), 0.036, 0.030), 0.04)  # jaw line
-    f = smin(f, ellipsoid(p, V(0.076, -0.074, 1.462), V(0.052, 0.054, 0.042)), 0.05)  # cheekbones
-    f = smin(f, ellipsoid(p, V(0, -0.117, 1.406), V(0.058, 0.044, 0.038)), 0.04)  # mouth mound
-    f = smin(f, ellipsoid(p, V(0, -0.132, 1.361), V(0.034, 0.031, 0.024)), 0.020)  # chin
+    f = smin(f, ellipsoid(p, V(0, -0.032, 1.434), V(0.122, 0.112, 0.089)), 0.06)
+    f = smin(f, cone(p, V(0.083, -0.008, 1.413), V(0.042, -0.088, 1.381), 0.043, 0.039), 0.05)  # jaw line
+    f = smin(f, ellipsoid(p, V(0.078, -0.073, 1.464), V(0.053, 0.054, 0.046)), 0.05)  # cheekbones
+    f = smin(f, ellipsoid(p, V(0, -0.115, 1.418), V(0.060, 0.044, 0.040)), 0.04)  # mouth mound
+    f = smin(f, ellipsoid(p, V(0, -0.124, 1.366), V(0.042, 0.033, 0.027)), 0.036)  # chin
     f = smin(f, cone(p, V(0.018, -0.140, 1.553), V(0.088, -0.112, 1.556), 0.016, 0.014), 0.03)  # brow ridge
-    f = smin(f, cone(p, V(0, -0.140, 1.540), V(0, -0.160, 1.478), 0.0085, 0.0120), 0.025)  # bridge
-    f = smin(f, ellipsoid(p, V(0, -0.172, 1.4650), V(0.0240, 0.0215, 0.0180)), 0.014)  # tip
-    return smin(f, ellipsoid(p, V(0.0210, -0.155, 1.4600), V(0.0125, 0.0140, 0.0115)), 0.010)  # wings
+    f = smin(f, cone(p, V(0, -0.135, 1.540), V(0, -0.159, 1.485), 0.0080, 0.0120), 0.025)  # bridge
+    f = smin(f, ellipsoid(p, V(0, -0.172, 1.4720), V(0.0240, 0.0215, 0.0180)), 0.014)  # tip
+    return smin(f, ellipsoid(p, V(0.0210, -0.155, 1.4670), V(0.0125, 0.0140, 0.0115)), 0.010)  # wings
 
 
 MOUTH_W = 0.051
@@ -172,11 +172,11 @@ MOUTH_W = 0.051
 def mouth_lines(x):
     """Upper and lower edge of the open mouth."""
     v = np.clip(np.abs(x) / MOUTH_W, 0, 1)
-    top = 1.4125 + 0.0110 * v**2
-    return top, top - 0.0460 * (1 - v**2) ** 0.70
+    top = 1.4325 + 0.0020 * v**2
+    return top, top - 0.0450 * (1 - v**2) ** 0.70
 
 
-EYE_CUT = 0.0535  # radius of the hole in the face that the eyelid skin is sewn into
+EYE_CUT = 0.0543  # radius of the hole in the face that the eyelid skin is sewn into
 
 
 def around_eye(pts):
@@ -230,7 +230,7 @@ def mouth_hole(pts, quads):
     p = pts[:, [0, 2]]
     k = np.argmin(np.linalg.norm(p[:, None] - line[None], axis=2), axis=1)
     off = np.linalg.norm(p - line[k], axis=1) * np.sign(np.sum((p - line[k]) * out[k], axis=1))
-    near = (off < 0.010) & (pts[:, 1] < -0.06) & (pts[:, 2] < 1.46)
+    near = (off < 0.010) & (pts[:, 1] < -0.06) & (pts[:, 2] < 1.47)
     cut = [q for q in quads if any(near[i] for i in q)]
     edges = {e for q in cut for e in zip(q, q[1:] + q[:1])}
     after = dict(e for e in edges if e[::-1] not in edges and max(pts[e[0]][0], pts[e[1]][0]) > 1e-6)
@@ -848,7 +848,7 @@ def build_lips(M, hole):
     upper = np.arange(len(v)) < len(v) // 2
     corner = 1 - v**5
     wide = 0.0018 + 0.0042 * corner
-    shut = np.stack([0.0385 * v, 1.4020 + 0.0095 * v**2], 1)
+    shut = np.stack([0.0385 * v, 1.4200 + 0.0080 * v**2], 1)
     away = np.stack([v**8, np.where(upper, 1.0, -1.0) * (v < 1)], 1)
     full = np.where(upper, 0.0078 * (1 - 0.22 * np.exp(-((v / 0.16) ** 2))), 0.0098) * np.sqrt(np.clip(1.02 - v**2, 0, 1))
     far = line + 0.0080 * out
@@ -882,7 +882,7 @@ def build_lips(M, hole):
 
     def angle(ids):
         p = np.array([M.v[i] for i in ids])
-        return list(np.arctan2(p[:, 0], p[:, 2] - 1.4000))
+        return list(np.arctan2(p[:, 0], p[:, 2] - 1.4150))
 
     s = len(M.f)
     stitch(M, rows[0], angle(rows[0]), hole, angle(hole))
@@ -890,7 +890,7 @@ def build_lips(M, hole):
 
 
 def build_ear(M):
-    c = V(0.147, 0.022, 1.474)
+    c = V(0.148, 0.018, 1.462)
     out = unit(V(0.86, 0.42, 0.05))
     up = unit(V(0.10, 0.12, 1))
     fwd = unit(np.cross(out, up))
@@ -900,8 +900,8 @@ def build_ear(M):
     # back of the ear -> rim -> bowl
     for d, r in ((-0.012, 0.55), (0.0, 0.86), (0.010, 1.0), (0.017, 0.95), (0.010, 0.76), (0.0145, 0.60), (0.003, 0.40), (0.001, 0.16)):
         a = np.linspace(0, 2 * np.pi, 10, endpoint=False)
-        h = 0.046 * r * (1 + 0.10 * np.sin(a))
-        w = 0.031 * r * (1 + 0.18 * np.sin(a))
+        h = 0.044 * r * (1 + 0.10 * np.sin(a))
+        w = 0.034 * r * (1 + 0.18 * np.sin(a))
         rings.append(c + out * d + np.outer(np.cos(a) * w, fwd) + np.outer(np.sin(a) * h, up))
     ids = M.loft(rings, [HEAD] * 8, "skin")
     for k, g in ((4, 0.86), (6, 0.72), (7, 0.66)):  # shaded folds
@@ -1063,10 +1063,10 @@ def ribbon(M, pts, half, thick, mat):
 
 def build_face(M):
     """Thick brows: low and broad next to the nose, tapering outwards."""
-    t = np.linspace(0, 1, 8)
+    t = np.linspace(0, 1, 13)
     x = 0.021 + 0.086 * t
-    z = 1.5480 + 0.0205 * smooth(0, 0.75, t) - 0.0120 * smooth(0.66, 1, t)
-    half = 0.0118 * curve([0, 0.10, 0.45, 0.75, 1], [0.62, 0.98, 1.0, 0.66, 0.14], t)
+    z = 1.5510 + 0.0205 * smooth(0, 0.75, t) - 0.0135 * smooth(0.52, 1.08, t)
+    half = 0.0118 * curve([0, 0.10, 0.45, 0.75, 1], [0.46, 0.90, 1.0, 0.68, 0.14], t)
     ribbon(M, face_point(x, z, 0.0015), half, 0.0062, "brow")
 
 
@@ -1083,7 +1083,7 @@ def build_mouth(M):
         px, pz, depth = np.broadcast_arrays(px, pz, depth)
         ids = M.add(face_point(px, pz) + np.outer(depth, V(0, 1, 0)), HEAD)
         fold = 0.755 * px
-        key.update(zip(ids, face_point(fold, 1.4015 + 0.0095 * (fold / 0.0385) ** 2) + V(0, 0.012, 0)))
+        key.update(zip(ids, face_point(fold, 1.4195 + 0.0080 * (fold / 0.0385) ** 2) + V(0, 0.012, 0)))
         return ids
 
     def sheet(rows, mat, tint=None):
@@ -1464,7 +1464,7 @@ def build_seams(M):
 
 def blush(M):
     """Warm pink on cheeks, nose, ears and knuckles (vertex colour)."""
-    spots = [(V(0.090, -0.104, 1.452), 0.034, 0.7), (V(0, -0.192, 1.466), 0.020, 0.8), (V(0.150, 0.02, 1.474), 0.045, 0.7)]
+    spots = [(V(0.090, -0.104, 1.452), 0.034, 0.7), (V(0, -0.192, 1.473), 0.020, 0.8), (V(0.150, 0.018, 1.462), 0.045, 0.7)]
     for f in FINGERS:
         j = finger_joints(f)
         spots += [(j[0] + ARM_UP * 0.012, 0.012, 0.55), (j[1], 0.009, 0.6), (j[3], 0.010, 0.5)]
