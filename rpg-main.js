@@ -3583,7 +3583,7 @@
         const panel = (id, fn) => () => { if (controlsLocked()) return; sfx.open(); fn(); hud.panelId = id; };
         return [
           { id: "bag", icon: "🎒", label: RT("m.hud.bag"), run: () => clickDom(".rpg-open") },
-          { id: "skills", icon: "🌟", label: RT("m.hud.skills"), run: panel("skills", () => openSkillsUI()) },
+          { id: "skills", icon: "🌟", label: RT("m.hud.skills"), badge: pointsToSpend(), run: panel("skills", () => openSkillsUI()) },
           { id: "path", icon: "🌳", label: RT("m.open.path"), run: () => clickDom(".tr-open") },
           { id: "school", icon: "👑", label: RT("m.open.school"), run: () => clickDom(".as-open") },
           { id: "yant", icon: "💎", label: RT("m.open.yantSkill"), run: () => clickDom(".yantSkill-open") },
@@ -3607,10 +3607,14 @@
     });
     if (uiReady) layoutUI(scene);
   }
+  // ขวดเติม (ชาร์จครบหนึ่งครั้งเท่านั้น) + ยาในกระเป๋า = จำนวนครั้งที่กดได้จริง ตามลำดับใน usePotion/useManaPotion
+  const potionUses = (kind, carried) => { const f = myChar.gear && myChar.gear.flasks; return (f ? Math.floor(f[kind].ch / P.FLASK_DEFS[kind].cost) : 0) + (carried || 0); };
+  // แต้มสกิลที่ค้าง: นับเฉพาะเมื่อมีท่าให้เรียน/อัปได้ตอนนี้
+  const pointsToSpend = () => (skillList().some((d) => myChar.level >= d.req && skillLevel(d) < MAX_SKILL_LV) ? myChar.skillPoints || 0 : 0);
   function touchStep(nowMs) {
     if (!touchUi || !uiReady || nowMs - lastTouchUi < 80) return;
     lastTouchUi = nowMs;
-    const list = skillList(), fq = myChar.gear && myChar.gear.flasks;
+    const list = skillList(), wait = potionLeft(nowMs), potCd = (k) => Math.round(Math.min(1, wait[k] / P.BALANCE.potion.cd) * 20) / 20;
     const off = playerDead || transitioning || gearOpen || sheetOpen || hud.big || uiPanelDim.visible;
     touchUi.update({
       off: off && !sheetOpen,
@@ -3620,7 +3624,7 @@
         const left = Math.max(0, (skillCdMap[d.id] || 0) - nowMs), total = skillCd(d, lv);
         return { icon: d.icon, note: left > 0 ? String(Math.ceil(left / 1000)) : "", cd: total ? Math.round((left / total) * 20) / 20 : 0, dim: myChar.mp < skillMp(d, lv) };
       }),
-      life: fq ? fq.life.ch : 0, mana: fq ? fq.mana.ch : 0,
+      life: potionUses("life", myChar.potions), mana: potionUses("mana", myChar.mpotions), points: pointsToSpend(), lifeCd: potCd("life"), manaCd: potCd("mana"),
       roll: Math.round(Math.max(0, Math.min(1, (rollReadyAt - nowMs) / ROLL_CD)) * 20) / 20,
       talk: nearLabel && !controlsLocked() ? nearLabel : null,
     });
