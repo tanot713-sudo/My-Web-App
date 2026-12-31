@@ -4,8 +4,8 @@
   "use strict";
   const S = root.RpgSave, RT = root.RpgText.T;
   const CLS = (id) => (root.RpgContent.DATA.cls[id] || {})[root.RpgContent.lang()] || ""; // ชื่ออาชีพตามภาษาตอนวาด
-  const GAME_SCRIPTS = ["vendor/phaser/phaser.min.js", "rpg-core.js", "rpg-story.js", "rpg-quests.js", "rpg-art.js", "rpg-window.js", "rpg-novel.js", "rpg-ui.js", "rpg-yant.js",
-    "rpg-path.js", "rpg-scroll.js", "rpg-school.js", "rpg-palette.js", "rpg-sprites.js", "rpg-fx.js", "rpg-sfx.js", "rpg-ground.js", "rpg-main.js"];
+  const GAME_SCRIPTS = ["vendor/phaser/phaser.min.js", "rpg-core.js", "rpg-story.js", "rpg-quests.js", "rpg-art.js", "rpg-window.js", "rpg-novel.js", "rpg-titles.js", "rpg-ui.js", "rpg-yant.js",
+    "rpg-path.js", "rpg-scroll.js", "rpg-school.js", "rpg-palette.js", "rpg-sprites.js", "rpg-fx.js", "rpg-sfx.js", "rpg-ground.js", "rpg-town.js", "rpg-main.js"];
 
   root.TANOT_NO_RELOAD_BAR = true; // หน้านี้จัดการ "มีเซฟใหม่จากเครื่องอื่น" เอง
   root.OME_PAGE_LIVE_LANG = true;
@@ -71,6 +71,8 @@
     const s = S.summary(save);
     const card = el("section", "card");
     const h = el("div", "card-head"); const h2 = el("h2", null, s.name || CLS(s.classId)); h2.setAttribute("data-i18n-skip", ""); h.appendChild(h2); card.appendChild(h);
+    const c = save.char, worn = Array.isArray(c.titles) && c.titles.includes(c.title) && root.RpgContent.DATA.title[c.title];
+    if (worn) { const t = el("span", "rt-worn", worn.name); t.setAttribute("data-i18n-skip", ""); h.appendChild(t); }
     const kv = el("div", "kv");
     [row(RT("st.class"), CLS(s.classId), true), row(RT("st.level"), num(s.level)), row(RT("st.gold"), num(s.gold)), row(RT("st.items"), num(s.items)),
       row(RT("st.played"), fmtPlayed(s.playMs)), row(RT("st.savedAt"), s.savedAt ? root.OME_I18N.date(s.savedAt, { dateStyle: "medium", timeStyle: "short" }) : "—")]

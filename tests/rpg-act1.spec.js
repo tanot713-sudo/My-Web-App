@@ -13,6 +13,8 @@ async function play(page) {
   await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
   return errors;
 }
+/** เทสต์ที่ตรวจเนื้อเรื่อง ทอง ธง และปุ่ม ข้ามเฉพาะการระบายพิกเซล: CI ไม่มี GPU เครื่องที่ช้ากว่าปกติใช้เวลาวาดเกือบสองเท่าจนชนเพดานเวลา · เกมยังเดินทุกเฟรม และภาพจริงตรวจในเทสต์อื่น @param {import('@playwright/test').Page} page */
+const noDraw = (page) => page.addInitScript(() => { for (const C of [WebGLRenderingContext, WebGL2RenderingContext]) for (const k of ['drawElements', 'drawArrays']) /** @type {any} */ (C.prototype)[k] = () => {}; });
 /** ตัวขับเวลา: เดินเฟรมเอง @param {import('@playwright/test').Page} page */
 async function drive(page) {
   await page.waitForFunction(() => !/** @type {any} */ (window).__rpgDebug.scene().load.isLoading());
@@ -120,7 +122,7 @@ test.describe('จอ iPhone แนวนอน', () => {
     [1, 'ending_use', { crystals: true, stones: false, glow: false, dark: true }, 'แก่นมืดแล้ว'],
   ])) test('เล่น M01–M06 รวดเดียว: ' + flag + ' แก่นผลึกเปลี่ยนตามทางที่เลือก', async ({ page }) => {
     test.setTimeout(150000);
-    const errors = await play(page); await calm(page);
+    await noDraw(page); const errors = await play(page); await calm(page);
     const panel = page.locator('#t-panel'), answers = panel.locator('.t-body button');
     const core = () => ev(page, () => {
       const a = /** @type {any} */ (window).__rpgDebug.core.art(), vis = (/** @type {any[]} */ l) => l.every((o) => o.visible);
@@ -176,7 +178,8 @@ for (const [mode, use] of /** @type {[string, any][]} */ ([
 ])) test.describe('นิยาย ' + mode, () => {
   test.use(use);
   const touch = !!use.hasTouch;
-  test('เซฟใหม่เห็นแค่บทนำ จุดแจ้งหายเมื่ออ่าน · จบองก์แล้วบทที่ 6 มีแต่ทางที่เลือก · เลื่อนและพลิกบทได้', async ({ page }) => {
+  // ทางจบละข้อ: เครื่อง CI ช่วงช้าเล่นสองทางในข้อเดียวไม่ทันเวลา
+  for (const [flag, has, not] of [['ending_seal', 'กลิ้งหินมาปิด', 'แสงสีฟ้าวิ่ง'], ['ending_use', 'แสงสีฟ้าวิ่ง', 'กลิ้งหินมาปิด']]) test(flag + ': เซฟใหม่เห็นแค่บทนำ จุดแจ้งหายเมื่ออ่าน · จบองก์แล้วบทที่ 6 มีแต่ทางที่เลือก · เลื่อนและพลิกบทได้', async ({ page }) => {
     test.setTimeout(150000);
     const errors = await play(page), win = page.locator('.nv-win.open');
     const press = async (/** @type {string} */ re) => { // ปุ่มในแผง: จอสัมผัส = DOM · จอคอม = แคนวาส
@@ -201,31 +204,29 @@ for (const [mode, use] of /** @type {[string, any][]} */ ([
     await tap('ch:0'); await expect(win).toContainText('เขากั้นมันไว้'); await expect(win.locator('[data-k=prev],[data-k=next]')).toHaveCount(0);
     await tap('list'); await expect(win.locator('.nv-dot')).toHaveCount(0); await tap('close'); await expect(win).toHaveCount(0);
 
-    for (const [flag, has, not] of [['ending_seal', 'กลิ้งหินมาปิด', 'แสงสีฟ้าวิ่ง'], ['ending_use', 'แสงสีฟ้าวิ่ง', 'กลิ้งหินมาปิด']]) {
-      await page.evaluate((f) => {
-        const c = /** @type {any} */ (window).__rpgDebug.chars();
-        Object.assign(c, { level: 6, caveBest: 2, novelRead: ['0'], questClaimed: ['q1_hunt', 'q8_forest', 'q6_snow', 'q7_desert'], story: { flags: { story_on: true, [f]: true } } });
-      }, flag);
-      await expect(win).toHaveCount(0); await enter(' ●$');
-      expect((await rows()).length).toBe(7); await expect(win.locator('.nv-dot')).toHaveCount(6);
-      await tap('ch:5'); await expect(win.locator('h2')).toHaveText('5. ข้างในมีชีวิต');
-      const m = await win.evaluate((e) => {
-        e.scrollTop = 1e6; const scrolled = e.scrollTop, box = e.getBoundingClientRect(), foot = /** @type {Element} */ (e.querySelector('.nv-foot')).getBoundingClientRect();
-        const last = /** @type {Element} */ (e.querySelector('.nv-text p:last-child')).getBoundingClientRect();
-        const all = [...e.querySelectorAll('.nv-text *, button')], b = [...e.querySelectorAll('button')].map((x) => x.getBoundingClientRect());
-        return { scrolled, scroll: getComputedStyle(e).overflowY, wide: e.scrollWidth - e.clientWidth, font: Math.min(...all.map((x) => parseFloat(getComputedStyle(x).fontSize))), btn: Math.min(...b.map((r) => Math.min(r.width, r.height))), gap: Math.abs(box.bottom - foot.bottom), clear: foot.top - last.bottom };
-      });
-      expect(m.scroll).toBe('auto'); expect(m.wide).toBeLessThanOrEqual(0); expect(m.font).toBeGreaterThanOrEqual(15); expect(m.gap).toBeLessThan(4); expect(m.clear).toBeGreaterThanOrEqual(0);
-      if (touch) { expect(m.scrolled).toBeGreaterThan(100); expect(m.btn).toBeGreaterThanOrEqual(44); }
-      await tap('next'); await expect(win.locator('h2')).toHaveText('6. ผนึกหรือใช้'); expect(await win.evaluate((e) => e.scrollTop)).toBe(0);
-      await expect(win).toContainText(has); await expect(win).not.toContainText(not); await expect(win).toContainText('มันมืดอยู่เจ็ดคืน'); await expect(win.locator('[data-k=next]')).toHaveCount(0);
-      if (process.env.NOVEL_SHOT) await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `${touch ? 'touch' : 'desk'}-${flag}.png`) });
-      await tap('prev'); await expect(win.locator('h2')).toHaveText('5. ข้างในมีชีวิต');
-      await tap('list'); await expect(win.locator('.nv-dot')).toHaveCount(4);
-      if (process.env.NOVEL_SHOT) await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `${touch ? 'touch' : 'desk'}-list.png`) });
-      await page.keyboard.press('Escape'); await expect(win).toHaveCount(0);
-      expect(await page.evaluate(() => /** @type {any} */ (window).__rpgDebug.chars().novelRead)).toEqual(['0', '5', '6']);
-    }
+    await page.evaluate((f) => {
+      const c = /** @type {any} */ (window).__rpgDebug.chars();
+      Object.assign(c, { level: 6, caveBest: 2, novelRead: ['0'], questClaimed: ['q1_hunt', 'q8_forest', 'q6_snow', 'q7_desert'], story: { flags: { story_on: true, [f]: true } } });
+    }, flag);
+    await expect(win).toHaveCount(0); await enter(' ●$');
+    expect((await rows()).length).toBe(7); await expect(win.locator('.nv-dot')).toHaveCount(6);
+    await tap('ch:5'); await expect(win.locator('h2')).toHaveText('5. ข้างในมีชีวิต');
+    const m = await win.evaluate((e) => {
+      e.scrollTop = 1e6; const scrolled = e.scrollTop, box = e.getBoundingClientRect(), foot = /** @type {Element} */ (e.querySelector('.nv-foot')).getBoundingClientRect();
+      const last = /** @type {Element} */ (e.querySelector('.nv-text p:last-child')).getBoundingClientRect();
+      const all = [...e.querySelectorAll('.nv-text *, button')], b = [...e.querySelectorAll('button')].map((x) => x.getBoundingClientRect());
+      return { scrolled, scroll: getComputedStyle(e).overflowY, wide: e.scrollWidth - e.clientWidth, font: Math.min(...all.map((x) => parseFloat(getComputedStyle(x).fontSize))), btn: Math.min(...b.map((r) => Math.min(r.width, r.height))), gap: Math.abs(box.bottom - foot.bottom), clear: foot.top - last.bottom };
+    });
+    expect(m.scroll).toBe('auto'); expect(m.wide).toBeLessThanOrEqual(0); expect(m.font).toBeGreaterThanOrEqual(15); expect(m.gap).toBeLessThan(4); expect(m.clear).toBeGreaterThanOrEqual(0);
+    if (touch) { expect(m.scrolled).toBeGreaterThan(100); expect(m.btn).toBeGreaterThanOrEqual(44); }
+    await tap('next'); await expect(win.locator('h2')).toHaveText('6. ผนึกหรือใช้'); expect(await win.evaluate((e) => e.scrollTop)).toBe(0);
+    await expect(win).toContainText(has); await expect(win).not.toContainText(not); await expect(win).toContainText('มันมืดอยู่เจ็ดคืน'); await expect(win.locator('[data-k=next]')).toHaveCount(0);
+    if (process.env.NOVEL_SHOT) await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `${touch ? 'touch' : 'desk'}-${flag}.png`) });
+    await tap('prev'); await expect(win.locator('h2')).toHaveText('5. ข้างในมีชีวิต');
+    await tap('list'); await expect(win.locator('.nv-dot')).toHaveCount(4);
+    if (process.env.NOVEL_SHOT) await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `${touch ? 'touch' : 'desk'}-list.png`) });
+    await page.keyboard.press('Escape'); await expect(win).toHaveCount(0);
+    expect(await page.evaluate(() => /** @type {any} */ (window).__rpgDebug.chars().novelRead)).toEqual(['0', '5', '6']);
     await quest(); if (process.env.NOVEL_SHOT) await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `${touch ? 'touch' : 'desk'}-quest.png`) });
     await press('เรื่องราว'); if (process.env.NOVEL_SHOT) { await page.waitForTimeout(400); await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `${touch ? 'touch' : 'desk'}-story.png`) }); }
     expect(errors).toEqual([]);
@@ -234,36 +235,34 @@ for (const [mode, use] of /** @type {[string, any][]} */ ([
 
 test.describe('นิยายภาษาอังกฤษ จอ iPhone 844×390', () => {
   test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
-  test('ทุกบทไม่มีไทยหลุด ไม่ล้นจอ เลื่อนถึงท้าย · บทที่ 6 มีแต่ทางที่เลือก', async ({ page }) => {
+  for (const [flag, has, not] of [['ending_seal', 'rolled the stones', 'Blue light runs'], ['ending_use', 'Blue light runs', 'rolled the stones']]) test(flag + ': ทุกบทไม่มีไทยหลุด ไม่ล้นจอ เลื่อนถึงท้าย · บทที่ 6 มีแต่ทางที่เลือก', async ({ page }) => {
     test.setTimeout(120000);
     /** @type {string[]} */ const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     await page.addInitScript(() => localStorage.setItem('ome:lang', 'en'));
     await page.goto('/rpg.html?debug=1'); await page.getByRole('button', { name: 'Create and play' }).click();
     await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
     const win = page.locator('.nv-win.open'), panel = page.locator('#t-panel');
-    for (const [flag, has, not] of [['ending_seal', 'rolled the stones', 'Blue light runs'], ['ending_use', 'Blue light runs', 'rolled the stones']]) {
-      await page.evaluate((f) => {
-        const D = /** @type {any} */ (window).__rpgDebug;
-        Object.assign(D.chars(), { level: 6, caveBest: 2, novelRead: [], questClaimed: ['q1_hunt', 'q8_forest', 'q6_snow', 'q7_desert'], story: { flags: { story_on: true, [f]: true } } }); D.panels.quest();
-      }, flag);
-      await panel.locator('button').filter({ hasText: 'Story ●' }).tap(); await panel.locator('button').filter({ hasText: 'Read the novel ●' }).tap();
-      const check = async (/** @type {string} */ at) => {
-        const m = await win.evaluate((e) => {
-          e.scrollTop = 1e6; const f = e.querySelector('.nv-foot'), p = e.querySelector('.nv-text p:last-child');
-          const cut = [...e.querySelectorAll('button, .g, h2, p')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').length;
-          return { thai: /[ก-๙]/.test(e.innerText + e.getAttribute('aria-label')), wide: e.scrollWidth - e.clientWidth, cut, clear: f && p ? f.getBoundingClientRect().top - p.getBoundingClientRect().bottom : 0 };
-        });
-        expect(m, at).toMatchObject({ thai: false, cut: 0 }); expect(m.wide, at).toBeLessThanOrEqual(0); expect(m.clear, at).toBeGreaterThanOrEqual(0);
-      };
-      await expect(win.locator('.hw-row')).toHaveCount(7); await check('สารบัญ'); await win.locator('[data-k="ch:0"]').tap();
-      for (let i = 0; i <= 6; i++) {
-        await expect(win.locator('h2')).toHaveText(i ? new RegExp('^' + i + '\\. ') : /^Prologue — /); await check('บท ' + i);
-        if (process.env.NOVEL_SHOT) { await win.evaluate((e) => { e.scrollTop = 0; }); await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `en-${flag}-${i}.png`) }); }
-        if (i < 6) await win.locator('[data-k=next]').tap();
-      }
-      await expect(win).toContainText(has); await expect(win).not.toContainText(not); await expect(win).toContainText('It stays dark for seven nights.');
-      await win.locator('[data-k=close]').tap(); await expect(win).toHaveCount(0);
+    await page.evaluate((f) => {
+      const D = /** @type {any} */ (window).__rpgDebug;
+      Object.assign(D.chars(), { level: 6, caveBest: 2, novelRead: [], questClaimed: ['q1_hunt', 'q8_forest', 'q6_snow', 'q7_desert'], story: { flags: { story_on: true, [f]: true } } }); D.panels.quest();
+    }, flag);
+    await panel.locator('button').filter({ hasText: 'Story ●' }).tap(); await panel.locator('button').filter({ hasText: 'Read the novel ●' }).tap();
+    const check = async (/** @type {string} */ at) => {
+      const m = await win.evaluate((e) => {
+        e.scrollTop = 1e6; const f = e.querySelector('.nv-foot'), p = e.querySelector('.nv-text p:last-child');
+        const cut = [...e.querySelectorAll('button, .g, h2, p')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').length;
+        return { thai: /[ก-๙]/.test(e.innerText + e.getAttribute('aria-label')), wide: e.scrollWidth - e.clientWidth, cut, clear: f && p ? f.getBoundingClientRect().top - p.getBoundingClientRect().bottom : 0 };
+      });
+      expect(m, at).toMatchObject({ thai: false, cut: 0 }); expect(m.wide, at).toBeLessThanOrEqual(0); expect(m.clear, at).toBeGreaterThanOrEqual(0);
+    };
+    await expect(win.locator('.hw-row')).toHaveCount(7); await check('สารบัญ'); await win.locator('[data-k="ch:0"]').tap();
+    for (let i = 0; i <= 6; i++) {
+      await expect(win.locator('h2')).toHaveText(i ? new RegExp('^' + i + '\\. ') : /^Prologue — /); await check('บท ' + i);
+      if (process.env.NOVEL_SHOT) { await win.evaluate((e) => { e.scrollTop = 0; }); await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `en-${flag}-${i}.png`) }); }
+      if (i < 6) await win.locator('[data-k=next]').tap();
     }
+    await expect(win).toContainText(has); await expect(win).not.toContainText(not); await expect(win).toContainText('It stays dark for seven nights.');
+    await win.locator('[data-k=close]').tap(); await expect(win).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });
