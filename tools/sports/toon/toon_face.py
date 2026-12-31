@@ -84,6 +84,42 @@ SKIN_SLIDERS = {
     "เบ้าตาลึก (socket depth)": lambda p: Y * 0.010 * ball(p, S.EYE + V(0, -0.055, 0), 0.052),
     "ใต้ตานูน (under-eye)": lambda p: -Y * 0.009 * ball(p, UNDER_EYE, V(0.045, 0.05, 0.020)),
 }
+
+
+def stretch(p, wide, tall, r):
+    """Offsets that widen and heighten the area round the eye, along the tilt of the eye."""
+    sg = np.where(p[:, :1] < 0, -1.0, 1.0)
+    d = p * np.hstack([sg, np.ones((len(p), 2))]) - S.EYE
+    across, up = S.EYE_AXIS, np.cross(S.EYE_AXIS, -S.EYE_FWD)
+    move = np.outer(d @ across, across) * wide + np.outer(d @ up, up) * tall
+    return move * np.hstack([sg, np.ones((len(p), 2))]) * ball(p, S.EYE, r)
+
+
+def on_ball(p, wide, tall):
+    """Stretch the iris over the eyeball: every point keeps its distance from the middle of the ball."""
+    sg = np.where(p[:, :1] < 0, -1.0, 1.0)
+    flip = np.hstack([sg, np.ones((len(p), 2))])
+    out = np.zeros_like(p)
+    for side_sign in (1, -1):
+        here = sg[:, 0] == side_sign
+        d = p[here] * flip[here] - S.EYE
+        gaze = S.unit(V(0.21 * side_sign, -1, 0))  # both eyes look the same way
+        x = S.unit(np.cross(gaze, Z))
+        r = np.linalg.norm(d, axis=1)[:, None]
+        e = d + np.outer(d @ x, x) * wide + np.outer(d @ Z, Z) * tall
+        out[here] = (e / np.linalg.norm(e, axis=1)[:, None] * r - d) * flip[here]
+    return out
+
+
+# these move the coloured part of the eye only
+IRIS_SLIDERS = {
+    "ตาดำกว้าง (iris width)": lambda p: on_ball(p, 0.30, 0),
+    "ตาดำสูง (iris height)": lambda p: on_ball(p, 0, 0.30),
+}
+SLIDERS |= {
+    "ตากว้าง (eye width)": lambda p: stretch(p, 0.20, 0, 0.070),
+    "ตายาวลง-ขึ้น (eye tallness)": lambda p: stretch(p, 0, 0.20, 0.070),
+} | IRIS_SLIDERS
 SLIDERS |= {"ลูกตาลึก (eyeball depth)": lambda p: Y * 0.010 * ball(p, S.EYE, 0.075)} | SKIN_SLIDERS
 
 
@@ -99,6 +135,18 @@ def skin_vertices(body):
         if any(g.group in lids for g in v.groups):
             skin[v.index] = 0
     return skin
+
+
+def iris_vertices(body, p):
+    """1 for iris, pupil and highlights."""
+    mesh, iris = body.data, np.zeros(len(body.data.vertices))
+    for f in mesh.polygons:
+        if mesh.materials[f.material_index].name in ("iris", "dark", "glint"):
+            iris[list(f.vertices)] = 1
+    d = np.linalg.norm(p * np.where(p[:, :1] < 0, V(-1, 1, 1), 1) - S.EYE, axis=1)
+    lids = {g.index for g in body.vertex_groups if g.name.startswith("eyelid")}
+    lid = np.array([any(g.group in lids for g in v.groups) for v in mesh.vertices])
+    return iris * (d < S.EYE_R + 0.003) * ~lid
 
 
 def head_vertices(body):
@@ -117,11 +165,12 @@ def main(out, values=None):
     moves = np.abs(shut - base).max(axis=1) > 1e-6
     p[moves, 2] = S.small(shut[moves])[:, 2]  # both lips take the same step, so the mouth still shuts
     skin = skin_vertices(body)[:, None]
+    iris = iris_vertices(body, p)[:, None]
     started = any(name in keys.key_blocks for name in SLIDERS)
     for name, warp in SLIDERS.items():
         if name in keys.key_blocks:
             continue
-        moved = base + warp(p) * S.HEAD_BIG * w * (skin if name in SKIN_SLIDERS else 1)
+        moved = base + warp(p) * S.HEAD_BIG * w * (skin if name in SKIN_SLIDERS else iris if name in IRIS_SLIDERS else 1)
         key = body.shape_key_add(name=name, from_mix=False)
         key.data.foreach_set("co", moved.ravel())
         key.slider_min, key.slider_max, key.value = (-0.5 if "socket" in name else -1), 1, 0  # tighter lets the eye poke through
@@ -139,6 +188,9 @@ def main(out, values=None):
     if started:
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(out).resolve()))
         return
+
+    smooth = body.modifiers.new("Smooth", "SUBSURF")  # the same smooth skin as in the rendered scene
+    smooth.levels = smooth.render_levels = 2
 
     # still pose, open laugh, so that only the sliders move the face
     keys.animation_data_clear()
