@@ -71,9 +71,10 @@ for (const lang of ['th', 'en']) for (const z of SIZES) test.describe(`${lang} $
     await D(() => /** @type {any} */ (window).__rpgDebug.titles.open()); await wait(); await read('win-titles'); await shut();
     // คลังประจำเมือง: หมดสัญญา → เช่า → ต่อ และข้อความหลังย้ายแต่ละชิ้น
     const hit = async (/** @type {string} */ k, n = 1) => { for (let i = 0; i < n; i++) await D((/** @type {string} */ q) => /** @type {any} */ (document.querySelector(`.vt-win [data-k="${q}"]`)).click(), k); };
+    const rested = () => expect(page.locator('.vt-win [data-wait]')).toHaveCount(0); // ปุ่มจ่ายพักจนหยุดกด
     await D(() => /** @type {any} */ (window).__rpgDebug.vault('village')); await expect(win).toHaveCount(1); await wait(); await read('vault-ended');
     for (let i = 0; i < 10; i++) { await hit('vault:0'); await read('vault-took-' + i); await hit('bag:20'); await read('vault-put-' + i); }
-    await hit('vault:0'); await read('vault-newer'); await hit('renew'); await read('vault-ask'); await hit('renew'); await read('vault-active'); await hit('rent', 2); await read('vault-more'); await page.waitForTimeout(1100); await hit('rent', 2); await hit('renew', 2); await read('vault-early'); await shut();
+    await hit('vault:0'); await read('vault-newer'); await hit('renew'); await read('vault-ask'); await hit('renew'); await read('vault-active'); await rested(); await hit('rent'); await read('vault-more'); await hit('rent'); await rested(); await hit('renew', 2); await rested(); await hit('renew'); await read('vault-early'); await shut();
     // แผนที่ใหญ่
     await D(() => { /** @type {any} */ (window).__rpgDebug.panels.menu(); /** @type {any} */ (document.querySelector('#t-sheet [data-k="map"]')).click(); }); await wait(); await read('map');
     await D(() => { const b = [...document.querySelectorAll('.rk-close')].find((e) => e.checkVisibility()); if (b) /** @type {any} */ (b).click(); });

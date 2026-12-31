@@ -88,6 +88,25 @@ for (const mode of ['touch', 'desk']) test.describe(mode, () => {
   });
 });
 
+// เครื่องช้า: เธรดหลักค้างครั้งละ 400 ms ตลอดการกดรัว นิ้วอยู่จุดเดิมแม้ปุ่มใต้นิ้วเปลี่ยน · เคยจ่ายสองครั้งเพราะตัวกันนับเวลาที่เครื่องค้างเป็นเวลาหยุดกด
+for (const [name, extra, days, k, at, cost, after] of /** @type {[string, number, number, string, number, number, number][]} */ ([
+  ['เช่าครั้งแรก นิ้วอยู่ฝั่งปุ่มต่ออายุ', 0, 0, 'rent', 0.2, 1000, 10], ['เช่าครั้งแรก นิ้วอยู่ฝั่งปุ่มเพิ่มช่อง', 0, 0, 'rent', 0.8, 1000, 10],
+  ['เพิ่มช่อง', 10, 7, 'rent', 0.5, 2000, 20], ['ต่ออายุ', 10, 2, 'renew', 0.5, 1000, 10], ['เช่าขนาดเดิมหลังหมดสัญญา', 20, -1, 'renew', 0.5, 3000, 20]])) test('เครื่องช้า กดรัวจ่ายครั้งเดียว · ' + name, async ({ page }) => {
+  test.setTimeout(180000); await page.setViewportSize({ width: 844, height: 390 });
+  const errors = await start(page); await fill(page, 3, 20000);
+  await page.evaluate(([extra, days]) => { const w = /** @type {Any} */ (window), t = Date.now(); if (extra) w.__rpgDebug.gear().vault = { village: { items: [], extra, until: t + days * 864e5, at: t } }; w.__rpgDebug.vault('village'); }, [extra, days]);
+  await page.evaluate(async ([k, at]) => {
+    const r = /** @type {Any} */ (document.querySelector(`.vt-win [data-k="${k}"]`)).getBoundingClientRect(), x = r.left + r.width * Number(at), y = r.top + r.height / 2;
+    const hog = setInterval(() => { const t = performance.now(); while (performance.now() - t < 400); }, 0);
+    for (let i = 0; i < 16; i++) { /** @type {Any} */ (document.elementFromPoint(x, y)).click(); await new Promise((f) => setTimeout(f, 60)); }
+    clearInterval(hog);
+  }, [k, at]);
+  let s = await saved(page); expect([s.gold, s.extra]).toEqual([20000 - cost, after]);
+  // หยุดกดแล้วตั้งใจจ่ายอีกครั้งได้ และยังต้องกดยืนยันสองครั้ง
+  await K(page, 'rent').click(); expect((await saved(page)).gold).toBe(20000 - cost); await K(page, 'rent').click();
+  await expect.poll(async () => (await saved(page)).extra).toBe(after + 10); expect(errors).toEqual([]);
+});
+
 test('จอคอม: ใช้คีย์บอร์ดล้วน · Esc ปิด', async ({ page }) => {
   test.setTimeout(180000); await page.setViewportSize({ width: 1100, height: 760 });
   const errors = await start(page); await fill(page, 6, 0); await open(page, false);

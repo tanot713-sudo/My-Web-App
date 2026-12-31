@@ -76,16 +76,23 @@
   function create(host) {
     const RT = root.RpgText.T, W = root.RpgWin, el = W.el, num = (n) => n.toLocaleString();
     document.head.appendChild(Object.assign(document.createElement("style"), { textContent: CSS }));
-    let city = null, quiet = 0;
+    let city = null, rest = 0;
     const say = { full: "vt.full", bag: "u.bagFull", newer: "vt.newer", gold: "m.shop.noGold", early: "vt.early" };
     function move(run, it, done) {
       const r = run(); if (r.ok) host.moved(); ui.render();
       if (r.ok) W.note(RT(done, { p1: P.itemName(it) })); else if (say[r.why]) W.note("⚠️ " + RT(say[r.why], { n: RENT.days }));
     }
-    // กดรัวหลังจ่าย: ปุ่มที่วาดใหม่ไม่รับจนกว่าจะหยุดกดหนึ่งวินาที
+    // หลังจ่าย ปุ่มจ่ายทุกปุ่มพักจนผู้เล่นหยุดกดครบ REST · นับจากเฟรมที่วาดแล้ว เฟรมละไม่เกิน 100 ms เวลาที่เครื่องค้างจึงไม่นับเป็นเวลาหยุดกด
+    const REST = 1000;
+    function cool() {
+      let last = performance.now(); rest = REST;
+      requestAnimationFrame(function f(t) {
+        rest -= Math.max(0, Math.min(t - last, 100)); last = t; if (rest > 0) return requestAnimationFrame(f);
+        ui.win.querySelectorAll("[data-wait]").forEach((b) => { delete b.dataset.wait; b.removeAttribute("aria-disabled"); });
+      });
+    }
     function pay(run) {
-      const t = performance.now(), busy = t < quiet; quiet = t + 1000; if (busy) return;
-      const r = run(host.gear(), city, host.gold(), Date.now()); if (r.ok) host.pay(r.cost); ui.render();
+      const r = run(host.gear(), city, host.gold(), Date.now()); if (r.ok) { host.pay(r.cost); cool(); } ui.render();
       if (!r.ok && say[r.why]) W.note("⚠️ " + RT(say[r.why], { n: RENT.days }));
     }
     function grid(key, list, size, run) {
@@ -99,7 +106,9 @@
     }
     function payBtn(k, label, cost, run, why) {
       const f = document.createDocumentFragment(); f.append(label, el("small", null, RT("tl.gold", { n: num(cost) })));
-      return W.btn(f, () => pay(run), { k, why: why || (host.gold() < cost ? RT("m.shop.noGold") : ""), ask: RT("vt.ask", { n: num(cost) }) });
+      const off = why || (host.gold() < cost ? RT("m.shop.noGold") : ""), b = W.btn(f, () => pay(run), { k, why: off, ask: RT("vt.ask", { n: num(cost) }) });
+      if (rest > 0 && !off) { b.dataset.wait = ""; b.setAttribute("aria-disabled", "true"); }
+      return b;
     }
     function drawRent(g, v, now) {
       const box = el("div", "vt-rent"), day = (t) => root.OME_I18N.date(new Date(t), { day: "numeric", month: "short", year: "numeric" });
@@ -121,6 +130,10 @@
     let pressed = false;
     ["pointerdown", "keydown"].forEach((t) => ui.win.addEventListener(t, () => { pressed = true; }, true));
     ui.win.addEventListener("click", (e) => { if (!pressed && e.isTrusted) { e.stopPropagation(); e.preventDefault(); } }, true);
+    ["pointerdown", "keydown", "click"].forEach((t) => ui.win.addEventListener(t, (e) => {
+      if (rest <= 0 || !e.target.closest(".vt-rent")) return;
+      rest = REST; if (t === "click") { e.stopPropagation(); e.preventDefault(); }
+    }, true));
     // ปุ่มลูกศรเดินในตาราง · สุดแถวแล้วข้ามไปอีกฝั่งด้วยซ้าย/ขวา
     ui.win.addEventListener("keydown", (e) => {
       const at = document.activeElement, g = at && at.closest(".rpg-bag"), d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (!d) return;
