@@ -111,7 +111,7 @@ details.lesson > summary button{flex-shrink:0}
 .mock-timer.warn{color:var(--ome-warn-ink)}
 .mock-ans{min-height:220px;margin-top:var(--ome-sp-3)}
 .ans-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-2)}
-.mock-top,#clWriteArea > .ans-bar{position:sticky;top:var(--ome-nav-h);z-index:2;background:var(--ome-surface-1);padding:var(--ome-sp-2) 0}
+.mock-top,#clWriteArea > .ans-bar{position:sticky;top:calc(var(--ome-nav-h) + var(--cl-stick));z-index:2;background:var(--ome-surface-1);padding:var(--ome-sp-2) 0}
 .mock-top .ans-bar{margin-top:var(--ome-sp-2)}
 #clWriteArea > .ans-bar{margin-top:var(--ome-sp-3)}
 @media (min-width:700px){
@@ -173,7 +173,7 @@ body:has(#viewNotes[data-mock][data-tab="exam"]:not([style*="none"]) .mock-top) 
 .drill-score{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-accent-strong)}
 .wr-txt{white-space:pre-wrap;overflow-wrap:anywhere}
 #bpWrTbody tr{cursor:pointer}
-.examq{scroll-margin-top:calc(var(--ome-nav-h) + 12px)}
+.examq{scroll-margin-top:calc(var(--ome-nav-h) + var(--cl-stick) + 12px)}
 .refres-item{border-bottom:1px solid var(--ome-border);padding:10px 0}
 .refres-item:last-child{border-bottom:0}
 .refres-loc{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-accent-strong);margin-bottom:3px}
@@ -224,7 +224,7 @@ body:has(#viewNotes[data-mock][data-tab="exam"]:not([style*="none"]) .mock-top) 
 .cl-page .frow > .st-pick,.cl-page .frow > .st-q{flex:1 1 280px}
 .st-tools{flex-wrap:wrap;gap:var(--ome-sp-2)}
 .st-tools .ttsbar-rate{width:auto;flex:0 0 auto}
-.st-sec{padding:var(--ome-sp-4) 0;border-top:1px solid var(--ome-border);scroll-margin-top:72px}
+.st-sec{padding:var(--ome-sp-4) 0;border-top:1px solid var(--ome-border);scroll-margin-top:calc(var(--ome-nav-h) + var(--cl-stick) + 12px)}
 .st-sec:first-child,.cl-page #stList .sub-head + .st-sec{border-top:0}
 .st-sec.hit{background:var(--ome-accent-soft);border-radius:var(--ome-radius-sm)}
 .st-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2)}
@@ -443,12 +443,29 @@ html[data-theme="light"] .cl-page .view.lr:not([data-paper]){--lr-bg:var(--ome-s
   .lr-scroll{padding-left:14px;padding-right:14px}
 }
 /* บทสรุปวิชา: สารบัญจริงในการ์ด + อ่านต่อ */
-.lt-resume{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ome-sp-2) var(--ome-sp-3)}
-.lt-resume .mini{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
-.lt-list .list-row{width:100%;text-align:left;font:inherit;color:var(--ome-text-1);background:transparent;min-height:48px}
-.lt-list .lt-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
-.lt-list .ome-icon{flex:0 0 auto;color:var(--ome-ok)}
+.lt-resume{display:grid;gap:var(--ome-sp-2)}
+.lt-resume .mini{min-width:0;overflow-wrap:anywhere}
+.lt-lead .lprog{display:grid;gap:var(--ome-sp-2)}
+.lt-lead .lprog-bar{height:4px;order:1}
+.lt-lead .lprog-txt{font-size:var(--ome-fs-sm);font-weight:400}
+/* สารบัญแบบหน้าประมวล: เลขบทซ้าย · เรื่อง · สถานะขวา */
+.cl-page .lt-toc > .lgroup-hd{display:block;margin:var(--ome-sp-5) 0 var(--ome-sp-1);padding:0;border:0;letter-spacing:0;font:600 var(--ome-fs-lg)/1.5 var(--law-serif);color:var(--ome-text-1)}
+.cl-page .lt-toc > .lgroup-hd:first-child{margin-top:0}
+.cl-page .lt-list .list-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--ome-sp-2);width:100%;min-height:52px;padding-inline:0;text-align:left;font:inherit;color:var(--ome-text-1);background:transparent}
+.cl-page .lt-list.num .list-row{grid-template-columns:40px minmax(0,1fr) auto}
+.lt-list .no{font:600 var(--ome-fs-lg)/1.5 var(--law-serif);color:var(--ome-accent-strong)}
+.lt-list .lt-t{min-width:0;overflow-wrap:anywhere}
+.lt-list .ome-icon{color:var(--ome-ok)}
+.lt-list .at{font-size:var(--ome-fs-sm);color:var(--ome-accent-strong)}
 .lt-list .list-row.on .lt-t{font-weight:600}
+.cl-page :is(.lt-list .list-row,.cl-subj):hover{background:none;box-shadow:none}
+@media (hover:hover){.lt-list .list-row:hover .lt-t{color:var(--ome-accent-strong)}}
+#clExportPdfStatus{margin-top:var(--ome-sp-3)}
+#clLessonBody{display:grid;gap:var(--ome-card-gap);align-items:start}
+@media (min-width:1000px){
+  #clLessonBody:has(> .lt-toc){grid-template-columns:minmax(0,1fr) 300px}
+  #clLessonBody > .lt-lead{order:2;position:sticky;top:calc(var(--ome-nav-h) + var(--cl-stick) + var(--ome-card-gap))}
+}
 
 /* ── โน้ต + flashcard ── */
 .note-list{list-style:none;margin:12px 0 0;padding:0}
@@ -496,20 +513,17 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 /* ── สถิติ (dashboard) ── */
 /* ── วิชาของฉัน (หน้าเริ่มต้น) + แท็บรายวิชา ── */
 #clRefResults:empty{display:none}
-.cl-due{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-3)}
-.cl-page #viewHome .card-head{margin-bottom:0}
-/* หน้าแรกใช้ตัวอักษร 3 ระดับ: หัวการ์ด lg · เนื้อหา base · ตัวรอง sm — หนาเฉพาะหัวการ์ด หัวแถว และวันของสนามใกล้สุด */
-.cl-page #viewHome .card > h2,.cl-page #viewHome .card-head h2{font-size:var(--ome-fs-lg)}
+/* หัวข้อใช้ Noto Serif Thai เหมือนหน้าอ่าน */
+.cl-page :is(h1,.card > h2,.card-head h2,.lhd-row h2,.cl-grp > h2),#clMore h2{font-family:var(--law-serif);font-weight:600;line-height:1.5}
+/* หน้าแรก: กล่องวันนี้ (อ่านต่อ · ทบทวน · งานวันนี้ · วันสอบ) แล้วรายวิชา */
 .cl-page #viewHome .meta{font-size:var(--ome-fs-sm)}
-#clExamSet{margin-block:-8px}
-#clToday #clDue[data-due]{margin-block:var(--ome-sp-1) -8px}
-#clExamRows .list-row:first-child{padding-top:0}
-#clExamRows .title{font-weight:400}
-#clExamRows .d{font-variant-numeric:tabular-nums;white-space:nowrap}
-#clExamRows .near .d{font-weight:700;color:var(--ome-accent-strong)}
-#clExamRows .none .d{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
-#clPlan:empty,#clMockRows:empty{display:none}
+#clNow:empty,#clDue:empty,#clPlan:empty,#clMockRows:empty{display:none}
+#clNow h2{margin:0 0 var(--ome-sp-3);font:600 var(--ome-fs-xl)/1.45 var(--law-serif);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#clNow .meta{margin:0;color:var(--ome-text-2)}
+#clNow .acts{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
 #clToday .list-row .title{white-space:normal}
+#clToday .list-row{padding-inline:0}
+#clToday :is(#clMockRows,#clPlan){border-top:1px solid var(--ome-border)}
 #clToday .hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ome-sp-3)}
 #clToday .hd .meta,#clToday .sub > :last-child:not(.one){flex:none;font-variant-numeric:tabular-nums}
 #clToday .sub{display:flex;justify-content:space-between;gap:var(--ome-sp-3)}
@@ -517,47 +531,55 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 #clToday .refs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-2);margin-top:var(--ome-sp-2)}
 #clToday .refs .law{font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
 #clToday .refs .chip{font-size:var(--ome-fs-sm);font-weight:400}
-.cl-page #clLessonCard .lhd-row > h2{flex:1 1 auto}
-/* จอกว้าง: วันนี้ทำอะไร + นับถอยหลังสอบ แถวเดียวกัน */
+/* วันสอบ: ช่องแบ่งด้วยเส้นตั้ง เส้นของช่องแรกในแถวถูกตัดที่ขอบซ้าย */
+#clExams{overflow:hidden;padding-top:var(--ome-sp-3);border-top:1px solid var(--ome-border)}
+#clExams:first-child,#clToday > :is(#clNow,#clDue,#clMockRows,#clPlan):empty + #clExams:nth-child(1){border-top:0}
+#clExamRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));row-gap:var(--ome-sp-3);margin-left:calc(-1*var(--ome-sp-4))}
+.cl-cd{padding:0 var(--ome-sp-2) 0 var(--ome-sp-4);border-left:1px solid var(--ome-border)}
+.cl-cd a{display:grid;gap:2px;align-content:start;min-height:44px;color:var(--ome-text-1);font-size:var(--ome-fs-sm);line-height:1.5;text-decoration:none;border-radius:var(--ome-radius-sm)}
+@media (hover:hover){.cl-cd a:hover .title{color:var(--ome-accent-strong)}}
+.cl-cd :is(.title,.meta){color:var(--ome-text-2);font-weight:400}
+.cl-cd .d{font-size:var(--ome-fs-lg);font-weight:600;font-variant-numeric:tabular-nums}
+.cl-cd.near .d{color:var(--ome-accent-strong)}
+.cl-cd.none .d{font-size:var(--ome-fs-base);font-weight:400;color:var(--ome-text-2)}
+/* จอกว้าง: รายวิชาซ้าย กล่องวันนี้ขวา */
 @media (min-width:1000px){
-  #viewHome{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}
-  #viewHome > .card:first-child,#clSubjGrid{grid-column:1 / -1}
-  #clToday{order:1}
-  #clExams{order:2}
-  #clSubjGrid{order:3}
+  .cl-page #viewHome{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  #clToday{order:2}
 }
-/* รายการวิชา: กล่องเดียว แบ่งกลุ่มตามสนามสอบ · ทั้งแถวกดได้ (ลิงก์คลุมแถว) ปุ่มอ่านต่ออยู่เหนือลิงก์ */
+/* รายการวิชา: กล่องเดียว แบ่งกลุ่มตามสนามสอบ · ทั้งแถวกดได้ (ลิงก์คลุมแถว) */
 .cl-grp + .cl-grp{margin-top:var(--ome-sp-5)}
 #clSubjGrid > .meta{margin:0 0 var(--ome-sp-4);color:var(--ome-text-2)}
 .cl-page #viewHome .cl-grp > h2{margin:0;font-size:var(--ome-fs-lg)}
-.cl-page .list.plain > .cl-subj{position:relative;min-height:52px}
-.cl-page .cl-subj .title{margin:0;font-size:var(--ome-fs-base);font-weight:600}
+.cl-page .list.plain > .cl-subj{position:relative;min-height:52px;padding-inline:0;flex-wrap:nowrap}
+.cl-page .cl-subj .title{margin:0;font-size:var(--ome-fs-base);font-weight:400;white-space:normal}
 .cl-subj .title a{color:inherit;text-decoration:none}
 .cl-subj .title a::after{content:"";position:absolute;inset:0;border-radius:var(--ome-radius-sm)}
 .cl-subj .title a:focus-visible{outline:none}
 .cl-subj .title a:focus-visible::after{outline:2px solid var(--ome-accent);outline-offset:2px}
 #clSubjGrid > button{margin-bottom:var(--ome-sp-4)}
 .cl-subj:has(.title a:active){background:var(--ome-surface-2)}
-@media (hover:hover){.cl-subj:hover .title a{text-decoration:underline}}
-.cl-subj .meta{margin:0}
-.cl-subj .meter-row{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--ome-sp-3);margin-top:2px;font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
-.cl-subj .meter-row .v{flex:none;font-variant-numeric:tabular-nums}
-.cl-subj .meter-row .last{flex:0 0 100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cl-subj .meter-row .meter{flex:1 1 0;height:4px}
-.cl-page .cl-subj > .end button{z-index:1}
+@media (hover:hover){.cl-subj:hover .title a{color:var(--ome-accent-strong)}}
+.cl-page .cl-subj > .end{flex:none;width:auto;margin:0;color:var(--ome-text-2);font-size:var(--ome-fs-sm);font-variant-numeric:tabular-nums}
+.cl-page .cl-subj > .end button{position:relative;z-index:1}
 .cl-subj > .end > .ome-icon{color:var(--ome-text-3)}
-@media (min-width:701px){
-  .cl-grp > .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--ome-sp-6)}
-  .cl-page .cl-grp > .list > .cl-subj:nth-child(2){border-top-width:0}
-  .cl-page .cl-subj > .end button{position:relative}
-}
-.cl-page > .cl-subjhead{margin-bottom:var(--ome-card-gap)}
-.cl-subjhead h2{margin:0;font-size:var(--ome-fs-lg)}
+/* หัววิชา: แถบเต็มความกว้าง · เลื่อนแล้วเหลือแท็บติดใต้เมนูเว็บ (แถวชื่อสูง 52px เลื่อนลอดเมนูไป) */
+.cl-page{--cl-stick:0px}
+.cl-page:has(> #clSubjHead:not([hidden])){--cl-stick:46px}
+.cl-page:has(> #clSubjHead:not([hidden])) > :is(.crumb,.page-head){display:none}
+.cl-page > .cl-subjhead{position:sticky;top:calc(var(--ome-nav-h) - 52px);z-index:var(--ome-z-sticky);margin:calc(-1*var(--ome-sp-5)) 0 var(--ome-card-gap);background:var(--ome-surface-1);
+  box-shadow:0 0 0 100vmax var(--ome-surface-1);clip-path:inset(0 -100vmax)}
+.cl-subjbar{display:flex;align-items:center;gap:var(--ome-sp-2);height:52px;padding-bottom:8px}
+.cl-subjbar h1{flex:1;min-width:0;margin:0;font-size:var(--ome-fs-lg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-subjbar > :first-child{margin-left:-10px}
+.cl-subjhead .tabs{height:46px;border:0}
+#clMore .dialog-body{display:grid}
+#clMore .dialog-body > button{justify-content:flex-start;min-height:48px}
 a.tab{display:inline-flex;align-items:center;text-decoration:none}
-#viewNotes[data-tab="lesson"] > .card:not([data-tab="lesson"]),
-#viewNotes[data-tab="exam"] > .card:not([data-tab="exam"]),
-#viewNotes[data-tab="notes"] > .card:not([data-tab="notes"]),
-#viewNotes[data-tab="scope"] > .card:not([data-tab="scope"]){display:none!important}
+#viewNotes[data-tab="lesson"] > [data-tab]:not([data-tab="lesson"]),
+#viewNotes[data-tab="exam"] > [data-tab]:not([data-tab="exam"]),
+#viewNotes[data-tab="notes"] > [data-tab]:not([data-tab="notes"]),
+#viewNotes[data-tab="scope"] > [data-tab]:not([data-tab="scope"]){display:none!important}
 #viewNotes:not([data-tab="scope"]) > #clScopeCard{display:none!important}
 .sc-item{display:grid;gap:var(--ome-sp-2);padding:var(--ome-sp-3) 0;border-top:1px solid var(--ome-border)}
 .sc-item:first-child{border-top:0;padding-top:0}
@@ -599,29 +621,37 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
 
 <!-- ══════════════════ วิชาของฉัน (หน้าเริ่มต้น) ══════════════════ -->
 <div class="view" id="viewHome">
-  <div class="card">
+  <section class="card" id="clToday" aria-label="วันนี้ทำอะไร" data-i18n-attr="aria-label:cl.planTitle">
+    <div id="clNow"></div>
+    <div id="clDue"></div>
+    <div class="list plain" id="clMockRows"></div>
+    <div class="list plain" id="clPlan"></div>
+    <div id="clExams"><div id="clExamRows"></div></div>
+  </section>
+  <div class="card" id="clSubjCard">
     <input type="search" class="input" id="clRefSearch" enterkeyhint="search" autocomplete="off" aria-label="ค้นหามาตรา/ฎีกา (ทุกวิชา)" placeholder="ค้นมาตรา/ฎีกา เช่น ม.150" data-i18n-attr="placeholder:cl.refPh,aria-label:cl.refSearch">
     <div id="clRefResults"></div>
+    <div id="clSubjGrid"></div>
   </div>
-  <div class="card" id="clExams">
-    <div class="card-head"><h2 data-i18n="cl.exCount">นับถอยหลังสอบ</h2><button class="btn ghost sm" id="clExamSet" type="button" data-i18n="cl.exSet">ตั้งวันสอบ</button></div>
-    <div class="list plain" id="clExamRows"></div>
-  </div>
-  <div class="card" id="clToday">
-    <h2 data-i18n="cl.planTitle">วันนี้ทำอะไร</h2>
-    <div class="list plain" id="clMockRows"></div>
-    <div class="cl-due" id="clDue"></div>
-    <div class="list plain" id="clPlan"></div>
-  </div>
-  <div id="clSubjGrid" class="card"></div>
 </div>
 
 <!-- ══════════════════ หัววิชา + แท็บ (บทเรียน · ตัวบท · ข้อสอบ · โน้ต) ══════════════════ -->
-<div class="card cl-subjhead" id="clSubjHead" hidden>
-  <h2 id="clSubjTitle" data-i18n-skip></h2>
-  <p class="mini" id="clSubjFull" data-i18n-skip></p>
+<div class="cl-subjhead" id="clSubjHead" hidden>
+  <div class="cl-subjbar">
+    <a class="btn ghost icon" href="#home" aria-label="วิชาของฉัน" data-i18n-attr="aria-label:cl.navHome"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></a>
+    <h1 id="clSubjTitle" data-i18n-skip></h1>
+    <button class="btn ghost icon" id="clMoreBtn" type="button" aria-haspopup="dialog" aria-label="เพิ่มเติม" data-i18n-attr="aria-label:cl.more"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-ellipsis"/></svg></button>
+  </div>
   <nav class="tabs" id="clSubjTabs" aria-label="ส่วนของวิชา" data-i18n-attr="aria-label:cl.subjTabs"></nav>
 </div>
+<dialog class="dialog" id="clMore" aria-labelledby="clMoreHd">
+  <div class="dialog-head"><h2 id="clMoreHd" data-i18n="cl.more">เพิ่มเติม</h2><button class="btn ghost icon" type="button" data-moreclose aria-label="ปิด" data-i18n-attr="aria-label:cl.close"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>
+  <div class="dialog-body">
+    <button class="btn ghost" id="clLsFull" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-book-open"/></svg> <span data-i18n="cl.lsFull">บทเรียนเต็ม</span></button>
+    <button class="btn ghost" id="clExportPdf" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg> <span data-i18n="cl.exportPdf">ส่งออก PDF ทั้งวิชา</span></button>
+    <button class="btn ghost" id="clInkClearAll" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-eraser"/></svg> <span data-i18n="cl.inkClearAll">ล้างลายมือทั้งวิชา</span></button>
+  </div>
+</dialog>
 
 <!-- ══════════════════ ตั้งค่า = เป้าหมาย + เครื่องมือรวม ══════════════════ -->
 <div class="view" id="viewSettings" style="display:none">
@@ -679,14 +709,10 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
 <!-- ══════════════════ โน้ตทั้งหมด / รายวิชา (ใช้ร่วมกัน — ต่างกันแค่ตัวกรองวิชา) ══════════════════ -->
 <div class="view" id="viewNotes" style="display:none">
   <!-- สรุปเนื้อหาบทเรียน (เนื้อหากฎหมายจริง ต่อวิชา — ทยอยเพิ่มทีละวิชา) -->
-  <div class="card" id="clLessonCard" data-tab="lesson" style="display:none">
-    <div class="lhd-row"><h2 data-i18n="cl.lessonSum">บทเรียน</h2><span class="badge" id="clLessonKind" hidden data-i18n="cl.lcSummary">สรุปทบทวน</span>
-      <button class="btn sm" id="clExportPdf" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg> <span data-i18n="cl.exportPdf">ส่งออก PDF ทั้งวิชา</span></button>
-      <button class="btn sm ghost" id="clInkClearAll" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-eraser"/></svg> <span data-i18n="cl.inkClearAll">ล้างลายมือทั้งวิชา</span></button>
-      <button class="btn sm" id="clLsFull" type="button" hidden data-i18n="cl.lsFull">บทเรียนเต็ม</button></div>
-    <p class="mini" id="clExportPdfStatus"></p>
+  <section id="clLessonCard" data-tab="lesson" aria-label="บทเรียน" data-i18n-attr="aria-label:cl.lessonSum" style="display:none">
     <div id="clLessonBody"></div>
-  </div>
+    <p class="mini" id="clExportPdfStatus"></p>
+  </section>
 
   <!-- ขอบเขตสอบ + มาตราสำคัญ (แถว 9g10 — ข้อมูลจาก course.scope ใน R2; ไม่มี = ไม่มีแท็บ) -->
   <div class="card" id="clScopeCard" data-tab="scope">
