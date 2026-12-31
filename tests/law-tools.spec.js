@@ -226,14 +226,15 @@ test('ถัดไป: ยังอ่านไม่ถึงท้าย = ไ
   await open(page, '#course-nitikam', { 'tanot:barprep:lessonread': { nitikam: { 'บทที่ 3': 1 } } });
   await ready(page);
   await openPart(page, 0);
-  await expect(page.locator('#lrPct')).toContainText('%');
+  await expect(page.locator('#lrPct')).toHaveText('หัวข้อ 1/3');
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('#lsTitle')).toHaveText('บทที่ 2');
   expect((await ls(page, 'tanot:barprep:lessonread')).nitikam).toEqual({ 'บทที่ 3': 1 });
   await page.click('#lsPrev');
   await expect(page.locator('#lsTitle')).toHaveText('บทที่ 1');
   await page.evaluate(() => { const s = document.getElementById('lrScroll'); s.scrollTop = s.scrollHeight; });
-  await expect(page.locator('#lrPct')).toContainText('33%');
+  await expect.poll(() => page.locator('#lrBar').evaluate((e) => e.style.width)).toBe('100%'); // แถบ = หัวข้อที่กำลังอ่าน ไม่ใช่ทั้งวิชา
+  await expect(page.locator('#lrPct')).toHaveText('หัวข้อ 1/3');
   await page.click('#lsNext');
   await expect(page.locator('#lsTitle')).toHaveText('บทที่ 2');
   expect((await ls(page, 'tanot:barprep:lessonread')).nitikam).toEqual({ 'บทที่ 1': 1, 'บทที่ 3': 1 });
@@ -460,6 +461,7 @@ test('ค้นในวิชานี้: ข้อความรอบคำ
   await openPart(page, 1);
   await expect(page.locator('#lrFind')).toHaveAttribute('aria-label', 'ค้นในวิชานี้');
   await page.click('#lrFind');
+  await expect(page.locator('#lrQ')).toBeFocused();
   await page.fill('#lrQ', '150');
   await expect(page.locator('#lsTree .ls-tp')).toHaveCount(2);
   await expect(page.locator('#lsTree .ls-tp .ls-snip mark').nth(1)).toHaveText('๑๕๐');
