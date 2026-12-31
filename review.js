@@ -17,6 +17,7 @@
   var T = OME_I18N.scope('rv', {
     th: {
       title: 'ทบทวนวันนี้', days14: '14 วันล่าสุด', hDeck: 'การ์ด', filterAria: 'ที่มา', hSrc: 'XP ตามที่มา', hSet: 'ตั้งค่า',
+      rate_again: 'ลืม', rate_hard: 'ยาก', rate_good: 'ดี', rate_easy: 'ง่าย',
       goal: 'เป้า XP ต่อวัน', rest: 'วันพักต่อสัปดาห์', all: 'ทั้งหมด',
       imp: 'มาตราสำคัญ', impHot: 'มาตราสำคัญ · ออกบ่อย',
       src_law: 'กฎหมาย', src_lang: 'ภาษา', src_biz: 'ธุรกิจ', src_eng: 'วิศวกรรม', src_music: 'ดนตรี', src_sports: 'กีฬา', src_cooking: 'ทำอาหาร',
@@ -26,6 +27,7 @@
       notYet: 'ยังไม่ได้ฝึกวันนี้', legacy: 'ยอดเดิม {n}', today: 'วันนี้ +{n}', noXp: 'ยังไม่มี XP', optXp: '{n} XP', optDays: '{n} วัน', xpUnit: '{n} XP'
     },
     en: {
+      rate_again: 'Again', rate_hard: 'Hard', rate_good: 'Good', rate_easy: 'Easy',
       title: 'Review today', days14: 'Last 14 days', hDeck: 'Cards', filterAria: 'Source', hSrc: 'XP by source', hSet: 'Settings',
       goal: 'Daily XP goal', rest: 'Rest days per week', all: 'All',
       imp: 'Key section', impHot: 'Key section · often tested', src_law: 'Law', src_lang: 'Languages', src_biz: 'Business', src_eng: 'Engineering', src_music: 'Music', src_sports: 'Sports', src_cooking: 'Cooking',
@@ -48,12 +50,7 @@
   var CARD_STORE = { books: BOOK_CARDS, lecture: LEC_CARDS, coding: CODING_CARDS };
   var LAW_CARDS = 'tanot:law:cards';
   var DECK_SRC = ['law', 'lang', 'biz', 'eng', 'books', 'lecture', 'coding'];
-  var RATINGS = [
-    { r: 1, cls: 'again', label: 'Again' },
-    { r: 2, cls: 'hard', label: 'Hard' },
-    { r: 3, cls: 'good', label: 'Good' },
-    { r: 4, cls: 'easy', label: 'Easy' }
-  ];
+  var RATINGS = [{ r: 1, cls: 'again' }, { r: 2, cls: 'hard' }, { r: 3, cls: 'good' }, { r: 4, cls: 'easy' }]; // ป้าย = rate_<cls>
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -288,7 +285,7 @@
         '<div class="a" data-i18n-skip>' + esc(c.back || '—') + '</div>' +
       '</div>' +
       '<div class="rv-rate">' + RATINGS.map(function (x) {
-        return '<button class="btn ' + x.cls + '" type="button" data-r="' + x.r + '">' + x.label + '<small>' + fmtInterval(previewMs(c, x.r, now)) + '</small></button>';
+        return '<button class="btn ' + x.cls + '" type="button" data-r="' + x.r + '">' + esc(T('rate_' + x.cls)) + '<small>' + fmtInterval(previewMs(c, x.r, now)) + '</small></button>';
       }).join('') + '</div>' +
       '<div class="rv-progress">' + esc((ratedCount ? T('rated', { n: num(ratedCount) }) : '') + T('left', { n: num(q.length) })) + '</div>' + more;
     renderKpis();

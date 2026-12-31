@@ -163,7 +163,7 @@ test('วันนี้ทำอะไร: ลำดับจากข้อม
   await expect(p).toHaveCount(3);
   expect(await p.evaluateAll((a) => a.map((x) => x.dataset.plan))).toEqual(['weak', 'learn', 'read']);
   expect(await page.locator('#clPlan [data-ref]').evaluateAll((a) => a.map((x) => x.dataset.ref))).toEqual(['lawyer:52', 'lawyer:33']);
-  await expect(p.nth(2)).toContainText('1 จาก 2 หัวข้อที่เหลือ');
+  await expect(p.nth(2)).toContainText('วันนี้อ่าน 1 หัวข้อ (เหลือ 2)');
   // ครบทุกมาตราแล้ว = ไม่บอกจำนวน · ชื่อกฎหมายครั้งเดียว ชิปเหลือเลข ชื่อเต็มอยู่ใน aria-label
   await expect(p.nth(0).locator('.meta')).toHaveCount(0);
   await expect(p.nth(0).locator('.chip')).toHaveText('ม.52');
