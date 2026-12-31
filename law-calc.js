@@ -1086,8 +1086,26 @@
     return titles.map(function (t, i) { return { no: String(i + 1), t: t }; });
   }
 
+  // สารบัญของชุดตัวบท: เส้นทางหัวข้อ "บรรพ › ลักษณะ › หมวด" ที่เรียงตามมาตรา → แถว {t, lv, a, z} (a/z = ลำดับมาตราแรก/สุดท้ายใน p.s, รวมหัวข้อย่อย)
+  // มาตราที่ไม่มีหัวข้อ (ก่อนหมวดแรก) = แถว t ว่าง · ชื่อหัวข้อไม่ย่อ
+  function packToc(p) {
+    var out = [], open = [], last = null;
+    (p && p.s || []).forEach(function (sec, i) {
+      var b = sec.b || '';
+      if (b !== last) {
+        var path = b ? b.split(' › ') : [''], k = 0;
+        while (last && b && k < open.length && k < path.length - 1 && open[k].t === path[k]) k++;
+        open.length = k;
+        for (; k < path.length; k++) { var row = { t: path[k], lv: k, a: i, z: i }; open.push(row); out.push(row); }
+        last = b;
+      }
+      open.forEach(function (r) { r.z = i; });
+    });
+    return out;
+  }
+
   return {
-    tocNums: tocNums,
+    tocNums: tocNums, packToc: packToc,
     speechRuns: speechRuns, hash53: hash53,
     PAGE_W: PAGE_W, PAGE_H: PAGE_H, packStroke: packStroke, unpackStroke: unpackStroke, pageStrokes: pageStrokes, mergePage: mergePage, inkPageOf: inkPageOf, strokeHit: strokeHit,
     inkId: inkId, cleanInk: cleanInk, cleanInks: cleanInks, inkSimplify: inkSimplify, inkFlow: inkFlow, inkPos: inkPos, inkFrag: inkFrag,

@@ -238,10 +238,29 @@ body:has(#viewNotes:is([data-exm="write"][data-tab="exam"],[data-all]):not([styl
 .career-box li{margin-bottom:3px}
 
 /* ── ตัวบท + ท่องมาตรา (9d/9e) ── */
-.cl-page .frow > .st-pick,.cl-page .frow > .st-q{flex:1 1 280px}
+/* แถบค้นตัวบท: ติดใต้แท็บวิชา ค้น/กรองดาว/สารบัญได้จากทุกมาตรา */
+#viewStatutes{--st-bar:60px}
+.st-bar{margin-top:calc(-1*var(--ome-sp-2));position:sticky;top:calc(var(--ome-nav-h) + var(--cl-stick));z-index:calc(var(--ome-z-sticky) - 1);display:flex;align-items:center;gap:var(--ome-sp-2);min-height:var(--st-bar);background:var(--ome-surface-0);
+  box-shadow:0 0 0 100vmax var(--ome-surface-0);clip-path:inset(0 -100vmax)}
+.cl-page .st-bar .input{flex:1 1 auto;min-width:0;width:auto;min-height:44px}
+.st-bar > button{flex:none;min-width:44px;min-height:44px}
+.st-bar [aria-pressed="true"] .ome-icon{fill:currentColor}
+.cl-page #stPack{width:100%;max-width:560px;margin-top:0;text-overflow:ellipsis}
+.st-info{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-3);margin-top:var(--ome-sp-2);max-width:560px}
+.cl-page .st-info > .ttsbar-rate{width:auto;flex:none}
+.st-tools{margin-top:var(--ome-sp-3)}
+.st-tools:not(:has(> :not([hidden]))){display:none}
+.st-toc{display:grid}
+.st-toc button{display:flex;align-items:baseline;gap:var(--ome-sp-3);width:100%;min-height:44px;padding:10px var(--ome-sp-3) 10px calc(var(--ome-sp-3) + var(--lv,0)*14px);border:0;border-radius:var(--ome-radius-sm);background:none;color:var(--ome-text-1);font:400 var(--ome-fs-base)/1.5 var(--ome-f);text-align:start;cursor:pointer}
+.st-toc button.up{font-weight:600}
+.st-toc button > span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.st-toc .rg{flex:none;font-weight:400;font-size:var(--ome-fs-sm);color:var(--ome-text-2);font-variant-numeric:tabular-nums}
+.st-toc button[aria-current]{background:var(--ome-accent-soft);color:var(--ome-accent-strong)}
+@media(hover:hover){.st-toc button:not([aria-current]):hover{background:var(--ome-surface-2)}}
 .st-tools{flex-wrap:wrap;gap:var(--ome-sp-2)}
-.st-tools .ttsbar-rate{width:auto;flex:0 0 auto}
-.st-sec{padding:var(--ome-sp-4) 0;border-top:1px solid var(--ome-border);scroll-margin-top:calc(var(--ome-nav-h) + var(--cl-stick) + 12px)}
+#stList :is(.st-sec,.sub-head){scroll-margin-top:calc(var(--ome-nav-h) + var(--cl-stick) + var(--st-bar) + 12px)}
+#stCard{scroll-margin-top:calc(var(--ome-nav-h) + var(--cl-stick) + var(--st-bar))}
+.st-sec{padding:var(--ome-sp-4) 0;border-top:1px solid var(--ome-border)}
 .st-sec:first-child,.cl-page #stList .sub-head + .st-sec{border-top:0}
 .st-sec.hit{background:var(--ome-accent-soft);border-radius:var(--ome-radius-sm)}
 .st-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2)}
@@ -326,8 +345,8 @@ html[data-theme="light"] .cl-page .view.lr:not([data-paper]){--lr-bg:var(--ome-s
 .lr-note{margin-top:var(--ome-sp-2);min-height:90px}
 .lr-player{position:absolute;left:12px;right:12px;bottom:calc(var(--lr-botH) + env(safe-area-inset-bottom,0px) + 8px);z-index:3;margin:0 auto;max-width:var(--lr-w,42em);background:var(--ome-surface-1);border:1px solid var(--ome-border);border-radius:var(--ome-radius-md);box-shadow:var(--ome-shadow-2);padding:var(--ome-sp-2) var(--ome-sp-3)}
 /* สารบัญ = ลิ้นชักซ้ายเต็มความสูง · Aa = แผ่นล่างบนมือถือ */
-.lr .lr-drawer{margin:0 auto 0 0;width:min(380px,90vw);height:100dvh;max-height:100dvh;border-radius:0 var(--ome-radius-lg) var(--ome-radius-lg) 0;flex-direction:column}
-.lr .lr-drawer[open]{display:flex}
+.cl-page .lr-drawer{margin:0 auto 0 0;width:min(380px,90vw);height:100dvh;max-height:100dvh;border-radius:0 var(--ome-radius-lg) var(--ome-radius-lg) 0;flex-direction:column}
+.cl-page .lr-drawer[open]{display:flex}
 .lr-drawer .dialog-body{flex:1 1 auto;min-height:0;overflow:auto;padding-top:var(--ome-sp-2)}
 .lr-drawer > :not(.dialog-body){flex:0 0 auto}
 .lr-q{padding:12px 20px 0}
@@ -905,25 +924,24 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
 
 <!-- ══════════════════ ตัวบท + ท่องมาตรา (ROADMAP แถว 9d/9e) — ชุดตัวบทจาก law-packs/ ข้อความเต็มทุกตัวอักษร ══════════════════ -->
 <div class="view" id="viewStatutes" style="display:none">
-  <div class="card" id="stMemoCard">
+  <div class="st-bar" id="stBar">
+    <input type="search" class="input" id="stSearch" enterkeyhint="search" autocomplete="off" aria-label="ค้นเลขมาตราหรือคำ" placeholder="ค้นเลขมาตราหรือคำ" data-i18n-attr="aria-label:cl.stSearch,placeholder:cl.stSearch">
+    <button class="btn icon ghost" id="stStarOnly" type="button" aria-pressed="false" aria-label="เฉพาะที่ติดดาว" data-i18n-attr="aria-label:cl.stStarOnly,title:cl.stStarOnly"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-star"/></svg></button>
+    <button class="btn icon ghost" id="stTocBtn" type="button" aria-haspopup="dialog" aria-label="สารบัญ" data-i18n-attr="aria-label:cl.lrToc,title:cl.lrToc" disabled><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-table-of-contents"/></svg></button>
+  </div>
+  <div class="card" id="stMemoCard" hidden>
     <div class="lhd-row"><h2 data-i18n="cl.stMemo">ท่องมาตรา</h2>
       <a class="btn primary sm" id="stReviewBtn" href="review.html#law"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-brain"/></svg> <span id="stReviewLbl"></span></a></div>
     <div class="strip three" id="stMemoStrip"></div>
   </div>
 
   <div class="card" id="stCard">
-    <h2 data-i18n="cl.stTitle">ตัวบท</h2>
-    <div class="frow">
-      <div class="field st-pick"><label for="stPack" data-i18n="cl.stPack">ชุดตัวบท</label>
-        <select class="select" id="stPack" data-i18n-skip></select></div>
-      <div class="field st-q"><label for="stSearch" data-i18n="cl.stSearch">ค้นเลขมาตราหรือคำ</label>
-        <input type="search" class="input" id="stSearch" enterkeyhint="search" autocomplete="off" placeholder="เช่น 52" data-i18n-attr="placeholder:cl.stSearchPh"></div>
-    </div>
-    <div class="row st-tools">
-      <button class="btn sm" id="stStarOnly" type="button" aria-pressed="false"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-star"/></svg> <span data-i18n="cl.stStarOnly">เฉพาะที่ติดดาว</span></button>
+    <h2 class="sr-only" data-i18n="cl.stTitle">ตัวบท</h2>
+    <select class="select" id="stPack" aria-label="ชุดตัวบท" data-i18n-attr="aria-label:cl.stPack" data-i18n-skip></select>
+    <div class="st-info"><p class="mini" id="stMeta" aria-live="polite"></p><select class="select ttsbar-rate" id="clStTtsRate" aria-label="ความเร็ว" data-i18n-attr="aria-label:cl.speed"><option value="0.85">0.85x</option><option value="1" selected>1x</option><option value="1.15">1.15x</option><option value="1.3">1.3x</option></select></div>
+    <div class="row st-tools" id="stTools">
       <button class="btn sm" id="stImpOnly" type="button" aria-pressed="false" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-flag"/></svg> <span data-i18n="cl.scImpOnly">เฉพาะมาตราสำคัญ</span></button>
-      <button class="btn sm" id="stPlayStars" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-headphones"/></svg> <span data-i18n="cl.stPlayStars">ฟังที่ติดดาว</span></button>
-      <select class="select ttsbar-rate" id="clStTtsRate" aria-label="ความเร็ว" data-i18n-attr="aria-label:cl.speed"><option value="0.85">0.85x</option><option value="1" selected>1x</option><option value="1.15">1.15x</option><option value="1.3">1.3x</option></select>
+      <button class="btn sm" id="stPlayStars" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-headphones"/></svg> <span data-i18n="cl.stPlayStars">ฟังที่ติดดาว</span></button>
     </div>
     <div class="ttsbar-controls" id="clStTtsControls" style="display:none">
       <span class="ttsbar-now" id="clStTtsNow"></span>
@@ -932,10 +950,13 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
       <button class="btn sm" id="clStTtsNext" type="button"></button>
       <button class="btn sm" id="clStTtsStopBtn" type="button"></button>
     </div>
-    <p class="mini" id="stMeta" aria-live="polite"></p>
     <div class="status" id="stStatus" role="status"></div>
     <div id="stList" data-i18n-skip></div>
   </div>
+  <dialog class="dialog lr-drawer" id="stTocDlg" aria-labelledby="stTocHd">
+    <div class="dialog-head"><h2 id="stTocHd" data-i18n="cl.lrToc">สารบัญ</h2><button class="btn icon ghost" type="button" id="stTocX" aria-label="ปิด" data-i18n-attr="aria-label:cl.close"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>
+    <div class="dialog-body" id="stTocList" data-i18n-skip></div>
+  </dialog>
 </div>
 
 <!-- ══════════════════ โหมดอ่าน (แถว 9g2 S1): ชั้นเต็มจอเดียว — #lessons (บทเรียนตามหัวข้อ) + บทสรุปวิชา ══════════════════ -->

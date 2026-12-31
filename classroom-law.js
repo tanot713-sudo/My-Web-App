@@ -44,7 +44,7 @@
       navLessons: 'บทเรียน', lsTopic: 'หัวข้อ', lsCont: '{t} (ต่อ)', lsPreface: 'ส่วนนำ', lsPrev: 'หัวข้อก่อนหน้า', lsNext: 'หัวข้อถัดไป',
       lsSource: 'ดูต้นฉบับ หน้า {n}', lsNone: 'ยังไม่มีบทเรียนในพื้นที่ส่วนตัว', lsError: 'เปิดบทเรียนนี้ไม่สำเร็จ', lsTopics: '{n} หัวข้อ',
       navStatutes: 'ตัวบท', stMemo: 'ท่องมาตรา', stReview: 'ทบทวน {n} ใบ', stStars: 'ติดดาว', stCards: 'การ์ด', stDue: 'ถึงกำหนด',
-      stTitle: 'ตัวบท', stPack: 'ชุดตัวบท', stSearch: 'ค้นเลขมาตราหรือคำ', stSearchPh: 'เช่น 52', stStarOnly: 'เฉพาะที่ติดดาว',
+      stTitle: 'ตัวบท', stPack: 'ชุดตัวบท', stSearch: 'ค้นเลขมาตราหรือคำ', stStarOnly: 'เฉพาะที่ติดดาว',
       stPlayStars: 'ฟังที่ติดดาว', stMeta: '{n} มาตรา · ฉบับ {d}', stMetaNoDate: '{n} มาตรา', stLoading: 'กำลังโหลดตัวบท…',
       stLoadFail: 'โหลดชุดตัวบทไม่ได้ — ตรวจอินเทอร์เน็ตแล้วลองใหม่', stNoGzip: 'เบราว์เซอร์นี้เปิดไฟล์ชุดตัวบทไม่ได้ — อัปเดตเบราว์เซอร์แล้วลองใหม่',
       stRetry: 'ลองใหม่', stNoPack: 'ยังไม่มีชุดตัวบท', stNoHit: 'ไม่พบ “{q}”', stNoStar: 'ยังไม่ได้ติดดาวมาตราในชุดนี้',
@@ -350,7 +350,7 @@
       navLessons: 'Lessons', lsTopic: 'Topic', lsCont: '{t} (cont.)', lsPreface: 'Opening', lsPrev: 'Previous topic', lsNext: 'Next topic',
       lsSource: 'Source, page {n}', lsNone: 'No lessons in private storage yet', lsError: 'Could not open this lesson', lsTopics: '{n} topics',
       navStatutes: 'Statutes', stMemo: 'Memorise sections', stReview: 'Review {n} cards', stStars: 'Starred', stCards: 'Cards', stDue: 'Due',
-      stTitle: 'Statutes', stPack: 'Statute', stSearch: 'Search a section number or word', stSearchPh: 'e.g. 52', stStarOnly: 'Starred only',
+      stTitle: 'Statutes', stPack: 'Statute', stSearch: 'Search a section number or word', stStarOnly: 'Starred only',
       stPlayStars: 'Listen to starred', stMeta: '{n} sections · as of {d}', stMetaNoDate: '{n} sections', stLoading: 'Loading statutes…',
       stLoadFail: "Couldn't load the statutes — check your connection and try again", stNoGzip: "This browser can't open the statute file — update it and try again",
       stRetry: 'Try again', stNoPack: 'No statutes yet', stNoHit: 'No match for “{q}”', stNoStar: 'No starred sections in this statute',
@@ -3200,9 +3200,10 @@
     var stars = readStars(), cards = readStCards(), now = Date.now();
     var due = cards.filter(function (c) { return c.dueAt <= now; }).length;
     function cell(k, v) { return '<div class="strip-cell"><span class="k">' + esc(k) + '</span><span class="v">' + esc(OME_I18N.number(v)) + '</span></div>'; }
+    $('stMemoCard').hidden = !Object.keys(stars).length && !cards.length;
     $('stMemoStrip').innerHTML = cell(T('stStars'), Object.keys(stars).length) + cell(T('stCards'), cards.length) + cell(T('stDue'), due);
     $('stReviewLbl').textContent = T('stReview', { n: OME_I18N.number(due) });
-    $('stReviewBtn').classList.toggle('primary', due > 0);
+    $('stReviewBtn').hidden = !due;
   }
 
   function stLoadingMsg(on) { liveStatus($('stStatus'), on ? function () { return T('stLoading'); } : function () { return ''; }); }
@@ -3254,6 +3255,8 @@
   function stRender() {
     var list = $('stList'), meta = $('stMeta');
     $('stStarOnly').setAttribute('aria-pressed', String(st.starOnly));
+    $('stTocBtn').disabled = !st.pack;
+    if (st.err || !st.pack) { $('stPlayStars').hidden = true; $('stImpOnly').hidden = true; }
     if (st.err) {
       meta.textContent = '';
       list.innerHTML = '<div class="callout err"><span>' + esc(T(st.err === 'gzip' ? 'stNoGzip' : 'stLoadFail')) + '</span> ' +
@@ -3268,10 +3271,11 @@
     var hasImp = Object.keys(imp).some(function (k) { return k.indexOf(pre) === 0; });
     $('stImpOnly').hidden = !hasImp;
     if (!hasImp) st.impOnly = false;
+    $('stPlayStars').hidden = !window.speechSynthesis || !p.s.some(function (sec) { return stars[pre + sec.n]; });
     $('stImpOnly').setAttribute('aria-pressed', String(st.impOnly));
     var go = st.go && st.go.code === st.code ? st.go : null;
     if (go) { st.q = ''; q = ''; $('stSearch').value = ''; st.starOnly = false; st.impOnly = false; $('stStarOnly').setAttribute('aria-pressed', 'false'); $('stImpOnly').setAttribute('aria-pressed', 'false');
-      var gi = p.s.map(function (x) { return x.n; }).indexOf(go.n); if (gi >= st.shown) st.shown = gi + ST_PAGE; }
+      var gi = go.x != null ? p.s.length : p.s.map(function (x) { return x.n; }).indexOf(go.n); if (gi >= st.shown) st.shown = gi + ST_PAGE; }
     if (q) rows = LCALC.searchPack(p, q, { limit: Infinity }).map(function (r) { return { sec: LCALC.findSection(p, r.n), r: r }; });
     else rows = p.s.map(function (sec) { return { sec: sec, r: null }; });
     if (st.starOnly) rows = rows.filter(function (x) { return stars[st.code + ':' + x.sec.n]; });
@@ -3288,13 +3292,39 @@
       html += stSecHtml(x.sec, x.r, !!stars[st.code + ':' + x.sec.n], imp[pre + x.sec.n]);
     });
     if (more) html += '<button class="btn sm st-more" type="button" data-stmore>' + esc(T('stMore', { n: OME_I18N.number(more) })) + '</button>';
-    else if (!q && !st.starOnly) (p.x || []).forEach(function (e) { html += '<h3 class="sub-head">' + esc(e.h) + '</h3><p class="st-t">' + esc(e.t) + '</p>'; });
+    else if (!q && !st.starOnly) (p.x || []).forEach(function (e, i) { html += '<h3 class="sub-head" data-x="' + i + '">' + esc(e.h) + '</h3><p class="st-t">' + esc(e.t) + '</p>'; });
     list.innerHTML = html;
     if (go) {
       st.go = null;
       var el = [].filter.call(list.querySelectorAll('.st-sec'), function (a) { return a.getAttribute('data-n') === go.n; })[0];
-      if (el) { el.classList.add('hit'); el.scrollIntoView({ block: 'start' }); }
+      // มาจากสารบัญ = เลื่อนไปที่หัวข้อเหนือมาตราแรก ไม่ต้องเน้นมาตรา
+      if (go.toc) {
+        if (go.x != null) el = list.querySelector('.sub-head[data-x="' + go.x + '"]');
+        else if (el && el.previousElementSibling && el.previousElementSibling.classList.contains('sub-head')) el = el.previousElementSibling;
+      } else if (el) el.classList.add('hit');
+      if (el) el.scrollIntoView({ block: 'start' });
     }
+  }
+  // ค้น/กรองจากกลางตัวบท (แถบติดขอบบน) = กลับไปเริ่มที่ผลแรก
+  function stFilter() {
+    var deep = $('stCard').getBoundingClientRect().top < $('stBar').getBoundingClientRect().bottom - 1;
+    st.shown = ST_PAGE; stRender();
+    if (deep) $('stCard').scrollIntoView({ block: 'start' });
+  }
+  function stOpenToc() {
+    if (!st.pack) return;
+    var p = st.pack, rows = LCALC.packToc(p), top = $('stBar').getBoundingClientRect().bottom + 20, cur = -1;
+    var at = [].filter.call($('stList').querySelectorAll('.st-sec'), function (a) { return a.getBoundingClientRect().bottom > top; })[0];
+    var ai = at ? p.s.map(function (x) { return x.n; }).indexOf(at.getAttribute('data-n')) : -1;
+    rows.forEach(function (r, i) { if (ai >= r.a && ai <= r.z) cur = i; }); // แถวลึกสุดที่ครอบมาตราที่กำลังอ่าน
+    $('stTocList').innerHTML = '<div class="st-toc">' + rows.map(function (r, i) {
+      var a = p.s[r.a].n, z = p.s[r.z].n, up = rows[i + 1] && rows[i + 1].lv > r.lv, rg = a === z ? a : a + '–' + z;
+      return '<button type="button" data-a="' + r.a + '" style="--lv:' + r.lv + '"' + (up ? ' class="up"' : '') + (i === cur ? ' aria-current="true"' : '') + '><span>' +
+        esc(r.t || LCALC.secLabel(st.code, a, true) + (a === z ? '' : '–' + z)) + '</span>' + (r.t ? '<span class="rg">' + esc(rg) + '</span>' : '') + '</button>';
+    }).join('') + (p.x || []).map(function (e, i) { return '<button type="button" data-x="' + i + '"><span>' + esc(e.h) + '</span></button>'; }).join('') + '</div>';
+    $('stTocDlg').showModal();
+    var c = $('stTocList').querySelector('[aria-current]');
+    if (c) c.scrollIntoView({ block: 'center' }); else $('stTocList').scrollTop = 0;
   }
   function stToggleStar(n) {
     var sec = st.pack && LCALC.findSection(st.pack, n);
@@ -3352,10 +3382,19 @@
     $('stSearch').addEventListener('input', function () {
       var v = this.value;
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(function () { st.q = v; st.shown = ST_PAGE; stRender(); }, 200);
+      searchTimer = setTimeout(function () { st.q = v; stFilter(); }, 200);
     });
-    $('stStarOnly').addEventListener('click', function () { st.starOnly = !st.starOnly; st.shown = ST_PAGE; stRender(); });
-    $('stImpOnly').addEventListener('click', function () { st.impOnly = !st.impOnly; st.shown = ST_PAGE; stRender(); });
+    $('stStarOnly').addEventListener('click', function () { st.starOnly = !st.starOnly; stFilter(); });
+    $('stTocBtn').addEventListener('click', stOpenToc);
+    $('stTocX').addEventListener('click', function () { $('stTocDlg').close(); });
+    $('stTocList').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b || !st.pack) return;
+      $('stTocDlg').close();
+      st.go = b.hasAttribute('data-x') ? { code: st.code, x: +b.getAttribute('data-x'), toc: true } : { code: st.code, n: st.pack.s[+b.getAttribute('data-a')].n, toc: true };
+      stRender();
+    });
+    $('stImpOnly').addEventListener('click', function () { st.impOnly = !st.impOnly; stFilter(); });
     if (window.speechSynthesis) {
       $('stPlayStars').addEventListener('click', stPlayStars);
       $('clStTtsPauseBtn').addEventListener('click', toggleTtsPause);
