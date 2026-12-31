@@ -1,6 +1,8 @@
 """Make a .blend whose face is adjusted with sliders (shape keys from -1 to 1).
 
 blender --background toon-out/<athlete>.blend --python tools/sports/toon/toon_face.py -- toon-out/face_edit.blend
+
+Run on a file that already has sliders, it only adds the missing ones and keeps every value.
 """
 
 import math
@@ -62,6 +64,42 @@ SLIDERS = {
 }
 
 
+UNDER_EYE = S.EYE + V(0, -0.050, -0.046)
+
+
+def socket_ring(p):
+    """Outwards from the eye axis, strongest at the edge of the opening."""
+    d = np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], axis=1) - S.EYE
+    flat = d - np.outer(d @ S.EYE_FWD, S.EYE_FWD)
+    r = np.linalg.norm(flat, axis=1)[:, None]
+    out = flat / np.maximum(r, 1e-6) * np.exp(-(((r - 0.038) / 0.016) ** 2)) * (d @ S.EYE_FWD > 0)[:, None]
+    out[:, 0] *= np.where(p[:, 0] < 0, -1, 1)
+    return out
+
+
+# these move the skin only, not the eyeball or the lid
+SKIN_SLIDERS = {
+    "เบ้าตากว้าง (socket width)": lambda p: socket_ring(p) * 0.005,
+    "เบ้าตาลึก (socket depth)": lambda p: Y * 0.010 * ball(p, S.EYE + V(0, -0.055, 0), 0.052),
+    "ใต้ตานูน (under-eye)": lambda p: -Y * 0.009 * ball(p, UNDER_EYE, V(0.045, 0.05, 0.020)),
+}
+SLIDERS |= {"ลูกตาลึก (eyeball depth)": lambda p: Y * 0.010 * ball(p, S.EYE, 0.075)} | SKIN_SLIDERS
+
+
+def skin_vertices(body):
+    """1 for face skin, 0 for eyeballs, lids, brows, hair and mouth."""
+    mesh = body.data
+    lids = {g.index for g in body.vertex_groups if g.name.startswith("eyelid")}
+    skin = np.zeros(len(mesh.vertices))
+    for f in mesh.polygons:
+        if mesh.materials[f.material_index].name == "skin":
+            skin[list(f.vertices)] = 1
+    for v in mesh.vertices:
+        if any(g.group in lids for g in v.groups):
+            skin[v.index] = 0
+    return skin
+
+
 def head_vertices(body):
     """How much each vertex belongs to the head (0 below the neck)."""
     names = {g.index for g in body.vertex_groups if g.name in ("head", "band_tail", "eyelid.L", "eyelid.R")}
@@ -74,12 +112,20 @@ def main(out):
     base = np.array([v.co for v in body.data.vertices])
     w = head_vertices(body)[:, None]
     p = S.small(base)
+    skin = skin_vertices(body)[:, None]
+    started = any(name in keys.key_blocks for name in SLIDERS)
     for name, warp in SLIDERS.items():
-        moved = base + warp(p) * S.HEAD_BIG * w
+        if name in keys.key_blocks:
+            continue
+        moved = base + warp(p) * S.HEAD_BIG * w * (skin if name in SKIN_SLIDERS else 1)
         key = body.shape_key_add(name=name, from_mix=False)
         key.data.foreach_set("co", moved.ravel())
-        key.slider_min, key.slider_max, key.value = -1, 1, 0
+        key.slider_min, key.slider_max, key.value = (-0.5 if "socket" in name else -1), 1, 0  # tighter lets the eye poke through
         print("SLIDER", name, round(float(np.abs(moved - base).max()) * 1000, 1), "mm")
+
+    if started:
+        bpy.ops.wm.save_as_mainfile(filepath=str(Path(out).resolve()))
+        return
 
     # still pose, open laugh, so that only the sliders move the face
     keys.animation_data_clear()
