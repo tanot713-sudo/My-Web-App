@@ -231,6 +231,57 @@ test('packToc: หัวข้อซ้อนชั้น · ช่วงมา�
   expect(L.packToc(null)).toEqual([]);
 });
 
+for (const moved of [false, true]) test('ข้ามหมวดก่อนฟอนต์โหลดเสร็จ: ' + (moved ? 'ผู้ใช้เลื่อนเองแล้วไม่ดึงกลับ' : 'มาตรายังอยู่ที่เดิมหลังสลับฟอนต์'), async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  let go; const gate = new Promise((r) => { go = r; });
+  await page.route('**/slow-font*.woff2', async (r) => { if (r.request().url().includes('font1')) await gate; await r.fulfill({ contentType: 'font/woff2', path: path.join(__dirname, '..', 'assets/rpg/ui/chonburi-th.woff2') }); });
+  await open(page, '#course-nitikam/statutes', {});
+  await page.waitForSelector('.st-sec');
+  await page.addStyleTag({ content: '@font-face{font-family:SlowT;src:url(/slow-font1.woff2);font-display:swap}.st-t{font-family:SlowT,Sarabun,sans-serif!important}' });
+  await page.locator('#stIdx button').nth(3).click();
+  const top = () => page.locator('.st-sec[data-n="1298"]').evaluate((e) => Math.round(e.getBoundingClientRect().top));
+  const h0 = await page.evaluate(() => document.documentElement.scrollHeight), t0 = await top();
+  expect(await page.evaluate(() => document.fonts.status)).toBe('loading');
+  if (moved) {
+    await page.evaluate(() => { window.__siv = 0; const o = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (a) { window.__siv++; o.call(this, a); }; });
+    const y0 = await page.evaluate(() => scrollY);
+    await page.mouse.move(150, 500); await page.mouse.wheel(0, 300);
+    await expect.poll(() => page.evaluate(() => scrollY)).not.toBe(y0); // เลื่อนถึงหน้าแล้วค่อยปล่อยฟอนต์
+  }
+  go();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).not.toBe(h0); // ฟอนต์เปลี่ยนความสูงจริง
+  if (!moved) return void (await expect.poll(async () => Math.abs((await top()) - t0)).toBeLessThan(40));
+  await page.evaluate(() => document.fonts.ready.then(() => new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q)))));
+  expect(await page.evaluate(() => window.__siv)).toBe(0);
+});
+
+for (const w of [390, 1100]) test('แท็บริมจอตามบรรพ/ภาค + แตะเลขมาตรา = ติดดาว @' + w, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: 800 });
+  const errors = await open(page, '#course-nitikam/statutes', {});
+  await page.waitForSelector('.st-sec');
+  await expect(page.locator('#stIdx button')).toHaveText(['๑', '๒', '๓', '๔', '๕', '๖']);
+  await page.locator('#stIdx button').nth(3).click();
+  await expect(page.locator('.st-sec[data-n="1298"] .st-no')).toBeInViewport();
+  await expect(page.locator('#stIdx [aria-current]')).toHaveText('๔');
+  // แท็บต้องไม่ทับตัวบทหรือปุ่มดาว
+  const clash = await page.evaluate(() => {
+    const L = Math.min(...[...document.querySelectorAll('#stIdx button')].map((b) => b.getBoundingClientRect().left));
+    return [...document.querySelectorAll('.st-t,.st-act button')].filter((e) => e.getBoundingClientRect().right > L + 0.5).length;
+  });
+  expect(clash).toBe(0);
+  await page.locator('.st-sec[data-n="1298"] .st-no').click();
+  await expect(page.locator('.st-sec[data-n="1298"] [data-star]')).toHaveAttribute('aria-pressed', 'true');
+  expect(Object.keys(await ls(page, 'tanot:law:stars'))).toEqual(['ppk:1298']);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.locator('#stIdx [aria-current]')).toHaveCount(0); // มาตรา 1–3 อยู่ก่อนบรรพ ๑
+  await page.selectOption('#stPack', 'pvp');
+  await expect(page.locator('#stIdx button')).toHaveText(['๑', '๒', '๓', '๔']);
+  await page.selectOption('#stPack', 'lawyer');
+  await expect(page.locator('.st-sec')).toHaveCount(89);
+  await expect(page.locator('#stIdx')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 for (const w of [390, 1100]) test('สารบัญตัวบท: หัวข้อครบทุกหมวด · กระโดดถึงหัวข้อใต้แถบค้น · บอกหมวดที่อ่านอยู่ · ค้นจากกลางหน้ากลับไปผลแรก @' + w, async ({ page }) => {
   await page.setViewportSize({ width: w, height: 800 });
   const errors = await open(page, '#course-nitikam/statutes', {});

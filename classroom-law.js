@@ -3225,14 +3225,14 @@
     }, function () { st.started = false; st.err = 'net'; stLoadingMsg(false); stRender(); });
   }
   function stLoad() {
-    st.pack = null; st.err = null; st.shown = ST_PAGE;
+    st.pack = null; st.err = null; st.shown = ST_PAGE; $('stIdx').hidden = true;
     stLoadingMsg(true);
     stRender();
     var code = st.code;
     LPACKS.load(code).then(function (p) {
       if (code !== st.code) return;
       st.pack = p; st.err = p ? null : 'net';
-      stLoadingMsg(false); stRender();
+      stLoadingMsg(false); stRender(); stTabs();
     }, function (e) {
       if (code !== st.code) return;
       st.err = e && e.code === 'unsupported' ? 'gzip' : 'net';
@@ -3285,9 +3285,10 @@
       list.innerHTML = '<p class="empty compact">' + esc(q ? T('stNoHit', { q: q }) : T('stNoStar')) + '</p>';
       return;
     }
-    var more = rows.length > st.shown ? rows.length - st.shown : 0, lastB = null, html = '';
+    var more = rows.length > st.shown ? rows.length - st.shown : 0, lastB = null, html = '', tabs = LCALC.packTabs(p);
+    function tabColor(b) { for (var i = 0; i < tabs.length; i++) if (b === tabs[i].t || b.indexOf(tabs[i].t + ' › ') === 0) return ' style="--c:var(--ome-chart-' + (i + 1) + ')"'; return ''; }
     rows.slice(0, more ? st.shown : rows.length).forEach(function (x) {
-      if (x.sec.b && x.sec.b !== lastB) html += '<h3 class="sub-head">' + esc(x.sec.b) + '</h3>';
+      if (x.sec.b && x.sec.b !== lastB) html += '<h3 class="sub-head"' + tabColor(x.sec.b) + '>' + esc(x.sec.b) + '</h3>';
       lastB = x.sec.b;
       html += stSecHtml(x.sec, x.r, !!stars[st.code + ':' + x.sec.n], imp[pre + x.sec.n]);
     });
@@ -3302,8 +3303,21 @@
         if (go.x != null) el = list.querySelector('.sub-head[data-x="' + go.x + '"]');
         else if (el && el.previousElementSibling && el.previousElementSibling.classList.contains('sub-head')) el = el.previousElementSibling;
       } else if (el) el.classList.add('hit');
-      if (el) el.scrollIntoView({ block: 'start' });
+      if (el) stLand(el);
     }
+  }
+  // ไปที่มาตรา/หัวข้อ แล้วไปซ้ำเมื่อฟอนต์โหลดเสร็จ — ความสูงของพันมาตราข้างบนเปลี่ยนตอนสลับฟอนต์ จุดหมายหลุดจอไปหลายหมื่น px
+  // ผู้ใช้เลื่อน/กดเองระหว่างรอ = ไม่ดึงกลับ
+  function stLand(el) {
+    el.scrollIntoView({ block: 'start' });
+    if (!document.fonts || document.fonts.status !== 'loading') return;
+    var evs = ['wheel', 'touchstart', 'pointerdown', 'keydown'], moved = false;
+    function stop() { moved = true; evs.forEach(function (n) { window.removeEventListener(n, stop, true); }); }
+    evs.forEach(function (n) { window.addEventListener(n, stop, { capture: true, passive: true }); });
+    document.fonts.ready.then(function () {
+      if (!moved && el.isConnected) el.scrollIntoView({ block: 'start' });
+      stop();
+    });
   }
   // ค้น/กรองจากกลางตัวบท (แถบติดขอบบน) = กลับไปเริ่มที่ผลแรก
   function stFilter() {
@@ -3311,17 +3325,40 @@
     st.shown = ST_PAGE; stRender();
     if (deep) $('stCard').scrollIntoView({ block: 'start' });
   }
+  // ลำดับ (ใน p.s) ของมาตราบนสุดที่มองเห็นใต้แถบค้น — ค้นแบบแบ่งครึ่ง เพราะเรียกตอนเลื่อนหน้า (ป.พ.พ. 1,849 มาตรา)
+  function stTopIndex() {
+    var a = $('stList').getElementsByClassName('st-sec'), top = $('stBar').getBoundingClientRect().bottom + 20, lo = 0, hi = a.length;
+    while (lo < hi) { var m = (lo + hi) >> 1; if (a[m].getBoundingClientRect().bottom > top) hi = m; else lo = m + 1; }
+    if (!a[lo]) return -1;
+    var n = a[lo].getAttribute('data-n');
+    return st.pack.s.findIndex(function (x) { return x.n === n; });
+  }
+  function stTabs() {
+    var tabs = st.pack && !st.err ? LCALC.packTabs(st.pack) : [], box = $('stIdx');
+    box.hidden = !tabs.length;
+    box.innerHTML = tabs.map(function (t, i) { return '<button type="button" class="btn" data-a="' + t.a + '" data-z="' + t.z + '" style="--c:var(--ome-chart-' + (i + 1) + ')" aria-label="' + esc(t.t) + '" title="' + esc(t.t) + '">' + esc(t.no) + '</button>'; }).join('');
+    stSpy();
+  }
+  function stSpy() {
+    if ($('stIdx').hidden || !st.pack || $('viewStatutes').style.display === 'none') return;
+    var i = stTopIndex();
+    [].forEach.call($('stIdx').children, function (b) {
+      if (i >= +b.getAttribute('data-a') && i <= +b.getAttribute('data-z')) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+  }
+  function stGo(b) { // ปุ่มในสารบัญ/แท็บริมจอ: data-a = มาตราแรกของหัวข้อ · data-x = ส่วนท้ายชุด
+    st.go = b.hasAttribute('data-x') ? { code: st.code, x: +b.getAttribute('data-x'), toc: true } : { code: st.code, n: st.pack.s[+b.getAttribute('data-a')].n, toc: true };
+    stRender(); stSpy();
+  }
   function stOpenToc() {
     if (!st.pack) return;
-    var p = st.pack, rows = LCALC.packToc(p), top = $('stBar').getBoundingClientRect().bottom + 20, cur = -1;
-    var at = [].filter.call($('stList').querySelectorAll('.st-sec'), function (a) { return a.getBoundingClientRect().bottom > top; })[0];
-    var ai = at ? p.s.map(function (x) { return x.n; }).indexOf(at.getAttribute('data-n')) : -1;
+    var p = st.pack, rows = LCALC.packToc(p), cur = -1, ai = stTopIndex();
     rows.forEach(function (r, i) { if (ai >= r.a && ai <= r.z) cur = i; }); // แถวลึกสุดที่ครอบมาตราที่กำลังอ่าน
     $('stTocList').innerHTML = '<div class="st-toc">' + rows.map(function (r, i) {
       var a = p.s[r.a].n, z = p.s[r.z].n, up = rows[i + 1] && rows[i + 1].lv > r.lv, rg = a === z ? a : a + '–' + z;
-      return '<button type="button" data-a="' + r.a + '" style="--lv:' + r.lv + '"' + (up ? ' class="up"' : '') + (i === cur ? ' aria-current="true"' : '') + '><span>' +
+      return '<button type="button" class="btn' + (up ? ' up' : '') + '" data-a="' + r.a + '" style="--lv:' + r.lv + '"' + (i === cur ? ' aria-current="true"' : '') + '><span>' +
         esc(r.t || LCALC.secLabel(st.code, a, true) + (a === z ? '' : '–' + z)) + '</span>' + (r.t ? '<span class="rg">' + esc(rg) + '</span>' : '') + '</button>';
-    }).join('') + (p.x || []).map(function (e, i) { return '<button type="button" data-x="' + i + '"><span>' + esc(e.h) + '</span></button>'; }).join('') + '</div>';
+    }).join('') + (p.x || []).map(function (e, i) { return '<button type="button" class="btn" data-x="' + i + '"><span>' + esc(e.h) + '</span></button>'; }).join('') + '</div>';
     $('stTocDlg').showModal();
     var c = $('stTocList').querySelector('[aria-current]');
     if (c) c.scrollIntoView({ block: 'center' }); else $('stTocList').scrollTop = 0;
@@ -3391,9 +3428,15 @@
       var b = e.target.closest('button');
       if (!b || !st.pack) return;
       $('stTocDlg').close();
-      st.go = b.hasAttribute('data-x') ? { code: st.code, x: +b.getAttribute('data-x'), toc: true } : { code: st.code, n: st.pack.s[+b.getAttribute('data-a')].n, toc: true };
-      stRender();
+      stGo(b);
     });
+    $('stIdx').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && st.pack) stGo(b); });
+    var spying = false;
+    window.addEventListener('scroll', function () {
+      if (spying || $('stIdx').hidden) return;
+      spying = true;
+      requestAnimationFrame(function () { spying = false; stSpy(); });
+    }, { passive: true });
     $('stImpOnly').addEventListener('click', function () { st.impOnly = !st.impOnly; stFilter(); });
     if (window.speechSynthesis) {
       $('stPlayStars').addEventListener('click', stPlayStars);
@@ -3405,6 +3448,7 @@
       $('stPlayStars').hidden = true; $('clStTtsRate').hidden = true;
     }
     $('stList').addEventListener('click', function (e) {
+      if (e.target.classList.contains('st-no')) { stToggleStar(e.target.closest('.st-sec').getAttribute('data-n')); return; }
       var b = e.target.closest('button');
       if (!b) return;
       if (b.hasAttribute('data-star')) stToggleStar(b.getAttribute('data-star'));

@@ -257,8 +257,20 @@ body:has(#viewNotes:is([data-exm="write"][data-tab="exam"],[data-all]):not([styl
 .cl-page .st-info > .ttsbar-rate{width:auto;flex:none}
 .st-tools{margin-top:var(--ome-sp-3)}
 .st-tools:not(:has(> :not([hidden]))){display:none}
+/* แท็บริมจอตามบรรพ/ภาค (เหมือนแถบติดข้างเล่มประมวล) — สีเดียวกับจุดหน้าหัวข้อ · พื้นที่กดกว้างกว่าแถบที่เห็น */
+.st-idx{position:fixed;right:env(safe-area-inset-right,0px);top:calc(50% + 40px);transform:translateY(-50%);z-index:calc(var(--ome-z-sticky) - 2);display:grid;gap:var(--ome-sp-2)}
+.st-idx[hidden]{display:none}
+.st-idx button{width:40px;min-width:0;height:44px;padding:0;border:0;border-left:12px solid transparent;border-radius:20px 0 0 20px/8px 0 0 8px;background:color-mix(in srgb,var(--c) 34%,var(--ome-surface-1)) padding-box;color:var(--ome-text-1);font:600 calc(16px*var(--ome-fz))/1 var(--law-serif);cursor:pointer}
+.st-idx button[aria-current]{border-left-width:4px;border-radius:12px 0 0 12px/8px 0 0 8px;background-color:var(--ome-text-1);color:var(--ome-surface-1)}
+.cl-page #viewStatutes:has(> .st-idx:not([hidden])) > .card{padding-right:calc(var(--ome-sp-4) + 18px)}
+@media (min-width:701px){.cl-page #viewStatutes:has(> .st-idx:not([hidden])) > .card{padding-right:calc(var(--ome-sp-4) + 30px)}}
+@media (max-height:480px){.st-idx{display:none}}
+#stList .sub-head[style]::before{content:"";display:inline-block;width:10px;height:10px;margin-right:var(--ome-sp-2);border-radius:2px;background:var(--c)}
+/* มาตราที่ติดดาว = เลขมาตราถูกป้ายไฮไลต์ · แตะเลขมาตรา = ติด/เอาดาวออก (แป้นพิมพ์ใช้ปุ่มดาว) */
+.st-no{cursor:pointer}
+.st-sec:has([data-star][aria-pressed="true"]) .st-no{padding:0 6px;margin:0 -6px;background:linear-gradient(transparent 10%,color-mix(in srgb,var(--ome-warn) 42%,transparent) 10% 90%,transparent 90%)}
 .st-toc{display:grid}
-.st-toc button{display:flex;align-items:baseline;gap:var(--ome-sp-3);width:100%;min-height:44px;padding:10px var(--ome-sp-3) 10px calc(var(--ome-sp-3) + var(--lv,0)*14px);border:0;border-radius:var(--ome-radius-sm);background:none;color:var(--ome-text-1);font:400 var(--ome-fs-base)/1.5 var(--ome-f);text-align:start;cursor:pointer}
+.st-toc button{display:flex;align-items:baseline;justify-content:flex-start;height:auto;white-space:normal;gap:var(--ome-sp-3);width:100%;min-height:44px;padding:10px var(--ome-sp-3) 10px calc(var(--ome-sp-3) + var(--lv,0)*14px);border:0;border-radius:var(--ome-radius-sm);background:none;color:var(--ome-text-1);font:400 var(--ome-fs-base)/1.5 var(--ome-f);text-align:start;cursor:pointer}
 .st-toc button.up{font-weight:600}
 .st-toc button > span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .st-toc .rg{flex:none;font-weight:400;font-size:var(--ome-fs-sm);color:var(--ome-text-2);font-variant-numeric:tabular-nums}
@@ -960,6 +972,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
     <div class="status" id="stStatus" role="status"></div>
     <div id="stList" data-i18n-skip></div>
   </div>
+  <nav class="st-idx" id="stIdx" aria-label="สารบัญ" data-i18n-attr="aria-label:cl.lrToc" data-i18n-skip hidden></nav>
   <dialog class="dialog lr-drawer" id="stTocDlg" aria-labelledby="stTocHd">
     <div class="dialog-head"><h2 id="stTocHd" data-i18n="cl.lrToc">สารบัญ</h2><button class="btn icon ghost" type="button" id="stTocX" aria-label="ปิด" data-i18n-attr="aria-label:cl.close"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>
     <div class="dialog-body" id="stTocList" data-i18n-skip></div>

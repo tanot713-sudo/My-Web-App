@@ -413,6 +413,8 @@ function law(h) {
     ['statutes-play', async (p) => { await dom(p, '#stPlayStars'); await settle(p, 400); }],
     ['statutes-stop', async (p) => { await dom(p, '#clStTtsStopBtn'); await settle(p, 300); await dom(p, '#stStarOnly'); await settle(p, 300); }],
     ['statutes-star', async (p) => { await dom(p, '.st-sec[data-n="1"] [data-star]'); await settle(p, 400); }],
+    ['statutes-toc', async (p) => { await sel(p, '#stPack', 'ppk'); await settle(p, 800); await dom(p, '#stTocBtn'); await settle(p, 300); }],
+    ['statutes-toc-go', async (p) => { await dom(p, '#stTocList button:nth-of-type(9)'); await settle(p, 400); }],
     ['statutes-more', async (p) => { await dom(p, '[data-stmore]'); await settle(p, 300); }],
     ['statutes-ethics', async (p) => { await sel(p, '#stPack', 'ethics'); await settle(p, 800); }],
     ['tools', go('#tools')],

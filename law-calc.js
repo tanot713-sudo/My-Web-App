@@ -1104,8 +1104,17 @@
     return out;
   }
 
+  // แท็บริมจอ: เฉพาะชุดที่ชั้นบนสุดเป็นบรรพ/ภาคครบ 3–8 ส่วน (ป.พ.พ. วิ.แพ่ง วิ.อาญา) — ชุดอื่น = [] ใช้สารบัญอย่างเดียว
+  function packTabs(p) {
+    var out = packToc(p).filter(function (r) { return !r.lv; }).map(function (r) {
+      var m = /^(?:บรรพ|ภาค)\s*([๐-๙]+)\s+(?!และ)/.exec(r.t);
+      return m ? { no: m[1], t: r.t, a: r.a, z: r.z } : null;
+    }).filter(Boolean);
+    return out.length >= 3 && out.length <= 8 ? out : [];
+  }
+
   return {
-    tocNums: tocNums, packToc: packToc,
+    tocNums: tocNums, packToc: packToc, packTabs: packTabs,
     speechRuns: speechRuns, hash53: hash53,
     PAGE_W: PAGE_W, PAGE_H: PAGE_H, packStroke: packStroke, unpackStroke: unpackStroke, pageStrokes: pageStrokes, mergePage: mergePage, inkPageOf: inkPageOf, strokeHit: strokeHit,
     inkId: inkId, cleanInk: cleanInk, cleanInks: cleanInks, inkSimplify: inkSimplify, inkFlow: inkFlow, inkPos: inkPos, inkFrag: inkFrag,
