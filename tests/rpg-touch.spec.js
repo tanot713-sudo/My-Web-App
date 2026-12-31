@@ -319,10 +319,10 @@ test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไ
   await D(() => { const d = /** @type {any} */ (window).__rpgDebug; d.monsters().forEach((m) => { m.alive = false; m.respawnAt = 1e15; m.gfx.setVisible(false); }); d.tp(3.3, 23.7); });
   await expect.poll(guide, SLOW).toEqual({ text: 'ปราบมอนสเตอร์ในทุ่ง 0/3', fits: true });
   await D(() => { /** @type {any} */ (window).__rpgDebug.chars().questNagaKills = 3; });
-  await expect.poll(guide, SLOW).toEqual({ text: 'กลับไปหา Khem ที่หมู่บ้าน', fits: true });
+  await expect.poll(guide, SLOW).toEqual({ text: 'กลับไปหาเข้มที่หมู่บ้าน', fits: true });
   // เดินไปจนปุ่มคุยขึ้น
   await touch('touchStart', [{ x: 120, y: 260, id: 1 }]); await touch('touchMove', [{ x: 180, y: 260, id: 1 }]);
-  await expect(page.locator('#t-talk')).toHaveText('คุยกับ Khem', SLOW); await touch('touchEnd');
+  await expect(page.locator('#t-talk')).toHaveText('คุยกับเข้ม', SLOW); await touch('touchEnd');
   const before = await money();
   await page.locator('#t-talk').tap();
   const panel = page.locator('#t-panel'), answers = panel.locator('.t-body button'), say = page.locator('#t-say'), next = say.locator('[data-k=next]');
@@ -331,7 +331,7 @@ test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไ
   await expect.poll(async () => (await money())[2]).toBe('q1_hunt');
   const paid = await money(); expect(paid[0]).toBe(before[0] + 50); expect(paid[1]).toBeGreaterThan(before[1]);
   await reply(); await expect(say).toBeHidden();
-  await expect.poll(guide, SLOW).toEqual({ text: 'ปราบ Pret Lord ที่ป่าเหนือ', fits: true });
+  await expect.poll(guide, SLOW).toEqual({ text: 'ปราบพญาเปรตที่ป่าเหนือ', fits: true });
   // คุยซ้ำ: บทรับรางวัลไม่โผล่อีก · ในสมุดขึ้นว่ารับแล้ว กดซ้ำไม่ได้
   await D(() => { const d = /** @type {any} */ (window).__rpgDebug; d.chars().zoneBossKills = { pret: 1 }; d.openQuest(0); });
   const rows = panel.locator('.t-line'); await expect(rows.first()).toContainText('รับรางวัลแล้ว'); await expect(rows.first().locator('button')).toHaveCount(0);
@@ -344,9 +344,9 @@ test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไ
   expect(await money()).toEqual(book);
   await say.locator('header button').tap(); await expect(say).toBeHidden();
   // เครื่องหมาย ! กับแถวคุยของ NPC ในร้าน · ปุ่มร้านเดิมยังอยู่
-  for (const [k, name] of [['trainer', 'Krai'], ['cook', 'Prik'], ['smith', 'Lek']]) {
+  for (const [k, name] of [['trainer', 'ไกร'], ['cook', 'พริก'], ['smith', 'เล็ก']]) {
     await D((p) => { /** @type {any} */ (window).__rpgDebug.panels[p](); }, k);
-    await expect(answers.first()).toHaveText('คุยกับ ' + name); expect(await answers.count()).toBeGreaterThanOrEqual(3);
+    await expect(answers.first()).toHaveText('คุยกับ' + name); expect(await answers.count()).toBeGreaterThanOrEqual(3);
   }
   expect(errors).toEqual([]);
 });

@@ -97,7 +97,7 @@ for (const mode of ['touch', 'desk']) test.describe('G4 ' + (mode === 'touch' ? 
 
     // ป้ายชื่อในหมู่บ้าน: ฤๅษี ร้านค้า ศิลาแผนที่ ไม่ทับกัน
     await ev(() => window.__rpgDebug.tp(5.6, 24.4)); await frames();
-    const [shop, rishi, altar] = await Promise.all([texts(/^ร้านค้า$/, true), texts(/^Muni · ฤๅษี$/, true), texts(/^Map Shrine$/, true)]);
+    const [shop, rishi, altar] = await Promise.all([texts(/^ร้านค้า$/, true), texts(/^มุนี · ฤๅษี$/, true), texts(/^ศิลาแผนที่$/, true)]);
     expect([shop.length, rishi.length, altar.length]).toEqual([1, 1, 1]);
     expect(hit(shop[0], rishi[0]) || hit(shop[0], altar[0]) || hit(rishi[0], altar[0])).toBe(false);
     const mid = (o) => [o.x + o.w / 2, o.y + o.h / 2], [sx, sy] = mid(shop[0]), [rx, ry] = mid(rishi[0]); // กึ่งกลางป้าย = จุดวาง ไม่ขึ้นกับความกว้างฟอนต์ของเครื่อง
@@ -114,7 +114,7 @@ for (const mode of ['touch', 'desk']) test.describe('G4 ' + (mode === 'touch' ? 
     expect((await covering()).length).toBeGreaterThan(0);
     await expect.poll(async () => Math.max(...(await covering())), { timeout: 45000 }).toBeLessThan(0.6);
     // ศิลาแผนที่ไม่มีภาพ ป้ายชื่อจึงห้ามถูกต้นไม้/อาคารบัง
-    expect(await ev(() => { const D = window.__rpgDebug, all = D.scene().children.list.concat(D.parked()), t = all.find((o) => o.type === 'Text' && o.text === 'Map Shrine'), b = t.getBounds();
+    expect(await ev(() => { const D = window.__rpgDebug, all = D.scene().children.list.concat(D.parked()), t = all.find((o) => o.type === 'Text' && o.text === 'ศิลาแผนที่'), b = t.getBounds();
       return all.filter((o) => o.type === 'Image' && o.visible && o.depth > t.depth && [o.texture.key, o.frame.name].some((k) => /^(tree_|house|home|blacksmith|stables|barracks|archery)/.test(k)) && o.getBounds().contains(b.centerX, b.centerY)).map((o) => o.texture.key); })).toEqual([]);
 
     // ปุ่มคุยของจอคอมไม่ทับแถบกลิ้ง
