@@ -2085,11 +2085,13 @@
   function addPortal(sc, areaId, pos, emoji, label, color, action) {
     interactables.push({ area: areaId, x: pos.x, y: pos.y, r: 2.2, label, action, portal: true });
   }
+  let town = null; // การขยับของสิ่งปลูกสร้าง (rpg-town.js) · ภาพอย่างเดียว
+  const alive = (o, name) => (town ? town.add(o, name) : o);
   // ของในหมู่บ้านและทั่วแมพ (ชุด town) วางพร้อมเงา · ไม่มีระยะชนของตัวเอง
   function townProp(sc, name, gx, gy, flip) {
     const p = toIso(gx, gy), o = RpgSprites.prop(sc, "town", name, p.x, p.y, 1, flip);
     if (o && !flip) RpgSprites.propShadow(sc, "town", name, p.x, p.y);
-    return o && o.setDepth(isoDepth(gx, gy));
+    return o && alive(o.setDepth(isoDepth(gx, gy)), name);
   }
   // หีบ: ภาพปั้นเปิดฝาได้ · แผ่นภาพโหลดไม่ขึ้น = หีบวาดด้วยโค้ดเดิม เปิดแล้วหม่นลง
   function chestSprite(sc, gx, gy) {
@@ -3208,11 +3210,13 @@
       }
     }
 
+    try { town = RpgTown.create(this, { calm: window.matchMedia("(prefers-reduced-motion: reduce)").matches }); } catch (e) { __dbg("town failed: " + e); }
+    if (window.__rpgDebug) window.__rpgDebug.town = town;
     // บ่อน้ำ: วาดเป็นวงรีนุ่ม ๆ หลายชั้น (แทนกระเบื้องไดมอนด์ที่ขอบหยัก)
     {
       const pc = toIso(POND.x0 + POND.w / 2 - 0.5, POND.y0 + POND.h / 2 - 0.5);
       const pw = POND.w * TILE_W * 0.62, ph = POND.h * TILE_H * 0.78, art = RpgSprites.prop(this, "start", "pond", pc.x, pc.y);
-      if (art) art.setDepth(-18000);
+      if (art) alive(art.setDepth(-18000), "pond");
       const pg = this.add.graphics().setDepth(-18000);
       const layers = [[1.0, 0x2c4a3a, 0.9], [0.92, 0x23606a, 0.95], [0.78, 0x1d6f7c, 0.95], [0.6, 0x2a8a96, 0.8], [0.38, 0x5fb3bd, 0.35]];
       if (art) pg.destroy(); else for (const [f, col, al] of layers) { pg.fillStyle(col, al); pg.fillEllipse(pc.x, pc.y, pw * f, ph * f); }
@@ -3245,7 +3249,7 @@
       const p = toIso(gx, gy), name = key.replace(/^(watchtower)\d$/, "$1");
       const BLD_K = 1.3; // อาคารสูงราว 3 เท่าของคน (เดิมเตี้ยพอๆ กับตัวละคร)
       RpgSprites.propShadow(this, "start", name, p.x, p.y);
-      const bimg = (RpgSprites.prop(this, "start", name, p.x, p.y) || this.add.image(p.x, p.y + TILE_H / 2, key).setOrigin(0.5, 1).setScale(BLD_K)).setDepth(isoDepth(gx, gy));
+      const bimg = (RpgSprites.prop(this, "start", name, p.x, p.y) || this.add.image(p.x, p.y + TILE_H / 2, key).setOrigin(0.5, 1).setScale(BLD_K)).setDepth(isoDepth(gx, gy)); alive(bimg, name);
       if (onClick) { bimg.setInteractive({ useHandCursor: true }); bimg.on("pointerdown", onClick); }
       if (collisionR) treePositions.push({ x: gx, y: gy, r: collisionR * 1.15 });
       treeFade.push({ img: bimg, x: gx, y: gy, a: 1, hw: bimg.displayWidth / TILE_W + 0.4, h: bimg.displayHeight * bimg.originY });
@@ -3266,7 +3270,7 @@
     const low = (n, x, y, cr) => { for (const [dx, k] of cr || []) treePositions.push({ x: x + dx, y, r: k }); return townProp(this, n, x, y); };
     [["jars", 3.2, 27.2, [[0, 0.3]]], ["cart", 5.4, 26.6, [[0, 0.5]]], ["garden", 7.6, 25.5, [[-0.8, 0.5], [0, 0.55], [0.8, 0.5]]], ["drying_rack", 4.8, 29, [[-0.4, 0.3], [0.4, 0.3]]]].forEach((a) => low(...a));
     PLOTS.forEach(([x, y]) => { const o = low("plot", x, y); if (o) o.setDepth(-17990); });
-    { const c = { x: 3, y: 33 }, w = toIso(c.x, c.y), o = RpgSprites.prop(this, "start", "pond", w.x, w.y, 0.8); if (o) { o.setDepth(-17995); low("pier", c.x, c.y - 1.2); } treePositions.push({ x: c.x, y: c.y, r: 1.25 }); }
+    { const c = { x: 3, y: 33 }, w = toIso(c.x, c.y), o = RpgSprites.prop(this, "start", "pond", w.x, w.y, 0.8); if (o) { alive(o.setDepth(-17995), "pond"); low("pier", c.x, c.y - 1.2); } treePositions.push({ x: c.x, y: c.y, r: 1.25 }); }
     [["spirit_house", 5.4, 14.6], ["lantern", 5.4, 16], ["lantern", 12.6, 16], ["lantern", 11.2, 21.9], ["lantern", 9, 23.9], ["lantern", 9, 31.2], ["lantern", 12.9, 32.4]].forEach(([n, x, y]) => {
       const o = tall(n, x, y); treePositions.push({ x, y, r: 0.22 }); if (o && n === "lantern") softGlow(this, o.x + 13, o.y - 48, 16, 0xffb347, 0.5, 0.3, 1.15, 1300);
     });
@@ -5009,6 +5013,7 @@
       f.dot.alpha = (0.25 + 0.75 * nightK) * (0.45 + 0.5 * Math.sin(t * 2 + f.phase));
     });
     waterSparkles.forEach((s) => { s.spark.alpha = Math.max(0, Math.sin(t * 3 + s.phase)) * 0.9; });
+    if (town) town.step(dt, gameHour, scene.cameras.main.worldView, lowFx);
     mistBlobs.forEach((m) => { m.blob.x = m.baseX + Math.sin(t * 0.15 + m.phase) * 30; });
     dustMotes.forEach((d) => {
       d.dot.x = d.baseX + Math.sin(t * 0.2 + d.phase) * d.driftX;
