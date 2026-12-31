@@ -25,7 +25,7 @@ function skin(o, p, n) {
 }
 
 class Boxing extends Strike {
-  frame(dt) { this.rdt = dt; super.frame(dt); }
+  frame(dt) { this.rdt = dt; const g = this.pg; if (g && performance.now() - g.at >= HOLD) this.throw_(g, 'tap'); super.frame(dt); } // กดนิ่งตัดสินต้นเฟรม: browser ส่ง pointermove ที่ค้างมาก่อนเฟรมเสมอ ถ้าใช้ setTimeout จะแซงนิ้วที่ปัดทันเวลา
   /* ── จอ ── */
   board() {
     if (!this.$hp) {
@@ -48,13 +48,13 @@ class Boxing extends Strike {
   tip(key, th, en) { if (key === 'fight') { th = 'เลื่อนแถบซ้ายเพื่อเดินเข้าหรือถอย แตะชกคือแย็บ แตะซ้ำคือครอส ปัดข้างคือฮุก ปัดขึ้นคืออัปเปอร์คัต เห็นวงแดงให้กดการ์ดค้างหรือหลบ'; en = 'Slide the left bar to move. Tap punch to jab, tap again for a cross, swipe sideways to hook, swipe up for an uppercut. Hold guard or slip on a red ring'; } super.tip(key, th, en); }
   /* ── ปุ่มชก: แตะ = แย็บ แตะซ้ำ = ครอส ปัดข้าง = ฮุก ปัดขึ้น = อัปเปอร์คัต ── */
   punchPad() {
-    const on = (n, f) => this.$btns.addEventListener(n, f, true), mine = (e) => this.pg && this.pg.id === e.pointerId, drop = () => { if (this.pg) clearTimeout(this.pg.tm); this.pg = null; };
-    on('pointerdown', (e) => { if (this.pg || this.ph !== 'fight' || !e.target.closest('[data-act="punch"]')) return; const g = this.pg = { id: e.pointerId, x: e.clientX, y: e.clientY }; g.tm = setTimeout(() => this.throw_(g, 'tap'), HOLD); });
+    const on = (n, f) => this.$btns.addEventListener(n, f, true), mine = (e) => this.pg && this.pg.id === e.pointerId, drop = () => { this.pg = null; };
+    on('pointerdown', (e) => { if (this.pg || this.ph !== 'fight' || !e.target.closest('[data-act="punch"]')) return; this.pg = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now() }; });
     on('pointermove', (e) => { if (!mine(e)) return; const dx = e.clientX - this.pg.x, dy = e.clientY - this.pg.y; if (Math.hypot(dx, dy) > SWIPE) this.throw_(this.pg, Math.abs(dx) > Math.abs(dy) ? 'hook' : dy < 0 ? 'upper' : 'tap'); });
     on('pointerup', (e) => { if (mine(e)) { this.throw_(this.pg, 'tap'); drop(); } }); ['pointercancel', 'lostpointercapture'].forEach((n) => on(n, (e) => { if (mine(e)) drop(); })); this.un.push(drop);
   }
   /** หนึ่งครั้งที่แตะ = หนึ่งหมัด */
-  throw_(g, k) { if (g.done) return; g.done = 1; clearTimeout(g.tm); if (k === 'tap') { const two = this.t < (this.jt || 0); this.jt = two ? 0 : this.t + .9; k = two ? 'cross' : 'jab'; } this.act(k, true); }
+  throw_(g, k) { if (g.done) return; g.done = 1; if (k === 'tap') { const two = this.t < (this.jt || 0); this.jt = two ? 0 : this.t + .9; k = two ? 'cross' : 'jab'; } this.act(k, true); }
   act(id, down) { if (id === 'guard' && !down) this.me.grd = false; super.act(id, down); } // ปล่อยการ์ดตอนหยุดพักหรือกรรมการนับ ต้องไม่ค้าง
   press(id, d) { if (id === 'punch') { if (this.ph === 'count') super.press(id, d); else if (d && !this.pg) this.throw_({}, 'tap'); return; } super.press(id, d); } // d โดยไม่มี pg = กดด้วย Enter/โปรแกรมอ่านจอ
   /* ── แถบเดิน ── */
