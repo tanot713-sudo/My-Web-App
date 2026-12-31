@@ -6,6 +6,8 @@ const SR = require(path.join(ROOT, 'sport-rules.js'));
 const TRACKS = require(path.join(ROOT, 'sports-data.js'));
 const play = require('./sport-bots');
 const src = (f) => require('fs').readFileSync(path.join(ROOT, f), 'utf8'); // อ่านจากดิสก์ ไม่ใช้ route.fetch: หลาย worker เปิดพร้อมกัน http.server ปฏิเสธการเชื่อมต่อ
+// เทสต์จอเกมที่ตรวจปุ่ม ป้าย อินพุต และกติกา ข้ามเฉพาะการระบายพิกเซล: CI ไม่มี GPU วาดฉาก 3 มิติได้ไม่กี่เฟรมต่อวินาที เกมจึงเดินช้ากว่าเวลาที่เทสต์รอ · การวาดจริงตรวจในเทสต์คลิป เลือกนักกีฬา และเตรียมภาพ
+const noDraw = (page) => page.addInitScript(() => { for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[k] = () => {}; });
 const IDS = ['football', 'basketball', 'volleyball', 'badminton', 'tennis', 'table-tennis', 'muay-thai', 'taekwondo', 'boxing', 'judo', 'bjj', 'swimming', 'athletics', 'cycling', 'golf', 'shooting', 'weightlifting', 'wrestling', 'gymnastics', 'dance', 'baseball'];
 const TH = /[\u0E00-\u0E7F]/;
 const store = (page, k) => page.evaluate((x) => JSON.parse(localStorage.getItem(x) || 'null'), k);
@@ -106,9 +108,9 @@ test('รายการกีฬา → คลิปจบ = ผ่านบท
 
 test('เลือกนักกีฬาชาย/หญิง: คลิปและเกมเปลี่ยนชุด จำค่าไว้ โหลดเฉพาะชุดที่ใช้', async ({ page }) => {
   const errors = await prepare(page), got = new Set(); page.on('request', (r) => { const m = /wear-([\w-]+)\.webp/.exec(r.url()); if (m) got.add(m[1]); });
-  await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible(); await expect(page.locator('#who [data-w="m"]')).toHaveAttribute('aria-pressed', 'true'); expect([...got]).toEqual(['football-m']);
+  await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible({ timeout: 25000 }); await expect(page.locator('#who [data-w="m"]')).toHaveAttribute('aria-pressed', 'true'); expect([...got]).toEqual(['football-m']);
   await page.locator('#who [data-w="f"]').click(); await expect(page.locator('#who [data-w="f"]')).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('#who [data-w="m"]')).toHaveAttribute('aria-pressed', 'false'); expect([...got].sort()).toEqual(['football', 'football-m']);
-  await page.goto('/sports.html#muay-thai'); await page.reload(); await expect(page.locator('.sp-big')).toBeVisible(); await expect(page.locator('#who [data-w="f"]')).toHaveAttribute('aria-pressed', 'true'); expect(got.has('muay-thai')).toBe(true); expect(got.has('muay-thai-m')).toBe(false);
+  await page.goto('/sports.html#muay-thai'); await page.reload(); await expect(page.locator('.sp-big')).toBeVisible({ timeout: 25000 }); await expect(page.locator('#who [data-w="f"]')).toHaveAttribute('aria-pressed', 'true'); expect(got.has('muay-thai')).toBe(true); expect(got.has('muay-thai-m')).toBe(false);
   await page.locator('#playBtn').click(); await page.locator('#gGo').click(); await expect(page.locator('#gPanel')).toBeHidden(); expect(await page.evaluate(async (ids) => { const M = await import('/sport-3d.js'), B = await import('/sport-body.js'), w = Object.keys(B.BODY.wear); return [M.kitOf('muay-thai', 'a').f, ids.flatMap((s) => ['m', 'f'].map((g) => { M.setWho(g); return M.kitOf(s, 'b').wear; })).filter((k) => !w.includes(k) && k !== 'boxer-m')]; }, IDS)).toEqual([1, []]);
   expect(errors).toEqual([]);
 });
@@ -340,18 +342,18 @@ test('หมุนตัว: หัวหันนำ อกตาม สะโ�
 });
 
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
-  const errors = await prepare(page); await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible();
+  const errors = await prepare(page); await noDraw(page); await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible({ timeout: 25000 });
   await page.locator('#playBtn').click(); await expect(page.locator('#gTitle')).toHaveText('ฟุตบอล'); await page.locator('[data-lv="2"]').click(); await page.locator('#gGo').click(); await expect(page.locator('.pl-score')).toBeVisible(); await expect(page.locator('#gPanel')).toBeHidden();
   // ยิงด้วยการกดค้างแล้วปล่อยจริง
   await page.mouse.move(720, 300); await page.mouse.down(); await expect(page.locator('.pl-meter')).toBeVisible(); await page.waitForTimeout(350); await page.mouse.up(); await expect(page.locator('.pl-call.on')).toBeVisible({ timeout: 15000 });
   await page.keyboard.press('Escape'); await expect(page.locator('#gTitle')).toHaveText('หยุดพัก'); await page.locator('#gMute').click(); expect(await page.evaluate(() => localStorage.getItem('tanot:sports:mute'))).toBe('1'); await page.keyboard.press('Escape'); await expect(page.locator('#gPanel')).toBeHidden();
-  await page.goBack(); await expect(page.locator('#game')).toBeHidden(); await expect(page).toHaveURL(/#football$/); await expect(page.locator('.sp-big')).toBeVisible(); expect(await page.evaluate(() => document.getElementById('sportsRoot').inert)).toBe(false);
+  await page.goBack(); await expect(page.locator('#game')).toBeHidden(); await expect(page).toHaveURL(/#football$/); await expect(page.locator('.sp-big')).toBeVisible({ timeout: 25000 }); expect(await page.evaluate(() => document.getElementById('sportsRoot').inert)).toBe(false);
   await page.evaluate(() => { saveGame('football', { win: true, line: '3 – 1' }, 2); saveGame('football', { win: false, line: '1 – 2' }, 0); }); expect(await store(page, 'tanot:sports:best')).toMatchObject({ football: { n: 2, w: 1, line: '3 – 1', lv: 0 } });
   const xp = await page.evaluate(() => LearnCore.today ? JSON.stringify(localStorage) : JSON.stringify(localStorage)); expect(xp).toContain('sports'); expect(errors).toEqual([]);
 });
 
 test('คีย์บอร์ดและนิ้ว: มวยกดปุ่ม J · แบดมินตันปัดเสิร์ฟบนมือถือ', async ({ browser }) => {
-  const c = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }), page = await c.newPage(), errors = await prepare(page);
+  const c = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }), page = await c.newPage(), errors = await prepare(page); await noDraw(page);
   await page.goto('/sports.html#badminton/play'); await page.locator('#gGo').tap(); await expect(page.locator('#hud')).toHaveAttribute('data-tip', 'serve'); await expect(page.locator('.pl-tip')).toBeHidden(); await page.waitForTimeout(1200);
   const cd = await c.newCDPSession(page), T = (type, x, y) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   await expect(async () => { await T('touchStart', 200, 560); await T('touchMove', 196, 500); await T('touchMove', 192, 430); await T('touchEnd'); await expect(page.locator('#hud')).not.toHaveAttribute('data-tip', 'serve', { timeout: 700 }); }).toPass({ timeout: 15000 });
@@ -414,7 +416,7 @@ test('หยุดภาพสั้นๆ แล้วเวลาเดิน�
 const settled = (page) => page.waitForFunction(() => document.getAnimations().filter((a) => a.effect.target.closest('.pl-btns')).every((a) => a.playState === 'finished' || a.effect.getTiming().iterations === Infinity));
 
 test('ปุ่มไม้ตายและเกจไม่ทับปุ่มอื่น หยุดพัก หรือลำโพง ทั้งแนวตั้งและแนวนอน', async ({ page }) => {
-  const errors = await prepare(page); await page.route('**/sport-play.js', async (q) => { await q.fulfill({ contentType: 'text/javascript', body: src('sport-play.js').replace('  frame(dt) {', '  frame(dt) { window.__g = this;') }); });
+  const errors = await prepare(page); await noDraw(page); await page.route('**/sport-play.js', async (q) => { await q.fulfill({ contentType: 'text/javascript', body: src('sport-play.js').replace('  frame(dt) {', '  frame(dt) { window.__g = this;') }); });
   for (const id of ['badminton', 'boxing']) { await page.setViewportSize({ width: 390, height: 780 }); await page.goto('/sports.html#' + id + '/play'); await page.reload(); await page.locator('#gGo').click(); await page.waitForFunction(() => window.__g && window.__g.sport === location.hash.slice(1).split('/')[0]); await page.evaluate(() => { const G = window.__g; G.duel.g[0] = 99; G.gain(0, 5); }); await expect(page.locator('[data-act="power"]')).toHaveClass(/full/); await settled(page);
     for (const [width, height] of [[390, 780], [360, 740], [780, 360]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150); await settled(page); const n = await page.locator('.pl-btns .btn, #gPause, #gSay, .pl-pow, .pl-walk').evaluateAll((x) => x.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, e.dataset.act || e.id || (e.className === 'pl-walk' ? 'walk' : 'pow')]; })); expect(n.length).toBe(id === 'boxing' ? 8 : 4);
       for (const a of n) { const w = [id, width, a[4]].join(' '); expect(a[0] >= 0 && a[1] >= 0 && a[2] <= width && a[3] <= height, w).toBe(true); if (a[4] !== 'pow') expect(Math.min(a[2] - a[0], a[3] - a[1]), w).toBeGreaterThanOrEqual(44); for (const b of n) if (a !== b) expect(a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], w + ' × ' + b[4]).toBe(false); } } }
@@ -422,7 +424,7 @@ test('ปุ่มไม้ตายและเกจไม่ทับปุ�
 });
 
 test('มวย: วงแดงของคู่ชกไม่ทับคะแนน เกจ หรือป้ายประกาศ · เริ่มง้างแล้วป้ายคำเด้งเก่าหาย', async ({ page }) => {
-  const errors = await prepare(page); await page.route('**/sport-play.js', async (q) => { await q.fulfill({ contentType: 'text/javascript', body: src('sport-play.js').replace('  frame(dt) {', '  frame(dt) { window.__g = this; if (window.__hold) return;') }); });
+  const errors = await prepare(page); await noDraw(page); await page.route('**/sport-play.js', async (q) => { await q.fulfill({ contentType: 'text/javascript', body: src('sport-play.js').replace('  frame(dt) {', '  frame(dt) { window.__g = this; if (window.__hold) return;') }); });
   await page.setViewportSize({ width: 390, height: 780 }); await page.goto('/sports.html#boxing/play'); await page.locator('#gGo').click(); await page.waitForFunction(() => window.__g && window.__g.ph === 'fight', null, { timeout: 30000 });
   for (const [width, height] of [[390, 780], [360, 740], [780, 360], [1100, 640]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(200);
     for (const fin of [true, false]) for (const x of [-1.7, 0, 1.5]) { const r = await page.evaluate(([fin, x]) => {
@@ -435,7 +437,7 @@ test('มวย: วงแดงของคู่ชกไม่ทับคะ
 
 // CDP: touchEnd ส่งจุดของนิ้วที่ยกขึ้น · จอเกมมวยจริงบนจอสัมผัส · window.__g = เกม · window.__log = สิ่งที่สั่ง (รหัส กด/ปล่อย)
 const ring = async (browser, o = {}) => {
-  const c = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, reducedMotion: o.reduce ? 'reduce' : 'no-preference' }), page = await c.newPage(), errors = await prepare(page);
+  const c = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, reducedMotion: o.reduce ? 'reduce' : 'no-preference' }), page = await c.newPage(), errors = await prepare(page); await noDraw(page);
   await page.route('**/sport-play.js', async (q) => { await q.fulfill({ contentType: 'text/javascript', body: src('sport-play.js').replace('  frame(dt) {', '  frame(dt) { window.__g = this; if (window.__hold) return;') }); });
   await page.goto('/sports.html#boxing/play'); await page.locator('#gGo').tap(); await page.waitForFunction(() => window.__g && window.__g.ph === 'fight', null, { timeout: 60000 });
   await page.evaluate(() => { const G = window.__g, act = G.act.bind(G); window.__log = []; G.act = (id, d) => { window.__log.push(id + (d ? '+' : '-')); act(id, d); }; G.brain = () => {}; G.clock = 1e4; window.__fr = (n, ok) => { window.__hold = 0; for (let i = 0; i < n && !(ok && ok()); i++) G.frame(1 / 60); window.__hold = 1; }; window.__fr(30); });
@@ -577,7 +579,7 @@ test('ไฟล์อบนักมวยตรงกับที่คำน�
 });
 
 test('ปุ่มฟังคำอธิบาย: พูดช้า กดซ้ำหยุด · ไม่มีเสียงไทยขึ้นข้อความแทน', async ({ page }) => {
-  await page.addInitScript(() => { const log = (window.__say = []); let v = [{ lang: 'th-TH', name: 'x' }]; window.__noThai = () => { v = [{ lang: 'en-US', name: 'y' }]; }; Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => v, cancel: () => log.push('cancel'), speak: (u) => { log.push([u.text, u.lang, u.rate]); setTimeout(() => u.onstart && u.onstart(), 0); } } }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; });
+  await noDraw(page); await page.addInitScript(() => { const log = (window.__say = []); let v = [{ lang: 'th-TH', name: 'x' }]; window.__noThai = () => { v = [{ lang: 'en-US', name: 'y' }]; }; Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => v, cancel: () => log.push('cancel'), speak: (u) => { log.push([u.text, u.lang, u.rate]); setTimeout(() => u.onstart && u.onstart(), 0); } } }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; });
   const errors = await prepare(page); await page.goto('/sports.html#badminton/play'); await expect(page.locator('#gSay')).toBeHidden(); await page.locator('#gGo').click(); await expect(page.locator('#hud')).toHaveAttribute('data-tip', 'serve');
   const b = page.locator('#gSay'); await b.click(); await expect(b).toHaveAttribute('aria-pressed', 'true'); expect(await page.evaluate(() => window.__say.filter(Array.isArray))).toEqual([['ปัดขึ้นเพื่อเสิร์ฟลงช่องสีเหลือง', 'th-TH', .8]]); await expect(page.locator('.pl-tip')).toBeHidden();
   await b.click(); await expect(b).toHaveAttribute('aria-pressed', 'false'); expect(await page.evaluate(() => window.__say.at(-1))).toBe('cancel');
