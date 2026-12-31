@@ -2,6 +2,7 @@
 // ห้องเรียนกฎหมายแบบใหม่ — ตรรกะล้วนของ law-calc.js (ROADMAP แถว 9b, docs/law-classroom-design.md 5.2/5.3/5.5)
 // ข้อความฎีกาในเทสต์นี้แต่งขึ้นเอง ไม่ใช่คำพิพากษาจริง
 const { test, expect } = require('@playwright/test');
+const { exm, tool } = require('./law-ui.js');
 const path = require('path');
 
 const L = require(path.join(__dirname, '..', 'law-calc.js'));
@@ -946,7 +947,7 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
 
   // เปิดหัวข้อจากลิ้นชักสารบัญ
   async function pick(page, fileTopic) {
-    await page.click('#lrToc');
+    await tool(page, 'lrToc');
     const f = fileTopic.split('|')[0];
     const det = page.locator(`details.ls-file[data-lsfile="${f}"]`);
     if (!(await det.evaluate((d) => d.open))) await det.locator('summary').click();
@@ -961,7 +962,7 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     await expect(page.locator('html')).toHaveClass(/lr-on/);
     await expect(page.locator('#lsTitle')).toHaveText('หน้า 1');
     await expect(page.locator('#lrName')).toHaveText('หน้า 1');
-    await page.click('#lrToc');
+    await tool(page, 'lrToc');
     await expect(page.locator('.ls-subj')).toHaveText(['วิชาข']);
     await expect(page.locator('.ls-tp.on')).toHaveText('หน้า 1');
     await page.locator('.ls-tp', { hasText: '1.1 ความหมาย' }).first().click();
@@ -979,7 +980,7 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     // กดถัดไป = หัวข้อที่ผ่านมาอ่านแล้ว (คีย์เดิม tanot:barprep:lessonread วิชา ls:<ชื่อ>)
     const read = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:barprep:lessonread'))['ls:วิชาข']);
     expect(read).toEqual({ [K1 + '|t1']: 1, [K1 + '|t1-c1']: 1 });
-    await page.click('#lrToc');
+    await tool(page, 'lrToc');
     await expect(page.locator('[data-lstp="lesson0001|t1"] .sr-only')).toHaveText('อ่านแล้ว');
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => (JSON.parse(localStorage.getItem('tanot:law:ui') || '{}').lessons || {}).topic === 'a1');
@@ -1006,7 +1007,7 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     await expect(page.locator('#lsSubj')).toHaveCount(0);
     await expect(page.locator('.ls-p').first()).toBeVisible();
     expect((await page.locator('.ls-p').first().boundingBox()).y).toBeLessThan(300);
-    await page.click('#lrToc');
+    await tool(page, 'lrToc');
     await expect(page.locator('.ls-file > summary')).toHaveText([/เล่ม1\.pdf/, /เล่ม2\.pdf/]);
     await expect(page.locator('.ls-ch')).toHaveText(['บทที่ 1 หลักทั่วไป']);
     await page.keyboard.press('Escape');
@@ -1014,7 +1015,7 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     await expect(page.locator('.ls-p').first()).toHaveText('ย่อหน้าแรกของหัวข้อ');
     // ค้น: ชื่อหัวข้อทุกไฟล์ + ข้อความของไฟล์ที่เปิดอยู่
     await expect(page.locator('#lrFind')).toBeHidden(); // มือถือ: ช่องค้นอยู่ในสารบัญ
-    await page.click('#lrToc');
+    await tool(page, 'lrToc');
     await page.fill('#lrQ', 'ฟ้อง');
     await expect(page.locator('#lsTree .ls-tp')).toHaveText(['การฟ้อง']);
     await page.fill('#lrQ', 'ส่วนต่อ');
@@ -1042,7 +1043,7 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     await expect(page.locator('#lsFig img')).toHaveAttribute('src', /img0000001/);
     const css = (n) => page.locator('#lsText').evaluate((el, n) => el.style.getPropertyValue(n), n);
     expect(await css('--ld-fs')).toBe('17px');
-    await page.click('#lrAa');
+    await tool(page, 'lrAa');
     await expect(page.locator('#lrFsVal')).toHaveText('17');
     await page.click('[data-lsfs="1"]');
     await page.click('[data-lrlh="2"]');
@@ -1152,10 +1153,11 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
   test('แท็บรายวิชา: ซ่อนแท็บที่ไม่มีข้อมูล · สลับแท็บ · hash เก่าพาไปที่ใหม่', async ({ page }) => {
     const errors = await open(page, { 'tanot:law:ui': { pack: 'lawyer' } });
     const tabs = page.locator('#clSubjTabs .tab');
-    await page.goto('/classroom-law.html#course-nitikam/exam'); // ไม่มีข้อสอบ = มีแค่ฝึกเขียน ไม่มีตัวสลับ
+    await page.goto('/classroom-law.html#course-nitikam/exam'); // ไม่มีข้อสอบ = มีแค่ฝึกเขียน
     await expect(tabs).toHaveText(['บทเรียน', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
+    await expect(page.locator('#clExSeg button:visible')).toHaveCount(1);
+    await exm(page, 'write');
     await expect(page.locator('#clWrCard')).toBeVisible();
-    await expect(page.locator('#clExSeg')).toBeHidden();
     await page.goto('/classroom-law.html#course-nitikam');
     await expect(page.locator('#clSubjTabs .tab.on')).toHaveText('บทเรียน');
     await expect(page.locator('#clLessonCard')).toBeVisible();
@@ -1163,7 +1165,7 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
     await page.goto('/classroom-law.html#course-vipaeng/exam');
     await expect(tabs).toHaveText(['บทเรียน', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
     await expect(page.locator('#clSubjTabs .tab.on')).toHaveText('ข้อสอบ');
-    await expect(page.locator('#clExamCard')).toBeVisible();
+    await expect(page.locator('#clExSeg')).toBeVisible();
     await expect(page.locator('#clLessonCard')).toBeHidden();
     await tabs.filter({ hasText: 'โน้ต' }).click();
     await expect(page).toHaveURL(/#course-vipaeng\/notes$/);
@@ -1253,7 +1255,7 @@ test('หน้า: เสียงอ่านสองภาษา — ช่�
   await page.click('#lsPlay');
   await expect.poll(() => page.evaluate(() => window.__spoken)).toEqual(['Thai A|นิติกรรม (', 'Eng Natural|Juristic Act)', 'Thai A|คือการกระทำ']);
   // เลือกเสียงอังกฤษในกล่อง Aa (เฉพาะ en-US/en-GB ไม่มีภาษาอื่น) → จำไว้ ใช้ครั้งถัดไป
-  await page.click('#lrAa');
+  await tool(page, 'lrAa');
   await expect(page.locator('#lsVoiceEn option')).toHaveText(['Eng Natural', 'Eng Plain']);
   await page.selectOption('#lsVoiceEn', 'Eng Plain');
   expect(await page.evaluate(() => localStorage.getItem('tanot:barprep:ttsvoiceen'))).toBe('Eng Plain');

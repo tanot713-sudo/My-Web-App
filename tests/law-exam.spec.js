@@ -2,6 +2,7 @@
 // ข้อความทั้งหมดแต่งขึ้นสำหรับเทสต์ (เนื้อหาจริงอยู่ใน R2 เท่านั้น)
 const path = require('path');
 const { test, expect } = require('@playwright/test');
+const { exm, mx } = require('./law-ui.js');
 const X = require('../law-exam-calc.js');
 
 const DAY = 86400000, MIN = 60000;
@@ -107,7 +108,6 @@ const rows = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('tano
 
 const answers = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:mockans') || '{}'));
 
-const exm = (page, m) => page.locator('#clExSeg [data-exm="' + m + '"]').click(); // เลือกแบบในแท็บข้อสอบ
 async function open(page, hash, seed, lang, sync) {
   const files = { idx00001: { v: 1, at: '2026-11-29T00:00:00Z', courses: { nitikam: { summary: 'crs00001' } }, subjects: [] }, crs00001: COURSE };
   const errors = [];
@@ -203,7 +203,7 @@ test('จับเวลา: ตั้งเวลา เริ่ม เขี�
   await expect(page.locator('#clMockAns')).toHaveValue('คำตอบข้อแรก');
   await page.clock.fastForward('30:00');
   await expect(page.locator('#clMockTimer')).toHaveText(/^(1:00:00|0:59:\d\d)$/);
-  await page.locator('#clMockPause').click();
+  await mx(page, 'clMockPause');
   const left = await page.locator('#clMockArea [role="status"]').textContent();
   await expect(page.locator('#clMockAns')).toHaveCount(0);
   await page.clock.fastForward('05:00:00');
@@ -213,7 +213,7 @@ test('จับเวลา: ตั้งเวลา เริ่ม เขี�
   await expect(page.locator('#clMockRows')).toContainText('โจทย์หนึ่ง');
   await page.locator('#clMockRows a').click();
   await page.locator('#clMockResume').click();
-  await page.locator('#clMockFinish').click();
+  await mx(page, 'clMockFinish');
   await expect(page.locator('#clMockArea .callout')).toContainText('ส่งแล้ว — ตอบ 2 จาก 2 ข้อ ใช้เวลา 0:30:');
   await page.locator('#clMockArea details').first().locator('summary').first().click();
   await expect(page.locator('#clMockArea .mock-my').first()).toHaveText('คำตอบข้อแรก');
@@ -258,7 +258,7 @@ test('จับเวลา: ส่งทั้งที่ยังตอบไ
   await open(page, '#course-nitikam/exam');
   await exm(page, 'mock');
   await page.locator('#clMockStart').click();
-  await page.locator('#clMockFinish').click();
+  await mx(page, 'clMockFinish');
   await expect(page.locator('dialog[open]')).toContainText('ยังไม่ได้ตอบ 3 ข้อ');
   await page.locator('dialog[open] .btn').first().click();
   await expect(page.locator('#clMockTimer')).toBeVisible();
@@ -266,7 +266,7 @@ test('จับเวลา: ส่งทั้งที่ยังตอบไ
   await b.goto('/credits.html');
   await b.evaluate(() => { const l = JSON.parse(localStorage.getItem('tanot:law:mock')); l[0].used = 60000; l[0].runAt = null; localStorage.setItem('tanot:law:mock', JSON.stringify(l)); });
   await expect(page.locator('#clMockResume')).toBeVisible();
-  await page.locator('#clMockAbort').click();
+  await page.locator('#clMockDrop').click();
   await page.locator('dialog[open] .btn.danger').click();
   await expect(page.locator('#clMockStart')).toBeVisible();
   expect(await rows(page)).toEqual([]);
@@ -304,7 +304,7 @@ const inkRows = (page) => page.evaluate(() => new Promise((res) => {
 // ลากเส้นบนกระดาษแผ่นที่ n (0 = แผ่นแรก) ที่ความสูง fy ของแผ่น
 async function draw(page, box, fy, n) {
   const pg = page.locator(box + ' .ans-page').nth(n || 0);
-  await pg.evaluate((el, f) => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top + r.height * f - innerHeight / 2); }, fy);
+  await pg.evaluate((el, f) => { const r = el.getBoundingClientRect(); (el.closest('[data-fx]') || document.scrollingElement).scrollBy(0, r.top + r.height * f - innerHeight / 2); }, fy);
   const b = await pg.boundingBox(), y = b.y + b.height * fy;
   await page.mouse.move(b.x + b.width * 0.2, y); await page.mouse.down();
   await page.mouse.move(b.x + b.width * 0.5, y + 4, { steps: 4 }); await page.mouse.up();
@@ -381,7 +381,7 @@ test('จับเวลา: เขียนด้วยปากกา เป�
   // เวลาหมดขณะปากกายังแตะกระดาษ
   await page.locator('#clMockNext').click();
   await expect(strokes(page, M)).toHaveCount(2);
-  await page.locator(M + ' .ans-page').first().evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 200));
+  await page.locator(M + ' .ans-page').first().evaluate((el) => el.closest('[data-fx]').scrollBy(0, el.getBoundingClientRect().top - 200));
   const b = await page.locator(M + ' .ans-page').first().boundingBox();
   await page.mouse.move(b.x + 60, b.y + 200); await page.mouse.down(); await page.mouse.move(b.x + 160, b.y + 210, { steps: 3 });
   await page.clock.fastForward('10:01');
@@ -400,7 +400,7 @@ test('จับเวลา: เขียนด้วยปากกา เป�
 // เริ่มลากเส้นค้างไว้ (ยังไม่ยกปากกา) → คืนตำแหน่ง
 async function hold(page, box, fy) {
   const pg = page.locator(box + ' .ans-page').first();
-  await pg.evaluate((el, f) => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top + r.height * f - innerHeight / 2); }, fy);
+  await pg.evaluate((el, f) => { const r = el.getBoundingClientRect(); (el.closest('[data-fx]') || document.scrollingElement).scrollBy(0, r.top + r.height * f - innerHeight / 2); }, fy);
   const b = await pg.boundingBox(), at = { x: b.x + 40, y: b.y + b.height * fy };
   await page.mouse.move(at.x, at.y); await page.mouse.down(); await page.mouse.move(at.x + 60, at.y, { steps: 3 });
   return at;
@@ -448,6 +448,8 @@ test('แท็บข้อสอบ: เห็นทีละแบบ · โ�
   await page.evaluate(() => { location.hash = '#course-vipaeng/exam'; });
   await expect(page.locator('#bpWrSubj')).toHaveValue('นิติกรรมสัญญา'); // ไม่กลายเป็นของวิชาที่เปิดอยู่
   await page.evaluate(() => { location.hash = '#course-nitikam/exam'; });
+  await expect(page.locator('#clExSeg [data-exm="write"] .n')).toHaveText('ทำค้าง');
+  await exm(page, 'write');
   await page.locator('#bpWrSave').click();
   await expect(page.locator('#bpWrForm')).toBeHidden();
   const list = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:barprep:writing')));
@@ -477,7 +479,7 @@ for (const [w, h, mode] of [[390, 844, 'type'], [820, 1180, 'ink']]) test(`จ�
   if (mode === 'ink') {
     const top = page.locator('#clMockArea .mock-top');
     expect((await top.boundingBox()).height).toBeLessThan(64); // เวลา + เครื่องมือแถวเดียว
-    await page.locator('#clMockArea .ans-page').evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2 - innerHeight / 2));
+    await page.locator('#clMockArea .ans-page').evaluate((el) => el.closest('[data-fx]').scrollBy(0, el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2 - innerHeight / 2));
     const hit = await page.locator('#clMockArea .mock-top button:not([disabled])').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }));
     expect(hit.length).toBeGreaterThan(4); expect(hit.every(Boolean)).toBe(true);
   }
@@ -510,7 +512,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8156)', 
     await A.locator('#clMockNext').click();
     expect(await sync(A)).toBe('ok'); expect(await sync(B)).toBe('ok');
     await expect(B.locator('.mock-progress')).toHaveText('ข้อที่ 2/2');
-    await B.locator('#clMockPause').click();
+    await mx(B, 'clMockPause');
     await B.clock.fastForward('20:00');
     await B.locator('#clMockResume').click();
     await B.locator('#clMockAns').fill('จากเครื่อง B');
@@ -521,7 +523,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8156)', 
     await expect(A.locator('#clMockTimer')).toBeVisible();
     await expect(A.locator('#clMockAns')).toHaveValue('จากเครื่อง B');
     expect((await rows(A))[0].doneAt).toBeNull();
-    await A.locator('#clMockFinish').click();
+    await mx(A, 'clMockFinish');
     await expect(A.locator('#clMockArea .callout')).toContainText('ตอบ 2 จาก 2 ข้อ');
     expect(await sync(A)).toBe('ok'); expect(await sync(B)).toBe('ok');
     await expect(B.locator('#clMockTimer')).toHaveCount(0);
@@ -607,8 +609,7 @@ for (const lang of ['th', 'en']) for (const width of [390, 1100]) test(`หน�
   expect(Object.keys(sizes).length, JSON.stringify(sizes)).toBe(4);
   if (process.env.LAW_EXAM_SHOTS) await page.screenshot({ path: path.join(process.env.LAW_EXAM_SHOTS, `big-${width}-${lang}.png`), fullPage: true });
   await page.evaluate(() => { location.hash = '#course-nitikam/exam'; });
-  await exm(page, 'mock');
-  await expect(page.locator('#clMockStart')).toBeVisible();
+  await expect(page.locator('#clExSeg')).toBeVisible();
   const g = await page.evaluate(() => {
     const c = [...document.querySelectorAll('#clSubjHead,#clExSeg,#viewNotes > .card')].filter((e) => e.offsetHeight).map((e) => e.getBoundingClientRect());
     return c.slice(1).map((r, i) => Math.round(r.top - c[i].bottom));
@@ -649,10 +650,10 @@ for (const theme of ['light', 'dark']) for (const width of [360, 390, 1100]) {
     await page.locator('#clMockStart').click();
     await page.locator('#clMockAns').fill('My answer');
     await check('run');
-    await page.locator('#clMockPause').click();
+    await mx(page, 'clMockPause');
     await check('paused');
     await page.locator('#clMockResume').click();
-    await page.locator('#clMockFinish').click();
+    await mx(page, 'clMockFinish');
     await page.locator('dialog[open] .btn.primary').click();
     await page.locator('#clMockArea details').first().locator('summary').first().click();
     await check('result');

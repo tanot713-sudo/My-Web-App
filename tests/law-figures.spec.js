@@ -1,5 +1,6 @@
 // known-answer ของ law-figure-calc.js (ช่องรูปประกอบบทเรียนกฎหมาย)
 const { test, expect } = require('@playwright/test');
+const { exm, tool } = require('./law-ui.js');
 const F = require('../law-figure-calc.js');
 
 test('split: แยกบรรทัด @image ออกจากข้อความ markdown', () => {
@@ -123,7 +124,7 @@ test('หน้า: ชื่อหัวข้อข้อสอบแยกต
   });
   await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; localStorage.setItem('ome:lang', 'th'); });
   await page.goto('/classroom-law.html#course-vipaeng');
-  const hd = page.locator('#clExamBody .exgroup-hd');
+  const hd = page.locator('#exqList .exgroup-hd');
   await expect(hd.first()).toHaveText('หัวข้อทดสอบสอง');
   await expect(hd.nth(1)).toHaveText('หัวข้อ 2');
   await page.goto('/classroom-law.html#course-nitikam');
@@ -137,7 +138,7 @@ test('หน้า: บทสรุปวิชา → โหมดอ่าน�
   await open(page, true);
   await expect(page.locator('#clLessonBody .lt-list .lt-t')).toHaveText(['บทที่ 1', 'บทที่ 2', 'บทที่ 3', 'บทที่ 4', 'บทที่ 5']);
   await expect(page.locator('.lchip')).toHaveCount(0);
-  await page.locator('.lt-resume [data-lopen]').click();
+  await page.locator('.lt-go').click();
   await expect(page.locator('#viewLessons')).toBeVisible();
   await expect(page.locator('#lsTitle')).toHaveText('บทที่ 1');
   await expect(page.locator('#lsText')).toContainText('ข้อความบทที่ 1');
@@ -146,7 +147,7 @@ test('หน้า: บทสรุปวิชา → โหมดอ่าน�
   await page.click('#lsNext');
   await expect(page.locator('#lsTitle')).toHaveText('บทที่ 2');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:barprep:lessonread')).nitikam)).toEqual({ 'บทที่ 1': 1 });
-  await page.click('#lrToc');
+  await tool(page, 'lrToc');
   await expect(page.locator('[data-crs="0"] .sr-only')).toHaveText('อ่านแล้ว');
   await expect(page.locator('[data-crs="1"]')).toHaveAttribute('aria-current', 'true');
   await page.click('[data-crs="4"]');
@@ -159,9 +160,10 @@ test('หน้า: บทสรุปวิชา → โหมดอ่าน�
   await page.goBack(); // ปุ่มย้อนกลับของเบราว์เซอร์ปิดโหมดอ่าน ไม่ออกจากหน้าวิชา
   await expect(page.locator('#viewLessons')).toBeHidden();
   await expect(page).toHaveURL(/#course-nitikam$/);
-  await expect(page.locator('#clLessonBody .lprog-txt')).toContainText('2/5');
-  await expect(page.locator('.lt-resume .mini')).toHaveText('บทที่ 5');
-  await page.locator('.lt-resume [data-lopen]').click();
+  await expect(page.locator('#clLessonBody .lt-prog')).toHaveAttribute('aria-label', /2\/5/);
+  await expect(page.locator('#clLessonBody .ticks > i.on')).toHaveCount(2);
+  await expect(page.locator('.lt-go b')).toHaveText('บทที่ 5');
+  await page.locator('.lt-go').click();
   await expect(page.locator('#lsTitle')).toHaveText('บทที่ 5');
   await page.click('#lrBack');
   await expect(page.locator('#viewLessons')).toBeHidden();
@@ -226,7 +228,7 @@ test('หน้า: เขียนด้วยปากกาบนเส้น
   await page.locator('#clLessonBody .lt-list [data-lopen]').first().click();
   const line = page.locator('#lsText .write-line').nth(1);
   await expect(page.locator('#lsText .write-line')).toHaveCount(3);
-  await page.click('#lrPen');
+  await tool(page, 'lrPen');
   const b = await line.boundingBox();
   await page.mouse.move(b.x + 20, b.y + b.height / 2); await page.mouse.down();
   await page.mouse.move(b.x + 160, b.y + b.height / 2, { steps: 10 }); await page.mouse.up();
@@ -241,7 +243,7 @@ test('หน้า: เขียนด้วยปากกาบนเส้น
   const b2 = await page.locator('#lsText .write-line').nth(1).boundingBox(), q = await page.locator('#lrInk path').boundingBox();
   expect(Math.abs(q.y + q.height / 2 - (b2.y + b2.height / 2))).toBeLessThan(10);
   // ล้างลายมือหน้านี้ (แถบปากกา) → ยืนยัน → หาย · เลิกทำได้
-  await page.click('#lrPen');
+  await tool(page, 'lrPen');
   await page.click('#lrInkClear');
   await page.locator('dialog[open] .dialog-foot .btn.danger').click();
   await expect.poll(async () => (await ink()).length).toBe(0);
@@ -281,8 +283,8 @@ test('วิชาพยาน: การ์ดหน้าแรก · บท�
   const card = page.locator('.cl-subj[data-sid="phayan"]');
   await expect(card).toContainText('พยาน');
   await card.locator('.title a').click();
-  await expect(page.locator('.lt-resume button')).toHaveText('เริ่มอ่าน');
-  await page.locator('.lt-resume button').click();
+  await expect(page.locator('.lt-go small')).toHaveText('เริ่มอ่าน');
+  await page.locator('.lt-go').click();
   await expect(page).toHaveURL(/#course-phayan$/);
   await expect(page.locator('#lsTitle')).toHaveText('ครั้งที่ 1: บทนำ');
   await page.click('#lrBack');
@@ -293,6 +295,7 @@ test('วิชาพยาน: การ์ดหน้าแรก · บท�
   expect(await page.locator('#lsText img').count()).toBe(0);
   await page.click('#lrBack');
   await page.goto('/classroom-law.html#course-phayan/exam');
+  await exm(page, 'write');
   await expect(page.locator('#clWriteCard')).toBeVisible();
   await expect(page.locator('#clWriteSel option')).toHaveText(['ข้อ 1 ภาระการพิสูจน์']);
   await expect(page.locator('#clWriteArea')).toContainText('ข้อเท็จจริงสมมุติ');
@@ -323,8 +326,8 @@ test('วิ.อาญา: การ์ดหน้าแรก · บทเร�
   const card = page.locator('.cl-subj[data-sid="viaya"]');
   await expect(card).toContainText('วิ.อาญา');
   await card.locator('.title a').click();
-  await expect(page.locator('.lt-resume button')).toHaveText('เริ่มอ่าน');
-  await page.locator('.lt-resume button').click();
+  await expect(page.locator('.lt-go small')).toHaveText('เริ่มอ่าน');
+  await page.locator('.lt-go').click();
   await expect(page).toHaveURL(/#course-viaya$/);
   await expect(page.locator('#lsTitle')).toHaveText('ภาค 1-2 ครั้งที่ 1: การสอบสวน');
   await expect(page.locator('#lsText strong').first()).toHaveText('คำพิพากษาฎีกาที่ ๑/๒๕๖๘');
@@ -335,6 +338,7 @@ test('วิ.อาญา: การ์ดหน้าแรก · บทเร�
   expect(await page.locator('#lsText img').count()).toBe(0);
   await page.click('#lrBack');
   await page.goto('/classroom-law.html#course-viaya/exam');
+  await exm(page, 'write');
   await expect(page.locator('#clWriteCard')).toBeVisible();
   await expect(page.locator('#clWriteSel option')).toHaveText(['สมัยสมมุติ อำนาจสอบสวน', 'ข้อ 1 การถอนฟ้อง']);
   await expect(page.locator('#clWriteArea')).toContainText('ข้อเท็จจริงสมมุติ');
@@ -370,7 +374,7 @@ test('ภาษาอังกฤษกฎหมาย: การ์ดหน้
   const card = page.locator('.cl-subj[data-sid="english"]');
   await expect(card).toContainText('ภาษาอังกฤษกฎหมาย');
   await card.locator('.title a').click();
-  await page.locator('.lt-resume button').click();
+  await page.locator('.lt-go').click();
   await expect(page).toHaveURL(/#course-english$/);
   await expect(page.locator('#lsTitle')).toHaveText('มหาชน ครั้งที่ 1: Sovereignty');
   await expect(page.locator('#lsText h4')).toHaveText(['SOVEREIGNTY · THAI DEFINITION']); // "# ความหมาย" ไม่เป็นหัวข้อ
@@ -385,7 +389,7 @@ test('ภาษาอังกฤษกฎหมาย: การ์ดหน้
   await page.click('#bpAutoFlash');
   await expect(page.locator('#bpAutoFlashStatus')).toContainText('สร้างการ์ดใหม่ 2 ใบ');
   await expect(page.locator('#bpNoteList')).toContainText('Sovereignty');
-  await expect(page.locator('#bpNoteList')).toContainText('อำนาจอธิปไตย');
+  expect(await page.evaluate(() => window.__barprep.idbGetAllNotes().then((a) => a.map((n) => n.a)))).toContain('อำนาจอธิปไตย');
   await page.click('#bpAutoFlash');
   await expect(page.locator('#bpAutoFlashStatus')).toContainText('ไม่มีคำใหม่');
 });
@@ -411,6 +415,7 @@ test('ว่าความ: ไม่มีบทเรียน → เปิ�
   await card.locator('.title a').click();
   await expect(page).toHaveURL(/#course-wakwam$/);
   await expect(page.locator('#clSubjTabs .tab')).toHaveText(['ข้อสอบ', 'โน้ต']);
+  await exm(page, 'write');
   await expect(page.locator('#clWriteCard')).toBeVisible();
   await expect(page.locator('#clWriteSel optgroup')).toHaveCount(2);
   expect(await page.locator('#clWriteSel optgroup').evaluateAll((g) => g.map((x) => x.label))).toEqual(['ร่างหนังสือ-สัญญา', 'ร่างคำฟ้อง']);
@@ -453,8 +458,8 @@ test('วิ.แพ่ง: เนื้อหาเต็มแทนฉบั�
   const card = page.locator('.cl-subj[data-sid="vipaeng"]');
   await expect(card).toContainText('วิ.แพ่ง');
   await card.locator('.title a').click();
-  await expect(page.locator('.lt-resume button')).toHaveText('เริ่มอ่าน');
-  await page.locator('.lt-resume button').click();
+  await expect(page.locator('.lt-go small')).toHaveText('เริ่มอ่าน');
+  await page.locator('.lt-go').click();
   await expect(page).toHaveURL(/#course-vipaeng$/);
   await expect(page.locator('#lsTitle')).toHaveText('เนติ ภาค 1 ครั้งที่ 1: ๑. เขตอำนาจศาล');
   await page.click('#lrBack');
@@ -496,7 +501,7 @@ test('ล้มละลาย: การ์ดหน้าแรก · บท�
   const card = page.locator('.cl-subj[data-sid="lomlalai"]');
   await expect(card).toContainText('ล้มละลาย');
   await card.locator('.title a').click();
-  await page.locator('.lt-resume button').click();
+  await page.locator('.lt-go').click();
   await expect(page).toHaveURL(/#course-lomlalai$/);
   await expect(page.locator('#lsText figure.lvec svg text')).toHaveText(['พิทักษ์ทรัพย์']);
   await page.click('#lrBack');
@@ -681,8 +686,8 @@ test('นิติกรรมสัญญา: เนื้อหาเต็ม
   await expect(card).toContainText('นิติกรรมสัญญา');
   await expect(card).not.toContainText('(น.101)');
   await card.locator('.title a').click();
-  await expect(page.locator('.lt-resume button')).toHaveText('เริ่มอ่าน');
-  await page.locator('.lt-resume button').click();
+  await expect(page.locator('.lt-go small')).toHaveText('เริ่มอ่าน');
+  await page.locator('.lt-go').click();
   await expect(page).toHaveURL(/#course-nitikam$/);
   await expect(page.locator('#lsTitle')).toHaveText('เอกสารบรรยาย No.1: 1.2 ลักษณะ องค์ประกอบ และวิธีการแสดงเจตนา');
   await expect(page.locator('#lsText h4')).toHaveText(['1.2.1 ลักษณะของการแสดงเจตนา']);
