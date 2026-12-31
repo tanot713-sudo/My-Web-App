@@ -44,14 +44,17 @@
   #t-mana{background:radial-gradient(circle at 50% 35%,#3b6fd6e6,#14245ce6)}
   #t-talk{right:calc(188px + env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));min-height:48px;max-width:190px;padding:6px 16px;border-radius:24px;border:2px solid #fde68a;background:#1c1206f2;color:#fde68a;font:700 15px/1.3 inherit;box-shadow:0 3px 8px #000a}
   #t-talk[hidden]{display:none}
-  #t-menu{width:44px;height:44px;border-radius:10px;right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px))}
+  #t-menu{overflow:visible;width:44px;height:44px;border-radius:10px;right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px))}
+  .t-badge{position:absolute;top:-7px;right:-7px;z-index:1;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#dc2626;color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #150d05;pointer-events:none}
+  .t-badge[hidden]{display:none}
   #t-sheet,#t-panel{position:fixed;z-index:2;inset:0;display:flex;flex-direction:column;background:#150d05f7;pointer-events:auto;padding:calc(8px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
   #t-sheet[hidden],#t-panel[hidden]{display:none}
   :is(#t-sheet,#t-panel) header{display:flex;align-items:center;justify-content:space-between;color:#ffe9a8;font:700 18px/1.3 inherit;padding-bottom:8px;border-bottom:1px solid #8a6a2f}
   :is(#t-sheet,#t-panel) header button{width:44px;height:44px;border-radius:10px;border:2px solid #8a6a2f;background:#2a1d10;color:#f6e7bd;font-size:20px}
   #t-grid{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));grid-auto-rows:minmax(62px,1fr);gap:8px;padding-top:8px}
-  #t-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:10px;border:1px solid #a98b4a;background:linear-gradient(#3a2a14,#24180b);color:#f6e7bd;font:700 13px/1.3 inherit;padding:4px}
+  #t-grid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:10px;border:1px solid #a98b4a;background:linear-gradient(#3a2a14,#24180b);color:#f6e7bd;font:700 13px/1.3 inherit;padding:4px}
   #t-grid button span{font-size:22px;line-height:1}
+  #t-grid .t-badge{top:5px;right:5px}
   #t-panel{background:#150d05}
   #t-panel .t-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;width:100%;max-width:640px;margin:0 auto;padding-top:6px;color:#f1e2bd}
   #t-panel .t-line{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #8a6a2f44}
@@ -72,7 +75,9 @@
     return n;
   }
 
-  // api: attack(repeat) holdMs skill(i) skillTip(i) potion(kind) roll() talk() view() menu() → [{icon,label,run}]
+  const plain = (label) => label.replace(/^[^\p{L}]+/u, ""); // ตัดไอคอนหน้าข้อความ
+
+  // api: attack(repeat) holdMs skill(i) skillTip(i) potion(kind) roll() talk() view() menu() → [{icon,label,run,badge}]
   //      portrait(isPortrait) sheet(isOpen) · t = ฟังก์ชันแปลข้อความ
   function create(api) {
     const t = api.t;
@@ -158,8 +163,9 @@
       if (open) {
         grid.textContent = "";
         api.menu().forEach((item) => {
-          const b = el("button", { type: "button" }, [el("span", { textContent: item.icon }), document.createTextNode(item.label.replace(/^[^\p{L}]+/u, ""))]);
+          const b = el("button", { type: "button" }, [el("span", { textContent: item.icon }), document.createTextNode(plain(item.label))]);
           if (item.id) b.dataset.k = item.id;
+          if (item.badge) b.appendChild(el("b", { className: "t-badge", textContent: item.badge }));
           b.addEventListener("click", () => { setSheet(false); item.run(); });
           grid.appendChild(b);
         });
@@ -168,6 +174,7 @@
     }
     close.addEventListener("click", () => setSheet(false));
     const menuBtn = button("t-menu", "", "≡", t("t.menu"), null, (cancelled) => { if (!cancelled) setTimeout(() => setSheet(true), 0); });
+    const points = menuBtn.appendChild(el("b", { className: "t-badge", hidden: true })); // แต้มสกิลที่ใช้ได้ตอนนี้
     layer.appendChild(sheet);
 
     // ---- แผงของเกม (ร้าน ตีเหล็ก เควส บทพูด ฯลฯ) เป็นแผ่นเต็มจอ เลื่อนได้ ตัวอักษรอ่านออก ----
@@ -240,16 +247,21 @@
       showPanel,
       hidePanel: () => { panel.hidden = true; },
       note(msg) { clearTimeout(noteTimer); note.textContent = msg; noteTimer = setTimeout(() => { note.textContent = ""; }, 2200); },
-      // s = { off, skills:[{icon,note,cd,dim}], life, mana, roll (สัดส่วนคูลดาวน์), talk (ข้อความ|null) }
+      // s = { off, skills:[{icon,note,cd,dim}], life, mana (จำนวนครั้งที่ใช้ได้), points (แต้มสกิลค้าง), lifeCd, manaCd, roll (สัดส่วนคูลดาวน์), talk (ข้อความ|null) }
       update(s) {
         if (s.off !== hidden) { hidden = s.off; layer.classList.toggle("off", s.off); if (s.off) { drop(); stopRepeat(); } }
         if (s.off) return;
         s.skills.forEach((k, i) => set(skills[i], k.icon, k.note, k.cd, k.dim));
-        set(life, "❤️", String(s.life), 0, s.life <= 0);
-        set(mana, "💧", String(s.mana), 0, s.mana <= 0);
+        set(life, "❤️", String(s.life), s.lifeCd, s.life <= 0);
+        set(mana, "💧", String(s.mana), s.manaCd, s.mana <= 0);
         set(roll, "💨", "", s.roll, false);
         set(atk, "⚔️", "", 0, false);
         set(menuBtn, "≡", "", 0, false);
+        const pts = s.points ? String(s.points) : "";
+        if (points.textContent !== pts) {
+          points.textContent = pts; points.hidden = !pts;
+          menuBtn.setAttribute("aria-label", t("t.menu") + (pts ? " · " + plain(t("m.menu.skillsPts", { pts })) : ""));
+        }
         if (talk.hidden !== !s.talk) talk.hidden = !s.talk;
         if (s.talk && talk.textContent !== s.talk) talk.textContent = s.talk;
       },
