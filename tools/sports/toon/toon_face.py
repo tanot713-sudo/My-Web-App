@@ -114,8 +114,8 @@ def main(out, values=None):
     w = head_vertices(body)[:, None]
     p = S.small(base)
     shut = np.array([v.co for v in keys.key_blocks["mouth_closed"].data])
-    around = sorted(S.build_athlete().mouth_skin)  # skin that moves when the mouth shuts must slide as one surface
-    p[around] = S.small(shut[around])
+    moves = np.abs(shut - base).max(axis=1) > 1e-6
+    p[moves, 2] = S.small(shut[moves])[:, 2]  # both lips take the same step, so the mouth still shuts
     skin = skin_vertices(body)[:, None]
     started = any(name in keys.key_blocks for name in SLIDERS)
     for name, warp in SLIDERS.items():

@@ -176,12 +176,6 @@ def mouth_lines(x):
     return top, top - 0.0460 * (1 - v**2) ** 0.70
 
 
-def mouth_inside(x, z):
-    """Rough distance inside the outline of the open mouth."""
-    top, low = mouth_lines(x)
-    return np.minimum(np.minimum(top - z, z - low), (MOUTH_W - np.abs(x)) * 0.8)
-
-
 EYE_CUT = 0.0535  # radius of the hole in the face that the eyelid skin is sewn into
 
 
@@ -214,21 +208,39 @@ def eye_loop(pts, quads):
     return [q for q in quads if tuple(q) not in gone], loop
 
 
-def open_mouth(shut):
-    """Head points for the laugh: nearest ones sit on the lip line, inner ones go deep."""
-    pts, e = shut.copy(), 1e-5
-    front = np.flatnonzero((shut[:, 1] < -0.06) & (np.abs(shut[:, 0]) < 0.07) & (shut[:, 2] < 1.45))
-    x, z = shut[front, 0], shut[front, 2]
-    for k in range(6):
-        d = mouth_inside(x, z)
-        gx, gz = (mouth_inside(x + e, z) - mouth_inside(x - e, z)) / (2 * e), (mouth_inside(x, z + e) - mouth_inside(x, z - e)) / (2 * e)
-        g = np.maximum(gx**2 + gz**2, 0.5)
-        if k == 0:
-            near, deep = np.abs(d) / np.sqrt(g) < 0.0056, d > 0
-        x, z = np.where(near, x - d * gx / g, x), np.where(near, z - d * gz / g, z)
-    pts[front[near]] = face_point(x[near], z[near])
-    pts[front[deep & ~near], 1] += 0.045
-    return pts, set(front[near]), set(front[near | deep])
+def mouth_outline(n=9):
+    """Half outline of the open mouth, centre top -> corner -> centre bottom: (x, z), outward directions, 0..1 towards the corner."""
+    v = np.linspace(0, 1, n)
+    x = MOUTH_W * np.sin(v * 1.45) / math.sin(1.45)
+    top, low = mouth_lines(x)
+    line = np.concatenate([np.stack([x, top], 1), np.stack([x, low], 1)[-2::-1]])
+    t = np.gradient(line, axis=0)
+    t /= np.linalg.norm(t, axis=1)[:, None]
+    out = np.stack([-t[:, 1], t[:, 0]], 1)
+    for _ in range(2):  # turn gently round the corner
+        out[1:-1] = (out[:-2] + 2 * out[1:-1] + out[2:]) / 4
+        out[[0, -1]] = (0, 1), (0, -1)
+        out /= np.linalg.norm(out, axis=1)[:, None]
+    return line, out, np.concatenate([v, v[-2::-1]])
+
+
+def mouth_hole(pts, quads):
+    """Cut the grid round the mouth: the quads that stay, and the edge of the hole from top to bottom."""
+    line, out, _ = mouth_outline(41)
+    p = pts[:, [0, 2]]
+    k = np.argmin(np.linalg.norm(p[:, None] - line[None], axis=2), axis=1)
+    off = np.linalg.norm(p - line[k], axis=1) * np.sign(np.sum((p - line[k]) * out[k], axis=1))
+    near = (off < 0.010) & (pts[:, 1] < -0.06) & (pts[:, 2] < 1.46)
+    cut = [q for q in quads if any(near[i] for i in q)]
+    edges = {e for q in cut for e in zip(q, q[1:] + q[:1])}
+    after = dict(e for e in edges if e[::-1] not in edges and max(pts[e[0]][0], pts[e[1]][0]) > 1e-6)
+    loop = [next(iter(set(after) - set(after.values())))]
+    while loop[-1] in after:
+        loop.append(after[loop[-1]])
+    if pts[loop[0]][2] < pts[loop[-1]][2]:
+        loop.reverse()
+    gone = {tuple(q) for q in cut}
+    return [q for q in quads if tuple(q) not in gone], loop
 
 
 def project(f, p, n=4):
@@ -798,7 +810,8 @@ def build_head(M, neck_top):
     dirs = np.stack([dirs[:, 0] / flat * np.cos(el), dirs[:, 1] / flat * np.cos(el), np.sin(el)], axis=1)
     shut = ray(head_sdf, HEAD_C, dirs)
     cells, loop = eye_loop(shut, [[index[k] for k in q] for q in quads])
-    pts, lip_line, mouth = open_mouth(shut)
+    cells, hole = mouth_hole(shut, cells)
+    pts = shut
     rim = [(x, -3) for x in range(4)] + [(3, y) for y in range(-2, 4)] + [(x, 3) for x in (2, 1, 0)]
     rim_ids = {index[(x, y, -n // 2)]: neck_top[i] for i, (x, y) in enumerate(rim)}
     # ease the skin under the jaw into the neck
@@ -817,23 +830,63 @@ def build_head(M, neck_top):
         if k[0] == 0:
             pts[i][0] = 0
     ids = [rim_ids[i] if i in rim_ids else M.add(pts[i], HEAD)[0] for i in range(len(keys))]
-    key = M.shapes.setdefault("mouth_closed", {})
-    for i in np.flatnonzero(np.linalg.norm(pts - shut, axis=1) > 1e-4):
-        if i not in rim_ids and i not in low:
-            key[ids[i]] = shut[i]
-    patch = {}
     for four in cells:
         if all(pts[i][2] > 1.612 or (pts[i][1] > 0.09 and pts[i][2] > 1.45) for i in four):  # hidden under band and hair
             continue
-        four_ids = [ids[i] for i in four]
-        if mouth.issuperset(four):  # skin that only shows when the mouth is shut: its own patch, sunk behind the hollow
-            for i in lip_line.intersection(four) - patch.keys():
-                patch[i] = M.add(pts[i] + V(0, 0.045, 0), HEAD)[0]
-                key[patch[i]] = shut[i]
-            four_ids = [patch.get(i, ids[i]) for i in four]
-        M.face(four_ids, "skin")
+        M.face([ids[i] for i in four], "skin")
     M.eye_loop = [ids[i] for i in loop]
+    build_lips(M, [ids[i] for i in hole])
     return f0
+
+
+def build_lips(M, hole):
+    """Lips in one piece with the face: rings from the hole in the grid to the rim of the mouth.
+
+    Upper and lower lip only share the corner, so "mouth_closed" slides them together without any seam in the skin."""
+    key = M.shapes.setdefault("mouth_closed", {})
+    line, out, v = mouth_outline()
+    upper = np.arange(len(v)) < len(v) // 2
+    corner = 1 - v**5
+    wide = 0.0018 + 0.0042 * corner
+    shut = np.stack([0.0385 * v, 1.4020 + 0.0095 * v**2], 1)
+    away = np.stack([v**8, np.where(upper, 1.0, -1.0) * (v < 1)], 1)
+    full = np.where(upper, 0.0078 * (1 - 0.22 * np.exp(-((v / 0.16) ** 2))), 0.0098) * np.sqrt(np.clip(1.02 - v**2, 0, 1))
+    far = line + 0.0080 * out
+    plump, soft = 0.35 + 0.65 * corner, np.sqrt(np.clip(1.05 - v**2, 0, 1))
+
+    def ring(a, b, lift_a, lift_b, tint=None):
+        pos = face_point(a[:, 0], a[:, 1]) - np.outer(lift_a * plump, V(0, 1, 0))
+        end = face_point(b[:, 0], b[:, 1]) - np.outer(lift_b * soft, V(0, 1, 0))
+        pos[[0, -1], 0] = end[[0, -1], 0] = 0
+        ids = M.add(pos, HEAD)
+        key.update(zip(ids, end))
+        if tint:
+            M.tint.update(dict.fromkeys(ids, tint))
+        return ids
+
+    def lip(part):
+        return line + out * (wide * part)[:, None], shut + away * (full * part)[:, None]
+
+    a, b = lip(1.0)
+    rows = [ring(far + (a - far) * t, far + (b - far) * t, 0, 0) for t in (0, 0.3, 0.65)]
+    rows.append(ring(a, b, 0, 0.0002))
+    for part, la, lb in ((0.80, 0.0020, 0.0026), (0.45, 0.0032, 0.0044), (0.12, 0.0022, 0.0030)):
+        rows.append(ring(*lip(part), la, lb, (0.97, 0.84, 0.80)))
+    rows.append(ring(line + out * 0.0010, shut, -0.0032, -0.0040, (0.7, 0.5, 0.47)))
+    plump = soft = np.ones(len(v))
+    rows.append(ring(line - out * 0.0012, shut, -0.0160, -0.0130, (0.16, 0.03, 0.03)))  # back to the hollow
+    s = len(M.f)
+    for p, q in itertools.pairwise(rows):
+        M.bridge(p, q, "skin", closed=False)
+    M.face_towards(s, V(0, -1, 0))
+
+    def angle(ids):
+        p = np.array([M.v[i] for i in ids])
+        return list(np.arctan2(p[:, 0], p[:, 2] - 1.4000))
+
+    s = len(M.f)
+    stitch(M, rows[0], angle(rows[0]), hole, angle(hole))
+    M.face_towards(s, V(0, -1, 0))
 
 
 def build_ear(M):
@@ -956,9 +1009,14 @@ def sew(M, ring, loop):
         return [*ids, ids[0]], [*a, a[0] + 2 * np.pi]
 
     (p, pa), (q, qa) = turned(ring), turned(loop)
+    stitch(M, p, pa, q, qa)
+
+
+def stitch(M, p, pa, q, qa):
+    """Triangles between two rows of vertices whose angles pa and qa both grow."""
     i = j = 0
-    while i < len(ring) or j < len(loop):
-        if j == len(loop) or (i < len(ring) and pa[i + 1] + pa[i] < qa[j + 1] + qa[j]):
+    while i < len(p) - 1 or j < len(q) - 1:
+        if j == len(q) - 1 or (i < len(p) - 1 and pa[i + 1] + pa[i] < qa[j + 1] + qa[j]):
             M.face((p[i], p[i + 1], q[j]), "skin")
             i += 1
         else:
@@ -1019,16 +1077,13 @@ def build_mouth(M):
     x = MOUTH_W * np.sin(u * 1.45) / math.sin(1.45)
     top, low = mouth_lines(x)
     gap = top - low
-    cx = 0.0385 * u
-    ctop = 1.4020 + 0.0095 * u**2 + 0.0015 * u
-    clow = ctop - 0.0022 * (1 - u**4)
 
     def put(px, pz, depth):
         """Points behind the face; they fold away behind the lips when the mouth shuts."""
         px, pz, depth = np.broadcast_arrays(px, pz, depth)
         ids = M.add(face_point(px, pz) + np.outer(depth, V(0, 1, 0)), HEAD)
-        fold = 0.6 * px
-        key.update(zip(ids, face_point(fold, 1.4015 + 0.0095 * (fold / 0.0385) ** 2) + V(0, 0.010, 0)))
+        fold = 0.755 * px
+        key.update(zip(ids, face_point(fold, 1.4015 + 0.0095 * (fold / 0.0385) ** 2) + V(0, 0.012, 0)))
         return ids
 
     def sheet(rows, mat, tint=None):
@@ -1044,7 +1099,7 @@ def build_mouth(M):
     # dark hollow
     wall = 1 - np.abs(u) ** 6
     sheet(
-        [put(x, top - gap * v, d * wall - 0.0004) for v, d in ((0, 0), (0.12, 0.022), (0.5, 0.032), (0.88, 0.026), (1, 0))],
+        [put(x, top - gap * v, 0.0120 + d * wall) for v, d in ((0, 0), (0.12, 0.022), (0.5, 0.032), (0.88, 0.026), (1, 0))],
         "mouth",
         (0.5, 0.35, 0.3, 0.35, 0.5),
     )
@@ -1072,7 +1127,7 @@ def build_mouth(M):
 
     # tongue: a soft mound with a shallow groove, resting behind the lower teeth
     w = np.linspace(-1, 1, 13)
-    tx = 0.0300 * np.sin(w * 1.5) / math.sin(1.5)
+    tx = 0.0275 * np.sin(w * 1.5) / math.sin(1.5)
     groove = np.exp(-((w / 0.16) ** 2))
     base = mouth_lines(tx)[1] + 0.0030
     peak = np.maximum(base[6] + 0.0225 - 0.0120 * w**2 - 0.0012 * groove, base + 0.0010)
@@ -1082,19 +1137,6 @@ def build_mouth(M):
         rows.append(put(tx, z, 0.0085 + 0.0085 * (1 - math.cos(t)) + 0.0030 * w**2))
         tint.append((1.0 - 0.25 * (t > 1.6)) * (1 - 0.14 * groove) * (1 - 0.18 * w**4))
     sheet(rows, "tongue", tint)
-
-    # soft lips: a thin rim on the laugh, two full lips when closed
-    corner = 1 - np.abs(u) ** 5
-    for line, shut, off, full in ((top, ctop, 0.0022, 0.0040), (low, clow, -0.0022, 0.0050)):
-        half = 0.0010 + 0.0028 * corner
-        ids = ribbon(M, face_point(x, line + off * corner, 0.0002), half, 0.0030, "skin")
-        shape = full * np.sqrt(np.clip(1.03 - u**2, 0, 1))
-        if off > 0:  # cupid's bow
-            shape = shape * (1 - 0.22 * np.exp(-((u / 0.16) ** 2)))
-        for i, ring in zip(ids, ribbon_rings(face_point(cx, shut + np.sign(off) * shape * 0.95, 0.0004), shape, 0.0042)):
-            key.update(zip(i, ring))
-            for k in i:
-                M.tint[k] = (0.97, 0.84, 0.80)
 
 
 # ---- hair and headband -------------------------------------------------------
@@ -1448,7 +1490,6 @@ def drop_loose(M):
     M.f = [tuple(new[i] for i in f) for f in M.f]
     M.tint = {new[i]: c for i, c in M.tint.items() if i in new}
     M.shapes = {k: {new[i]: p for i, p in s.items() if i in new} for k, s in M.shapes.items()}
-    M.mouth_skin = {new[i] for i in M.mouth_skin if i in new}
 
 
 def build_athlete():
@@ -1466,7 +1507,6 @@ def build_athlete():
         c = V(0.1, 0.012, 0)
         M.v[i] = c + (M.v[i] - c) * SHOE
     M.mirror()
-    M.mouth_skin = set(M.shapes["mouth_closed"])  # only head skin so far
     build_glints(M)
     build_mouth(M)
     build_hair(M)
