@@ -138,7 +138,7 @@ test('หน้า: บทสรุปวิชา → โหมดอ่าน�
   await open(page, true);
   await expect(page.locator('#clLessonBody .lt-list .lt-t')).toHaveText(['บทที่ 1', 'บทที่ 2', 'บทที่ 3', 'บทที่ 4', 'บทที่ 5']);
   await expect(page.locator('.lchip')).toHaveCount(0);
-  await page.locator('.lt-go').click();
+  await page.locator('#clLessonBody .lt-go').click();
   await expect(page.locator('#viewLessons')).toBeVisible();
   await expect(page.locator('#lsTitle')).toHaveText('บทที่ 1');
   await expect(page.locator('#lsText')).toContainText('ข้อความบทที่ 1');
@@ -162,8 +162,8 @@ test('หน้า: บทสรุปวิชา → โหมดอ่าน�
   await expect(page).toHaveURL(/#course-nitikam$/);
   await expect(page.locator('#clLessonBody .lt-prog')).toHaveAttribute('aria-label', /2\/5/);
   await expect(page.locator('#clLessonBody .ticks > i.on')).toHaveCount(2);
-  await expect(page.locator('.lt-go b')).toHaveText('บทที่ 5');
-  await page.locator('.lt-go').click();
+  await expect(page.locator('#clLessonBody .lt-go b')).toHaveText('บทที่ 5');
+  await page.locator('#clLessonBody .lt-go').click();
   await expect(page.locator('#lsTitle')).toHaveText('บทที่ 5');
   await page.click('#lrBack');
   await expect(page.locator('#viewLessons')).toBeHidden();
@@ -283,8 +283,8 @@ test('วิชาพยาน: การ์ดหน้าแรก · บท�
   const card = page.locator('.cl-subj[data-sid="phayan"]');
   await expect(card).toContainText('พยาน');
   await card.locator('.title a').click();
-  await expect(page.locator('.lt-go small')).toHaveText('เริ่มอ่าน');
-  await page.locator('.lt-go').click();
+  await expect(page.locator('#clLessonBody .lt-go small')).toHaveText('เริ่มอ่าน');
+  await page.locator('#clLessonBody .lt-go').click();
   await expect(page).toHaveURL(/#course-phayan$/);
   await expect(page.locator('#lsTitle')).toHaveText('ครั้งที่ 1: บทนำ');
   await page.click('#lrBack');
@@ -326,8 +326,8 @@ test('วิ.อาญา: การ์ดหน้าแรก · บทเร�
   const card = page.locator('.cl-subj[data-sid="viaya"]');
   await expect(card).toContainText('วิ.อาญา');
   await card.locator('.title a').click();
-  await expect(page.locator('.lt-go small')).toHaveText('เริ่มอ่าน');
-  await page.locator('.lt-go').click();
+  await expect(page.locator('#clLessonBody .lt-go small')).toHaveText('เริ่มอ่าน');
+  await page.locator('#clLessonBody .lt-go').click();
   await expect(page).toHaveURL(/#course-viaya$/);
   await expect(page.locator('#lsTitle')).toHaveText('ภาค 1-2 ครั้งที่ 1: การสอบสวน');
   await expect(page.locator('#lsText strong').first()).toHaveText('คำพิพากษาฎีกาที่ ๑/๒๕๖๘');
@@ -374,7 +374,7 @@ test('ภาษาอังกฤษกฎหมาย: การ์ดหน้
   const card = page.locator('.cl-subj[data-sid="english"]');
   await expect(card).toContainText('ภาษาอังกฤษกฎหมาย');
   await card.locator('.title a').click();
-  await page.locator('.lt-go').click();
+  await page.locator('#clLessonBody .lt-go').click();
   await expect(page).toHaveURL(/#course-english$/);
   await expect(page.locator('#lsTitle')).toHaveText('มหาชน ครั้งที่ 1: Sovereignty');
   await expect(page.locator('#lsText h4')).toHaveText(['SOVEREIGNTY · THAI DEFINITION']); // "# ความหมาย" ไม่เป็นหัวข้อ
@@ -458,8 +458,8 @@ test('วิ.แพ่ง: เนื้อหาเต็มแทนฉบั�
   const card = page.locator('.cl-subj[data-sid="vipaeng"]');
   await expect(card).toContainText('วิ.แพ่ง');
   await card.locator('.title a').click();
-  await expect(page.locator('.lt-go small')).toHaveText('เริ่มอ่าน');
-  await page.locator('.lt-go').click();
+  await expect(page.locator('#clLessonBody .lt-go small')).toHaveText('เริ่มอ่าน');
+  await page.locator('#clLessonBody .lt-go').click();
   await expect(page).toHaveURL(/#course-vipaeng$/);
   await expect(page.locator('#lsTitle')).toHaveText('เนติ ภาค 1 ครั้งที่ 1: ๑. เขตอำนาจศาล');
   await page.click('#lrBack');
@@ -501,7 +501,7 @@ test('ล้มละลาย: การ์ดหน้าแรก · บท�
   const card = page.locator('.cl-subj[data-sid="lomlalai"]');
   await expect(card).toContainText('ล้มละลาย');
   await card.locator('.title a').click();
-  await page.locator('.lt-go').click();
+  await page.locator('#clLessonBody .lt-go').click();
   await expect(page).toHaveURL(/#course-lomlalai$/);
   await expect(page.locator('#lsText figure.lvec svg text')).toHaveText(['พิทักษ์ทรัพย์']);
   await page.click('#lrBack');
@@ -686,8 +686,8 @@ test('นิติกรรมสัญญา: เนื้อหาเต็ม
   await expect(card).toContainText('นิติกรรมสัญญา');
   await expect(card).not.toContainText('(น.101)');
   await card.locator('.title a').click();
-  await expect(page.locator('.lt-go small')).toHaveText('เริ่มอ่าน');
-  await page.locator('.lt-go').click();
+  await expect(page.locator('#clLessonBody .lt-go small')).toHaveText('เริ่มอ่าน');
+  await page.locator('#clLessonBody .lt-go').click();
   await expect(page).toHaveURL(/#course-nitikam$/);
   await expect(page.locator('#lsTitle')).toHaveText('เอกสารบรรยาย No.1: 1.2 ลักษณะ องค์ประกอบ และวิธีการแสดงเจตนา');
   await expect(page.locator('#lsText h4')).toHaveText(['1.2.1 ลักษณะของการแสดงเจตนา']);

@@ -197,7 +197,7 @@
       
       more: 'เพิ่มเติม',
       planWeak: 'มาตราที่ยังอ่อน',
-      planLearn: 'มาตราสำคัญที่ยังไม่ได้ท่อง',
+      planLearn: 'มาตราสำคัญ', dayReview: 'ทบทวน',
       planOf: '{n} จาก {t} มาตรา',
       planParts: 'วันนี้อ่าน {n} หัวข้อ (เหลือ {t})', planPartsAll: 'เหลือ {n} หัวข้อ',
       mxRun: 'ข้อสอบที่ทำค้าง: {t}',
@@ -485,7 +485,7 @@
       
       more: 'More',
       planWeak: 'Weak sections',
-      planLearn: 'Key sections to learn',
+      planLearn: 'Key sections', dayReview: 'Review',
       planOf: '{n} of {t} sections',
       planParts: 'Read {n} today ({t} left)', planPartsAll: '{n} left',
       mxRun: 'Exam in progress: {t}',
@@ -5746,9 +5746,11 @@
   function renderCountdown() {
     var rows = LX.countdown(TanotData.read(EXAM_KEY, {}), EXAM_TYPES.map(function (e) { return e.key; }), EXAM_ALWAYS, Date.now()), near = LX.nearest(rows);
     $('clExamRows').innerHTML = rows.map(function (r) {
-      var d = examCountText(r.days);
-      return '<div class="cl-cd' + (r === near ? ' near' : r.days == null || r.days < 0 ? ' none' : '') + '" data-exam="' + r.key + '"><a href="#settings"><span class="title">' + esc(T('exn_' + r.key)) + '</span><span class="d">' + esc(d) + '</span>' +
-        (r.date ? '<span class="meta">' + esc(OME_I18N.date(new Date(r.date + 'T00:00:00'))) + '</span>' : '') + '</a></div>';
+      var at = r.date + 'T00:00:00';
+      return '<div class="cl-cd' + (r === near ? ' near' : r.days == null || r.days < 0 ? ' none' : '') + '" data-exam="' + r.key + '"><a href="#settings">' +
+        (r.date ? '<span class="exam-leaf" aria-hidden="true"><i>' + esc(dateStr(at, { month: 'short' })) + '</i><b>' + esc(dateStr(at, { day: 'numeric' })) + '</b></span>' : '<span class="exam-leaf none">' + icon('plus') + '</span>') +
+        '<span class="cd"><span class="title">' + esc(T('exn_' + r.key).replace(/ (?=\d)/, '\u00a0')) + '</span><span class="' + (r.date ? 'd' : 'sr-only') + '">' + esc(examCountText(r.days)) + '</span>' +
+        (r.date ? '<span class="sr-only">' + esc(OME_I18N.date(new Date(at))) + '</span>' : '') + '</span></a></div>';
     }).join('');
     return rows;
   }
@@ -5773,54 +5775,71 @@
     });
     return best;
   }
-  // หัวกล่องวันนี้: อ่านต่อ + ทบทวน · read = แถวอ่านค้างของวิชานี้จากแผน (โควตาวันนี้)
-  function renderNow(s, read, dueHtml) {
-    $('clNow').innerHTML = '';
-    $('clDue').innerHTML = s ? '' : dueHtml;
-    if (!s) return;
-    var pl = lsNewer(s), e = LESSON_CONTENT[s.id], i = pl ? -1 : contIdx(s), p = readPos()[s.id];
-    var rm = (TanotData.read(LESSON_READ_KEY, {}) || {})[s.id] || {}, N = OME_I18N.number;
-    var started = !!pl || crsLast(s.id) >= 0 || e.parts.some(function (x) { return rm[x.title]; });
-    var title = pl ? pl.label || pl.part : p && p.part === e.parts[i].title && p.label ? p.label : e.parts[i].title;
-    var quota = read && read.n ? ' · ' + esc(T(read.total > read.n ? 'planParts' : 'planPartsAll', { n: N(read.n), t: N(read.total) })) : '';
-    $('clNow').innerHTML = '<p class="meta"><span data-i18n-skip>' + esc(s.label) + '</span>' + quota + '</p><h2 data-i18n-skip title="' + esc(title) + '">' + esc(title) + '</h2>' +
-      '<div class="acts"><button type="button" class="btn primary" data-cont="' + esc(s.id) + '">' + icon('book-open') + ' ' + esc(T(started ? 'readCont' : 'readStart')) + '</button>' + dueHtml + '</div>';
+  // หัวกล่องวันนี้ = แถวนำแบบเดียวกับแท็บบทเรียน · read = แถวอ่านค้างของวิชานี้จากแผน (โควตาวันนี้อยู่ใน aria-label)
+  function quotaTxt(r) { var N = OME_I18N.number; return r && r.n ? ' · ' + T(r.total > r.n ? 'planParts' : 'planPartsAll', { n: N(r.n), t: N(r.total) }) : ''; }
+  function readOf(s) { // หัวข้อที่อ่านแล้ว/ยังไม่อ่านของวิชา ตามลำดับบท
+    var e = LESSON_CONTENT[s.id], rm = (TanotData.read(LESSON_READ_KEY, {}) || {})[s.id] || {};
+    return (e && e.parts || []).map(function (x) { return !!rm[x.title]; });
   }
+  function renderNow(s, read) {
+    $('clNow').innerHTML = '';
+    if (!s) return;
+    var pl = lsNewer(s), e = LESSON_CONTENT[s.id], i = pl ? -1 : contIdx(s), p = readPos()[s.id], on = pl ? [] : readOf(s);
+    var started = !!pl || crsLast(s.id) >= 0 || on.some(Boolean);
+    var title = pl ? pl.label || pl.part : p && p.part === e.parts[i].title && p.label ? p.label : e.parts[i].title;
+    $('clNow').innerHTML = leadHtml('data-cont="' + esc(s.id) + '" title="' + esc(title) + '" aria-label="' + esc(T(started ? 'readCont' : 'readStart') + ' · ' + s.label + ' · ' + title + quotaTxt(read)) + '"', s.label, title).replace('<small>', '<small data-i18n-skip>') + (on.length ? ticksHtml(on) : '');
+  }
+  // แถวงานในกล่องวันนี้: ไอคอน · เรื่อง · จำนวน (ทั้งแถว = ปุ่ม/ลิงก์เดียว) · t = HTML ที่ escape แล้ว
+  function dayRow(tag, attr, ic, t, v, label) {
+    return '<' + tag + (tag === 'button' ? ' type="button"' : '') + ' class="list-row" ' + attr + ' aria-label="' + esc(label) + '">' + icon(ic) + '<span class="grow">' + t + '</span>' +
+      (v ? '<span class="v">' + esc(v) + '</span>' : '') + icon('chevron-right') + '</' + tag + '>';
+  }
+  var planRefs = {}; // มาตราของแถว weak/learn → กล่องเลือกมาตรา
   function renderPlan(days) {
     var now = Date.now(), day0 = LX.dayStart(now), all = TanotData.read(LAW_CARDS_KEY, []);
     var imp = LX.mergeImp(TanotData.read(IMP_KEY, {}));
     Object.keys(imp).forEach(function (k) { if (!codeInfo(k.split(':')[0])) delete imp[k]; }); // ไม่มีชุดตัวบท = เปิดไม่ได้
-    var rows = LX.plan({ now: now, days: days, due: lawDueToday(),
+    var due = lawDueToday();
+    var rows = LX.plan({ now: now, days: days, due: due,
       reviewedToday: loadNotes().concat(Array.isArray(all) ? all : []).filter(function (c) { return c && c.lastReview >= day0; }).length,
       cards: readStCards(), stars: readStars(), imp: imp, newPerDay: LCALC.cleanTrack(TanotData.read('tanot:law:track', {})).newPerDay, reading: readingRows() });
-    var N = OME_I18N.number, rv = rows.filter(function (r) { return r.t === 'review'; })[0], due = lawDueToday();
+    var N = OME_I18N.number, rv = rows.filter(function (r) { return r.t === 'review'; })[0];
     var now0 = nowSubject(), nowRead = now0 && rows.filter(function (r) { return r.t === 'read' && r.sid === now0.id; })[0];
-    renderNow(now0, nowRead, due ? '<a class="btn" data-due href="review.html#law">' + esc(rv && rv.n < due ? T('reviewOf', { n: N(rv.n), t: N(due) }) : T('reviewN', { n: N(due) })) + '</a>' : '');
-    $('clPlan').innerHTML = rows.map(function (r) {
-      if (r.t === 'review' || r === nowRead) return ''; // อยู่ในหัวกล่องแล้ว
+    renderNow(now0, nowRead);
+    planRefs = {};
+    $('clPlan').innerHTML = (due ? dayRow('a', 'data-due href="review.html#law"', 'layers', esc(T('dayReview')), N(rv ? rv.n : due),
+      rv && rv.n < due ? T('reviewOf', { n: N(rv.n), t: N(due) }) : T('reviewN', { n: N(due) })) : '') + rows.map(function (r) {
+      if (r.t === 'review' || r === nowRead) return ''; // ขึ้นแล้วข้างบน
       if (r.t === 'read') {
-        return '<div class="list-row" data-plan="read"><div class="grow"><div class="title" data-i18n-skip>' + esc(courseSubjectById(r.sid).label) + '</div>' +
-          '<div class="meta sub"><span class="one" data-i18n-skip title="' + esc(r.label) + '">' + esc(r.label) + '</span>' + (r.n ? '<span>' + esc(T(r.total > r.n ? 'planParts' : 'planPartsAll', { n: N(r.n), t: N(r.total) })) + '</span>' : '') + '</div></div>' +
-          '<div class="end"><button type="button" class="btn sm" data-cont="' + esc(r.sid) + '">' + esc(T('readCont')) + '</button></div></div>';
+        var s = courseSubjectById(r.sid), on = r.total == null ? [] : readOf(s);
+        return dayRow('button', 'data-plan="read" data-cont="' + esc(r.sid) + '"', 'book-open', '<span data-i18n-skip>' + esc(s.label) + '</span>', on.length ? on.filter(Boolean).length + '/' + on.length : '',
+          T('readCont') + ' · ' + s.label + ' · ' + r.label + quotaTxt(r));
       }
-      // ชื่อกฎหมายครั้งเดียวต่อกลุ่ม (ลำดับกฎหมายตามมาตราที่ควรทำก่อน) ชิปเหลือเลขมาตรา · ชื่อเต็มอยู่ใน aria-label
-      var laws = [];
-      r.refs.forEach(function (k) { var c = k.split(':')[0]; if (laws.indexOf(c) < 0) laws.push(c); });
-      return '<div class="list-row" data-plan="' + r.t + '"><div class="grow"><div class="hd"><span class="title">' + esc(T(r.t === 'weak' ? 'planWeak' : 'planLearn')) + '</span>' +
-        (r.total > r.refs.length ? '<span class="meta">' + esc(T('planOf', { n: N(r.refs.length), t: N(r.total) })) + '</span>' : '') + '</div>' + laws.map(function (c) {
-          return '<div class="refs" data-i18n-skip><span class="law">' + esc(codeInfo(c).short) + '</span>' + r.refs.filter(function (k) { return k.split(':')[0] === c; }).map(function (k) {
-            var n = k.split(':')[1];
-            return '<button type="button" class="chip" data-ref="' + esc(k) + '" aria-label="' + esc(LCALC.secLabel(c, n)) + '">' + esc(LCALC.secLabel(c, n, true).replace(/^มาตรา /, 'ม.')) + '</button>';
-          }).join('') + '</div>';
-        }).join('') + '</div></div>';
+      planRefs[r.t] = r;
+      var t = T(r.t === 'weak' ? 'planWeak' : 'planLearn');
+      return dayRow('button', 'data-plan="' + r.t + '" aria-haspopup="dialog"', r.t === 'weak' ? 'circle-alert' : 'scale', esc(t), N(r.refs.length), t + ' · ' + T('planOf', { n: N(r.refs.length), t: N(r.total) }));
     }).join('');
+  }
+  // กล่องเลือกมาตรา: ชื่อกฎหมายครั้งเดียวต่อกลุ่ม (ลำดับกฎหมายตามมาตราที่ควรทำก่อน) ชิปเหลือเลขมาตรา · ชื่อเต็มใน aria-label
+  function planOpen(t) {
+    var r = planRefs[t], laws = [], N = OME_I18N.number;
+    if (!r) return;
+    r.refs.forEach(function (k) { var c = k.split(':')[0]; if (laws.indexOf(c) < 0) laws.push(c); });
+    $('clSecHd').textContent = T(t === 'weak' ? 'planWeak' : 'planLearn');
+    $('clSecBody').innerHTML = (r.total > r.refs.length ? '<p class="meta">' + esc(T('planOf', { n: N(r.refs.length), t: N(r.total) })) + '</p>' : '') + laws.map(function (c) {
+      return '<div class="refs" data-i18n-skip><span class="law">' + esc(codeInfo(c).short) + '</span>' + r.refs.filter(function (k) { return k.split(':')[0] === c; }).map(function (k) {
+        var n = k.split(':')[1];
+        return '<button type="button" class="chip" data-ref="' + esc(k) + '" aria-label="' + esc(LCALC.secLabel(c, n)) + '">' + esc(LCALC.secLabel(c, n, true).replace(/^มาตรา /, 'ม.')) + '</button>';
+      }).join('') + '</div>';
+    }).join('');
+    $('clSecDlg').showModal();
   }
   function renderMockRows() {
     mockSettle();
     $('clMockRows').innerHTML = mockRows().filter(function (a) { return a.doneAt == null && courseSubjectById(a.sid); }).map(function (a) {
-      return '<div class="list-row"><div class="grow"><div class="title">' + esc(T('mxRun', { t: '' })) + '<span data-i18n-skip>' + esc(a.title) + '</span></div>' +
-        '<div class="meta">' + esc(T(a.runAt == null ? 'mxPaused' : 'mxLeft', { t: LX.clock(LX.left(a, Date.now()), true) })) + '</div></div>' +
-        '<div class="end"><a class="btn sm" href="#course-' + esc(a.sid) + '/exam">' + esc(T('mxGo')) + '</a></div></div>';
+      var left = LX.clock(LX.left(a, Date.now()), true);
+      return dayRow('a', 'href="#course-' + esc(a.sid) + '/exam"', a.runAt == null ? 'pause' : 'clock', '<span data-i18n-skip>' + esc(a.title) + '</span>', left,
+        T('mxRun', { t: a.title }) + ' · ' + T(a.runAt == null ? 'mxPaused' : 'mxLeft', { t: left }));
     }).join('');
   }
   // มาตราจากแผนวันนี้ → แท็บตัวบทของวิชาที่มีชุดนั้น (ชุดหลักของวิชาก่อน)
@@ -5994,11 +6013,16 @@
     $('clMoreBtn').addEventListener('click', function () { $('clMore').showModal(); });
     $('clMore').addEventListener('click', function (e) { if (e.target === this || e.target.closest('button')) this.close(); }, true);
     $('clToday').addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('[data-cont],[data-ref],[data-exam] a');
+      var b = e.target.closest && e.target.closest('[data-cont],[data-plan],[data-exam] a');
       if (!b) return;
       if (b.tagName === 'A') { examSet(b.parentNode.getAttribute('data-exam')); return; }
-      if (b.hasAttribute('data-ref')) planGoto(b.getAttribute('data-ref'));
+      if (!b.hasAttribute('data-cont')) planOpen(b.getAttribute('data-plan'));
       else contRead(courseSubjectById(b.getAttribute('data-cont')));
+    });
+    $('clSecDlg').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ref]');
+      if (b || e.target === this || e.target.closest('[data-moreclose]')) this.close();
+      if (b) planGoto(b.getAttribute('data-ref'));
     });
     function examSet(key) {
       location.hash = '#settings';

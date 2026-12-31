@@ -213,8 +213,8 @@ body:has(#viewNotes[data-all]:not([style*="none"]) #bpWrInk > .ans-ink:not([data
 .exam-leaf{flex:none;display:grid;grid-template-rows:20px 1fr;width:50px;height:56px;overflow:hidden;border:1px solid var(--ome-border-strong);border-radius:9px;background:var(--ome-surface-1);text-align:center}
 .exam-leaf i{background:var(--ome-surface-3,var(--ome-surface-2));color:var(--ome-text-1);font:600 14px/20px var(--ome-f)}
 .exam-leaf b{align-self:center;font:600 22px/1 var(--law-serif)}
-.near > .exam-leaf{border-color:var(--ome-accent)}
-.near > .exam-leaf i{background:var(--ome-accent);color:var(--ome-on-accent)}
+:is(.near,.near > a) > .exam-leaf{border-color:var(--ome-accent)}
+:is(.near,.near > a) > .exam-leaf i{background:var(--ome-accent);color:var(--ome-on-accent)}
 .exam-leaf.none{grid-template-rows:1fr;place-items:center;border-style:dashed;background:none;color:var(--ome-text-2)}
 .exam-leaf .ome-icon{width:18px;height:18px}
 .exam-hd{flex:1;min-width:0}
@@ -707,31 +707,29 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 .cl-page :is(h1,.card > h2,.card-head h2,.lhd-row h2,.cl-grp > h2),#clMore h2{font-family:var(--law-serif);font-weight:600;line-height:1.5}
 /* หน้าแรก: กล่องวันนี้ (อ่านต่อ · ทบทวน · งานวันนี้ · วันสอบ) แล้วรายวิชา */
 .cl-page #viewHome .meta{font-size:var(--ome-fs-sm)}
-#clNow:empty,#clDue:empty,#clPlan:empty,#clMockRows:empty{display:none}
-#clNow h2{margin:0 0 var(--ome-sp-3);font:600 var(--ome-fs-xl)/1.45 var(--law-serif);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#clNow .meta{margin:0;color:var(--ome-text-2)}
-#clNow .acts{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
-#clToday .list-row .title{white-space:normal}
-#clToday .list-row{padding-inline:0}
+#clNow:empty,#clPlan:empty,#clMockRows:empty{display:none}
+#clNow{display:grid;gap:var(--ome-sp-4);padding-bottom:var(--ome-sp-4)}
+#clNow b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #clToday :is(#clMockRows,#clPlan){border-top:1px solid var(--ome-border)}
-#clToday .hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ome-sp-3)}
-#clToday .hd .meta,#clToday .sub > :last-child:not(.one){flex:none;font-variant-numeric:tabular-nums}
-#clToday .sub{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--ome-sp-3)}
-#clToday .sub .one{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#clToday .refs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-2);margin-top:var(--ome-sp-2)}
-#clToday .refs .law{font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
-#clToday .refs .chip{font-size:var(--ome-fs-sm);font-weight:400}
-/* วันสอบ: ช่องแบ่งด้วยเส้นตั้ง เส้นของช่องแรกในแถวถูกตัดที่ขอบซ้าย */
-#clExams{overflow:hidden;padding-top:var(--ome-sp-3);border-top:1px solid var(--ome-border)}
-#clExams:first-child,#clToday > :is(#clNow,#clDue,#clMockRows,#clPlan):empty + #clExams:nth-child(1){border-top:0}
-#clExamRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));row-gap:var(--ome-sp-3);margin-left:calc(-1*var(--ome-sp-4))}
-.cl-cd{padding:0 var(--ome-sp-2) 0 var(--ome-sp-4);border-left:1px solid var(--ome-border)}
-.cl-cd a{display:grid;gap:2px;align-content:start;min-height:44px;color:var(--ome-text-1);font-size:var(--ome-fs-sm);line-height:1.5;text-decoration:none;border-radius:var(--ome-radius-sm)}
+#clToday > .list > .list-row{width:100%;min-height:56px;padding-inline:0;gap:var(--ome-sp-3);border-color:transparent;background:none;text-align:left;text-decoration:none;font:inherit;color:var(--ome-text-1)}
+#clToday > .list > .list-row + .list-row{box-shadow:0 -1px 0 var(--ome-border)}
+#clToday > .list .ome-icon{flex:none;color:var(--ome-text-2)}
+#clToday .grow{min-width:0;overflow-wrap:anywhere}
+#clToday .v{flex:none;font-size:var(--ome-fs-sm);color:var(--ome-text-2);font-variant-numeric:tabular-nums}
+#clSecBody{display:grid;gap:var(--ome-sp-4)}
+#clSecBody .meta{margin:0}
+.refs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-2)}
+.refs .law{flex:1 0 100%;color:var(--ome-text-2)}
+/* วันสอบ: แผ่นปฏิทินแบบเดียวกับหน้าตั้งค่า */
+#clExams{padding-top:var(--ome-sp-4);border-top:1px solid var(--ome-border)}
+#clToday:not(:has(> :is(#clNow,#clMockRows,#clPlan):not(:empty))) > #clExams{border-top:0;padding-top:0}
+#clExamRows{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-3)}
+.cl-cd{flex:1 1 140px;max-width:280px}
+.cl-cd a{display:flex;align-items:center;gap:var(--ome-sp-3);min-height:56px;color:var(--ome-text-1);line-height:1.4;text-decoration:none;border-radius:var(--ome-radius-sm)}
 @media (hover:hover){.cl-cd a:hover .title{color:var(--ome-accent-strong)}}
-.cl-cd :is(.title,.meta){color:var(--ome-text-2);font-weight:400}
-.cl-cd .d{font-size:var(--ome-fs-lg);font-weight:600;font-variant-numeric:tabular-nums}
-.cl-cd.near .d{color:var(--ome-accent-strong)}
-.cl-cd.none .d{font-size:var(--ome-fs-base);font-weight:400;color:var(--ome-text-2)}
+.cl-cd .cd{min-width:0}
+.cl-cd .title{display:block;text-wrap:balance}
+.cl-cd .d{display:block;font-size:var(--ome-fs-sm);color:var(--ome-text-2);font-variant-numeric:tabular-nums}
 /* จอกว้าง: รายวิชาซ้าย กล่องวันนี้ขวา */
 @media (min-width:1000px){
   .cl-page #viewHome{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
@@ -814,7 +812,6 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
 <div class="view" id="viewHome">
   <section class="card" id="clToday" aria-label="วันนี้ทำอะไร" data-i18n-attr="aria-label:cl.planTitle">
     <div id="clNow"></div>
-    <div id="clDue"></div>
     <div class="list plain" id="clMockRows"></div>
     <div class="list plain" id="clPlan"></div>
     <div id="clExams"><div id="clExamRows"></div></div>
@@ -995,6 +992,10 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
     <button class="btn ghost" type="button" data-nact="del" id="clNoteDel"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg> <span data-i18n="cl.del">ลบ</span></button>
     <button class="btn ghost" type="button" data-nact="all" id="clNoteDelAll"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg> <span data-i18n="cl.delAllSubj">ลบทั้งหมดในวิชานี้</span></button>
   </div>
+</dialog>
+<dialog class="dialog" id="clSecDlg" aria-labelledby="clSecHd">
+  <div class="dialog-head"><h2 id="clSecHd"></h2><button class="btn ghost icon" type="button" data-moreclose aria-label="ปิด" data-i18n-attr="aria-label:cl.close"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>
+  <div class="dialog-body" id="clSecBody"></div>
 </dialog>
 <dialog class="dialog" id="clExFind" aria-labelledby="clExFindHd">
   <div class="dialog-head"><h2 id="clExFindHd" data-i18n="cl.exFind">ค้นข้อสอบ</h2><button class="btn ghost icon" type="button" data-moreclose aria-label="ปิด" data-i18n-attr="aria-label:cl.close"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>

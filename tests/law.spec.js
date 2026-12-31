@@ -1133,9 +1133,9 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
     const n = page.locator('.cl-subj[data-sid="nitikam"]');
     await expect(n.locator('.v')).toHaveText('1/2');
     const now = page.locator('#clNow [data-cont]');
-    await expect(now).toHaveText('อ่านต่อ');
-    await expect(now).toHaveClass(/primary/);
-    await expect(page.locator('#clNow h2')).toHaveText('บทที่ 2');
+    await expect(now).toHaveAttribute('aria-label', /^อ่านต่อ · .*บทที่ 2/);
+    await expect(now.locator('b')).toHaveText('บทที่ 2');
+    await expect(now.locator('.go')).toBeVisible();
     await expect(page.locator('.cl-subj[data-sid="vipaeng"] .v')).toHaveText(/^0\//);
     await expect(page.locator('#clSubjGrid details .cl-subj[data-sid="lawyer474"] a')).toHaveCount(1); // ไม่มีเนื้อหา = พับท้ายกล่อง ยังเปิดได้
     await expect(page.locator('.cl-subj[data-sid="tanai"]')).toContainText('วิชาทนาย');

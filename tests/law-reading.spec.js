@@ -49,7 +49,7 @@ async function open(page, { hash = '', seed = {}, raw = {} } = {}) {
 async function read(page, opt) {
   const errors = await open(page, opt);
   await page.locator('.cl-subj[data-sid="tanai"] .title a').click();
-  await page.locator('.lt-go').click();
+  await page.locator('#clLessonBody .lt-go').click();
   await expect(page.locator('#lsText .law-q')).toHaveCount(4);
   return errors;
 }
@@ -202,7 +202,7 @@ test('ตัวอักษร "ใหญ่" ที่ 360: ขนาดตา�
   await expect(page.locator('#clNow [data-cont="tanai"]')).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   await page.locator('.cl-subj[data-sid="tanai"] .title a').click();
-  await page.locator('.lt-go').click();
+  await page.locator('#clLessonBody .lt-go').click();
   await expect(page.locator('#lsText .law-q')).toHaveCount(4);
   expect(await page.locator('#lsText p').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeCloseTo(17 * 1.12, 1);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
