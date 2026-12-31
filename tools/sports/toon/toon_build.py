@@ -1,0 +1,163 @@
+"""Blender side of the toon tennis player: mesh, materials, armature, actions.
+
+blender --background --python toon_build.py -- <out dir>
+writes toon_player.blend and toon_player.glb (actions idle, run, forehand).
+"""
+
+import sys
+from pathlib import Path
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Matrix
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import toon_motion as T
+import toon_shape as S
+
+
+def material(name):
+    mat = bpy.data.materials.get(name)
+    if mat:
+        return mat
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    b = mat.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*S.MATS[name], 1)
+    rough = {"eye": 0.25, "iris": 0.3, "dark": 0.85, "frame": 0.3, "hair": 0.55}.get(name, 0.62)
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Specular IOR Level"].default_value = 0.35
+    if name == "glint":
+        b.inputs["Emission Color"].default_value = (1, 1, 1, 1)
+        b.inputs["Emission Strength"].default_value = 1.0
+    return mat
+
+
+def mesh_object(name, M):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(v) for v in M.v], [], M.f)
+    for m in S.MATS:
+        me.materials.append(material(m))
+    me.polygons.foreach_set("material_index", M.m)
+    me.polygons.foreach_set("use_smooth", [True] * len(M.f))
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    seen = set()
+    for f in bm.faces:  # closed islands: normals out; open shells keep theirs
+        if f in seen:
+            continue
+        island, stack = [], [f]
+        seen.add(f)
+        closed = True
+        while stack:
+            g = stack.pop()
+            island.append(g)
+            for e in g.edges:
+                closed &= len(e.link_faces) == 2
+                for h in e.link_faces:
+                    if h not in seen:
+                        seen.add(h)
+                        stack.append(h)
+        if closed:
+            bmesh.ops.recalc_face_normals(bm, faces=island)
+    bad = [e for e in bm.edges if len(e.link_faces) > 2]
+    print(f"{name}: verts {len(bm.verts)}, tris {sum(len(f.verts) - 2 for f in bm.faces)}, non-manifold {len(bad)}")
+    bm.to_mesh(me)
+    bm.free()
+    for i in reversed(range(len(me.materials))):  # drop unused slots
+        if i not in set(M.m):
+            me.materials.pop(index=i)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    groups = {}
+    for i, w in enumerate(M.w):
+        top = sorted(((x, b) for b, x in w.items() if x > 1e-4), reverse=True)[:4]  # glTF: 4 per vertex
+        total = sum(x for x, _ in top)
+        for x, b in top:
+            g = groups.get(b) or groups.setdefault(b, ob.vertex_groups.new(name=b))
+            g.add([i], x / total, "REPLACE")
+    return ob
+
+
+def armature():
+    arm = bpy.data.armatures.new("ToonRig")
+    rig = bpy.data.objects.new("ToonPlayer", arm)
+    bpy.context.scene.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    for name, (h, t, p) in T.BONES.items():
+        b = arm.edit_bones.new(name)
+        b.head, b.tail = h, t
+        b.use_deform = True
+        if p:
+            b.parent = arm.edit_bones[p]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for pb in rig.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+    return rig
+
+
+def apply_pose(rig, P):
+    mats = {}
+    for name, (_, _, parent) in T.BONES.items():
+        bone = rig.data.bones[name]
+        r, pos = P[name]
+        m = Matrix.Translation(pos) @ Matrix(r.tolist()).to_4x4() @ bone.matrix_local.to_3x3().to_4x4()
+        mats[name] = m
+        if parent:
+            local = rig.data.bones[parent].matrix_local.inverted() @ bone.matrix_local
+            basis = local.inverted() @ mats[parent].inverted() @ m
+        else:
+            basis = bone.matrix_local.inverted() @ m
+        loc, q, _ = basis.decompose()
+        pb = rig.pose.bones[name]
+        if q.dot(pb.rotation_quaternion) < 0:
+            q.negate()
+        pb.rotation_quaternion = q
+        pb.location = loc if name == "hips" else (0, 0, 0)
+
+
+def bake(rig, name):
+    act = bpy.data.actions.new(name)
+    act.use_fake_user = True
+    rig.animation_data_create()
+    rig.animation_data.action = act
+    frames = round(T.MOTIONS[name][1] * T.FPS)
+    for f in range(frames + 1):
+        apply_pose(rig, T.pose(name, f / T.FPS)[0])
+        for pb in rig.pose.bones:
+            pb.keyframe_insert("rotation_quaternion", frame=f)
+            if pb.name == "hips":
+                pb.keyframe_insert("location", frame=f)
+    return act
+
+
+def build(actions=True):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.scene.render.fps = T.FPS
+    body = mesh_object("Athlete", S.build_athlete())
+    R = S.build_racket()
+    # racket space -> right hand rest pose
+    y = T.MX @ S.GRIP_DIR
+    z = T.MX @ S.PALM
+    frame = np.stack([np.cross(y, z), y, z], axis=1)
+    R.v = [T.MX @ S.GRIP_C + frame @ (v - S.V(0, S.GRIP_AT, 0)) for v in R.v]
+    racket = mesh_object("Racket", R)
+    rig = armature()
+    for ob in (body, racket):
+        ob.parent = rig
+        ob.modifiers.new("Armature", "ARMATURE").object = rig
+    if actions:
+        for n in T.MOTIONS:
+            bake(rig, n)
+        rig.animation_data.action = bpy.data.actions["idle"]
+    return rig, body, racket
+
+
+if __name__ == "__main__":
+    out = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    build()
+    bpy.ops.wm.save_as_mainfile(filepath=str(out / "toon_player.blend"))
+    bpy.ops.export_scene.gltf(filepath=str(out / "toon_player.glb"), export_animation_mode="ACTIONS", export_yup=True)
