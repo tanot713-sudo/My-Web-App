@@ -28,9 +28,7 @@ def picture(kind, layer):
     if layer:
         img.colorspace_settings.name = "Non-Color"
     rgb = P.pictures(kind)[layer]
-    img.pixels.foreach_set(
-        np.dstack([rgb, np.ones(rgb.shape[:2])]).astype(np.float32).ravel()
-    )
+    img.pixels.foreach_set(np.dstack([rgb, np.ones(rgb.shape[:2])]).astype(np.float32).ravel())
     img.pack()
     return img
 
@@ -50,10 +48,7 @@ def unwrap(me, M):
             uv[:, 0] -= np.round(uv[:, 0] - uv[0, 0])  # across the join of the ring
         else:
             n = np.abs(poly.normal)
-            uv = v[ids][
-                :,
-                [1, 2] if n[0] > max(n[1], n[2]) else [0, 2] if n[1] > n[2] else [0, 1],
-            ] * UV_SCALE.get(mat, 9.0)
+            uv = v[ids][:, [1, 2] if n[0] > max(n[1], n[2]) else [0, 2] if n[1] > n[2] else [0, 1]] * UV_SCALE.get(mat, 9.0)
         out[loops] = uv
     layer.data.foreach_set("uv", out.ravel())
 
@@ -66,14 +61,7 @@ def material(name):
     mat.use_nodes = True
     b = mat.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*S.MATS[name], 1)
-    rough = {
-        "eye": 0.35,
-        "iris": 0.4,
-        "dark": 0.6,
-        "frame": 0.25,
-        "hair": 0.66,
-        "skin": 0.48,
-    }.get(name, 0.66)
+    rough = {"eye": 0.35, "iris": 0.4, "dark": 0.6, "frame": 0.25, "hair": 0.66, "skin": 0.48}.get(name, 0.66)
     b.inputs["Roughness"].default_value = rough
     b.inputs["Specular IOR Level"].default_value = 0.18 if name == "hair" else 0.35
     if name in P.USED_BY:
@@ -85,10 +73,7 @@ def material(name):
         tex.image = picture(kind, 0)
         nt.links.new(tex.outputs[0], mul.inputs[6])
         nt.links.new(mul.outputs[2], b.inputs["Base Color"])
-        bump, nor = (
-            nt.nodes.new("ShaderNodeTexImage"),
-            nt.nodes.new("ShaderNodeNormalMap"),
-        )
+        bump, nor = (nt.nodes.new("ShaderNodeTexImage"), nt.nodes.new("ShaderNodeNormalMap"))
         bump.image = picture(kind, 1)
         nt.links.new(bump.outputs[0], nor.inputs["Color"])
         nt.links.new(nor.outputs[0], b.inputs["Normal"])
@@ -104,10 +89,7 @@ def dress(ob):
         nt = mat.node_tree
         b = nt.nodes["Principled BSDF"]
         if "tint" not in nt.nodes:
-            att, mul = (
-                nt.nodes.new("ShaderNodeVertexColor"),
-                nt.nodes.new("ShaderNodeMix"),
-            )
+            att, mul = (nt.nodes.new("ShaderNodeVertexColor"), nt.nodes.new("ShaderNodeMix"))
             att.name, att.layer_name = "tint", "Color"
             mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
             mul.inputs[0].default_value = 1
@@ -156,18 +138,14 @@ def mesh_object(name, M):
             most = sum(side[g] for g in island) * 2 >= len(island)
             bmesh.ops.reverse_faces(bm, faces=[g for g in island if side[g] != most])
     bad = [e for e in bm.edges if len(e.link_faces) > 2]
-    print(
-        f"{name}: verts {len(bm.verts)}, tris {sum(len(f.verts) - 2 for f in bm.faces)}, non-manifold {len(bad)}"
-    )
+    print(f"{name}: verts {len(bm.verts)}, tris {sum(len(f.verts) - 2 for f in bm.faces)}, non-manifold {len(bad)}")
     bm.to_mesh(me)
     bm.free()
     for i in reversed(range(len(me.materials))):  # drop unused slots
         if i not in set(M.m):
             me.materials.pop(index=i)
     col = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
-    col.data.foreach_set(
-        "color", [x for i in range(len(M.v)) for x in (*M.tint.get(i, (1, 1, 1)), 1)]
-    )
+    col.data.foreach_set("color", [x for i in range(len(M.v)) for x in (*M.tint.get(i, (1, 1, 1)), 1)])
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
     if M.shapes:
@@ -179,9 +157,7 @@ def mesh_object(name, M):
                 k.data[i].co = p
     groups = {}
     for i, w in enumerate(M.w):
-        top = sorted(((x, b) for b, x in w.items() if x > 1e-4), reverse=True)[
-            :4
-        ]  # glTF: 4 per vertex
+        top = sorted(((x, b) for b, x in w.items() if x > 1e-4), reverse=True)[:4]  # glTF: 4 per vertex
         total = sum(x for x, _ in top)
         for x, b in top:
             g = groups.get(b) or groups.setdefault(b, ob.vertex_groups.new(name=b))
@@ -212,11 +188,7 @@ def apply_pose(rig, P):
     for name, (_, _, parent) in T.BONES.items():
         bone = rig.data.bones[name]
         r, pos = P[name]
-        m = (
-            Matrix.Translation(pos)
-            @ Matrix(r.tolist()).to_4x4()
-            @ bone.matrix_local.to_3x3().to_4x4()
-        )
+        m = Matrix.Translation(pos) @ Matrix(r.tolist()).to_4x4() @ bone.matrix_local.to_3x3().to_4x4()
         mats[name] = m
         if parent:
             local = rig.data.bones[parent].matrix_local.inverted() @ bone.matrix_local
@@ -274,15 +246,11 @@ def build(actions=True):
         for data in (rig, body.data.shape_keys):
             data.animation_data.action = bpy.data.actions["idle"]
         keys = body.data.shape_keys
-        for n in (
-            T.MOTIONS
-        ):  # the glTF exporter only finds other shape key actions as NLA strips
+        for n in T.MOTIONS:  # the glTF exporter only finds other shape key actions as NLA strips
             track = keys.animation_data.nla_tracks.new()
             track.name, track.mute = n, True
             strip = track.strips.new(n, 0, bpy.data.actions[n])
-            strip.action_slot = next(
-                s for s in strip.action.slots if s.target_id_type == "KEY"
-            )
+            strip.action_slot = next(s for s in strip.action.slots if s.target_id_type == "KEY")
     return rig, body, racket
 
 
@@ -291,10 +259,7 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     _, *meshes = build()
     bpy.ops.export_scene.gltf(
-        filepath=str(out / "toon_player.glb"),
-        export_animation_mode="ACTIONS",
-        export_yup=True,
-        export_vertex_color="ACTIVE",
+        filepath=str(out / "toon_player.glb"), export_animation_mode="ACTIONS", export_yup=True, export_vertex_color="ACTIVE"
     )
     for ob in meshes:
         dress(ob)

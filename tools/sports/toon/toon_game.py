@@ -18,9 +18,7 @@ import toon_face as F
 import toon_motion as T
 import toon_shape as S
 
-TILT = math.radians(
-    45
-)  # of the handle across the palm; the page bends the wrist back 24 degrees
+TILT = math.radians(45)  # of the handle across the palm; the page bends the wrist back 24 degrees
 YUP = np.array([(1, 0, 0), (0, 0, 1), (0, -1, 0)], float)  # Blender axes -> glTF axes
 
 
@@ -58,10 +56,7 @@ def set_fingers(M):
 
 def main(out):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    S.GRIP_TILT, S.GRIP_DIR = (
-        TILT,
-        S.unit(S.W_AX * math.cos(TILT) + S.ARM * math.sin(TILT)),
-    )
+    S.GRIP_TILT, S.GRIP_DIR = (TILT, S.unit(S.W_AX * math.cos(TILT) + S.ARM * math.sin(TILT)))
     M = S.build_athlete()
     set_fingers(M)
     body = B.mesh_object("toon", M)

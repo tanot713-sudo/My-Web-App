@@ -38,13 +38,7 @@ EYE_BASE = 0.0220  # depth of the rectangle below it
 EYE_YAW = math.radians(23)
 EYE_ROLL = math.radians(5)  # outer corner up
 EYE_FWD = V(math.sin(EYE_YAW), -math.cos(EYE_YAW), 0)
-EYE_AXIS = np.array(
-    [
-        math.cos(EYE_YAW) * math.cos(EYE_ROLL),
-        math.sin(EYE_YAW) * math.cos(EYE_ROLL),
-        math.sin(EYE_ROLL),
-    ]
-)
+EYE_AXIS = np.array([math.cos(EYE_YAW) * math.cos(EYE_ROLL), math.sin(EYE_YAW) * math.cos(EYE_ROLL), math.sin(EYE_ROLL)])
 PALM_L = 0.088
 HANDLE_R = 0.0155
 GRIP_TILT = math.radians(24)
@@ -162,30 +156,14 @@ def head_sdf(p):
     f = ellipsoid(p, V(0, 0.014, 1.538), V(0.151, 0.172, 0.163))
     f = -smin(-f, 0.146 - p[:, 0], 0.02)  # flat temples
     f = smin(f, ellipsoid(p, V(0, -0.032, 1.434), V(0.122, 0.112, 0.089)), 0.06)
-    f = smin(
-        f, cone(p, V(0.083, -0.008, 1.413), V(0.042, -0.088, 1.381), 0.043, 0.039), 0.05
-    )  # jaw line
-    f = smin(
-        f, ellipsoid(p, V(0.078, -0.073, 1.464), V(0.053, 0.054, 0.046)), 0.05
-    )  # cheekbones
-    f = smin(
-        f, ellipsoid(p, V(0, -0.120, 1.421), V(0.058, 0.0485, 0.034)), 0.032
-    )  # mouth mound
-    f = smin(
-        f, ellipsoid(p, V(0, -0.1285, 1.3655), V(0.040, 0.0345, 0.0265)), 0.032
-    )  # chin
-    f = smin(
-        f, cone(p, V(0.018, -0.140, 1.553), V(0.088, -0.112, 1.556), 0.016, 0.014), 0.03
-    )  # brow ridge
-    f = smin(
-        f, cone(p, V(0, -0.135, 1.540), V(0, -0.159, 1.485), 0.0080, 0.0120), 0.025
-    )  # bridge
-    f = smin(
-        f, ellipsoid(p, V(0, -0.172, 1.4720), V(0.0240, 0.0215, 0.0180)), 0.014
-    )  # tip
-    return smin(
-        f, ellipsoid(p, V(0.0210, -0.155, 1.4670), V(0.0125, 0.0140, 0.0115)), 0.010
-    )  # wings
+    f = smin(f, cone(p, V(0.083, -0.008, 1.413), V(0.042, -0.088, 1.381), 0.043, 0.039), 0.05)  # jaw line
+    f = smin(f, ellipsoid(p, V(0.078, -0.073, 1.464), V(0.053, 0.054, 0.046)), 0.05)  # cheekbones
+    f = smin(f, ellipsoid(p, V(0, -0.120, 1.421), V(0.058, 0.0485, 0.034)), 0.032)  # mouth mound
+    f = smin(f, ellipsoid(p, V(0, -0.1285, 1.3655), V(0.040, 0.0345, 0.0265)), 0.032)  # chin
+    f = smin(f, cone(p, V(0.018, -0.140, 1.553), V(0.088, -0.112, 1.556), 0.016, 0.014), 0.03)  # brow ridge
+    f = smin(f, cone(p, V(0, -0.135, 1.540), V(0, -0.159, 1.485), 0.0080, 0.0120), 0.025)  # bridge
+    f = smin(f, ellipsoid(p, V(0, -0.172, 1.4720), V(0.0240, 0.0215, 0.0180)), 0.014)  # tip
+    return smin(f, ellipsoid(p, V(0.0210, -0.155, 1.4670), V(0.0125, 0.0140, 0.0115)), 0.010)  # wings
 
 
 MOUTH_W = 0.051
@@ -205,9 +183,7 @@ def around_eye(pts):
     """Distance from the eye axis and angle round it (0 = outer corner)."""
     d = pts - EYE
     up = np.cross(EYE_AXIS, -EYE_FWD)
-    return np.where(d @ EYE_FWD > 0, np.hypot(d @ EYE_AXIS, d @ up), 9), np.arctan2(
-        d @ up, d @ EYE_AXIS
-    )
+    return np.where(d @ EYE_FWD > 0, np.hypot(d @ EYE_AXIS, d @ up), 9), np.arctan2(d @ up, d @ EYE_AXIS)
 
 
 def eye_loop(pts, quads):
@@ -220,9 +196,7 @@ def eye_loop(pts, quads):
     loop = [next(iter(after))]
     while after[loop[-1]] != loop[0]:
         loop.append(after[loop[-1]])
-    crowd = [
-        i for i in np.flatnonzero(~inside & (off < EYE_CUT + 0.006)) if i not in loop
-    ]  # would fold over the edge
+    crowd = [i for i in np.flatnonzero(~inside & (off < EYE_CUT + 0.006)) if i not in loop]  # would fold over the edge
     for i in loop + crowd:
         if pts[i][0] > 1e-6:
             d = pts[i] - EYE
@@ -255,17 +229,11 @@ def mouth_hole(pts, quads):
     line, out, _ = mouth_outline(41)
     p = pts[:, [0, 2]]
     k = np.argmin(np.linalg.norm(p[:, None] - line[None], axis=2), axis=1)
-    off = np.linalg.norm(p - line[k], axis=1) * np.sign(
-        np.sum((p - line[k]) * out[k], axis=1)
-    )
+    off = np.linalg.norm(p - line[k], axis=1) * np.sign(np.sum((p - line[k]) * out[k], axis=1))
     near = (off < 0.010) & (pts[:, 1] < -0.06) & (pts[:, 2] < 1.47)
     cut = [q for q in quads if any(near[i] for i in q)]
     edges = {e for q in cut for e in zip(q, q[1:] + q[:1])}
-    after = dict(
-        e
-        for e in edges
-        if e[::-1] not in edges and max(pts[e[0]][0], pts[e[1]][0]) > 1e-6
-    )
+    after = dict(e for e in edges if e[::-1] not in edges and max(pts[e[0]][0], pts[e[1]][0]) > 1e-6)
     loop = [next(iter(set(after) - set(after.values())))]
     while loop[-1] in after:
         loop.append(after[loop[-1]])
@@ -298,9 +266,7 @@ def ray(f, o, dirs, lo=0.02, hi=0.4):
 
 def face_point(x, z, lift=0.0):
     """Point on the front of the face at (x, z), lifted off the skin."""
-    x, z = np.broadcast_arrays(
-        np.atleast_1d(np.asarray(x, float)), np.asarray(z, float)
-    )
+    x, z = np.broadcast_arrays(np.atleast_1d(np.asarray(x, float)), np.asarray(z, float))
     o = np.stack([x, np.full(x.shape, -0.05), z], axis=1)
     p = ray(head_sdf, o, np.tile(V(0, -1, 0), (len(x), 1)), 0.0, 0.3)
     q = project(lambda s: head_sdf(s) - lift, p, 2)
@@ -415,13 +381,7 @@ def arm_w(length):
     k = smooth(0.265, 0.41, length)
     h1, _, h2 = quad_blend(smooth(0.425, 0.46, length))
     hand = 1 - h1 if h2 else 0
-    out = {
-        "upper_arm_twist.L": u * (1 - t),
-        "upper_arm.L": u * t,
-        "elbow.L": e,
-        "forearm.L": f * (1 - k),
-        "forearm_twist.L": f * k,
-    }
+    out = {"upper_arm_twist.L": u * (1 - t), "upper_arm.L": u * t, "elbow.L": e, "forearm.L": f * (1 - k), "forearm_twist.L": f * k}
     out = {b: x * (1 - hand) for b, x in out.items()}
     out["hand.L"] = hand
     return out
@@ -458,9 +418,7 @@ def leg_w(p):
 
 # ---- body --------------------------------------------------------------------
 def build_body(M):
-    th = np.radians(
-        -90 + 15 * np.arange(13)
-    )  # front centre -> left side -> back centre
+    th = np.radians(-90 + 15 * np.arange(13))  # front centre -> left side -> back centre
     cs, sn = np.cos(th), np.sin(th)
     cs[0] = cs[-1] = 0
 
@@ -470,27 +428,14 @@ def build_body(M):
         return np.stack([w * cs * k, cy + d * sn * k, zz], axis=1)
 
     # shirt: hem, side rows up to the armpit, six rows beside the arm hole, yoke
-    rows = [
-        ring(z, *curve(TORSO_Z, TORSO_R, z))
-        for z in (0.788, 0.80, 0.835, 0.88, 0.93, 0.98, 1.03)
-    ]
+    rows = [ring(z, *curve(TORSO_Z, TORSO_R, z)) for z in (0.788, 0.80, 0.835, 0.88, 0.93, 0.98, 1.03)]
     A = len(rows)
     lower = ring(1.075, 0.176, 0.12)
     top = np.array(
-        [
-            (0, -0.088, 1.215),
-            (0.055, -0.086, 1.222),
-            (0.105, -0.076, 1.232),
-            (0.145, -0.062, 1.243),
-        ]
+        [(0, -0.088, 1.215), (0.055, -0.086, 1.222), (0.105, -0.076, 1.232), (0.145, -0.062, 1.243)]
         + [(0.178, -0.042, 1.252), (0.186, -0.021, 1.259), (0.188, 0.003, 1.262)]
         + [(0.186, 0.026, 1.259), (0.178, 0.05, 1.252)]
-        + [
-            (0.145, 0.075, 1.245),
-            (0.105, 0.09, 1.238),
-            (0.055, 0.1, 1.232),
-            (0, 0.102, 1.23),
-        ]
+        + [(0.145, 0.075, 1.245), (0.105, 0.09, 1.238), (0.055, 0.1, 1.232), (0, 0.102, 1.23)]
     )
     for i in range(7):
         rows.append(lower + (top - lower) * i / 6)
@@ -502,12 +447,7 @@ def build_body(M):
     ids, hole = [], range(5, 8)
     for r, pts in enumerate(rows):
         inside = A < r < A + 6
-        ids.append(
-            [
-                None if inside and c in hole else M.add(p, {})[0]
-                for c, p in enumerate(pts)
-            ]
-        )
+        ids.append([None if inside and c in hole else M.add(p, {})[0] for c, p in enumerate(pts)])
     faces0 = len(M.f)
     for r in range(len(rows) - 1):
         for c in range(12):
@@ -518,27 +458,15 @@ def build_body(M):
 
     # arm: the 20 loops of the hole run all the way to the fingers
     loop = [ids[A][c] for c in range(4, 9)] + [ids[A + k][8] for k in range(1, 7)]
-    loop += [ids[A + 6][c] for c in (7, 6, 5, 4)] + [
-        ids[A + k][4] for k in range(5, 0, -1)
-    ]
+    loop += [ids[A + 6][c] for c in (7, 6, 5, 4)] + [ids[A + k][4] for k in range(5, 0, -1)]
     phi = np.radians(216 - 18 * np.arange(20))
 
     def arm_ring(length, rv, ry, back=0.0):
         c = SHOULDER + ARM * length + V(0, back, 0)
-        return (
-            c
-            + np.outer(np.cos(phi) * rv, ARM_UP)
-            + np.outer(np.sin(phi) * ry, V(0, 1, 0))
-        )
+        return c + np.outer(np.cos(phi) * rv, ARM_UP) + np.outer(np.sin(phi) * ry, V(0, 1, 0))
 
     prev, sleeve = loop, []
-    for length, r in (
-        (0.050, 0.0635),
-        (0.074, 0.0618),
-        (0.096, 0.0600),
-        (0.114, 0.0585),
-        (0.127, 0.0580),
-    ):
+    for length, r in ((0.050, 0.0635), (0.074, 0.0618), (0.096, 0.0600), (0.114, 0.0585), (0.127, 0.0580)):
         cur = M.add(arm_ring(length, r, r), {})
         M.bridge(prev, cur, "trim" if length > 0.12 else "shirt")
         sleeve.append(cur)
@@ -620,12 +548,8 @@ def build_body(M):
     def leg_ring(z, rx, ry, cx, cy):
         k = 1.0
         if rx > 0.08:  # loose cloth: soft folds that deepen towards the hem
-            k = 1 + 0.060 * smooth(0.66, 0.53, z) * np.cos(
-                4 * lt + 0.9 + 5 * (z - 0.53)
-            )
-        return np.stack(
-            [cx + rx * k * np.cos(lt), cy + ry * k * np.sin(lt), np.full(16, z)], axis=1
-        )
+            k = 1 + 0.060 * smooth(0.66, 0.53, z) * np.cos(4 * lt + 0.9 + 5 * (z - 0.53))
+        return np.stack([cx + rx * k * np.cos(lt), cy + ry * k * np.sin(lt), np.full(16, z)], axis=1)
 
     legs = [
         (0.640, 0.0880, 0.107, 0.093, 0.003, "shorts"),
@@ -825,12 +749,7 @@ def digit(M, hole, joints, radius, name, up):
             M.w[k][n1] = share
     for at, pr in zip(cuts, prof):
         r = radius * pr
-        ring = (
-            joints[0]
-            + axis * at
-            + np.outer(np.cos(a) * r, side)
-            + np.outer(np.sin(a) * r * 0.97, upv)
-        )
+        ring = joints[0] + axis * at + np.outer(np.cos(a) * r, side) + np.outer(np.sin(a) * r * 0.97, upv)
         p, q = smooth(j1 - 0.009, j1 + 0.009, at), smooth(j2 - 0.008, j2 + 0.008, at)
         w = {n1: 1 - p, n2: p * (1 - q), n3: p * q}
         cur = M.add(ring, w)
@@ -860,17 +779,10 @@ def build_head(M, neck_top):
         for sg in (1, -1):
             for i in range(n):
                 for j in range(n):
-                    q = [
-                        key(ax, sg, i + a, j + b)
-                        for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))
-                    ]
+                    q = [key(ax, sg, i + a, j + b) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
                     if any(k[0] < 0 for k in q):
                         continue
-                    if (
-                        ax == 2
-                        and sg < 0
-                        and all(abs(k[0]) <= 3 and abs(k[1]) <= 3 for k in q)
-                    ):
+                    if ax == 2 and sg < 0 and all(abs(k[0]) <= 3 and abs(k[1]) <= 3 for k in q):
                         continue  # opening for the neck
                     quads.append(q if sg > 0 else q[::-1])
     for q in quads:
@@ -889,28 +801,15 @@ def build_head(M, neck_top):
     el, ahead = np.arctan2(dirs[:, 2], flat), np.clip(-dirs[:, 1] / flat, 0, 1) ** 1.5
     edge = math.pi / 4
     steps, rows = np.radians([-45, -26, 0, 20, 45]), np.radians([-65, -48, -27, -4, 42])
-    under = (
-        np.interp(np.minimum(el, -edge), [-math.pi / 2, -edge], [0, 1])
-        * (rows[0] + edge)
-        * ahead
-    )  # chin edge
-    front = np.where(
-        el > -edge, el + ahead * (np.interp(el, steps, rows) - el), el + under
-    )
+    under = np.interp(np.minimum(el, -edge), [-math.pi / 2, -edge], [0, 1]) * (rows[0] + edge) * ahead  # chin edge
+    front = np.where(el > -edge, el + ahead * (np.interp(el, steps, rows) - el), el + under)
     el = np.where(el > edge, el + ahead * (rows[-1] - edge), front)
-    dirs = np.stack(
-        [dirs[:, 0] / flat * np.cos(el), dirs[:, 1] / flat * np.cos(el), np.sin(el)],
-        axis=1,
-    )
+    dirs = np.stack([dirs[:, 0] / flat * np.cos(el), dirs[:, 1] / flat * np.cos(el), np.sin(el)], axis=1)
     shut = ray(head_sdf, HEAD_C, dirs)
     cells, loop = eye_loop(shut, [[index[k] for k in q] for q in quads])
     cells, hole = mouth_hole(shut, cells)
     pts = shut
-    rim = (
-        [(x, -3) for x in range(4)]
-        + [(3, y) for y in range(-2, 4)]
-        + [(x, 3) for x in (2, 1, 0)]
-    )
+    rim = [(x, -3) for x in range(4)] + [(3, y) for y in range(-2, 4)] + [(x, 3) for x in (2, 1, 0)]
     rim_ids = {index[(x, y, -n // 2)]: neck_top[i] for i, (x, y) in enumerate(rim)}
     # ease the skin under the jaw into the neck
     nb = {}
@@ -920,37 +819,23 @@ def build_head(M, neck_top):
             nb.setdefault(index[b], set()).add(index[a])
     for i, v in rim_ids.items():
         pts[i] = M.v[v]
-    low = [
-        i
-        for i, k in enumerate(keys)
-        if k[2] == -n // 2 and i not in rim_ids and max(abs(k[0]), abs(k[1])) < 12
-    ]
+    low = [i for i, k in enumerate(keys) if k[2] == -n // 2 and i not in rim_ids and max(abs(k[0]), abs(k[1])) < 12]
     for _ in range(25):
         for i in low:
             pts[i] = np.mean([pts[j] for j in nb[i]], axis=0)
     # round off the corner of the jaw behind the cheeks
-    band = [
-        i
-        for i, k in enumerate(keys)
-        if k[2] <= 4 - n // 2 and i not in rim_ids and pts[i][1] > -0.11
-    ]
+    band = [i for i, k in enumerate(keys) if k[2] <= 4 - n // 2 and i not in rim_ids and pts[i][1] > -0.11]
     for _ in range(6):
         mean = {i: np.mean([pts[j] for j in nb[i]], axis=0) for i in band}
         for i, p in mean.items():
-            pts[i] = pts[i] + (p - pts[i]) * 0.6 * float(
-                smooth(-0.11, -0.06, pts[i][1])
-            )
+            pts[i] = pts[i] + (p - pts[i]) * 0.6 * float(smooth(-0.11, -0.06, pts[i][1]))
     for i, k in enumerate(keys):
         if k[0] == 0:
             pts[i][0] = 0
     cells, ear = ear_hole(pts, cells)
-    ids = [
-        rim_ids[i] if i in rim_ids else M.add(pts[i], HEAD)[0] for i in range(len(keys))
-    ]
+    ids = [rim_ids[i] if i in rim_ids else M.add(pts[i], HEAD)[0] for i in range(len(keys))]
     for four in cells:
-        if all(
-            pts[i][2] > 1.612 or (pts[i][1] > 0.09 and pts[i][2] > 1.45) for i in four
-        ):  # hidden under band and hair
+        if all(pts[i][2] > 1.612 or (pts[i][1] > 0.09 and pts[i][2] > 1.45) for i in four):  # hidden under band and hair
             continue
         M.face([ids[i] for i in four], "skin")
     M.eye_loop = [ids[i] for i in loop]
@@ -967,13 +852,11 @@ def build_lips(M, hole):
     line, out, v = mouth_outline()
     upper = np.arange(len(v)) < len(v) // 2
     corner = 1 - v**5
-    wide = 0.0018 + np.where(upper, 0.0066, 0.0046) * corner
+    wide = 0.0018 + np.where(upper, 0.0044, 0.0044) * corner
     push = np.where(upper, 0.40, 1.0)  # the upper lip lies flatter
     shut = np.stack([0.0385 * v, 1.4200 + 0.0080 * v**2], 1)
     away = np.stack([v**8, np.where(upper, 1.0, -1.0) * (v < 1)], 1)
-    full = np.where(
-        upper, 0.0078 * (1 - 0.22 * np.exp(-((v / 0.16) ** 2))), 0.0098
-    ) * np.sqrt(np.clip(1.02 - v**2, 0, 1))
+    full = np.where(upper, 0.0078 * (1 - 0.22 * np.exp(-((v / 0.16) ** 2))), 0.0098) * np.sqrt(np.clip(1.02 - v**2, 0, 1))
     far = line + 0.0080 * out
     plump, soft = 0.35 + 0.65 * corner, np.sqrt(np.clip(1.05 - v**2, 0, 1))
 
@@ -991,21 +874,13 @@ def build_lips(M, hole):
         return line + out * (wide * part)[:, None], shut + away * (full * part)[:, None]
 
     a, b = lip(1.0)
-    rows = [
-        ring(far + (a - far) * t, far + (b - far) * t, 0, 0) for t in (0, 0.3, 0.65)
-    ]
+    rows = [ring(far + (a - far) * t, far + (b - far) * t, 0, 0) for t in (0, 0.3, 0.65)]
     rows.append(ring(a, b, 0.0008, 0.0004))
-    for part, la, lb in (
-        (0.80, 0.0034, 0.0032),
-        (0.45, 0.0058, 0.0056),
-        (0.12, 0.0044, 0.0040),
-    ):
+    for part, la, lb in ((0.80, 0.0034, 0.0032), (0.45, 0.0058, 0.0056), (0.12, 0.0044, 0.0040)):
         rows.append(ring(*lip(part), la, lb, (0.97, 0.84, 0.80)))
     rows.append(ring(line + out * 0.0010, shut, -0.0018, -0.0040, (0.7, 0.5, 0.47)))
     plump = soft = np.ones(len(v))
-    rows.append(
-        ring(line - out * 0.0012, shut, -0.0160, -0.0130, (0.16, 0.03, 0.03))
-    )  # back to the hollow
+    rows.append(ring(line - out * 0.0012, shut, -0.0160, -0.0130, (0.16, 0.03, 0.03)))  # back to the hollow
     s = len(M.f)
     for p, q in itertools.pairwise(rows):
         M.bridge(p, q, "skin", closed=False)
@@ -1028,12 +903,8 @@ def ear_outline():
     """Half a heart seen from the side: u backwards from the straight front edge, v up."""
     t = np.linspace(0, 1, 22, endpoint=False)
     key = [0, 0.09, 0.20, 0.33, 0.45, 0.57, 0.69, 0.79, 0.87, 0.93, 1.0]
-    u = curve(
-        key, [0.00, 0.14, 0.52, 0.90, 1.00, 0.88, 0.56, 0.18, 0.00, 0.00, 0.00], t
-    )
-    v = curve(
-        key, [0.42, 0.86, 1.02, 0.82, 0.34, -0.26, -0.78, -0.97, -0.62, -0.12, 0.42], t
-    )
+    u = curve(key, [0.00, 0.14, 0.52, 0.90, 1.00, 0.88, 0.56, 0.18, 0.00, 0.00, 0.00], t)
+    v = curve(key, [0.42, 0.86, 1.02, 0.82, 0.34, -0.26, -0.78, -0.97, -0.62, -0.12, 0.42], t)
     return u, v
 
 
@@ -1046,10 +917,7 @@ def side_point(y, z):
 def ear_root():
     """Line on the head from which the ear grows: just in front of the ear, and behind it where its back meets the head."""
     u, v = ear_outline()
-    return side_point(
-        EAR[1] + EAR_W * (0.50 * u - 0.15),
-        EAR[2] + EAR_H * v * (1.09 + 0.16 * smooth(-0.40, -0.95, v)),
-    )
+    return side_point(EAR[1] + EAR_W * (0.50 * u - 0.15), EAR[2] + EAR_H * v * (1.09 + 0.16 * smooth(-0.40, -0.95, v)))
 
 
 def ear_angle(p):
@@ -1059,15 +927,10 @@ def ear_angle(p):
 def ear_hole(pts, quads):
     """Cut the grid under the ear: the quads that stay, and the edge of the hole."""
     root = ear_root()
-    a, size = (
-        ear_angle(root),
-        np.hypot(root[:, 1] - EAR[1] - 0.10 * EAR_W, root[:, 2] - EAR[2]),
-    )
+    a, size = (ear_angle(root), np.hypot(root[:, 1] - EAR[1] - 0.10 * EAR_W, root[:, 2] - EAR[2]))
     order = np.argsort(a)
     far = np.interp(ear_angle(pts), a[order], size[order], period=2 * np.pi)
-    near = (
-        np.hypot(pts[:, 1] - EAR[1] - 0.10 * EAR_W, pts[:, 2] - EAR[2]) < far + 0.006
-    ) & (pts[:, 0] > 0.06)
+    near = (np.hypot(pts[:, 1] - EAR[1] - 0.10 * EAR_W, pts[:, 2] - EAR[2]) < far + 0.006) & (pts[:, 0] > 0.06)
     cut = [q for q in quads if any(near[i] for i in q)]
     edges = {e for q in cut for e in itertools.pairwise([*q, q[0]])}
     after = dict(e for e in edges if e[::-1] not in edges)
@@ -1087,36 +950,15 @@ def build_ear(M):
         u, v = 0.46 + (u0 - 0.46) * r, 0.12 + (v0 - 0.12) * r
         if r < 0.9:  # the small flap in front of the ear hole
             u = u + 0.20 * np.exp(-(((v + 0.10) / 0.30) ** 2)) * smooth(0.45, 0.10, u)
-        lift = (
-            u - 0.25 * (1 - np.exp(-u / 0.25))
-        ) / 0.755  # leaves the cheek without a crease
-        out = np.outer(EAR_W * lift, back * V(1, 0, 0)) + np.outer(
-            EAR_W * u, back * V(0, 1, 0)
-        )
-        return (
-            side_point(EAR[1], EAR[2] + EAR_H * v)
-            + out
-            + np.outer(d * smooth(0.0, 0.34, u), face)
-        )
+        lift = (u - 0.25 * (1 - np.exp(-u / 0.25))) / 0.755  # leaves the cheek without a crease
+        out = np.outer(EAR_W * lift, back * V(1, 0, 0)) + np.outer(EAR_W * u, back * V(0, 1, 0))
+        return side_point(EAR[1], EAR[2] + EAR_H * v) + out + np.outer(d * smooth(0.0, 0.34, u), face)
 
     root, rim = ear_root(), ring(0.0010, 1.0)
     behind = rim - np.outer(0.0060 * smooth(0.22, 0.55, u0), face)
-    behind -= (
-        0.05
-        * EAR_W
-        * (back * V(0, 1, 0) + np.outer(smooth(0.10, 0.45, u0), back * V(1, 0, 0)))
-    )
+    behind -= 0.05 * EAR_W * (back * V(0, 1, 0) + np.outer(smooth(0.10, 0.45, u0), back * V(1, 0, 0)))
     rings = [root, root + (behind - root) * 0.5, behind, rim]
-    rings += [
-        ring(d, r)
-        for d, r in (
-            (0.0055, 0.94),
-            (0.0050, 0.80),
-            (-0.0010, 0.66),
-            (-0.0070, 0.46),
-            (-0.0085, 0.18),
-        )
-    ]
+    rings += [ring(d, r) for d, r in ((0.0055, 0.94), (0.0050, 0.80), (-0.0010, 0.66), (-0.0070, 0.46), (-0.0085, 0.18))]
     s = len(M.f)
     ids = [M.add(p, HEAD) for p in rings]
     for p, q in itertools.pairwise(ids):
@@ -1145,13 +987,9 @@ def build_eye(M):
         rings = []
         for t in angles:
             t = math.radians(t)
-            ring = np.outer(np.cos(a) * math.sin(t) * sx, sx_ax) + np.outer(
-                np.sin(a) * math.sin(t), uu
-            )
+            ring = np.outer(np.cos(a) * math.sin(t) * sx, sx_ax) + np.outer(np.sin(a) * math.sin(t), uu)
             ring = ring + cd * math.cos(t)
-            rings.append(
-                EYE + r * ring / np.linalg.norm(ring, axis=1)[:, None]
-            )  # an oval stays on the ball
+            rings.append(EYE + r * ring / np.linalg.norm(ring, axis=1)[:, None])  # an oval stays on the ball
         ids = [M.add(q, HEAD) for q in rings]
         for p, q in itertools.pairwise(ids):
             M.bridge(p, q, mat)
@@ -1174,22 +1012,14 @@ def build_eye(M):
         ids = []
         for k, (b, rr) in enumerate(zip(betas, r)):
             if k in (3, 4):  # the lash thins out towards both corners
-                b = b - (b - 22) * 0.75 * smooth(
-                    math.radians(11), math.radians(44), np.abs(al)
-                )
-            b = (
-                np.radians(b)
-                - np.arcsin(EYE_BASE / (R * np.cos(al)))
-                + math.asin(EYE_BASE / R)
-            )  # shuts to a straight line
+                b = b - (b - 22) * 0.75 * smooth(math.radians(11), math.radians(44), np.abs(al))
+            b = np.radians(b) - np.arcsin(EYE_BASE / (R * np.cos(al))) + math.asin(EYE_BASE / R)  # shuts to a straight line
             p = np.outer(np.sin(al), x_ax) + (np.cos(al) * np.cos(b))[:, None] * fr
             p = p + (np.cos(al) * np.sin(b))[:, None] * up
             rim = np.clip((math.radians(46) - np.abs(al)) / 0.12, 0, 1)[:, None]
             p = p * (R + (rr - R) * rim - 0.006 * (1 - rim))
             if k in (2, 3):  # the lash never dips under the skin of the face
-                p = p * (
-                    1 + np.clip(0.0022 - head_sdf(EYE + p), 0, 0.006)[:, None] * rim / R
-                )
+                p = p * (1 + np.clip(0.0022 - head_sdf(EYE + p), 0, 0.006)[:, None] * rim / R)
             ids.append(M.add(EYE + p, {bone: 1.0}))
         for p, q, m in zip(ids, ids[1:], mats):
             M.bridge(p, q, m, closed=False)
@@ -1198,29 +1028,12 @@ def build_eye(M):
     first = len(M.v)
     lid(
         (31, 25, 20.5, 30.5, 36.5, 46, 61, 76, 94, 112, 130),
-        [
-            R + x
-            for x in (
-                0.0030,
-                0.0045,
-                0.0085,
-                0.0105,
-                0.0072,
-                0.0040,
-                0.0036,
-                0.0036,
-                0.0036,
-                0.0034,
-                0.0030,
-            )
-        ],
+        [R + x for x in (0.0030, 0.0045, 0.0085, 0.0105, 0.0072, 0.0040, 0.0036, 0.0036, 0.0036, 0.0034, 0.0030)],
         ["dark"] * 3 + ["skin"] * 7,
         "eyelid.L",
     )
     turn = rot(EYE_AXIS, math.radians(LID_CLOSE))
-    M.shapes.setdefault("blink", {}).update(
-        {i: EYE + turn @ (M.v[i] - EYE) for i in range(first, len(M.v))}
-    )
+    M.shapes.setdefault("blink", {}).update({i: EYE + turn @ (M.v[i] - EYE) for i in range(first, len(M.v))})
 
     # skin round the opening: an eyelid edge that flows into the face
     edge = eye_outline()
@@ -1230,22 +1043,11 @@ def build_eye(M):
     ids, start = [], len(M.f)
     radial = np.outer(c, x_ax) + np.outer(s, up)
     for lift in (0.0010, 0.0045):
-        ids.append(
-            M.add(
-                EYE
-                + (np.outer(np.cos(hole), fr) + radial * np.sin(hole)[:, None])
-                * (R + lift),
-                HEAD,
-            )
-        )
+        ids.append(M.add(EYE + (np.outer(np.cos(hole), fr) + radial * np.sin(hole)[:, None]) * (R + lift), HEAD))
     for wider, lift, k in ((0.0035, 0.0006, 0.45), (0.0085, 0.0004, 0.92)):
         o = EYE + radial * (R * np.sin(hole) + wider)[:, None]
         depth = (ray(head_sdf, o, np.tile(fr, (len(c), 1)), -0.1, 0.12) - o) @ fr
-        ids.append(
-            M.add(
-                o + np.outer(R * np.cos(hole) * (1 - k) + (depth + lift) * k, fr), HEAD
-            )
-        )
+        ids.append(M.add(o + np.outer(R * np.cos(hole) * (1 - k) + (depth + lift) * k, fr), HEAD))
     for p, q in itertools.pairwise(ids):
         M.bridge(p, q, "skin")
     sew(M, list(ids[-1]), M.eye_loop, lambda p: around_eye(p)[1])
@@ -1254,20 +1056,12 @@ def build_eye(M):
 
 def eye_outline():
     """Eye opening seen from the front: a half circle on a flat base; the outer lower corner is a wide sweep."""
-    pts = [
-        (EYE_W * math.cos(t), EYE_TOP * math.sin(t)) for t in np.linspace(0, np.pi, 13)
-    ]
+    pts = [(EYE_W * math.cos(t), EYE_TOP * math.sin(t)) for t in np.linspace(0, np.pi, 13)]
     r, (rx, rz) = 0.0075, (0.0190, 0.0200)
     pts.append((-EYE_W, 0.5 * (r - EYE_BASE)))
-    pts += [
-        (r - EYE_W - r * math.cos(t), r - EYE_BASE - r * math.sin(t))
-        for t in np.linspace(0, np.pi / 2, 4)
-    ]
+    pts += [(r - EYE_W - r * math.cos(t), r - EYE_BASE - r * math.sin(t)) for t in np.linspace(0, np.pi / 2, 4)]
     pts += [(x, -EYE_BASE) for x in (-0.0180, -0.0060, 0.0060)]
-    pts += [
-        (EYE_W - rx + rx * math.sin(t), rz - EYE_BASE - rz * math.cos(t))
-        for t in np.linspace(0, np.pi / 2, 7)
-    ]
+    pts += [(EYE_W - rx + rx * math.sin(t), rz - EYE_BASE - rz * math.cos(t)) for t in np.linspace(0, np.pi / 2, 7)]
     return np.array(pts)
 
 
@@ -1290,9 +1084,7 @@ def stitch(M, p, pa, q, qa):
     """Triangles between two rows of vertices whose angles pa and qa both grow."""
     i = j = 0
     while i < len(p) - 1 or j < len(q) - 1:
-        if j == len(q) - 1 or (
-            i < len(p) - 1 and pa[i + 1] + pa[i] < qa[j + 1] + qa[j]
-        ):
+        if j == len(q) - 1 or (i < len(p) - 1 and pa[i + 1] + pa[i] < qa[j + 1] + qa[j]):
             M.face((p[i], p[i + 1], q[j]), "skin")
             i += 1
         else:
@@ -1314,15 +1106,7 @@ def build_glints(M):
             y = np.cross(x, d)
             t, s = math.radians(size), len(M.f)
             eye = EYE * V(sg, 1, 1)
-            ring = M.add(
-                eye
-                + (EYE_R + 0.0014)
-                * (
-                    d * math.cos(t)
-                    + (np.outer(np.cos(a), x) + np.outer(np.sin(a), y)) * math.sin(t)
-                ),
-                HEAD,
-            )
+            ring = M.add(eye + (EYE_R + 0.0014) * (d * math.cos(t) + (np.outer(np.cos(a), x) + np.outer(np.sin(a), y)) * math.sin(t)), HEAD)
             M.cap(ring, "glint", d * 0.0002)
             M.orient(s, eye)
 
@@ -1336,11 +1120,7 @@ def ribbon_rings(pts, half, thick):
         n = unit(n - (n @ unit(t)) * unit(t))
         b = unit(np.cross(n, t))
         a = np.linspace(0, 2 * np.pi, 8, endpoint=False)
-        rings.append(
-            p
-            + np.outer(np.cos(a) * h, b)
-            + np.outer(np.sin(a) * thick * min(1, h / 0.003), n)
-        )
+        rings.append(p + np.outer(np.cos(a) * h, b) + np.outer(np.sin(a) * thick * min(1, h / 0.003), n))
     return rings
 
 
@@ -1371,13 +1151,7 @@ def build_mouth(M):
         px, pz, depth = np.broadcast_arrays(px, pz, depth)
         ids = M.add(face_point(px, pz) + np.outer(depth, V(0, 1, 0)), HEAD)
         fold = 0.755 * px
-        key.update(
-            zip(
-                ids,
-                face_point(fold, 1.4195 + 0.0080 * (fold / 0.0385) ** 2)
-                + V(0, 0.012, 0),
-            )
-        )
+        key.update(zip(ids, face_point(fold, 1.4195 + 0.0080 * (fold / 0.0385) ** 2) + V(0, 0.012, 0)))
         return ids
 
     def sheet(rows, mat, tint=None):
@@ -1393,20 +1167,14 @@ def build_mouth(M):
     # dark hollow
     wall = 1 - np.abs(u) ** 6
     sheet(
-        [
-            put(x, top - gap * v, 0.0120 + d * wall)
-            for v, d in ((0, 0), (0.12, 0.022), (0.5, 0.032), (0.88, 0.026), (1, 0))
-        ],
+        [put(x, top - gap * v, 0.0120 + d * wall) for v, d in ((0, 0), (0.12, 0.022), (0.5, 0.032), (0.88, 0.026), (1, 0))],
         "mouth",
         (0.5, 0.35, 0.3, 0.35, 0.5),
     )
 
     def teeth(cuts, height, edge, depth, bend):
         """A row of rounded teeth; edge(x) is the gum line, height < 0 stands up from below."""
-        half = [
-            (a, a + 0.13 * (b - a), b - 0.13 * (b - a))
-            for a, b in itertools.pairwise(cuts)
-        ]
+        half = [(a, a + 0.13 * (b - a), b - 0.13 * (b - a)) for a, b in itertools.pairwise(cuts)]
         right = np.array([*itertools.chain(*half), cuts[-1]])
         tx = np.concatenate([-right[:0:-1], right])
         gum = np.arange(len(tx)) % 3 == 0  # the seam between two teeth
@@ -1422,20 +1190,8 @@ def build_mouth(M):
         ]
         sheet(rows, "white", (shade * 0.85, shade, shade, shade * 0.5))
 
-    teeth(
-        np.array([0, 0.0140, 0.0255, 0.0350, 0.0420]),
-        0.0122,
-        lambda q: mouth_lines(q)[0],
-        0.0036,
-        0.0060,
-    )
-    teeth(
-        np.array([0, 0.0070, 0.0140, 0.0205]),
-        -0.0058,
-        lambda q: mouth_lines(q)[1],
-        0.0040,
-        0.0030,
-    )
+    teeth(np.array([0, 0.0140, 0.0255, 0.0350, 0.0420]), 0.0122, lambda q: mouth_lines(q)[0], 0.0036, 0.0060)
+    teeth(np.array([0, 0.0070, 0.0140, 0.0205]), -0.0058, lambda q: mouth_lines(q)[1], 0.0040, 0.0030)
 
     # tongue: a soft mound with a shallow groove, resting behind the lower teeth
     w = np.linspace(-1, 1, 13)
@@ -1459,9 +1215,7 @@ def band_z(az):
 
 def head_at(az, z, lift):
     d = np.stack([np.sin(az), -np.cos(az), np.zeros_like(az)], axis=1)
-    o = np.stack(
-        [np.zeros_like(az), np.zeros_like(az), np.broadcast_to(z, az.shape)], axis=1
-    )
+    o = np.stack([np.zeros_like(az), np.zeros_like(az), np.broadcast_to(z, az.shape)], axis=1)
     p = ray(head_sdf, o, d, 0.0, 0.3)
     return p + d * np.broadcast_to(lift, az.shape)[:, None]
 
@@ -1486,23 +1240,15 @@ def lock(M, az, z, d, length, width, sag=0.35, puff=0.8, sink=0.016):
         tan = unit(2 * (1 - t) * (p1 - root) + 2 * t * (p2 - p1))
         flat = unit(np.cross(tan, out))
         nor = np.cross(flat, tan)
-        rings.append(
-            c + np.outer(rx * width * k, flat) + np.outer(ry * width * 0.52 * k, nor)
-        )
+        rings.append(c + np.outer(rx * width * k, flat) + np.outer(ry * width * 0.52 * k, nor))
     first = len(M.v)
     ids = M.loft(rings, [HEAD] * len(rings), "hair")
     for ring, t in zip(ids, ts):  # dark roots, lighter tips and strands
         for n, i in enumerate(ring):
             M.tint[i] = ((0.60 + 0.62 * t) * (1.22 if n % 2 == 0 else 0.80),) * 3
             M.uv[i] = (az * 0.77 + n / STRANDS, z * 3 + t * length / 0.16)
-    M.tint[first + 5 * STRANDS], M.tint[first + 5 * STRANDS + 1] = (
-        (0.6,) * 3,
-        (1.2,) * 3,
-    )
-    for c, ring, t in (
-        (first + 5 * STRANDS, ids[0], -0.05),
-        (first + 5 * STRANDS + 1, ids[-1], 1.03),
-    ):
+    M.tint[first + 5 * STRANDS], M.tint[first + 5 * STRANDS + 1] = ((0.6,) * 3, (1.2,) * 3)
+    for c, ring, t in ((first + 5 * STRANDS, ids[0], -0.05), (first + 5 * STRANDS + 1, ids[-1], 1.03)):
         M.uv[c] = (az * 0.77 + 0.5, z * 3 + t * length / 0.16)
 
 
@@ -1513,14 +1259,7 @@ def build_hair(M):
     az = np.linspace(0, 2 * np.pi, 24, endpoint=False)
     # wide headband
     rows = []
-    for dz, lift in (
-        (-1, 0.002),
-        (-1, 0.0125),
-        (-0.45, 0.0170),
-        (0.45, 0.0170),
-        (1, 0.0125),
-        (1, 0.002),
-    ):
+    for dz, lift in ((-1, 0.002), (-1, 0.0125), (-0.45, 0.0170), (0.45, 0.0170), (1, 0.0125), (1, 0.002)):
         rows.append(M.add(head_at(az, band_z(az) + dz * BAND_H, lift), HEAD))
     s = len(M.f)
     for a, b in itertools.pairwise(rows):
@@ -1536,16 +1275,8 @@ def build_hair(M):
         a,
     )
     rows = []
-    for k, lift in (
-        (0, 0.009),
-        (0.3, 0.0125),
-        (0.7, 0.0125),
-        (0.93, 0.009),
-        (1.0, -0.004),
-    ):
-        rows.append(
-            M.add(head_at(side, band_z(side) + (line - band_z(side)) * k, lift), HEAD)
-        )
+    for k, lift in ((0, 0.009), (0.3, 0.0125), (0.7, 0.0125), (0.93, 0.009), (1.0, -0.004)):
+        rows.append(M.add(head_at(side, band_z(side) + (line - band_z(side)) * k, lift), HEAD))
     for row, k in zip(rows, (0, 0.3, 0.7, 0.93, 1.0)):
         for i, z in zip(row, side):
             M.tint[i] = (0.80,) * 3
@@ -1608,27 +1339,16 @@ def build_hair(M):
     knot = head_at(np.array([math.pi]), band_z(math.pi), 0.022)[0]
     q = np.linspace(0, 2 * np.pi, 8, endpoint=False)
     rings = [
-        knot
-        + V(x, 0, 0)
-        + np.outer(np.cos(q) * r * 0.8, V(0, 1, 0))
-        + np.outer(np.sin(q) * r, V(0, 0, 1))
+        knot + V(x, 0, 0) + np.outer(np.cos(q) * r * 0.8, V(0, 1, 0)) + np.outer(np.sin(q) * r, V(0, 0, 1))
         for x, r in ((-0.020, 0.012), (-0.010, 0.022), (0.010, 0.022), (0.020, 0.012))
     ]
     M.loft(rings, [HEAD] * 4, "trim")
     for sg, ln in ((-1, 0.120), (1, 0.100)):
         rings, ws = [], []
         for t in np.linspace(0, 1, 6):
-            c = knot + V(
-                sg * (0.008 + 0.040 * t),
-                0.008 + 0.034 * math.sin(t * 1.9),
-                -0.004 - ln * t,
-            )
+            c = knot + V(sg * (0.008 + 0.040 * t), 0.008 + 0.034 * math.sin(t * 1.9), -0.004 - ln * t)
             w = 0.013 + 0.012 * t
-            rings.append(
-                c
-                + np.outer(np.cos(q) * w, V(1, 0.25 * sg, 0.15 * sg))
-                + np.outer(np.sin(q) * 0.0042, V(0, 1, 0.3))
-            )
+            rings.append(c + np.outer(np.cos(q) * w, V(1, 0.25 * sg, 0.15 * sg)) + np.outer(np.sin(q) * 0.0042, V(0, 1, 0.3)))
             g = float(smooth(0, 0.5, t))
             ws.append({"head": 1 - g, "band_tail": g})
         M.loft(rings, ws, "trim")
@@ -1641,19 +1361,7 @@ def build_shoe(M):
         return {"foot.L": 1 - a, "toe.L": a}
 
     # y (heel -> toe), half width, centre x, height of upper
-    ys = [
-        0.082,
-        0.072,
-        0.045,
-        0.010,
-        -0.030,
-        -0.070,
-        -0.105,
-        -0.140,
-        -0.170,
-        -0.192,
-        -0.200,
-    ]
+    ys = [0.082, 0.072, 0.045, 0.010, -0.030, -0.070, -0.105, -0.140, -0.170, -0.192, -0.200]
     hw = [0.018, 0.034, 0.044, 0.045, 0.045, 0.050, 0.054, 0.053, 0.044, 0.028, 0.014]
     cx = [0.100, 0.100, 0.100, 0.101, 0.103, 0.104, 0.104, 0.102, 0.099, 0.097, 0.096]
     ht = [0.075, 0.098, 0.106, 0.103, 0.098, 0.080, 0.066, 0.057, 0.048, 0.038, 0.028]
@@ -1699,10 +1407,7 @@ def build_shoe(M):
         (0.038, 0.90, "white"),
     ):
         lift = 0.012 * smooth(-0.14, -0.21, yy)
-        pts = np.stack(
-            [mid + side * k, -0.0595 + (yy + 0.0595) * (0.96 + 0.045 * k), z + lift],
-            axis=1,
-        )
+        pts = np.stack([mid + side * k, -0.0595 + (yy + 0.0595) * (0.96 + 0.045 * k), z + lift], axis=1)
         cur = M.add(pts, [fw(y) for y in yy])
         if prev:
             M.bridge(prev, cur, m)
@@ -1720,40 +1425,20 @@ def build_shoe(M):
     for b in big:
         d = V(math.cos(b), math.sin(b), 0)
         c = V(0.1, 0.014, 0.096 + 0.012 * math.sin(b)) + d * V(0.0385, 0.048, 0)
-        ids.append(
-            M.add(
-                c
-                + np.outer(np.cos(six) * 0.0125, d)
-                + np.outer(np.sin(six) * 0.0175, V(0, 0, 1)),
-                fw(0),
-            )
-        )
+        ids.append(M.add(c + np.outer(np.cos(six) * 0.0125, d) + np.outer(np.sin(six) * 0.0175, V(0, 0, 1)), fw(0)))
     for i in range(12):
         M.bridge(ids[i], ids[(i + 1) % 12], "shirt")
     rings = []
-    for y, z, w in (
-        (-0.030, 0.128, 0.018),
-        (-0.036, 0.122, 0.024),
-        (-0.050, 0.104, 0.024),
-        (-0.072, 0.082, 0.022),
-    ):
+    for y, z, w in ((-0.030, 0.128, 0.018), (-0.036, 0.122, 0.024), (-0.050, 0.104, 0.024), (-0.072, 0.082, 0.022)):
         n = unit(V(0, -0.7, 0.72))
-        rings.append(
-            V(0.102, y, z)
-            + np.outer(np.cos(small) * w, V(1, 0, 0))
-            + np.outer(np.sin(small) * 0.007, n)
-        )
+        rings.append(V(0.102, y, z) + np.outer(np.cos(small) * w, V(1, 0, 0)) + np.outer(np.sin(small) * 0.007, n))
     M.loft(rings, [fw(0)] * 4, "trim")
     for y in (-0.050, -0.068, -0.086, -0.104):
         h = float(np.interp(-y, -np.array(ys), ht))
         rings = []
         for u in np.linspace(-1, 1, 5):
             c = V(0.103 + 0.030 * u, y + 0.006 * u, h + 0.0045 - 0.012 * u * u)
-            rings.append(
-                c
-                + np.outer(np.cos(small[::2]) * 0.0056, V(0, 1, 0))
-                + np.outer(np.sin(small[::2]) * 0.0045, V(0, 0, 1))
-            )
+            rings.append(c + np.outer(np.cos(small[::2]) * 0.0056, V(0, 1, 0)) + np.outer(np.sin(small[::2]) * 0.0045, V(0, 0, 1)))
         M.loft(rings, [fw(y)] * 5, "white")
 
 
@@ -1771,33 +1456,20 @@ def build_racket():
     def tube(path, r, mat, seg=6, flat=1.0, closed=False):
         path = np.asarray(path, float)
         n = len(path)
-        tan = (
-            np.roll(path, -1, 0) - np.roll(path, 1, 0)
-            if closed
-            else np.gradient(path, axis=0)
-        )
+        tan = np.roll(path, -1, 0) - np.roll(path, 1, 0) if closed else np.gradient(path, axis=0)
         q = np.linspace(0, 2 * np.pi, seg, endpoint=False) + np.pi / seg
         rr = np.broadcast_to(r, (n,))
         rings = []
         for p, t, k in zip(path, tan, rr):
             s = unit(np.cross(unit(t), V(0, 0, 1)))
-            rings.append(
-                p
-                + np.outer(np.cos(q) * k, s)
-                + np.outer(np.sin(q) * k * flat, V(0, 0, 1))
-            )
+            rings.append(p + np.outer(np.cos(q) * k, s) + np.outer(np.sin(q) * k * flat, V(0, 0, 1)))
         ids = M.loft(rings, [w] * n, mat, caps=not closed)
         if closed:
             M.bridge(ids[-1], ids[0], mat if isinstance(mat, str) else mat[0])
 
     h = HANDLE_R
     ys = [0, 0.004, 0.014, 0.018, 0.16, 0.172, 0.176]
-    tube(
-        [(0, y, 0) for y in ys],
-        [h * 1.1, h * 1.25, h * 1.22, h, h, h * 0.95, h * 0.75],
-        "grip",
-        8,
-    )
+    tube([(0, y, 0) for y in ys], [h * 1.1, h * 1.25, h * 1.22, h, h, h * 0.95, h * 0.75], "grip", 8)
     tube([(0, 0.168, 0), (0, 0.18, 0)], [h * 1.12, h * 1.08], "trim", 8)
     cy, a, b = 0.445, 0.128, 0.158
     e = np.linspace(0, 2 * np.pi, 32, endpoint=False) - np.pi / 2
@@ -1814,12 +1486,7 @@ def build_racket():
         tube([(x, cy - dy, 0), (x, cy + dy, 0)], thin, "string", 4)
     for y in np.linspace(-b * 0.88, b * 0.88, 13):
         dx = a * math.sqrt(1 - (y / b) ** 2)
-        tube(
-            [(-dx, cy + y, 0), (-0.0, cy + y, 0.0006), (dx, cy + y, 0)],
-            thin,
-            "string",
-            4,
-        )
+        tube([(-dx, cy + y, 0), (-0.0, cy + y, 0.0006), (dx, cy + y, 0)], thin, "string", 4)
     return M
 
 
@@ -1848,9 +1515,7 @@ def build_seams(M):
     for face, m in zip(M.f, M.m):
         if m == MAT_ID["shirt"]:
             p = [M.v[i] for i in face]
-            skin.append(
-                (p[0] * (1 - a) + p[1] * a) * (1 - b) + (p[3] * (1 - a) + p[2] * a) * b
-            )
+            skin.append((p[0] * (1 - a) + p[1] * a) * (1 - b) + (p[3] * (1 - a) + p[2] * a) * b)
     skin = np.vstack(skin)
     t = np.linspace(0, 1, 12)
     q = np.linspace(0, 2 * np.pi, 6, endpoint=False)
@@ -1860,44 +1525,28 @@ def build_seams(M):
         z = curve([0, 0.5, 1], [1.280, 1.205, 1.085], t)
         line = np.stack([x, y, z], axis=1)
         for _ in range(3):  # onto the cloth itself, then even out the steps
-            line = np.array(
-                [skin[np.argmin(np.sum((skin - p) ** 2, axis=1))] for p in line]
-            )
+            line = np.array([skin[np.argmin(np.sum((skin - p) ** 2, axis=1))] for p in line])
             line[1:-1] = line[1:-1] * 0.5 + (line[:-2] + line[2:]) * 0.25
         tan = np.gradient(line, axis=0)
         rings, ws = [], []
         for p, d in zip(line, tan):
             n = unit(p - project(lambda s: shirt_sdf(s) + 0.01, p[None], 4)[0])
             b = unit(np.cross(n, d))
-            rings.append(
-                p + np.outer(np.cos(q) * 0.0042, b) + np.outer(np.sin(q) * 0.0042, n)
-            )
+            rings.append(p + np.outer(np.cos(q) * 0.0042, b) + np.outer(np.sin(q) * 0.0042, n))
             ws.append(near_weights(M, p, cloth))
         M.loft(rings, ws, "seam")
 
 
 def blush(M):
     """Warm pink on cheeks, nose, ears and knuckles (vertex colour)."""
-    spots = [
-        (V(0.090, -0.104, 1.452), 0.034, 0.7),
-        (V(0, -0.192, 1.473), 0.020, 0.8),
-        (V(0.160, 0.020, 1.464), 0.030, 0.12),
-    ]
+    spots = [(V(0.090, -0.104, 1.452), 0.034, 0.7), (V(0, -0.192, 1.473), 0.020, 0.8), (V(0.160, 0.020, 1.464), 0.030, 0.12)]
     for f in FINGERS:
         j = finger_joints(f)
-        spots += [
-            (j[0] + ARM_UP * 0.012, 0.012, 0.55),
-            (j[1], 0.009, 0.6),
-            (j[3], 0.010, 0.5),
-        ]
+        spots += [(j[0] + ARM_UP * 0.012, 0.012, 0.55), (j[1], 0.009, 0.6), (j[3], 0.010, 0.5)]
     for i in {i for f, m in zip(M.f, M.m) if m == MAT_ID["skin"] for i in f}:
-        k = max(
-            a * math.exp(-(((M.v[i] - c) @ (M.v[i] - c)) / r**2)) for c, r, a in spots
-        )
+        k = max(a * math.exp(-(((M.v[i] - c) @ (M.v[i] - c)) / r**2)) for c, r, a in spots)
         if k > 0.02:
-            M.tint[i] = tuple(
-                np.array(M.tint.get(i, (1, 1, 1))) * (1 - k * V(0.0, 0.34, 0.26))
-            )
+            M.tint[i] = tuple(np.array(M.tint.get(i, (1, 1, 1))) * (1 - k * V(0.0, 0.34, 0.26)))
 
 
 def big(p):
@@ -1916,9 +1565,7 @@ def drop_loose(M):
     M.f = [tuple(new[i] for i in f) for f in M.f]
     M.tint = {new[i]: c for i, c in M.tint.items() if i in new}
     M.uv = {new[i]: c for i, c in M.uv.items() if i in new}
-    M.shapes = {
-        k: {new[i]: p for i, p in s.items() if i in new} for k, s in M.shapes.items()
-    }
+    M.shapes = {k: {new[i]: p for i, p in s.items() if i in new} for k, s in M.shapes.items()}
 
 
 def build_athlete():
@@ -1931,11 +1578,7 @@ def build_athlete():
     build_face(M)
     build_shoe(M)
     blush(M)
-    shoe = [
-        i
-        for i, w in enumerate(M.w)
-        if ("foot.L" in w or "toe.L" in w) and "shin.L" not in w
-    ]
+    shoe = [i for i, w in enumerate(M.w) if ("foot.L" in w or "toe.L" in w) and "shin.L" not in w]
     for i in shoe:
         c = V(0.1, 0.012, 0)
         M.v[i] = c + (M.v[i] - c) * SHOE
@@ -1945,13 +1588,7 @@ def build_athlete():
     build_hair(M)
     drop_loose(M)
     for i, w in enumerate(M.w):
-        if (
-            w.get("head", 0)
-            + w.get("band_tail", 0)
-            + w.get("eyelid.L", 0)
-            + w.get("eyelid.R", 0)
-            > 0.999
-        ):
+        if w.get("head", 0) + w.get("band_tail", 0) + w.get("eyelid.L", 0) + w.get("eyelid.R", 0) > 0.999:
             M.v[i] = big(M.v[i])
             for key in M.shapes.values():
                 if i in key:
@@ -2056,11 +1693,7 @@ def grip_pose():
     best, best_cost = None, 1e9
     for _ in range(9000):
         x = rng.uniform((-60, -60, -40, -10, -5), (80, 60, 60, 60, 60))
-        base = (
-            rot(ARM, math.radians(x[0]))
-            @ rot(PALM, math.radians(x[1]))
-            @ rot(THUMB_DIR, math.radians(x[2]))
-        )
+        base = rot(ARM, math.radians(x[0])) @ rot(PALM, math.radians(x[1])) @ rot(THUMB_DIR, math.radians(x[2]))
         m1 = base
         m2 = base @ rot(bend, math.radians(x[3]))
         m3 = m2 @ rot(bend, math.radians(x[4]))
@@ -2070,9 +1703,7 @@ def grip_pose():
             g = handle_gap(c[k], c[k + 1], r)
             cost += 400 * max(0, -g - 0.001) + (30 * max(0, g - 0.002) if k else 0)
         tip = c[3] - GRIP_C
-        cost += 14 * abs(tip @ PALM - (HANDLE_R + 0.008)) + 14 * abs(
-            tip @ GRIP_DIR - 0.045
-        )
+        cost += 14 * abs(tip @ PALM - (HANDLE_R + 0.008)) + 14 * abs(tip @ GRIP_DIR - 0.045)
         cost += 14 * abs(tip @ side - 0.012) + 0.0015 * np.abs(x).sum()
         if cost < best_cost:
             best, best_cost = (m1, m2, m3), cost

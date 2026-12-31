@@ -41,16 +41,10 @@ def skin():
     blotch, pore = noise(rng, 5, 5), noise(rng, 60, 60)
     y, x = np.mgrid[0:SIZE, 0:SIZE]
     spots = np.zeros((SIZE, SIZE))
-    for cx, cy, r, a in zip(
-        *rng.uniform(0, SIZE, (2, 26)),
-        rng.uniform(1.6, 3.2, 26),
-        rng.uniform(0.3, 1, 26),
-    ):
+    for cx, cy, r, a in zip(*rng.uniform(0, SIZE, (2, 26)), rng.uniform(1.6, 3.2, 26), rng.uniform(0.3, 1, 26)):
         dx, dy = (np.abs((d + SIZE / 2) % SIZE - SIZE / 2) for d in (x - cx, y - cy))
         spots += a * np.exp(-(dx**2 + dy**2) / r**2)
-    return np.clip(
-        0.955 + 0.014 * blotch + 0.006 * pore - 0.06 * spots, 0, 1
-    ), 0.5 + 0.10 * pore + 0.05 * blotch
+    return np.clip(0.955 + 0.014 * blotch + 0.006 * pore - 0.06 * spots, 0, 1), 0.5 + 0.10 * pore + 0.05 * blotch
 
 
 def normal(height, strength):
@@ -62,26 +56,12 @@ def normal(height, strength):
 
 
 # picture -> (function, bump strength, tint of the dark parts)
-PICTURES = {
-    "hair": (hair, 1.7, (1.0, 1.0, 1.0)),
-    "cloth": (cloth, 1.1, (1.0, 1.0, 1.0)),
-    "skin": (skin, 0.22, (0.55, 1.15, 1.3)),
-}
-USED_BY = {
-    "hair": "hair",
-    "skin": "skin",
-    "shirt": "cloth",
-    "shorts": "cloth",
-    "trim": "cloth",
-    "seam": "cloth",
-    "sock": "cloth",
-}
+PICTURES = {"hair": (hair, 1.7, (1.0, 1.0, 1.0)), "cloth": (cloth, 1.1, (1.0, 1.0, 1.0)), "skin": (skin, 0.22, (0.55, 1.15, 1.3))}
+USED_BY = {"hair": "hair", "skin": "skin", "shirt": "cloth", "shorts": "cloth", "trim": "cloth", "seam": "cloth", "sock": "cloth"}
 
 
 def pictures(name):
     """Colour (n x n x 3) and normal map (n x n x 3) for one kind of surface."""
     fn, strength, dark = PICTURES[name]
     colour, height = fn()
-    return np.clip(1 - (1 - colour)[:, :, None] * np.array(dark), 0, 1), normal(
-        height, strength
-    )
+    return np.clip(1 - (1 - colour)[:, :, None] * np.array(dark), 0, 1), normal(height, strength)

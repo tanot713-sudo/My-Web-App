@@ -102,7 +102,7 @@ export class Toon {
       const h = v2.copy(j.th.position).applyQuaternion(Q.pel).add(P.pel); q1.copy(Q.pel).multiply(j.th.quaternion); q2.copy(q1).multiply(j.kn.quaternion); q3.copy(q2).multiply(j.ft.quaternion);
       q4.copy(Q.pel).slerp(q1, .5); this.put('thigh_mid' + k, q4, h); this.put('thigh' + k, q1, h); const n = v3.copy(j.kn.position).applyQuaternion(q1).add(h); q4.copy(q1).slerp(q2, .5); this.put('knee' + k, q4, n); this.put('shin' + k, q2, n); h.copy(j.ft.position).applyQuaternion(q2).add(n); this.put('foot' + k, q3, h); this.put('toe' + k, q3, h, r['foot' + k]);
     });
-    const open = Math.max(ss(45, 100, Math.max(Math.abs(a[7]), Math.abs(a[11]), a[12])), 0) * (1 - ss(12, 26, a[5])); this.m.forEach((m) => { if (m.morphTargetDictionary) m.morphTargetInfluences[0] = 1 - open; });
+    const open = Math.max(ss(30, 70, Math.max(Math.abs(a[7]), Math.abs(a[11]), a[12])), 0) * (1 - ss(12, 26, a[5])); this.m.forEach((m) => { if (m.morphTargetDictionary) m.morphTargetInfluences[0] = 1 - open; });
   }
 }
 /** พื้นรองเท้าเทียบข้อเท้า [ใต้, หน้า, หลัง] (ม.) */
