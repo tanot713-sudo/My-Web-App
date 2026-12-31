@@ -13,6 +13,8 @@ async function play(page) {
   await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
   return errors;
 }
+/** เทสต์ที่ตรวจเนื้อเรื่อง ทอง ธง และปุ่ม ข้ามเฉพาะการระบายพิกเซล: CI ไม่มี GPU เครื่องที่ช้ากว่าปกติใช้เวลาวาดเกือบสองเท่าจนชนเพดานเวลา · เกมยังเดินทุกเฟรม และภาพจริงตรวจในเทสต์อื่น @param {import('@playwright/test').Page} page */
+const noDraw = (page) => page.addInitScript(() => { for (const C of [WebGLRenderingContext, WebGL2RenderingContext]) for (const k of ['drawElements', 'drawArrays']) /** @type {any} */ (C.prototype)[k] = () => {}; });
 /** ตัวขับเวลา: เดินเฟรมเอง @param {import('@playwright/test').Page} page */
 async function drive(page) {
   await page.waitForFunction(() => !/** @type {any} */ (window).__rpgDebug.scene().load.isLoading());
@@ -120,7 +122,7 @@ test.describe('จอ iPhone แนวนอน', () => {
     [1, 'ending_use', { crystals: true, stones: false, glow: false, dark: true }, 'แก่นมืดแล้ว'],
   ])) test('เล่น M01–M06 รวดเดียว: ' + flag + ' แก่นผลึกเปลี่ยนตามทางที่เลือก', async ({ page }) => {
     test.setTimeout(150000);
-    const errors = await play(page); await calm(page);
+    await noDraw(page); const errors = await play(page); await calm(page);
     const panel = page.locator('#t-panel'), answers = panel.locator('.t-body button');
     const core = () => ev(page, () => {
       const a = /** @type {any} */ (window).__rpgDebug.core.art(), vis = (/** @type {any[]} */ l) => l.every((o) => o.visible);
