@@ -42,7 +42,6 @@
     return n;
   }
 
-  const plain = (label) => label.replace(/^[^\p{L}]+/u, ""); // ตัดไอคอนหน้าข้อความ
 
   // api: attack(repeat) holdMs skill(i) skillTip(i) potion(kind) roll() talk() view() menu() → [{icon,label,run,badge}]
   //      portrait(isPortrait) openMenu() · t = ฟังก์ชันแปลข้อความ

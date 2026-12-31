@@ -42,7 +42,7 @@
   .rk-ic{display:block;flex:none;object-fit:contain;filter:drop-shadow(0 2px 2px #000a)}
   /* อีโมจิในข้อความ → ไอคอนของเกม (ตัวหนังสือเดิมยังอยู่ใน DOM) */
   .rk-e{position:relative;display:inline-block;width:1.35em;height:1.35em;margin:0 .15em;vertical-align:-.32em;background:center/contain no-repeat}
-  .rk-e>span,.rk-x{font-size:0}.rk-e>span{position:absolute}.rk-e>svg{width:100%;height:100%;padding:12%}
+  .rk-nb{white-space:nowrap}.rk-e>span,.rk-x{font-size:0}.rk-e>span{position:absolute}.rk-e>svg{width:100%;height:100%;padding:12%}
   /* ช่องไอเทม */
   .rk-slot{position:relative;display:grid;place-items:center;border:0;border-radius:3px;background:radial-gradient(circle at 50% 40%,var(--rc,#2a1a10),#0e0805 85%),#0e0805;box-shadow:0 0 0 1.5px var(--rb,#5f4022),0 0 0 2.5px #120a05,inset 0 0 6px #000b}
   .rk-well{background:linear-gradient(#1f130c,#120b07);box-shadow:0 0 0 1px var(--rk-line),inset 0 0 12px #000c;border-radius:3px}
@@ -116,7 +116,8 @@
       at = m.index + m[0].length;
       const key = m[0].replace(/\uFE0F/g, ""), pic = (map && map[key]) || EMOJI[key], s = document.createElement("span"); s.className = pic ? "rk-e" : "rk-x"; s.setAttribute("aria-hidden", "true");
       if (pic && pic[0] === "@") { s.innerHTML = glyph(pic.slice(1)); s.appendChild(document.createElement("span")).textContent = m[0]; } else if (pic) { s.style.backgroundImage = url(pic); s.appendChild(document.createElement("span")).textContent = m[0]; } else s.textContent = m[0];
-      f.append(s);
+      const num = /^\s?[\d,.]+/.exec(text.slice(at)); // เลขที่ตามไอคอน (ราคา) ไม่ตกคนละบรรทัด
+      if (num) { at += num[0].length; const w = document.createElement("span"); w.className = "rk-nb"; w.append(s, num[0]); f.append(w); } else f.append(s);
     }
     f.append(text.slice(at)); return f;
   }

@@ -3559,7 +3559,6 @@
   const above = (a, b) => a._depth > b._depth || (a._depth === b._depth && a.__seq > b.__seq);
   // ---- ปุ่มสัมผัส (rpg-touch.js) ----
   let touchUi = null, nearLabel = null, lastTouchUi = 0;
-  const clickDom = (q) => { const b = document.querySelector(q); if (b) b.click(); };
   function initTouch() {
     if (!(window.RpgTouch && window.RpgTouch.on)) return;
     touchUi = window.RpgTouch.create({
