@@ -27,7 +27,7 @@ const hero = (/** @type {import('@playwright/test').Page} */ page) => page.evalu
 const stored = (/** @type {import('@playwright/test').Page} */ page) => page.evaluate(() => JSON.parse(/** @type {string} */ (localStorage.getItem('tanot:rpg:save'))));
 
 test('เซฟที่ผนึกแล้วได้ Core Sealer ทันที ของขวัญครั้งเดียว · โหลดซ้ำไม่เพิ่ม · สวมแล้วขึ้นเหนือหัวและหน้าไตเติล', async ({ page }) => {
-  test.setTimeout(150000);
+  test.setTimeout(360000); // โหลดเกมสามรอบ เครื่อง CI ที่ช้าใช้เกิน 150 วินาที
   const errors = await open(page, SEALED);
   await expect(page.locator('.rt-worn')).toHaveCount(0);
   await play(page);

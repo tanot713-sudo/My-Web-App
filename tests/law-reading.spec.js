@@ -2,6 +2,7 @@
 // ห้องเรียนกฎหมาย — หน้าอ่านแบบหนังสือ + รายการวิชาในหน้าแรก (ROADMAP แถว 47)
 // ข้อความและตัวบททั้งหมดในไฟล์นี้แต่งขึ้นเอง ไม่ใช่เนื้อหาจริง
 const { test, expect } = require('@playwright/test');
+const { tool } = require('./law-ui.js');
 const path = require('path');
 
 const L = require(path.join(__dirname, '..', 'law-calc.js'));
@@ -48,7 +49,7 @@ async function open(page, { hash = '', seed = {}, raw = {} } = {}) {
 async function read(page, opt) {
   const errors = await open(page, opt);
   await page.locator('.cl-subj[data-sid="tanai"] .title a').click();
-  await page.locator('.lt-resume button').click();
+  await page.locator('#clLessonBody .lt-go').click();
   await expect(page.locator('#lsText .law-q')).toHaveCount(4);
   return errors;
 }
@@ -85,8 +86,13 @@ test('บทเรียน: ข้อความครบทุกตัวแ
 test('แท็บตัวบท: ข้อความทุกมาตราครบ · เลขมาตราเป็นหัวข้อ', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, { hash: '#course-tanai/statutes' });
-  await expect(page.locator('#stList .st-sec')).toHaveCount(3);
-  expect(await page.locator('#stList .st-t').evaluateAll((a) => a.map((e) => e.textContent))).toEqual(PACK.s.map((s) => s.t));
+  const texts = () => page.locator('#stList .st-t').evaluateAll((a) => a.map((e) => e.textContent));
+  await page.locator('#stList [data-top="0"]').click();
+  await expect(page.locator('#stList .st-sec')).toHaveCount(2);
+  const t0 = await texts();
+  await page.click('.st-next');
+  await expect(page.locator('#stList .st-sec')).toHaveCount(1);
+  expect([...t0, ...await texts()]).toEqual(PACK.s.map((s) => s.t));
   expect(await page.locator('#stList .st-no').first().evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Noto Serif Thai');
 });
 
@@ -172,13 +178,13 @@ test('มือถือ: ค้นอยู่ในสารบัญ · แ�
   await page.evaluate(() => { const s = document.getElementById('lrScroll'); s.scrollTop = 300; });
   await expect(page.locator('#lsCrumb')).toBeHidden();
   await expect(page.locator('#lrName')).toBeVisible();
-  await page.click('#lrToc');
+  await tool(page, 'lrToc');
   await page.fill('#lrQ', 'จอเล็ก');
   await expect(page.locator('#lsTree .ls-tp').first()).toBeVisible();
   await page.keyboard.press('Escape');
   for (const [w, px] of [[768, '16px'], [600, '14px']]) {
     await page.setViewportSize({ width: w, height: 900 });
-    await expect(page.locator('#lrFind')).toBeVisible();
+    await expect(page.locator(w > 700 ? '#lrFind' : '#lrMore')).toBeVisible();
     const o = await g();
     expect([o.px, o.l, o.r]).toEqual([px, 1.6, 1.6]);
   }
@@ -196,13 +202,14 @@ test('ตัวอักษร "ใหญ่" ที่ 360: ขนาดตา�
   await expect(page.locator('#clNow [data-cont="tanai"]')).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   await page.locator('.cl-subj[data-sid="tanai"] .title a').click();
-  await page.locator('.lt-resume button').click();
+  await page.locator('#clLessonBody .lt-go').click();
   await expect(page.locator('#lsText .law-q')).toHaveCount(4);
   expect(await page.locator('#lsText p').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeCloseTo(17 * 1.12, 1);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   await page.click('#lrBack');
   await page.evaluate(() => { location.hash = '#course-tanai/statutes'; });
-  await expect(page.locator('#stList .st-sec')).toHaveCount(3);
+  await page.locator('#stList [data-top="1"]').click();
+  await expect(page.locator('#stList .st-sec')).toHaveCount(1);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
