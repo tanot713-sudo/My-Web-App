@@ -159,6 +159,31 @@ test('หน้าอ่าน: พื้นเดียว · บรรทั�
   }
 });
 
+test('มือถือ: ค้นอยู่ในสารบัญ · แถบบนเหลือชื่อเดียว · ขอบ 18px · ตัวบทเยื้องซ้ายอย่างเดียว — จอที่เขียนลายมือได้คงเดิม', async ({ page }) => {
+  const g = () => page.evaluate(() => {
+    const vis = (s) => document.querySelector(s).getClientRects().length > 0, sc = document.getElementById('lrScroll');
+    const q = getComputedStyle(document.querySelector('#lsText p.law-q')), f = parseFloat(q.fontSize);
+    return { find: vis('#lrFind'), crumb: vis('#lsCrumb'), name: vis('#lrName'), px: getComputedStyle(sc).paddingLeft, l: Math.round(parseFloat(q.marginLeft) / f * 10) / 10, r: Math.round(parseFloat(q.marginRight) / f * 10) / 10 };
+  });
+  await page.setViewportSize({ width: 390, height: 700 });
+  await read(page);
+  expect(await g()).toEqual({ find: false, crumb: true, name: false, px: '18px', l: 1.2, r: 0 });
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await page.evaluate(() => { const s = document.getElementById('lrScroll'); s.scrollTop = 300; });
+  await expect(page.locator('#lsCrumb')).toBeHidden();
+  await expect(page.locator('#lrName')).toBeVisible();
+  await page.click('#lrToc');
+  await page.fill('#lrQ', 'จอเล็ก');
+  await expect(page.locator('#lsTree .ls-tp').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  for (const [w, px] of [[768, '16px'], [600, '14px']]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await expect(page.locator('#lrFind')).toBeVisible();
+    const o = await g();
+    expect([o.px, o.l, o.r]).toEqual([px, 1.6, 1.6]);
+  }
+});
+
 test('ฟอนต์ที่ผู้ใช้เลือกเองใช้กับเนื้อความ · หัวข้อคงเดิม', async ({ page }) => {
   await read(page, { raw: { 'ome:font': 'anuphan' } });
   expect(await page.locator('#lsText p').first().evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^"?Hanken Grotesk"?, Anuphan/);

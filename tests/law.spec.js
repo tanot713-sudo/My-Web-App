@@ -955,14 +955,14 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     await expect(page.locator('#lsCrumb')).toHaveText('เล่ม1.pdf · บทที่ 1 หลักทั่วไป');
     await expect(page.locator('.ls-p')).toHaveText(['ย่อหน้าแรกของหัวข้อ', 'ย่อหน้าที่สอง']);
     await expect(page.locator('.ls-pg')).toHaveText(['หน้า 2', 'หน้า 3']);
-    await expect(page.locator('#lrPct')).toHaveText(/^\d+%$/);
+    await expect(page.locator('#lrPct')).toHaveText(/^หัวข้อ \d\/\d$/);
     await page.click('#lsNext');
     await expect(page.locator('#lsTitle')).toHaveText('1.1 ความหมาย (ต่อ)');
     await page.click('#lsNext');
     await expect(page.locator('#lsTitle')).toHaveText('การฟ้อง');
     await expect(page.locator('.ls-p')).toHaveText(['ข้อความไฟล์สอง']);
     await expect(page.locator('#lsNext')).toBeDisabled();
-    await expect(page.locator('#lrPct')).toHaveText('100%');
+    await expect(page.locator('#lrPct')).toHaveText(/^หัวข้อ (\d)\/\1$/); // หัวข้อสุดท้าย
     // กดถัดไป = หัวข้อที่ผ่านมาอ่านแล้ว (คีย์เดิม tanot:barprep:lessonread วิชา ls:<ชื่อ>)
     const read = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:barprep:lessonread'))['ls:วิชาข']);
     expect(read).toEqual({ [K1 + '|t1']: 1, [K1 + '|t1-c1']: 1 });
@@ -1000,8 +1000,8 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     await pick(page, 'lesson0001|t1');
     await expect(page.locator('.ls-p').first()).toHaveText('ย่อหน้าแรกของหัวข้อ');
     // ค้น: ชื่อหัวข้อทุกไฟล์ + ข้อความของไฟล์ที่เปิดอยู่
-    await page.click('#lrFind');
-    await expect(page.locator('#lrQ')).toBeFocused();
+    await expect(page.locator('#lrFind')).toBeHidden(); // มือถือ: ช่องค้นอยู่ในสารบัญ
+    await page.click('#lrToc');
     await page.fill('#lrQ', 'ฟ้อง');
     await expect(page.locator('#lsTree .ls-tp')).toHaveText(['การฟ้อง']);
     await page.fill('#lrQ', 'ส่วนต่อ');

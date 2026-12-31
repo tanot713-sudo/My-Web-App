@@ -34,7 +34,7 @@
       lrBack: 'กลับ', lrToc: 'สารบัญ', lrFind: 'ค้นในวิชานี้', lrAa: 'ตัวอักษรและเสียงอ่าน', lrAaTitle: 'การแสดงผล', lrLh: 'ระยะบรรทัด', lrTight: 'ชิด', lrMid: 'ปกติ', lrLoose: 'ห่าง',
       lrW: 'ความกว้าง', lrNarrow: 'แคบ', lrWide: 'กว้าง', lrFull: 'เต็มจอ', lrLeft: 'อีก {n} นาทีในหัวข้อนี้', lrLeftLt: 'ไม่ถึง 1 นาทีในหัวข้อนี้', lrStart: 'เริ่มอ่าน', lrContinue: 'อ่านต่อ', close: 'ปิด',
       lrBm: 'คั่นหน้า', lrBmAdd: 'คั่นหน้าแล้ว', lrBmDel: 'เอาคั่นหน้าออกแล้ว', lrProgSw: 'สลับการแสดงความคืบหน้า', lrLeftAll: 'อีก {t} ในวิชานี้', lrLeftAllLt: 'ไม่ถึง 1 นาทีในวิชานี้',
-      lrHm: '{h} ชม. {m} นาที', lrM: '{m} นาที', lrPos: 'หัวข้อ {i}/{n} · {p}%', lrPosPg: 'หัวข้อ {i}/{n} · หน้า {a}/{b}', lrPctPg: '{p}% · หน้า {a}/{b}',
+      lrHm: '{h} ชม. {m} นาที', lrM: '{m} นาที', lrPos: 'หัวข้อ {i}/{n} · {p}%', lrPosPg: 'หัวข้อ {i}/{n} · หน้า {a}/{b}', lrTp: 'หัวข้อ {i}/{n}', lrPg: 'หน้า {a}/{b}',
       lrFlow: 'การอ่าน', lrPaper: 'รูปแบบ', lrPp0: 'ขาว', lrPp1: 'ครีม', lrPp2: 'เทา', lrPp3: 'ดำ', lrScrollMode: 'เลื่อนลง', lrPageMode: 'พลิกหน้า', lrPen: 'ปากกา', lrTool: 'เครื่องมือ', lrInkMk: 'ปากกาไฮไลต์', lrInkEr: 'ยางลบ',
       lrInkColor: 'สี', lrPc0: 'สีเข้ม', lrPc1: 'แดง', lrPc2: 'น้ำเงิน', lrDone: 'เสร็จ', lrInkClear: 'ล้างลายมือหน้านี้', lrInkClearAsk: 'ลบลายมือ {n} เส้นในหัวข้อนี้? (กดเลิกทำได้)', lrInkClearOk: 'ล้าง', inkClearAll: 'ล้างลายมือทั้งวิชา', inkClearAllAsk: 'ลบลายมือทั้งหมด {n} เส้นของวิชา {s}? กู้คืนไม่ได้', lrPdfTopic: 'หัวข้อนี้', lrPdfFile: 'ทั้งไฟล์', lrPdfSubj: 'ทั้งวิชา', lrRet: 'กลับไปจุดเดิม', lrSelBar: 'ข้อความที่เลือก', lrFix: 'แก้คำ', fixFrom: 'คำเดิม', fixTo: 'คำที่ถูก', fixScope: 'แก้ที่', fixPart: 'หัวข้อนี้', fixAll: 'ทั้งวิชา', fixSave: 'บันทึก', fixList: 'คำที่แก้ในวิชานี้', fixEmpty: 'ยังไม่มีคำที่แก้', fixNone: 'หาคำนี้ในต้นฉบับไม่เจอ — ลองเลือกให้สั้นลง', fixDone: 'แก้คำแล้ว {n} ที่', fixUndo: 'เลิกแก้', fixUndone: 'เลิกแก้แล้ว', fixGone: '(ลบ)', fixAllTag: 'ทั้งวิชา',
       lrHl: 'ไฮไลต์', lrCopy: 'คัดลอก', lrCopied: 'คัดลอกแล้ว', lrMarks: 'คั่นหน้า·ไฮไลต์', lrFindMk: 'ค้นไฮไลต์และโน้ต', lrColor: 'หมวด', lrC0: 'สำคัญ', lrC1: 'หลักกฎหมาย', lrC2: 'ตัวอย่าง',
@@ -355,7 +355,7 @@
       lrBack: 'Back', lrToc: 'Contents', lrFind: 'Search this subject', lrAa: 'Text and voice', lrAaTitle: 'Display', lrLh: 'Line spacing', lrTight: 'Tight', lrMid: 'Normal', lrLoose: 'Loose',
       lrW: 'Width', lrNarrow: 'Narrow', lrWide: 'Wide', lrFull: 'Full', lrLeft: '{n} min left in topic', lrLeftLt: 'Under 1 min left in topic', lrStart: 'Start reading', lrContinue: 'Continue', close: 'Close',
       lrBm: 'Bookmark', lrBmAdd: 'Bookmarked', lrBmDel: 'Bookmark removed', lrProgSw: 'Switch progress display', lrLeftAll: '{t} left in subject', lrLeftAllLt: 'Under 1 min left in subject',
-      lrHm: '{h} h {m} min', lrM: '{m} min', lrPos: 'Topic {i}/{n} · {p}%', lrPosPg: 'Topic {i}/{n} · page {a}/{b}', lrPctPg: '{p}% · page {a}/{b}',
+      lrHm: '{h} h {m} min', lrM: '{m} min', lrPos: 'Topic {i}/{n} · {p}%', lrPosPg: 'Topic {i}/{n} · page {a}/{b}', lrTp: 'Topic {i}/{n}', lrPg: 'Page {a}/{b}',
       lrFlow: 'Reading', lrPaper: 'Paper', lrPp0: 'White', lrPp1: 'Cream', lrPp2: 'Grey', lrPp3: 'Black', lrScrollMode: 'Scroll', lrPageMode: 'Pages', lrPen: 'Pen', lrTool: 'Tool', lrInkMk: 'Highlighter', lrInkEr: 'Eraser',
       lrInkColor: 'Colour', lrPc0: 'Dark', lrPc1: 'Red', lrPc2: 'Blue', lrDone: 'Done', lrInkClear: 'Clear handwriting on this page', lrInkClearAsk: 'Delete {n} handwriting strokes in this topic? (Undo works)', lrInkClearOk: 'Clear', inkClearAll: 'Clear handwriting in this subject', inkClearAllAsk: 'Delete all {n} handwriting strokes in {s}? This cannot be undone.', lrPdfTopic: 'This topic', lrPdfFile: 'Whole file', lrPdfSubj: 'Whole subject', lrRet: 'Back to where you were', lrSelBar: 'Selected text', lrFix: 'Fix text', fixFrom: 'Original', fixTo: 'Correct text', fixScope: 'Apply to', fixPart: 'This topic', fixAll: 'Whole subject', fixSave: 'Save', fixList: 'Fixes in this subject', fixEmpty: 'No fixes yet', fixNone: 'This text is not in the source — try a shorter selection', fixDone: 'Fixed {n} places', fixUndo: 'Undo fix', fixUndone: 'Fix removed', fixGone: '(removed)', fixAllTag: 'Whole subject',
       lrHl: 'Highlight', lrCopy: 'Copy', lrCopied: 'Copied', lrMarks: 'Bookmarks & highlights', lrFindMk: 'Find highlights and notes', lrColor: 'Category', lrC0: 'Key point', lrC1: 'Legal rule', lrC2: 'Example',
@@ -3628,8 +3628,8 @@
     $('lrNote').value = note;
     $('lrNote').hidden = !note;
   }
-  // ความคืบหน้า: % ของทั้งวิชา (หัวข้อที่ผ่านมา + ส่วนที่เห็นแล้วของหัวข้อนี้) · เวลาที่เหลือ = ตัวอักษรที่ยังไม่ถึง ÷ LR_CPM
-  // แตะแถบความคืบหน้า = สลับ % / เวลาที่เหลือในหัวข้อ / เวลาที่เหลือทั้งวิชา (tanot:law:ui.read.pm) · ซ่อนแถบ = บรรทัดตำแหน่งเล็ก (#lrPos)
+  // ความคืบหน้า: แถบ/% = ส่วนที่เห็นแล้วของหัวข้อนี้ · ข้อความ = หัวข้อที่เท่าไรของวิชา (พลิกหน้า = หน้าที่เท่าไรของหัวข้อ) · เวลาที่เหลือ = ตัวอักษรที่ยังไม่ถึง ÷ LR_CPM
+  // แตะแถบความคืบหน้า = สลับ หัวข้อ i/n / เวลาที่เหลือในหัวข้อ / เวลาที่เหลือทั้งวิชา (tanot:law:ui.read.pm) · ซ่อนแถบ = บรรทัดตำแหน่งเล็ก (#lrPos)
   function lrProgress() {
     lr.raf = 0;
     var at = -1, n = 0, chars = 0, after = 0;
@@ -3658,13 +3658,13 @@
     if (seen >= 0.99) lr.endKey = lrReadKey() + '|' + lrPartKey(); // เห็นถึงท้ายหัวข้อนี้แล้ว
     // ชื่อหัวข้อบนแถบขึ้นเมื่อชื่อในหน้าเลื่อนพ้นแล้ว (ไม่ซ้ำสองที่ในจอเดียว)
     $('viewLessons').classList.toggle('lr-attop', pg ? !lr.pg : $('lsTitle').getBoundingClientRect().bottom > sc.getBoundingClientRect().top + 56);
-    var pct = Math.round((at + seen) / n * 100), min = Math.ceil(chars * (1 - seen) / LR_CPM), all = Math.ceil((chars * (1 - seen) + after) / LR_CPM);
+    var pct = Math.round(seen * 100), min = Math.ceil(chars * (1 - seen) / LR_CPM), all = Math.ceil((chars * (1 - seen) + after) / LR_CPM);
     var pm = rdPick(rdUi().pm, [0, 1, 2], 0);
     $('lrBar').style.width = pct + '%';
     liveStatus($('lrPct'), function () {
       if (pm === 1) return min < 1 ? T('lrLeftLt') : T('lrLeft', { n: min });
       if (pm === 2) return all < 1 ? T('lrLeftAllLt') : T('lrLeftAll', { t: all >= 60 ? T('lrHm', { h: Math.floor(all / 60), m: all % 60 }) : T('lrM', { m: all }) });
-      return pg ? T('lrPctPg', { p: pct, a: lr.pg + 1, b: pg.n }) : pct + '%';
+      return pg ? T('lrPg', { a: lr.pg + 1, b: pg.n }) : T('lrTp', { i: at + 1, n: n });
     });
     liveStatus($('lrPos'), function () { return pg ? T('lrPosPg', { i: at + 1, n: n, a: lr.pg + 1, b: pg.n }) : T('lrPos', { i: at + 1, n: n, p: pct }); });
     lrMarkBtn();
@@ -5636,6 +5636,10 @@
   /* ══════════════════ init ══════════════════ */
   function init() {
     $('lrPen').classList.toggle('no-phone', isPhone());
+    // จอมือถือ (ไม่มีปุ่มปากกา) = แถบบน/ขอบ/ย่อหน้าตัวบทแบบแคบ — จอที่เขียนลายมือได้ห้ามได้คลาสนี้ บรรทัดจะตัดคนละที่กับเส้นที่เขียนไว้
+    var ph = [window.matchMedia('(max-width:420px)'), window.matchMedia('(max-width:500px)')];
+    var phSync = function () { $('viewLessons').classList.toggle('lr-ph', ph[0].matches || (isPhone() && ph[1].matches)); };
+    phSync(); ph.forEach(function (m) { m.addEventListener('change', phSync); });
     renderExams();
     loadCareerIntoForm();
     $('bpCareerBtn').addEventListener('click', doCareerEval);
