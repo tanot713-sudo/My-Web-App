@@ -815,3 +815,16 @@ test('หน้าข้างในเต็มจอ: ทบทวนโน้
   await expect(page.locator('#clExSeg')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('ทุกกล่องที่มีปุ่ม X กดแล้วปิดจริง (มือถือไม่มี Esc)', async ({ page }) => {
+  await open(page, '#course-nitikam/exam');
+  const bad = await page.evaluate(() => [...document.querySelectorAll('dialog[id]')].filter((d) => d.querySelector('.dialog-head button')).map((d) => {
+    d.showModal();
+    [...d.querySelectorAll('.dialog-head button')].pop().click();
+    const stuck = d.open;
+    if (stuck) d.close();
+    return [d.id, stuck];
+  }));
+  expect(bad.length).toBeGreaterThan(8);
+  expect(bad.filter((x) => x[1])).toEqual([]);
+});

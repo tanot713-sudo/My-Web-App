@@ -5637,6 +5637,9 @@
   function bindFx() {
     $('clExSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-exm]'); if (b) fxOpen(b.getAttribute('data-exm')); });
     $('viewNotes').addEventListener('click', function (e) { if (e.target.closest('[data-fxback]')) fxClose(true); });
+    ['clExFind', 'clMockMenu', 'clNoteMenu'].forEach(function (id) {
+      $(id).addEventListener('click', function (e) { if (e.target === this || e.target.closest('[data-moreclose]')) this.close(); });
+    });
     $('clFxFind').addEventListener('click', function () { $('clExFind').showModal(); });
     $('clFxMore').addEventListener('click', function () { $('clNoteMenu').showModal(); });
     window.addEventListener('popstate', function () { if (fx.mode && !lr.mode && !(history.state && history.state.fx)) fxClose(false); });
