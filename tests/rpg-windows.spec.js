@@ -146,11 +146,16 @@ for (const mode of ['touch', 'desk']) test.describe('G4 ' + (mode === 'touch' ? 
     if (mode === 'desk') {
       await ev(() => window.__rpgDebug.panels.say('นักสำรวจ', window.RpgContent.flat(window.RpgContent.lang()).npc.explorer.lines.concat('ถ้าอยากได้ทักษะเพิ่ม ต้องเก็บเลเวลก่อน')));
       await frames();
-      const r = await ev(() => { const box = (e) => e.getBoundingClientRect(), w = document.querySelector('#t-panel'), body = w.querySelector('.t-body'), close = box(w.querySelector('header button')), lines = [...body.querySelectorAll('.t-q')], top = box(lines[0]).top; body.scrollTop = 1e6; return { n: lines.length, top, bottom: box(lines[lines.length - 1]).bottom, end: box(body).bottom, close: close.bottom, closeTop: close.top, h: innerHeight }; });
-      expect(r.n).toBeGreaterThan(5);
-      expect(r.top).toBeGreaterThanOrEqual(r.close); expect(r.bottom).toBeLessThanOrEqual(r.end); expect(r.end).toBeLessThan(r.h); // อ่านได้ทุกบรรทัด ไม่ชนปุ่มปิด
-      expect(r.closeTop).toBeGreaterThanOrEqual(0);
-      await page.keyboard.press('Escape');
+      const say = page.locator('#t-say'), lines = await ev(() => window.RpgContent.flat(window.RpgContent.lang()).npc.explorer.lines); let n = 0;
+      for (;; n++) { // ทุกบรรทัดอ่านได้เต็ม อยู่ในกล่อง ในจอ ไม่ชนปุ่มปิด
+        const r = await say.evaluate((e) => { const box = (x) => x.getBoundingClientRect(), p = box(e.querySelector('p')), w = e.querySelector('.t-say'), c = box(e.querySelector('header button')), b = box(e.querySelector('.t-box')); return { text: e.querySelector('p').textContent, over: w.scrollHeight - w.clientHeight, top: p.top - c.bottom, bottom: b.bottom - p.bottom, left: b.left, right: innerWidth - b.right, low: innerHeight - b.bottom, high: c.top }; });
+        expect(r.over).toBeLessThanOrEqual(1); expect(r.text.length).toBeGreaterThan(0); for (const k of ['bottom', 'left', 'right', 'low', 'high']) expect(r[k], k).toBeGreaterThanOrEqual(0); expect(r.top, 'top').toBeGreaterThanOrEqual(-8);
+        if (n < lines.length) expect(r.text).toBe(lines[n]); else break;
+        await say.locator('[data-k=next]').click();
+      }
+      expect(n + 1).toBeGreaterThan(5); await say.locator('[data-k=next]').click(); await expect(say).toBeHidden();
+      await ev(() => window.__rpgDebug.panels.say('นักสำรวจ', ['ทดสอบ'])); await expect(say).toBeVisible();
+      await page.keyboard.press('Escape'); await expect(say).toBeHidden();
     }
     expect(errors).toEqual([]);
   });

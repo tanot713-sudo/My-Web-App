@@ -121,7 +121,8 @@ test.describe('จอ iPhone แนวนอน', () => {
   ])) test('เล่น M01–M06 รวดเดียว: ' + flag + ' แก่นผลึกเปลี่ยนตามทางที่เลือก', async ({ page }) => {
     test.setTimeout(150000);
     const errors = await play(page); await calm(page);
-    const panel = page.locator('#t-panel'), answers = panel.locator('.t-body button');
+    const panel = page.locator('#t-say'), next = panel.locator('[data-k=next]'), answers = panel.locator('.t-ask button');
+    const reply = async (/** @type {number} */ n) => { await expect(panel).toBeVisible(); while (await next.isVisible()) await next.tap(); await answers.nth(n).tap(); }; // อ่านจนบรรทัดท้ายแล้วเลือก
     const core = () => ev(page, () => {
       const a = /** @type {any} */ (window).__rpgDebug.core.art(), vis = (/** @type {any[]} */ l) => l.every((o) => o.visible);
       return { crystals: vis(a.crystals), stones: vis(a.stones), glow: a.glows.some((/** @type {any} */ o) => o.visible), dark: a.crystals[0].tintTopLeft !== 0xffffff };
@@ -130,7 +131,7 @@ test.describe('จอ iPhone แนวนอน', () => {
     const main = () => ev(page, () => { const w = /** @type {any} */ (window), r = w.RpgQuests.mainState(w.__rpgDebug.chars()); return r.id + ' ' + r.state; });
     const talk = async (/** @type {string} */ npc, /** @type {number[]} */ picks) => {
       await ev(page, (n) => { /** @type {any} */ (window).__rpgDebug.talk(n); }, npc);
-      for (const p of picks) { await expect(panel).toBeVisible(); await answers.nth(p).tap(); }
+      for (const p of picks) await reply(p);
       await expect(panel).toBeHidden();
     };
     const kill = (/** @type {string} */ kind) => ev(page, (k) => {
@@ -155,14 +156,14 @@ test.describe('จอ iPhone แนวนอน', () => {
     await goArea(page, 'world', 3.6, 23.6); await talk('npc_villager', [0]); // ยัง จะกลับไปดู
     // แตะแก่น → เล่าให้ Khem → เลือก
     await goArea(page, 'c2', 440, 41.6); await expect(page.locator('#t-talk')).toHaveText('ฟังเสียงในแก่น', SLOW); await expect(panel).toBeHidden();
-    await page.locator('#t-talk').tap(); await expect(panel).toContainText('แก่นผลึก'); await answers.nth(0).tap(); await answers.nth(0).tap(); await expect(panel).toBeHidden();
+    await page.locator('#t-talk').tap(); await expect(panel).toContainText('แก่นผลึก'); await reply(0); await reply(0); await expect(panel).toBeHidden();
     expect((await hero()).flags).toContain('core_heard'); expect(await main()).toBe('M06 go');
     const before = (await hero()).gold;
     await goArea(page, 'world', 3.6, 23.6); await talk('npc_villager', [pick, 0, 0, 0, 0]);
     expect((await hero()).gold - before).toBe(pick ? 150 : 300);
     expect(await main()).toBe('end done'); expect(await core()).toEqual(look);
     await goArea(page, 'c2', 440, 41.6); await expect(page.locator('#t-talk')).toHaveText('ฟังเสียงในแก่น', SLOW);
-    await page.locator('#t-talk').tap(); await expect(panel).toContainText(line); await answers.first().tap(); await expect(panel).toBeHidden();
+    await page.locator('#t-talk').tap(); await expect(panel).toContainText(line); await reply(0); await expect(panel).toBeHidden();
     // เซฟที่เลือกไปก่อนมีฉากนี้ (ไม่มี core_near) ไม่ได้ยินเสียงซ้ำ และไม่มีธงใหม่
     await ev(page, (f) => { /** @type {any} */ (window).__rpgDebug.chars().story = { flags: { story_on: true, [f]: true } }; }, flag);
     await goArea(page, 'c2', 422, 53); await expect(panel).toBeHidden(); expect((await hero()).flags).toEqual([flag, 'story_on']);

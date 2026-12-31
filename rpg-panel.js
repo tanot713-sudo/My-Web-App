@@ -4,7 +4,7 @@
   "use strict";
   const S = root.RpgSkin, { el, rich, plain } = S;
   const CSS = `
-  #t-panel,#t-sheet{z-index:1}:is(#t-panel,#t-sheet)[hidden]{display:none}
+  #t-panel,#t-sheet{z-index:1}:is(#t-panel,#t-sheet,#t-say)[hidden]{display:none}
   #t-panel .t-body{display:flex;flex-direction:column;gap:7px;padding:3px 3px 6px}
   #t-panel .t-body>*{flex:none}
   .t-line{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 12px;background:linear-gradient(#1f130c,#120b07);box-shadow:0 0 0 1px var(--rk-line),inset 0 0 12px #000c;border-radius:3px;text-align:left;color:inherit;font:inherit}
@@ -25,7 +25,20 @@
   @media(hover:hover) and (pointer:fine){button.t-line:not(:disabled):hover{background:linear-gradient(#2b1b11,#1a100a)}}
   .t-tabs{display:flex;flex-wrap:wrap;gap:8px}.t-tabs button{min-height:44px}
   .t-mid{display:flex;justify-content:center;gap:10px;padding-top:3px}.t-mid button{min-height:44px;min-width:150px}
+  .t-ask[hidden]{display:none}
   .t-q{text-align:center;color:var(--rk-dim)}
+  /* บทสนทนา: กล่องกระดาษเล็กล่างจอ ฉากและ HUD ยังมองเห็น */
+  #t-say{position:fixed;inset:0;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+  .t-box{position:absolute;left:50%;bottom:calc(var(--b,10px) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);box-sizing:border-box;width:min(484px,calc(100% - 40px));min-height:76px;padding:17px 16px 13px;isolation:isolate;filter:drop-shadow(0 3px 6px #000a);font:500 14.5px/22px var(--rk-font);color:#2f1a0c}
+  .t-box::before{content:"";position:absolute;z-index:-1;inset:0;background:${S.url("paper")} center/cover;box-shadow:inset 0 0 20px #7a4a1a88}
+  .t-box::after{content:"";position:absolute;z-index:-1;inset:-4px;border:18px solid transparent;border-image:${S.url("frame")} 112/18px stretch;pointer-events:none}
+  .t-who{position:absolute;left:16px;top:-16px;max-width:calc(100% - 80px);padding:0 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px/25px var(--rk-disp);color:var(--rk-hi);background:linear-gradient(#8f2416,#5a130b);box-shadow:0 0 0 1px #c98f45,0 0 0 2px #2d0905;border-radius:3px}
+  .t-box .rk-close{top:-22px;right:-16px;width:44px;height:44px;min-width:44px;font-size:14px}
+  .t-say{display:flex;align-items:center;gap:14px;max-height:calc(100vh - 190px);overflow:auto}.t-say p{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
+  .t-say>button{flex:none;min-width:84px;min-height:44px}
+  .t-ask{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.t-ask button{flex:1 1 auto;min-height:44px;max-width:100%}
+  body.rpg-touch .t-box{margin-left:-6px}
+  @media(min-width:1090px) and (min-height:620px){.t-box{zoom:1.25}}
   /* เมนู: สามหมวด หมวดละสามแถว */
   #t-grid{height:100%;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) minmax(0,2fr);gap:0 22px}
   #t-grid section{display:flex;flex-direction:column;min-width:0}
@@ -64,25 +77,31 @@
   const grid = (kids) => el("div", "t-grid", kids), sec = (t) => el("h3", "t-sec", plain(t)), mid = (kids) => el("div", "t-mid", kids), quote = (t) => el("div", "t-q", rich(t));
   const tabs = (list) => el("div", "t-tabs", list.map((t) => button(t.label, t.run, { on: t.on })));
 
-  // o: {close: ป้ายปุ่มปิด, menu: ชื่อเมนู, onClose()}
+  // o: {close: ป้ายปุ่มปิด, next: ป้ายปุ่มไปต่อ, menu: ชื่อเมนู, onClose()}
   function create(o) {
     const layer = el("div", "hw-root"); layer.id = "rpg-panels"; document.body.appendChild(layer);
+    const hold = (w) => {
+      ["mousedown", "touchstart"].forEach((t) => w.addEventListener(t, (e) => e.stopPropagation(), { passive: true })); // กดในแผงต้องไม่ทะลุไปโดนฉาก
+      w.addEventListener("keydown", (e) => { if ([" ", "Enter", "Tab"].includes(e.key)) e.stopPropagation(); }); // ปุ่มลัดของเกมยังปิด/สลับแผงได้
+    };
     const mk = (id, title) => {
       const f = S.frame("", title, o.close, () => o.onClose()); f.win.id = id; f.win.hidden = true; f.win.tabIndex = -1; layer.appendChild(f.win);
       f.win.addEventListener("click", (e) => { if (e.target === f.win) o.onClose(); });
-      ["mousedown", "touchstart"].forEach((t) => f.win.addEventListener(t, (e) => e.stopPropagation(), { passive: true })); // กดในแผงต้องไม่ทะลุไปโดนฉาก
-      f.win.addEventListener("keydown", (e) => { if ([" ", "Enter", "Tab"].includes(e.key)) e.stopPropagation(); }); // ปุ่มลัดของเกมยังปิด/สลับแผงได้
-      return f;
+      hold(f.win); return f;
     };
     const P = mk("t-panel", ""), M = mk("t-sheet", o.menu); P.body.classList.add("t-body"); P.note.classList.add("t-note");
+    // บทสนทนา: หน้าละบรรทัด ปุ่มเดียวไปต่อ บรรทัดท้ายมีตัวเลือกอยู่ด้วย
+    const who = el("strong", "t-who"), words = el("div", "t-say"), ask = el("div", "t-ask"), T = el("div", "", el("div", "t-box", [el("header", "", [who, S.closeBtn(o.close, () => o.onClose())]), words, ask]));
+    T.id = "t-say"; T.hidden = true; T.tabIndex = -1; T.setAttribute("role", "dialog"); words.setAttribute("aria-live", "polite"); layer.appendChild(T); hold(T);
     let title = null, timer = null;
-    function hide() { P.win.hidden = M.win.hidden = true; P.body.textContent = ""; title = null; }
+    function hide() { P.win.hidden = M.win.hidden = T.hidden = true; P.body.textContent = ""; title = null; }
     function show(f) { f.win.hidden = false; if (!f.win.contains(document.activeElement)) f.win.focus({ preventScroll: true }); }
     return {
-      hide, isOpen: () => !P.win.hidden || !M.win.hidden,
+      hide, isOpen: () => !P.win.hidden || !M.win.hidden || !T.hidden, talking: () => !T.hidden,
+      place(bottom) { T.style.setProperty("--b", Math.round(bottom) + "px"); },
       // แผงเดิมวาดซ้ำ = อยู่ตำแหน่งเลื่อนเดิม · d: {side, narrow}
       open(name, nodes, d) {
-        d = d || {}; const same = title === name; M.win.hidden = true; P.setTitle(name); title = name;
+        d = d || {}; const same = title === name; M.win.hidden = T.hidden = true; P.setTitle(name); title = name;
         const draw = () => { P.body.replaceChildren(...nodes.filter(Boolean)); P.side.replaceChildren(d.side != null ? rich(d.side) : ""); P.win.classList.toggle("narrow", !!d.narrow); };
         if (same) S.keepScroll(P.win, draw); else { draw(); P.note.textContent = ""; }
         show(P); if (!same) P.body.scrollTop = 0;
@@ -98,6 +117,17 @@
           })); box.style.setProperty("--c", G.cols || 2);
           return el("section", "", [el("h3", "", G.title), box]);
         })); g.id = "t-grid"; M.body.replaceChildren(g); show(M);
+      },
+      // choices: [{label, off, run}] · ไม่มี = บรรทัดท้ายเป็นปุ่มปิด
+      talk(name, lines, choices) {
+        hide(); who.textContent = plain(name); T.setAttribute("aria-label", plain(name));
+        const page = (i) => {
+          const last = i >= lines.length - 1, pick = last && choices && choices.length, p = el("p", "", rich(lines[i] || ""));
+          const next = pick ? null : button(last ? o.close : o.next, () => (last ? o.onClose() : page(i + 1)), { pri: true, k: "next" });
+          words.replaceChildren(p, ...(next ? [next] : [])); ask.replaceChildren(...(pick ? choices.map((c, n) => button(c.label, c.run, { pri: !n && !c.off, off: c.off })) : [])); ask.hidden = !pick;
+          (next || T).focus({ preventScroll: true });
+        };
+        T.hidden = false; page(0);
       },
       note(msg) { if (P.win.hidden) return; P.note.replaceChildren(rich(msg)); clearTimeout(timer); timer = setTimeout(() => { P.note.textContent = ""; }, 3200); },
     };

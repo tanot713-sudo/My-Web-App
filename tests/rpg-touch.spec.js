@@ -325,11 +325,12 @@ test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไ
   await expect(page.locator('#t-talk')).toHaveText('คุยกับ Khem', SLOW); await touch('touchEnd');
   const before = await money();
   await page.locator('#t-talk').tap();
-  const panel = page.locator('#t-panel'), answers = panel.locator('.t-body button');
-  await expect(panel).toBeVisible(); await answers.first().tap(); // รายงาน M01
+  const panel = page.locator('#t-panel'), answers = panel.locator('.t-body button'), say = page.locator('#t-say'), next = say.locator('[data-k=next]');
+  const reply = async () => { await expect(say).toBeVisible(); while (await next.isVisible()) await next.tap(); await say.locator('.t-ask button').first().tap(); };
+  await reply(); // รายงาน M01
   await expect.poll(async () => (await money())[2]).toBe('q1_hunt');
   const paid = await money(); expect(paid[0]).toBe(before[0] + 50); expect(paid[1]).toBeGreaterThan(before[1]);
-  await answers.first().tap(); await expect(panel).toBeHidden();
+  await reply(); await expect(say).toBeHidden();
   await expect.poll(guide, SLOW).toEqual({ text: 'ปราบ Pret Lord ที่ป่าเหนือ', fits: true });
   // คุยซ้ำ: บทรับรางวัลไม่โผล่อีก · ในสมุดขึ้นว่ารับแล้ว กดซ้ำไม่ได้
   await D(() => { const d = /** @type {any} */ (window).__rpgDebug; d.chars().zoneBossKills = { pret: 1 }; d.openQuest(0); });
@@ -339,9 +340,9 @@ test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไ
   const book = await money();
   const node = await D(() => { const w = /** @type {any} */ (window), c = w.__rpgDebug.chars(); return w.RpgStory.entry('npc_farmer', c.story, { level: 1, gold: 0, zoneBossKills: c.zoneBossKills, quests: w.RpgQuests.questMap(c) }); });
   expect(node).not.toBe('t_pret_done');
-  await D(() => { /** @type {any} */ (window).__rpgDebug.talk('npc_farmer', 't_pret_done'); }); await answers.first().tap(); // บังคับเปิดบทรับรางวัลเดิม
+  await D(() => { /** @type {any} */ (window).__rpgDebug.talk('npc_farmer', 't_pret_done'); }); await reply(); // บังคับเปิดบทรับรางวัลเดิม
   expect(await money()).toEqual(book);
-  await panel.locator('header button').tap();
+  await say.locator('header button').tap(); await expect(say).toBeHidden();
   // เครื่องหมาย ! กับแถวคุยของ NPC ในร้าน · ปุ่มร้านเดิมยังอยู่
   for (const [k, name] of [['trainer', 'Krai'], ['cook', 'Prik'], ['smith', 'Lek']]) {
     await D((p) => { /** @type {any} */ (window).__rpgDebug.panels[p](); }, k);

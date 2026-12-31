@@ -148,5 +148,5 @@
   }
   function closeBtn(label, run) { const b = el("button", "rk-close", svg("x")); b.type = "button"; b.setAttribute("aria-label", label); b.onclick = run; return b; }
 
-  root.RpgSkin = { url, glyph, svg, plain, pic, rich, el, img, med, setArt, look, frame, keepScroll };
+  root.RpgSkin = { url, glyph, svg, plain, pic, rich, el, img, med, setArt, look, closeBtn, frame, keepScroll };
 })(window);

@@ -3584,9 +3584,9 @@
     if (!touchUi || !uiReady || nowMs - lastTouchUi < 80) return;
     lastTouchUi = nowMs;
     const list = skillList(), wait = potionLeft(nowMs), potCd = (k) => Math.round(Math.min(1, wait[k] / P.BALANCE.potion.cd) * 20) / 20;
-    const off = playerDead || transitioning || gearOpen || hud.big || panelUi.isOpen();
+    const talking = panelUi.talking() && screenW() >= 800, off = playerDead || transitioning || gearOpen || hud.big || (panelUi.isOpen() && !talking); // จอกว้างพอ: ปุ่มยังเห็นอยู่ข้างกล่องบทสนทนา
     touchUi.update({
-      off,
+      off, still: talking,
       skills: [0, 1, 2, 3].map((i) => {
         const d = list[i], lv = d ? skillLevel(d) : 0;
         if (!lv) return { art: "@lock", note: d ? `Lv${d.req}` : "", cd: 0, dim: true };
@@ -5196,7 +5196,7 @@
     uiPromptText = mid(15, "#ffe9b0", { backgroundColor: "#120b07e6", padding: { x: 14, y: 7 } }).setDepth(D + 60).setVisible(false).setInteractive({ useHandCursor: true });
     uiPromptText.on("pointerdown", () => interact());
 
-    panelUi = RpgPanel.create({ close: RT("m.close"), menu: RT("t.menu"), onClose: () => closePanelUI() });
+    panelUi = RpgPanel.create({ close: RT("m.close"), next: RT("m.talkNext"), menu: RT("t.menu"), onClose: () => closePanelUI() });
     layoutUI(sc);
     sc.scale.on("resize", () => layoutUI(sc));
     uiReady = true;
@@ -5212,6 +5212,7 @@
     hud.toastTop = touchUi ? 124 : Math.max(130 * U, h * 0.18);
     uiToastText.setPosition(w / 2, hud.toastTop + 16).setWordWrapWidth(Math.max(200, 2 * (hud.mapX - 14 - w / 2) - 28));
     if (L.deck) uiPromptText.setPosition(w / 2, L.deck.y - 22);
+    panelUi.place(L.deck ? h - L.deck.y + 14 : 12);
     uiFade.setSize(w, h); uiDark.setSize(w, h);
     if (touchUi) uiPromptText.setVisible(false);
     hud.lastDraw = hud.lastMiniDraw = 0;
@@ -5411,7 +5412,7 @@
     ], { side: goldSide() });
   }
 
-  function openDialogueUI(name, lines) { panelUi.open(name, lines.map((t) => RpgPanel.quote(t)), { narrow: true }); }
+  function openDialogueUI(name, lines) { panelUi.talk(name, lines); }
 
   // ===== บทสนทนาเนื้อเรื่องแบบมีตัวเลือก (ตรรกะใน rpg-story.js) =====
   function storyCtx() { return { level: myChar.level, gold: myChar.gold, caveBest: myChar.caveBest || 0, crystalTotal: myChar.crystalTotal || 0, zoneBossKills: myChar.zoneBossKills || {}, quests: RpgQuests.questMap(myChar) }; }
@@ -5421,7 +5422,7 @@
     const id = nodeId || S.entry(npcKey, storyState(), storyCtx());
     if (!id) return false;
     const v = S.view(id, storyState(), storyCtx()); if (!v) return false;
-    panelUi.open(v.who, [...v.text.map((t) => RpgPanel.quote(t)), ...v.choices.map((c) => RpgPanel.mid([RpgPanel.button(c.t, () => {
+    panelUi.talk(v.who, v.text, v.choices.map((c) => ({ label: c.t, off: !c.enabled, run: () => {
       const r = S.choose(id, c.i, storyState(), storyCtx());
       if (!r) { toast(RT("m.shop.noGold"), true); return; }
       sfx.quest();
@@ -5432,7 +5433,7 @@
       else if (e.gold < 0) toast(RT("m.pay", { p1: -e.gold }));
       if (e.claim) claimQuest(e.claim);
       if (r.next) openStoryDialogue(npcKey, r.next); else closePanelUI();
-    }, { pri: c.enabled, off: !c.enabled })]))], { narrow: true });
+    } })));
     return true;
   }
 

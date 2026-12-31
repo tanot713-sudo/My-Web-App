@@ -139,12 +139,13 @@
       seen.set(b, key);
       root.RpgSkin.setArt(b.ic, icon); b.note.textContent = note; b.classList.toggle("cool", cd > 0); b.style.setProperty("--cd", cd); b.classList.toggle("dim", !!dim);
     }
-    let hidden = false;
+    let hidden = false, stopped = false;
     return {
       vector: () => vec,
-      // s = { off, skills:[{art,note,cd,dim}], life, mana (จำนวนครั้งที่ใช้ได้), points (แต้มสกิลค้าง), lifeCd, manaCd, roll (สัดส่วนคูลดาวน์), talk (ข้อความ|null) }
+      // s = { off (ซ่อนปุ่ม), still (ปุ่มยังเห็นแต่โลกหยุด), skills:[{art,note,cd,dim}], life, mana (จำนวนครั้งที่ใช้ได้), points (แต้มสกิลค้าง), lifeCd, manaCd, roll (สัดส่วนคูลดาวน์), talk (ข้อความ|null) }
       update(s) {
-        if (s.off !== hidden) { hidden = s.off; layer.classList.toggle("off", s.off); if (s.off) { drop(); stopRepeat(); } }
+        if (s.off !== hidden) { hidden = s.off; layer.classList.toggle("off", s.off); }
+        const stop = s.off || s.still; if (stop !== stopped) { stopped = stop; if (stop) { drop(); stopRepeat(); } }
         if (s.off) return;
         s.skills.forEach((k, i) => set(skills[i], k.art, k.note, k.cd, k.dim));
         set(life, "i-hpp", String(s.life), s.lifeCd, s.life <= 0);
