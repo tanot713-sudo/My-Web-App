@@ -23,7 +23,7 @@ async function open(page, hash, seed, opt) {
     const u = new URL(r.request().url());
     if (o.fail && o.fail.on) return r.fulfill({ status: 500, body: '' });
     if (u.searchParams.get('latest') === 'index') return r.fulfill({ json: { id: 'idx00001' } });
-    const f = { idx00001: o.idx || IDX, crs00001: COURSE, crs00002: COURSE2 }[u.searchParams.get('id')];
+    const f = { idx00001: o.idx || IDX, crs00001: o.course || COURSE, crs00002: COURSE2 }[u.searchParams.get('id')];
     return f ? r.fulfill({ json: f }) : r.fulfill({ status: 404, body: '' });
   });
   await page.addInitScript(([s, lang]) => {
@@ -226,14 +226,14 @@ test('ถัดไป: ยังอ่านไม่ถึงท้าย = ไ
   await open(page, '#course-nitikam', { 'tanot:barprep:lessonread': { nitikam: { 'บทที่ 3': 1 } } });
   await ready(page);
   await openPart(page, 0);
-  await page.waitForTimeout(150);
+  await expect(page.locator('#lrPct')).toContainText('%');
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('#lsTitle')).toHaveText('บทที่ 2');
   expect((await ls(page, 'tanot:barprep:lessonread')).nitikam).toEqual({ 'บทที่ 3': 1 });
   await page.click('#lsPrev');
   await expect(page.locator('#lsTitle')).toHaveText('บทที่ 1');
   await page.evaluate(() => { const s = document.getElementById('lrScroll'); s.scrollTop = s.scrollHeight; });
-  await page.waitForTimeout(150);
+  await expect(page.locator('#lrPct')).toContainText('33%');
   await page.click('#lsNext');
   await expect(page.locator('#lsTitle')).toHaveText('บทที่ 2');
   expect((await ls(page, 'tanot:barprep:lessonread')).nitikam).toEqual({ 'บทที่ 1': 1, 'บทที่ 3': 1 });
@@ -388,4 +388,134 @@ test('ปากกาและโหมดเขียนมือ: ไม่ข
     if (phone) await expect(page.locator('#lrPen'), n).toBeHidden(); else await expect(page.locator('#lrPen'), n).toBeVisible();
     await ctx.close();
   }
+});
+
+/* ── ชุด C ── */
+test('การ์ดทบทวน: ปุ่มให้คะแนนขึ้นหลังเปิด · Enter/Space พลิก · ค่าที่บันทึก = FSRS เดิม · review.html ใช้คำเดียวกัน', async ({ page }) => {
+  const note = { id: 'n1', subj: 'นิติกรรมสัญญา', q: 'ถาม', a: 'ตอบ', createdAt: 1, srsIdx: -1, dueAt: 1 };
+  await open(page, '#course-nitikam/notes', { 'tanot:barprep:notes': [note, Object.assign({}, note, { id: 'n2', q: 'ถาม 2' })] });
+  await expect(page.locator('#bpReviewCount')).toHaveText('ถึงกำหนดทบทวนวันนี้ 2 ใบ');
+  await page.click('#bpReviewBtn');
+  await expect(page.locator('.flash-btns')).toBeHidden();
+  await page.locator('#bpFlashCard').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#bpFlashCard')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.flash-btns button')).toHaveText(['ลืม', 'ยาก', 'ดี', 'ง่าย']);
+  await page.keyboard.press('Space');
+  await expect(page.locator('.flash-btns')).toBeHidden();
+  await page.keyboard.press('Space');
+  const want = await page.evaluate((n) => { const s = window.TanotFSRS.schedule(n, 2); return [s.stability, s.difficulty, s.reps, s.lapses]; }, note);
+  await page.click('#bpFlashHard');
+  await expect.poll(() => page.evaluate(() => window.__barprep.idbGetAllNotes().then((a) => { const n = a.find((x) => x.id === 'n1'); return [n.stability, n.difficulty, n.reps, n.lapses]; }))).toEqual(want);
+  await expect(page.locator('#bpFlashCard')).toBeFocused();
+  await page.goto('/review.html');
+  await page.locator('#rvCard').click();
+  expect((await page.locator('.rv-rate button').evaluateAll((b) => b.map((x) => x.firstChild.textContent)))).toEqual(['ลืม', 'ยาก', 'ดี', 'ง่าย']);
+});
+
+test('สารบัญของหน้า: ไอคอนต่างจากเมนูเว็บ · aria-expanded · Escape ปิดแล้วคืนโฟกัส', async ({ page }) => {
+  await open(page, '');
+  const b = page.locator('#clHbToggle');
+  expect(await b.locator('use').getAttribute('href')).not.toBe('icons.svg#i-menu');
+  await expect(b).toHaveAttribute('aria-expanded', 'false');
+  await b.click();
+  await expect(b).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#clHbPanel')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(b).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#clHbPanel')).toBeHidden();
+  await expect(b).toBeFocused();
+});
+
+test('สอบเขียน: หัวข้อเฉลยไม่เป็นหัวช่องตอบ · ปุ่มวิธีตอบและปุ่มเครื่องพิมพ์', async ({ page }) => {
+  await open(page, '#course-nitikam/exam');
+  await ready(page);
+  await expect(page.locator('.wr-task h3')).toHaveText(['คำตอบข้อ 1', 'ร่างคำฟ้อง']);
+  await expect(page.locator('#clWriteArea [data-ansm]')).toHaveText(['เขียนมือ', 'แป้นพิมพ์']);
+  await expect(page.locator('[data-wprint="all"]')).toContainText('สั่งพิมพ์โจทย์และแบบฟอร์ม');
+  await expect(page.locator('#clFormPrint')).toHaveText('สั่งพิมพ์แบบฟอร์ม');
+});
+
+test('ข้อสอบตัวอย่างบนมือถือ: ข้อความกับปุ่มฟังแถวเดียวกัน ไม่ตัดกลางคำ', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page, '#course-nitikam/exam');
+  await ready(page);
+  const g = await page.locator('#exq-0 > summary').evaluate((s) => {
+    const a = s.querySelector('.lsum-txt').getBoundingClientRect(), b = s.querySelector('.btn').getBoundingClientRect(), r = s.getBoundingClientRect();
+    return { side: b.left >= a.right - 1, mid: Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2), top: a.top - r.top, over: r.right - b.right };
+  });
+  expect(g.side).toBe(true);
+  expect(g.mid).toBeLessThan(4);
+  expect(g.top).toBeLessThan(14); // ลูกศรไม่กินบรรทัดบน
+  expect(g.over).toBeGreaterThanOrEqual(0);
+  const t = await page.locator('#exq-0 .lsum-txt [data-i18n-skip]').innerText();
+  const words = await page.evaluate(([q, n]) => [...new Intl.Segmenter('th', { granularity: 'word' }).segment(q)].map((x) => x.index).includes(n), [COURSE.exam[0].q, t.replace(/…$/, '').length]);
+  expect(t).toMatch(/…$/);
+  expect(words).toBe(true);
+});
+
+test('ค้นในวิชานี้: ข้อความรอบคำที่เจออยู่ใต้ชื่อหัวข้อ · ตรงทั้งเลข · ไม่พบ', async ({ page }) => {
+  await open(page, '#course-nitikam');
+  await ready(page);
+  await openPart(page, 1);
+  await expect(page.locator('#lrFind')).toHaveAttribute('aria-label', 'ค้นในวิชานี้');
+  await page.click('#lrFind');
+  await page.fill('#lrQ', '150');
+  await expect(page.locator('#lsTree .ls-tp')).toHaveCount(2);
+  await expect(page.locator('#lsTree .ls-tp .ls-snip mark').nth(1)).toHaveText('๑๕๐');
+  await page.fill('#lrQ', 'ไม่มีคำนี้แน่นอน');
+  await expect(page.locator('#lsTree')).toHaveText('ไม่พบผลลัพธ์');
+});
+
+test('พลิกหน้า: หัวข้อไม่ค้างท้ายหน้า · 844px ข้อความอยู่กลางหน้า', async ({ page }) => {
+  const md = Array.from({ length: 24 }, (_, i) => (i % 2 ? '## ' : '### ') + 'หัวข้อย่อย ' + i + '\n\nข้อความสั้นหนึ่งบรรทัด\n\nย่อหน้าที่ ' + i + ' ข้อความทดสอบยาวพอให้ขึ้นบรรทัดใหม่บนจอมือถือและจอกว้างอย่างน้อยสองบรรทัดในทุกขนาด').join('\n\n');
+  const course = Object.assign({}, COURSE, { lesson: { groups: [], parts: [COURSE.lesson.parts[0], { title: 'บทที่ 2', md }] } });
+  await open(page, '#course-nitikam', { 'tanot:law:ui': { read: { pg: 1 } } }, { course });
+  await ready(page);
+  await openPart(page, 1);
+  for (const [w, h] of [[390, 700], [390, 760], [390, 844], [844, 390], [844, 1000], [768, 1024], [1100, 800]]) {
+    await page.setViewportSize({ width: w, height: h });
+    const measure = () => page.evaluate(() => {
+      const col = (e) => Math.round(e.getClientRects()[0].left), bad = [];
+      document.querySelectorAll('#lsText :is(h3,h4)').forEach((x) => { if (col(x) !== col(x.nextElementSibling)) bad.push(x.textContent); });
+      const s = document.getElementById('lrScroll').getBoundingClientRect(), p = document.querySelector('#lsText p').getBoundingClientRect();
+      return { bad, n: document.querySelectorAll('#lsText :is(h3,h4)').length, left: p.left - s.left, right: s.right - p.right };
+    });
+    await expect.poll(async () => (await measure()).bad, { message: w + 'x' + h }).toEqual([]);
+    const r = await measure();
+    expect(r.n).toBe(24);
+    if (w === 844) expect(Math.abs(r.left - r.right), 'ซ้าย ' + r.left + ' ขวา ' + r.right).toBeLessThan(24);
+  }
+});
+
+test('กลับไปจุดเดิม: อยู่ในแถบล่าง ไม่ทับข้อความ · โฟกัสของสีกระดาษต่างจากที่เลือก', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page, '#course-nitikam');
+  await ready(page);
+  await openPart(page, 0);
+  await page.click('#lrToc');
+  await page.locator('#lsTree .ls-tp').nth(2).click();
+  await expect(page.locator('#lrRet')).toBeVisible();
+  const box = await page.evaluate(() => { const b = document.getElementById('lrRet').getBoundingClientRect(), f = document.querySelector('.lr-bot').getBoundingClientRect(), n = document.getElementById('lsNext').getBoundingClientRect(); return { inBar: b.top >= f.top && b.bottom <= f.bottom, h: f.height, clear: b.right <= n.left, over: n.right <= innerWidth }; });
+  expect(box).toMatchObject({ inBar: true, clear: true, over: true });
+  expect(box.h).toBeLessThan(64);
+  await page.click('#lrRet');
+  await expect(page.locator('#lsTitle')).toHaveText('บทที่ 1');
+  await page.click('#lrAa');
+  const sel = page.locator('.lr-paper button[aria-pressed="true"]');
+  await sel.focus(); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab');
+  const st = await sel.evaluate((b) => { const c = getComputedStyle(b); return { o: c.outlineColor, s: c.boxShadow, style: c.outlineStyle }; });
+  expect(st.style).not.toBe('none');
+  expect(st.s).not.toContain(st.o);
+});
+
+test('ถ้อยคำ: ชื่อหน้า บทเรียน เนติบัณฑิต และแผนวันนี้', async ({ page }) => {
+  await open(page, '#allnotes');
+  await expect(page.locator('#bpReviewCount')).toHaveText('วันนี้ไม่มีการ์ดค้างทบทวน');
+  await expect(page.locator('#bpReviewBtn')).toHaveText('เริ่มทบทวนวันนี้');
+  await page.goto('/classroom-law.html#settings');
+  await expect(page.locator('label[for="bpNeti"]')).toHaveText('จบเนติบัณฑิตแล้วหรือยัง');
+  await page.goto('/classroom-law.html#course-nitikam');
+  await expect(page.locator('#clLessonCard h2')).toHaveText('บทเรียน');
+  await expect(page.locator('#clExportPdf')).toHaveText(/^\s*ส่งออก PDF ทั้งวิชา$/);
 });

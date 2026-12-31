@@ -32,7 +32,7 @@
 .cl-page button{height:auto;min-height:38px;padding-top:6px;padding-bottom:6px;white-space:normal;text-align:center}
 .cl-page button.sm{min-height:30px}
 @media (max-width:700px){.cl-page button,.cl-page button.sm{min-height:40px}}
-@media (pointer:coarse){.cl-page :is(button,.btn).sm{min-height:40px;min-width:40px}}
+@media (pointer:coarse){.cl-page .sm:is(button,a){min-height:40px;min-width:40px}}
 .cl-page .exsearch select{min-width:0}
 .cl-page :is(.status,.mini):empty{display:none}
 .cl-page .status{margin-top:0}
@@ -53,6 +53,9 @@
 .lgroup-hd:first-child,.exgroup-hd:first-child{margin-top:0}
 details.lesson > summary{justify-content:space-between;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
 .lsum-txt{flex:1 1 auto;min-width:0}
+details.examq > summary{flex-wrap:nowrap} /* ลูกศร · โจทย์ย่อ · ปุ่มฟัง อยู่แถวเดียวกัน */
+details.examq > summary .lsum-txt{flex:1 1 0}
+details.examq > summary button{flex:none}
 .lread{flex-shrink:0;display:flex;align-items:center;gap:var(--ome-sp-2);min-height:40px;padding:0 4px;font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2);cursor:pointer;user-select:none}
 .lread input{width:18px;height:18px;cursor:pointer}
 details.lesson > summary button{flex-shrink:0}
@@ -99,6 +102,7 @@ details.lesson > summary button{flex-shrink:0}
 
 /* ── ค้นหา/ข้อสอบตัวอย่าง/mock/drill ── */
 .exsearch{display:flex;gap:8px;flex-wrap:wrap}
+#exqList > .exgroup-hd:first-child{margin-top:var(--ome-sp-3)}
 .exsearch input[type=text]{flex:1 1 200px}
 .exsearch select{flex:0 1 190px}
 .exempty,.note-empty{font-size:var(--ome-fs-sm);color:var(--ome-text-2);padding:8px 2px}
@@ -319,6 +323,7 @@ html[data-theme="light"] .cl-page .view.lr:not([data-paper]){--lr-bg:var(--ome-s
 #lsTree .ls-tp .ome-icon{flex:0 0 auto;color:var(--ome-ok)}
 #lsTree :is(.ls-subj,.ls-tp):hover{background:var(--ome-surface-2)}
 #lsTree .ls-tp.on{background:var(--ome-accent-soft);color:var(--ome-text-1);font-weight:600}
+#lsTree .ls-snip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:var(--ome-fs-xs);font-weight:400;color:var(--ome-text-2)}
 .ls-files{margin:0 0 var(--ome-sp-2) 6px;border-left:1px solid var(--ome-border)}
 .ls-file > summary{cursor:pointer;padding:8px 10px;min-height:44px;font-size:var(--ome-fs-sm);font-weight:600;overflow-wrap:anywhere;line-height:1.4}
 .ls-file > summary .mini{font-weight:400;color:var(--ome-text-2)}
@@ -340,6 +345,11 @@ html[data-theme="light"] .cl-page .view.lr:not([data-paper]){--lr-bg:var(--ome-s
 }
 .lr[data-pg] .lr-page :is(img,figure){max-height:calc(100dvh - 240px);break-inside:avoid}
 .lr[data-pg] :is(.ls-title,.lr-end,.lr-note,.lr-src){break-inside:avoid}
+.lr[data-pg] .lr-page :is(.ls-title,h3,h4,h5){break-inside:avoid;break-after:avoid} /* หัวข้อไม่ค้างท้ายหน้า */
+@media not all and (min-width:900px) and (orientation:landscape){
+  /* หน้าเดียว: หน้ากว้างเท่าบรรทัดเต็ม (72ch ≈ 46em ของขนาดตัวอ่าน) อยู่กลางจอ — ไม่เหลือที่ว่างข้างขวาข้างเดียว */
+  .lr[data-pg]:not([data-inkold]) .lr-scroll{--lr-side:max(24px, calc((100% - 40 * var(--ld-fs,17px) * var(--ome-fz)) / 2));padding-left:var(--lr-side);padding-right:var(--lr-side);clip-path:inset(0 calc(var(--lr-side) - 24px))}
+}
 .lr-ink{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:1}
 .lr-ink path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .lr-ink path[data-c="0"]{stroke:var(--ome-text-1)}
@@ -388,7 +398,7 @@ html[data-theme="light"] .cl-page .view.lr:not([data-paper]){--lr-bg:var(--ome-s
 .lr-paper button[data-lrpp="2"]{background:var(--ome-paper-gray-0)}
 .lr-paper button[data-lrpp="3"]{background:var(--ome-paper-black)}
 .lr-paper button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ome-surface-1),0 0 0 4px var(--ome-accent)}
-.lr-paper button:focus-visible{outline:2px solid var(--ome-accent);outline-offset:4px}
+.cl-page .lr .lr-paper button:focus-visible{outline:2px dashed var(--ome-text-1)!important;outline-offset:6px!important} /* เลือกอยู่ = วงสีเน้น · โฟกัส = เส้นประสีตัวอักษร */
 .lr-fsv{display:inline-flex;align-items:center;justify-content:center;min-width:3em;font-weight:700;font-variant-numeric:tabular-nums}
 /* ไฮไลต์ + คั่นหน้า (แถว 9g2 S4): ชั้นแยกบนข้อความ · 3 หมวดสีจาก token สถานะอ่อน (ตัวอักษรคงสีเดิม) */
 .lr-hl{background:var(--ome-warn-soft);color:inherit;border-radius:2px;padding:1px 0;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -403,9 +413,9 @@ html[data-theme="light"] .cl-page .view.lr:not([data-paper]){--lr-bg:var(--ome-s
 .lr-selbar[hidden]{display:none}
 .lr-pos{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:4px 12px calc(4px + env(safe-area-inset-bottom,0px));text-align:center;font-size:var(--ome-fs-xs);color:var(--ome-text-2);background:var(--ome-surface-0);pointer-events:none;opacity:0;transition:opacity var(--ome-dur-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lr.lr-hide .lr-pos{opacity:1}
-.lr-ret{position:absolute;left:50%;bottom:calc(var(--lr-botH) + env(safe-area-inset-bottom,0px) + 10px);z-index:3;transform:translateX(-50%);box-shadow:var(--ome-shadow-2);white-space:nowrap}
-.lr.lr-hide .lr-ret{bottom:calc(36px + env(safe-area-inset-bottom,0px))}
+.lr-ret{white-space:nowrap} /* อยู่ในแถบล่างแทนความคืบหน้าชั่วคราว — ไม่ลอยบังข้อความ */
 .lr-ret[hidden]{display:none}
+.lr-ret:not([hidden]) + .lr-prog{display:none}
 .lr-tabs{margin:var(--ome-sp-2) 20px 0}
 .lr-tabs .tab{flex:1 1 0;justify-content:center}
 .lr-mk-head{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2);margin-bottom:var(--ome-sp-2)}
@@ -457,7 +467,9 @@ html[data-theme="light"] .cl-page .view.lr:not([data-paper]){--lr-bg:var(--ome-s
 .flash-card .q{font-size:var(--ome-fs-md);font-weight:700}
 .flash-card .a{font-size:var(--ome-fs-base);color:var(--ome-accent-strong);display:none}
 .flash-card.show .a{display:block}
-.flash-btns{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.flash-btns{display:none;gap:8px;justify-content:center;margin-top:10px}
+.flash-card.show + .flash-btns{display:flex}
+.flash-card:focus-visible{outline:2px solid var(--ome-accent);outline-offset:2px}
 .flash-btns button{flex:1 1 0;min-width:0;padding:0 4px}
 .flash-progress{font-size:var(--ome-fs-xs);color:var(--ome-text-2);text-align:center;margin-top:8px}
 button.fsrs-again{color:var(--ome-err-ink)}
@@ -524,6 +536,7 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 .cl-subj .title a::after{content:"";position:absolute;inset:0;border-radius:var(--ome-radius-sm)}
 .cl-subj .title a:focus-visible{outline:none}
 .cl-subj .title a:focus-visible::after{outline:2px solid var(--ome-accent);outline-offset:2px}
+#clSubjGrid > button{margin-bottom:var(--ome-sp-4)}
 .cl-subj:has(.title a:active){background:var(--ome-surface-2)}
 @media (hover:hover){.cl-subj:hover .title a{text-decoration:underline}}
 .cl-subj .meta{margin:0}
@@ -580,7 +593,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
 <main class="page cl-page">
 <nav class="crumb"><a href="index.html" data-i18n="cl.home">หน้าหลัก</a><span class="sep">/</span><span data-i18n="cl.title">เรียนกฎหมาย</span></nav>
 <div class="page-head">
-  <button class="btn icon" id="clHbToggle" type="button" aria-label="เปิดเมนู" data-i18n-attr="aria-label:cl.openMenu"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-menu"/></svg></button>
+  <button class="btn icon" id="clHbToggle" type="button" aria-expanded="false" aria-controls="clHbPanel" aria-label="สารบัญ" data-i18n-attr="aria-label:cl.lrToc"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-table-of-contents"/></svg></button>
   <h1 data-i18n="cl.title">เรียนกฎหมาย</h1>
 </div>
 
@@ -636,7 +649,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
   <div class="card">
     <h2 data-i18n="cl.career3">เช็กเส้นทาง 3 สายอาชีพ</h2>
     <div class="frow">
-      <div class="field"><label for="bpNeti" data-i18n="cl.netiQ">เนติบัณฑิตแล้วหรือยัง</label>
+      <div class="field"><label for="bpNeti" data-i18n="cl.netiQ">จบเนติบัณฑิตแล้วหรือยัง</label>
         <select id="bpNeti"><option value="no" data-i18n="cl.netiNo">ยังไม่จบ</option><option value="yes" data-i18n="cl.netiYes">จบแล้ว</option></select>
       </div>
       <div class="field"><label for="bpExp" data-i18n="cl.expQ">ประสบการณ์ทำงานด้านกฎหมาย (ปี)</label>
@@ -667,8 +680,8 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
 <div class="view" id="viewNotes" style="display:none">
   <!-- สรุปเนื้อหาบทเรียน (เนื้อหากฎหมายจริง ต่อวิชา — ทยอยเพิ่มทีละวิชา) -->
   <div class="card" id="clLessonCard" data-tab="lesson" style="display:none">
-    <div class="lhd-row"><h2 data-i18n="cl.lessonSum">สรุปเนื้อหาบทเรียน</h2><span class="badge" id="clLessonKind" hidden data-i18n="cl.lcSummary">สรุปทบทวน</span>
-      <button class="btn sm" id="clExportPdf" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg> <span data-i18n="cl.exportPdf">Export PDF ทั้งวิชา</span></button>
+    <div class="lhd-row"><h2 data-i18n="cl.lessonSum">บทเรียน</h2><span class="badge" id="clLessonKind" hidden data-i18n="cl.lcSummary">สรุปทบทวน</span>
+      <button class="btn sm" id="clExportPdf" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg> <span data-i18n="cl.exportPdf">ส่งออก PDF ทั้งวิชา</span></button>
       <button class="btn sm ghost" id="clInkClearAll" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-eraser"/></svg> <span data-i18n="cl.inkClearAll">ล้างลายมือทั้งวิชา</span></button>
       <button class="btn sm" id="clLsFull" type="button" hidden data-i18n="cl.lsFull">บทเรียนเต็ม</button></div>
     <p class="mini" id="clExportPdfStatus"></p>
@@ -713,7 +726,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
     <h2 data-i18n="cl.writeTitle">ฝึกสอบเขียน</h2>
     <div class="field"><label for="clWriteSel" data-i18n="cl.writePick">โจทย์</label><select class="select" id="clWriteSel" data-i18n-skip></select></div>
     <div id="clWriteArea"></div>
-    <div class="wr-blank"><div class="field"><label for="clFormSel" data-i18n="cl.writeForm">แบบฟอร์มเปล่า</label><select class="select" id="clFormSel"></select></div><button type="button" class="btn" id="clFormPrint" data-i18n="cl.writePrintBlank">พิมพ์แบบฟอร์ม</button></div>
+    <div class="wr-blank"><div class="field"><label for="clFormSel" data-i18n="cl.writeForm">แบบฟอร์มเปล่า</label><select class="select" id="clFormSel"></select></div><button type="button" class="btn" id="clFormPrint" data-i18n="cl.writePrintBlank">สั่งพิมพ์แบบฟอร์ม</button></div>
   </div>
 
   <div class="card" id="clNoteCard" data-tab="notes">
@@ -742,7 +755,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
     </div>
 
     <div class="row">
-      <button class="btn sm" id="bpReviewBtn" type="button" data-i18n="cl.startReview">เริ่มทบทวนวันนี้ (FSRS)</button>
+      <button class="btn sm" id="bpReviewBtn" type="button" data-i18n="cl.startReview">เริ่มทบทวนวันนี้</button>
       <span class="mini" id="bpReviewCount"></span>
     </div>
     <div id="bpReviewArea"></div>
@@ -850,7 +863,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
     <button class="btn icon ghost" id="lrBack" type="button" aria-label="กลับ" data-i18n-attr="aria-label:cl.lrBack"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></button>
     <div class="lr-head"><div class="lr-crumb" id="lsCrumb" data-i18n-skip></div><div class="lr-name" id="lrName" data-i18n-skip></div></div>
     <button class="btn icon ghost" id="lrToc" type="button" aria-label="สารบัญ" data-i18n-attr="aria-label:cl.lrToc"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-table-of-contents"/></svg></button>
-    <button class="btn icon ghost" id="lrFind" type="button" aria-label="ค้นหัวข้อ" data-i18n-attr="aria-label:cl.lrFind"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-search"/></svg></button>
+    <button class="btn icon ghost" id="lrFind" type="button" aria-label="ค้นในวิชานี้" data-i18n-attr="aria-label:cl.lrFind"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-search"/></svg></button>
     <button class="btn icon ghost" id="lrMark" type="button" aria-pressed="false" aria-label="คั่นหน้า" data-i18n-attr="aria-label:cl.lrBm"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-bookmark"/></svg></button>
     <button class="btn icon ghost" id="lrPen" type="button" aria-pressed="false" aria-label="ปากกา" data-i18n-attr="aria-label:cl.lrPen"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-pencil"/></svg></button>
     <button class="btn icon ghost" id="lrAa" type="button" aria-label="ตัวอักษรและเสียงอ่าน" data-i18n-attr="aria-label:cl.lrAa"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-type"/></svg></button>
@@ -882,12 +895,12 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
     <div class="lr-ctl">
       <button class="btn ghost" id="lsPrev" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg><span class="lr-lbl" data-i18n="cl.lsPrev">หัวข้อก่อนหน้า</span></button>
       <button class="btn ghost" id="lsPlay" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-headphones"/></svg> <span data-i18n="cl.ldListen">ฟัง</span></button>
+      <button class="btn sm lr-ret" id="lrRet" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-undo-2"/></svg> <span data-i18n="cl.lrRet">กลับไปจุดเดิม</span></button>
       <button class="btn ghost lr-prog" id="lrProg" type="button" aria-label="สลับการแสดงความคืบหน้า" data-i18n-attr="aria-label:cl.lrProgSw"><span class="lprog-bar"><span class="lprog-fill" id="lrBar"></span></span><span class="lr-pct" id="lrPct" aria-live="off"></span></button>
       <button class="btn ghost" id="lsNext" type="button"><span class="lr-lbl" data-i18n="cl.lsNext">หัวข้อถัดไป</span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button>
     </div>
   </footer>
   <div class="lr-pos" id="lrPos" aria-hidden="true" data-i18n-skip></div>
-  <button class="btn sm lr-ret" id="lrRet" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-undo-2"/></svg> <span data-i18n="cl.lrRet">กลับไปจุดเดิม</span></button>
   <div class="lr-selbar" id="lrSel" role="toolbar" aria-label="ข้อความที่เลือก" data-i18n-attr="aria-label:cl.lrSelBar" hidden>
     <button class="btn sm" type="button" data-lrsel="hl"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-highlighter"/></svg> <span data-i18n="cl.lrHl">ไฮไลต์</span></button>
     <button class="btn sm" type="button" data-lrsel="note"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-notebook-pen"/></svg> <span data-i18n="cl.noteBtn">โน้ต</span></button>

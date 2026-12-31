@@ -31,7 +31,7 @@
       ldGoPage: 'ไปหน้า', ldSize: 'ขนาดตัวอักษร', ldSmaller: 'ตัวเล็กลง', ldBigger: 'ตัวใหญ่ขึ้น', ldListen: 'ฟัง', ldListenPage: 'ฟังหน้า {n}',
       noThaiVoice: 'เครื่องนี้ไม่มีเสียงอ่านภาษาไทย',
       noThaiVoiceTip: 'เบราว์เซอร์นี้ไม่มีเสียงอ่านภาษาไทย — เปิดหน้านี้ใน Edge หรือบนมือถือ/iPad',
-      lrBack: 'กลับ', lrToc: 'สารบัญ', lrFind: 'ค้นหัวข้อ', lrAa: 'ตัวอักษรและเสียงอ่าน', lrAaTitle: 'การแสดงผล', lrLh: 'ระยะบรรทัด', lrTight: 'ชิด', lrMid: 'ปกติ', lrLoose: 'ห่าง',
+      lrBack: 'กลับ', lrToc: 'สารบัญ', lrFind: 'ค้นในวิชานี้', lrAa: 'ตัวอักษรและเสียงอ่าน', lrAaTitle: 'การแสดงผล', lrLh: 'ระยะบรรทัด', lrTight: 'ชิด', lrMid: 'ปกติ', lrLoose: 'ห่าง',
       lrW: 'ความกว้าง', lrNarrow: 'แคบ', lrWide: 'กว้าง', lrFull: 'เต็มจอ', lrLeft: 'อีก {n} นาทีในหัวข้อนี้', lrLeftLt: 'ไม่ถึง 1 นาทีในหัวข้อนี้', lrStart: 'เริ่มอ่าน', lrContinue: 'อ่านต่อ', close: 'ปิด',
       lrBm: 'คั่นหน้า', lrBmAdd: 'คั่นหน้าแล้ว', lrBmDel: 'เอาคั่นหน้าออกแล้ว', lrProgSw: 'สลับการแสดงความคืบหน้า', lrLeftAll: 'อีก {t} ในวิชานี้', lrLeftAllLt: 'ไม่ถึง 1 นาทีในวิชานี้',
       lrHm: '{h} ชม. {m} นาที', lrM: '{m} นาที', lrPos: 'หัวข้อ {i}/{n} · {p}%', lrPosPg: 'หัวข้อ {i}/{n} · หน้า {a}/{b}', lrPctPg: '{p}% · หน้า {a}/{b}',
@@ -40,7 +40,7 @@
       lrHl: 'ไฮไลต์', lrCopy: 'คัดลอก', lrCopied: 'คัดลอกแล้ว', lrMarks: 'คั่นหน้า·ไฮไลต์', lrFindMk: 'ค้นไฮไลต์และโน้ต', lrColor: 'หมวด', lrC0: 'สำคัญ', lrC1: 'หลักกฎหมาย', lrC2: 'ตัวอย่าง',
       lrRange: 'ช่วง', lrGrowS: 'ขยายต้น', lrShrinkS: 'หดต้น', lrShrinkE: 'หดท้าย', lrGrowE: 'ขยายท้าย', lrDel: 'ลบไฮไลต์', lrDeleted: 'ลบไฮไลต์แล้ว', lrUndo: 'เลิกทำ',
       lrMkCard: 'ทำเป็นการ์ดทบทวน', lrMkCarded: 'มีการ์ดทบทวนแล้ว', lrMkCardDel: 'เอาการ์ดนี้ออก? การ์ดทบทวนไปแล้ว {n} ครั้ง', lrMkCardRm: 'เอาการ์ดออก',
-      lrMkNone: 'ยังไม่มีคั่นหน้าหรือไฮไลต์', lrMkCount: '{n} รายการ', lrExport: 'ส่งออก .md', lrLost: 'หาตำแหน่งไม่พบ', lrMdTitle: 'ไฮไลต์และโน้ต — ห้องเรียนกฎหมาย', lrMdBm: 'คั่นหน้า',
+      lrMkNone: 'ยังไม่มีคั่นหน้าหรือไฮไลต์', lrMkCount: '{n} รายการ', lrExport: 'ส่งออก .md', lrLost: 'หาตำแหน่งไม่พบ', lrMdTitle: 'ไฮไลต์และโน้ต — เรียนกฎหมาย', lrMdBm: 'คั่นหน้า',
       navLessons: 'บทเรียน', lsTopic: 'หัวข้อ', lsCont: '{t} (ต่อ)', lsPreface: 'ส่วนนำ', lsPrev: 'หัวข้อก่อนหน้า', lsNext: 'หัวข้อถัดไป',
       lsSource: 'ดูต้นฉบับ หน้า {n}', lsNone: 'ยังไม่มีบทเรียนในพื้นที่ส่วนตัว', lsError: 'เปิดบทเรียนนี้ไม่สำเร็จ', lsTopics: '{n} หัวข้อ',
       navStatutes: 'ตัวบท', stMemo: 'ท่องมาตรา', stReview: 'ทบทวน {n} ใบ', stStars: 'ติดดาว', stCards: 'การ์ด', stDue: 'ถึงกำหนด',
@@ -93,10 +93,10 @@
       drillSoFar: 'ทำไปแล้ว {n} ข้อ',
       drillRight: 'ถูก {c}/{t}',
       min2: 'พิมพ์อย่างน้อย 2 ตัวอักษรครับ',
-      noResult: 'ไม่พบผลลัพธ์สำหรับ',
+      noResult: 'ไม่พบผลลัพธ์สำหรับ', noHits: 'ไม่พบผลลัพธ์',
       sampleQ: 'ข้อสอบตัวอย่าง ข้อ {n}',
       kindExam: 'ข้อสอบ',
-      kindLesson: 'สรุปเนื้อหา',
+      kindLesson: 'บทเรียน',
       goSee: 'ไปดู', stFound: 'พบ {n} มาตรา', lrPgPrev: 'หน้าก่อนหน้า', lrPgNext: 'หน้าถัดไป',
       wrAgainAsk: 'เริ่มจับเวลาใหม่แล้วล้างคำตอบที่เขียนไว้?', wrAgainOk: 'เริ่มใหม่', wrMine: 'คำตอบของคุณ', wrOpen: 'เปิดคำตอบ {t}', wrSaveFail: 'บันทึกไม่สำเร็จ คำตอบยังอยู่ในช่อง',
       moreHits: 'พบทั้งหมด {n} จุด แสดง 40 จุดแรก — ลองพิมพ์คำที่เจาะจงขึ้นเพื่อกรองผลลัพธ์ให้แคบลง',
@@ -124,7 +124,7 @@
       cProsExp: 'มีประสบการณ์ทำงานกฎหมาย {n} ปี',
       cProsLowExp: 'ประสบการณ์ทำงานกฎหมายยังน้อย (สนามใหญ่มักกำหนดขั้นต่ำ ~2 ปีขึ้นไป)',
       cProsMaster: 'มีวุฒิปริญญาโท/เอกกฎหมาย (อาจเข้าเกณฑ์สนามเล็กบางสถาบัน)',
-      cHasLicense: 'มีตั๋วทนายความแล้ว — สมัครงาน Law Firm ได้เลย',
+      cHasLicense: 'มีตั๋วทนายความแล้ว — สมัครงานสำนักงานกฎหมายได้เลย',
       cLawyerNeti: 'เนติบัณฑิตแล้ว — สมัครอบรมวิชาว่าความ (ตั๋วรุ่น) กับสภาทนายความได้',
       cLawyerNoNeti: 'ยังไม่จบเนติบัณฑิต — ไม่กระทบเส้นทางทนายความ ใช้ปริญญาตรีนิติศาสตร์และเป็นสมาชิกเนติบัณฑิตยสภา',
       cLawyerNoLicense: 'ยังไม่มีตั๋วทนายความ — ตั๋วรุ่น: อบรมภาคทฤษฎีไม่น้อยกว่า 90 ชั่วโมงและภาคปฏิบัติไม่น้อยกว่า 6 เดือน · ตั๋วปี: ฝึกหัดงานในสำนักงานทนายความไม่น้อยกว่า 1 ปี',
@@ -148,10 +148,10 @@
       nextReview: 'ทบทวนรอบถัดไป: ',
       confirmDelAll: 'ลบโน้ตทั้งหมด {n} รายการในวิชา "{s}" ใช่หรือไม่? กู้คืนไม่ได้',
       delWhole: 'ลบทั้งวิชา',
-      dueToday: ' — วันนี้มี {n} การ์ดที่ถึงกำหนดทบทวน',
-      noneDue: ' — วันนี้ไม่มีการ์ดค้างทบทวน',
+      noneDue: 'วันนี้ไม่มีการ์ดค้างทบทวน',
       noCardsDue: 'ไม่มีการ์ดที่ถึงกำหนดทบทวนวันนี้',
       allReviewed: 'ทบทวนครบทุกการ์ดของวันนี้แล้ว',
+      fsAgain: 'ลืม', fsHard: 'ยาก', fsGood: 'ดี', fsEasy: 'ง่าย',
       noExtra: '(ไม่มีเนื้อหาเพิ่มเติม)',
       cardNo: 'การ์ดที่ {i} / {n}',
       chkMatra: 'อ้างมาตราที่เกี่ยวข้องแม่นยำ',
@@ -213,7 +213,7 @@
       planWeak: 'มาตราที่ยังอ่อน',
       planLearn: 'มาตราสำคัญที่ยังไม่ได้ท่อง',
       planOf: '{n} จาก {t} มาตรา',
-      planParts: '{n} จาก {t} หัวข้อที่เหลือ', planPartsAll: 'เหลือ {n} หัวข้อ',
+      planParts: 'วันนี้อ่าน {n} หัวข้อ (เหลือ {t})', planPartsAll: 'เหลือ {n} หัวข้อ',
       mxRun: 'ข้อสอบที่ทำค้าง: {t}',
       mxLeft: 'เหลือเวลา {t}',
       mxGo: 'ทำต่อ',
@@ -222,7 +222,7 @@
       mxExam: 'ข้อสอบ ({n} ข้อ)',
       mxAllOf: '{g} — ทั้งชุด ({n} ข้อ)',
       mxAns: 'คำตอบ',
-      ansWay: 'วิธีตอบ', ansInk: 'เขียน', ansType: 'พิมพ์', inkPage: 'กระดาษคำตอบหน้า {n}', inkFail: 'บันทึกลายมือลงเครื่องไม่สำเร็จ — พื้นที่เครื่องอาจเต็ม',
+      ansWay: 'วิธีตอบ', ansInk: 'เขียนมือ', ansType: 'แป้นพิมพ์', ansNo: 'คำตอบข้อ {n}', inkPage: 'กระดาษคำตอบหน้า {n}', inkFail: 'บันทึกลายมือลงเครื่องไม่สำเร็จ — พื้นที่เครื่องอาจเต็ม',
       mxPrev: 'ข้อก่อนหน้า',
       mxPause: 'หยุดพัก',
       mxClosing: 'หมดเวลา — กำลังบันทึก…',
@@ -272,7 +272,6 @@
       lastAt: 'ล่าสุด: {t}',
       lsFull: 'บทเรียนเต็ม',
       home: 'หน้าหลัก',
-      openMenu: 'เปิดเมนู',
       goals3: 'เป้าหมาย 3 สายอาชีพ',
       judgeSub: 'สอบผู้ช่วยผู้พิพากษา (ก.ต.)',
       prosecutorSub: 'สอบอัยการผู้ช่วย (ก.อ.)',
@@ -280,7 +279,7 @@
       lawyerSub: 'ตั๋วทนายความ (สภาทนายความ)',
       examField: 'สนามสอบ & นับถอยหลัง',
       career3: 'เช็กเส้นทาง 3 สายอาชีพ',
-      netiQ: 'เนติบัณฑิตแล้วหรือยัง',
+      netiQ: 'จบเนติบัณฑิตแล้วหรือยัง',
       netiNo: 'ยังไม่จบ',
       netiYes: 'จบแล้ว',
       expQ: 'ประสบการณ์ทำงานด้านกฎหมาย (ปี)',
@@ -294,8 +293,8 @@
       careerBtn: 'ประเมินเส้นทาง',
       refSearch: 'ค้นหามาตรา/ฎีกา (ทุกวิชา)',
       refPh: 'ค้นมาตรา/ฎีกา เช่น ม.150',
-      lessonSum: 'สรุปเนื้อหาบทเรียน',
-      exportPdf: 'Export PDF ทั้งวิชา',
+      lessonSum: 'บทเรียน',
+      exportPdf: 'ส่งออก PDF ทั้งวิชา',
       sampleExam: 'ข้อสอบตัวอย่าง',
       mockTitle: 'ข้อสอบจำลอง',
       qCount: 'จำนวนข้อ',
@@ -307,10 +306,10 @@
       writePts: '{n} คะแนน',
       writeDraft: 'คำตอบของคุณ',
       writeAns: 'แนวคำตอบ',
-      writePrintAll: 'พิมพ์โจทย์และแบบฟอร์ม',
-      writePrintTask: 'พิมพ์แบบฟอร์มข้อนี้',
+      writePrintAll: 'สั่งพิมพ์โจทย์และแบบฟอร์ม',
+      writePrintTask: 'สั่งพิมพ์แบบฟอร์มข้อนี้',
       writeForm: 'แบบฟอร์มเปล่า',
-      writePrintBlank: 'พิมพ์แบบฟอร์ม',
+      writePrintBlank: 'สั่งพิมพ์แบบฟอร์ม',
       writePopup: 'เบราว์เซอร์บล็อกหน้าต่างใหม่ — อนุญาตป๊อปอัปแล้วลองอีกครั้ง',
       notebook: 'สมุดโน้ต + Flashcard (ทบทวนแบบเว้นระยะ)',
       subjCat: 'วิชา/หมวด',
@@ -321,7 +320,7 @@
       cardAPh: 'สรุปหลักกฎหมาย/เนื้อหาโน้ต',
       cancelEdit: 'ยกเลิกการแก้ไข',
       autoFlash: 'สร้าง flashcard จากคำศัพท์/คำที่ขีดเน้นในบทเรียน (วิชานี้)',
-      startReview: 'เริ่มทบทวนวันนี้ (FSRS)',
+      startReview: 'เริ่มทบทวนวันนี้',
       wrTitle: 'ฝึกเขียนตอบจับเวลา',
       subject: 'วิชา',
       wrSubjPh: 'เช่น อาญา',
@@ -353,7 +352,7 @@
       ldGoPage: 'Go to page', ldSize: 'Text size', ldSmaller: 'Smaller text', ldBigger: 'Larger text', ldListen: 'Listen', ldListenPage: 'Listen to page {n}',
       noThaiVoice: 'This device has no Thai voice',
       noThaiVoiceTip: 'This browser has no Thai voice — open this page in Edge or on a phone/iPad',
-      lrBack: 'Back', lrToc: 'Contents', lrFind: 'Find a topic', lrAa: 'Text and voice', lrAaTitle: 'Display', lrLh: 'Line spacing', lrTight: 'Tight', lrMid: 'Normal', lrLoose: 'Loose',
+      lrBack: 'Back', lrToc: 'Contents', lrFind: 'Search this subject', lrAa: 'Text and voice', lrAaTitle: 'Display', lrLh: 'Line spacing', lrTight: 'Tight', lrMid: 'Normal', lrLoose: 'Loose',
       lrW: 'Width', lrNarrow: 'Narrow', lrWide: 'Wide', lrFull: 'Full', lrLeft: '{n} min left in topic', lrLeftLt: 'Under 1 min left in topic', lrStart: 'Start reading', lrContinue: 'Continue', close: 'Close',
       lrBm: 'Bookmark', lrBmAdd: 'Bookmarked', lrBmDel: 'Bookmark removed', lrProgSw: 'Switch progress display', lrLeftAll: '{t} left in subject', lrLeftAllLt: 'Under 1 min left in subject',
       lrHm: '{h} h {m} min', lrM: '{m} min', lrPos: 'Topic {i}/{n} · {p}%', lrPosPg: 'Topic {i}/{n} · page {a}/{b}', lrPctPg: '{p}% · page {a}/{b}',
@@ -362,7 +361,7 @@
       lrHl: 'Highlight', lrCopy: 'Copy', lrCopied: 'Copied', lrMarks: 'Bookmarks & highlights', lrFindMk: 'Find highlights and notes', lrColor: 'Category', lrC0: 'Key point', lrC1: 'Legal rule', lrC2: 'Example',
       lrRange: 'Range', lrGrowS: 'Extend start', lrShrinkS: 'Shrink start', lrShrinkE: 'Shrink end', lrGrowE: 'Extend end', lrDel: 'Delete highlight', lrDeleted: 'Highlight deleted', lrUndo: 'Undo',
       lrMkCard: 'Make a review card', lrMkCarded: 'Review card made', lrMkCardDel: 'Remove this card? It has been reviewed {n} times', lrMkCardRm: 'Remove card',
-      lrMkNone: 'No bookmarks or highlights yet', lrMkCount: '{n} items', lrExport: 'Export .md', lrLost: 'Position not found', lrMdTitle: 'Highlights and notes — Law classroom', lrMdBm: 'Bookmark',
+      lrMkNone: 'No bookmarks or highlights yet', lrMkCount: '{n} items', lrExport: 'Export .md', lrLost: 'Position not found', lrMdTitle: 'Highlights and notes — Law study', lrMdBm: 'Bookmark',
       navLessons: 'Lessons', lsTopic: 'Topic', lsCont: '{t} (cont.)', lsPreface: 'Opening', lsPrev: 'Previous topic', lsNext: 'Next topic',
       lsSource: 'Source, page {n}', lsNone: 'No lessons in private storage yet', lsError: 'Could not open this lesson', lsTopics: '{n} topics',
       navStatutes: 'Statutes', stMemo: 'Memorise sections', stReview: 'Review {n} cards', stStars: 'Starred', stCards: 'Cards', stDue: 'Due',
@@ -415,10 +414,10 @@
       drillSoFar: 'Answered {n} so far',
       drillRight: 'Correct {c}/{t}',
       min2: 'Type at least 2 characters',
-      noResult: 'No results for',
+      noResult: 'No results for', noHits: 'No results',
       sampleQ: 'Sample exam question {n}',
       kindExam: 'exam',
-      kindLesson: 'summary',
+      kindLesson: 'lesson',
       goSee: 'Go', stFound: '{n} sections found', lrPgPrev: 'Previous page', lrPgNext: 'Next page',
       wrAgainAsk: 'Restart the timer and clear the answer you wrote?', wrAgainOk: 'Restart', wrMine: 'Your answer', wrOpen: 'Open answer {t}', wrSaveFail: 'Could not save. Your answer is still in the box',
       moreHits: '{n} matches in total, showing the first 40 — try a more specific term',
@@ -470,10 +469,10 @@
       nextReview: 'Next review: ',
       confirmDelAll: 'Delete all {n} notes in "{s}"? This cannot be undone.',
       delWhole: 'Delete whole subject',
-      dueToday: ' — {n} cards due for review today',
-      noneDue: ' — no cards due for review today',
+      noneDue: 'No cards due for review today',
       noCardsDue: 'No cards due for review today',
       allReviewed: 'All of today’s cards are reviewed',
+      fsAgain: 'Again', fsHard: 'Hard', fsGood: 'Good', fsEasy: 'Easy',
       noExtra: '(no additional content)',
       cardNo: 'Card {i} / {n}',
       chkMatra: 'Cite the relevant sections accurately',
@@ -535,7 +534,7 @@
       planWeak: 'Weak sections',
       planLearn: 'Key sections to learn',
       planOf: '{n} of {t} sections',
-      planParts: '{n} of {t} topics left', planPartsAll: '{n} left',
+      planParts: 'Read {n} today ({t} left)', planPartsAll: '{n} left',
       mxRun: 'Exam in progress: {t}',
       mxLeft: '{t} left',
       mxGo: 'Continue',
@@ -544,7 +543,7 @@
       mxExam: 'Exam questions ({n})',
       mxAllOf: '{g} — full set ({n} questions)',
       mxAns: 'Answer',
-      ansWay: 'Answer by', ansInk: 'Write', ansType: 'Type', inkPage: 'Answer sheet, page {n}', inkFail: 'Handwriting was not saved on this device — storage may be full',
+      ansWay: 'Answer by', ansInk: 'Handwriting', ansType: 'Keyboard', ansNo: 'Answer {n}', inkPage: 'Answer sheet, page {n}', inkFail: 'Handwriting was not saved on this device — storage may be full',
       mxPrev: 'Previous question',
       mxPause: 'Pause',
       mxClosing: 'Time is up — saving…',
@@ -594,7 +593,6 @@
       lastAt: 'Last: {t}',
       lsFull: 'Full lessons',
       home: 'Home',
-      openMenu: 'Open menu',
       goals3: 'Goals for 3 career paths',
       judgeSub: 'Assistant judge exam (Judicial Commission)',
       prosecutorSub: 'Assistant prosecutor exam (Public Prosecutors Commission)',
@@ -616,7 +614,7 @@
       careerBtn: 'Check my path',
       refSearch: 'Search sections / rulings (all subjects)',
       refPh: 'Search sections, e.g. s.150',
-      lessonSum: 'Lesson summary',
+      lessonSum: 'Lessons',
       exportPdf: 'Export whole subject as PDF',
       sampleExam: 'Sample exam',
       mockTitle: 'Mock exam',
@@ -643,7 +641,7 @@
       cardAPh: 'Summary of the legal principle / note content',
       cancelEdit: 'Cancel editing',
       autoFlash: 'Create flashcards from vocabulary/highlighted terms in the lesson (this subject)',
-      startReview: 'Start today’s review (FSRS)',
+      startReview: 'Start today’s review',
       wrTitle: 'Timed written practice',
       subject: 'Subject',
       wrSubjPh: 'e.g. Criminal',
@@ -1302,7 +1300,7 @@
       '</div>';
 
     function renderItem(item, i) {
-      return '<details class="lesson examq disclosure" id="exq-' + i + '"><summary><span class="lsum-txt">' + esc(T('qNo', { n: i + 1 })) + '<span data-i18n-skip>' + esc(item.q.length > 60 ? item.q.slice(0, 60) + '…' : item.q) + '</span></span>' +
+      return '<details class="lesson examq disclosure" id="exq-' + i + '"><summary><span class="lsum-txt">' + esc(T('qNo', { n: i + 1 })) + '<span data-i18n-skip>' + esc(cutText(item.q, 60)) + '</span></span>' +
         (window.speechSynthesis ? '<button type="button" class="btn sm tts-playbtn" data-ttsexam="' + i + '">' + esc(T('listenQ')) + '</button>' : '') +
         '</summary>' +
         '<div class="disclosure-body"><div data-i18n-skip>' + mdToHtml('**โจทย์**\n\n' + item.q) + '</div>' +
@@ -1537,7 +1535,7 @@
     return '<div class="callout ' + (a.end === 'timeout' ? 'warn' : 'ok') + '" role="status">' + esc(T(a.end === 'timeout' ? 'mxTimeout' : 'mxDone', v)) + '</div>' +
       a.q.map(function (key, i) {
         var it = mockItem(a.sid, key), q = it ? it.q : '';
-        return '<details class="lesson disclosure"><summary><span class="grow">' + esc(T('qNo', { n: i + 1 })) + '<span data-i18n-skip>' + esc(q.length > 60 ? q.slice(0, 60) + '…' : q) + '</span></span></summary>' +
+        return '<details class="lesson disclosure"><summary><span class="grow">' + esc(T('qNo', { n: i + 1 })) + '<span data-i18n-skip>' + esc(cutText(q, 60)) + '</span></span></summary>' +
           '<div class="disclosure-body">' + mockQHtml(a.sid, key) + '<div class="sub-head">' + esc(T('mxMine')) + '</div>' +
           (a.ans[key] ? '<div class="mock-my" data-i18n-skip>' + esc(a.ans[key]) + '</div>' : '') + (a.ink[key] ? inkHtml('m|' + a.id + '|' + key, true) : a.ans[key] ? '' : '<p class="mini">' + esc(T('mxNoAns')) + '</p>') +
           (!it ? '' : fbOn() ? fbBox('m|' + a.id + '|' + key) : fbKeyHtml(it, 'seeAnswer')) +
@@ -1676,13 +1674,15 @@
       '<div class="wr-tools"><button type="button" class="btn" data-wprint="all">' + icon('printer') + ' ' + esc(T('writePrintAll')) + '</button></div>' + ansBarHtml() +
       cur.tasks.map(function (t, i) {
         var key = sid + '|' + cur.id + '|' + i;
-        return '<div class="wr-task"><h3><span data-i18n-skip>' + esc(t.title) + '</span>' + (t.points ? ' <span class="badge">' + esc(T('writePts', { n: t.points })) + '</span>' : '') + '</h3>' +
+        return '<div class="wr-task"><h3><span data-i18n-skip>' + esc(taskTitle(t, i)) + '</span>' + (t.points ? ' <span class="badge">' + esc(T('writePts', { n: t.points })) + '</span>' : '') + '</h3>' +
           ansBoxHtml('d|' + key, typeof drafts[key] === 'string' ? drafts[key] : '', '<textarea class="textarea" rows="10" data-wkey="' + esc(key) + '" aria-label="' + esc(T('writeDraft')) + '" placeholder="' + esc(T('writeDraft')) + '">' + esc(typeof drafts[key] === 'string' ? drafts[key] : '') + '</textarea>') +
           (fbOn() ? fbBox('d|' + key) : '<div class="wr-tools">' + writePrintBtn(i) + '</div>' + fbKeyHtml({ facts: '', a: t.answer }, 'writeAns')) + '</div>';
       }).join('');
     penMount($('clWriteArea'));
     fillFormSel();
   }
+  // ชื่อข้อย่อยที่เป็นหัวข้อเฉลย ("ตัวอย่างคำตอบ", "ธงคำตอบ", "เฉลย") ไม่ใช้เป็นหัวช่องตอบ
+  function taskTitle(t, i) { return /^\s*(?:ตัวอย่าง|ธง|แนว(?:ทาง)?(?:การ)?)?\s*(?:คำตอบ|เฉลย|ตอบ)/.test(t.title) ? T('ansNo', { n: i + 1 }) : t.title; }
   function writePrintBtn(i) { return '<button type="button" class="btn sm ghost" data-wprint="' + i + '">' + esc(T('writePrintTask')) + '</button>'; }
   function fillFormSel() {
     var sel = $('clFormSel');
@@ -1703,11 +1703,11 @@
     var cur = list && list.filter(function (w) { return w.id === writeSel[s.id]; })[0];
     if (!cur) return;
     if (which === 'all') {
-      openPrint({ title: cur.title, facts: cur.facts, tasks: cur.tasks.map(function (t) { return t.title; }),
-        forms: cur.tasks.map(function (t) { return { form: t.form || 'blank', caption: cur.title + ' — ' + t.title }; }) });
+      openPrint({ title: cur.title, facts: cur.facts, tasks: cur.tasks.map(taskTitle),
+        forms: cur.tasks.map(function (t, i) { return { form: t.form || 'blank', caption: cur.title + ' — ' + taskTitle(t, i) }; }) });
     } else {
-      var t = cur.tasks[+which];
-      if (t) openPrint({ title: cur.title + ' — ' + t.title, forms: [{ form: t.form || 'blank', caption: cur.title + ' — ' + t.title }] });
+      var t = cur.tasks[+which], name = t && cur.title + ' — ' + taskTitle(t, +which);
+      if (t) openPrint({ title: name, forms: [{ form: t.form || 'blank', caption: name }] });
     }
   }
   function bindWrite() {
@@ -1864,7 +1864,7 @@
     TanotData.update(FB_RATES, function (l) {
       l = Array.isArray(l) ? l : [];
       var old = l.filter(function (r) { return r && r.id === id; })[0], rest = l.filter(function (r) { return !r || r.id !== id; });
-      return old && old.v === v ? rest : rest.concat([{ id: id, k: o.qk, t: q.length > 80 ? q.slice(0, 80) + '…' : q, v: v, at: Date.now() }]);
+      return old && old.v === v ? rest : rest.concat([{ id: id, k: o.qk, t: cutText(q, 80), v: v, at: Date.now() }]);
     });
     fbPaint(key);
   }
@@ -2767,21 +2767,18 @@
       return;
     }
     var n = reviewQueue[reviewIdx];
+    // ปุ่มให้คะแนนขึ้นหลังเปิดคำตอบ (CSS .flash-card.show + .flash-btns) · ค่า 1–4 = FSRS เดิม
     area.innerHTML =
-      '<div class="flash-card" id="bpFlashCard" data-i18n-skip><div class="q">' + esc(n.q) + '</div>' +
+      '<div class="stat-card flash-card" id="bpFlashCard" role="button" tabindex="0" aria-expanded="false" data-i18n-skip><div class="q">' + esc(n.q) + '</div>' +
       '<div class="a">' + esc(n.a || T('noExtra')) + '</div></div>' +
-      '<div class="flash-btns">' +
-        '<button class="btn sm fsrs-again" id="bpFlashAgain" type="button">Again</button>' +
-        '<button class="btn sm fsrs-hard" id="bpFlashHard" type="button">Hard</button>' +
-        '<button class="btn sm fsrs-good" id="bpFlashGood" type="button">Good</button>' +
-        '<button class="btn sm fsrs-easy" id="bpFlashEasy" type="button">Easy</button>' +
-      '</div>' +
+      '<div class="flash-btns">' + ['Again', 'Hard', 'Good', 'Easy'].map(function (k) {
+        return '<button class="btn sm fsrs-' + k.toLowerCase() + '" id="bpFlash' + k + '" type="button">' + esc(T('fs' + k)) + '</button>';
+      }).join('') + '</div>' +
       '<div class="flash-progress">' + esc(T('cardNo', { i: reviewIdx + 1, n: reviewQueue.length })) + '</div>';
-    $('bpFlashCard').addEventListener('click', function () { this.classList.toggle('show'); });
-    $('bpFlashAgain').addEventListener('click', function () { answerCard(n, 1); });
-    $('bpFlashHard').addEventListener('click', function () { answerCard(n, 2); });
-    $('bpFlashGood').addEventListener('click', function () { answerCard(n, 3); });
-    $('bpFlashEasy').addEventListener('click', function () { answerCard(n, 4); });
+    var card = $('bpFlashCard'), flip = function () { card.setAttribute('aria-expanded', String(card.classList.toggle('show'))); };
+    card.addEventListener('click', flip);
+    card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) flip(); } });
+    ['Again', 'Hard', 'Good', 'Easy'].forEach(function (k, i) { $('bpFlash' + k).addEventListener('click', function () { answerCard(n, i + 1); }); });
   }
   function answerCard(n, rating) {
     var notes = loadNotes();
@@ -2797,6 +2794,7 @@
     }
     reviewIdx++;
     renderReviewCard();
+    if ($('bpFlashCard')) $('bpFlashCard').focus({ preventScroll: true });
   }
 
   /* ══════════════════ ฝึกเขียนตอบจับเวลา ══════════════════ */
@@ -3133,11 +3131,16 @@
   function openHamburger() {
     $('clHbPanel').classList.add('open');
     $('clHbBackdrop').classList.add('open');
+    $('clHbToggle').setAttribute('aria-expanded', 'true');
+    document.addEventListener('keydown', hbEsc);
   }
   function closeHamburger() {
     $('clHbPanel').classList.remove('open');
     $('clHbBackdrop').classList.remove('open');
+    $('clHbToggle').setAttribute('aria-expanded', 'false');
+    document.removeEventListener('keydown', hbEsc);
   }
+  function hbEsc(e) { if (e.key === 'Escape') { closeHamburger(); $('clHbToggle').focus(); } }
 
 
   /* ══════════════════ ตัวบท + ท่องมาตรา (ROADMAP แถว 9d/9e · docs/law-classroom-design.md 5.1–5.5) ══════════════════
@@ -4172,7 +4175,7 @@
         '<span class="title">' + esc(title) + '</span>' + (m.note ? '<span class="meta lr-mk-note">' + esc(m.note) + '</span>' : '') +
         '<span class="meta">' + esc(meta) + '</span></span>' + (lr.lost[m.id] ? '<span class="badge warn">' + esc(T('lrLost')) + '</span>' : '') + '</button>';
     }).join('');
-    $('lrMkList').innerHTML = head + (rows ? '<div class="list lr-mk-list">' + rows + '</div>' : '<p class="mini">' + esc(T('noResult')) + '</p>');
+    $('lrMkList').innerHTML = head + (rows ? '<div class="list lr-mk-list">' + rows + '</div>' : '<p class="mini">' + esc(T('noHits')) + '</p>');
   }
   function lrExportMd() {
     var md = LCALC.marksMd(readMarks(), { title: T('lrMdTitle'), bookmark: T('lrMdBm'), note: T('noteBtn') });
@@ -4738,18 +4741,22 @@
 
   /* ── สารบัญ (ลิ้นชัก) + ค้นหัวข้อ ── */
   function lrTick(read) { return read ? icon('circle-check') + '<span class="sr-only">' + esc(T('readDone')) + '</span>' : ''; }
+  function lrSnip(text, m) { return m ? '<span class="ls-snip">' + snipHtml(text, m) + '</span>' : ''; } // ข้อความรอบคำที่เจอ ใต้ชื่อหัวข้อ
   function lrRenderToc() {
     if (lr.tab === 'mk') { lrRenderMarks(); return; }
-    var q = $('lrQ').value.trim().toLowerCase();
+    var q = $('lrQ').value.trim(), find = LCALC.matcher(q);
     if (lr.mode === 'course' && lr.course) {
       var c = lr.course, rm = getLessonReadMap(c.subject.id), at = 0, html = '';
-      var row = function (p, i) {
+      var row = function (p, i, snip) {
         var cur = i === c.idx;
-        return '<button type="button" class="ls-tp' + (cur ? ' on' : '') + '" data-crs="' + i + '"' + (cur ? ' aria-current="true"' : '') + '><span>' + esc(p.title) + '</span>' + lrTick(rm[p.title]) + '</button>';
+        return '<button type="button" class="ls-tp' + (cur ? ' on' : '') + '" data-crs="' + i + '"' + (cur ? ' aria-current="true"' : '') + '><span>' + esc(p.title) + (snip || '') + '</span>' + lrTick(rm[p.title]) + '</button>';
       };
       if (q) {
         var fixes = readFixes();
-        html = c.entry.parts.map(function (p, i) { return (p.title + '\n' + partMd(c.subject.id, p, fixes)).toLowerCase().indexOf(q) >= 0 ? row(p, i) : ''; }).join('');
+        html = c.entry.parts.map(function (p, i) {
+          var t = partMd(c.subject.id, p, fixes), m = find(t);
+          return m || find(p.title) ? row(p, i, lrSnip(t, m)) : '';
+        }).join('');
       } else {
         var groups = c.entry.groups && c.entry.groups.length ? c.entry.groups : [{ label: '', count: c.entry.parts.length }];
         groups.forEach(function (g) {
@@ -4757,10 +4764,10 @@
           at += g.count;
         });
       }
-      $('lsTree').innerHTML = html || '<p class="mini">' + esc(T('noResult')) + '</p>';
+      $('lsTree').innerHTML = html || '<p class="mini">' + esc(T('noHits')) + '</p>';
       return;
     }
-    if (q && ls.outline) { $('lsTree').innerHTML = lsSearchHtml(q) || '<p class="mini">' + esc(T('noResult')) + '</p>'; return; }
+    if (q && ls.outline) { $('lsTree').innerHTML = lsSearchHtml(find) || '<p class="mini">' + esc(T('noHits')) + '</p>'; return; }
     lsRenderTree();
   }
   function lrOpenToc(find, tab) {
@@ -4797,9 +4804,9 @@
     if (ls.outline) ls.outline.files.forEach(function (f) { f.ch.forEach(function (c) { c.tp.forEach(function (t) { out.push({ f: f, t: t }); }); }); });
     return out;
   }
-  function lsTpBtn(f, t, label, rm) {
+  function lsTpBtn(f, t, label, rm, snip) {
     var cur = ls.file && ls.file.id === f.id && ls.topicId === t.id;
-    return '<button type="button" class="ls-tp' + (cur ? ' on' : '') + '" data-lstp="' + esc(f.id + '|' + t.id) + '"' + (cur ? ' aria-current="true"' : '') + '><span>' + esc(label) + '</span>' +
+    return '<button type="button" class="ls-tp' + (cur ? ' on' : '') + '" data-lstp="' + esc(f.id + '|' + t.id) + '"' + (cur ? ' aria-current="true"' : '') + '><span>' + esc(label) + (snip || '') + '</span>' +
       lrTick(rm[(f.k || f.id) + '|' + t.id]) + '</button>';
   }
   function lsRenderTree() {
@@ -4826,18 +4833,18 @@
     }).join('');
   }
   // ค้น: ชื่อหัวข้อทุกไฟล์ของวิชา + ข้อความในไฟล์ที่เปิดอยู่ (ไฟล์อื่นยังไม่ได้โหลด)
-  function lsSearchHtml(q) {
+  function lsSearchHtml(find) {
     var rm = getLessonReadMap('ls:' + ls.subj), inText = {};
     if (ls.lesson && ls.file) ls.lesson.chapters.forEach(function (c) {
-      c.topics.forEach(function (t) { if (t.paras.some(function (p) { return p.t.toLowerCase().indexOf(q) >= 0; })) inText[t.id] = 1; });
+      c.topics.forEach(function (t) { t.paras.some(function (p) { var m = find(p.t); if (m) inText[t.id] = lrSnip(p.t, m); return !!m; }); });
     });
     var out = '', n = 0;
     ls.outline.files.forEach(function (f) {
       var lab = lsTopicLabels(f), rows = '';
       f.ch.forEach(function (c) { c.tp.forEach(function (t) {
         if (n >= 200) return;
-        var hit = String(lab[t.id]).toLowerCase().indexOf(q) >= 0 || String(c.t || '').toLowerCase().indexOf(q) >= 0 || (ls.file && ls.file.id === f.id && inText[t.id]);
-        if (hit) { rows += lsTpBtn(f, t, lab[t.id], rm); n++; }
+        var snip = ls.file && ls.file.id === f.id && inText[t.id] || '';
+        if (snip || find(String(lab[t.id])) || find(String(c.t || ''))) { rows += lsTpBtn(f, t, lab[t.id], rm, snip); n++; }
       }); });
       if (rows) out += '<div class="ls-ch">' + esc(lsFileLabel(f)) + '</div>' + rows;
     });
