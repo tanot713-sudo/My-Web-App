@@ -107,6 +107,7 @@ const rows = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('tano
 
 const answers = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:mockans') || '{}'));
 
+const exm = (page, m) => page.locator('#clExSeg [data-exm="' + m + '"]').click(); // เลือกแบบในแท็บข้อสอบ
 async function open(page, hash, seed, lang, sync) {
   const files = { idx00001: { v: 1, at: '2026-11-29T00:00:00Z', courses: { nitikam: { summary: 'crs00001' } }, subjects: [] }, crs00001: COURSE };
   const errors = [];
@@ -132,10 +133,11 @@ async function open(page, hash, seed, lang, sync) {
 
 test('หน้าแรก: ยังไม่ตั้งวันสอบ → ตั้งในหน้าตั้งค่า → นับถอยหลังทั้งสองสนาม ใกล้สุดก่อน', async ({ page }) => {
   const errors = await open(page, '');
-  const r = page.locator('#clExamRows .list-row');
+  const r = page.locator('#clExamRows [data-exam]');
   await expect(r).toHaveCount(2);
-  await expect(r.locator('.d')).toHaveText(['ยังไม่กรอกวันสอบ', 'ยังไม่กรอกวันสอบ']);
-  await page.locator('#clExamSet').click();
+  await expect(r.locator('.d')).toHaveText(['ตั้งวันสอบ', 'ตั้งวันสอบ']);
+  await r.first().locator('a').click();
+  await expect(page.locator('.exam-card[data-key="lawyer"], .exam-card[data-key="neti2"]').first()).toBeInViewport();
   await page.locator('.exam-card[data-key="neti2"] [data-f="examDate"]').fill('2030-04-10');
   await page.locator('.exam-card[data-key="lawyer"] [data-f="examDate"]').fill('2030-02-07');
   await page.evaluate(() => { location.hash = '#home'; });
@@ -158,12 +160,13 @@ const PLAN_SEED = {
 
 test('วันนี้ทำอะไร: ลำดับจากข้อมูลจริง กดแล้วไปที่มาตรา/บทที่ค้าง', async ({ page }) => {
   const errors = await open(page, '', PLAN_SEED);
-  await expect(page.locator('#clDue')).toContainText('ถึงกำหนดทบทวนวันนี้ 1 ใบ');
+  await expect(page.locator('#clNow [data-due]')).toHaveText('ทบทวน 1 ใบ');
+  await expect(page.locator('#clNow')).toContainText('วันนี้อ่าน 1 หัวข้อ (เหลือ 2)'); // บทที่ค้างอยู่หัวกล่อง ไม่ซ้ำเป็นแถว
+  await expect(page.locator('#clNow h2')).toHaveText('บทที่ 2');
   const p = page.locator('#clPlan [data-plan]');
-  await expect(p).toHaveCount(3);
-  expect(await p.evaluateAll((a) => a.map((x) => x.dataset.plan))).toEqual(['weak', 'learn', 'read']);
+  await expect(p).toHaveCount(2);
+  expect(await p.evaluateAll((a) => a.map((x) => x.dataset.plan))).toEqual(['weak', 'learn']);
   expect(await page.locator('#clPlan [data-ref]').evaluateAll((a) => a.map((x) => x.dataset.ref))).toEqual(['lawyer:52', 'lawyer:33']);
-  await expect(p.nth(2)).toContainText('วันนี้อ่าน 1 หัวข้อ (เหลือ 2)');
   // ครบทุกมาตราแล้ว = ไม่บอกจำนวน · ชื่อกฎหมายครั้งเดียว ชิปเหลือเลข ชื่อเต็มอยู่ใน aria-label
   await expect(p.nth(0).locator('.meta')).toHaveCount(0);
   await expect(p.nth(0).locator('.chip')).toHaveText('ม.52');
@@ -172,13 +175,14 @@ test('วันนี้ทำอะไร: ลำดับจากข้อม
   await expect(page).toHaveURL(/#course-lawyer474\/statutes$/);
   await expect(page.locator('.st-sec[data-n="33"]')).toBeInViewport({ timeout: 15000 });
   await page.evaluate(() => { location.hash = '#home'; });
-  await page.locator('#clPlan [data-cont="nitikam"]').click();
+  await page.locator('#clNow [data-cont="nitikam"]').click();
   await expect(page.locator('#lsTitle')).toHaveText('บทที่ 2');
   expect(errors).toEqual([]);
 });
 
 test('จับเวลา: ตั้งเวลา เริ่ม เขียน หยุดพัก ปิดหน้าแล้วกลับมา ส่ง ดูครั้งก่อน', async ({ page }) => {
   const errors = await open(page, '#course-nitikam/exam', { 'tanot:law:writedraft': { 'nitikam|ex-one|0': 'ร่างเดิม' } });
+  await exm(page, 'mock');
   await expect(page.locator('#clMockSel option')).toHaveText(['ข้อสอบ (3 ข้อ)', 'กลุ่มหนึ่ง — ทั้งชุด (3 ข้อ)', 'โจทย์หนึ่ง', 'โจทย์สอง']);
   await page.locator('#clMockSel').selectOption('w|ex-one');
   await expect(page.locator('#clMockCountF')).toBeHidden();
@@ -213,6 +217,7 @@ test('จับเวลา: ตั้งเวลา เริ่ม เขี�
   expect((await rows(page))[0]).toMatchObject({ sid: 'nitikam', end: 'submit', runAt: null, limit: 90 * MIN });
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:writedraft')))).toEqual({ 'nitikam|ex-one|0': 'ร่างเดิม' });
   await page.reload();
+  await exm(page, 'mock');
   await page.locator('#clMockHist summary').click();
   await page.locator('#clMockHist [data-mx="view"]').click();
   await expect(page.locator('#clMockArea .callout')).toContainText('ตอบ 2 จาก 2 ข้อ');
@@ -227,6 +232,7 @@ test('จับเวลา: ตั้งเวลา เริ่ม เขี�
 
 test('จับเวลา: หมดเวลาขณะเปิดอยู่ และหมดระหว่างปิดหน้า — คำตอบอยู่ครบ', async ({ page }) => {
   await open(page, '#course-nitikam/exam');
+  await exm(page, 'mock');
   await page.locator('#clMockCount').fill('2');
   await page.locator('#clMockMin').fill('10');
   await page.locator('#clMockStart').click();
@@ -247,6 +253,7 @@ test('จับเวลา: หมดเวลาขณะเปิดอยู
 
 test('จับเวลา: ส่งทั้งที่ยังตอบไม่ครบ = ถามก่อน · ยกเลิก = ลบหลังยืนยัน · อีกแท็บหยุดพัก = แท็บนี้หยุดตาม', async ({ page, context }) => {
   await open(page, '#course-nitikam/exam');
+  await exm(page, 'mock');
   await page.locator('#clMockStart').click();
   await page.locator('#clMockFinish').click();
   await expect(page.locator('dialog[open]')).toContainText('ยังไม่ได้ตอบ 3 ข้อ');
@@ -265,7 +272,7 @@ test('จับเวลา: ส่งทั้งที่ยังตอบไ
 test('กรณีขอบ: วันสอบผ่านไปแล้ว/วันนี้ · ไม่มีข้อมูล = หน้าไม่พังและไม่มีแผนปลอม · ข้อมูลเสียไม่ล้ม', async ({ page }) => {
   const errors = await open(page, '', { 'tanot:barprep:examdates': { lawyer: { examDate: '2030-01-01' }, neti2: { examDate: '2030-01-10' } }, 'tanot:law:cards': 'x', 'tanot:law:imp': { a: 5 }, 'tanot:law:mock': [null, { id: 3 }], 'tanot:law:mockans': [1] });
   await expect(page.locator('#clExamRows .d')).toHaveText(['วันนี้!', 'ผ่านไปแล้ว 9 วัน']);
-  await expect(page.locator('#clDue')).toHaveText('ไม่มีการ์ดถึงกำหนดวันนี้');
+  await expect(page.locator('[data-due]')).toHaveCount(0);
   await expect(page.locator('#clPlan')).toBeEmpty();
   await expect(page.locator('#clMockRows')).toBeEmpty();
   expect(errors).toEqual([]);
@@ -273,6 +280,7 @@ test('กรณีขอบ: วันสอบผ่านไปแล้ว/�
 
 test('จับเวลา: สลับภาษากลางการพิมพ์ — ข้อความ เวลา และข้อที่ทำอยู่คงเดิม', async ({ page }) => {
   await open(page, '#course-nitikam/exam');
+  await exm(page, 'mock');
   await page.locator('#clMockStart').click();
   await page.locator('#clMockNext').click();
   await page.locator('#clMockAns').fill('กำลังพิมพ์');
@@ -319,6 +327,7 @@ test('ลายมือ: เข้ารหัสเส้น ลบ รวม�
 test('ร่างคำฟ้อง: เขียนด้วยปากกา หน้าใหม่ต่อเอง ลบ เลิกทำ โหลดใหม่แล้วอยู่ครบ · นิ้วไม่เขียน · ที่พิมพ์ไว้เดิมยังเห็น', async ({ page }) => {
   const W = '#clWriteArea';
   const errors = await open(page, '#course-nitikam/exam', { 'tanot:law:writedraft': { 'nitikam|ex-one|0': 'ร่างที่พิมพ์ไว้' } });
+  await exm(page, 'write');
   await page.locator(W + ' [data-ansm="ink"]').click();
   await expect(page.locator(W + ' textarea')).toHaveCount(0);
   await expect(page.locator(W + ' .mock-my')).toHaveText('ร่างที่พิมพ์ไว้');
@@ -354,6 +363,7 @@ test('ร่างคำฟ้อง: เขียนด้วยปากกา
 test('จับเวลา: เขียนด้วยปากกา เปลี่ยนข้อ/ปิดหน้า/หมดเวลากลางเส้น แล้วลายมืออยู่ครบ · ลบชุด = ลบลายมือ', async ({ page }) => {
   const M = '#clMockArea';
   const errors = await open(page, '#course-nitikam/exam', { 'tanot:law:ui': { ansMode: 'ink' } });
+  await exm(page, 'mock');
   await page.locator('#clMockMin').fill('10');
   await page.locator('#clMockStart').click();
   await draw(page, M, 0.1);
@@ -396,6 +406,7 @@ const lastWidth = (page, box) => strokes(page, box).last().evaluate((el) => el.g
 
 test('ลายมือ: ตัวบันทึกอัตโนมัติทำงานกลางเส้น เส้นที่ลากอยู่ไม่ถูกตัด', async ({ page }) => {
   const W = '#clWriteArea', errors = await open(page, '#course-nitikam/exam', { 'tanot:law:ui': { ansMode: 'ink' } });
+  await exm(page, 'write');
   await draw(page, W, 0.1);
   const at = await hold(page, W, 0.2);
   await page.clock.fastForward(3100);
@@ -408,11 +419,55 @@ test('ลายมือ: ตัวบันทึกอัตโนมัติ
   expect(errors).toEqual([]);
 });
 
+test('แท็บข้อสอบ: เห็นทีละแบบ · โจทย์ของตัวเองเขียนด้วยปากกา ปิดหน้ากลางรอบแล้วกลับมาบันทึก · เปิดลายมือจากประวัติ · ลบ = ลบลายมือ', async ({ page }) => {
+  const W = '#clWrCard', old = { id: 'w5', subj: 'นิติกรรมสัญญา', prompt: 'โจทย์เดิม', answer: 'คำตอบเดิม', minutes: 15, elapsedSec: 60, checklist: { matra: true, dika: false, complete: false }, ts: 5 };
+  const errors = await open(page, '#course-nitikam/exam', { 'tanot:law:ui': { ansMode: 'ink' }, 'tanot:barprep:writing': [old] });
+  const cards = page.locator('#viewNotes > .card:visible');
+  await exm(page, 'mock'); await expect(cards).toHaveCount(1); await expect(cards).toHaveId('clMockCard');
+  await exm(page, 'write'); await expect(cards).toHaveCount(2);
+  await expect(page.locator(W)).toContainText('โจทย์เดิม');
+  await page.locator('#bpWrNew').click();
+  await expect(page.locator('#bpWrSubj')).toBeHidden(); // ในหน้าวิชา = วิชานั้น
+  await page.locator('#bpWrPrompt').fill('โจทย์ของฉัน');
+  await page.locator('#bpWrStart').click();
+  await expect(page.locator('#bpWrAnswer')).toBeHidden();
+  await draw(page, W, 0.1); await draw(page, W, 0.2);
+  await expect(strokes(page, W)).toHaveCount(2);
+  await page.locator(W + ' [data-penundo]').click();
+  await expect(strokes(page, W)).toHaveCount(1);
+  await page.locator(W + ' [data-ansm="type"]').click(); // พิมพ์กับเขียนอยู่ร่วมกัน
+  await page.locator('#bpWrAnswer').fill('พิมพ์เพิ่ม');
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await page.reload();
+  await expect(page.locator('#bpWrAnswer')).toHaveValue('พิมพ์เพิ่ม');
+  await expect(page.locator('#bpWrPrompt')).toHaveValue('โจทย์ของฉัน');
+  await expect(strokes(page, W)).toHaveCount(1);
+  await page.evaluate(() => { location.hash = '#course-vipaeng/exam'; });
+  await expect(page.locator('#bpWrSubj')).toHaveValue('นิติกรรมสัญญา'); // ไม่กลายเป็นของวิชาที่เปิดอยู่
+  await page.evaluate(() => { location.hash = '#course-nitikam/exam'; });
+  await page.locator('#bpWrSave').click();
+  await expect(page.locator('#bpWrForm')).toBeHidden();
+  const list = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:barprep:writing')));
+  expect(list[1]).toEqual(old);
+  expect(list[0]).toMatchObject({ subj: 'นิติกรรมสัญญา', prompt: 'โจทย์ของฉัน', answer: 'พิมพ์เพิ่ม' });
+  expect(Object.keys(list[0]).sort()).toEqual(Object.keys(old).sort()); // รูปแบบแถวเดิม
+  await expect.poll(() => inkRows(page)).toEqual([['w|' + list[0].id + '|1', 1]]);
+  await page.reload();
+  await page.locator('[data-wview="' + list[0].id + '"] summary').click();
+  await expect(page.locator('#bpWrList .ans-page g path')).toHaveCount(1);
+  await page.locator('[data-wdel="' + list[0].id + '"]').click();
+  await page.locator('dialog[open] .danger').click();
+  await expect.poll(() => inkRows(page)).toEqual([]);
+  await expect(page.locator('#bpWrList [data-wview]')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 for (const [w, h, mode] of [[390, 844, 'type'], [820, 1180, 'ink']]) test(`จอสัมผัส ${w}px: ยังไม่เลือกโหมด = ${mode} · แถบเครื่องมือกดถึงกลางกระดาษ ปุ่มแชทไม่ทับ`, async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: w, height: h } }), page = await ctx.newPage();
   await open(page, '#course-nitikam/exam');
   const fab = page.locator('.ome-ai-fab');
   await expect(fab).toBeVisible();
+  await exm(page, 'mock');
   await page.locator('#clMockStart').click();
   await expect(page.locator('#clMockArea [data-ansm][aria-pressed="true"]')).toHaveAttribute('data-ansm', mode);
   await expect(fab).toBeHidden();
@@ -438,6 +493,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8156)', 
   const mk = async (browser) => {
     const ctx = await browser.newContext({ baseURL: SRV }), page = await ctx.newPage();
     await open(page, '#course-nitikam/exam', {}, 'th', true);
+    await exm(page, 'mock');
     return page;
   };
   const sync = (p) => p.evaluate(() => TanotData.syncNow().then((s) => s.state));
@@ -472,7 +528,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8156)', 
 
   test('ลายมือ: เขียนบนเครื่อง A เห็นบนเครื่อง B ที่เปิดอยู่ และ B เขียนต่อได้โดยเส้นของ A ไม่หาย', async ({ browser }) => {
     const A = await mk(browser), B = await mk(browser), W = '#clWriteArea';
-    for (const p of [A, B]) await p.locator(W + ' [data-ansm="ink"]').click();
+    for (const p of [A, B]) { await exm(p, 'write'); await p.locator(W + ' [data-ansm="ink"]').click(); }
     await draw(A, W, 0.1);
     await A.clock.fastForward(3100);
     await expect.poll(() => inkRows(A)).toHaveLength(1);
@@ -487,7 +543,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8156)', 
 
   test('ลายมือ: เส้นจากอีกเครื่องเข้ามากลางเส้นที่ลากอยู่ → เส้นไม่ขาด แล้วเห็นครบหลังยกปากกา', async ({ browser }) => {
     const A = await mk(browser), B = await mk(browser), W = '#clWriteArea';
-    for (const p of [A, B]) await p.locator(W + ' [data-ansm="ink"]').click();
+    for (const p of [A, B]) { await exm(p, 'write'); await p.locator(W + ' [data-ansm="ink"]').click(); }
     await draw(A, W, 0.1);
     await A.clock.fastForward(3100);
     await expect.poll(() => inkRows(A)).toHaveLength(1);
@@ -530,33 +586,28 @@ for (const lang of ['th', 'en']) for (const width of [390, 1100]) test(`หน�
   await page.setViewportSize({ width, height: 844 });
   await open(page, '', BIG_SEED(), lang);
   const p = page.locator('#clPlan [data-plan]');
-  await expect(p).toHaveCount(3);
+  await expect(p).toHaveCount(2);
   for (const i of [0, 1]) {
     const row = p.nth(i), hd = await row.locator('.title').boundingBox(), m = await row.locator('.hd .meta').boundingBox();
     expect(Math.abs(hd.y + hd.height - m.y - m.height)).toBeLessThan(6); // บรรทัดเดียวกัน
     expect(await row.locator('.law').allTextContents()).toEqual([...new Set(await row.locator('.law').allTextContents())]);
     expect(await row.locator('.chip').count()).toBeGreaterThan(4);
   }
-  const sub = p.nth(2).locator('.sub'), h = (await sub.boundingBox()).height;
-  expect(h).toBeLessThan(30);
-  // ตัวอักษร 3 ระดับ (ไม่นับปุ่ม/ช่องค้นหา)
+  // ชื่อบทยาวในหัวกล่องไม่เกิน 3 บรรทัด
+  expect(await page.locator('#clNow h2').evaluate((e) => e.clientHeight / parseFloat(getComputedStyle(e).lineHeight))).toBeLessThan(3.2);
+  // ตัวอักษร 3 ระดับ + ชื่อบทในหัวกล่อง (ไม่นับปุ่ม/ช่องค้นหา)
   const sizes = await page.evaluate(() => {
     const out = {}, tw = document.createTreeWalker(document.getElementById('viewHome'), NodeFilter.SHOW_TEXT);
     for (let n = tw.nextNode(); n; n = tw.nextNode()) { const e = n.parentElement; if (n.nodeValue.trim() && e.getClientRects().length && !e.closest('.btn,input,select')) (out[getComputedStyle(e).fontSize] = out[getComputedStyle(e).fontSize] || []).push(n.nodeValue.trim().slice(0, 20)); }
     return out;
   });
-  expect(Object.keys(sizes).length, JSON.stringify(sizes)).toBe(3);
-  // ช่องว่างใต้หัวการ์ดเท่ากันทั้งสองการ์ด
-  const gap = await page.evaluate(() => {
-    const t = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
-    return [['#clExams h2', '#clExamRows .title'], ['#clToday h2', '#clDue span']].map(([a, b]) => t(document.querySelector(b)).top - t(document.querySelector(a)).bottom);
-  });
+  expect(Object.keys(sizes).length, JSON.stringify(sizes)).toBe(4);
   if (process.env.LAW_EXAM_SHOTS) await page.screenshot({ path: path.join(process.env.LAW_EXAM_SHOTS, `big-${width}-${lang}.png`), fullPage: true });
-  expect(Math.abs(gap[0] - gap[1]), JSON.stringify(gap)).toBeLessThan(7);
   await page.evaluate(() => { location.hash = '#course-nitikam/exam'; });
+  await exm(page, 'mock');
   await expect(page.locator('#clMockStart')).toBeVisible();
   const g = await page.evaluate(() => {
-    const c = [...document.querySelectorAll('#clSubjHead,#viewNotes > .card')].filter((e) => e.offsetHeight).map((e) => e.getBoundingClientRect());
+    const c = [...document.querySelectorAll('#clSubjHead,#clExSeg,#viewNotes > .card')].filter((e) => e.offsetHeight).map((e) => e.getBoundingClientRect());
     return c.slice(1).map((r, i) => Math.round(r.top - c[i].bottom));
   });
   if (process.env.LAW_EXAM_SHOTS) await page.screenshot({ path: path.join(process.env.LAW_EXAM_SHOTS, `bigexam-${width}-${lang}.png`) });
@@ -569,7 +620,7 @@ for (const theme of ['light', 'dark']) for (const width of [360, 390, 1100]) {
     await page.setViewportSize({ width, height: 844 });
     await page.addInitScript((t) => localStorage.setItem('ome:theme', t), theme);
     await open(page, '', PLAN_SEED, 'en');
-    await expect(page.locator('#clPlan [data-plan]')).toHaveCount(3);
+    await expect(page.locator('#clPlan [data-plan]')).toHaveCount(2);
     await page.addScriptTag({ path: path.join(__dirname, 'theme-audit-page.js') });
     const check = async (name) => {
       await page.waitForTimeout(400);
@@ -588,6 +639,7 @@ for (const theme of ['light', 'dark']) for (const width of [360, 390, 1100]) {
     };
     await check('home');
     await page.evaluate(() => { location.hash = '#course-nitikam/exam'; });
+    await exm(page, 'mock');
     await expect(page.locator('#clMockStart')).toBeVisible();
     await check('setup');
     await page.locator('#clMockSel').selectOption('w|ex-one');

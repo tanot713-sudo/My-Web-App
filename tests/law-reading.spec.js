@@ -47,7 +47,8 @@ async function open(page, { hash = '', seed = {}, raw = {} } = {}) {
 }
 async function read(page, opt) {
   const errors = await open(page, opt);
-  await page.locator('.cl-subj[data-sid="tanai"] [data-cont]').click();
+  await page.locator('.cl-subj[data-sid="tanai"] .title a').click();
+  await page.locator('.lt-resume button').click();
   await expect(page.locator('#lsText .law-q')).toHaveCount(4);
   return errors;
 }
@@ -158,6 +159,31 @@ test('หน้าอ่าน: พื้นเดียว · บรรทั�
   }
 });
 
+test('มือถือ: ค้นอยู่ในสารบัญ · แถบบนเหลือชื่อเดียว · ขอบ 18px · ตัวบทเยื้องซ้ายอย่างเดียว — จอที่เขียนลายมือได้คงเดิม', async ({ page }) => {
+  const g = () => page.evaluate(() => {
+    const vis = (s) => document.querySelector(s).getClientRects().length > 0, sc = document.getElementById('lrScroll');
+    const q = getComputedStyle(document.querySelector('#lsText p.law-q')), f = parseFloat(q.fontSize);
+    return { find: vis('#lrFind'), crumb: vis('#lsCrumb'), name: vis('#lrName'), px: getComputedStyle(sc).paddingLeft, l: Math.round(parseFloat(q.marginLeft) / f * 10) / 10, r: Math.round(parseFloat(q.marginRight) / f * 10) / 10 };
+  });
+  await page.setViewportSize({ width: 390, height: 700 });
+  await read(page);
+  expect(await g()).toEqual({ find: false, crumb: true, name: false, px: '18px', l: 1.2, r: 0 });
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await page.evaluate(() => { const s = document.getElementById('lrScroll'); s.scrollTop = 300; });
+  await expect(page.locator('#lsCrumb')).toBeHidden();
+  await expect(page.locator('#lrName')).toBeVisible();
+  await page.click('#lrToc');
+  await page.fill('#lrQ', 'จอเล็ก');
+  await expect(page.locator('#lsTree .ls-tp').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  for (const [w, px] of [[768, '16px'], [600, '14px']]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await expect(page.locator('#lrFind')).toBeVisible();
+    const o = await g();
+    expect([o.px, o.l, o.r]).toEqual([px, 1.6, 1.6]);
+  }
+});
+
 test('ฟอนต์ที่ผู้ใช้เลือกเองใช้กับเนื้อความ · หัวข้อคงเดิม', async ({ page }) => {
   await read(page, { raw: { 'ome:font': 'anuphan' } });
   expect(await page.locator('#lsText p').first().evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^"?Hanken Grotesk"?, Anuphan/);
@@ -167,9 +193,10 @@ test('ฟอนต์ที่ผู้ใช้เลือกเองใช�
 test('ตัวอักษร "ใหญ่" ที่ 360: ขนาดตามจริงและไม่ล้น ทั้งหน้าแรก บทเรียน ตัวบท', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await open(page, { raw: { 'ome:size': 'large' }, seed: { 'tanot:law:pos': { tanai: { part: 'บทที่ 1', frac: 0, label: 'บทที่ 1 ' + LONG, at: 5 } } } });
-  await expect(page.locator('.cl-subj[data-sid="tanai"] .last')).toBeVisible();
+  await expect(page.locator('#clNow [data-cont="tanai"]')).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
-  await page.locator('.cl-subj[data-sid="tanai"] [data-cont]').click();
+  await page.locator('.cl-subj[data-sid="tanai"] .title a').click();
+  await page.locator('.lt-resume button').click();
   await expect(page.locator('#lsText .law-q')).toHaveCount(4);
   expect(await page.locator('#lsText p').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeCloseTo(17 * 1.12, 1);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -179,51 +206,53 @@ test('ตัวอักษร "ใหญ่" ที่ 360: ขนาดตา�
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
-test('หน้าแรก: กลุ่มวิชาเรียงตามสนามที่ใกล้สุด · หลังกล่องนับถอยหลังและวันนี้ทำอะไร', async ({ page }) => {
+test('หน้าแรก: กลุ่มวิชาเรียงตามสนามที่ใกล้สุด · หลังกล่องวันนี้และวันสอบ', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const groups = () => page.locator('.cl-grp').evaluateAll((a) => a.map((g) => [g.querySelector('h2').textContent, ...[...g.querySelectorAll('.cl-subj')].map((r) => r.dataset.sid)]));
   await open(page, { seed: { 'tanot:barprep:examdates': { lawyer: { examDate: day(90) }, neti2: { examDate: day(30) } } } });
   await expect(page.locator('.cl-subj')).toHaveCount(9);
-  const neti = ['เนติบัณฑิต ภาค 2', 'nitikam', 'vipaeng', 'phayan', 'viaya', 'lomlalai', 'english', 'wakwam'], law = ['ตั๋วทนายความ', 'lawyer474', 'tanai']; // ทุกวิชามีสนามแล้ว = ไม่มีกลุ่ม "วิชาอื่น"
+  const neti = ['เนติบัณฑิต ภาค 2', 'vipaeng'], law = ['ตั๋วทนายความ', 'tanai']; // ทุกวิชามีสนามแล้ว = ไม่มีกลุ่ม "วิชาอื่น"
+  await expect(page.locator('#clSubjGrid details .cl-subj')).toHaveCount(7); // ยังไม่มีเนื้อหา = พับท้ายกล่อง
   expect(await groups()).toEqual([neti, law]);
   await page.evaluate((d) => localStorage.setItem('tanot:barprep:examdates', JSON.stringify({ lawyer: { examDate: d } })), day(10));
   await page.reload();
   await expect(page.locator('.cl-subj')).toHaveCount(9);
+  await expect(page.locator('#clSubjGrid details .cl-subj')).toHaveCount(7);
   expect(await groups()).toEqual([law, neti]);
-  const y = await page.evaluate(() => ['clExams', 'clToday', 'clSubjGrid'].map((i) => document.getElementById(i).getBoundingClientRect().top));
+  const y = await page.evaluate(() => ['clToday', 'clExams', 'clSubjGrid'].map((i) => document.getElementById(i).getBoundingClientRect().top));
   expect(y).toEqual([...y].sort((a, b) => a - b));
 });
 
 test.describe('แถววิชา: แตะ', () => {
   test.use({ hasTouch: true });
-  test('แตะที่ว่างของแถว = เปิดวิชา · แตะปุ่ม = อ่านต่อ', async ({ page }) => {
+  test('แตะที่ว่างของแถว = เปิดวิชา · ปุ่มในกล่องวันนี้ = อ่านต่อ', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
     const row = page.locator('.cl-subj[data-sid="tanai"]');
-    await expect(row.locator('[data-cont]')).toBeVisible();
+    await expect(row.locator('.v')).toBeVisible();
     const h = (await row.boundingBox()).height;
     expect(h).toBeGreaterThanOrEqual(48);
     await row.tap({ position: { x: 150, y: h - 4 } });
     await expect(page).toHaveURL(/#course-tanai$/);
     await expect(page.locator('#viewLessons')).toBeHidden();
     await page.goBack();
-    await row.locator('[data-cont]').tap();
+    await page.locator('#clNow [data-cont]').tap();
     await expect(page.locator('#viewLessons')).toBeVisible();
     await expect(page.locator('#lsTitle')).toHaveText('บทที่ 1');
   });
 });
 
-test('แถววิชา: คีย์บอร์ด Tab → Enter เปิดวิชา · ปุ่มอ่านต่อเป็นจุดหยุดถัดไป', async ({ page }) => {
+test('แถววิชา: คีย์บอร์ด Tab → Enter เปิดวิชา · แถวละจุดหยุดเดียว', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.cl-subj[data-sid="vipaeng"] [data-cont]')).toBeVisible();
-  await page.locator('#clExamSet').focus();
+  await expect(page.locator('.cl-subj[data-sid="vipaeng"] .v')).toBeVisible();
+  await page.locator('#clRefSearch').focus();
   for (let i = 0; i < 10 && !(await page.evaluate(() => !!document.activeElement.closest('.cl-subj[data-sid="vipaeng"]'))); i++) await page.keyboard.press('Tab');
   const at = () => page.evaluate(() => { const e = document.activeElement; return [e.closest('.cl-subj').dataset.sid, e.tagName]; });
   expect(await at()).toEqual(['vipaeng', 'A']);
   expect(await page.evaluate(() => getComputedStyle(document.activeElement, '::after').outlineStyle)).toBe('solid');
   await page.keyboard.press('Tab');
-  expect(await at()).toEqual(['vipaeng', 'BUTTON']);
+  expect((await at())[0]).not.toBe('vipaeng');
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#course-vipaeng$/);
