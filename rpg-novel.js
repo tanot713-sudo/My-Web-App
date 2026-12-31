@@ -84,19 +84,19 @@
   function create(host) {
     const RT = root.RpgText.T, W = root.RpgWin, el = W.el, btn = W.btn;
     document.head.appendChild(Object.assign(document.createElement("style"), { textContent: `
-    .hw.nv-win{font-size:17px;line-height:1.8;color:#f1e2bd}.hw.nv-win button{font-size:15px}
+    .nv-win .rk-body{font-size:17px;line-height:1.8;font-weight:500}.hw.nv-win button{font-size:15px}
     .hw.nv-win button.hw-row{font-size:16px}
-    .nv-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#ff8a5b}
-    .nv-text{max-width:36em;margin:0 auto;overflow-wrap:break-word}
-    .nv-text h2{margin:6px 0 14px;font-size:21px;line-height:1.45;color:#ffe9a8}.nv-text p{margin:0 0 1em}
-    .nv-foot{position:sticky;bottom:-14px;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin:10px -14px -14px;padding:8px 14px;background:#120b06;border-top:1px solid #5a4326}
-    .nv-foot>:last-child{justify-self:end}.nv-foot>:first-child{justify-self:start}
-    body.rpg-touch .nv-foot{bottom:calc(-14px - env(safe-area-inset-bottom,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));margin-bottom:calc(-14px - env(safe-area-inset-bottom,0px))}` }));
+    .nv-dot{flex:none;width:11px;height:11px;border-radius:50%;background:#d8321f;box-shadow:0 0 0 1.5px #ffe9b0}
+    .nv-win:has(.nv-text) .rk-body{padding:0;background:${root.RpgSkin.url("paper")} center/cover;box-shadow:inset 0 0 26px #7a4a1a88;color:#2f1a0c}
+    .nv-text{max-width:36em;margin:0 auto;padding:14px 18px 0;overflow-wrap:break-word}
+    .nv-text h2{margin:0 0 12px;font:400 21px/1.5 var(--rk-disp);color:#8f2416}.nv-text p{margin:0 0 1em}
+    .nv-foot{position:sticky;bottom:0;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:7px 12px;background:#1f130cf5;box-shadow:0 -1px 0 #8a5c2d}
+    .nv-foot>:last-child{justify-self:end}.nv-foot>:first-child{justify-self:start}` }));
     let at = null; // null = สารบัญ
     const name = (h) => (h.id === "0" ? RT("n.intro", { t: h.title }) : h.id + ". " + h.title);
     function go(id) {
       at = id; if (id != null) host.read(markRead(host.char(), id));
-      ui.render(); ui.win.scrollTop = 0;
+      ui.render(); ui.body.scrollTop = 0;
     }
     function draw(body) {
       const list = open(host.char()), i = list.findIndex((h) => h.id === at), h = list[i];
