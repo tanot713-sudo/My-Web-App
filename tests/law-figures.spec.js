@@ -381,6 +381,7 @@ test('ภาษาอังกฤษกฎหมาย: การ์ดหน้
   await page.goto('/classroom-law.html#course-english/exam');
   await expect(page.locator('#clWriteSel option')).toHaveText(['สมัยสมมุติ']);
   await page.goto('/classroom-law.html#course-english/notes');
+  await page.click('#clNoteNew');
   await page.click('#bpAutoFlash');
   await expect(page.locator('#bpAutoFlashStatus')).toContainText('สร้างการ์ดใหม่ 2 ใบ');
   await expect(page.locator('#bpNoteList')).toContainText('Sovereignty');
@@ -556,7 +557,7 @@ test('ขอบเขตสอบ: แท็บแสดงเมื่อมี
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/classroom-law.html#course-vipaeng/scope');
-  await expect(page.locator('#clSubjTabs .tab')).toHaveText(['บทเรียน', 'ขอบเขตสอบ', 'ตัวบท', 'โน้ต']);
+  await expect(page.locator('#clSubjTabs .tab')).toHaveText(['บทเรียน', 'ขอบเขตสอบ', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
   const item = page.locator('#clScopeBody .sc-item');
   await expect(item).toHaveCount(2);
   // เปิดแท็บตัวบทครั้งแรกจากมาตราของชุดอื่น (พ.ร.บ.ล้มละลาย — ไม่ใช่ชุดแรกของวิชา) → ต้องเปิดชุดนั้น
@@ -578,7 +579,7 @@ test('ขอบเขตสอบ: แท็บแสดงเมื่อมี
   await page.click('#stImpOnly');
   await expect(page.locator('#stList .st-sec')).toHaveCount(2);
   await page.goto('/classroom-law.html#course-viaya');
-  await expect(page.locator('#clSubjTabs .tab')).toHaveText(['บทเรียน', 'ตัวบท', 'โน้ต']);
+  await expect(page.locator('#clSubjTabs .tab')).toHaveText(['บทเรียน', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
   expect(errors).toEqual([]);
 });
 

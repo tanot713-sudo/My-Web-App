@@ -1139,8 +1139,11 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
   test('แท็บรายวิชา: ซ่อนแท็บที่ไม่มีข้อมูล · สลับแท็บ · hash เก่าพาไปที่ใหม่', async ({ page }) => {
     const errors = await open(page, { 'tanot:law:ui': { pack: 'lawyer' } });
     const tabs = page.locator('#clSubjTabs .tab');
-    await page.goto('/classroom-law.html#course-nitikam/exam'); // ไม่มีข้อสอบ → แท็บแรก
-    await expect(tabs).toHaveText(['บทเรียน', 'ตัวบท', 'โน้ต']);
+    await page.goto('/classroom-law.html#course-nitikam/exam'); // ไม่มีข้อสอบ = มีแค่ฝึกเขียน ไม่มีตัวสลับ
+    await expect(tabs).toHaveText(['บทเรียน', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
+    await expect(page.locator('#clWrCard')).toBeVisible();
+    await expect(page.locator('#clExSeg')).toBeHidden();
+    await page.goto('/classroom-law.html#course-nitikam');
     await expect(page.locator('#clSubjTabs .tab.on')).toHaveText('บทเรียน');
     await expect(page.locator('#clLessonCard')).toBeVisible();
     await expect(page.locator('#clNoteCard')).toBeHidden();
@@ -1172,7 +1175,7 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
     await expect(page.locator('#clNoteCard')).toBeVisible();
     await expect(page.locator('#clSubjHead')).toBeHidden();
     await page.goto('/classroom-law.html#subject-civil'); // วิชาสอบเดิม: ไม่มีในเมนูแล้ว แต่ hash ยังเปิดได้ (โน้ตเดิม)
-    await expect(tabs).toHaveText(['ตัวบท', 'โน้ต']);
+    await expect(tabs).toHaveText(['ตัวบท', 'ข้อสอบ', 'โน้ต']);
     await expect(page.locator('#clSubjTabs .tab.on')).toHaveText('โน้ต');
     await expect(page.locator('#bpNoteSubj')).toHaveValue('ป.พ.พ.');
     expect(errors).toEqual([]);
