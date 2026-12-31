@@ -123,6 +123,10 @@ SLIDERS |= {
 SLIDERS |= {"ลูกตาลึก (eyeball depth)": lambda p: Y * 0.010 * ball(p, S.EYE, 0.075)} | SKIN_SLIDERS
 
 
+# slider values the owner chose (face_edit_10); already part of the built athlete, where every slider starts at 0 again
+FACE = {"ตาดำสูง (iris height)": 0.5, "ใต้ตานูน (under-eye)": 1.0}
+
+
 def skin_vertices(body):
     """1 for face skin, 0 for eyeballs, lids, brows, hair and mouth."""
     mesh = body.data
@@ -155,8 +159,8 @@ def head_vertices(body):
     return np.array([sum(g.weight for g in v.groups if g.group in names) for v in body.data.vertices])
 
 
-def main(out, values=None):
-    body = bpy.data.objects["Athlete"]
+def offsets(body, names):
+    """How far each vertex moves when a slider is at 1, for the given sliders."""
     keys = body.data.shape_keys
     base = np.array([v.co for v in body.data.vertices])
     w = head_vertices(body)[:, None]
@@ -166,15 +170,32 @@ def main(out, values=None):
     p[moves, 2] = S.small(shut[moves])[:, 2]  # both lips take the same step, so the mouth still shuts
     skin = skin_vertices(body)[:, None]
     iris = iris_vertices(body, p)[:, None]
+    for name in names:
+        part = skin if name in SKIN_SLIDERS else iris if name in IRIS_SLIDERS else 1
+        yield name, SLIDERS[name](p) * S.HEAD_BIG * w * part
+
+
+def bake_face(body):
+    """Build the owner's choice of face into the mesh and all its shape keys."""
+    move = sum(by * FACE[name] for name, by in offsets(body, FACE))
+    mesh = body.data
+    for target in (mesh.vertices, *(k.data for k in mesh.shape_keys.key_blocks)):
+        co = np.empty(len(mesh.vertices) * 3)
+        target.foreach_get("co", co)
+        target.foreach_set("co", co + move.ravel())
+    mesh.update()
+
+
+def main(out, values=None):
+    body = bpy.data.objects["Athlete"]
+    keys = body.data.shape_keys
+    base = np.array([v.co for v in body.data.vertices])
     started = any(name in keys.key_blocks for name in SLIDERS)
-    for name, warp in SLIDERS.items():
-        if name in keys.key_blocks:
-            continue
-        moved = base + warp(p) * S.HEAD_BIG * w * (skin if name in SKIN_SLIDERS else iris if name in IRIS_SLIDERS else 1)
+    for name, move in list(offsets(body, [n for n in SLIDERS if n not in keys.key_blocks])):
         key = body.shape_key_add(name=name, from_mix=False)
-        key.data.foreach_set("co", moved.ravel())
+        key.data.foreach_set("co", (base + move).ravel())
         key.slider_min, key.slider_max, key.value = (-0.5 if "socket" in name else -1), 1, 0  # tighter lets the eye poke through
-        print("SLIDER", name, round(float(np.abs(moved - base).max()) * 1000, 1), "mm")
+        print("SLIDER", name, round(float(np.abs(move).max()) * 1000, 1), "mm")
 
     if values:  # carry over what was set in an earlier file
         with bpy.data.libraries.load(str(Path(values).resolve())) as (_, new):
@@ -221,4 +242,5 @@ def main(out, values=None):
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(out).resolve()))
 
 
-main(*sys.argv[sys.argv.index("--") + 1 :])
+if __name__ == "__main__":
+    main(*sys.argv[sys.argv.index("--") + 1 :])

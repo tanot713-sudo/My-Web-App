@@ -13,6 +13,7 @@ import numpy as np
 from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import toon_face as F
 import toon_motion as T
 import toon_shape as S
 
@@ -174,6 +175,7 @@ def build(actions=True):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = T.FPS
     body = mesh_object("Athlete", S.build_athlete())
+    F.bake_face(body)
     R = S.build_racket()
     # racket space -> right hand rest pose
     y = T.MX @ S.GRIP_DIR
