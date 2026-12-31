@@ -28,6 +28,13 @@
 .cl-page .frow > .field{flex:1 1 130px;min-width:120px}
 .cl-page .field .unit{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:500}
 .cl-page .mini{margin:0}
+/* ขนาดตัวอักษรของหน้านี้ (คูณ --ome-fz = ตั้งค่าเล็ก/ใหญ่): อ่าน 16 · ปุ่ม/ช่อง 15–16 · รอง 14 — ไม่รวม .lr (หน้าอ่าน: ลายมือผูกกับการตัดบรรทัด) */
+.cl-page > :not(.lr){--ome-fs-xs:max(14px,calc(14px*var(--ome-fz)));--ome-fs-sm:max(14px,calc(15px*var(--ome-fz)));--ome-fs-base:calc(16px*var(--ome-fz));--ome-fs-md:calc(17px*var(--ome-fz));--ome-fs-lg:calc(18px*var(--ome-fz));--st-fs:17px;font-size:var(--ome-fs-base)}
+@media (min-width:701px){.cl-page > :not(.lr){--ome-fs-lg:calc(20px*var(--ome-fz));--ome-fs-xl:calc(23px*var(--ome-fz));--st-fs:18px}}
+.cl-page > :not(.lr) :is(input:not([type="checkbox"],[type="radio"]),select,textarea){font-size:max(16px,var(--ome-fs-base))} /* < 16px = Safari ซูมหน้าเองตอนแตะ */
+.cl-page > .crumb{font-size:var(--ome-fs-sm)}
+.cl-page > :not(.lr) .badge{font-size:var(--ome-fs-xs);height:auto;min-height:24px}
+.cl-page details:is(.examq,.note-row) > summary{font-size:var(--ome-fs-base)}
 @media (max-width:700px){.cl-page .prose{font-size:16px}}
 .cl-page button{height:auto;min-height:38px;padding-top:6px;padding-bottom:6px;white-space:normal;text-align:center}
 .cl-page button.sm{min-height:30px}
@@ -265,9 +272,9 @@ body:has(#viewNotes:is([data-exm="write"][data-tab="exam"],[data-all]):not([styl
 .st-sec.hit{background:var(--ome-accent-soft);border-radius:var(--ome-radius-sm)}
 .st-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2)}
 .st-no{font:600 calc(20px*var(--ome-fz))/1.4 var(--law-serif);color:var(--ome-text-1)}
-.cl-page #stList .sub-head{margin:var(--ome-sp-5) 0 0;font:600 calc(17px*var(--ome-fz))/1.5 var(--law-serif);color:var(--ome-text-2)}
+.cl-page #stList .sub-head{margin:var(--ome-sp-5) 0 0;font:600 calc(var(--st-fs)*var(--ome-fz))/1.5 var(--law-serif);color:var(--ome-text-2)}
 .st-act{display:flex;gap:var(--ome-sp-2);flex-shrink:0}
-.st-t{margin:var(--ome-sp-1) 0 0;max-width:72ch;white-space:pre-wrap;overflow-wrap:break-word;font:400 calc(17px*var(--ome-fz))/1.85 var(--law-read)}
+.st-t{margin:var(--ome-sp-1) 0 0;max-width:72ch;white-space:pre-wrap;overflow-wrap:break-word;font:400 calc(var(--st-fs)*var(--ome-fz))/1.85 var(--law-read)}
 /* จอกว้าง: เลขมาตราแขวนอยู่ช่องซ้าย ตัวบทอยู่ช่องกลาง — กวาดตาหาเลขได้ตรงแนวเดียว */
 @media (min-width:760px){
   .st-sec{display:grid;grid-template-columns:9.5rem minmax(0,1fr);column-gap:var(--ome-sp-4)}
@@ -593,7 +600,7 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 #clToday :is(#clMockRows,#clPlan){border-top:1px solid var(--ome-border)}
 #clToday .hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ome-sp-3)}
 #clToday .hd .meta,#clToday .sub > :last-child:not(.one){flex:none;font-variant-numeric:tabular-nums}
-#clToday .sub{display:flex;justify-content:space-between;gap:var(--ome-sp-3)}
+#clToday .sub{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--ome-sp-3)}
 #clToday .sub .one{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #clToday .refs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-2);margin-top:var(--ome-sp-2)}
 #clToday .refs .law{font-size:var(--ome-fs-sm);color:var(--ome-text-2)}

@@ -205,6 +205,24 @@ test('ค้นตัวบท: กรองดาวก่อนตัดจำ
   await expect(page.locator('#stMeta')).toContainText('พบ 1');
 });
 
+for (const w of [360, 768, 1100]) test('ขนาดตัวอักษร: อ่าน ≥ 16 · ข้อความรอง ≥ 14 · ช่องกรอก ≥ 16 · ไม่ล้นจอ @' + w, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: 800 });
+  await open(page, '', {});
+  for (const hash of ['', '#course-nitikam', '#course-nitikam/statutes', '#course-nitikam/exam', '#course-nitikam/notes', '#settings']) {
+    await page.evaluate((h) => { location.hash = h; }, hash);
+    await page.waitForFunction((h) => location.hash === h && [...document.querySelectorAll('.cl-page > .view')].some((v) => v.checkVisibility()), hash);
+    if (hash.endsWith('statutes')) await page.waitForSelector('.st-sec');
+    const r = await page.evaluate(() => {
+      const fs = (e) => parseFloat(getComputedStyle(e).fontSize), vis = (e) => e.checkVisibility() && !e.closest('.sr-only,option,svg');
+      const small = [], wk = document.createTreeWalker(document.querySelector('.cl-page'), 4);
+      for (let t; (t = wk.nextNode());) if (t.data.trim() && vis(t.parentElement) && fs(t.parentElement) < 14) small.push(t.data.trim().slice(0, 30));
+      const pick = (s, min) => [...document.querySelectorAll(s)].filter((e) => vis(e) && fs(e) < min).map((e) => (e.id || e.className) + ' ' + fs(e));
+      return { small, input: pick('.cl-page :is(input:not([type=checkbox],[type=radio]),select,textarea)', 16), read: pick('.lt-t,.st-t,.examq .lsum-txt,.note-row .q,.cl-subj .title', 16), over: document.documentElement.scrollWidth - innerWidth };
+    });
+    expect({ hash, ...r }).toEqual({ hash, small: [], input: [], read: [], over: 0 });
+  }
+});
+
 test('packToc: หัวข้อซ้อนชั้น · ช่วงมาตรารวมหัวข้อย่อย · มาตราที่ไม่มีหัวข้อ', () => {
   const p = { s: [['1', ''], ['2', ''], ['3', 'ก › ข'], ['4', 'ก › ข'], ['5', 'ก › ค › ง'], ['6', 'จ'], ['7', 'จ › ฉ']].map(([n, b]) => (b ? { n, b, t: 'x' } : { n, t: 'x' })) };
   expect(L.packToc(p).map((r) => [r.t, r.lv, p.s[r.a].n, p.s[r.z].n])).toEqual([
