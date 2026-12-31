@@ -61,23 +61,23 @@ test('ใบล่าและแถบเควสต์: ล่าตรงช
     X.kill(X.wild(L[1].kind)); out.other = X.prog()[0] || 0; for (let i = 0; i < L[0].n + 2; i++) X.kill(X.wild(L[0].kind)); out.hunt = X.prog()[0] === L[0].n; out.hud = X.hud();
     const g = X.prog()[1]; D.chars().bounty.prog = { ...X.prog() }; X.board(); X.press('รับรางวัล$'); X.close(); out.same = X.prog()[1] === g; out.next = X.hud(); return out;
   });
-  expect(r.other).toBe(0); expect(r.hunt).toBe(true); expect(r.hud[0]).toMatch(/^ล่า /); expect(r.same).toBe(true); expect(r.next[0]).toMatch(/^เก็บ /);
+  expect(r.other).toBe(0); expect(r.hunt).toBe(true); expect(r.hud[0]).toMatch(/^ล่า/); expect(r.same).toBe(true); expect(r.next[0]).toMatch(/^เก็บ/);
 });
 
 test('Echo of the Week: รับแล้วบอสเลือด ×1.5 ดาเมจ ×1.2 จนกว่าจะปราบ · รางวัลครั้งเดียว · หลังจากนั้นปกติ', async ({ page }) => {
   const r = await page.evaluate(() => {
     const w = /** @type {any} */ (window), T = w.T, D = T.D, X = w.X, C = D.chars, G = D.gear(), out = /** @type {any} */ ({}); X.set(['hunt', 'gather', 'scout']);
     const b = X.boss('pret'), hp = b.maxHp, raw = D.monRaw(b); b.hp = b.maxHp / 2;
-    X.board(); out.saved = { ...C().weekly }; out.take = X.press('^Echo of the Week'); out.up = [b.maxHp / hp, b.hp / b.maxHp, D.monRaw(b) / raw]; out.twice = X.press('^Echo of the Week'); X.close();
+    X.board(); out.saved = { ...C().weekly }; out.take = X.press('^บอสประจำสัปดาห์'); out.up = [b.maxHp / hp, b.hp / b.maxHp, D.monRaw(b) / raw]; out.twice = X.press('^บอสประจำสัปดาห์'); X.close();
     out.hud = X.hud().length; D.respawn(b); out.respawn = [b.maxHp / hp, b.hp === b.maxHp];
     G.stones = {}; G.yants = {}; C().gold = 0; C().level = 4; C().counts = { chest: 3 };
     const other = X.boss('kumbhan'); X.kill(other); out.other = [G.stones.strip || 0, C().weekly.done];
     G.stones = {}; const g0 = C().gold, lv = C().level; X.kill(b); out.done = [C().weekly.taken, C().weekly.done, G.stones.strip >= 1, C().counts, C().gold - g0 >= 60 * lv];
     out.yant = Object.keys(G.yants).filter((k) => /^ye_[a-z]+:1$/.test(k)).length; out.back = [b.maxHp / hp, D.monRaw(b) / D.monRaw({ ...b, echo: 0 })];
-    D.respawn(b); const s = G.stones.strip; w.RpgCore.setRng(() => 0.99); C().counts = { echo: 1 }; X.kill(b); out.again = C().counts.echo; X.board(); out.row = X.press('^Echo of the Week'); X.close();
+    D.respawn(b); const s = G.stones.strip; w.RpgCore.setRng(() => 0.99); C().counts = { echo: 1 }; X.kill(b); out.again = C().counts.echo; X.board(); out.row = X.press('^บอสประจำสัปดาห์'); X.close();
     return out;
   });
-  expect(r.saved).toMatchObject({ boss: 'pret', taken: false, done: false }); expect(r.take).toContain('Pret Lord');
+  expect(r.saved).toMatchObject({ boss: 'pret', taken: false, done: false }); expect(r.take).toContain('พญาเปรต');
   expect(r.up[0]).toBeCloseTo(1.5, 1); expect(r.up[1]).toBeCloseTo(0.5, 1); expect(r.up[2]).toBeGreaterThan(1.1); expect(r.up[2]).toBeLessThan(1.3); expect(r.twice).toBe(null);
   expect(r.respawn[0]).toBeCloseTo(1.5, 1); expect(r.respawn[1]).toBe(true); expect(r.other[1]).toBe(false);
   expect(r.done).toMatchObject([true, true, true, { chest: 3, echo: 1 }, true]); /* กลางคืนมีตัวนับ night เพิ่ม */ expect(r.yant).toBeGreaterThanOrEqual(1); expect(r.back).toEqual([1, 1]); expect(r.again).toBe(1); expect(r.row).toBe(null);
@@ -88,7 +88,7 @@ test('โหลดเซฟที่รับ Echo ค้างไว้: สั
     const w = /** @type {any} */ (window), D = w.T.D, X = w.X, C = D.chars, Q = w.RpgQuests, wk = Q.weekOf(Date.now()), b = X.boss('pret'), hp = b.maxHp, out = /** @type {any} */ ({});
     C().weekly = { week: wk, boss: 'pret', taken: true, done: false }; D.echo(); out.on = b.maxHp / hp;
     C().weekly = { week: wk - 1, boss: 'pret', taken: true, done: false }; D.echo(); out.off = b.maxHp / hp;
-    X.board(); out.fresh = [C().weekly.week === wk, C().weekly.taken, !!X.press('^Echo of the Week')]; X.close(); return out;
+    X.board(); out.fresh = [C().weekly.week === wk, C().weekly.taken, !!X.press('^บอสประจำสัปดาห์')]; X.close(); return out;
   });
   expect(r.on).toBeCloseTo(1.5, 1); expect(r.off).toBe(1); expect(r.fresh).toEqual([true, false, true]);
 });

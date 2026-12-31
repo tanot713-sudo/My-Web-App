@@ -197,7 +197,7 @@
         text(lv, String(s.level)); frac(hp.i, s.hp, s.hpMax); frac(mp.i, s.mp, s.mpMax); frac(xp.i, s.xp, s.xpMax);
         if (touch) { text(name, s.name); text(cls, s.cls); once(face, "l", s.look, () => { face.style.backgroundImage = url("face_" + s.look); }); text(hpT, pair(s.hp, s.hpMax)); text(mpT, pair(s.mp, s.mpMax)); }
         else [[hpT, s.hp, s.hpMax], [mpT, s.mp, s.mpMax]].forEach(([n, a, b]) => once(n, "t", `${Math.round(a)}/${b}`, () => n.replaceChildren(String(Math.round(a)), el("small", "", "/ " + b))));
-        once(es, "on", s.esMax > 0, () => { es.hidden = !(s.esMax > 0); }); if (s.esMax > 0) { frac(es.firstChild, s.es, s.esMax); if (!touch) es.title = `ES ${Math.round(s.es)}/${s.esMax}`; }
+        once(es, "on", s.esMax > 0, () => { es.hidden = !(s.esMax > 0); }); if (s.esMax > 0) { frac(es.firstChild, s.es, s.esMax); if (!touch) es.title = `${root.RpgText.T("u.stat.es")} ${Math.round(s.es)}/${s.esMax}`; }
         if (dodge) frac(dodge.i, s.dodge, 1);
         richText(gold, "💰 " + s.gold.toLocaleString());
         text(zone, S.plain(s.zone)); if (s.clock) richText(clock, s.clock);

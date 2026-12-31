@@ -49,7 +49,7 @@ t("embed: tier drops to what the item supports, full shards block strip, wrong s
   assert.deepStrictEqual(P.embedCheck(it, "a_life:4"), { ok: true, id: "a_life", tier: 0, lowered: true }); assert(!P.embedCheck(it, "a_atk:0").ok && !P.embedCheck(it, "x:1").ok);
   P.applyStone("embed", it, "a_life:4", sh); assert(it.aff[0].tier === 0 && it.aff[0].v <= 14);
   sh["a_life:0"] = 99; assert(!P.applyStone("strip", it, 0, sh).ok && it.aff.length === 1 && sh["a_life:0"] === 99);
-  assert(P.shardPrice("a_life:4") === 50 && P.shardName("a_life:4").includes("T1"));
+  assert(P.shardPrice("a_life:4") === 50 && P.shardName("a_life:4").includes("ขั้น 1"));
 });
 t("tier gating by ilvl", () => {
   for (let i = 0; i < 500; i++) craft(P.makeItem("belt_leather", 5, "normal"), 4).aff.forEach((a) => assert(a.tier === 0));
