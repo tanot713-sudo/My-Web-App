@@ -151,6 +151,7 @@ def zoomed(stage, P, zoom, yaw):
         "body": (Vector((P["hips"][1][0], P["hips"][1][1], 0.86)), 3.9, 0.35),
         "face": (head, 1.45, 0.03),
         "eyes": (head, 0.55, 0.0),
+        "head": (head + Vector((0, 0, 0.03)), 1.0, -0.02),
         "torso": (Vector(P["chest"][1]) + Vector((0, 0, 0.17)), 2.35, 0.25),
         "handR": (Vector(P["racket"][1]), 0.8, 0.1),
         "handL": (Vector(P["hand.L"][1]), 0.8, 0.1),

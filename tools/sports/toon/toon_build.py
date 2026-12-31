@@ -25,9 +25,9 @@ def material(name):
     mat.use_nodes = True
     b = mat.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*S.MATS[name], 1)
-    rough = {"eye": 0.35, "iris": 0.4, "dark": 0.6, "frame": 0.25, "hair": 0.42, "skin": 0.48}.get(name, 0.66)
+    rough = {"eye": 0.35, "iris": 0.4, "dark": 0.6, "frame": 0.25, "hair": 0.66, "skin": 0.48}.get(name, 0.66)
     b.inputs["Roughness"].default_value = rough
-    b.inputs["Specular IOR Level"].default_value = 0.35
+    b.inputs["Specular IOR Level"].default_value = 0.18 if name == "hair" else 0.35
     if name == "glint":
         b.inputs["Emission Color"].default_value = (1, 1, 1, 1)
         b.inputs["Emission Strength"].default_value = 1.0

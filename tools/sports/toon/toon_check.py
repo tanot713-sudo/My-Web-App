@@ -34,7 +34,7 @@ def arm_points(P, s):
 
 
 def head(p):
-    return S.head_sdf(S.HEAD_PIVOT + (p - S.HEAD_PIVOT) / S.HEAD_BIG) * S.HEAD_BIG
+    return S.head_sdf(S.small(p)) * S.HEAD_BIG
 
 
 def torso(p):
