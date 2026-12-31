@@ -563,7 +563,7 @@ def pose(name, t):
 def mouth(name, t):
     """Weight of the closed smile: 0 = open laugh."""
     if name == "forehand":
-        return float(smooth(0.10, 0.35, t) * (1 - smooth(1.02, 1.14, t)))
+        return float(smooth(0.10, 0.24, t) * (1 - smooth(1.02, 1.14, t)))
     return 0.0
 
 
