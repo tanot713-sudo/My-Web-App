@@ -55,6 +55,7 @@ test('เซฟที่ผนึกแล้วได้ Core Sealer ทัน�
     await page.reload(); await expect(page.locator('.rt-worn')).toHaveText('ผู้ผนึกแก่น');
     if (SHOT && !i) await page.screenshot({ path: path.join(SHOT, 'desk-title.png') });
     await play(page); await expect.poll(async () => (await label()).alpha).toBe(1); // เริ่มเล่น = ขึ้นแวบเดียว
+    await page.evaluate(() => /** @type {any} */ (window).__rpgDebug.scene().tweens.setLagSmooth()); // เฟรมที่ช้ากว่า 500 ms Phaser นับแค่ 33 ms เครื่อง CI ที่ช้าจึงไม่จางทันเวลา · ให้นับตามจริง
     await expect.poll(async () => (await label()).alpha, { timeout: 30000 }).toBe(0);
     expect(await hero(page)).toMatchObject({ titles: want, title: 'core_sealer', gold: 1200, awaken: 6, xp: 9 });
   }

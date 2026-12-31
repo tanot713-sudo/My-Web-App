@@ -89,9 +89,9 @@ for (const mode of ['touch', 'desk']) test.describe(mode, () => {
 });
 
 // เครื่องช้า: เธรดหลักค้างครั้งละ 400 ms ตลอดการกดรัว นิ้วอยู่จุดเดิมแม้ปุ่มใต้นิ้วเปลี่ยน · เคยจ่ายสองครั้งเพราะตัวกันนับเวลาที่เครื่องค้างเป็นเวลาหยุดกด
-for (const [name, extra, days, k, at, cost, after] of /** @type {[string, number, number, string, number, number, number][]} */ ([
-  ['เช่าครั้งแรก นิ้วอยู่ฝั่งปุ่มต่ออายุ', 0, 0, 'rent', 0.2, 1000, 10], ['เช่าครั้งแรก นิ้วอยู่ฝั่งปุ่มเพิ่มช่อง', 0, 0, 'rent', 0.8, 1000, 10],
-  ['เพิ่มช่อง', 10, 7, 'rent', 0.5, 2000, 20], ['ต่ออายุ', 10, 2, 'renew', 0.5, 1000, 10], ['เช่าขนาดเดิมหลังหมดสัญญา', 20, -1, 'renew', 0.5, 3000, 20]])) test('เครื่องช้า กดรัวจ่ายครั้งเดียว · ' + name, async ({ page }) => {
+for (const [name, extra, days, k, at, cost, after, next] of /** @type {[string, number, number, string, number, number, number, number][]} */ ([
+  ['เช่าครั้งแรก นิ้วอยู่ฝั่งปุ่มต่ออายุ', 0, 0, 'rent', 0.2, 1000, 10, 2000], ['เช่าครั้งแรก นิ้วอยู่ฝั่งปุ่มเพิ่มช่อง', 0, 0, 'rent', 0.8, 1000, 10, 2000],
+  ['เพิ่มช่อง', 10, 7, 'rent', 0.5, 2000, 20, 3000], ['ต่ออายุ', 10, 2, 'renew', 0.5, 1000, 10, 2572], ['เช่าขนาดเดิมหลังหมดสัญญา', 20, -1, 'renew', 0.5, 3000, 20, 3000]])) test('เครื่องช้า กดรัวจ่ายครั้งเดียว · ' + name, async ({ page }) => {
   test.setTimeout(180000); await page.setViewportSize({ width: 844, height: 390 });
   const errors = await start(page); await fill(page, 3, 20000);
   await page.evaluate(([extra, days]) => { const w = /** @type {Any} */ (window), t = Date.now(); if (extra) w.__rpgDebug.gear().vault = { village: { items: [], extra, until: t + days * 864e5, at: t } }; w.__rpgDebug.vault('village'); }, [extra, days]);
@@ -103,8 +103,11 @@ for (const [name, extra, days, k, at, cost, after] of /** @type {[string, number
   }, [k, at]);
   let s = await saved(page); expect([s.gold, s.extra]).toEqual([20000 - cost, after]);
   // หยุดกดแล้วตั้งใจจ่ายอีกครั้งได้ และยังต้องกดยืนยันสองครั้ง
-  await K(page, 'rent').click(); expect((await saved(page)).gold).toBe(20000 - cost); await K(page, 'rent').click();
-  await expect.poll(async () => (await saved(page)).extra).toBe(after + 10); expect(errors).toEqual([]);
+  await K(page, 'rent').click(); expect((await saved(page)).gold).toBe(20000 - cost);
+  // เครื่องช้ามาก สองคลิกแยกกันห่างเกินเวลายืนยัน (4.5 วิ) คลิกที่สองจะแค่เริ่มยืนยันใหม่ จึงกดคู่: ยืนยันค้างอยู่ = คลิกแรกจ่าย คลิกหลังโดนพักปุ่ม · หมดเวลาแล้ว = คลิกหลังจ่าย
+  await K(page, 'rent').dblclick();
+  await expect.poll(async () => (await saved(page)).extra).toBe(after + 10);
+  expect((await saved(page)).gold).toBe(20000 - cost - next); expect(errors).toEqual([]);
 });
 
 test('จอคอม: ใช้คีย์บอร์ดล้วน · Esc ปิด', async ({ page }) => {
