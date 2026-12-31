@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 const S = createRequire(import.meta.url)("../rpg-story.js");
 const file = process.argv[2], d = JSON.parse(fs.readFileSync(file, "utf8")), err = [];
 const fail = (m) => err.push(m), N = d.nodes, has = (o, k) => Object.hasOwn(o, k);
-const pair = (p, at) => { if (!Array.isArray(p) || p.length !== 2 || !p[0] || !p[1]) return fail(`${at}: ไม่ครบสองภาษา`); p.forEach((x) => { if (x.length > 70) fail(`${at}: ${x.length} ตัว "${x}"`); }); if (/[ก-๙]/.test(p[1])) fail(`${at}: อังกฤษมีไทยปน`); if (/ฆ่า|ครับ|ค่ะ|คะ(?![ก-๙])/.test(p[0])) fail(`${at}: คำต้องห้าม "${p[0]}"`); };
+const pair = (p, at) => { if (!Array.isArray(p) || p.length !== 2 || !p[0] || !p[1]) return fail(`${at}: ไม่ครบสองภาษา`); p.forEach((x) => { if (x.length > 70) fail(`${at}: ${x.length} ตัว "${x}"`); }); if (/[ก-๙]/.test(p[1])) fail(`${at}: อังกฤษมีไทยปน`); if (/[A-Za-z]/.test(p[0])) fail(`${at}: ไทยมีอังกฤษปน "${p[0]}"`); if (/ฆ่า|ครับ|ค่ะ|คะ(?![ก-๙])/.test(p[0])) fail(`${at}: คำต้องห้าม "${p[0]}"`); };
 const sets = new Set(["a1_end", "ending_seal", "ending_use"]), claims = new Set(), seen = new Set(Object.keys(d.event)), q = [...seen];
 for (const [id, n] of Object.entries(N)) {
   if (!has(d.who, n.who)) fail(`${id}: ไม่รู้จัก ${n.who}`);
@@ -12,7 +12,9 @@ for (const [id, n] of Object.entries(N)) {
   n.text.forEach((t, i) => pair(t, `${id} กล่อง ${i + 1}`));
   n.choices.forEach((c, i) => { pair(c.t, `${id} ตัวเลือก ${i + 1}`); if (c.to && !has(N, c.to)) fail(`${id}: ไปโหนดที่ไม่มี ${c.to}`); (c.set || []).forEach((f) => sets.add(f)); if (c.claim) { claims.add(c.claim); if (!has(d.quests, c.claim)) fail(`${id}: ไม่มีเควสต์ ${c.claim}`); } });
 }
-for (const [k, b] of Object.entries(d.bossSay)) { pair(b.start, k); pair(b.end, k); }
+for (const [k, b] of Object.entries(d.bossSay)) { pair(b.name, k); pair(b.start, k); pair(b.end, k); }
+for (const [k, w] of Object.entries(d.who)) pair(w, `who ${k}`);
+for (const [k, v] of Object.entries(d.quests)) { pair(v[0], k); pair(v[1], k); }
 for (const k of Object.keys(d.quests)) if (!claims.has(k)) fail(`${k}: ไม่มีที่รับรางวัล`);
 const flagsOf = (c) => [...(c?.flag || []), ...(c?.noflag || [])];
 const conds = [...Object.values(d.entries).flat().map((e) => { if (!has(N, e.node)) fail(`entry ไม่มีโหนด ${e.node}`); q.push(e.node); return e.if; }), ...Object.values(N).flatMap((n) => n.choices.map((c) => c.if))];
@@ -64,15 +66,15 @@ for (let s = 1; s <= 400; s++) {
 bad.forEach(fail);
 if (err.length) { console.error(err.join("\n")); process.exit(1); }
 
-const eff = (c) => [c.claim && `รับรางวัล **${d.quests[c.claim][0]}**`, c.learn && `เรียนสกิล${{ passive: "ติดตั้ง", skill: "ต่อสู้", ult: "อัลติ" }[c.learn]}`, c.give && "ได้อาวุธเมือง", c.start && `เริ่มบททดสอบ **${d.quests[c.start][0]}**`, c.travel && "เดินทาง"].filter(Boolean).join(" · ");
-let md = `<!-- สร้างจาก ${file.split(/[\\/]/).pop()} ด้วย tools/rpg-script-md.mjs แก้ที่ไฟล์ .json -->\n# บท ${d.who.end[0]}\n\n## ภารกิจ\n\n| ชื่อ | ทำอะไร | XP | ทอง |\n|---|---|---|---|\n`;
-for (const v of Object.values(d.quests)) md += `| ${v[0]} | ${v[1]} | ${v[2] || "—"} | ${v[3] || "—"} |\n`;
+const eff = (c) => [c.claim && `รับรางวัล **${d.quests[c.claim][0][0]}**`, c.learn && `เรียนสกิล${{ passive: "ติดตั้ง", skill: "ต่อสู้", ult: "อัลติ" }[c.learn]}`, c.give && "ได้อาวุธเมือง", c.start && `เริ่มบททดสอบ **${d.quests[c.start][0][0]}**`, c.travel && "เดินทาง"].filter(Boolean).join(" · ");
+let md = `<!-- สร้างจาก ${file.split(/[\\/]/).pop()} ด้วย tools/rpg-script-md.mjs แก้ที่ไฟล์ .json -->\n# บท ${d.who.end[0]}\n\n## ภารกิจ\n\n| ชื่อ | ทำอะไร | ประสบการณ์ | ทอง |\n|---|---|---|---|\n`;
+for (const v of Object.values(d.quests)) md += `| ${v[0].join("<br>")} | ${v[1].join("<br>")} | ${v[2] || "—"} | ${v[3] || "—"} |\n`;
 md += "\n## บทสนทนา\n";
 for (const [id, n] of Object.entries(N)) {
   md += `\n### ${d.who[n.who][0]} \`${id}\`\n\n${n.text.map((t) => `> ${t[0]}<br>*${t[1]}*`).join("\n>\n")}\n\n`;
   n.choices.forEach((c) => { md += `- **${c.t[0]}** / ${c.t[1]}${c.to ? ` → \`${c.to}\`` : ""}${eff(c) ? ` — ${eff(c)}` : ""}\n`; });
 }
 md += "\n## คำพูดบอส\n\n| บอส | ตอนเริ่ม | ตอนล้ม |\n|---|---|---|\n";
-for (const [k, b] of Object.entries(d.bossSay)) md += `| ${k.replace(/_/g, " ")} | ${b.start.join("<br>")} | ${b.end.join("<br>")} |\n`;
+for (const [k, b] of Object.entries(d.bossSay)) md += `| ${b.name.join("<br>")} | ${b.start.join("<br>")} | ${b.end.join("<br>")} |\n`;
 fs.writeFileSync(file.replace(/\.json$/, ".md"), md);
 console.log(`ผ่าน: ${Object.keys(N).length} ช่วงบท ${Object.keys(d.quests).length} ภารกิจ`);
