@@ -3,6 +3,8 @@
 (function (root) {
   "use strict";
   const DIR = "assets/rpg/ui/", url = (n) => `url(${DIR}${n}.webp)`;
+  // ปุ่มทุกชนิดหน้าตาเดียวกัน — แยกเป็นรายการ (ไม่ใช้ :is) เพื่อไม่ให้ id ดันน้ำหนักของกฎทั้งชุด
+  const BTN = (x) => [".rk-btn", ".hw-btn", "body.rpg-playing dialog.dialog button", "body.rpg-playing #rpg-exit.btn"].map((b) => b + (x || "")).join(",");
   const CSS = `
   :root{--rk-gold:#e3b565;--rk-hi:#ffe9b0;--rk-dim:#c9a97c;--rk-ink:#f3e3c3;--rk-blk:#120b07;--rk-line:#8a5c2d;--rk-bad:#ff9a86;--rk-good:#9fe07a;--rk-blue:#a9d6ff;
     --rk-font:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;--rk-disp:Chonburi,'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif}
@@ -16,9 +18,9 @@
   .rk-bar b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
   .rk-hp{background:linear-gradient(#e8402f,#94140f)}.rk-mp{background:linear-gradient(#3d9bf0,#144b9c)}.rk-xp{background:linear-gradient(#ffd77a,#c27a1f)}.rk-st{background:linear-gradient(#7fd65a,#2f7d28)}.rk-es{background:linear-gradient(#a5e3ff,#2b83b8)}
   /* ปุ่ม: แผ่นไม้ขอบทอง · เลือกอยู่ = ทอง · ปุ่มหลัก = แดงชาด */
-  :is(.rk-btn,.hw-btn,body.rpg-playing dialog.dialog button,#rpg-exit.btn){position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:5px 16px;border:0;border-radius:0;background:none;box-shadow:none;
+  ${BTN()}{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:5px 16px;border:0;border-radius:0;background:none;box-shadow:none;
     font:700 14px/1.3 var(--rk-font);color:var(--rk-ink);text-shadow:0 1px 2px #000,0 0 3px #000;cursor:pointer;touch-action:manipulation}
-  :is(.rk-btn,.hw-btn,body.rpg-playing dialog.dialog button,#rpg-exit.btn)::before{content:"";position:absolute;inset:-1px;z-index:-1;border-style:solid;border-width:10px 27px;border-image:${url("btn")} 25 70 fill/10px 27px stretch}
+  ${BTN("::before")}{content:"";position:absolute;inset:-1px;z-index:-1;border-style:solid;border-width:10px 27px;border-image:${url("btn")} 25 70 fill/10px 27px stretch}
   :is(.rk-btn,.hw-btn).pri::before{border-image-source:${url("btn_pri")};border-image-slice:38 62 fill}
   :is(.rk-btn,.hw-btn).pri{color:#fff0cd}
   :is(.rk-btn,.hw-btn)[aria-pressed=true]{color:#2d1606;text-shadow:none}
@@ -36,21 +38,28 @@
   .rk-badge{min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d8321f;box-shadow:0 0 0 1.5px #ffe9b0;color:#fff;font:700 12px/20px var(--rk-font);text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}
   .rk-badge[hidden]{display:none}
   .rk-key{min-width:18px;padding:0 4px;text-align:center;background:var(--rk-blk);box-shadow:0 0 0 1px #b07a3c;border-radius:2px;font:700 11px/15px var(--rk-font);color:var(--rk-hi)}
+  .rk-ic.rk-ghost{opacity:.2;filter:grayscale(1)}
   .rk-ic{display:block;flex:none;object-fit:contain;filter:drop-shadow(0 2px 2px #000a)}
   /* อีโมจิในข้อความ → ไอคอนของเกม (ตัวหนังสือเดิมยังอยู่ใน DOM) */
   .rk-e{display:inline-block;width:1.35em;height:1.35em;margin:0 .15em;vertical-align:-.32em;background:center/contain no-repeat}
-  .rk-e>span,.rk-x{font-size:0}
+  .rk-e>span,.rk-x{font-size:0}.rk-e>svg{width:100%;height:100%;padding:12%}
   /* ช่องไอเทม */
   .rk-slot{position:relative;display:grid;place-items:center;border:0;border-radius:3px;background:radial-gradient(circle at 50% 40%,var(--rc,#2a1a10),#0e0805 85%),#0e0805;box-shadow:0 0 0 1.5px var(--rb,#5f4022),0 0 0 2.5px #120a05,inset 0 0 6px #000b}
   .rk-well{background:linear-gradient(#1f130c,#120b07);box-shadow:0 0 0 1px var(--rk-line),inset 0 0 12px #000c;border-radius:3px}
-  /* โครงหน้าต่าง: กรอบไม้ ป้ายชื่อแดง ปุ่มปิด (กล่องจริงเต็มจอ พื้นรอบกรอบเป็นฉากมืด) */
-  .rk-win{--wx:max(24px,calc(50vw - 500px));--wt:max(46px,calc(42vh - 280px));--wb:max(18px,calc(58vh - 300px));--wh:40px;
-    position:fixed;inset:0;margin:0;color:var(--rk-ink);background:#0b0604b8;pointer-events:auto;font:600 14px/1.5 var(--rk-font);-webkit-tap-highlight-color:transparent}
-  body.rpg-touch .rk-win{--wx:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--wt:calc(28px + env(safe-area-inset-top,0px));--wb:max(8px,env(safe-area-inset-bottom,0px));--wh:36px}
-  .rk-win::before{content:"";position:fixed;z-index:-1;inset:var(--wt) var(--wx) var(--wb);border:36px solid transparent;border-image:${url("frame")} 112/36px/5px stretch;background:${url("wood")} center/330px border-box;filter:drop-shadow(0 5px 9px #000a);pointer-events:none}
-  .rk-title{position:fixed;z-index:4;left:50%;top:calc(var(--wt) - 27px);transform:translateX(-50%);min-width:230px;height:44px;padding:0 42px;background:${url("plaque")} center/100% 100%;text-align:center;white-space:nowrap;font:400 18px/42px var(--rk-disp);color:var(--rk-hi);text-shadow:0 2px 0 #2d0905,0 0 4px #2d0905;pointer-events:none}
-  .rk-close{position:fixed;z-index:5;top:calc(var(--wt) - 21px);right:calc(var(--wx) - 12px);width:46px;height:46px;min-width:46px;padding:0;border:0;background:${url("close")} center/100% 100%;color:var(--rk-hi);font-size:16px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+  /* โครงหน้าต่าง: .rk-win เต็มจอ (ฉากมืด) > .rk-f กรอบไม้ > หัว + เนื้อหาเลื่อนได้ · จอคอมขยายทั้งกรอบด้วย zoom */
+  .rk-win{position:fixed;inset:0;margin:0;color:var(--rk-ink);background:#0b0604b8;pointer-events:auto;font:600 14px/1.5 var(--rk-font);-webkit-tap-highlight-color:transparent}
+  .rk-f{position:absolute;inset:34px 0 40px;margin:auto;display:flex;flex-direction:column;width:min(812px,calc(100% - 48px));height:min(430px,100%);padding:13px 14px 14px;isolation:isolate}
+  .rk-f::before{content:"";position:absolute;z-index:-1;inset:0;border:36px solid transparent;border-image:${url("frame")} 112/36px/5px stretch;background:${url("wood")} center/330px border-box;filter:drop-shadow(0 5px 9px #000a);pointer-events:none}
+  .narrow>.rk-f{width:min(640px,calc(100% - 48px))}
+  body.rpg-touch .rk-f{inset:calc(30px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px),env(safe-area-inset-left,0px)) max(9px,calc(env(safe-area-inset-bottom,0px) - 8px));width:auto;height:auto}
+  @media(min-width:1090px) and (min-height:620px){.rk-f{zoom:1.29}}
+  .rk-h{flex:none;display:flex;justify-content:flex-end;min-height:8px;padding-right:38px}
+  .rk-title{position:absolute;z-index:4;left:50%;top:-31px;transform:translateX(-50%);min-width:230px;height:44px;padding:0 42px;background:${url("plaque")} center/100% 100%;text-align:center;white-space:nowrap;font:400 18px/49px var(--rk-disp);color:var(--rk-hi);text-shadow:0 2px 0 #2d0905,0 0 4px #2d0905;pointer-events:none}
+  .rk-close{position:absolute;z-index:5;top:-26px;right:-13px;width:46px;height:46px;min-width:46px;padding:0;border:0;background:${url("close")} center/100% 100%;color:var(--rk-hi);font-size:16px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
   .rk-close:active{transform:scale(.94)}
+  .rk-side{font-size:15px;line-height:22px;padding-bottom:6px;color:#fff3cf;font-variant-numeric:tabular-nums}.rk-side:empty{display:none}
+  .rk-note{position:absolute;z-index:6;left:50%;bottom:-7px;transform:translateX(-50%);max-width:min(560px,86%);width:max-content;padding:5px 16px;background:#120b07f2;box-shadow:0 0 0 1px #c98f45,0 3px 8px #000a;border-radius:3px;color:var(--rk-hi);text-align:center;pointer-events:none}.rk-note:empty{display:none}
+  .rk-body{flex:1;min-height:0;padding:2px}
   .rk-scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8a5c2d #0000}
   .rk-rule{height:1px;margin:3px 0 8px;background:linear-gradient(90deg,#0000,#c88f4c,#0000)}
   /* ปุ่มออก ตัวหมุนตอนโหลด และกล่องยืนยันระหว่างเล่น */
@@ -62,7 +71,7 @@
   body.rpg-playing dialog.dialog :is(.dialog-body,.dialog-foot,.dialog-head){background:transparent;border-color:#8a5c2d66}
   body.rpg-playing dialog.dialog::backdrop{background:#0b0604b8}
   body.rpg-playing dialog.dialog button{min-height:44px}
-  :is(.rk-win,.rk-btn,.hw,#rpg-hud,#rpg-exit) button:focus-visible,.rk-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  :is(.rk-win,#rpg-hud) button:focus-visible,:is(.rk-btn,#rpg-exit):focus-visible{outline:2px solid #fff;outline-offset:2px}
   @media(prefers-reduced-motion:reduce){.rk-win *{transition:none!important;animation:none!important}}`;
   document.head.appendChild(Object.assign(document.createElement("style"), { textContent: CSS }));
 
@@ -83,6 +92,9 @@
  minus:L('<path d="M4 12h16"/>',3.200),
  medal:'<path d="M7 1h4l1 4 1-4h4l-3 8.300a7 7 0 1 1-4 0z"/><path fill="#5a100a" d="m12 11.500 1.300 2.800 3 .3-2.200 2 .6 3-2.700-1.500-2.700 1.500.6-3-2.200-2 3-.3z"/>',
  talk:'<path d="M3 4h18v12h-9l-5 5v-5H3z"/>',
+ star:'<path d="m12 1.800 3.100 6.700 7.300.9-5.400 5 1.400 7.200L12 18l-6.400 3.600L7 14.400l-5.400-5 7.300-.9z"/>',
+ spark:'<path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z"/>',
+ check:'<path d="m3.500 12.500 6 6L21 6l-2.600-2.400-9 9.800-3.500-3.500z"/>',
  warn:'<path fill-rule="evenodd" d="M12 2 23 21H1zm-1.300 6.500.4 6h1.800l.4-6zM12 16a1.400 1.400 0 1 0 0 2.800 1.400 1.400 0 0 0 0-2.800z"/>',
   };
   const glyph = (k) => `<svg viewBox="0 0 24 24" class="rk-gl" fill="currentColor" aria-hidden="true">${GLYPH[k] || ""}</svg>`;
@@ -90,7 +102,7 @@
   // อีโมจิในข้อความของเกม → ภาพในชุดนี้
   const EMOJI = { "💰": "g-u_gold", "🔒": "g-u_lock", "👑": "g-u_boss", "🎁": "g-u_chest", "📜": "g-u_quest", "📋": "g-u_quest", "☀": "g-u_sun", "🌙": "g-u_moon", "🌧": "g-u_rain", "🔥": "ye-fire", "❄": "ye-cold", "🧊": "ye-cold", "⚡": "ye-light", "☠": "i-r_poison",
     "🧪": "i-hpp", "❤": "i-hpp", "💙": "i-mpp", "🎒": "n-bag", "🌟": "n-skills", "🌳": "n-path", "💎": "n-yant", "🗺": "n-scroll", "🧭": "n-map", "🧺": "n-items", "🛒": "n-shop", "⚒": "n-forge", "🎭": "n-char", "⚔": "i-atk",
-    "💧": "g-mt_naga", "🦷": "g-mt_kumbhan", "🦴": "g-mt_pret", "🕸": "g-mt_hera", "🐾": "g-mt_kochasi", "💀": "g-mt_soul", "💠": "g-mt_crystal", "🔮": "g-mt_core" };
+    "💧": "g-mt_naga", "🦷": "g-mt_kumbhan", "🦴": "g-mt_pret", "🕸": "g-mt_hera", "🐾": "g-mt_kochasi", "💀": "g-mt_soul", "💠": "g-mt_crystal", "🔮": "g-mt_core", "⭐": "@star", "⚠": "@warn", "✅": "@check", "💚": "i-lotus", "💪": "i-lion", "🌪": "ye-wind", "💨": "i-roll", "👥": "n-char", "🏆": "@medal", "🎯": "i-a_focus", "🛡": "sc-wall", "💬": "@talk", "🏅": "@medal" };
   const PICT = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator})[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}]*/gu, KEEP = /^[▫▪◆◇★☆✦✧●○©®™↔↕▶◀✓]/u;
   const plain = (t) => String(t).replace(/^[^\p{L}\p{N}]+/u, ""); // ตัดไอคอนหน้าข้อความ
   function rich(text, map) {
@@ -100,7 +112,7 @@
       if (m.index > at) f.append(text.slice(at, m.index));
       at = m.index + m[0].length;
       const key = m[0].replace(/\uFE0F/g, ""), pic = (map && map[key]) || EMOJI[key], s = document.createElement("span"); s.className = pic ? "rk-e" : "rk-x"; s.setAttribute("aria-hidden", "true");
-      if (pic) { s.style.backgroundImage = url(pic); s.appendChild(document.createElement("span")).textContent = m[0]; } else s.textContent = m[0];
+      if (pic && pic[0] === "@") { s.innerHTML = glyph(pic.slice(1)); s.appendChild(document.createElement("span")).textContent = m[0]; } else if (pic) { s.style.backgroundImage = url(pic); s.appendChild(document.createElement("span")).textContent = m[0]; } else s.textContent = m[0];
       f.append(s);
     }
     f.append(text.slice(at)); return f;
@@ -116,7 +128,22 @@
     setArt(m, art); return m;
   }
   function setArt(m, art) { const i = m.firstChild; if (art[0] === "@") { i.style.backgroundImage = ""; i.innerHTML = glyph(art.slice(1)); } else { i.textContent = ""; i.style.backgroundImage = url(art); } }
+  // ภาพหน้า/ครึ่งตัวตามอาชีพ (face_*, bust_*)
+  const look = (cls) => (cls === "mage" ? "es" : cls === "knight" || !cls ? "ar" : "ev");
+  // หน้าต่าง: คืนชิ้นส่วนให้ผู้เรียกเติมเอง · setTitle ตัดอีโมจินำหน้าออก
+  function frame(cls, title, closeLabel, onClose) {
+    const win = el("div", "rk-win " + cls), name = el("strong", "rk-title"), side = el("span", "rk-side"), note = el("span", "rk-note"), body = el("div", "rk-body rk-scroll"), close = closeBtn(closeLabel, onClose);
+    note.setAttribute("aria-live", "polite"); win.setAttribute("role", "dialog"); body.dataset.s = "body";
+    win.append(el("div", "rk-f", [el("header", "rk-h", [name, side, note, close]), body]));
+    const setTitle = (t) => { name.textContent = plain(t); win.setAttribute("aria-label", plain(t)); }; setTitle(title);
+    return { win, side, note, body, close, setTitle };
+  }
+  // วาดเนื้อหาใหม่โดยไม่เสียตำแหน่งเลื่อนของทุกช่องที่มี data-s
+  function keepScroll(root_, redraw) {
+    const at = {}; root_.querySelectorAll("[data-s]").forEach((e) => { at[e.dataset.s] = e.scrollTop; });
+    redraw(); root_.querySelectorAll("[data-s]").forEach((e) => { e.scrollTop = at[e.dataset.s] || 0; });
+  }
   function closeBtn(label, run) { const b = el("button", "rk-close", svg("x")); b.type = "button"; b.setAttribute("aria-label", label); b.onclick = run; return b; }
 
-  root.RpgSkin = { url, glyph, svg, plain, rich, el, img, med, setArt, closeBtn };
+  root.RpgSkin = { url, glyph, svg, plain, rich, el, img, med, setArt, look, frame, keepScroll };
 })(window);

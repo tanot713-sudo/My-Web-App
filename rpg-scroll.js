@@ -5,23 +5,26 @@
   const P = root.RpgCore, RT = root.RpgText.T, W = root.RpgWin, el = W.el, btn = W.btn;
   document.head.appendChild(Object.assign(document.createElement("style"), { textContent: `
   .mp-stat{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:#0b0612cc;border:1px solid #d8b4fe;border-radius:14px;padding:3px 14px;font-weight:700;font-size:12px;color:#f3e8ff;display:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
-  .mp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
-  .hw button.mp-card{display:flex;flex-direction:column;justify-content:flex-start;padding:9px 11px;background:#0e0804;border:1px solid #5a4326;border-radius:6px;text-align:left;font-weight:400}
-  .mp-card .t{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#ffe9a8}.mp-card .r{color:#fde68a}
-  .mp-foot{position:sticky;bottom:-14px;display:flex;justify-content:flex-end;margin:10px -14px -14px;padding:8px 14px;background:#120b06}` }));
+  .mp-win .rk-body{display:flex;flex-direction:column;overflow:hidden}
+  .mp-list{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-content:start;grid-auto-rows:max-content;gap:26px 9px;padding:18px 3px}
+  .hw button.mp-card{display:flex;flex-direction:column;justify-content:flex-start;padding:10px 26px;border:0;border-radius:3px;background:none;border-image:none;position:relative;isolation:isolate;text-align:left;font-weight:600;font-size:13px;line-height:20px;color:#3a2110}
+  .mp-card::before{content:"";position:absolute;z-index:-1;inset:-16px -3px;border-style:solid;border-width:0 16px;border-image:${root.RpgSkin.url("scroll")} 0 44 fill/0 16px stretch;filter:drop-shadow(0 2px 3px #000a)}
+  .hw button.mp-card[aria-pressed=true]::before{filter:drop-shadow(0 0 2px #ffd45e) drop-shadow(0 0 7px #ffb84a)}
+  .mp-card .t{display:flex;justify-content:space-between;font:400 16px/24px var(--rk-disp);color:#5a100a}
+  .mp-foot{flex:none;display:flex;justify-content:flex-end;padding-top:8px}.mp-foot .hw-btn{min-width:180px;min-height:44px}` }));
 
   // host: { state(): {bag,done,best}, start(uid): bool, blocked(): เหตุผลที่เปิดไม่ได้ | "", toast(m), onToggle(open) }
   function create(host) {
     let sel = null, last = "";
     function draw(body, side) {
       const g = host.state(); side.textContent = RT("sc.done", { p1: g.done, p2: g.best || "-" });
-      const list = el("div", "mp-list"); body.appendChild(list);
+      const list = el("div", "mp-list rk-scroll"); list.dataset.s = "list"; body.appendChild(list);
       g.bag.slice().sort((a, b) => b.tier - a.tier || a.uid - b.uid).forEach((w) => {
         const f = document.createDocumentFragment(), t = el("div", "t", RT("sc.tier", { p1: w.tier })); t.appendChild(el("span", "r", "+" + P.scrollAggregate(w).rew + "%"));
         f.append(t); w.mods.forEach((m) => f.append(el("div", null, P.scrollModText(m))));
         const b = btn(f, () => { sel = sel === w.uid ? null : w.uid; ui.render(); }, { cls: "mp-card", k: "scroll:" + w.uid, on: w.uid === sel }); b.querySelector(".r").title = RT("sc.reward", { p1: P.scrollAggregate(w).rew }); list.appendChild(b);
       });
-      if (!g.bag.length) { body.appendChild(el("div", "hw-dim", RT("sc.none"))); return; }
+      if (!g.bag.length) { list.appendChild(el("div", "hw-dim", RT("sc.none"))); return; }
       const foot = el("div", "mp-foot"); body.appendChild(foot);
       foot.appendChild(btn(RT("sc.go"), () => { const uid = sel; ui.toggle(false); host.start(uid); }, { cls: "hw-btn pri mp-go", k: "go", why: host.blocked() || (sel == null ? RT("sc.pick") : "") }));
     }

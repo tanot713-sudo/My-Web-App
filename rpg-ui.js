@@ -24,35 +24,54 @@
   .rpg-chip{background:#000b;border:1px solid #e8c874;border-radius:10px;padding:1px 7px;font:700 12px 'Noto Sans Thai',sans-serif;color:#f6e7bd}
   .rpg-open{pointer-events:auto;position:absolute;left:10px;bottom:184px;background:linear-gradient(#5a4122,#2a1d10);border:1px solid #e8c874;border-radius:6px;color:#f6e7bd;font:700 12px 'Noto Sans Thai',sans-serif;padding:5px 12px;cursor:pointer;box-shadow:0 2px 6px #000a,inset 0 1px 0 #fff3}
   .rpg-open:hover{background:linear-gradient(#73532c,#3a2a14)}
-  /* กระเป๋า/หลอมของ */
-  .rpg-cols{display:grid;grid-template-columns:188px minmax(0,1fr) 288px;gap:14px;align-items:start}
-  .rpg-side2{position:sticky;top:60px}
-  @media(max-width:760px){.rpg-cols{grid-template-columns:1fr}.rpg-side2{position:static}}
-  .rpg-eq{display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center}
-  .hw button.rpg-slot,.hw button.rpg-cell{width:100%;min-width:44px;aspect-ratio:1;padding:0;background:radial-gradient(circle at 50% 35%,var(--rc,#2d251a) 0,#120d07 80%);border:2px solid var(--rb,#4a3a22);border-radius:4px;display:grid;place-items:center;position:relative}
-  .hw button:is(.rpg-slot,.rpg-cell):hover{border-color:#e8c874}
-  .rpg-slot .lbl{position:absolute;bottom:0;left:0;right:0;font-size:10px;line-height:1.3;color:#cdb98a;pointer-events:none}
-  .hw button:is(.rpg-slot,.rpg-cell).can{box-shadow:0 0 0 2px #4ade80}
-  .hw button:is(.rpg-slot,.rpg-cell)[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
-  :is(.rpg-cell,.rpg-slot) .lv{position:absolute;right:3px;top:1px;font:700 11px sans-serif;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
-  :is(.rpg-cell,.rpg-slot) .mk{position:absolute;left:3px;top:1px;font:700 11px sans-serif;color:#fde68a;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
-  .rpg-bag{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px}
-  .rpg-bulk{display:flex;gap:6px;margin-top:8px}
-  .rpg-bulk .hw-btn{flex:1;min-width:0;padding:4px 6px;border-color:var(--rb)}
-  .rpg-bulk small{display:block;font-size:12px;color:#ffe08a;font-variant-numeric:tabular-nums}
-  .rpg-stats{margin-top:10px;font-size:12px;line-height:1.7}
-  .rpg-stats div{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
-  .rpg-stats b{color:#cdb98a;font-weight:400}
-  .rpg-stones{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-  .hw button.rpg-stone{display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 9px;background:#0e0804;border:1px solid #5a4326;border-radius:6px;text-align:left}
-  .rpg-stone .e{margin-left:auto;font-variant-numeric:tabular-nums;color:#ffe08a}
-  .rpg-detail .nm{font-size:16px;font-weight:700;line-height:1.35}
-  .rpg-detail .mods{margin:8px 0 0;font-size:14px;line-height:1.6}
-  .rpg-detail .imp{color:#9ec5ff}.rpg-detail .aff{color:#a9b5ff}.rpg-detail .bad{color:#ff8b8b}.rpg-detail .unique{color:#f0a060}.rpg-detail .yantElem{color:#7dd3fc}.rpg-detail .yantslot{color:#b79a68}.rpg-detail .cor{color:#f87171}
-  .rpg-detail .tier{color:#cdb98a;font-size:12px;margin-left:8px}
-  .rpg-pick{margin:0 0 10px}
-  .rpg-cmp{margin-top:8px;font-size:12px}
-  .rpg-up{color:#4ade80}.rpg-dn{color:#f87171}
+  /* กระเป๋า/หลอมของ: สวมใส่ | ช่องของ | รายละเอียด — แต่ละช่องเลื่อนเอง */
+  .rpg-win .rk-side{position:absolute;right:58px;top:11px;z-index:2}
+  .rpg-win .rk-body{overflow:hidden;padding:4px 0 2px}
+  .rpg-cols{display:grid;grid-template-columns:214px minmax(0,1fr) 248px;gap:9px;height:100%}
+  .rpg-cols>div{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .rpg-cols .rk-scroll{flex:1;min-height:0}
+  .rpg-worn{padding:8px 7px;flex:1;min-height:0}
+  .rpg-eq{display:grid;grid-template-columns:46px 1fr 46px;grid-auto-rows:46px;gap:10px 7px}
+  .rpg-eq>[data-slot=ring2]{justify-self:center}.rpg-eq>button{width:46px!important}
+  .rpg-doll{grid-area:1/2/4/3;background:radial-gradient(circle at 50% 40%,#2c6f6a,#0a2326 80%);box-shadow:0 0 0 1.5px #120a05,0 0 0 3px #b87d3c,0 0 0 4px #120a05;border-radius:2px;margin:3px;background-size:cover;overflow:hidden}
+  .rpg-doll::before{content:"";display:block;height:100%;background:var(--bust) 50% 0/auto 128% no-repeat}
+  .hw button.rpg-slot,.hw button.rpg-cell{position:relative;display:grid;place-items:center;width:100%;min-width:44px;aspect-ratio:1;padding:0;border:0;border-radius:3px;background:radial-gradient(circle at 50% 40%,var(--rc,#2a1a10),#0e0805 85%),#0e0805;box-shadow:0 0 0 1.5px var(--rb,#5f4022),0 0 0 2.5px #120a05,inset 0 0 6px #000b}
+  :is(.rpg-cell,.rpg-slot) .rk-ic{width:86%;height:86%}
+  .hw button:is(.rpg-slot,.rpg-cell).can{box-shadow:0 0 0 2.5px #7fd65a,0 0 9px #7fd65a}
+  .hw button:is(.rpg-slot,.rpg-cell)[aria-pressed=true]{box-shadow:0 0 0 2.5px #fff3cf,0 0 10px #ffb84a}
+  :is(.rpg-cell,.rpg-slot) .lv{position:absolute;right:3px;bottom:0;font:700 12px/16px var(--rk-font);text-shadow:0 0 3px #000,0 0 3px #000,0 1px 1px #000;pointer-events:none}
+  :is(.rpg-cell,.rpg-slot) .mk{position:absolute;left:1px;top:1px;font-size:11px;line-height:14px;color:#ffd98a;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000);pointer-events:none}
+  .mk .rk-e{margin:0;vertical-align:top}.mk .rk-e>svg{padding:0}
+  .rpg-bagbox{padding:7px 6px}
+  .rpg-bag{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}
+  .rpg-bulk{display:flex;gap:8px;margin-top:10px}.rpg-bulk:empty{display:none}
+  .rpg-bulk .hw-btn{flex:1;min-width:0;padding:4px 6px;font-size:13px}
+  .rpg-bulk span{color:var(--rb)}
+  .rpg-bulk small{display:block;font-size:12px;color:#fff3cf;font-variant-numeric:tabular-nums}
+  .rpg-stats{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:12px;line-height:20px}
+  .rpg-stats div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;font-variant-numeric:tabular-nums}
+  .rpg-stats b{color:var(--rk-dim);font-weight:500}.rpg-stats .w{grid-column:1/-1}
+  .rpg-side2{padding-top:26px}
+  .rpg-detail{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 11px}
+  .rpg-head{display:flex;align-items:center;gap:8px;padding:2px 0 5px 2px}
+  .rpg-head>div{flex:1;min-width:0}
+  .rpg-head .rk-slot{flex:none;width:50px;height:50px}
+  .rpg-detail .nm{font-size:14.5px;line-height:19px;text-wrap:balance}.rpg-head .hw-dim{font-size:12px;line-height:16px;font-weight:500}
+  .hw button.rpg-keep{flex:none;width:44px;height:44px;margin:-6px 0 0 -14px;align-self:flex-start;padding:0;background:none;border:0;font-size:20px;color:#7d5a35;display:grid;place-items:center}
+  .hw button.rpg-keep[aria-pressed=true]{color:#ffd45e;filter:drop-shadow(0 0 4px #ffb84a88)}
+  .rpg-detail .mods{font-size:13.5px;line-height:21px}
+  .rpg-detail .imp{color:#a9d6ff}.rpg-detail .aff{color:#b9c2ff}.rpg-detail .bad,.rpg-detail .cor{color:var(--rk-bad)}.rpg-detail .unique{color:#ffb070}.rpg-detail .yantElem{color:#9fe3ff}.rpg-detail .yantslot{color:var(--rk-dim)}
+  .rpg-detail .tier{color:var(--rk-dim);font-size:12px;margin-left:8px}
+  .rpg-pick{margin:0 1px 10px}.rpg-pick .hw-row{min-height:44px}
+  .rpg-cmp{font-size:12.5px;line-height:19px}
+  .rpg-up{color:var(--rk-good)}.rpg-dn{color:var(--rk-bad)}
+  .rpg-stones{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
+  .hw button.rpg-stone{min-width:0;padding:4px 0;gap:3px}
+  .rpg-stone .rk-ic{margin-left:-4px}
+  .rpg-do{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.rpg-do .hw-btn{padding:4px 6px}
+  .rpg-do>.pri{grid-column:1/-1}.rpg-do.tight{display:flex}.rpg-do.tight .hw-btn{flex:1 1 auto;padding:4px 2px;font-size:13px;white-space:nowrap}
+  @media(max-width:760px){.rpg-cols{grid-template-columns:110px minmax(0,1fr) 222px;gap:8px}.rpg-doll{display:none}.rpg-eq{grid-template-columns:46px 46px;gap:8px 4px;justify-content:space-between}.rpg-stats{grid-template-columns:1fr}}
+  @media(max-width:660px) and (min-height:480px){.rpg-win .rk-body{overflow:auto}.rpg-cols{grid-template-columns:minmax(0,1fr);height:auto}.rpg-cols .rk-scroll{overflow:visible}}
   `;
 
   const W = root.RpgWin, el = W.el, btn = W.btn;
@@ -61,7 +80,7 @@
     // host: { state(): gear, stats(): sumStats, changed(), toast(msg), gold(): n, addGold(n), derived(), onToggle(open) }
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     const rootEl = el("div", "hw-root"); rootEl.id = "rpg-root"; document.body.appendChild(rootEl);
-    const ART = root.RpgArt; rootEl.insertAdjacentHTML("afterbegin", ART.DEFS);
+    const ART = root.RpgArt, S = root.RpgSkin;
 
     // ----- HUD -----
     const hud = el("div", "rpg-hud"); rootEl.appendChild(hud);
@@ -93,9 +112,9 @@
       const b = btn("", run, { cls, k, on }); b.textContent = "";
       if (it) {
         const col = P.RARITY[it.rarity].color; b.style.setProperty("--rb", col); b.style.setProperty("--rc", col + "30");
-        b.insertAdjacentHTML("beforeend", ART.icon(it.base, 36));
+        b.append(ART.item(it));
         const g = el("span", "lv", it.ilvl); g.style.color = col; b.appendChild(g);
-        const mk = (it.keep ? "⭐" : "") + (it.locked ? "🔒" : "") + (it.offer ? "✨" : "") + (it.yant ? P.yantIcon(it.yant) : ""); if (mk) b.appendChild(el("span", "mk", mk));
+        const mk = (it.keep ? "⭐" : "") + (it.locked ? "🔒" : "") + (it.offer ? "✨" : "") + (it.yant ? P.yantIcon(it.yant) : ""); if (mk) b.appendChild(S.el("span", "mk", S.rich(mk, { "✨": "@spark", ...(it.yant && { [P.yantIcon(it.yant).replace(/\uFE0F/g, "")]: ART.yantName(it.yant) }) })));
       }
       b.setAttribute("aria-label", (label ? label + ": " : "") + (it ? P.itemName(it) : RT("u.empty")));
       return b;
@@ -115,8 +134,8 @@
       P.STONE_ORDER.forEach((o) => {
         const n = s.stones[o] || 0, c = it ? P.stoneCheck(o, it) : { msg: RT("u.pickItem") };
         const why = !c.ok ? c.msg : !n ? RT("u.no") + P.STONES[o].name : o === "embed" && !shardsFor(it).length ? RT("u.noShardFit") : "";
-        const f = document.createDocumentFragment(), i = el("span"); i.innerHTML = ART.stoneIcon(o, 20); f.append(i, P.STONES[o].name, el("span", "e", n));
-        const b = btn(f, () => useStone(o), { cls: "rpg-stone", k: "stone:" + o, why, on: mode === o }); b.dataset.stone = o; b.title = P.STONES[o].desc; box.appendChild(b);
+        const f = document.createDocumentFragment(); f.append(ART.stone(o, 24), el("span", "e", n));
+        const b = btn(f, () => useStone(o), { cls: "hw-btn rpg-stone", k: "stone:" + o, why, on: mode === o }); b.dataset.stone = o; b.title = P.STONES[o].name + " · " + P.STONES[o].desc; b.setAttribute("aria-label", `${P.STONES[o].name} ×${n}`); box.appendChild(b);
       });
       return box;
     }
@@ -136,7 +155,7 @@
       if (mode === "strip") return add(RT("u.stripPick"), it.aff.map((a, i) => btn(val(a), () => useStone("strip", i), { cls: "hw-row", k: "strip:" + i, why: host.state().shards[a.id + ":" + a.tier] >= P.SHARD_MAX ? RT("c.shardFull") : "" })));
       if (mode === "embed") return add(RT("u.embedPick"), shardsFor(it).map((k) => { const e = P.embedCheck(it, k); return btn(W.row("button", null, P.shardName(k), null, "×" + host.state().shards[k]), () => useStone("embed", k), { cls: "hw-row", k: "embed:" + k, ask: e.lowered ? RT("u.embedLower", { p1: P.shardName(e.id + ":" + e.tier) }) : "" }); }));
       if (mode === "yant") {
-        const y = host.state().yants, put = (id) => done(P.setYant(it, id, y)), list = P.yantSort(Object.keys(y)).map((id) => btn(W.row("button", P.yantIcon(id), P.yantName(id), P.yantEffect(id, it.slot), "×" + y[id]), () => put(id), { cls: "hw-row", k: "put:" + id }));
+        const y = host.state().yants, put = (id) => done(P.setYant(it, id, y)), list = P.yantSort(Object.keys(y)).map((id) => btn(W.row("button", ART.yant(id, 32), P.yantName(id), P.yantEffect(id, it.slot), "×" + y[id]), () => put(id), { cls: "hw-row", k: "put:" + id }));
         if (it.yant) list.unshift(btn(RT("u.yantOff", { p1: P.yantName(it.yant) }), () => put(null), { k: "put:off" }));
         if (!list.length) list.push(el("div", "hw-dim", RT("u.yantNone")));
         return add(RT("u.yantPick"), list);
@@ -144,20 +163,23 @@
       return null;
     }
     function drawDetail(it) {
-      const box = el("div", "hw-box rpg-detail"); if (!it) { box.append(el("div", "hw-dim", RT("u.pickItem"))); return box; }
-      const p = drawPick(it); if (p) box.appendChild(p);
-      const nm = el("div", "nm", P.itemName(it)); nm.style.color = P.RARITY[it.rarity].color;
-      const mods = el("div", "mods"); P.describe(it).forEach((l) => { const d = el("div", l.bad ? "bad" : l.k, l.t); if (l.tier) d.appendChild(el("span", "tier", l.tier)); mods.appendChild(d); });
-      box.append(nm, el("div", "hw-dim", `${P.RARITY[it.rarity].name} · ${P.BASE_BY_ID[it.base].name} · ilvl ${it.ilvl}`), mods);
-      if (sel.from === "bag") box.appendChild(compare(it));
-      const acts = el("div", "hw-acts");
+      const box = el("div", "hw-box rpg-detail"); if (!it) { box.append(el("div", "hw-dim", RT("u.pickItem")), S.el("div", "rk-scroll"), drawStones(null)); return box; }
+      const col = P.RARITY[it.rarity].color, scroll = el("div", "rk-scroll"), p = drawPick(it), pic = S.el("span", "rk-slot", ART.item(it, 43)); scroll.dataset.s = "detail";
+      pic.style.setProperty("--rb", col); pic.style.setProperty("--rc", col + "30");
+      const nm = el("div", "nm", P.itemName(it)), name = el("div"), head = S.el("div", "rpg-head", [pic, name]); nm.style.color = col;
+      name.append(nm, el("div", "hw-dim", `${P.RARITY[it.rarity].name} · ${P.BASE_BY_ID[it.base].name} · ilvl ${it.ilvl}`));
+      const keep = btn(S.svg("star"), () => { if (it.keep) delete it.keep; else it.keep = true; host.changed(); ui.render(); }, { cls: "rpg-keep", k: "keep", on: !!it.keep }); keep.title = S.plain(RT(it.keep ? "u.unkeep" : "u.keep")); keep.setAttribute("aria-label", keep.title); head.appendChild(keep);
+      const mods = el("div", "mods"); P.describe(it).forEach((l) => { const d = el("div", l.bad ? "bad" : l.k); d.append(S.rich(l.t, it.yant && { [P.yantIcon(it.yant).replace(/\uFE0F/g, "")]: ART.yantName(it.yant) })); if (l.tier) d.appendChild(el("span", "tier", l.tier)); mods.appendChild(d); });
+      if (p) scroll.appendChild(p); scroll.append(head, S.el("div", "rk-rule"), mods);
+      if (sel.from === "bag") scroll.appendChild(compare(it));
+      const acts = el("div", "rpg-do" + (p ? " tight" : ""));
       if (sel.from === "bag") {
         const good = it.rarity === "rare" || it.rarity === "unique", price = P.sellPrice(it);
         acts.append(btn(RT("m.shop.equip"), () => equip(sel.key), { cls: "hw-btn pri", k: "equip" }), btn(RT("u.sell", { p1: price }), () => sell(sel.key), { k: "sell", why: it.keep ? RT("u.kept") : "", ask: good ? RT("u.sellAsk", { p1: price }) : "" }));
       } else acts.append(btn(RT("u.unequip"), () => unequip(sel.key), { k: "unequip" }));
-      acts.append(btn(RT(it.keep ? "u.unkeep" : "u.keep"), () => { if (it.keep) delete it.keep; else it.keep = true; host.changed(); ui.render(); }, { k: "keep", on: !!it.keep }));
       if (P.hasYantSlot(it)) acts.append(btn(RT("u.yant"), () => { mode = mode === "yant" ? null : "yant"; ui.render(); }, { k: "yant", on: mode === "yant" }));
-      box.appendChild(acts); return box;
+      if (acts.childElementCount === 1 + (sel.from === "bag")) acts.lastChild.style.gridColumn = "1/-1";
+      box.append(scroll, drawStones(it), acts); return box;
     }
     // ----- คอลัมน์กลาง -----
     function drawBag(s) {
@@ -166,7 +188,7 @@
         const it = s.inv[i], c = cell("rpg-cell", it, "bag:" + i, !!(sel && sel.from === "bag" && sel.key === i), () => pick(it ? { from: "bag", key: i } : null));
         c.ondblclick = () => { if (it) equip(i); }; g.appendChild(c);
       }
-      const box = el("div"); box.append(g, drawBulk(s)); return box;
+      const box = el("div", "rk-well rk-scroll rpg-bagbox"); box.dataset.s = "bag"; box.append(g, drawBulk(s)); return box;
     }
     // ขายรวดตามระดับ: มีปุ่มเฉพาะระดับที่มีของขายได้ กดซ้ำเพื่อยืนยัน
     function drawBulk(s) {
@@ -180,15 +202,15 @@
       return box;
     }
     function drawShards(s) {
-      const box = el("div", "hw-list"), ids = P.AFFIXES.flatMap((a) => [4, 3, 2, 1, 0].map((t) => a.id + ":" + t)).filter((k) => s.shards[k] > 0);
+      const box = el("div", "hw-list rk-scroll"), ids = P.AFFIXES.flatMap((a) => [4, 3, 2, 1, 0].map((t) => a.id + ":" + t)).filter((k) => s.shards[k] > 0);
       if (!ids.length) box.append(el("div", "hw-dim", RT("u.noShards")));
       ids.forEach((k) => { const r = W.row("div", null, P.shardName(k), null, "×" + s.shards[k]); r.append(btn(RT("u.sell", { p1: P.shardPrice(k) }), () => { if (!P.yantTake(s.shards, k)) return; host.addGold(P.shardPrice(k)); host.changed(); ui.render(); }, { k: "shard:" + k })); box.appendChild(r); });
       return box;
     }
     function drawShop(s) {
-      const box = el("div", "hw-list");
+      const box = el("div", "hw-list rk-scroll");
       P.STONE_ORDER.forEach((o) => {
-        const price = P.stonePrice(o, bought[o]), r = W.row("div", ART.stoneIcon(o, 24), P.STONES[o].name, P.STONES[o].desc);
+        const price = P.stonePrice(o, bought[o]), r = W.row("div", ART.stone(o, 32), P.STONES[o].name, P.STONES[o].desc);
         r.append(btn(RT("u.buy", { p1: price.toLocaleString() }), () => { host.addGold(-price); s.stones[o] = (s.stones[o] || 0) + 1; bought[o] = (bought[o] || 0) + 1; host.changed(); ui.render(); }, { k: "buy:" + o, why: host.gold() < price ? RT("m.shop.noGold") : "" }));
         box.appendChild(r);
       });
@@ -197,26 +219,27 @@
     function drawStats() {
       const s = host.stats(), h = host.derived ? host.derived() : {}, box = el("div", "rpg-stats");
       const res = (t) => { const raw = s["res" + t[0].toUpperCase() + t.slice(1)]; return `${P.effRes(s, t)}%${raw > P.RES_CAP ? RT("u.overCap", { p1: raw - P.RES_CAP }) : ""}`; };
-      [[RT("u.maxLife"), h.maxHp], ["ES", s.es], [RT("u.stat.atk"), h.power], [RT("u.addDmg"), s.pctDmg + "%"], [RT("u.atkSpeed"), "+" + s.atkSpeed + "%"], [RT("u.critical"), h.crit != null ? h.crit + "%" : "-"],
-        [RT("m.shop.armor"), s.armour], [RT("u.evadeChance"), h.evade != null ? h.evade + "%" : "-"], [RT("u.stat.resFire"), res("fire")], [RT("u.stat.resCold"), res("cold")], [RT("u.stat.resLightning"), res("lightning")], [RT("u.resVenom"), res("venom")], [RT("u.moveSpeed"), "+" + s.moveSpeed + "%"], ...(s.cdr ? [[RT("u.cdr"), "−" + s.cdr + "%"]] : [])]
-        .forEach(([k, v]) => { const d = el("div"); d.append(el("b", null, k), String(v)); box.appendChild(d); });
+      // คู่สั้นวางสองช่อง ชื่อยาวอยู่เต็มแถว
+      [[RT("u.maxLife"), h.maxHp], [RT("u.stat.atk"), h.power], [RT("m.shop.armor"), s.armour], [RT("u.critical"), h.crit != null ? h.crit + "%" : "-"], [RT("u.stat.resFire"), res("fire")], [RT("u.evadeChance"), h.evade != null ? h.evade + "%" : "-"], [RT("u.stat.resCold"), res("cold")], ["ES", s.es],
+        [RT("u.stat.resLightning"), res("lightning"), 1], [RT("u.resVenom"), res("venom"), 1], [RT("u.addDmg"), s.pctDmg + "%", 1], [RT("u.atkSpeed"), "+" + s.atkSpeed + "%", 1], [RT("u.moveSpeed"), "+" + s.moveSpeed + "%", 1], ...(s.cdr ? [[RT("u.cdr"), "−" + s.cdr + "%", 1]] : [])]
+        .forEach(([k, v, w]) => { const d = el("div", w ? "w" : ""); d.append(el("b", null, k), String(v)); box.appendChild(d); });
       return box;
     }
     function draw(body, side) {
-      const s = host.state(); side.textContent = RT("u.gold") + host.gold().toLocaleString();
+      const s = host.state(); side.append(W.gold(host.gold()));
       const cols = el("div", "rpg-cols"), left = el("div"), mid = el("div"), right = el("div", "rpg-side2"); cols.append(left, mid, right); body.appendChild(cols);
-      const eq = el("div", "rpg-eq"), held = sel && sel.from === "bag" ? s.inv[sel.key] : null;
-      ["helm", "amulet", null, "weapon", "body", "belt", "ring1", "gloves", "ring2", null, "boots", null].forEach((k) => {
-        if (!k) { eq.appendChild(el("div")); return; }
+      const eq = el("div", "rpg-eq"), held = sel && sel.from === "bag" ? s.inv[sel.key] : null, doll = el("div", "rpg-doll"); doll.style.setProperty("--bust", S.url("bust_" + S.look(host.cls && host.cls()))); eq.appendChild(doll);
+      // ซ้าย: เครื่องแต่งกาย · ขวา: อาวุธและเครื่องประดับ (คอลัมน์ 3 หรือ 2 เมื่อจอแคบ)
+      ["helm", "weapon", "body", "amulet", "gloves", "ring1", "boots", "ring2", "belt"].forEach((k) => {
         const it = s.eq[k], can = held && P.canEquip(held, k);
         const c = cell("rpg-slot" + (can ? " can" : ""), it, "eq:" + k, !!(sel && sel.from === "eq" && sel.key === k), () => (can ? equip(sel.key, k) : pick(it ? { from: "eq", key: k } : null)), P.SLOTS[k].name);
-        c.dataset.slot = k; if (!it) { c.insertAdjacentHTML("afterbegin", ART.slotIcon(k, 34)); c.appendChild(el("span", "lbl", P.SLOTS[k].name)); } eq.appendChild(c);
+        c.dataset.slot = k; c.title = it ? P.itemName(it) : P.SLOTS[k].name; if (!it) c.append(ART.slot(k)); eq.appendChild(c);
       });
-      left.append(eq, drawStats());
+      const worn = el("div", "rk-well rk-scroll rpg-worn"); worn.dataset.s = "worn"; worn.append(eq, drawStats()); left.append(worn);
       const tabs = el("div", "hw-tabs"), shardN = Object.values(s.shards).reduce((a, b) => a + b, 0);
       [["bag", `${RT("u.tab.bag")} ${s.inv.length}/${P.BAG_SIZE}`], ["shards", RT("u.tab.shards") + (shardN ? " " + shardN : "")], ["shop", RT("u.tab.shop")]].forEach(([k, l]) => tabs.appendChild(btn(l, () => { tab = k; ui.render(); }, { k: "tab:" + k, on: tab === k })));
       mid.append(tabs, tab === "bag" ? drawBag(s) : tab === "shards" ? drawShards(s) : drawShop(s));
-      const it = itemOf(sel); right.append(drawStones(it), drawDetail(it));
+      right.append(drawDetail(itemOf(sel)));
     }
     function equip(i, slotWanted) {
       const s = host.state(), it = s.inv[i]; if (!it) return;

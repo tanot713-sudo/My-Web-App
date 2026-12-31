@@ -6,22 +6,7 @@
   // จอสัมผัสเป็นอุปกรณ์หลักเท่านั้น (โน้ตบุ๊กจอสัมผัสยังเป็นโหมดคีย์บอร์ด)
   const on = !!(root.matchMedia && root.matchMedia("(hover: none) and (pointer: coarse)").matches);
 
-  // ปุ่มออก ตัวหมุนตอนโหลด และกล่องยืนยันระหว่างเล่น: หน้าตาเกม ไม่ใช่เว็บ (สีเป็นสีงานศิลป์ของเกม)
-  const SKIN = `
-  body.rpg-playing #rpg-stage{background:#150d05}
-  body.rpg-playing #rpg-exit,body.rpg-playing dialog.dialog button{background:linear-gradient(#5a4122,#2a1d10);border:1px solid #e8c874;border-radius:6px;color:#f6e7bd;font-weight:700;box-shadow:0 2px 6px #000a}
-  body.rpg-playing #rpg-exit:hover,body.rpg-playing dialog.dialog button:hover{background:linear-gradient(#73532c,#3a2a14)}
-  body.rpg-playing #rpg-loading .spinner{width:44px;height:44px;border:4px solid #5a4326;border-top-color:#ffe9a8}
-  body.rpg-playing dialog.dialog{background:#1c1206;color:#f6e7bd;border:2px solid #8a6a2a;border-radius:8px;box-shadow:0 10px 40px #000c}
-  body.rpg-playing dialog.dialog :is(.dialog-body,.dialog-foot){background:transparent;border-color:#8a6a2f66}
-  body.rpg-playing dialog.dialog::backdrop{background:#000a}
-  body.rpg-touch dialog.dialog button{min-height:44px}`;
-  document.head.appendChild(Object.assign(document.createElement("style"), { textContent: SKIN }));
-
   const CSS = `
-  body.rpg-touch .hw{position:fixed;inset:0;margin:0;transform:none;width:auto;height:auto;max-height:none;border-radius:0;padding:0 calc(14px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))}
-  body.rpg-touch .hw-h{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}
-  body.rpg-touch .hw button{min-width:44px;min-height:44px}
   body.rpg-touch :is(.rpg-hud,.rpg-open,.yantSkill-open,.tr-open,.mp-open,.as-open,#hud-more,#hud-view,#view-btns,#rpg-exit){display:none!important}
   #rpg-touch,#rpg-touch *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   #rpg-touch{position:fixed;inset:0;z-index:45;pointer-events:none;font-family:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif}

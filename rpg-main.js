@@ -370,7 +370,7 @@
     titlesUi = RpgTitles.create({ char: () => myChar, wear: (id) => { saveChar({ title: id }); sfx.quest(); }, onToggle: base.onToggle });
     mapsUi = RpgScroll.create({ ...base, state: scrollsState, start: startMap, blocked: mapBlocked });
     yantUi = RpgYant.create({ ...base, skills: skillList, canMerge: nearForge, atShop: nearRishi });
-    gearUi = RpgUi.create({ ...base, state: base.gear, stats: () => gearStats, derived: gearDerived, useFlask: (k) => (k === "life" ? usePotion() : useManaPotion()), stoneUsed: () => dailyStep("refine") });
+    gearUi = RpgUi.create({ ...base, state: base.gear, stats: () => gearStats, derived: gearDerived, cls: () => myChar.classId, useFlask: (k) => (k === "life" ? usePotion() : useManaPotion()), stoneUsed: () => dailyStep("refine") });
     tidyGearHud(); placeGearDom();
   }
 

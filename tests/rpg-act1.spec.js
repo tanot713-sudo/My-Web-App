@@ -210,14 +210,14 @@ for (const [mode, use] of /** @type {[string, any][]} */ ([
     expect((await rows()).length).toBe(7); await expect(win.locator('.nv-dot')).toHaveCount(6);
     await tap('ch:5'); await expect(win.locator('h2')).toHaveText('5. ข้างในมีชีวิต');
     const m = await win.evaluate((e) => {
-      e.scrollTop = 1e6; const scrolled = e.scrollTop, box = e.getBoundingClientRect(), foot = /** @type {Element} */ (e.querySelector('.nv-foot')).getBoundingClientRect();
+      const s = /** @type {HTMLElement} */ (e.querySelector('.hw-body')); s.scrollTop = 1e6; const scrolled = s.scrollTop, box = s.getBoundingClientRect(), foot = /** @type {Element} */ (e.querySelector('.nv-foot')).getBoundingClientRect();
       const last = /** @type {Element} */ (e.querySelector('.nv-text p:last-child')).getBoundingClientRect();
       const all = [...e.querySelectorAll('.nv-text *, button')], b = [...e.querySelectorAll('button')].map((x) => x.getBoundingClientRect());
-      return { scrolled, scroll: getComputedStyle(e).overflowY, wide: e.scrollWidth - e.clientWidth, font: Math.min(...all.map((x) => parseFloat(getComputedStyle(x).fontSize))), btn: Math.min(...b.map((r) => Math.min(r.width, r.height))), gap: Math.abs(box.bottom - foot.bottom), clear: foot.top - last.bottom };
+      return { scrolled, scroll: getComputedStyle(s).overflowY, wide: Math.max(e.scrollWidth - e.clientWidth, s.scrollWidth - s.clientWidth), font: Math.min(...all.map((x) => parseFloat(getComputedStyle(x).fontSize))), btn: Math.min(...b.map((r) => Math.min(r.width, r.height))), gap: Math.abs(box.bottom - foot.bottom), clear: foot.top - last.bottom };
     });
     expect(m.scroll).toBe('auto'); expect(m.wide).toBeLessThanOrEqual(0); expect(m.font).toBeGreaterThanOrEqual(15); expect(m.gap).toBeLessThan(4); expect(m.clear).toBeGreaterThanOrEqual(0);
     if (touch) { expect(m.scrolled).toBeGreaterThan(100); expect(m.btn).toBeGreaterThanOrEqual(44); }
-    await tap('next'); await expect(win.locator('h2')).toHaveText('6. ผนึกหรือใช้'); expect(await win.evaluate((e) => e.scrollTop)).toBe(0);
+    await tap('next'); await expect(win.locator('h2')).toHaveText('6. ผนึกหรือใช้'); expect(await win.locator('.hw-body').evaluate((e) => e.scrollTop)).toBe(0);
     await expect(win).toContainText(has); await expect(win).not.toContainText(not); await expect(win).toContainText('มันมืดอยู่เจ็ดคืน'); await expect(win.locator('[data-k=next]')).toHaveCount(0);
     if (process.env.NOVEL_SHOT) await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `${touch ? 'touch' : 'desk'}-${flag}.png`) });
     await tap('prev'); await expect(win.locator('h2')).toHaveText('5. ข้างในมีชีวิต');
@@ -247,16 +247,16 @@ test.describe('นิยายภาษาอังกฤษ จอ iPhone 844×
     await panel.locator('button').filter({ hasText: 'Story ●' }).tap(); await panel.locator('button').filter({ hasText: 'Read the novel ●' }).tap();
     const check = async (/** @type {string} */ at) => {
       const m = await win.evaluate((e) => {
-        e.scrollTop = 1e6; const f = e.querySelector('.nv-foot'), p = e.querySelector('.nv-text p:last-child');
+        const s = /** @type {HTMLElement} */ (e.querySelector('.hw-body')); s.scrollTop = 1e6; const f = e.querySelector('.nv-foot'), p = e.querySelector('.nv-text p:last-child');
         const cut = [...e.querySelectorAll('button, .g, h2, p')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').length;
-        return { thai: /[ก-๙]/.test(e.innerText + e.getAttribute('aria-label')), wide: e.scrollWidth - e.clientWidth, cut, clear: f && p ? f.getBoundingClientRect().top - p.getBoundingClientRect().bottom : 0 };
+        return { thai: /[ก-๙]/.test(e.innerText + e.getAttribute('aria-label')), wide: Math.max(e.scrollWidth - e.clientWidth, s.scrollWidth - s.clientWidth), cut, clear: f && p ? f.getBoundingClientRect().top - p.getBoundingClientRect().bottom : 0 };
       });
       expect(m, at).toMatchObject({ thai: false, cut: 0 }); expect(m.wide, at).toBeLessThanOrEqual(0); expect(m.clear, at).toBeGreaterThanOrEqual(0);
     };
     await expect(win.locator('.hw-row')).toHaveCount(7); await check('สารบัญ'); await win.locator('[data-k="ch:0"]').tap();
     for (let i = 0; i <= 6; i++) {
       await expect(win.locator('h2')).toHaveText(i ? new RegExp('^' + i + '\\. ') : /^Prologue — /); await check('บท ' + i);
-      if (process.env.NOVEL_SHOT) { await win.evaluate((e) => { e.scrollTop = 0; }); await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `en-${flag}-${i}.png`) }); }
+      if (process.env.NOVEL_SHOT) { await win.locator('.hw-body').evaluate((e) => { e.scrollTop = 0; }); await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `en-${flag}-${i}.png`) }); }
       if (i < 6) await win.locator('[data-k=next]').tap();
     }
     await expect(win).toContainText(has); await expect(win).not.toContainText(not); await expect(win).toContainText('It stays dark for seven nights.');

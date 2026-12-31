@@ -133,8 +133,8 @@ for (const lang of ['th', 'en']) test.describe('จอ iPhone 844×390 ' + lang,
     const m = await win.evaluate((e) => {
       const thai = /[ก-๙]/.test(e.innerText + e.getAttribute('aria-label')), btn = [...e.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
       const font = Math.min(...[...e.querySelectorAll('.hw-row *, .hw-sec')].map((x) => parseFloat(getComputedStyle(x).fontSize)));
-      e.scrollTop = 1e6; const last = /** @type {Element} */ (e.querySelector('[data-id="second_footprint"]')).getBoundingClientRect();
-      return { thai, wide: e.scrollWidth - e.clientWidth, cut: [...e.querySelectorAll('.g, small, button')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').length, btn: Math.min(...btn.map((r) => Math.min(r.width, r.height))), font, last: last.bottom <= innerHeight };
+      const s = /** @type {HTMLElement} */ (e.querySelector('.hw-body')); s.scrollTop = 1e6; const last = /** @type {Element} */ (e.querySelector('[data-id="second_footprint"]')).getBoundingClientRect();
+      return { thai, wide: Math.max(e.scrollWidth - e.clientWidth, s.scrollWidth - s.clientWidth), cut: [...e.querySelectorAll('.g, small, button')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').length, btn: Math.min(...btn.map((r) => Math.min(r.width, r.height))), font, last: last.bottom <= Math.min(innerHeight, s.getBoundingClientRect().bottom) };
     });
     expect(m).toMatchObject({ thai: lang === 'th', cut: 0, last: true }); expect(m.wide).toBeLessThanOrEqual(0); expect(m.btn).toBeGreaterThanOrEqual(44); expect(m.font).toBeGreaterThanOrEqual(13);
     if (SHOT) await page.screenshot({ path: path.join(SHOT, `touch-end-${lang}.png`) });
