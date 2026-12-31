@@ -133,7 +133,7 @@
   // ---------- สร้างไอเทม ----------
   function baseSlotKey(slot) { return slot === "ring1" || slot === "ring2" ? "ring" : slot; }
   function tierFor(ilvl) { let t = 0; TIER_ILVL.forEach((v, i) => { if (ilvl >= v) t = i; }); return t; } // ดัชนี 0..4 (4 = T1)
-  function tierLabel(idx) { return "T" + (5 - idx); }
+  function tierLabel(idx) { return RT("c.tier", { n: 5 - idx }); }
   function rollValue(aff, idx) {
     const lo = Math.max(1, Math.round(aff.range[0] * TIER_MULT[idx])), hi = Math.max(lo, Math.round(aff.range[1] * TIER_MULT[idx]));
     return ri(lo, hi);
@@ -182,12 +182,10 @@
     if (it.rarity === "unique") { const u = UNIQUES.find((x) => x.id === it.uniqueId); if (u) it.name = u.name; return; }
     const pre = it.aff.find((a) => AFFIX_BY_ID[a.id].type === "prefix"), suf = it.aff.find((a) => AFFIX_BY_ID[a.id].type === "suffix");
     if (it.rarity === "magic") it.name = `${pre ? AFFIX_BY_ID[pre.id].name + " " : ""}${base.name}${suf ? " " + AFFIX_BY_ID[suf.id].name : ""}`;
-    else if (it.rarity === "rare") it.name = `${RARE_A[hash(it.id) % RARE_A.length]} ${RARE_B[(hash(it.id) >>> 3) % RARE_B.length]} ${base.name}`;
+    else if (it.rarity === "rare") { const h = hash(it.id), a = CT.rare.a[h % CT.rare.a.length], b = CT.rare.b[(h >>> 3) % CT.rare.b.length]; it.name = RC.lang() === "en" ? `${a} ${b} ${base.name}` : `${base.name} ${b}${a}`; } // ลำดับใน rare ห้ามสลับ: ชื่อผูกกับ id ของชิ้น
     else { const g = NAMED[it.gid]; it.name = g ? g.name : base.name; if (g) it.icon = g.icon; }
   }
   const itemName = (it) => it.name + (it.upg ? " +" + it.upg : "");
-  const RARE_A = ["Shadow", "Blood", "Storm", "Carrion", "Dusk", "Ember", "Winter", "Spirit", "Ash", "Moon"]; // ชื่อเฉพาะ = อังกฤษทั้งสองภาษา
-  const RARE_B = ["Hour", "Roar", "Verdict", "Breath", "Fang", "Thunder", "Whisper", "Wrath", "Vigil", "Grudge"];
   function hash(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
 
   function rollAffixes(it, n) { for (let i = 0; i < n; i++) addAffix(it); refreshName(it); return it; }
@@ -830,56 +828,56 @@
   const SCHOOLS = {
     knight: [
       { id: "wall", name: CT.school.wall.name, icon: "🛡️", desc: CT.school.wall.desc, nodes: [
-        ["Iron Skin", [["armour", 40]]], ["Giant Frame", [["life", 40]]], ["Hardy", [["allRes", 6]]], ["Unyielding", [["lifePct", 10], ["armourPct", 20]]],
-        ["Walking Wall", [["armourPct", 30], ["dmgTaken", -8]]], ["Smasher", [["stunBuild", 25]]], ["Recoil", [["atk", 8]]], ["Diamond Emperor", [["lifePct", 15], ["dmgTaken", -10], ["armourPct", 40], ["moveSpeed", -5]]] ] },
+        [["armour", 40]], [["life", 40]], [["allRes", 6]], [["lifePct", 10], ["armourPct", 20]],
+        [["armourPct", 30], ["dmgTaken", -8]], [["stunBuild", 25]], [["atk", 8]], [["lifePct", 15], ["dmgTaken", -10], ["armourPct", 40], ["moveSpeed", -5]] ] },
       { id: "tusk", name: CT.school.tusk.name, icon: "⚔️", desc: CT.school.tusk.desc, nodes: [
-        ["War Fire", [["pctDmg", 4]]], ["Warrior Blood", [["life", 30]]], ["Keen Edge", [["atk", 4]]], ["Battle Frenzy", [["atkSpeed", 10], ["pctDmg", 8]]],
-        ["Crushing Force", [["stunBuild", 40], ["atk", 8]]], ["Wound Craft", [["ailChance", 10]]], ["Victory Thirst", [["lifeOnKill", 3]]], ["King of War", [["pctDmg", 25], ["atkSpeed", 10], ["dmgTaken", 10]]] ] },
+        [["pctDmg", 4]], [["life", 30]], [["atk", 4]], [["atkSpeed", 10], ["pctDmg", 8]],
+        [["stunBuild", 40], ["atk", 8]], [["ailChance", 10]], [["lifeOnKill", 3]], [["pctDmg", 25], ["atkSpeed", 10], ["dmgTaken", 10]] ] },
     ],
     mage: [
       { id: "agni", name: CT.school.agni.name, icon: "🔥", desc: CT.school.agni.desc, nodes: [
-        ["Spark", [["addFire", 3]]], ["Mana Well", [["mana", 30]]], ["Burning Mind", [["pctDmg", 4]]], ["Rising Flame", [["addFire", 6], ["ailChance", 12]]],
-        ["Lava Heart", [["pctDmg", 12], ["resFire", 15]]], ["Fire Eye", [["critChance", 3]]], ["Heated Guard", [["es", 20]]], ["Fire Sovereign", [["addFire", 10], ["pctDmg", 20], ["ailChance", 15], ["lifePct", -10]]] ] },
+        [["addFire", 3]], [["mana", 30]], [["pctDmg", 4]], [["addFire", 6], ["ailChance", 12]],
+        [["pctDmg", 12], ["resFire", 15]], [["critChance", 3]], [["es", 20]], [["addFire", 10], ["pctDmg", 20], ["ailChance", 15], ["lifePct", -10]] ] },
       { id: "hima", name: CT.school.hima.name, icon: "❄️", desc: CT.school.hima.desc, nodes: [
-        ["Frost Spark", [["addCold", 3]]],
-        ["Mana Well", [["mana", 30]]],
-        ["Calm Mind", [["pctDmg", 4]]],
-        ["Cold Wind", [["addCold", 6], ["ailChance", 12]]],
-        ["Ice Armor", [["es", 30], ["resCold", 15]]],
-        ["Frost Eye", [["critChance", 3]]],
-        ["Frozen Skin", [["allRes", 6]]],
-        ["Frost Sovereign", [["addCold", 10], ["pctDmg", 20], ["es", 30], ["critMulti", 20]]] ] },
+        [["addCold", 3]],
+        [["mana", 30]],
+        [["pctDmg", 4]],
+        [["addCold", 6], ["ailChance", 12]],
+        [["es", 30], ["resCold", 15]],
+        [["critChance", 3]],
+        [["allRes", 6]],
+        [["addCold", 10], ["pctDmg", 20], ["es", 30], ["critMulti", 20]] ] },
     ],
     archer: [
       { id: "eye", name: CT.school.eye.name, icon: "🎯", desc: CT.school.eye.desc, nodes: [
-        ["Light Step", [["evasion", 30]]], ["Sharp Sight", [["critChance", 2]]], ["Soft Feet", [["moveSpeed", 3]]], ["Vital Shot", [["critChance", 5], ["critMulti", 25]]],
-        ["Vanishing Form", [["evasionPct", 30], ["moveSpeed", 4]]], ["Quick Hands", [["atkSpeed", 4]]], ["Sharp Arrows", [["atk", 4]]], ["Hawkeye King", [["critMulti", 45], ["critChance", 6], ["evasionPct", 40], ["armourPct", -50]]] ] },
+        [["evasion", 30]], [["critChance", 2]], [["moveSpeed", 3]], [["critChance", 5], ["critMulti", 25]],
+        [["evasionPct", 30], ["moveSpeed", 4]], [["atkSpeed", 4]], [["atk", 4]], [["critMulti", 45], ["critChance", 6], ["evasionPct", 40], ["armourPct", -50]] ] },
       { id: "venom", name: CT.school.venom.name, icon: "☠️", desc: CT.school.venom.desc, nodes: [
-        ["Mild Venom", [["ailChance", 6]]],
-        ["Quick Hands", [["atkSpeed", 3]]],
-        ["Sharp Arrows", [["atk", 3]]],
-        ["Spreading Venom", [["ailChance", 15], ["pctDmg", 6]]],
-        ["Rapid Fire", [["atkSpeed", 8], ["atk", 4]]],
-        ["Venom Feast", [["lifeOnKill", 2]]],
-        ["Soft Feet", [["moveSpeed", 3]]],
-        ["Venom Sovereign", [["ailChance", 25], ["atkSpeed", 10], ["pctDmg", 20], ["lifeOnKill", 4]]] ] },
+        [["ailChance", 6]],
+        [["atkSpeed", 3]],
+        [["atk", 3]],
+        [["ailChance", 15], ["pctDmg", 6]],
+        [["atkSpeed", 8], ["atk", 4]],
+        [["lifeOnKill", 2]],
+        [["moveSpeed", 3]],
+        [["ailChance", 25], ["atkSpeed", 10], ["pctDmg", 20], ["lifeOnKill", 4]] ] },
     ],
     rogue: [
       { id: "reaper", name: CT.school.reaper.name, icon: "🗡️", desc: CT.school.reaper.desc, nodes: [
-        ["Vital Stab", [["critMulti", 8]]], ["Silent Stalk", [["evasion", 20]]], ["Supple Wrist", [["atkSpeed", 3]]], ["Execute", [["critMulti", 30], ["atkSpeed", 6]]],
-        ["Razor Edge", [["critChance", 5], ["pctDmg", 8]]], ["Soundless Feet", [["moveSpeed", 3]]], ["Keen Blade", [["atk", 4]]], ["Assassin Sovereign", [["critMulti", 60], ["critChance", 5], ["lifePct", -15]]] ] },
+        [["critMulti", 8]], [["evasion", 20]], [["atkSpeed", 3]], [["critMulti", 30], ["atkSpeed", 6]],
+        [["critChance", 5], ["pctDmg", 8]], [["moveSpeed", 3]], [["atk", 4]], [["critMulti", 60], ["critChance", 5], ["lifePct", -15]] ] },
       { id: "dance", name: CT.school.dance.name, icon: "🌑", desc: CT.school.dance.desc, nodes: [
-        ["Shadow Step", [["evasion", 25]]],
-        ["Soft Feet", [["moveSpeed", 3]]],
-        ["Supple Wrist", [["atkSpeed", 3]]],
-        ["Blade Dance", [["evasionPct", 25], ["moveSpeed", 4]]],
-        ["Lightning Thrust", [["critChance", 5], ["atkSpeed", 6]]],
-        ["Sharp Eye", [["critChance", 2]]],
-        ["Shadow Blade", [["atk", 4]]],
-        ["Blade Dance King", [["evasionPct", 35], ["moveSpeed", 10], ["critChance", 6], ["atkSpeed", 10]]] ] },
+        [["evasion", 25]],
+        [["moveSpeed", 3]],
+        [["atkSpeed", 3]],
+        [["evasionPct", 25], ["moveSpeed", 4]],
+        [["critChance", 5], ["atkSpeed", 6]],
+        [["critChance", 2]],
+        [["atk", 4]],
+        [["evasionPct", 35], ["moveSpeed", 10], ["critChance", 6], ["atkSpeed", 10]] ] },
     ],
   };
-  const SCHOOL_BY_ID = {}; Object.entries(SCHOOLS).forEach(([c, l]) => l.forEach((a) => { a.cls = c; SCHOOL_BY_ID[a.id] = a; }));
+  const SCHOOL_BY_ID = {}; Object.entries(SCHOOLS).forEach(([c, l]) => l.forEach((a) => { a.cls = c; a.nodes = a.nodes.map((mods, i) => [CT.school[a.id].nodes[i], mods]); SCHOOL_BY_ID[a.id] = a; }));
   function schoolPoints(bestTier) { return 2 * SCHOOL_TIERS.filter((x) => x <= (bestTier || 0)).length; }
   // state = { pick: id|null, nodes: [1..8] } ; โนด 1 เลือกได้เลย ที่เหลือต้องติดกับโนดที่เลือกแล้ว
   function schoolCanAlloc(state, n, cls) {

@@ -41,13 +41,14 @@ test('ระหว่างโหลดภาพ: เห็นตัวโหล
   await page.goto('/rpg.html?debug=1');
   await page.locator('#rpg-name').fill('ทดสอบ');
   await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).tap();
-  await page.locator('.rpg-side').waitFor({ state: 'attached', timeout: 45000 });
+  await page.locator('.rpg-open').waitFor({ state: 'attached', timeout: 45000 });
   await page.locator('#game-container canvas').waitFor({ state: 'attached', timeout: 45000 });
   await expect(page.locator('#rpg-loading')).toBeVisible();
   await expect(page.locator('#rpg-exit')).toBeVisible();
-  for (const q of ['.rpg-side', '.rpg-flask >> nth=0', '.rpg-open']) await expect(page.locator(q)).toBeHidden();
+  for (const q of ['.rpg-side', '#rpg-hud .h-map', '#rpg-hud .h-quest', '#t-life', '.rpg-open']) await expect(page.locator(q)).toBeHidden();
   release();
   await expect(page.locator('#t-atk')).toBeVisible({ timeout: 45000 });
+  for (const q of ['.rpg-side', '#rpg-hud .h-map', '#rpg-hud .h-quest']) await expect(page.locator(q)).toBeVisible();
   await expect(page.locator('#rpg-loading')).toBeHidden(SLOW);
   await expect(page.locator('body')).not.toHaveClass(/rpg-booting/);
 });
@@ -178,11 +179,11 @@ test('แผงร้านเป็นแผ่นเต็มจอ ซื้�
   await expect(panel).toBeVisible();
   const buy = panel.locator('.t-body button').first();
   expect((await buy.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  await expect(panel.locator('.t-body')).toContainText('20'); // ทองเริ่มต้น
+  await expect(panel.locator('.rk-side')).toContainText('20'); // ทองเริ่มต้น
   await buy.tap(); // ขวดเลือด 10 ทอง
   await expect(panel.locator('.t-note')).not.toBeEmpty();
   await panel.locator('.t-body').evaluate((e) => e.scrollTo(0, e.scrollHeight));
-  await expect(panel.locator('.t-body .t-line').last()).toContainText('10');
+  await expect(panel.locator('.t-body .t-line').last()).toBeInViewport(); await expect(panel.locator('.rk-side')).toHaveText(/^\D*10$/); // ทองเหลือ
   await panel.locator('header button').tap();
   await expect(panel).toBeHidden();
   await expect(page.locator('#t-atk')).toBeVisible();
@@ -291,9 +292,9 @@ test('แต้มสกิลค้าง: ป้ายเลขบนปุ่
   await menu.tap();
   await expect(inSheet).toHaveText('2');
   await page.locator('#t-sheet [data-k="skills"]').tap();
-  const up = page.locator('#t-panel .t-body button.primary').first(); // ท่าแรกอัปได้ตั้งแต่เลเวล 1
+  const up = page.locator('#t-panel .t-body button.pri').first(); // ท่าแรกอัปได้ตั้งแต่เลเวล 1
   await up.tap(); await up.tap();
-  await expect(page.locator('#t-panel .t-body button.primary')).toHaveCount(0);
+  await expect(page.locator('#t-panel .t-body button.pri')).toHaveCount(0);
   await page.locator('#t-panel header button').tap();
   await expect(badge).toBeHidden(SLOW);
   await expect(menu).toHaveAttribute('aria-label', 'เมนู');
@@ -312,24 +313,25 @@ test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไ
   const touch = await fingers(page), D = (fn, a) => page.evaluate(fn, a);
   const money = () => D(() => { const c = /** @type {any} */ (window).__rpgDebug.chars(); return [c.gold, c.level * 1000 + c.xp, c.questClaimed.join()]; });
   const guide = () => D(() => { // บรรทัดเควสต์หลักบน HUD: มองเห็นและอยู่ในจอ
-    const sc = /** @type {any} */ (window).__rpgDebug.scene(), t = sc.children.list.find((o) => o.type === 'Text' && o.visible && /^✦/.test(o.text)); if (!t) return null;
-    const b = t.getBounds(); return { text: t.text, fits: b.x >= 0 && b.right < 330 && b.bottom < 110 };
+    const t = document.querySelector('#rpg-hud .h-quest'), sp = t && t.querySelector('span'); if (!t || !sp || getComputedStyle(t).visibility !== 'visible') return null;
+    const b = sp.getBoundingClientRect(); return { text: (t.textContent || '').trim(), fits: b.width > 0 && b.left >= 0 && b.right < 330 && b.bottom < 110 && sp.scrollWidth <= sp.clientWidth + 1 };
   });
   await D(() => { const d = /** @type {any} */ (window).__rpgDebug; d.monsters().forEach((m) => { m.alive = false; m.respawnAt = 1e15; m.gfx.setVisible(false); }); d.tp(3.3, 23.7); });
-  await expect.poll(guide, SLOW).toEqual({ text: '✦ ปราบมอนสเตอร์ในทุ่ง 0/3', fits: true });
+  await expect.poll(guide, SLOW).toEqual({ text: 'ปราบมอนสเตอร์ในทุ่ง 0/3', fits: true });
   await D(() => { /** @type {any} */ (window).__rpgDebug.chars().questNagaKills = 3; });
-  await expect.poll(guide, SLOW).toEqual({ text: '✦ กลับไปหา Khem ที่หมู่บ้าน', fits: true });
+  await expect.poll(guide, SLOW).toEqual({ text: 'กลับไปหาเข้มที่หมู่บ้าน', fits: true });
   // เดินไปจนปุ่มคุยขึ้น
   await touch('touchStart', [{ x: 120, y: 260, id: 1 }]); await touch('touchMove', [{ x: 180, y: 260, id: 1 }]);
-  await expect(page.locator('#t-talk')).toHaveText('คุยกับ Khem', SLOW); await touch('touchEnd');
+  await expect(page.locator('#t-talk')).toHaveText('คุยกับเข้ม', SLOW); await touch('touchEnd');
   const before = await money();
   await page.locator('#t-talk').tap();
-  const panel = page.locator('#t-panel'), answers = panel.locator('.t-body button');
-  await expect(panel).toBeVisible(); await answers.first().tap(); // รายงาน M01
+  const panel = page.locator('#t-panel'), answers = panel.locator('.t-body button'), say = page.locator('#t-say'), next = say.locator('[data-k=next]');
+  const reply = async () => { await expect(say).toBeVisible(); while (await next.isVisible()) await next.tap(); await say.locator('.t-ask button').first().tap(); };
+  await reply(); // รายงาน M01
   await expect.poll(async () => (await money())[2]).toBe('q1_hunt');
   const paid = await money(); expect(paid[0]).toBe(before[0] + 50); expect(paid[1]).toBeGreaterThan(before[1]);
-  await answers.first().tap(); await expect(panel).toBeHidden();
-  await expect.poll(guide, SLOW).toEqual({ text: '✦ ปราบ Pret Lord ที่ป่าเหนือ', fits: true });
+  await reply(); await expect(say).toBeHidden();
+  await expect.poll(guide, SLOW).toEqual({ text: 'ปราบพญาเปรตที่ป่าเหนือ', fits: true });
   // คุยซ้ำ: บทรับรางวัลไม่โผล่อีก · ในสมุดขึ้นว่ารับแล้ว กดซ้ำไม่ได้
   await D(() => { const d = /** @type {any} */ (window).__rpgDebug; d.chars().zoneBossKills = { pret: 1 }; d.openQuest(0); });
   const rows = panel.locator('.t-line'); await expect(rows.first()).toContainText('รับรางวัลแล้ว'); await expect(rows.first().locator('button')).toHaveCount(0);
@@ -338,13 +340,35 @@ test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไ
   const book = await money();
   const node = await D(() => { const w = /** @type {any} */ (window), c = w.__rpgDebug.chars(); return w.RpgStory.entry('npc_farmer', c.story, { level: 1, gold: 0, zoneBossKills: c.zoneBossKills, quests: w.RpgQuests.questMap(c) }); });
   expect(node).not.toBe('t_pret_done');
-  await D(() => { /** @type {any} */ (window).__rpgDebug.talk('npc_farmer', 't_pret_done'); }); await answers.first().tap(); // บังคับเปิดบทรับรางวัลเดิม
+  await D(() => { /** @type {any} */ (window).__rpgDebug.talk('npc_farmer', 't_pret_done'); }); await reply(); // บังคับเปิดบทรับรางวัลเดิม
   expect(await money()).toEqual(book);
-  await panel.locator('header button').tap();
+  await say.locator('header button').tap(); await expect(say).toBeHidden();
   // เครื่องหมาย ! กับแถวคุยของ NPC ในร้าน · ปุ่มร้านเดิมยังอยู่
-  for (const [k, name] of [['trainer', 'Krai'], ['cook', 'Prik'], ['smith', 'Lek']]) {
+  for (const [k, name] of [['trainer', 'ไกร'], ['cook', 'พริก'], ['smith', 'เล็ก']]) {
     await D((p) => { /** @type {any} */ (window).__rpgDebug.panels[p](); }, k);
-    await expect(answers.first()).toHaveText('💬 คุยกับ ' + name); expect(await answers.count()).toBeGreaterThanOrEqual(3);
+    await expect(answers.first()).toHaveText('คุยกับ' + name); expect(await answers.count()).toBeGreaterThanOrEqual(3);
   }
   expect(errors).toEqual([]);
+});
+
+test('แผนที่: เปิดจากมินิแมป กล้องถอย ลากดูได้ ซูมออกเป็นทั้งโลก ปิดแล้วกล้องกลับที่ตัว', async ({ page }) => {
+  const errors = await play(page), cam = () => page.evaluate(() => { const D = /** @type {any} */ (window).__rpgDebug, c = D.scene().cameras.main, v = c.worldView; return { big: D.bigMap(), zoom: c.zoom, x: v.centerX, y: v.centerY }; });
+  await page.evaluate(() => { const D = /** @type {any} */ (window).__rpgDebug; D.tp(24, 16); });
+  const say = page.locator('#t-say'); if (await say.isVisible()) await say.locator('.rk-close').tap();
+  const map = page.locator('.rk-map'), press = (k) => map.locator(`[data-k=${k}]`), old = await cam();
+  await page.locator('#rpg-hud .h-map').tap(); await expect(map).toBeVisible();
+  await expect(page.locator('#rpg-hud .h-quest')).toBeHidden(); await expect(page.locator('#t-atk')).toBeHidden();
+  await expect.poll(async () => (await cam()).zoom, SLOW).toBeLessThan(old.zoom / 2);
+  for (const b of await map.locator('button').all()) { const r = await b.boundingBox(); expect(Math.min(r.width, r.height)).toBeGreaterThanOrEqual(44); expect(r.x).toBeGreaterThanOrEqual(0); expect(r.x + r.width).toBeLessThanOrEqual(844); expect(r.y + r.height).toBeLessThanOrEqual(390); }
+  // โลกหยุด ตัวเราไม่เดิน · ลากซ้าย = กล้องไปทางขวา
+  await page.waitForTimeout(400); const from = await cam(), stand = await me(page), touch = await fingers(page);
+  await touch('touchStart', [{ x: 500, y: 220 }]); for (let i = 1; i <= 6; i++) await touch('touchMove', [{ x: 500 - i * 30, y: 220 }]); await touch('touchEnd');
+  await expect.poll(async () => (await cam()).x, SLOW).toBeGreaterThan(from.x + 100); expect(await me(page)).toEqual(stand);
+  // ทั้งโลก: ใช้ภาพนิ่ง กล้องเกมกลับระยะเดิม (ไม่วาดทั้งโลกทุกเฟรม)
+  await expect(press('in')).toBeDisabled(); await press('out').tap(); await expect(map).toHaveClass(/far/); await expect(press('out')).toBeDisabled();
+  expect((await cam()).zoom).toBeCloseTo(old.zoom, 3);
+  await press('in').tap(); await expect(map).not.toHaveClass(/far/);
+  await map.locator('.rk-close').tap(); await expect(map).toBeHidden(); expect((await cam()).big).toBe(false);
+  await expect.poll(async () => { const c = await cam(); return Math.abs(c.zoom - old.zoom) < 0.01 && (await page.evaluate(([x, y]) => { const D = /** @type {any} */ (window).__rpgDebug, p = D.iso(...D.me()); return Math.hypot(p.x - x, p.y - y); }, [c.x, c.y])) < 90; }, SLOW).toBe(true);
+  await expect(page.locator('#t-atk')).toBeVisible(); expect(errors).toEqual([]);
 });

@@ -13,6 +13,8 @@ async function play(page) {
   await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
   return errors;
 }
+/** เทสต์ที่ตรวจเนื้อเรื่อง ทอง ธง และปุ่ม ข้ามเฉพาะการระบายพิกเซล: CI ไม่มี GPU เครื่องที่ช้ากว่าปกติใช้เวลาวาดเกือบสองเท่าจนชนเพดานเวลา · เกมยังเดินทุกเฟรม และภาพจริงตรวจในเทสต์อื่น @param {import('@playwright/test').Page} page */
+const noDraw = (page) => page.addInitScript(() => { for (const C of [WebGLRenderingContext, WebGL2RenderingContext]) for (const k of ['drawElements', 'drawArrays']) /** @type {any} */ (C.prototype)[k] = () => {}; });
 /** ตัวขับเวลา: เดินเฟรมเอง @param {import('@playwright/test').Page} page */
 async function drive(page) {
   await page.waitForFunction(() => !/** @type {any} */ (window).__rpgDebug.scene().load.isLoading());
@@ -97,7 +99,7 @@ test.describe('จอ iPhone แนวนอน', () => {
     const HOME = { at: [3.6, 23.6], area: 'world', moving: false };
     expect(await state(page)).toEqual(HOME);
     expect(await ev(page, () => { const D = /** @type {any} */ (window).__rpgDebug; return D.solid(3.6, 23.6); })).toBe(false);
-    await expect(page.locator('#t-talk')).toHaveText('คุยกับ Khem', SLOW);
+    await expect(page.locator('#t-talk')).toHaveText('คุยกับเข้ม', SLOW);
     const hide = await ev(page, () => { // ภาพต้นไม้/อาคารที่อยู่หน้าและทับตัว Khem กับตัวเรา
       const D = /** @type {any} */ (window).__rpgDebug, all = D.scene().children.list.concat(D.parked());
       return [[4.6, 22.4], [3.6, 23.6]].map(([x, y]) => { const p = D.iso(x, y); return all.filter((/** @type {any} */ o) => o.type === 'Image' && o.visible && o.alpha > 0.5 && o.depth > (x + y) * 10 + 3 && o.depth < 90000 && /^(tree_|house|bld|hut)/.test(o.frame.name) && o.getBounds().contains(p.x, p.y - 20)).map((/** @type {any} */ o) => o.frame.name); });
@@ -120,8 +122,9 @@ test.describe('จอ iPhone แนวนอน', () => {
     [1, 'ending_use', { crystals: true, stones: false, glow: false, dark: true }, 'แก่นมืดแล้ว'],
   ])) test('เล่น M01–M06 รวดเดียว: ' + flag + ' แก่นผลึกเปลี่ยนตามทางที่เลือก', async ({ page }) => {
     test.setTimeout(150000);
-    const errors = await play(page); await calm(page);
-    const panel = page.locator('#t-panel'), answers = panel.locator('.t-body button');
+    await noDraw(page); const errors = await play(page); await calm(page);
+    const panel = page.locator('#t-say'), next = panel.locator('[data-k=next]'), answers = panel.locator('.t-ask button');
+    const reply = async (/** @type {number} */ n) => { await expect(panel).toBeVisible(); while (await next.isVisible()) await next.tap(); await answers.nth(n).tap(); }; // อ่านจนบรรทัดท้ายแล้วเลือก
     const core = () => ev(page, () => {
       const a = /** @type {any} */ (window).__rpgDebug.core.art(), vis = (/** @type {any[]} */ l) => l.every((o) => o.visible);
       return { crystals: vis(a.crystals), stones: vis(a.stones), glow: a.glows.some((/** @type {any} */ o) => o.visible), dark: a.crystals[0].tintTopLeft !== 0xffffff };
@@ -130,7 +133,7 @@ test.describe('จอ iPhone แนวนอน', () => {
     const main = () => ev(page, () => { const w = /** @type {any} */ (window), r = w.RpgQuests.mainState(w.__rpgDebug.chars()); return r.id + ' ' + r.state; });
     const talk = async (/** @type {string} */ npc, /** @type {number[]} */ picks) => {
       await ev(page, (n) => { /** @type {any} */ (window).__rpgDebug.talk(n); }, npc);
-      for (const p of picks) { await expect(panel).toBeVisible(); await answers.nth(p).tap(); }
+      for (const p of picks) await reply(p);
       await expect(panel).toBeHidden();
     };
     const kill = (/** @type {string} */ kind) => ev(page, (k) => {
@@ -151,18 +154,18 @@ test.describe('จอ iPhone แนวนอน', () => {
     await goArea(page, 'c2', 422, 53); await expect(panel).toContainText('ไม่ใช่น้ำ เป็นเสียงคน', SLOW);
     await panel.locator('header button').tap(); await expect(panel).toBeHidden();
     expect(await main()).toBe('M05 core'); expect((await hero()).flags).toContain('core_near');
-    await expect.poll(() => ev(page, () => { const D = /** @type {any} */ (window).__rpgDebug, t = D.scene().children.list.find((/** @type {any} */ o) => o.type === 'Text' && o.visible && /^✦/.test(o.text)); return t && t.text; }), SLOW).toBe('✦ ตามเสียงไปที่สุดถ้ำชั้น 2');
+    await expect.poll(() => ev(page, () => { const t = document.querySelector('#rpg-hud .h-quest'); return t && getComputedStyle(t).visibility === 'visible' && (t.textContent || '').trim(); }), SLOW).toBe('ตามเสียงไปที่สุดถ้ำชั้น 2');
     await goArea(page, 'world', 3.6, 23.6); await talk('npc_villager', [0]); // ยัง จะกลับไปดู
     // แตะแก่น → เล่าให้ Khem → เลือก
     await goArea(page, 'c2', 440, 41.6); await expect(page.locator('#t-talk')).toHaveText('ฟังเสียงในแก่น', SLOW); await expect(panel).toBeHidden();
-    await page.locator('#t-talk').tap(); await expect(panel).toContainText('แก่นผลึก'); await answers.nth(0).tap(); await answers.nth(0).tap(); await expect(panel).toBeHidden();
+    await page.locator('#t-talk').tap(); await expect(panel).toContainText('แก่นผลึก'); await reply(0); await reply(0); await expect(panel).toBeHidden();
     expect((await hero()).flags).toContain('core_heard'); expect(await main()).toBe('M06 go');
     const before = (await hero()).gold;
     await goArea(page, 'world', 3.6, 23.6); await talk('npc_villager', [pick, 0, 0, 0, 0]);
     expect((await hero()).gold - before).toBe(pick ? 150 : 300);
     expect(await main()).toBe('end done'); expect(await core()).toEqual(look);
     await goArea(page, 'c2', 440, 41.6); await expect(page.locator('#t-talk')).toHaveText('ฟังเสียงในแก่น', SLOW);
-    await page.locator('#t-talk').tap(); await expect(panel).toContainText(line); await answers.first().tap(); await expect(panel).toBeHidden();
+    await page.locator('#t-talk').tap(); await expect(panel).toContainText(line); await reply(0); await expect(panel).toBeHidden();
     // เซฟที่เลือกไปก่อนมีฉากนี้ (ไม่มี core_near) ไม่ได้ยินเสียงซ้ำ และไม่มีธงใหม่
     await ev(page, (f) => { /** @type {any} */ (window).__rpgDebug.chars().story = { flags: { story_on: true, [f]: true } }; }, flag);
     await goArea(page, 'c2', 422, 53); await expect(panel).toBeHidden(); expect((await hero()).flags).toEqual([flag, 'story_on']);
@@ -180,16 +183,8 @@ for (const [mode, use] of /** @type {[string, any][]} */ ([
   for (const [flag, has, not] of [['ending_seal', 'กลิ้งหินมาปิด', 'แสงสีฟ้าวิ่ง'], ['ending_use', 'แสงสีฟ้าวิ่ง', 'กลิ้งหินมาปิด']]) test(flag + ': เซฟใหม่เห็นแค่บทนำ จุดแจ้งหายเมื่ออ่าน · จบองก์แล้วบทที่ 6 มีแต่ทางที่เลือก · เลื่อนและพลิกบทได้', async ({ page }) => {
     test.setTimeout(150000);
     const errors = await play(page), win = page.locator('.nv-win.open');
-    const press = async (/** @type {string} */ re) => { // ปุ่มในแผง: จอสัมผัส = DOM · จอคอม = แคนวาส
-      if (touch) { await page.locator('#t-panel button').filter({ hasText: new RegExp(re) }).first().tap(); return; }
-      const p = await page.evaluate(async (s) => {
-        const sc = /** @type {any} */ (window).__rpgDebug.scene(), loop = sc.game.loop, f = loop.frame;
-        while (loop.frame < f + 3) await new Promise((r) => setTimeout(r, 20));
-        const t = sc.children.list.find((/** @type {any} */ o) => o.type === 'Text' && o.visible && o.depth >= 300000 && new RegExp(s).test(o.text)), c = sc.game.canvas.getBoundingClientRect(), k = c.width / sc.scale.width;
-        return t && [c.left + t.x * k, c.top + t.y * k];
-      }, re);
-      if (!p) throw new Error('no button ' + re);
-      await page.mouse.click(p[0], p[1]);
+    const press = async (/** @type {string} */ re) => { // ปุ่มในแผง (DOM ทั้งสองโหมด)
+      const b = page.locator('#t-panel button').filter({ hasText: new RegExp(re) }).first(); await (touch ? b.tap() : b.click());
     };
     const tap = (/** @type {string} */ k) => { const b = win.locator(`[data-k="${k}"]`); return touch ? b.tap() : b.click(); };
     const quest = () => page.evaluate(() => /** @type {any} */ (window).__rpgDebug.panels.quest());
@@ -210,14 +205,14 @@ for (const [mode, use] of /** @type {[string, any][]} */ ([
     expect((await rows()).length).toBe(7); await expect(win.locator('.nv-dot')).toHaveCount(6);
     await tap('ch:5'); await expect(win.locator('h2')).toHaveText('5. ข้างในมีชีวิต');
     const m = await win.evaluate((e) => {
-      e.scrollTop = 1e6; const scrolled = e.scrollTop, box = e.getBoundingClientRect(), foot = /** @type {Element} */ (e.querySelector('.nv-foot')).getBoundingClientRect();
+      const s = /** @type {HTMLElement} */ (e.querySelector('.hw-body')); s.scrollTop = 1e6; const scrolled = s.scrollTop, box = s.getBoundingClientRect(), foot = /** @type {Element} */ (e.querySelector('.nv-foot')).getBoundingClientRect();
       const last = /** @type {Element} */ (e.querySelector('.nv-text p:last-child')).getBoundingClientRect();
       const all = [...e.querySelectorAll('.nv-text *, button')], b = [...e.querySelectorAll('button')].map((x) => x.getBoundingClientRect());
-      return { scrolled, scroll: getComputedStyle(e).overflowY, wide: e.scrollWidth - e.clientWidth, font: Math.min(...all.map((x) => parseFloat(getComputedStyle(x).fontSize))), btn: Math.min(...b.map((r) => Math.min(r.width, r.height))), gap: Math.abs(box.bottom - foot.bottom), clear: foot.top - last.bottom };
+      return { scrolled, scroll: getComputedStyle(s).overflowY, wide: Math.max(e.scrollWidth - e.clientWidth, s.scrollWidth - s.clientWidth), font: Math.min(...all.map((x) => parseFloat(getComputedStyle(x).fontSize))), btn: Math.min(...b.map((r) => Math.min(r.width, r.height))), gap: Math.abs(box.bottom - foot.bottom), clear: foot.top - last.bottom };
     });
     expect(m.scroll).toBe('auto'); expect(m.wide).toBeLessThanOrEqual(0); expect(m.font).toBeGreaterThanOrEqual(15); expect(m.gap).toBeLessThan(4); expect(m.clear).toBeGreaterThanOrEqual(0);
     if (touch) { expect(m.scrolled).toBeGreaterThan(100); expect(m.btn).toBeGreaterThanOrEqual(44); }
-    await tap('next'); await expect(win.locator('h2')).toHaveText('6. ผนึกหรือใช้'); expect(await win.evaluate((e) => e.scrollTop)).toBe(0);
+    await tap('next'); await expect(win.locator('h2')).toHaveText('6. ผนึกหรือใช้'); expect(await win.locator('.hw-body').evaluate((e) => e.scrollTop)).toBe(0);
     await expect(win).toContainText(has); await expect(win).not.toContainText(not); await expect(win).toContainText('มันมืดอยู่เจ็ดคืน'); await expect(win.locator('[data-k=next]')).toHaveCount(0);
     if (process.env.NOVEL_SHOT) await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `${touch ? 'touch' : 'desk'}-${flag}.png`) });
     await tap('prev'); await expect(win.locator('h2')).toHaveText('5. ข้างในมีชีวิต');
@@ -247,16 +242,16 @@ test.describe('นิยายภาษาอังกฤษ จอ iPhone 844×
     await panel.locator('button').filter({ hasText: 'Story ●' }).tap(); await panel.locator('button').filter({ hasText: 'Read the novel ●' }).tap();
     const check = async (/** @type {string} */ at) => {
       const m = await win.evaluate((e) => {
-        e.scrollTop = 1e6; const f = e.querySelector('.nv-foot'), p = e.querySelector('.nv-text p:last-child');
+        const s = /** @type {HTMLElement} */ (e.querySelector('.hw-body')); s.scrollTop = 1e6; const f = e.querySelector('.nv-foot'), p = e.querySelector('.nv-text p:last-child');
         const cut = [...e.querySelectorAll('button, .g, h2, p')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').length;
-        return { thai: /[ก-๙]/.test(e.innerText + e.getAttribute('aria-label')), wide: e.scrollWidth - e.clientWidth, cut, clear: f && p ? f.getBoundingClientRect().top - p.getBoundingClientRect().bottom : 0 };
+        return { thai: /[ก-๙]/.test(e.innerText + e.getAttribute('aria-label')), wide: Math.max(e.scrollWidth - e.clientWidth, s.scrollWidth - s.clientWidth), cut, clear: f && p ? f.getBoundingClientRect().top - p.getBoundingClientRect().bottom : 0 };
       });
       expect(m, at).toMatchObject({ thai: false, cut: 0 }); expect(m.wide, at).toBeLessThanOrEqual(0); expect(m.clear, at).toBeGreaterThanOrEqual(0);
     };
     await expect(win.locator('.hw-row')).toHaveCount(7); await check('สารบัญ'); await win.locator('[data-k="ch:0"]').tap();
     for (let i = 0; i <= 6; i++) {
       await expect(win.locator('h2')).toHaveText(i ? new RegExp('^' + i + '\\. ') : /^Prologue — /); await check('บท ' + i);
-      if (process.env.NOVEL_SHOT) { await win.evaluate((e) => { e.scrollTop = 0; }); await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `en-${flag}-${i}.png`) }); }
+      if (process.env.NOVEL_SHOT) { await win.locator('.hw-body').evaluate((e) => { e.scrollTop = 0; }); await page.screenshot({ path: path.join(process.env.NOVEL_SHOT, `en-${flag}-${i}.png`) }); }
       if (i < 6) await win.locator('[data-k=next]').tap();
     }
     await expect(win).toContainText(has); await expect(win).not.toContainText(not); await expect(win).toContainText('It stays dark for seven nights.');

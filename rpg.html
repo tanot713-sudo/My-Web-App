@@ -132,7 +132,7 @@ body.game :is(nav.ome-nav,.ome-ai-fab){display:none!important}
 #rpg-exit{position:absolute;z-index:60;left:calc(env(safe-area-inset-left,0px) + var(--ome-sp-2));top:calc(env(safe-area-inset-top,0px) + var(--ome-sp-2))}
 #rpg-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 #rpg-loading[hidden]{display:none}
-body.rpg-booting :is(.hw-root,.hw-root *,.rpg-open,.yantSkill-open,.tr-open,.mp-open,.as-open,#hud-more,#hud-view){visibility:hidden!important}
+body.rpg-booting :is(.hw-root,.hw-root *,.rpg-open,.yantSkill-open,.tr-open,.mp-open,.as-open,#rpg-hud){visibility:hidden!important}
 body.rpg-playing :is(nav.ome-nav,.ome-settings-panel,.ome-drawer,.ome-drawer-backdrop,.ome-ai-fab){display:none!important}
 </style>
 </head>
@@ -157,6 +157,7 @@ body.rpg-playing :is(nav.ome-nav,.ome-settings-panel,.ome-drawer,.ome-drawer-bac
 <script src="rpg-save.js"></script>
 <script src="rpg-input.js"></script>
 <script src="game-scene.js"></script>
+<script src="rpg-skin.js"></script>
 <script src="rpg-touch.js"></script>
 <script src="rpg-start.js"></script>
 </body>

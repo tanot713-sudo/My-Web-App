@@ -311,7 +311,7 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-mkexport]')]);
     expect(dl.suggestedFilename()).toMatch(/^law-highlights-\d{8}\.md$/);
     const md = fs.readFileSync(await dl.path(), 'utf8');
-    expect(md).toContain('# ไฮไลต์และโน้ต — ห้องเรียนกฎหมาย');
+    expect(md).toContain('# ไฮไลต์และโน้ต — เรียนกฎหมาย');
     expect(md).toContain('## วิชาข');
     expect(md).toContain('### 1.1 การเกิดสัญญา');
     expect(md).toContain('> คำเสนอ');
@@ -328,7 +328,7 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     // สารบัญ → กลับไปจุดเดิม
     await page.click('#lrToc');
     await expect(page.locator('#lrTabToc')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#lrQ')).toHaveAttribute('placeholder', 'ค้นหัวข้อ');
+    await expect(page.locator('#lrQ')).toHaveAttribute('placeholder', 'ค้นในวิชานี้');
     const det = page.locator('details.ls-file[data-lsfile="lesson0001"]');
     if (!(await det.evaluate((d) => d.open))) await det.locator('summary').click();
     await page.click('[data-lstp="lesson0001|t2"]');
@@ -336,15 +336,15 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     await expect(page.locator('#lrRet')).toBeVisible();
     await page.click('#lsPrev');
     await expect(page.locator('#lrRet')).toBeHidden();
-    // แตะความคืบหน้า = สลับ % → เวลาในหัวข้อ → เวลาทั้งวิชา → % (จำไว้)
-    await expect(page.locator('#lrPct')).toHaveText(/^\d+%$/);
+    // แตะความคืบหน้า = สลับ หัวข้อ i/n → เวลาในหัวข้อ → เวลาทั้งวิชา → หัวข้อ i/n (จำไว้)
+    await expect(page.locator('#lrPct')).toHaveText('หัวข้อ 1/3');
     await page.click('#lrProg');
     await expect(page.locator('#lrPct')).toHaveText(/ในหัวข้อนี้$/);
     await page.click('#lrProg');
     await expect(page.locator('#lrPct')).toHaveText(/ในวิชานี้$/);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:ui')).read.pm)).toBe(2);
     await page.click('#lrProg');
-    await expect(page.locator('#lrPct')).toHaveText(/^\d+%$/);
+    await expect(page.locator('#lrPct')).toHaveText('หัวข้อ 1/3');
     // ซ่อนแถบ → บรรทัดตำแหน่งเล็ก
     await page.locator('#lsText .ls-p').nth(2).click();
     await expect(page.locator('#viewLessons')).toHaveClass(/lr-hide/);
@@ -373,7 +373,7 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     await expect(page.locator('#lrMkList .lr-mk-head .mini')).toHaveText('1 items');
     await expect(page.locator('[data-mkexport]')).toContainText('Export .md');
     await page.click('#lrTabToc');
-    await expect(page.locator('#lrQ')).toHaveAttribute('placeholder', 'Find a topic');
+    await expect(page.locator('#lrQ')).toHaveAttribute('placeholder', 'Search this subject');
     expect(errors).toEqual([]);
   });
 });

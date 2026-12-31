@@ -429,10 +429,46 @@
     return pack;
   }
 
+  // ข้อความค้นที่เป็นเลขมาตราล้วน ("150", "ม. 150", "มาตรา ๑๕๐", "ข้อ 21", "s.150", "section 150") → {n, word: มีคำนำหน้า} | null
+  var SEC_WORD = 'มาตรา|ม\\.?|ข้อ|sections?|sec\\.?|s\\.?';
+  var SEC_Q = new RegExp('^\\s*(' + SEC_WORD + ')?\\s*' + N_SRC + '\\s*$', 'i');
+  function secQuery(q) {
+    var m = typeof q === 'string' ? SEC_Q.exec(arabic(q)) : null;
+    return m ? { n: canonN(m.slice(1)), word: !!m[1] } : null;
+  }
+  /* ตัวค้นคำที่ใช้ร่วมทุกช่องค้นของหน้าเรียนกฎหมาย: matcher(คำค้น) → fn(ข้อความ) → {at, len} | null (คำค้นว่าง = null)
+     เลขไทย = อารบิก ไม่สนตัวพิมพ์/จำนวนช่องว่าง · เลขต้น/ท้ายคำค้นตรงทั้งเลข (150 ≠ 1505)
+     เลขมาตรามีคำนำหน้า = ทุกจุดที่อ้างมาตรานั้น ไม่ว่าเขียนแบบไหน รวมในรายการ ("มาตรา 149, 150") · ไม่ใช่ 150/1 หรือ 150 ทวิ */
+  var SEC_AT = new RegExp('(^|[^a-z' + THAI + '])(มาตรา|ม\\.|ข้อ|sections?|sec\\.|s\\.)|มาตรา|ข้อ', 'gi');
+  function matcher(q) {
+    if (typeof q !== 'string' || !q.trim()) return null;
+    var fold = function (t) { return arabic(t).toLowerCase(); }, sq = secQuery(q);
+    if (sq && sq.word) return function (text) {
+      var t = fold(text), m;
+      SEC_AT.lastIndex = 0;
+      while ((m = SEC_AT.exec(t))) {
+        var end = m.index + m[0].length, list = parseList(t, end);
+        if (!list) continue;
+        if (list.ns.indexOf(sq.n) >= 0) { var at = m.index + (m[1] || '').length; return { at: at, len: list.end - at }; }
+        SEC_AT.lastIndex = list.end;
+      }
+      return null;
+    };
+    var src = sq ? sq.n.replace(/([ก-๎]+)/, ' $1').replace('/', ' / ').trim().split(/\s+/).map(esc).join('\\s*') : fold(q).trim().split(/\s+/).map(esc).join('\\s+');
+    var lead = /^\s*[0-9]/.test(arabic(q)) ? '(^|[^0-9.,]|[^0-9][.,])' : '()';
+    // เลขเดี่ยว: ไม่ใช่ส่วนของจำนวนเงิน (150,000) หรือมาตราอื่น (150/1, 150 ทวิ) แต่เป็นเลขฎีกาได้ (150/2550)
+    var tail = /[0-9]\s*$/.test(arabic(q)) ? '(?![0-9]|[.,][0-9]' + (sq && /^\d+$/.test(sq.n) ? '|\\s*\\/\\s*\\d{1,3}(?!\\d)|\\s*(?:' + SUFFIX + ')(?![' + THAI + '])' : '') + ')' : '';
+    var re = new RegExp(lead + '(' + src + ')' + tail);
+    return function (text) {
+      var m = re.exec(fold(text));
+      return m ? { at: m.index + m[1].length, len: m[2].length } : null;
+    };
+  }
+
   // เลขที่ผู้ใช้พิมพ์ ("๑๕๐", "150 / 1", "7 ทวิ", "มาตรา 52", "ข้อ 21") → เลขแบบ canon หรือ ''
   function packN(q, code) {
     if (typeof q !== 'string') return '';
-    var r = parseSectionRef(q, code) || parseSectionRef(q.replace(/^\s*(?:มาตรา|ม\.|ข้อ)\s*/, ''), code);
+    var r = parseSectionRef(q, code) || secQuery(q);
     return r && (!r.code || r.code === code) && N_ONLY.test(r.n) ? r.n : '';
   }
   function findSection(pack, n) {
@@ -472,26 +508,24 @@
 
   // ค้นในชุด: เลขมาตรา (ถ้าพิมพ์เป็นเลข) ขึ้นก่อน แล้วค้นคำในข้อความ/หัวหมวด
   // เลขไทย/อารบิกเทียบกันได้ ไม่สนช่องว่างซ้ำ/ตัวพิมพ์ละติน → [{n, b, exact?, at, len, pre, hit, post}] ≤ limit
-  function foldSearch(s) { return arabic(String(s).normalize('NFC')).toLowerCase(); }
   function searchPack(pack, q, opts) {
     var out = [];
     if (!pack || !pack.s || typeof q !== 'string' || !q.trim()) return out;
     var limit = opts && opts.limit > 0 ? opts.limit : 50, ctx = opts && opts.ctx > 0 ? opts.ctx : 40;
     // เลขอย่างเดียว ("52", "มาตรา ๕๒", "ข้อ 21") — ข้อความยาวที่มีคำว่ามาตราอยู่กลางประโยคเป็นการค้นคำ
-    var hit = q.length <= 24 && /^\s*(?:มาตรา|ม\.|ข้อ)?\s*[0-9๐-๙]/.test(q) ? findSection(pack, q) : null;
+    var hit = q.length <= 24 && (secQuery(q) || /^\s*(?:มาตรา|ม\.|ข้อ)?\s*[0-9๐-๙]/.test(q)) ? findSection(pack, q) : null;
     if (hit) out.push({ n: hit.n, b: hit.b, exact: true, at: 0, len: 0, pre: '', hit: '', post: hit.t.slice(0, ctx * 2) });
-    var words = foldSearch(q).trim().split(/\s+/).map(esc);
-    var re = new RegExp(words.join('\\s+'));
+    var find = matcher(q.normalize('NFC'));
     for (var i = 0; i < pack.s.length && out.length < limit; i++) {
       var sec = pack.s[i];
       if (hit && sec === hit) continue;
-      var t = sec.t, m = re.exec(foldSearch(t)); // arabic() เปลี่ยนเลขทีละตัว — ตำแหน่งตรงกับข้อความเดิม
+      var t = sec.t, m = find(t); // arabic() เปลี่ยนเลขทีละตัว — ตำแหน่งตรงกับข้อความเดิม
       if (!m) {
-        if (re.test(foldSearch(sec.b))) out.push({ n: sec.n, b: sec.b, at: 0, len: 0, pre: '', hit: '', post: t.slice(0, ctx * 2) });
+        if (find(sec.b)) out.push({ n: sec.n, b: sec.b, at: 0, len: 0, pre: '', hit: '', post: t.slice(0, ctx * 2) });
         continue;
       }
-      out.push({ n: sec.n, b: sec.b, at: m.index, len: m[0].length,
-        pre: t.slice(Math.max(0, m.index - ctx), m.index), hit: t.substr(m.index, m[0].length), post: t.substr(m.index + m[0].length, ctx) });
+      out.push({ n: sec.n, b: sec.b, at: m.at, len: m.len,
+        pre: t.slice(Math.max(0, m.at - ctx), m.at), hit: t.substr(m.at, m.len), post: t.substr(m.at + m.len, ctx) });
     }
     return out;
   }
@@ -1044,7 +1078,16 @@
       .filter(function (r) { return /[0-9A-Za-z฀-๿]/.test(r.text); });
   }
 
+  // เลขหน้าสารบัญ: ทุกชื่อขึ้นต้นด้วยเลข ("บทที่ 1 ชื่อ", "2. ชื่อ") = แยกเลขออก · ไม่มีเลขเลยสักชื่อ = เลขลำดับ · ปนกันหรือไม่มีชื่อตามหลัง = null (แสดงชื่อเต็ม)
+  function tocNums(titles) {
+    var hit = titles.map(function (t) { return /^(?:(?:บทที่|ครั้งที่|หัวข้อที่)\s*)?([0-9๐-๙]+(?:\.[0-9๐-๙]+)*)(?:\s*[:.)–—-]\s*|\s+)(\S.*)$/.exec(t); });
+    if (titles.length && hit.every(Boolean)) return hit.map(function (m) { return { no: m[1], t: m[2] }; });
+    if (titles.some(function (t) { return /^[^:]*[0-9๐-๙][^:]*:|^\S*\s*[0-9๐-๙]/.test(t); })) return null;
+    return titles.map(function (t, i) { return { no: String(i + 1), t: t }; });
+  }
+
   return {
+    tocNums: tocNums,
     speechRuns: speechRuns, hash53: hash53,
     PAGE_W: PAGE_W, PAGE_H: PAGE_H, packStroke: packStroke, unpackStroke: unpackStroke, pageStrokes: pageStrokes, mergePage: mergePage, inkPageOf: inkPageOf, strokeHit: strokeHit,
     inkId: inkId, cleanInk: cleanInk, cleanInks: cleanInks, inkSimplify: inkSimplify, inkFlow: inkFlow, inkPos: inkPos, inkFrag: inkFrag,
@@ -1053,7 +1096,7 @@
     hlCardId: hlCardId, hlCard: hlCard, marksMd: marksMd, cleanPos: cleanPos, MAX_QUOTE: MAX_QUOTE,
     cleanContentIndex: cleanContentIndex, cleanCourse: cleanCourse, cleanScope: cleanScope, secOrd: secOrd, inSecRange: inSecRange, scopeImportant: scopeImportant, scopeMatch: scopeMatch, cleanOutline: cleanOutline, cleanLesson: cleanLesson,
     secLabel: secLabel, starCards: starCards, cardFace: cardFace,
-    packFile: packFile, isGzip: isGzip, preparePack: preparePack, findSection: findSection, lawQuotes: lawQuotes, searchPack: searchPack,
+    packFile: packFile, isGzip: isGzip, preparePack: preparePack, findSection: findSection, lawQuotes: lawQuotes, searchPack: searchPack, matcher: matcher, secQuery: secQuery,
     MAX_SECTION_TEXT: MAX_SECTION_TEXT,
     CODES: CODES, SUBJECT_IDS: SUBJECT_IDS, EXAMS: EXAMS, MAX_DEKA_TEXT: MAX_DEKA_TEXT,
     normalizeCode: normalizeCode, parseSectionRef: parseSectionRef, extractSections: extractSections, refKey: refKey,

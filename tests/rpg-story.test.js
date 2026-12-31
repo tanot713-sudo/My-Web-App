@@ -99,10 +99,9 @@ test("องก์ 1: บทใหม่ตรงกับก้อน A แล�
     tx.text.concat(tx.t).forEach((x) => ["th", "en"].forEach((l) => assert.ok(x[l].length <= 70, id + " " + l + " " + x[l].length)));
   }
 });
-test("ทุกโหนดยกเว้น x_* มีอังกฤษครบ และไม่มีไทยปน", () => {
+test("ทุกโหนดมีอังกฤษครบ และไม่มีไทยปน", () => {
   for (const [id, tx] of Object.entries(DATA.story)) {
     assert.ok(tx.who.en, id + " who");
-    if (id.startsWith("x_")) continue;
     [tx.who].concat(tx.text, tx.t).forEach((x) => assert.ok(x.en && !/[฀-๿]/.test(x.en), id));
   }
 });

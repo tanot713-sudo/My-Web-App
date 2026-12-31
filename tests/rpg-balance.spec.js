@@ -63,22 +63,22 @@ test('ยา: กดรัวฟื้นครั้งเดียว คร�
   expect(r.held).toBeGreaterThanOrEqual(0); expect(r.held).toBeLessThan(60);
 });
 
-test('ปุ่มขวดบอกวินาทีที่เหลือ · ร้านขายตามราคาของเลเวล ทองไม่พอซื้อไม่ได้', async ({ page }) => {
+test('ปุ่มขวดบอกจำนวนครั้งที่เหลือ (ขวด 4 + พก 1) และวินาทีที่เหลือ · ร้านขายตามราคาของเลเวล ทองไม่พอซื้อไม่ได้', async ({ page }) => {
   const r = await page.evaluate(() => {
     const T = /** @type {any} */ (window).T, D = T.D, out = /** @type {any} */ ({}), C = () => D.chars();
-    const nums = () => [...document.querySelectorAll('.rpg-flask .num')].map((e) => e.textContent), low = () => [...document.querySelectorAll('.rpg-flask')].map((e) => e.classList.contains('ready'));
+    const nums = () => [...document.querySelectorAll('.rpg-flask')].map((e) => [e.querySelector('.num'), e.querySelector('.c')].map((x) => x && x.textContent).join('|')), low = () => [...document.querySelectorAll('.rpg-flask')].map((e) => e.classList.contains('ready'));
     T.reset(); D.gear().flasks.life.ch = 40; T.run(200); out.idle = [nums()[0], low()[0]];
     C().hp = 5; for (const k of ['keydown', 'keyup']) window.dispatchEvent(/** @type {any} */ (new KeyboardEvent(k, /** @type {any} */ ({ keyCode: 81, bubbles: true })))); T.run(200); out.cool = [nums()[0], low()[0]];
     T.run(8000, 50); out.back = [nums()[0], low()[0]];
     const buy = (/** @type {number} */ level, /** @type {number} */ gold) => {
       C().level = level; C().gold = gold; C().potions = C().mpotions = 0; D.panels.shop();
-      const press = (/** @type {string} */ re) => { const t = T.scene.children.list.concat(D.parked()).find((/** @type {any} */ o) => o.type === 'Text' && o.visible && new RegExp(re).test(o.text)); if (!t) return null; const hit = T.scene.children.list.find((/** @type {any} */ o) => o.input && o.input.enabled && o.type !== 'Text' && Math.abs(o.x - t.x) < 2 && Math.abs(o.y - t.y) < 2); (hit || t).emit('pointerdown', {}); return t.text; };
-      const P = /** @type {any} */ (window).RpgCore, row = [press(`^${P.potionPrice('life', level)}💰$`), press(`^${P.potionPrice('mana', level)}💰$`), C().potions, C().mpotions, C().gold]; D.panels.close(); return row;
+      const press = (/** @type {string} */ re) => { const b = /** @type {any} */ ([...document.querySelectorAll('#t-panel button')].find((e) => !(/** @type {any} */ (e).disabled) && new RegExp(re).test(e.textContent || ''))); if (!b) return null; const label = b.textContent; b.click(); return label; };
+      const P = /** @type {any} */ (window).RpgCore, row = [press(`^💰 ${P.potionPrice('life', level)}$`), press(`^💰 ${P.potionPrice('mana', level)}$`), C().potions, C().mpotions, C().gold]; D.panels.close(); return row;
     };
     out.l1 = buy(1, 22); out.l10 = buy(10, 112); out.poor = buy(20, 104); return out;
   });
-  expect([r.idle, r.cool, r.back]).toEqual([['4', true], ['8s', false], ['3', true]]);
-  expect(r.l1).toEqual(['10💰', '12💰', 1, 1, 0]); expect(r.l10).toEqual(['55💰', '57💰', 1, 1, 0]); expect(r.poor).toEqual(['105💰', '107💰', 0, 0, 104]);
+  expect([r.idle, r.cool, r.back]).toEqual([['5|', true], ['4|8ว', false], ['4|', true]]);
+  expect(r.l1).toEqual(['💰 10', '💰 12', 1, 1, 0]); expect(r.l10).toEqual(['💰 55', '💰 57', 1, 1, 0]); expect(r.poor).toEqual(['💰 105', '💰 107', 0, 0, 104]);
 });
 
 test('Shadow Tyrant: ลำดับท่าสองช่วง รอบโจมตี วงที่เห็น = ระยะโดน หลบได้ และรางวัล', async ({ page }) => {
