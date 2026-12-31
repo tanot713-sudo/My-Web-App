@@ -181,7 +181,7 @@ for (const [mode, use] of /** @type {[string, any][]} */ ([
   const touch = !!use.hasTouch;
   // ทางจบละข้อ: เครื่อง CI ช่วงช้าเล่นสองทางในข้อเดียวไม่ทันเวลา
   for (const [flag, has, not] of [['ending_seal', 'กลิ้งหินมาปิด', 'แสงสีฟ้าวิ่ง'], ['ending_use', 'แสงสีฟ้าวิ่ง', 'กลิ้งหินมาปิด']]) test(flag + ': เซฟใหม่เห็นแค่บทนำ จุดแจ้งหายเมื่ออ่าน · จบองก์แล้วบทที่ 6 มีแต่ทางที่เลือก · เลื่อนและพลิกบทได้', async ({ page }) => {
-    test.setTimeout(150000);
+    test.setTimeout(360000);
     const errors = await play(page), win = page.locator('.nv-win.open');
     const press = async (/** @type {string} */ re) => { // ปุ่มในแผง (DOM ทั้งสองโหมด)
       const b = page.locator('#t-panel button').filter({ hasText: new RegExp(re) }).first(); await (touch ? b.tap() : b.click());
@@ -229,7 +229,7 @@ for (const [mode, use] of /** @type {[string, any][]} */ ([
 test.describe('นิยายภาษาอังกฤษ จอ iPhone 844×390', () => {
   test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
   for (const [flag, has, not] of [['ending_seal', 'rolled the stones', 'Blue light runs'], ['ending_use', 'Blue light runs', 'rolled the stones']]) test(flag + ': ทุกบทไม่มีไทยหลุด ไม่ล้นจอ เลื่อนถึงท้าย · บทที่ 6 มีแต่ทางที่เลือก', async ({ page }) => {
-    test.setTimeout(120000);
+    test.setTimeout(240000);
     /** @type {string[]} */ const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     await page.addInitScript(() => localStorage.setItem('ome:lang', 'en'));
     await page.goto('/rpg.html?debug=1'); await page.getByRole('button', { name: 'Create and play' }).click();

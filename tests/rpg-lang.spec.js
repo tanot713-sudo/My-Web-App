@@ -15,7 +15,7 @@ const SAVE = { v: 3, savedAt: 1, char: CHAR, gear: GEAR, story: { flags: { story
 for (const lang of ['th', 'en']) for (const z of SIZES) test.describe(`${lang} ${z.n}`, () => {
   test.use({ viewport: { width: z.w, height: z.h }, ...(z.touch ? { hasTouch: true, isMobile: true } : {}) });
   test('ทุกข้อความบนจอเป็นภาษาเดียว', async ({ page }) => {
-    test.setTimeout(240000);
+    test.setTimeout(480000);
     /** @type {string[]} */ const errors = [];
     page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     await page.addInitScript(([l, d]) => {

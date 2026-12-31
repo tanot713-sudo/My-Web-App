@@ -1,6 +1,7 @@
 // @ts-check
 // ปุ่มสัมผัสของ rpg.html (G3) บนจอ iPhone แนวนอน — Phaser จริง, นิ้วจริงผ่าน CDP (หลายนิ้วพร้อมกันได้)
 const { test, expect } = require('@playwright/test');
+test.describe.configure({ timeout: 120000 }); // เครื่อง CI วาดเกมไม่ถึง 2 fps
 
 test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
 
