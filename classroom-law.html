@@ -219,30 +219,53 @@ body:has(#viewNotes:is([data-exm="write"][data-tab="exam"],[data-all]):not([styl
 .clhb-list a .sub{display:block;font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:500;margin-top:1px}
 
 /* ── เป้าหมาย / สนามสอบ / เช็กเส้นทาง ── */
-.goal-row{display:flex;flex-wrap:wrap;gap:10px}
-.goal-chip{flex:1 1 200px;background:var(--ome-surface-2);border-radius:var(--ome-radius-lg);padding:12px 14px;display:flex;gap:10px;align-items:center}
-.goal-chip .ome-icon{width:22px;height:22px;color:var(--ome-accent-strong)}
-.goal-chip b{font-size:var(--ome-fs-sm);display:block}
-.goal-chip span.sub{font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
-.exam-card{border:1px solid var(--ome-border);border-radius:var(--ome-radius-lg);padding:14px 15px;margin-top:10px}
-.exam-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.exam-hd .name{font-weight:700;display:flex;align-items:center;gap:8px}
-.exam-cd{font-size:var(--ome-fs-xs);font-weight:700;padding:5px 11px;border-radius:var(--ome-radius-md);background:var(--ome-accent-soft);color:var(--ome-accent-strong);white-space:nowrap}
-.exam-cd:is(.past,.unset){background:var(--ome-surface-2);color:var(--ome-text-2)}
-.exam-dates{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
-.exam-dates b{color:var(--ome-text-1)}
-.exam-edit{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.exam-edit .field{flex:1 1 140px;min-width:130px}
-.exam-prep{margin-top:10px;font-size:var(--ome-fs-xs)}
-.exam-prep ul{margin:6px 0 0 18px}
+/* สนามสอบ: แผ่นปฏิทิน + ชื่อ + จำนวนวัน แตะทั้งแถวแล้วเปิดช่องวันที่ */
+.exam-card + .exam-card{border-top:1px solid var(--ome-border)}
+.exam-card > summary{display:flex;align-items:center;gap:var(--ome-sp-3);min-height:72px;padding:var(--ome-sp-2) 0;cursor:pointer;list-style:none}
+.exam-card > summary::-webkit-details-marker{display:none}
+.exam-leaf{flex:none;display:grid;grid-template-rows:20px 1fr;width:50px;height:56px;overflow:hidden;border:1px solid var(--ome-border-strong);border-radius:9px;background:var(--ome-surface-1);text-align:center}
+.exam-leaf i{background:var(--ome-surface-3,var(--ome-surface-2));color:var(--ome-text-1);font:600 14px/20px var(--ome-f)}
+.exam-leaf b{align-self:center;font:600 22px/1 var(--law-serif)}
+.near > .exam-leaf{border-color:var(--ome-accent)}
+.near > .exam-leaf i{background:var(--ome-accent);color:var(--ome-on-accent)}
+.exam-leaf.none{grid-template-rows:1fr;place-items:center;border-style:dashed;background:none;color:var(--ome-text-2)}
+.exam-leaf .ome-icon{width:18px;height:18px}
+.exam-hd{flex:1;min-width:0}
+.exam-hd .name{display:block;font:600 calc(17px*var(--ome-fz))/1.45 var(--law-serif)}
+.exam-hd .sub{display:block;font-size:var(--ome-fs-sm);line-height:1.5;color:var(--ome-text-2)}
+.exam-cd{flex:none;font-size:var(--ome-fs-sm);color:var(--ome-text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.exam-cd b{font:600 calc(22px*var(--ome-fz))/1.1 var(--ome-f);color:var(--ome-text-1)}
+.exam-need{display:flex;flex-wrap:wrap;gap:var(--ome-sp-1) var(--ome-sp-4);margin:0;font-size:var(--ome-fs-sm)}
+.exam-need:empty{display:none}
+.exam-need > span{display:inline-flex;align-items:center;gap:6px}
+.exam-need .ome-icon{width:18px;height:18px}
+.exam-need .met .ome-icon{color:var(--ome-ok-ink)}
+.exam-need .miss .ome-icon{color:var(--ome-warn-ink)}
+.exam-body{display:grid;gap:var(--ome-sp-3);padding:var(--ome-sp-1) 0 var(--ome-sp-4)}
+.exam-edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ome-sp-3) var(--ome-sp-2)}
+.exam-edit .field{margin:0}
+.exam-edit .field:first-child{grid-column:1/-1}
+@media(min-width:701px){.exam-edit{grid-template-columns:repeat(3,minmax(0,1fr))}.exam-edit .field:first-child{grid-column:auto}}
+.exam-q{display:grid;gap:var(--ome-sp-2);margin:0;padding:0;list-style:none;font-size:var(--ome-fs-sm);line-height:1.5}
+.exam-q:empty{display:none}
+.exam-q li{display:flex;gap:var(--ome-sp-2)}
+.exam-q .ome-icon{flex:none;width:18px;height:18px;margin-top:3px;color:var(--ome-text-2)}
+.exam-q .met .ome-icon{color:var(--ome-ok-ink)}
+.exam-q .miss .ome-icon{color:var(--ome-warn-ink)}
+.exam-prep .sub-head{margin:0;padding:var(--ome-sp-2) var(--ome-sp-4) var(--ome-sp-1)}
+.exam-prep ul{margin:0;padding:0 var(--ome-sp-4) var(--ome-sp-3) 34px;font-size:var(--ome-fs-sm)}
+.exam-prep ul.exam-q{padding-left:var(--ome-sp-4)}
 .exam-prep li.ban{color:var(--ome-err-ink)}
-.exam-link{font-size:var(--ome-fs-xs);font-weight:700;text-decoration:none}
-.career-result{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.career-result:empty{display:none}
-.career-box{padding:14px 15px;font-weight:400}
-.career-box .ttl{font-weight:700;display:flex;align-items:center;gap:var(--ome-sp-2);margin-bottom:6px}
-.career-box ul{margin:6px 0 0;padding-left:18px;font-size:var(--ome-fs-xs)}
-.career-box li{margin-bottom:3px}
+.exam-link{justify-self:start}
+/* คุณสมบัติของฉัน: ป้ายซ้าย ค่าขวา — <select> โปร่งใสทับทั้งแถว (ตัวเลือกของเครื่อง) */
+.q-row{position:relative;display:flex;align-items:center;gap:var(--ome-sp-2);min-height:52px;border-top:1px solid var(--ome-border)}
+h2 + .q-row{border-top:0}
+.q-row label{flex:1;min-width:0;font-size:var(--ome-fs-base);font-weight:400;color:var(--ome-text-1)}
+.q-row .v{font-weight:600;color:var(--ome-accent-strong)}
+.q-row > .ome-icon{flex:none;width:18px;height:18px;color:var(--ome-text-2)}
+.cl-page .q-row select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.q-row:has(select:focus-visible){outline:2px solid var(--ome-accent);outline-offset:2px;border-radius:var(--ome-radius-sm)}
+.cl-page .q-row input{width:84px;text-align:center}
 
 /* ── ตัวบท + ท่องมาตรา (9d/9e) ── */
 /* แถบค้นตัวบท: ติดใต้แท็บวิชา ค้น/กรองดาว/สารบัญได้จากทุกมาตรา */
@@ -771,17 +794,16 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
 <!-- ══════════════════ ตั้งค่า = เป้าหมาย + เครื่องมือรวม ══════════════════ -->
 <div class="view" id="viewSettings" style="display:none">
   <div class="card">
-    <h2 data-i18n="cl.goals3">เป้าหมาย 3 สายอาชีพ</h2>
-    <div class="goal-row">
-      <div class="goal-chip"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-scale"/></svg><div><b data-i18n="cl.judge">ผู้พิพากษา</b><span class="sub" data-i18n="cl.judgeSub">สอบผู้ช่วยผู้พิพากษา (ก.ต.)</span></div></div>
-      <div class="goal-chip"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-landmark"/></svg><div><b data-i18n="cl.prosecutor">อัยการ</b><span class="sub" data-i18n="cl.prosecutorSub">สอบอัยการผู้ช่วย (ก.อ.)</span></div></div>
-      <div class="goal-chip"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-briefcase"/></svg><div><b data-i18n="cl.lawyer">ทนายความ (Law Firm)</b><span class="sub" data-i18n="cl.lawyerSub">ตั๋วทนายความ (สภาทนายความ)</span></div></div>
-    </div>
+    <h2 data-i18n="cl.examField">สนามสอบ</h2>
+    <div id="bpExamList"></div>
   </div>
 
-  <div class="card">
-    <h2><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-clock"/></svg> <span data-i18n="cl.examField">สนามสอบ &amp; นับถอยหลัง</span></h2>
-    <div id="bpExamList"></div>
+  <div class="card" id="clProfile">
+    <h2 data-i18n="cl.career3">คุณสมบัติของฉัน</h2>
+    <div class="q-row"><label for="bpNeti" data-i18n="cl.netiQ">เนติบัณฑิต</label><span class="v" data-v="bpNeti" aria-hidden="true" data-i18n-skip></span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-down"/></svg><select class="select" id="bpNeti"><option value="no" data-i18n="cl.netiNo">ยังไม่จบ</option><option value="yes" data-i18n="cl.netiYes">จบแล้ว</option></select></div>
+    <div class="q-row"><label for="bpLawyer" data-i18n="cl.lawyerQ">ตั๋วทนายความ</label><span class="v" data-v="bpLawyer" aria-hidden="true" data-i18n-skip></span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-down"/></svg><select class="select" id="bpLawyer"><option value="no" data-i18n="cl.lawyerNo">ยังไม่มี</option><option value="yes" data-i18n="cl.lawyerYes">มีแล้ว</option></select></div>
+    <div class="q-row"><label for="bpExp" data-i18n="cl.expQ">งานกฎหมาย (ปี)</label><input type="number" class="input" id="bpExp" min="0" step="0.5" placeholder="0" inputmode="decimal"></div>
+    <div class="q-row"><label for="bpMaster" data-i18n="cl.masterQ">ปริญญาโท/เอก</label><span class="v" data-v="bpMaster" aria-hidden="true" data-i18n-skip></span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-down"/></svg><select class="select" id="bpMaster"><option value="no" data-i18n="cl.masterNo">ไม่มี</option><option value="th" data-i18n="cl.masterTh">มี (ในประเทศ)</option><option value="intl" data-i18n="cl.masterIntl">มี (ต่างประเทศ)</option></select></div>
   </div>
 
   <!-- ความเห็น AI ต่อคำตอบข้อเขียน (แผน B7) — ปิดเป็นค่าเริ่มต้น -->
@@ -792,31 +814,9 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
   </div>
 
   <div class="card">
-    <h2 data-i18n="cl.career3">เช็กเส้นทาง 3 สายอาชีพ</h2>
-    <div class="frow">
-      <div class="field"><label for="bpNeti" data-i18n="cl.netiQ">จบเนติบัณฑิตแล้วหรือยัง</label>
-        <select id="bpNeti"><option value="no" data-i18n="cl.netiNo">ยังไม่จบ</option><option value="yes" data-i18n="cl.netiYes">จบแล้ว</option></select>
-      </div>
-      <div class="field"><label for="bpExp" data-i18n="cl.expQ">ประสบการณ์ทำงานด้านกฎหมาย (ปี)</label>
-        <input type="number" id="bpExp" min="0" step="0.5" placeholder="0">
-      </div>
-      <div class="field"><label for="bpMaster" data-i18n="cl.masterQ">วุฒิปริญญาโท/เอกกฎหมาย</label>
-        <select id="bpMaster"><option value="no" data-i18n="cl.masterNo">ไม่มี</option><option value="th" data-i18n="cl.masterTh">มี (ในประเทศ)</option><option value="intl" data-i18n="cl.masterIntl">มี (ต่างประเทศ)</option></select>
-      </div>
-      <div class="field"><label for="bpLawyer" data-i18n="cl.lawyerQ">มีตั๋วทนายความแล้วหรือยัง</label>
-        <select id="bpLawyer"><option value="no" data-i18n="cl.lawyerNo">ยังไม่มี</option><option value="yes" data-i18n="cl.lawyerYes">มีแล้ว</option></select>
-      </div>
-    </div>
-    <div><button class="btn primary sm" id="bpCareerBtn" type="button" data-i18n="cl.careerBtn">ประเมินเส้นทาง</button></div>
-    <div class="career-result" id="bpCareerResult" data-i18n-skip></div>
-  </div>
-
-  <div class="card">
-    <h2 data-i18n="cl.cleanTitle">ล้างข้อมูลเก่า</h2>
-    <div class="row">
-      <button class="btn sm" id="bpCleanNotesBtn" type="button" data-i18n="cl.cleanBtn">ล้างคำที่ไม่ต้องการออกจากโน้ตที่มีอยู่แล้ว</button>
-      <span class="mini" id="bpCleanNotesStatus"></span>
-    </div>
+    <div class="lhd-row"><h2 data-i18n="cl.cleanTitle">คำที่ไม่ต้องการในโน้ต</h2>
+      <button class="btn sm" id="bpCleanNotesBtn" type="button" data-i18n="cl.cleanBtn">ล้าง</button></div>
+    <span class="mini" id="bpCleanNotesStatus"></span>
     <p class="mini" id="bpStorageInfo"></p>
   </div>
 </div>

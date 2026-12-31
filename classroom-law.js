@@ -102,18 +102,14 @@
       moreHits: 'พบทั้งหมด {n} จุด แสดง 40 จุดแรก — ลองพิมพ์คำที่เจาะจงขึ้นเพื่อกรองผลลัพธ์ให้แคบลง',
       confirm: 'ยืนยัน',
       ok: 'ตกลง',
-      noExamDate: 'ยังไม่กรอกวันสอบ',
       inDays: 'อีก {n} วัน', inDay1: 'อีก 1 วัน',
       today: 'วันนี้!',
       daysAgo: 'ผ่านไปแล้ว {n} วัน',
-      applyOpen: 'เปิดรับสมัคร:',
-      to: 'ถึง',
-      examDay: 'วันสอบ:',
       applyStart: 'เปิดรับสมัคร',
       applyEnd: 'ปิดรับสมัคร',
       examDate: 'วันสอบ',
-      prepSum: 'สิ่งที่ต้องเตรียม / ของต้องห้ามในห้องสอบ (แนวทางทั่วไป — เช็กประกาศจริงเสมอ)',
-      officialLink: 'ดูประกาศทางการล่าสุด',
+      prepSum: 'ของที่เตรียม / ต้องห้าม (แนวทางทั่วไป)',
+      officialLink: 'ประกาศทางการ',
       cNetiBase: 'เนติบัณฑิตแล้ว (คุณสมบัติพื้นฐานสนามใหญ่)',
       cJudgeNoNeti: 'ยังไม่จบเนติบัณฑิต (จำเป็นสำหรับสนามใหญ่)',
       cJudgeExp: 'มีประสบการณ์ทำงานกฎหมาย {n} ปี (เข้าเกณฑ์ขั้นต่ำทั่วไปของสนามใหญ่)',
@@ -128,9 +124,6 @@
       cLawyerNeti: 'เนติบัณฑิตแล้ว — สมัครอบรมวิชาว่าความ (ตั๋วรุ่น) กับสภาทนายความได้',
       cLawyerNoNeti: 'ยังไม่จบเนติบัณฑิต — ไม่กระทบเส้นทางทนายความ ใช้ปริญญาตรีนิติศาสตร์และเป็นสมาชิกเนติบัณฑิตยสภา',
       cLawyerNoLicense: 'ยังไม่มีตั๋วทนายความ — ตั๋วรุ่น: อบรมภาคทฤษฎีไม่น้อยกว่า 90 ชั่วโมงและภาคปฏิบัติไม่น้อยกว่า 6 เดือน · ตั๋วปี: ฝึกหัดงานในสำนักงานทนายความไม่น้อยกว่า 1 ปี',
-      judge: 'ผู้พิพากษา',
-      prosecutor: 'อัยการ',
-      lawyerFirm: 'ทนายความ (Law Firm)',
       pickSubject: 'เลือกวิชาก่อนครับ (กดจากเมนูหัวเรื่อง)',
       noHighlights: 'ไม่พบคำศัพท์หรือคำที่ขีดเน้น (==...==) ในบทเรียนวิชานี้',
       madeCards: 'สร้างการ์ดใหม่ {a} ใบจาก {n} คำทั้งหมด (ข้ามที่มีอยู่แล้ว)',
@@ -183,13 +176,8 @@
       tabStatutes: 'ตัวบท',
       tabExam: 'ข้อสอบ',
       tabNotes: 'โน้ต',
-      exSet: 'ตั้งวันสอบ',
+      exSet: 'ตั้งวันสอบ', exApply: 'รับสมัคร {d}', exApplyFrom: 'รับสมัครตั้งแต่ {d}', exApplyTo: 'รับสมัครถึง {d}', exDays: 'วัน', exDay1: 'วัน', exMore: 'รายละเอียด', qMet: 'มี', qMiss: 'ขาด', qNeti: 'เนติบัณฑิต', qExp: 'งาน ~2 ปี',
       exn_neti1: 'เนติบัณฑิต ภาค 1',
-      exf_neti1: 'เนติบัณฑิต ภาค 1',
-      exf_neti2: 'เนติบัณฑิต ภาค 2',
-      exf_judge: 'ผู้ช่วยผู้พิพากษา (ก.ต.)',
-      exf_prosecutor: 'อัยการผู้ช่วย (ก.อ.)',
-      exf_lawyer: 'ตั๋วทนายความ (สภาทนายความ)',
       pxExamCard: 'บัตรประจำตัวสอบ',
       pxIdCard: 'บัตรประชาชน',
       pxPen: 'ปากกา/ดินสอตามที่ระเบียบกำหนด',
@@ -268,25 +256,19 @@
       grpOther: 'วิชาอื่น',
       lsFull: 'บทเรียนเต็ม',
       home: 'หน้าหลัก',
-      goals3: 'เป้าหมาย 3 สายอาชีพ',
-      judgeSub: 'สอบผู้ช่วยผู้พิพากษา (ก.ต.)',
-      prosecutorSub: 'สอบอัยการผู้ช่วย (ก.อ.)',
-      lawyer: 'ทนายความ (Law Firm)',
-      lawyerSub: 'ตั๋วทนายความ (สภาทนายความ)',
-      examField: 'สนามสอบ & นับถอยหลัง',
-      career3: 'เช็กเส้นทาง 3 สายอาชีพ',
-      netiQ: 'จบเนติบัณฑิตแล้วหรือยัง',
+      examField: 'สนามสอบ',
+      career3: 'คุณสมบัติของฉัน',
+      netiQ: 'เนติบัณฑิต',
       netiNo: 'ยังไม่จบ',
       netiYes: 'จบแล้ว',
-      expQ: 'ประสบการณ์ทำงานด้านกฎหมาย (ปี)',
-      masterQ: 'วุฒิปริญญาโท/เอกกฎหมาย',
+      expQ: 'งานกฎหมาย (ปี)',
+      masterQ: 'ปริญญาโท/เอก',
       masterNo: 'ไม่มี',
       masterTh: 'มี (ในประเทศ)',
       masterIntl: 'มี (ต่างประเทศ)',
-      lawyerQ: 'มีตั๋วทนายความแล้วหรือยัง',
+      lawyerQ: 'ตั๋วทนายความ',
       lawyerNo: 'ยังไม่มี',
       lawyerYes: 'มีแล้ว',
-      careerBtn: 'ประเมินเส้นทาง',
       refSearch: 'ค้นหามาตรา/ฎีกา (ทุกวิชา)',
       refPh: 'ค้นมาตรา/ฎีกา เช่น ม.150',
       lessonSum: 'บทเรียน',
@@ -328,8 +310,8 @@
       ocrSave: 'บันทึกเป็นโน้ตเดียว',
       splitMatra: 'แบ่งเป็นรายมาตรา',
       matraSave: 'บันทึกมาตราที่เลือกเป็นโน้ตแยก',
-      cleanTitle: 'ล้างข้อมูลเก่า',
-      cleanBtn: 'ล้างคำที่ไม่ต้องการออกจากโน้ตที่มีอยู่แล้ว'
+      cleanTitle: 'คำที่ไม่ต้องการในโน้ต',
+      cleanBtn: 'ล้าง'
     },
     en: {
       navDocs: 'Study files', ldSubj: 'Subject', ldFile: 'File', ldPickFile: 'Choose a file', ldRoot: 'General', ldPages: '{n} pages', ldPage: 'Page {n}',
@@ -408,18 +390,14 @@
       moreHits: '{n} matches in total, showing the first 40 — try a more specific term',
       confirm: 'Confirm',
       ok: 'OK',
-      noExamDate: 'Exam date not set',
       inDays: '{n} days left', inDay1: '1 day left',
       today: 'Today!',
       daysAgo: '{n} days ago',
-      applyOpen: 'Applications open:',
-      to: 'to',
-      examDay: 'Exam date:',
       applyStart: 'Applications open',
       applyEnd: 'Applications close',
       examDate: 'Exam date',
-      prepSum: 'What to bring / prohibited items in the exam room (general guide — always check the official announcement)',
-      officialLink: 'Latest official announcement',
+      prepSum: 'Bring / prohibited (general guide)',
+      officialLink: 'Official notice',
       cNetiBase: 'Passed the Thai Bar (baseline for the main exam round)',
       cJudgeNoNeti: 'Thai Bar not completed yet (required for the main round)',
       cJudgeExp: '{n} years of legal work experience (meets the usual minimum for the main round)',
@@ -434,9 +412,6 @@
       cLawyerNeti: 'Passed the Thai Bar — you can apply for the Lawyers Council training course (cohort licence)',
       cLawyerNoNeti: 'Thai Bar not completed yet — this does not affect the lawyer route, which needs a bachelor of laws and membership of the Thai Bar Association',
       cLawyerNoLicense: 'No lawyer’s licence yet — cohort licence: at least 90 hours of theory and at least 6 months of practice training · annual licence: at least 1 year of internship at a law office',
-      judge: 'Judge',
-      prosecutor: 'Public prosecutor',
-      lawyerFirm: 'Lawyer (law firm)',
       pickSubject: 'Pick a subject first (from the menu)',
       noHighlights: 'No vocabulary or highlighted terms (==...==) found in this subject’s lessons',
       madeCards: 'Created {a} new cards from {n} terms (existing ones skipped)',
@@ -489,13 +464,8 @@
       tabStatutes: 'Statutes',
       tabExam: 'Exams',
       tabNotes: 'Notes',
-      exSet: 'Set exam dates',
+      exSet: 'Set exam date', exApply: 'Apply {d}', exApplyFrom: 'Apply from {d}', exApplyTo: 'Apply by {d}', exDays: 'days', exDay1: 'day', exMore: 'Details', qMet: 'Have', qMiss: 'Missing', qNeti: 'Thai Bar', qExp: '~2 yrs work',
       exn_neti1: 'Thai Bar, term 1',
-      exf_neti1: 'Thai Bar, term 1',
-      exf_neti2: 'Thai Bar, term 2',
-      exf_judge: 'Assistant judge (Judicial Commission)',
-      exf_prosecutor: 'Assistant prosecutor (Public Prosecutor Commission)',
-      exf_lawyer: 'Lawyer licence (Lawyers Council)',
       pxExamCard: 'Exam admission card',
       pxIdCard: 'National ID card',
       pxPen: 'Pens or pencils allowed by the rules',
@@ -574,25 +544,19 @@
       grpOther: 'Other subjects',
       lsFull: 'Full lessons',
       home: 'Home',
-      goals3: 'Goals for 3 career paths',
-      judgeSub: 'Assistant judge exam (Judicial Commission)',
-      prosecutorSub: 'Assistant prosecutor exam (Public Prosecutors Commission)',
-      lawyer: 'Lawyer (law firm)',
-      lawyerSub: 'Lawyer licence (Lawyers Council)',
-      examField: 'Exam dates & countdown',
-      career3: 'Career path check',
-      netiQ: 'Passed the Thai Bar yet?',
+      examField: 'Exam dates',
+      career3: 'My qualifications',
+      netiQ: 'Thai Bar',
       netiNo: 'Not yet',
       netiYes: 'Passed',
-      expQ: 'Legal work experience (years)',
-      masterQ: 'Master’s/doctoral law degree',
+      expQ: 'Legal work (years)',
+      masterQ: 'Postgraduate law',
       masterNo: 'None',
       masterTh: 'Yes (domestic)',
       masterIntl: 'Yes (foreign)',
-      lawyerQ: 'Hold a lawyer’s licence yet?',
+      lawyerQ: 'Lawyer licence',
       lawyerNo: 'Not yet',
       lawyerYes: 'Yes',
-      careerBtn: 'Check my path',
       refSearch: 'Search sections / rulings (all subjects)',
       refPh: 'Search sections, e.g. s.150',
       lessonSum: 'Lessons',
@@ -634,8 +598,8 @@
       ocrSave: 'Save as a single note',
       splitMatra: 'Split by section',
       matraSave: 'Save selected sections as separate notes',
-      cleanTitle: 'Clean up old data',
-      cleanBtn: 'Remove unwanted text from existing notes'
+      cleanTitle: 'Unwanted text in notes',
+      cleanBtn: 'Clean up'
     }
   });
   window.OME_PAGE_LIVE_LANG = true;
@@ -2310,7 +2274,7 @@
   }
 
   /* ══════════════════ สนามสอบ & นับถอยหลัง ══════════════════ */
-  // ชื่อ = exf_<key> · prep/banned = คีย์ i18n
+  // ชื่อ = exn_<key> · prep/banned = คีย์ i18n
   var EXAM_TYPES = [
     { key: 'neti1', url: 'https://www.thethaibar.or.th/thaibarweb/', prep: ['pxExamCard', 'pxIdCard', 'pxPen'], banned: ['pxBooks', 'pxPhone', 'pxCalc'] },
     { key: 'neti2', url: 'https://www.thethaibar.or.th/thaibarweb/', prep: ['pxExamCard', 'pxIdCard', 'pxPen'], banned: ['pxBooks', 'pxPhone', 'pxCalc'] },
@@ -2328,43 +2292,82 @@
     try { localStorage.setItem(EXAM_KEY, JSON.stringify(d)); } catch (e) {}
   }
   function daysUntil(dateStr) { return window.LawExam.daysLeft(dateStr, Date.now()); }
-  function examDay(v) { return v ? dateStr(v + 'T00:00:00') || v : '—'; }
-  // หัวการ์ด (ชื่อ + นับถอยหลัง) และบรรทัดวันที่ — วาดแยกจากช่องกรอก ช่องวันที่จึงไม่หลุดโฟกัสระหว่างพิมพ์
-  function examInfoHtml(key, d) {
-    var days = daysUntil(d.examDate), cdCls = 'exam-cd unset', cdTxt = T('noExamDate');
-    if (days !== null) {
-      if (days > 0) { cdTxt = T(days === 1 ? 'inDay1' : 'inDays', { n: days }); cdCls = 'exam-cd'; }
-      else if (days === 0) { cdTxt = T('today'); cdCls = 'exam-cd'; }
-      else { cdTxt = T('daysAgo', { n: -days }); cdCls = 'exam-cd past'; }
-    }
-    return '<div class="exam-hd"><span class="name">' + esc(T('exf_' + key)) + '</span><span class="' + cdCls + '">' + cdTxt + '</span></div>' +
-      '<div class="exam-dates"><span>' + esc(T('applyOpen')) + ' <b>' + esc(examDay(d.applyStart)) + '</b> ' + esc(T('to')) + ' <b>' + esc(examDay(d.applyEnd)) + '</b></span>' +
-      '<span>' + esc(T('examDay')) + ' <b>' + esc(examDay(d.examDate)) + '</b></span></div>';
+  function examDay(v) { return v ? dateStr(v + 'T00:00:00') || v : ''; }
+  function examCountText(days) { // หน้าแรก
+    if (days == null) return T('exSet');
+    var n = OME_I18N.number(Math.abs(days));
+    return days > 0 ? T(days === 1 ? 'inDay1' : 'inDays', { n: n }) : days === 0 ? T('today') : T('daysAgo', { n: n });
   }
-  function renderExams() {
+  // ช่วงรับสมัคร — ขึ้นเฉพาะตอนที่ต้องลงมือ: ใกล้เปิด (≤ 30 วัน) = ช่วงวัน · เปิดอยู่ = ถึงวันไหน · นอกนั้นไม่แสดง
+  function examApplyText(d) {
+    var a = daysUntil(d.applyStart), z = daysUntil(d.applyEnd), SOON = 30, S = { day: 'numeric', month: 'short' };
+    var f = function (v, o) { return dateStr(v + 'T00:00:00', o || S); };
+    if (a == null && z == null || z != null && z < 0 || a > SOON) return '';
+    if (z == null) return T('exApplyFrom', { d: f(d.applyStart) });
+    if (a == null || a <= 0) return T('exApplyTo', { d: f(d.applyEnd) });
+    return T('exApply', { d: (d.applyStart.slice(0, 7) === d.applyEnd.slice(0, 7) ? f(d.applyStart, { day: 'numeric' }) : f(d.applyStart)) + '–' + f(d.applyEnd) });
+  }
+  // คุณสมบัติหลักของสนามใหญ่แบบสั้น (ข้อความเต็มอยู่ใน "รายละเอียด")
+  function examNeedHtml(key, o) {
+    if (!o || key !== 'judge' && key !== 'prosecutor') return '';
+    return [[o.neti === 'yes', 'qNeti'], [o.exp >= 2, 'qExp']].map(function (x) {
+      return '<span class="' + (x[0] ? 'met' : 'miss') + '">' + icon(x[0] ? 'circle-check' : 'circle-x') + '<span class="sr-only">' + esc(T(x[0] ? 'qMet' : 'qMiss')) + ' </span>' + esc(T(x[1])) + '</span>';
+    }).join('');
+  }
+  // หัวแถว — วาดแยกจากช่องกรอก ช่องวันที่จึงไม่หลุดโฟกัสระหว่างพิมพ์
+  function examInfoHtml(key, d) {
+    var days = daysUntil(d.examDate), at = d.examDate + 'T00:00:00', ap = days != null && days < 0 ? '' : examApplyText(d);
+    return (days == null ? '<span class="exam-leaf none">' + icon('plus') + '<span class="sr-only">' + esc(T('exSet')) + '</span></span>' :
+      '<span class="exam-leaf" aria-hidden="true"><i>' + esc(dateStr(at, { month: 'short' })) + '</i><b>' + esc(dateStr(at, { day: 'numeric' })) + '</b></span>') +
+      '<span class="exam-hd"><span class="name">' + esc(T('exn_' + key)) + '</span>' + (days == null ? '' : '<span class="sr-only">' + esc(examDay(d.examDate)) + '</span>') +
+      (ap ? '<span class="sub">' + esc(ap) + '</span>' : '') + '</span>' +
+      (days == null ? '' : '<span class="exam-cd">' + (days > 0 ? '<b>' + esc(OME_I18N.number(days)) + '</b> ' + esc(T(days === 1 ? 'exDay1' : 'exDays')) : esc(examCountText(days))) + '</span>');
+  }
+  function examQualHtml(key, career) {
+    var r = career && evalCareer(career)[key];
+    if (!r) return '';
+    return [['met', 'circle-check'], ['missing', 'circle-alert'], ['note', 'info']].map(function (k) {
+      return (r[k[0]] || []).map(function (m) { return '<li class="' + (k[0] === 'missing' ? 'miss' : k[0]) + '">' + icon(k[1]) + '<span>' + esc(m) + '</span></li>'; }).join('');
+    }).join('');
+  }
+  // หัวแถว + ผลคุณสมบัติของทุกสนาม (เรียกตอนวันที่หรือคุณสมบัติเปลี่ยน — ไม่แตะช่องกรอก ไม่สลับลำดับ)
+  function examSync() {
+    var dates = loadExamDates(), career = localStorage.getItem(CAREER_KEY) ? readCareer() : null, near = LX.nearest(LX.countdown(dates, EXAM_TYPES.map(function (e) { return e.key; }), [], Date.now()));
+    Array.prototype.forEach.call($('bpExamList').children, function (card) {
+      var key = card.dataset.key, sum = card.querySelector('[data-exinfo]');
+      sum.innerHTML = examInfoHtml(key, dates[key] || {});
+      sum.classList.toggle('near', !!near && near.key === key);
+      card.querySelector('.exam-need').innerHTML = examNeedHtml(key, career);
+      card.querySelector('.exam-q').innerHTML = examQualHtml(key, career);
+    });
+  }
+  var exGo = ''; // สนามที่กดมาจากหน้าแรก = เปิดแถวนั้นให้เลย
+  // ลำดับ: สนามที่ตั้งวันแล้วใกล้สุดก่อน → ยังไม่ตั้ง → สอบไปแล้ว
+  function renderExams(openKey) {
     var dates = loadExamDates(), wrap = $('bpExamList');
+    var opened = Array.prototype.map.call(wrap.querySelectorAll('.exam-card[open]'), function (c) { return c.dataset.key; }).concat(openKey || []);
     var li = function (cls) { return function (k) { return '<li' + cls + '>' + esc(T(k)) + '</li>'; }; };
-    wrap.innerHTML = EXAM_TYPES.map(function (ex) {
+    var rank = function (k) { var n = daysUntil((dates[k] || {}).examDate); return n == null ? 1e6 : n < 0 ? 1e7 - n : n; };
+    wrap.innerHTML = EXAM_TYPES.slice().sort(function (a, b) { return rank(a.key) - rank(b.key); }).map(function (ex) {
       var d = dates[ex.key] || {};
       var inp = function (f) { return '<div class="field"><label for="ex-' + ex.key + '-' + f + '">' + esc(T(f)) + '</label><input type="date" id="ex-' + ex.key + '-' + f + '" data-f="' + f + '" value="' + esc(d[f] || '') + '"></div>'; };
-      return '<div class="exam-card" data-key="' + ex.key + '"><div data-exinfo>' + examInfoHtml(ex.key, d) + '</div>' +
-        '<div class="exam-edit">' + inp('applyStart') + inp('applyEnd') + inp('examDate') + '</div>' +
-        '<details class="exam-prep disclosure"><summary>' + esc(T('prepSum')) + '</summary>' +
-          '<ul>' + ex.prep.map(li('')).join('') + ex.banned.map(li(' class="ban"')).join('') + '</ul></details>' +
-        '<div style="margin-top:8px"><a class="exam-link" href="' + ex.url + '" target="_blank" rel="noopener">' + esc(T('officialLink')) + '</a></div>' +
-      '</div>';
+      return '<details class="exam-card" data-key="' + ex.key + '"' + (opened.indexOf(ex.key) >= 0 ? ' open' : '') + '><summary class="list-row" data-exinfo></summary>' +
+        '<div class="exam-body"><div class="exam-edit">' + inp('examDate') + inp('applyStart') + inp('applyEnd') + '</div><p class="exam-need"></p>' +
+        '<details class="exam-prep disclosure"><summary>' + esc(T('exMore')) + '</summary><ul class="exam-q"></ul>' +
+          '<p class="sub-head">' + esc(T('prepSum')) + '</p><ul>' + ex.prep.map(li('')).join('') + ex.banned.map(li(' class="ban"')).join('') + '</ul></details>' +
+        '<a class="btn sm exam-link" href="' + ex.url + '" target="_blank" rel="noopener">' + icon('external-link') + ' ' + esc(T('officialLink')) + '</a></div>' +
+      '</details>';
     }).join('');
-    Array.prototype.forEach.call(wrap.querySelectorAll('.exam-card'), function (card) {
-      card.addEventListener('change', function (e) {
-        var f = e.target.getAttribute('data-f'), key = card.dataset.key;
-        if (!f) return;
-        var dates = loadExamDates();
-        dates[key] = dates[key] || {};
-        dates[key][f] = e.target.value;
-        saveExamDates(dates);
-        card.querySelector('[data-exinfo]').innerHTML = examInfoHtml(key, dates[key]);
-      });
-    });
+    examSync();
+  }
+  function examChange(e) {
+    var f = e.target.getAttribute('data-f'), card = e.target.closest('.exam-card');
+    if (!f || !card) return;
+    var dates = loadExamDates(), key = card.dataset.key;
+    dates[key] = dates[key] || {};
+    dates[key][f] = e.target.value;
+    saveExamDates(dates);
+    examSync();
   }
 
   /* ══════════════════ เช็กเส้นทาง 3 สายอาชีพ ══════════════════ */
@@ -2404,13 +2407,8 @@
     out.judge = judge; out.prosecutor = prosecutor; out.lawyer = lawyer;
     return out;
   }
-  function careerBoxHtml(title, icon, r) {
-    var cls = r.verdict === 'go' ? 'ok' : r.verdict === 'warn' ? 'warn' : 'err';
-    var items = r.met.concat(r.missing, r.note || []).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
-    return '<div class="career-box callout ' + cls + '">' +
-      '<div class="ttl">' + icon + ' ' + title + '</div><ul>' + items + '</ul></div>';
-  }
-  function doCareerEval() {
+  // คุณสมบัติเปลี่ยน = เก็บและแสดงผลที่สนามสอบทันที
+  function careerChange() {
     var o = {
       neti: $('bpNeti').value,
       exp: parseFloat($('bpExp').value) || 0,
@@ -2418,14 +2416,10 @@
       lawyer: $('bpLawyer').value
     };
     try { localStorage.setItem(CAREER_KEY, JSON.stringify(o)); } catch (e) {}
-    renderCareerResult(o);
+    careerVals(); examSync();
   }
-  function renderCareerResult(o) {
-    var r = evalCareer(o);
-    $('bpCareerResult').innerHTML =
-      careerBoxHtml(T('judge'), icon('scale'), r.judge) +
-      careerBoxHtml(T('prosecutor'), icon('landmark'), r.prosecutor) +
-      careerBoxHtml(T('lawyerFirm'), icon('briefcase'), r.lawyer);
+  function careerVals() {
+    Array.prototype.forEach.call(document.querySelectorAll('#clProfile [data-v]'), function (v) { var s = $(v.getAttribute('data-v')); v.textContent = s.options[s.selectedIndex].text; });
   }
   function readCareer() { var o = {}; try { o = JSON.parse(localStorage.getItem(CAREER_KEY)) || {}; } catch (e) {} return o; }
   function loadCareerIntoForm() {
@@ -2434,6 +2428,7 @@
     if (o.exp != null) $('bpExp').value = o.exp;
     if (o.master) $('bpMaster').value = o.master;
     if (o.lawyer) $('bpLawyer').value = o.lawyer;
+    careerVals();
   }
 
   /* ══════════════════ สมุดโน้ต + Flashcard (spaced repetition ขั้นบันได) ══════════════════
@@ -5644,7 +5639,7 @@
   function renderCountdown() {
     var rows = LX.countdown(TanotData.read(EXAM_KEY, {}), EXAM_TYPES.map(function (e) { return e.key; }), EXAM_ALWAYS, Date.now()), near = LX.nearest(rows);
     $('clExamRows').innerHTML = rows.map(function (r) {
-      var d = r.days == null ? T('exSet') : r.days > 0 ? T(r.days === 1 ? 'inDay1' : 'inDays', { n: OME_I18N.number(r.days) }) : r.days === 0 ? T('today') : T('daysAgo', { n: OME_I18N.number(-r.days) });
+      var d = examCountText(r.days);
       return '<div class="cl-cd' + (r === near ? ' near' : r.days == null || r.days < 0 ? ' none' : '') + '" data-exam="' + r.key + '"><a href="#settings"><span class="title">' + esc(T('exn_' + r.key)) + '</span><span class="d">' + esc(d) + '</span>' +
         (r.date ? '<span class="meta">' + esc(OME_I18N.date(new Date(r.date + 'T00:00:00'))) + '</span>' : '') + '</a></div>';
     }).join('');
@@ -5832,6 +5827,8 @@
       renderHome();
     } else if (viewName === 'settings') {
       renderFbCard();
+      renderExams(exGo);
+      if (exGo) { document.querySelector('.exam-card[data-key="' + exGo + '"]').scrollIntoView({ block: 'center' }); exGo = ''; }
     } else if (viewName === 'docs') {
       ldStart();
     } else if (viewName === 'lessons') {
@@ -5852,8 +5849,8 @@
     phSync(); ph.forEach(function (m) { m.addEventListener('change', phSync); });
     renderExams();
     loadCareerIntoForm();
-    $('bpCareerBtn').addEventListener('click', doCareerEval);
-    if (localStorage.getItem(CAREER_KEY)) doCareerEval();
+    ['change', 'input'].forEach(function (t) { $('clProfile').addEventListener(t, careerChange); });
+    $('bpExamList').addEventListener('change', examChange);
 
     $('bpNoteAdd').addEventListener('click', saveNoteForm);
     $('bpNoteQ').addEventListener('input', function () { if (this.value.trim()) noteMsg(''); });
@@ -5939,7 +5936,7 @@
     OME_LANG.onChange(function () {
       document.title = T('pageTitle');
       renderExams();
-      if (localStorage.getItem(CAREER_KEY)) renderCareerResult(readCareer());
+      careerVals();
       renderLessonContent(currentSubjectFilter);
       renderExamQuestions(currentSubjectFilter);
       renderMockCard(currentSubjectFilter);
@@ -5963,6 +5960,7 @@
       if ($('clHbPanel').classList.contains('open')) closeHamburger(); else openHamburger();
     });
     $('clHbBackdrop').addEventListener('click', closeHamburger);
+    $('clExamRows').addEventListener('click', function (e) { if (e.target.closest('a')) exGo = e.target.closest('[data-exam]').getAttribute('data-exam'); });
     window.addEventListener('hashchange', function () { navigate(location.hash); });
     navigate(location.hash);
     /* มุมมองที่พึ่งพาสมุดโน้ต (แดชบอร์ด/โน้ตทั้งหมด/รายวิชา) ต้องรอ notesReady ก่อน

@@ -1179,7 +1179,7 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
     for (const h of ['#goals', '#tools']) {
       await page.goto('/classroom-law.html' + h);
       await expect(page.locator('#viewSettings')).toBeVisible();
-      await expect(page.locator('#bpCareerBtn')).toBeVisible();
+      await expect(page.locator('#clProfile')).toBeVisible();
       await expect(page.locator('#bpCleanNotesBtn')).toBeVisible();
     }
     await page.goto('/classroom-law.html#dashboard');

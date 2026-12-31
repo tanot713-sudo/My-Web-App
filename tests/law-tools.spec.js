@@ -103,9 +103,37 @@ test('เส้นทางทนายความ: ไม่จบเนติ
   expect(r[0].lawyer.note).toEqual(['ยังไม่จบเนติบัณฑิต — ไม่กระทบเส้นทางทนายความ ใช้ปริญญาตรีนิติศาสตร์และเป็นสมาชิกเนติบัณฑิตยสภา']);
   expect(r[1].lawyer.verdict).toBe('go');
   expect(r[0].judge.verdict).toBe('no'); // เกณฑ์ผู้พิพากษาคงเดิม
-  await page.click('#bpCareerBtn');
-  await expect(page.locator('#bpCareerResult .career-box').nth(2)).toHaveClass(/warn/);
-  await expect(page.locator('#bpCareerResult .career-box').nth(2)).toContainText('ไม่กระทบเส้นทางทนายความ');
+  // เปลี่ยนคุณสมบัติ = ผลขึ้นที่สนามสอบทันที และเก็บรูปแบบเดิม · ยังไม่เคยกรอก = ไม่กล่าวว่าขาดอะไร
+  const row = (k) => page.locator('.exam-card[data-key="' + k + '"]'), miss = (k) => row(k).locator('.exam-need .miss');
+  await expect(page.locator('#bpExamList .exam-need span')).toHaveCount(0);
+  await page.selectOption('#bpMaster', 'th');
+  await expect(miss('judge')).toHaveText(['ขาด เนติบัณฑิต', 'ขาด งาน ~2 ปี']);
+  await expect(miss('prosecutor')).toHaveCount(2);
+  await expect(miss('lawyer')).toHaveCount(0);
+  await expect(page.locator('[data-v="bpMaster"]')).toHaveText('มี (ในประเทศ)');
+  expect(await ls(page, 'tanot:barprep:career')).toEqual({ neti: 'no', exp: 0, master: 'th', lawyer: 'no' });
+  await row('lawyer').locator('> summary').click();
+  await expect(row('lawyer').locator('.exam-q')).toContainText('ไม่กระทบเส้นทางทนายความ');
+  await expect(row('lawyer').locator('.exam-q .miss')).toHaveCount(1);
+  await page.selectOption('#bpNeti', 'yes');
+  await expect(miss('judge')).toHaveText(['ขาด งาน ~2 ปี']);
+  await page.fill('#bpExp', '3');
+  await expect(miss('judge')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('[data-v="bpNeti"]')).toHaveText('จบแล้ว');
+  await expect(page.locator('#bpExp')).toHaveValue('3');
+});
+
+test('สนามสอบ: บรรทัดรับสมัครขึ้นเฉพาะใกล้เปิดหรือเปิดอยู่', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-01-01T10:00:00') });
+  await open(page, '#settings', { 'tanot:barprep:examdates': {
+    neti1: { examDate: '2027-05-01', applyStart: '2027-01-05', applyEnd: '2027-01-25' }, neti2: { examDate: '2027-05-02', applyStart: '2026-12-20', applyEnd: '2027-01-10' },
+    judge: { examDate: '2027-05-03', applyStart: '2027-03-01', applyEnd: '2027-03-20' }, lawyer: { examDate: '2027-05-04', applyStart: '2026-11-01', applyEnd: '2026-12-01' } } });
+  const sub = (k) => page.locator('.exam-card[data-key="' + k + '"] .sub');
+  await expect(sub('neti1')).toHaveText('รับสมัคร 5–25 ม.ค.');
+  await expect(sub('neti2')).toHaveText('รับสมัครถึง 10 ม.ค.');
+  await expect(sub('judge')).toHaveCount(0);
+  await expect(sub('lawyer')).toHaveCount(0);
 });
 
 test('ฝึกเขียน: เวลาไม่รวมช่วงที่หยุด · ถามก่อนล้าง · เปิดคำตอบเดิมจากประวัติ · ลบต้องยืนยัน', async ({ page }) => {
@@ -528,14 +556,20 @@ test('PDF ทั้งวิชา: โหลดเนื้อหาไม่�
 test('ตั้งค่า: วันที่ตามภาษา · ช่องวันที่ไม่หลุดโฟกัส · ภาษาอังกฤษไม่มีไทยค้าง', async ({ page }) => {
   await open(page, '#settings', { 'tanot:barprep:examdates': { neti2: { examDate: '2030-04-10' } } });
   const card = page.locator('.exam-card[data-key="neti2"]');
-  await expect(card.locator('.exam-dates')).toContainText('10 เม.ย. 2573');
+  await expect(page.locator('.exam-card')).toHaveCount(5);
+  await expect(page.locator('.exam-card[open]')).toHaveCount(0);
+  await expect(page.locator('.exam-card').first()).toHaveAttribute('data-key', 'neti2'); // ใกล้สุดอยู่บนสุด
+  await expect(card.locator('.exam-leaf')).toHaveText('เม.ย.10');
+  await expect(page.locator('.exam-card[data-key="judge"] .exam-leaf')).toHaveText('ตั้งวันสอบ'); // ยังไม่กรอก = ช่อง +
+  await card.locator('> summary').click();
   await card.locator('[data-f="applyStart"]').focus();
   await card.locator('[data-f="applyStart"]').fill('2030-01-05');
-  await expect(card.locator('.exam-dates')).toContainText('5 ม.ค. 2573');
+  await expect(card.locator('.exam-leaf')).toHaveText('เม.ย.10');
   await expect(card.locator('[data-f="applyStart"]')).toBeFocused();
   expect((await ls(page, 'tanot:barprep:examdates')).neti2).toEqual({ examDate: '2030-04-10', applyStart: '2030-01-05' });
   await page.evaluate(() => window.OME_LANG.set('en'));
-  await expect(card.locator('.exam-dates')).toContainText('10 Apr 2030');
+  await expect(card.locator('.exam-leaf')).toHaveText('Apr10');
+  await expect(card).toHaveAttribute('open', ''); // เปลี่ยนภาษาแล้วแถวที่เปิดไว้ไม่ปิด
   expect(await page.locator('#bpExamList').evaluate((e) => e.textContent)).not.toMatch(/[ก-๙]/);
 });
 
@@ -713,7 +747,7 @@ test('ถ้อยคำ: ชื่อหน้า บทเรียน เน�
   await expect(page.locator('#clNoteCard')).toBeVisible();
   await expect(page.locator('#clRevCard')).toBeHidden(); // ไม่มีการ์ดถึงกำหนด = ไม่มีกล่อง
   await page.goto('/classroom-law.html#settings');
-  await expect(page.locator('label[for="bpNeti"]')).toHaveText('จบเนติบัณฑิตแล้วหรือยัง');
+  await expect(page.locator('label[for="bpNeti"]')).toHaveText('เนติบัณฑิต');
   await page.goto('/classroom-law.html#course-nitikam');
   await expect(page.locator('#clSubjTitle')).toBeVisible();
   await expect(page.locator('#clExportPdf')).toHaveText(/^\s*ส่งออก PDF ทั้งวิชา$/);

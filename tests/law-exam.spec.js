@@ -136,8 +136,11 @@ test('หน้าแรก: ยังไม่ตั้งวันสอบ �
   const r = page.locator('#clExamRows [data-exam]');
   await expect(r).toHaveCount(2);
   await expect(r.locator('.d')).toHaveText(['ตั้งวันสอบ', 'ตั้งวันสอบ']);
-  await r.first().locator('a').click();
-  await expect(page.locator('.exam-card[data-key="lawyer"], .exam-card[data-key="neti2"]').first()).toBeInViewport();
+  const key = await r.first().getAttribute('data-exam'), other = key === 'neti2' ? 'lawyer' : 'neti2';
+  await r.first().locator('a').click(); // เปิดแถวของสนามที่กดให้เลย
+  await expect(page.locator('.exam-card[open]')).toHaveCount(1);
+  await expect(page.locator('.exam-card[data-key="' + key + '"] [data-f="examDate"]')).toBeInViewport();
+  await page.locator('.exam-card[data-key="' + other + '"] > summary').click();
   await page.locator('.exam-card[data-key="neti2"] [data-f="examDate"]').fill('2030-04-10');
   await page.locator('.exam-card[data-key="lawyer"] [data-f="examDate"]').fill('2030-02-07');
   await page.evaluate(() => { location.hash = '#home'; });
