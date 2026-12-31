@@ -53,9 +53,15 @@
 .lgroup-hd:first-child,.exgroup-hd:first-child{margin-top:0}
 details.lesson > summary{justify-content:space-between;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
 .lsum-txt{flex:1 1 auto;min-width:0}
-details.examq > summary{flex-wrap:nowrap} /* ลูกศร · โจทย์ย่อ · ปุ่มฟัง อยู่แถวเดียวกัน */
-details.examq > summary .lsum-txt{flex:1 1 0}
-details.examq > summary button{flex:none}
+/* แถวแบบสารบัญ: เลขข้อซ้าย · โจทย์ย่อ · ลูกศรขวา */
+.cl-page details:is(.examq,.note-row){margin:0;border:0;border-top:1px solid var(--ome-border);border-radius:0;background:none;overflow:visible}
+.cl-page #exqList > .exgroup-hd + .examq,.cl-page #exqList > .examq:first-child{border-top:0}
+.cl-page details:is(.examq,.note-row) > summary{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--ome-sp-2);min-height:56px;padding:var(--ome-sp-2) 0;font-weight:400;line-height:1.5}
+.cl-page details:is(.examq,.note-row) > summary::before{order:3;flex:none;margin-inline:var(--ome-sp-2)}
+.cl-page details:is(.examq,.note-row) > .disclosure-body{padding:0 0 var(--ome-sp-4);font-size:var(--ome-fs-base)}
+.examq > summary .no{flex:none;width:32px;font:600 var(--ome-fs-lg)/1.4 var(--law-serif);color:var(--ome-accent-strong);font-variant-numeric:tabular-nums}
+.examq > summary .lsum-txt{flex:1 1 0}
+.examq .wr-tools{margin:var(--ome-sp-3) 0}
 .lread{flex-shrink:0;display:flex;align-items:center;gap:var(--ome-sp-2);min-height:40px;padding:0 4px;font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2);cursor:pointer;user-select:none}
 .lread input{width:18px;height:18px;cursor:pointer}
 details.lesson > summary button{flex-shrink:0}
@@ -102,7 +108,11 @@ details.lesson > summary button{flex-shrink:0}
 
 /* ── ค้นหา/ข้อสอบตัวอย่าง/mock/drill ── */
 .exsearch{display:flex;gap:8px;flex-wrap:wrap}
-#exqList > .exgroup-hd:first-child{margin-top:var(--ome-sp-3)}
+#viewNotes > .card > h2.sr-only + *{margin-top:0}
+#bpReviewArea:empty{display:none}
+#exqList{margin-top:var(--ome-sp-3)}
+.cl-page #exqList > .exgroup-hd{margin:var(--ome-sp-5) 0 0;padding:0;border:0;letter-spacing:0;font:600 var(--ome-fs-lg)/1.5 var(--law-serif);color:var(--ome-text-1)}
+.cl-page #exqList > .exgroup-hd:first-child{margin-top:0}
 .exsearch input[type=text]{flex:1 1 200px}
 .exsearch select{flex:0 1 190px}
 .exempty,.note-empty{font-size:var(--ome-fs-sm);color:var(--ome-text-2);padding:8px 2px}
@@ -120,7 +130,8 @@ details.lesson > summary button{flex-shrink:0}
   .mock-top .ans-bar{margin-top:0}
 }
 /* กำลังจับเวลา: ปุ่มแชทไม่ทับกระดาษคำตอบ */
-body:has(#viewNotes[data-mock][data-tab="exam"]:not([style*="none"]) .mock-top) .ome-ai-fab{display:none}
+body:has(#viewNotes[data-mock][data-tab="exam"]:not([style*="none"]) .mock-top) .ome-ai-fab,
+body:has(#viewNotes:is([data-exm="write"][data-tab="exam"],[data-all]):not([style*="none"]) #bpWrInk > .ans-ink:not([data-ro])) .ome-ai-fab{display:none}
 .ans-ink{margin-top:var(--ome-sp-3);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .ans-page{display:block;width:100%;max-width:900px;height:auto;margin-inline:auto;background:var(--ome-surface-1);border:1px solid var(--ome-border-strong);border-radius:var(--ome-radius-sm);touch-action:pan-y pinch-zoom}
 .ans-page + .ans-page{margin-top:var(--ome-sp-3)}
@@ -136,7 +147,14 @@ body:has(#viewNotes[data-mock][data-tab="exam"]:not([style*="none"]) .mock-top) 
 #clMockSetup .cl-mxsel{flex:3 1 240px;min-width:0}
 #clMockHist:empty{display:none}
 /* กำลังทำข้อสอบจับเวลา: แท็บข้อสอบเหลือแค่ชุดที่ทำ (ไม่เห็นเฉลยของการ์ดอื่น) */
-#viewNotes[data-mock][data-tab="exam"] > .card:not(#clMockCard){display:none!important}
+#viewNotes[data-mock][data-tab="exam"] > :not(#clMockCard),
+#viewNotes[data-exm="ex"][data-tab="exam"] > [data-exc]:not([data-exc="ex"]),
+#viewNotes[data-exm="mock"][data-tab="exam"] > [data-exc]:not([data-exc="mock"]),
+#viewNotes[data-exm="write"][data-tab="exam"] > [data-exc]:not([data-exc="write"]),
+#viewNotes[data-exm="drill"][data-tab="exam"] > [data-exc]:not([data-exc="drill"]){display:none!important}
+#clExSeg{display:flex}
+#clExSeg[hidden]{display:none}
+#clExSeg > button{flex:1 1 0;min-width:0;padding-inline:var(--ome-sp-1);min-height:44px}
 .mock-progress{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600}
 .drill-card{background:var(--ome-surface-2);border-radius:var(--ome-radius-lg);padding:16px;text-align:center}
 .drill-scenario{font-size:var(--ome-fs-base);font-weight:600;line-height:1.6;margin-bottom:14px}
@@ -172,7 +190,6 @@ body:has(#viewNotes[data-mock][data-tab="exam"]:not([style*="none"]) .mock-top) 
 .wr-blank .field{flex:1 1 220px;margin:0}
 .drill-score{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-accent-strong)}
 .wr-txt{white-space:pre-wrap;overflow-wrap:anywhere}
-#bpWrTbody tr{cursor:pointer}
 .examq{scroll-margin-top:calc(var(--ome-nav-h) + var(--cl-stick) + 12px)}
 .refres-item{border-bottom:1px solid var(--ome-border);padding:10px 0}
 .refres-item:last-child{border-bottom:0}
@@ -475,12 +492,35 @@ html[data-theme="light"] .cl-page .view.lr:not([data-paper]){--lr-bg:var(--ome-s
 
 /* ── โน้ต + flashcard ── */
 .note-list{list-style:none;margin:12px 0 0;padding:0}
-.note-item{border-bottom:1px solid var(--ome-border);padding:10px 0}
-.note-item:last-child{border-bottom:0}
-.note-item .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.note-item .tag{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-accent-strong);background:var(--ome-accent-soft);border-radius:var(--ome-radius-sm);padding:1px 8px}
-.note-item .txt{font-size:var(--ome-fs-sm);margin-top:4px;white-space:pre-wrap}
-.note-item .meta{font-size:var(--ome-fs-xs);color:var(--ome-text-2);margin-top:4px}
+.cl-page :is(.note-list > li:first-child .note-row,#bpWrList > .note-row:first-child){border-top:0}
+.note-row > summary .q{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.note-row > summary .due{flex:none;font-size:var(--ome-fs-sm);color:var(--ome-text-2);white-space:nowrap}
+.note-row .txt{white-space:pre-wrap;overflow-wrap:break-word;line-height:1.7}
+.note-actions{display:flex;gap:var(--ome-sp-2);margin-top:var(--ome-sp-3)}
+.cl-page .note-list .note-group-hd{display:flex;align-items:baseline;gap:var(--ome-sp-2);margin:var(--ome-sp-5) 0 0;padding:0;border:0}
+.cl-page .note-list .note-group-hd:first-child{margin-top:0}
+.note-group-hd h3{margin:0;font:600 var(--ome-fs-md)/1.5 var(--law-serif)}
+.note-group-hd + .note-item .note-row{border-top:0}
+.note-delall{margin:var(--ome-sp-2) 0 0 -10px}
+.note-del,.note-delall button{color:var(--ome-err-ink)}
+#clAllNotes{margin:var(--ome-sp-3) 0 0 -10px}
+.cl-rev{display:grid;gap:var(--ome-sp-2)}
+#clRevCard[data-run] .cl-rev{display:none}
+.cl-nform{display:grid;gap:var(--ome-sp-3)}
+.cl-nform[hidden]{display:none}
+.cl-nform > *{margin:0}
+.cl-nform > :is(.form-msg,.status):empty{display:none}
+.cl-nform textarea{width:100%}
+.cl-nsrc{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);padding-top:var(--ome-sp-3);border-top:1px solid var(--ome-border)}
+#bpWrForm{display:grid;gap:var(--ome-sp-3);margin:var(--ome-sp-3) 0 var(--ome-sp-4)}
+#bpWrForm[hidden]{display:none}
+#bpWrForm > *{margin:0}
+@media (min-width:1000px){
+  .cl-page #viewNotes[data-tab="notes"]:has(> #clRevCard:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  #viewNotes[data-tab="notes"] > #clRevCard{grid-column:2;grid-row:1;position:sticky;top:calc(var(--ome-nav-h) + var(--cl-stick) + var(--ome-card-gap))}
+  #viewNotes[data-tab="notes"] > :is(#clNoteCard,#clWrCard){grid-column:1}
+  #viewNotes[data-tab="notes"] > #clNoteCard{grid-row:1}
+}
 .note-actions{display:flex;gap:var(--ome-sp-2);flex-shrink:0}
 .note-group-hd{display:flex;align-items:center;gap:8px;padding:12px 0 6px;border-top:2px solid var(--ome-border)}
 .note-group-hd:first-child{border-top:0;padding-top:0}
@@ -505,7 +545,10 @@ button.fsrs-good:hover:not(:disabled){background:var(--ome-info-soft)}
 button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 
 /* ── ฝึกเขียนตอบจับเวลา ── */
-.timer-box{text-align:center;padding:16px;background:var(--ome-surface-2);border-radius:var(--ome-radius-lg);margin-top:12px}
+.timer-box{border-top:1px solid var(--ome-border)}
+#bpWrAnswer{width:100%;margin-top:var(--ome-sp-3)}
+#bpWrAnswer[hidden]{display:none}
+#bpWrChecklist{margin:var(--ome-sp-3) 0}
 .timer-num{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .timer-num.warn{color:var(--ome-warn-ink)}
 .timer-num.over{color:var(--ome-err-ink)}
@@ -513,7 +556,6 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 .chk-list .msnip{color:var(--ome-text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chk-list li label{display:flex;gap:8px;align-items:flex-start;cursor:pointer;width:100%}
 .chk-list li label input{margin-top:3px;flex-shrink:0}
-.ocr-drop{display:block;border:1.5px dashed var(--ome-border-strong);border-radius:var(--ome-radius-lg);padding:20px;text-align:center;font-size:var(--ome-fs-sm);color:var(--ome-text-2);cursor:pointer}
 .ocr-preview{max-width:100%;max-height:220px;border-radius:var(--ome-radius-md);display:none}
 
 /* ── สถิติ (dashboard) ── */
@@ -584,7 +626,8 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 a.tab{display:inline-flex;align-items:center;text-decoration:none}
 #viewNotes[data-tab="lesson"] > [data-tab]:not([data-tab="lesson"]),
 #viewNotes[data-tab="exam"] > [data-tab]:not([data-tab="exam"]),
-#viewNotes[data-tab="notes"] > [data-tab]:not([data-tab="notes"]),
+#viewNotes[data-tab="notes"]:not([data-all]) > [data-tab]:not([data-tab="notes"]),
+#viewNotes[data-all] > [data-tab]:not([data-tab="notes"],#clWrCard),
 #viewNotes[data-tab="scope"] > [data-tab]:not([data-tab="scope"]){display:none!important}
 #viewNotes:not([data-tab="scope"]) > #clScopeCard{display:none!important}
 .sc-item{display:grid;gap:var(--ome-sp-2);padding:var(--ome-sp-3) 0;border-top:1px solid var(--ome-border)}
@@ -726,15 +769,18 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
     <div id="clScopeBody"></div>
   </div>
 
+  <!-- แท็บข้อสอบ: เห็นทีละแบบ (exSync ใน .js — ซ่อนปุ่มของแบบที่วิชาไม่มี) -->
+  <div class="segmented" id="clExSeg" data-tab="exam" role="group" aria-label="แบบฝึก" data-i18n-attr="aria-label:cl.exSeg" hidden><button type="button" data-exm="ex" data-i18n="cl.exEx">ตัวอย่าง</button><button type="button" data-exm="mock" data-i18n="cl.exMock">จำลอง</button><button type="button" data-exm="write" data-i18n="cl.exWrite">ฝึกเขียน</button><button type="button" data-exm="drill" data-i18n="cl.exDrill">เลขมาตรา</button></div>
+
   <!-- ข้อสอบตัวอย่าง (แยกจากสรุปเนื้อหาบทเรียนโดยตั้งใจ — ตามที่ผู้ใช้ขอ) -->
-  <div class="card" id="clExamCard" data-tab="exam" style="display:none">
-    <h2 data-i18n="cl.sampleExam">ข้อสอบตัวอย่าง</h2>
+  <div class="card" id="clExamCard" data-tab="exam" data-exc="ex" style="display:none">
+    <h2 class="sr-only" data-i18n="cl.sampleExam">ข้อสอบตัวอย่าง</h2>
     <div id="clExamBody"></div>
   </div>
 
   <!-- ข้อสอบจำลอง (Mock Exam) — จับเวลาเต็มชุดจากข้อสอบ/สอบเขียนของวิชา (law-exam-calc.js, tanot:law:mock) -->
-  <div class="card" id="clMockCard" data-tab="exam" style="display:none">
-    <h2 data-i18n="cl.mockTitle">ข้อสอบจำลอง</h2>
+  <div class="card" id="clMockCard" data-tab="exam" data-exc="mock" style="display:none">
+    <h2 class="sr-only" data-i18n="cl.mockTitle">ข้อสอบจำลอง</h2>
     <div class="frow" id="clMockSetup">
       <div class="field cl-mxsel"><label for="clMockSel" data-i18n="cl.mxSet">ชุดข้อสอบ</label><select class="select" id="clMockSel"></select></div>
       <div class="field" id="clMockCountF"><label for="clMockCount" data-i18n="cl.qCount">จำนวนข้อ</label>
@@ -748,111 +794,114 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
   </div>
 
   <!-- ฝึกจำเลขมาตรา (drill สั้นๆ) -->
-  <div class="card" id="clDrillCard" data-tab="exam" style="display:none">
-    <h2 data-i18n="cl.drillTitle">ฝึกจำเลขมาตรา (Drill)</h2>
+  <div class="card" id="clDrillCard" data-tab="exam" data-exc="drill" style="display:none">
+    <h2 class="sr-only" data-i18n="cl.drillTitle">ฝึกจำเลขมาตรา (Drill)</h2>
     <div><button class="btn primary sm" id="clDrillStart" type="button" data-i18n="cl.drillStart">เริ่ม Drill</button></div>
     <div id="clDrillArea"></div>
   </div>
 
-  <div class="card" id="clWriteCard" data-tab="exam" style="display:none">
-    <h2 data-i18n="cl.writeTitle">ฝึกสอบเขียน</h2>
+  <div class="card" id="clWriteCard" data-tab="exam" data-exc="write" style="display:none">
+    <h2 class="sr-only" data-i18n="cl.writeTitle">ฝึกสอบเขียน</h2>
     <div class="field"><label for="clWriteSel" data-i18n="cl.writePick">โจทย์</label><select class="select" id="clWriteSel" data-i18n-skip></select></div>
     <div id="clWriteArea"></div>
     <div class="wr-blank"><div class="field"><label for="clFormSel" data-i18n="cl.writeForm">แบบฟอร์มเปล่า</label><select class="select" id="clFormSel"></select></div><button type="button" class="btn" id="clFormPrint" data-i18n="cl.writePrintBlank">สั่งพิมพ์แบบฟอร์ม</button></div>
   </div>
 
-  <div class="card" id="clNoteCard" data-tab="notes">
-    <div class="lhd-row"><h2 data-i18n="cl.notebook">สมุดโน้ต + Flashcard (ทบทวนแบบเว้นระยะ)</h2>
-      <a class="btn ghost sm" id="clAllNotes" href="#allnotes" hidden data-i18n="cl.navNotes">โน้ตทั้งหมด</a></div>
-    <div class="frow">
-      <div class="field" style="flex:1 1 160px"><label for="bpNoteSubj" data-i18n="cl.subjCat">วิชา/หมวด</label>
-        <input type="text" id="bpNoteSubj" placeholder="เช่น ป.พ.พ. บรรพ 1" data-i18n-attr="placeholder:cl.subjPh">
-      </div>
-      <div class="field" style="flex:2 1 260px"><label for="bpNoteQ" data-i18n="cl.cardQ">คำถาม (ด้านหน้าการ์ด)</label>
-        <input type="text" id="bpNoteQ" aria-describedby="bpNoteMsg" placeholder="เช่น มาตรา 420 ว่าด้วยเรื่องอะไร" data-i18n-attr="placeholder:cl.cardQPh">
-      </div>
-    </div>
-    <div class="field"><label for="bpNoteA" data-i18n="cl.cardA">คำตอบ/เนื้อหา (ด้านหลังการ์ด)</label>
-      <textarea id="bpNoteA" rows="3" placeholder="สรุปหลักกฎหมาย/เนื้อหาโน้ต" data-i18n-attr="placeholder:cl.cardAPh"></textarea>
-    </div>
-    <div class="row">
-      <button class="btn primary sm" id="bpNoteAdd" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg> <span data-i18n="cl.saveNote">บันทึกโน้ต/การ์ด</span></button>
-      <button class="btn sm" id="bpNoteCancelEdit" type="button" style="display:none" data-i18n="cl.cancelEdit">ยกเลิกการแก้ไข</button>
-    </div>
-    <p class="form-msg" id="bpNoteMsg" role="alert"></p>
-
-    <div id="bpAutoFlashWrap">
-      <button class="btn sm" id="bpAutoFlash" type="button" data-i18n="cl.autoFlash">สร้าง flashcard จากคำศัพท์/คำที่ขีดเน้นในบทเรียน (วิชานี้)</button>
-      <div class="status" id="bpAutoFlashStatus"></div>
-    </div>
-
-    <div class="row">
-      <button class="btn sm" id="bpReviewBtn" type="button" data-i18n="cl.startReview">เริ่มทบทวนวันนี้</button>
-      <span class="mini" id="bpReviewCount"></span>
-    </div>
+  <div class="card" id="clRevCard" data-tab="notes" hidden>
+    <div class="cl-rev"><span class="mini" data-i18n="cl.dueLbl">ถึงกำหนดวันนี้</span>
+      <button class="btn primary" id="bpReviewBtn" type="button"></button></div>
     <div id="bpReviewArea"></div>
-
-    <ul class="note-list" id="bpNoteList"></ul>
   </div>
 
-  <div class="card" id="clWrCard" data-tab="notes">
-    <h2><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-clock"/></svg> <span data-i18n="cl.wrTitle">ฝึกเขียนตอบจับเวลา</span></h2>
-    <div class="frow">
-      <div class="field"><label for="bpWrSubj" data-i18n="cl.subject">วิชา</label>
-        <input type="text" id="bpWrSubj" placeholder="เช่น อาญา" data-i18n-attr="placeholder:cl.wrSubjPh">
+  <div class="card" id="clNoteCard" data-tab="notes">
+    <div class="lhd-row"><h2 data-i18n="cl.tabNotes">โน้ต</h2>
+      <button class="btn sm" id="clNoteNew" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg> <span data-i18n="cl.noteAdd">เพิ่มโน้ต</span></button></div>
+    <ul class="note-list" id="bpNoteList"></ul>
+    <a class="btn ghost sm" id="clAllNotes" href="#allnotes" hidden data-i18n="cl.navNotes">โน้ตทั้งหมด</a>
+  </div>
+
+  <!-- เขียนจับเวลาด้วยโจทย์ของตัวเอง + ที่เขียนไว้ (tanot:barprep:writing) — อยู่ในแบบ "ฝึกเขียน" · หน้าโน้ตทั้งหมดแสดงของทุกวิชา -->
+  <div class="card" id="clWrCard" data-tab="exam" data-exc="write">
+    <div class="lhd-row"><h2 data-i18n="cl.wrHist">ที่เขียนไว้</h2>
+      <button class="btn sm" id="bpWrNew" type="button" aria-expanded="false" aria-controls="bpWrForm"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg> <span data-i18n="cl.wrNew">ตั้งโจทย์เอง</span></button></div>
+    <div id="bpWrForm" hidden>
+      <div class="frow">
+        <div class="field" id="bpWrSubjF"><label for="bpWrSubj" data-i18n="cl.subject">วิชา</label>
+          <input type="text" id="bpWrSubj" placeholder="เช่น อาญา" data-i18n-attr="placeholder:cl.wrSubjPh">
+        </div>
+        <div class="field"><label for="bpWrMin" data-i18n="cl.timeMin">เวลา (นาที)</label>
+          <input type="number" id="bpWrMin" value="15" min="1" inputmode="numeric">
+        </div>
       </div>
-      <div class="field"><label for="bpWrMin" data-i18n="cl.timeMin">เวลา (นาที)</label>
-        <input type="number" id="bpWrMin" value="15" min="1">
+      <div class="field"><label for="bpWrPrompt" data-i18n="cl.writePick">โจทย์</label>
+        <textarea id="bpWrPrompt" rows="3"></textarea>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="bpWrStart" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-play"/></svg> <span data-i18n="cl.wrStart">เริ่มจับเวลา</span></button>
+        <button class="btn" id="bpWrStop" type="button" disabled><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-square"/></svg> <span data-i18n="cl.stop">หยุด</span></button>
+      </div>
+      <div class="timer-box" id="bpWrTimerBox" style="display:none">
+        <div class="mock-top"><div class="timer-num" id="bpWrTimerNum">--:--</div><div id="bpWrBar"></div></div>
+        <textarea class="textarea" id="bpWrAnswer" rows="8" aria-label="เขียนคำตอบที่นี่…" placeholder="เขียนคำตอบที่นี่…" data-i18n-attr="placeholder:cl.wrAnswerPh,aria-label:cl.wrAnswerPh"></textarea>
+        <div id="bpWrInk"></div>
+        <ul class="chk-list" id="bpWrChecklist"></ul>
+        <button class="btn primary" id="bpWrSave" type="button" data-i18n="cl.wrSave">บันทึกผลฝึก</button>
       </div>
     </div>
-    <div class="field"><label for="bpWrPrompt" data-i18n="cl.wrPrompt">โจทย์ (พิมพ์เอง หรือวางจากที่เตรียมไว้)</label>
-      <textarea id="bpWrPrompt" rows="2" placeholder="วางโจทย์ข้อสอบที่จะฝึกตอบ" data-i18n-attr="placeholder:cl.wrPromptPh"></textarea>
-    </div>
-    <div class="row">
-      <button class="btn primary sm" id="bpWrStart" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-play"/></svg> <span data-i18n="cl.wrStart">เริ่มจับเวลา</span></button>
-      <button class="btn sm" id="bpWrStop" type="button" disabled><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-square"/></svg> <span data-i18n="cl.stop">หยุด</span></button>
-    </div>
-    <div class="timer-box" id="bpWrTimerBox" style="display:none">
-      <div class="timer-num" id="bpWrTimerNum">--:--</div>
-      <textarea class="textarea" id="bpWrAnswer" rows="8" aria-label="เขียนคำตอบที่นี่…" placeholder="เขียนคำตอบที่นี่…" style="margin-top:12px" data-i18n-attr="placeholder:cl.wrAnswerPh,aria-label:cl.wrAnswerPh"></textarea>
-      <ul class="chk-list" id="bpWrChecklist" style="text-align:left"></ul>
-      <button class="btn primary sm" id="bpWrSave" type="button" style="margin-top:10px" data-i18n="cl.wrSave">บันทึกผลฝึก</button>
-    </div>
-    <div class="table-wrap" id="bpWrTable" style="display:none">
-      <table class="table">
-        <thead><tr><th data-i18n="cl.thDate">วันที่</th><th data-i18n="cl.subject">วิชา</th><th data-i18n="cl.thTime">เวลาที่ใช้</th><th data-i18n="cl.thChk">เช็กลิสต์ผ่าน</th><th></th></tr></thead>
-        <tbody id="bpWrTbody"></tbody>
-      </table>
-    </div>
+    <div id="bpWrList"></div>
     <p class="note-empty" id="bpWrEmpty" data-i18n="cl.noWrHist2">ยังไม่มีประวัติการฝึกเขียนตอบ</p>
   </div>
+</div>
 
-  <div class="card" id="clImportCard" data-tab="notes">
-    <h2 data-i18n="cl.importTitle">นำเข้าข้อความ → ตรวจทาน → บันทึกโน้ต</h2>
-    <label class="ocr-drop" for="bpOcrFile" id="bpOcrDrop" data-i18n="cl.ocrDrop">แตะเพื่อถ่ายรูป/เลือกรูปหน้าเอกสาร</label>
+<!-- เพิ่ม/แก้โน้ต + นำเข้าจากรูป (รูปอ่านเสร็จ = ช่องตรวจทานแทนฟอร์ม) · ปิดแล้วข้อความที่พิมพ์ค้างในฟอร์มเพิ่มยังอยู่ -->
+<dialog class="dialog dialog-form" id="clNoteDlg" aria-labelledby="clNoteDlgHd">
+  <div class="dialog-head"><h2 id="clNoteDlgHd"></h2><button class="btn icon ghost" id="clNoteX" type="button" aria-label="ปิด" data-i18n-attr="aria-label:cl.close"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>
+  <div class="dialog-body">
+    <div class="cl-nform" id="clNoteForm">
+      <div class="field" id="bpNoteSubjF"><label for="bpNoteSubj" data-i18n="cl.subjCat">วิชา/หมวด</label>
+        <input type="text" id="bpNoteSubj" placeholder="เช่น ป.พ.พ. บรรพ 1" data-i18n-attr="placeholder:cl.subjPh">
+      </div>
+      <div class="field"><label for="bpNoteQ" data-i18n="cl.cardQ">คำถาม</label>
+        <input type="text" id="bpNoteQ" aria-describedby="bpNoteMsg" placeholder="เช่น มาตรา 420 ว่าด้วยเรื่องอะไร" data-i18n-attr="placeholder:cl.cardQPh">
+      </div>
+      <div class="field"><label for="bpNoteA" data-i18n="cl.cardA">คำตอบ</label>
+        <textarea id="bpNoteA" rows="5"></textarea>
+      </div>
+      <p class="form-msg" id="bpNoteMsg" role="alert"></p>
+      <div class="row">
+        <button class="btn primary" id="bpNoteAdd" type="button"></button>
+        <button class="btn ghost" id="bpNoteCancelEdit" type="button" style="display:none" data-i18n="cl.cancelEdit">ยกเลิกการแก้ไข</button>
+      </div>
+      <div class="cl-nsrc" id="clNoteSrc">
+        <button class="btn" id="bpOcrDrop" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-camera"/></svg> <span data-i18n="cl.ocrDrop">จากรูปเอกสาร</span></button>
+        <span id="bpAutoFlashWrap"><button class="btn" id="bpAutoFlash" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-highlighter"/></svg> <span data-i18n="cl.autoFlash">จากคำที่เน้นในบทเรียน</span></button></span>
+      </div>
+      <div class="status" id="bpAutoFlashStatus" role="status"></div>
+    </div>
     <input type="file" id="bpOcrFile" accept="image/*" style="display:none">
     <img id="bpOcrPreview" class="ocr-preview" alt="ตัวอย่างรูปที่เลือก" data-i18n-attr="alt:cl.ocrPreview">
-    <div class="status" id="bpOcrStatus"></div>
-    <div class="frow" id="bpOcrEditWrap" style="display:none">
-      <div class="field" style="flex:1 1 160px"><label for="bpOcrSubj" data-i18n="cl.ocrSubj">วิชา/หมวด (สำหรับบันทึกเป็นโน้ต)</label>
+    <div class="status" id="bpOcrStatus" role="status"></div>
+    <div class="cl-nform" id="clOcrForm" hidden>
+      <div class="field" id="bpOcrEditWrap"><label for="bpOcrSubj" data-i18n="cl.subjCat">วิชา/หมวด</label>
         <input type="text" id="bpOcrSubj" placeholder="เช่น เนติภาค 1 ปี 2568" data-i18n-attr="placeholder:cl.ocrSubjPh">
       </div>
-    </div>
-    <textarea class="textarea" id="bpOcrText" rows="6" aria-label="ข้อความที่แปลงได้" placeholder="ข้อความที่แปลงได้จะขึ้นตรงนี้ — แก้ไข/ตรวจทานก่อนบันทึก" style="display:none" data-i18n-attr="placeholder:cl.ocrTextPh,aria-label:cl.ocrTextPh"></textarea>
-    <div class="row">
-      <button class="btn primary sm" id="bpOcrSave" type="button" style="display:none" data-i18n="cl.ocrSave">บันทึกเป็นโน้ตเดียว</button>
-      <button class="btn sm" id="bpMatraSplitBtn" type="button" style="display:none" data-i18n="cl.splitMatra">แบ่งเป็นรายมาตรา</button>
-    </div>
-    <div id="bpMatraSplitWrap" style="display:none">
-      <p class="mini" id="bpMatraSplitStatus"></p>
-      <ul class="chk-list" id="bpMatraList"></ul>
-      <div class="row" style="margin-top:8px">
-        <button class="btn primary sm" id="bpMatraSaveBtn" type="button" data-i18n="cl.matraSave">บันทึกมาตราที่เลือกเป็นโน้ตแยก</button>
-        <button class="btn sm" id="bpMatraCancelBtn" type="button" data-i18n="cl.cancel">ยกเลิก</button>
+      <textarea class="textarea" id="bpOcrText" rows="8" aria-label="ข้อความที่แปลงได้" data-i18n-attr="aria-label:cl.ocrTextLbl"></textarea>
+      <div class="row">
+        <button class="btn primary" id="bpOcrSave" type="button" data-i18n="cl.ocrSave">บันทึกเป็นโน้ตเดียว</button>
+        <button class="btn" id="bpMatraSplitBtn" type="button" data-i18n="cl.splitMatra">แบ่งเป็นรายมาตรา</button>
+        <button class="btn ghost" id="bpOcrCancel" type="button" data-i18n="cl.cancel">ยกเลิก</button>
+      </div>
+      <div id="bpMatraSplitWrap" style="display:none">
+        <p class="mini" id="bpMatraSplitStatus"></p>
+        <ul class="chk-list" id="bpMatraList"></ul>
+        <div class="row">
+          <button class="btn primary" id="bpMatraSaveBtn" type="button" data-i18n="cl.matraSave">บันทึกมาตราที่เลือกเป็นโน้ตแยก</button>
+          <button class="btn ghost" id="bpMatraCancelBtn" type="button" data-i18n="cl.cancel">ยกเลิก</button>
+        </div>
       </div>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- ══════════════════ ตัวบท + ท่องมาตรา (ROADMAP แถว 9d/9e) — ชุดตัวบทจาก law-packs/ ข้อความเต็มทุกตัวอักษร ══════════════════ -->
 <div class="view" id="viewStatutes" style="display:none">
