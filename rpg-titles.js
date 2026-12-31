@@ -1,5 +1,5 @@
 // rpg-titles.js — ฉายา 30 อัน (docs/rpg-story.md หัวข้อ 5): เงื่อนไข ของขวัญ และหน้าต่างเลือกสวม (โครงหน้าต่างอยู่ใน rpg-window.js)
-// เซฟ: char.titles = รหัสที่ได้แล้ว · char.title = ที่สวม · char.counts = { chest, camp, night } · ชื่อและเงื่อนไขเป็นข้อความอยู่ใน rpg-content.js (title)
+// เซฟ: char.titles = รหัสที่ได้แล้ว · char.title = ที่สวม · char.counts = { chest, camp, night, echo } · ชื่อและเงื่อนไขเป็นข้อความอยู่ใน rpg-content.js (title)
 // รหัส ชื่อ และของขวัญห้ามเปลี่ยน (อยู่ในเซฟของผู้เล่นแล้ว) · ฉายาไม่มีผลกับค่าพลัง
 (function (root) {
   "use strict";
@@ -11,7 +11,7 @@
   const relic = (c) => { const g = obj(c.gear); return [...Object.values(obj(g.eq)), ...(Array.isArray(g.inv) ? g.inv : [])].filter((it) => it && it.rarity === "unique").length; };
   const WARDENS = ["pret", "kumbhan", "hera", "swamp", "badlands", "volcano", "frost", "wastes", "abyss"];
   const WAYMARKS = ["wp_swamp", "wp_badlands", "wp_volcano", "wp_frost", "wp_wastes", "wp_abyss", "wp_deep", "wp_dune", "wp_fen"]; // ต้องตรงกับ WAYPOINTS ใน rpg-main.js (เทสต์ตรวจ)
-  const later = null; // เกมยังนับไม่ได้ (องก์ 2–3 และบอสประจำสัปดาห์)
+  const later = null; // เกมยังนับไม่ได้ (องก์ 2–3)
   const gold = (g) => ({ gold: g }), stone = (id, k) => ({ stone: id, n: k });
   // [รหัส, กลุ่ม, ต้องครบ, ตัวนับ, ของขวัญ] เรียงตามเอกสาร
   const LIST = [
@@ -29,7 +29,7 @@
     ["emberproof", "warden", 10, boss("volcano"), gold(200)],
     ["wardens_rest", "warden", 9, (c) => WARDENS.filter((k) => boss(k)(c) >= 1).length, stone("fill", 2)],
     ["throne_visitor", "warden", 10, num("questBossKills"), gold(300)],
-    ["echo_listener", "warden", 4, later, stone("strip", 1)],
+    ["echo_listener", "warden", 4, tally("echo"), stone("strip", 1)],
     ["waymark_runner", "explore", 9, (c) => WAYMARKS.filter((k) => obj(c.waypoints)[k]).length, gold(200)],
     ["below_mountain", "explore", 1, yes((c) => n(c.caveBest) >= 2), null],
     ["lid_lifter", "explore", 30, tally("chest"), gold(200)],

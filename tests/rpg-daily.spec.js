@@ -75,13 +75,18 @@ test('Echo of the Week: รับแล้วบอสเลือด ×1.5 ด�
     const other = X.boss('kumbhan'); X.kill(other); out.other = [G.stones.strip || 0, C().weekly.done];
     G.stones = {}; const g0 = C().gold, lv = C().level; X.kill(b); out.done = [C().weekly.taken, C().weekly.done, G.stones.strip >= 1, C().counts, C().gold - g0 >= 60 * lv];
     out.yant = Object.keys(G.yants).filter((k) => /^ye_[a-z]+:1$/.test(k)).length; out.back = [b.maxHp / hp, D.monRaw(b) / D.monRaw({ ...b, echo: 0 })];
-    D.respawn(b); const s = G.stones.strip; w.RpgCore.setRng(() => 0.99); C().counts = { echo: 1 }; X.kill(b); out.again = C().counts.echo; X.board(); out.row = X.press('^👑 Echo of the Week'); X.close();
+    D.respawn(b); const s = G.stones.strip; w.RpgCore.setRng(() => 0.99); C().counts = { echo: 1 }; X.kill(b); out.again = C().counts.echo;
+    // ฉายา Echo Listener: ครั้งที่ 3 ยังไม่ได้ ครั้งที่ 4 ได้พร้อม Severing Stone 1 ครั้งเดียว
+    C().titles = []; C().counts = { echo: 3 }; D.titles.check(); out.t3 = C().titles.includes('echo_listener');
+    C().weekly = { ...C().weekly, taken: true, done: false }; D.echo(); D.respawn(b); X.kill(b); const s4 = G.stones.strip || 0; D.titles.check(); D.titles.check();
+    out.t4 = [C().counts.echo, C().titles.filter((/** @type {string} */ t) => t === 'echo_listener').length, (G.stones.strip || 0) - s4];
+    X.board(); out.row = X.press('^👑 Echo of the Week'); X.close();
     return out;
   });
   expect(r.saved).toMatchObject({ boss: 'pret', taken: false, done: false }); expect(r.take).toContain('Pret Lord');
   expect(r.up[0]).toBeCloseTo(1.5, 1); expect(r.up[1]).toBeCloseTo(0.5, 1); expect(r.up[2]).toBeGreaterThan(1.1); expect(r.up[2]).toBeLessThan(1.3); expect(r.twice).toBe(null);
   expect(r.respawn[0]).toBeCloseTo(1.5, 1); expect(r.respawn[1]).toBe(true); expect(r.other[1]).toBe(false);
-  expect(r.done).toMatchObject([true, true, true, { chest: 3, echo: 1 }, true]); /* กลางคืนมีตัวนับ night เพิ่ม */ expect(r.yant).toBeGreaterThanOrEqual(1); expect(r.back).toEqual([1, 1]); expect(r.again).toBe(1); expect(r.row).toBe(null);
+  expect(r.done).toMatchObject([true, true, true, { chest: 3, echo: 1 }, true]); /* กลางคืนมีตัวนับ night เพิ่ม */ expect(r.yant).toBeGreaterThanOrEqual(1); expect(r.back).toEqual([1, 1]); expect(r.again).toBe(1); expect(r.t3).toBe(false); expect(r.t4).toEqual([4, 1, 1]); expect(r.row).toBe(null);
 });
 
 test('โหลดเซฟที่รับ Echo ค้างไว้: สัปดาห์เดิมบอสยังแรงขึ้น · ขึ้นสัปดาห์ใหม่กลับเป็นปกติและรับใบใหม่ได้', async ({ page }) => {
