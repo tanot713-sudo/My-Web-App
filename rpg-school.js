@@ -35,7 +35,7 @@
         const g = el("div", "as-pick"); body.appendChild(g);
         P.SCHOOLS[cls].forEach((o) => {
           const f = document.createDocumentFragment(); f.append(root.RpgSkin.med("sc-" + o.id, "", 130), el("div", "n", o.name), el("div", null, o.desc));
-          g.appendChild(btn(f, () => { s.pick = o.id; s.nodes = []; node = 1; host.changed(); ui.render(); }, { cls: "as-card", k: "school:" + o.id, why }));
+          g.appendChild(btn(f, () => { s.pick = o.id; s.nodes = []; node = 1; host.changed(); ui.render(); }, { cls: "as-card", k: "school:" + o.id, why, once: true }));
         });
         return;
       }
@@ -49,7 +49,7 @@
       }
       const d = a.nodes[node - 1], on = s.nodes.includes(node), box = el("div", "hw-box"), acts = el("div", "hw-acts");
       box.append(el("div", "hw-sec", d[0])); d[1].forEach(([k, v]) => box.appendChild(el("div", null, P.fmtMod(k, v))));
-      if (on) acts.appendChild(btn(RT("s.refund", { c: refundCost() }), () => { host.spendGold(refundCost()); s.nodes.splice(s.nodes.indexOf(node), 1); host.changed(); ui.render(); }, { k: "refund", why: P.schoolCanRefund(s, node) ? need(refundCost()) : RT("s.cantRefund") }));
+      if (on) acts.appendChild(btn(RT("s.refund", { c: refundCost() }), () => { host.spendGold(refundCost()); s.nodes.splice(s.nodes.indexOf(node), 1); host.changed(); ui.render(); }, { k: "refund", once: true, why: P.schoolCanRefund(s, node) ? need(refundCost()) : RT("s.cantRefund") }));
       else acts.appendChild(btn(RT("p.openNode"), () => { s.nodes.push(node); host.changed(); ui.render(); }, { cls: "hw-btn pri", k: "open", why: !P.schoolCanAlloc(s, node, cls) ? RT("p.needAdjacent") : left() <= 0 ? RT("s.noPoints") : "" }));
       box.appendChild(acts);
       const sw = el("div", "hw-acts"); sw.appendChild(btn(RT("s.switch", { c: switchCost() }), () => { host.spendGold(switchCost()); s.pick = null; s.nodes = []; host.changed(); ui.render(); }, { k: "switch", why: need(switchCost()), ask: RT("s.confirm", { c: switchCost() }) }));

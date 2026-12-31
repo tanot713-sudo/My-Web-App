@@ -33,17 +33,30 @@
     const w = all.find((x) => x.isOpen()); if (!w) return;
     w.noteEl.replaceChildren(S.rich(msg)); clearTimeout(noteTimer); noteTimer = setTimeout(() => { w.noteEl.textContent = ""; }, 3200);
   }
-  // o: {k: รหัสคงที่ (โฟกัสกลับมาที่เดิมหลังวาดใหม่), cls, why: เหตุผลที่ใช้ไม่ได้ตอนนี้, on: true/false = ปุ่มเลือก, ask: ข้อความยืนยัน (กดซ้ำใน 4.5 วิ)}
+  // กันกดรัว: ปุ่มที่ทำแล้วเสียของ/ทอง (ask หรือ once) พักพร้อมกันทุกปุ่มจนผู้เล่นหยุดกดครบ REST
+  // นับจากเฟรมที่วาดแล้ว เฟรมละไม่เกิน 100 ms เวลาที่เครื่องค้างจึงไม่นับเป็นเวลาหยุดกด
+  const REST = 1000; let rest = 0;
+  function cool() {
+    let last = performance.now(); rest = REST;
+    requestAnimationFrame(function f(t) {
+      rest -= Math.max(0, Math.min(t - last, 100)); last = t; if (rest > 0) return requestAnimationFrame(f);
+      document.querySelectorAll(".hw [data-wait]").forEach((b) => { delete b.dataset.wait; b.removeAttribute("aria-disabled"); });
+    });
+  }
+  // o: {k: รหัสคงที่ (โฟกัสกลับมาที่เดิมหลังวาดใหม่), cls, why: เหตุผลที่ใช้ไม่ได้ตอนนี้, on: true/false = ปุ่มเลือก, ask: ข้อความยืนยัน (กดซ้ำใน 4.5 วิ), once: กันกดรัวโดยไม่ต้องยืนยัน}
   function btn(label, run, o) {
     o = o || {}; const b = el("button", o.cls || "hw-btn"); b.type = "button";
     const face = typeof label === "string" ? null : label.nodeType === 11 ? [...label.childNodes] : [label], paint = () => { b.textContent = ""; b.append(...(face || [S.rich(label)])); }; paint();
     if (o.k) b.dataset.k = o.k;
     if (o.why) b.setAttribute("aria-disabled", "true");
     if (o.on != null) b.setAttribute("aria-pressed", String(!!o.on));
-    let armed = 0;
+    let armed = 0; const guard = o.ask || o.once;
+    if (guard) { b.onpointerdown = b.onkeydown = () => { if (rest > 0) rest = REST; }; if (rest > 0 && !o.why) { b.dataset.wait = ""; b.setAttribute("aria-disabled", "true"); } }
     b.onclick = () => {
+      if (guard && rest > 0) { rest = REST; return; }
       if (o.why) return note("⚠️ " + o.why);
       if (o.ask && Date.now() - armed > 4500) { armed = Date.now(); b.textContent = o.ask; setTimeout(paint, 4500); return; }
+      if (guard) cool();
       run();
     };
     return b;
