@@ -310,7 +310,7 @@ test('PDF ทั้งวิชา: ใช้หน้าพิมพ์ขอ�
   const errors = await open(page, '#course-nitikam', FIX);
   await ready(page);
   await page.evaluate(() => { window.print = () => { const b = document.getElementById('lrPrint'); window.__p = { t: b.textContent, n: b.querySelectorAll('.lp-sec').length, svg: b.querySelectorAll('.lvec svg').length, title: document.title }; }; });
-  await page.click('#clExportPdf');
+  await page.click('#clMoreBtn'); await page.click('#clExportPdf');
   const p = await page.evaluate(() => window.__p);
   expect(p.n).toBe(3);
   expect(p.svg).toBe(1);
@@ -325,7 +325,7 @@ test('PDF ทั้งวิชา: โหลดเนื้อหาไม่�
   await open(page, '#course-nitikam', {}, { fail: { on: true } });
   await expect(page.locator('#clLessonBody [data-lcretry]')).toBeVisible();
   await page.evaluate(() => { window.__n = 0; window.print = () => { window.__n++; }; });
-  await page.click('#clExportPdf');
+  await page.click('#clMoreBtn'); await page.click('#clExportPdf');
   await expect(page.locator('#clExportPdfStatus')).toHaveText('โหลดเนื้อหาไม่สำเร็จ');
   expect(await page.evaluate(() => window.__n)).toBe(0);
 });
@@ -364,7 +364,7 @@ test('โหลดไม่สำเร็จ: ปุ่มลองใหม่
   await expect(b).toHaveCount(1);
   fail.on = false;
   await b.click();
-  await expect(page.locator('#clSubjGrid [data-sid="nitikam"] [data-cont]')).toBeVisible();
+  await expect(page.locator('#clSubjGrid [data-sid="nitikam"] .v')).toBeVisible();
   await expect(b).toHaveCount(0);
 });
 
@@ -516,6 +516,6 @@ test('ถ้อยคำ: ชื่อหน้า บทเรียน เน�
   await page.goto('/classroom-law.html#settings');
   await expect(page.locator('label[for="bpNeti"]')).toHaveText('จบเนติบัณฑิตแล้วหรือยัง');
   await page.goto('/classroom-law.html#course-nitikam');
-  await expect(page.locator('#clLessonCard h2')).toHaveText('บทเรียน');
+  await expect(page.locator('#clSubjTitle')).toBeVisible();
   await expect(page.locator('#clExportPdf')).toHaveText(/^\s*ส่งออก PDF ทั้งวิชา$/);
 });

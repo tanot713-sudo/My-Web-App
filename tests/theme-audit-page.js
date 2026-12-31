@@ -403,6 +403,14 @@
     }
     return false;
   }
+  // แถบ sticky ที่ค้างขอบบนอยู่ตอนนี้ (ตำแหน่งจริง = top ที่ตั้ง) · อยู่ตำแหน่งปกติ = null
+  function stuckBar(el) {
+    for (var p = el; p && p !== document.body; p = p.parentElement) {
+      var cs = getComputedStyle(p);
+      if (cs.position === 'sticky' && cs.top !== 'auto' && window.scrollY > 0 && Math.abs(p.getBoundingClientRect().top - parseFloat(cs.top)) < 1) return p;
+    }
+    return null;
+  }
   function mobileCrowd(opts) {
     var bad = [], vw = window.innerWidth, items = [], modal = document.querySelector('dialog:modal');
     document.querySelectorAll(TAP).forEach(function (el) {
@@ -438,6 +446,7 @@
         // ที่นี่นับเฉพาะ element ที่ติดจอถาวร (fixed/sticky) ซึ่งทับปุ่มตลอดเวลา
         var fabPair = a.el.closest('.ome-ai-fab') ? b.el : b.el.closest('.ome-ai-fab') ? a.el : null;
         if (fabPair && !inPinned(fabPair)) continue;
+        if (stuckBar(a.el) !== stuckBar(b.el)) continue; // เนื้อหาเลื่อนลอดใต้แถบที่ค้างบน = ระยะเปลี่ยนตามการเลื่อน
         if (row(a) && row(b)) continue;
         var grp = a.el.closest('.segmented,.lang-toggle,.buy-days'); // ตารางวันในปฏิทิน: ช่อง 44px ชิดกันตามธรรมชาติ
         if (grp && grp === b.el.closest('.segmented,.lang-toggle,.buy-days')) continue;

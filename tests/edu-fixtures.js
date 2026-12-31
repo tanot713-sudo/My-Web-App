@@ -324,7 +324,7 @@ function law(h) {
   const click = (sel2) => async (p) => { await dom(p, sel2); await settle(p, 250); };
   const states = [
     ['home', async () => {}],
-    ['home-continue-hover', async (p) => { await p.evaluate(() => { const b = document.querySelector('#clSubjGrid [data-cont]'); if (b) b.focus(); }); await settle(p, 200); }],
+    ['home-continue-hover', async (p) => { await p.evaluate(() => { const b = document.querySelector('#clNow [data-cont]'); if (b) b.focus(); }); await settle(p, 200); }],
     ['hb-open', async (p) => { await dom(p, '#clHbToggle'); await settle(p, 400); }],
     ['hb-close', async (p) => { await dom(p, '#clHbBackdrop'); await settle(p, 400); }],
     ['settings', go('#settings')],
