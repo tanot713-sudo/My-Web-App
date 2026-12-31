@@ -20,6 +20,7 @@
     if (!el) return;
     if (cls !== undefined) el.className = cls;
     OME_I18N.live(el, fn);
+    if (!fn) el.textContent = ''; // live(el, null) เลิกผูกอย่างเดียว ไม่ลบข้อความ
   }
   function dateStr(d, opts) { return OME_I18N.date(d, opts || { day: 'numeric', month: 'short', year: 'numeric' }); }
   /* ภาษา UI (ไทย/อังกฤษ) — ชื่อวิชา/ตัวบท/บทเรียน/ข้อสอบ/โน้ตของผู้ใช้เป็นเนื้อหา ไม่แปล (data-i18n-skip) */
@@ -70,10 +71,6 @@
       voiceTh: 'เสียงไทย',
       voiceEn: 'เสียงอังกฤษ',
       speed: 'ความเร็ว',
-      pdfLib: 'โหลดไลบรารีสร้าง PDF ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ต) — ใช้ปุ่มพิมพ์ของเบราว์เซอร์แทนแล้วเลือก "บันทึกเป็น PDF"',
-      pdfMaking: 'กำลังสร้างไฟล์ PDF… (อาจใช้เวลาสักครู่ถ้าเนื้อหายาว)',
-      pdfDone: 'ดาวน์โหลด PDF แล้ว ({n} หน้า)',
-      pdfFail: 'สร้าง PDF ไม่สำเร็จ: ',
       reading: 'กำลังอ่าน: ',
       resume: 'เล่นต่อ',
       topicN: 'หัวข้อ ',
@@ -194,6 +191,19 @@
       exCount: 'นับถอยหลังสอบ',
       exSet: 'ตั้งวันสอบ',
       exn_neti1: 'เนติบัณฑิต ภาค 1',
+      exf_neti1: 'เนติบัณฑิต ภาค 1',
+      exf_neti2: 'เนติบัณฑิต ภาค 2',
+      exf_judge: 'ผู้ช่วยผู้พิพากษา (ก.ต.)',
+      exf_prosecutor: 'อัยการผู้ช่วย (ก.อ.)',
+      exf_lawyer: 'ตั๋วทนายความ (สภาทนายความ)',
+      pxExamCard: 'บัตรประจำตัวสอบ',
+      pxIdCard: 'บัตรประชาชน',
+      pxPen: 'ปากกา/ดินสอตามที่ระเบียบกำหนด',
+      pxQual: 'เอกสารรับรองคุณสมบัติตามประกาศรับสมัคร',
+      pxTrain: 'ใบสมัครอบรม/หลักฐานฝึกงานตามเส้นทางที่เลือก (ตั๋วรุ่น/ตั๋วปี)',
+      pxBooks: 'ตำรา/เอกสารกฎหมายทุกชนิด',
+      pxPhone: 'อุปกรณ์สื่อสาร/นาฬิกาอัจฉริยะ',
+      pxCalc: 'เครื่องคำนวณ (เว้นข้อสอบระบุอนุญาต)',
       exn_neti2: 'เนติบัณฑิต ภาค 2',
       exn_judge: 'ผู้ช่วยผู้พิพากษา',
       exn_prosecutor: 'อัยการผู้ช่วย',
@@ -383,10 +393,6 @@
       voiceTh: 'Thai voice',
       voiceEn: 'English voice',
       speed: 'Speed',
-      pdfLib: 'Could not load the PDF library (internet required) — use the browser print button and choose "Save as PDF"',
-      pdfMaking: 'Creating the PDF… (may take a moment for long content)',
-      pdfDone: 'PDF downloaded ({n} pages)',
-      pdfFail: 'Could not create PDF: ',
       reading: 'Reading: ',
       resume: 'Resume',
       topicN: 'Topic ',
@@ -507,6 +513,19 @@
       exCount: 'Exam countdown',
       exSet: 'Set exam dates',
       exn_neti1: 'Thai Bar, term 1',
+      exf_neti1: 'Thai Bar, term 1',
+      exf_neti2: 'Thai Bar, term 2',
+      exf_judge: 'Assistant judge (Judicial Commission)',
+      exf_prosecutor: 'Assistant prosecutor (Public Prosecutor Commission)',
+      exf_lawyer: 'Lawyer licence (Lawyers Council)',
+      pxExamCard: 'Exam admission card',
+      pxIdCard: 'National ID card',
+      pxPen: 'Pens or pencils allowed by the rules',
+      pxQual: 'Proof of qualifications listed in the announcement',
+      pxTrain: 'Training application or internship evidence for your route (cohort/annual licence)',
+      pxBooks: 'Any law books or legal documents',
+      pxPhone: 'Phones, communication devices and smartwatches',
+      pxCalc: 'Calculators (unless the paper allows them)',
       exn_neti2: 'Thai Bar, term 2',
       exn_judge: 'Assistant judge',
       exn_prosecutor: 'Assistant prosecutor',
@@ -931,6 +950,15 @@
     return '<p class="mini" role="status">' + esc(T(key)) + '</p>' +
       (st === 'error' ? '<button type="button" class="btn sm" data-lcretry>' + esc(T('lcRetry')) + '</button>' : '');
   }
+  // หน้าแรก: ลองโหลดใหม่ทีละวิชา หรือทุกวิชาที่ล้ม ('' )
+  function retryHome(sid) {
+    COURSE_SUBJECTS.forEach(function (s) {
+      if (courseState[s.id] !== 'error' || (sid && s.id !== sid)) return;
+      delete courseState[s.id];
+      ensureCourse(s);
+    });
+    renderHome();
+  }
   function retryCourse(e) {
     if (!e.target.closest || !e.target.closest('[data-lcretry]') || !currentSubjectFilter) return;
     delete courseState[currentSubjectFilter.id];
@@ -1009,62 +1037,11 @@
     renderTtsBar();
   }
 
-  /* ── Export PDF ต่อวิชา — ใช้ html2canvas + jsPDF ตัวเดียวกับที่ word.html/excel.html ใช้อยู่แล้ว
-     (โหลดผ่าน CDN ใน classroom-law.html) เพราะ jsPDF เองไม่รองรับฟอนต์ไทยในตัว การ capture DOM
-     จริงเป็นภาพ (ที่ใช้ฟอนต์ Prompt ซึ่งโหลดในหน้าอยู่แล้ว) แม่นยำกว่าและไม่ต้องฝังฟอนต์เอง —
-     สร้างเป็นภาพต่อเนื่องแล้วตัดแบ่งหน้า A4 เอง (ต่างจาก word.js ที่คุมขนาดกระดาษได้หลายแบบ
-     เพราะที่นี่เป็นแค่เอกสารไหลต่อเนื่องหน้าเดียว ไม่ใช่ตัวแก้ไขเอกสารแบบแบ่งหน้าคงที่) */
-  async function exportSubjectPdf(subject) {
-    var status = $('clExportPdfStatus');
-    var jsPDFctor = window.jspdf && window.jspdf.jsPDF;
-    if (!jsPDFctor || !window.html2canvas) {
-      liveStatus(status, function () { return T('pdfLib'); });
-      window.print();
-      return;
-    }
-    var entry = LESSON_CONTENT[subject.id];
-    if (!entry || !entry.parts || !entry.parts.length) return;
-    liveStatus(status, function () { return T('pdfMaking'); });
-    var wrap = document.createElement('div');
-    wrap.setAttribute('data-i18n-skip', ''); // กล่องซ่อนสำหรับสร้างไฟล์ส่งออก (ไฟล์ส่งออกเป็นไทยเสมอ)
-    wrap.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#fff;color:#1F2430;' +
-      'padding:36px;font-family:Prompt,sans-serif;box-sizing:border-box';
-    var html = '<h1 style="font-size:22px;margin:0 0 4px">' + esc(subject.label) + '</h1>' +
-      '<p style="font-size:12.5px;color:#727C93;margin:0 0 22px">' + esc(subject.full ? subject.full + ' — ' : '') +
-      'สรุปเนื้อหาบทเรียน (ส่งออกจาก Tanot เพื่อพิมพ์อ่าน/ขีดเขียนบนกระดาษ ไม่ใช่ตัวบทกฎหมายทางการ)</p>';
-    entry.parts.forEach(function (p) {
-      html += '<h2 style="font-size:16px;margin:22px 0 8px;border-bottom:2px solid #12A594;padding-bottom:4px;color:#0B7F72">' +
-        esc(p.title) + '</h2><div class="lesson" style="font-size:12.5px;line-height:1.75">' + mdToHtml(partMd(subject.id, p, readFixes())) + '</div>';
-    });
-    wrap.innerHTML = html;
-    document.body.appendChild(wrap);
-    try {
-      await new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
-      var canvas = await window.html2canvas(wrap, { scale: 2, backgroundColor: '#ffffff', useCORS: true,
-        windowWidth: wrap.scrollWidth, windowHeight: wrap.scrollHeight });
-      var pdf = new jsPDFctor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      var pageWmm = 210, pageHmm = 297;
-      var pxPerMm = canvas.width / pageWmm;
-      var pageHpx = Math.floor(pageHmm * pxPerMm);
-      var totalPages = Math.max(1, Math.ceil(canvas.height / pageHpx));
-      for (var i = 0; i < totalPages; i++) {
-        var sy = i * pageHpx;
-        var sh = Math.min(pageHpx, canvas.height - sy);
-        var c2 = document.createElement('canvas');
-        c2.width = canvas.width; c2.height = sh;
-        var ctx = c2.getContext('2d');
-        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c2.width, c2.height);
-        ctx.drawImage(canvas, 0, sy, canvas.width, sh, 0, 0, canvas.width, sh);
-        if (i > 0) pdf.addPage();
-        pdf.addImage(c2.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, pageWmm, sh / pxPerMm);
-      }
-      pdf.save(subject.label.replace(/[^\wก-๙\-]+/g, '_') + '-สรุปเนื้อหา.pdf');
-      liveStatus(status, function () { return T('pdfDone', { n: totalPages }); });
-    } catch (e) {
-      liveStatus(status, function () { return T('pdfFail') + e.message; });
-    } finally {
-      document.body.removeChild(wrap);
-    }
+  // PDF ทั้งวิชา = เส้นทางพิมพ์เดียวกับหน้าอ่าน (lrPrintSecs) · เนื้อหายังไม่พร้อม = บอกสถานะ
+  function exportSubjectPdf(subject) {
+    var e = LESSON_CONTENT[subject.id], st = courseState[subject.id];
+    if (e && e.parts && e.parts.length) { liveStatus($('clExportPdfStatus'), null, ''); lrPrintSecs(crsPdfSections(subject, e, -1), 'course', subject.id, subject.label); return; }
+    liveStatus($('clExportPdfStatus'), function () { return T({ off: 'lcOff', none: 'lcNone', error: 'lcError' }[st] || 'lcLoading'); });
   }
 
   /* ══════════════════ 🔊 เสียงอ่าน (Text-to-Speech) — ฟังเนื้อหาบทเรียนได้ เหมาะเปิดฟังตอนออกกำลัง/เดินทาง
@@ -1924,9 +1901,11 @@
      ansMode ใน tanot:law:ui (ต่อเครื่อง) = 'ink'|'type' — ยังไม่เลือก: จอสัมผัสกว้างตั้งแต่ 700px = เขียน */
   var INK_DB = 'tanot-law-ink';
   var pen = { keys: {}, ready: false, tool: 'pen', st: null, q: {}, timer: null, undo: [], pages: {}, seq: 0, db: null, saves: 0, late: false, redraw: null };
+  // มือถือ = จอสัมผัสที่ด้านสั้นของเครื่อง < 600px (iPhone ทุกรุ่น ทุกแนว · iPad mini = 744) — ไม่ขึ้นกับความกว้างหน้าต่าง
+  function isPhone() { return Math.min(screen.width, screen.height) < 600 && window.matchMedia('(any-pointer: coarse)').matches; }
   function ansMode() {
     var m = lawUi().ansMode;
-    return m === 'ink' || m === 'type' ? m : window.matchMedia('(any-pointer: coarse) and (min-width: 700px)').matches ? 'ink' : 'type';
+    return m === 'ink' || m === 'type' ? m : !isPhone() && window.matchMedia('(any-pointer: coarse) and (min-width: 700px)').matches ? 'ink' : 'type';
   }
   function penDb() {
     return pen.db || (pen.db = new Promise(function (resolve, reject) {
@@ -2356,22 +2335,13 @@
   }
 
   /* ══════════════════ สนามสอบ & นับถอยหลัง ══════════════════ */
+  // ชื่อ = exf_<key> · prep/banned = คีย์ i18n
   var EXAM_TYPES = [
-    { key: 'neti1', name: 'เนติบัณฑิต ภาค 1', icon: '', url: 'https://www.thethaibar.or.th/thaibarweb/',
-      prep: ['บัตรประจำตัวสอบ', 'บัตรประชาชน', 'ปากกา/ดินสอตามที่ระเบียบกำหนด'],
-      banned: ['ตำรา/เอกสารกฎหมายทุกชนิด', 'อุปกรณ์สื่อสาร/นาฬิกาอัจฉริยะ', 'เครื่องคำนวณ (เว้นข้อสอบระบุอนุญาต)'] },
-    { key: 'neti2', name: 'เนติบัณฑิต ภาค 2', icon: '', url: 'https://www.thethaibar.or.th/thaibarweb/',
-      prep: ['บัตรประจำตัวสอบ', 'บัตรประชาชน', 'ปากกา/ดินสอตามที่ระเบียบกำหนด'],
-      banned: ['ตำรา/เอกสารกฎหมายทุกชนิด', 'อุปกรณ์สื่อสาร/นาฬิกาอัจฉริยะ', 'เครื่องคำนวณ (เว้นข้อสอบระบุอนุญาต)'] },
-    { key: 'judge', name: 'ผู้ช่วยผู้พิพากษา (ก.ต.)', icon: '', url: 'https://ojc.coj.go.th/',
-      prep: ['บัตรประจำตัวสอบ', 'บัตรประชาชน', 'เอกสารรับรองคุณสมบัติตามประกาศรับสมัคร'],
-      banned: ['ตำรา/เอกสารกฎหมายทุกชนิด', 'อุปกรณ์สื่อสาร/นาฬิกาอัจฉริยะ'] },
-    { key: 'prosecutor', name: 'อัยการผู้ช่วย (ก.อ.)', icon: '', url: 'https://www3.ago.go.th/',
-      prep: ['บัตรประจำตัวสอบ', 'บัตรประชาชน', 'เอกสารรับรองคุณสมบัติตามประกาศรับสมัคร'],
-      banned: ['ตำรา/เอกสารกฎหมายทุกชนิด', 'อุปกรณ์สื่อสาร/นาฬิกาอัจฉริยะ'] },
-    { key: 'lawyer', name: 'ตั๋วทนายความ (สภาทนายความ)', icon: '', url: 'https://lawyerscouncil.or.th/',
-      prep: ['บัตรประจำตัวสอบ', 'บัตรประชาชน', 'ใบสมัครอบรม/หลักฐานฝึกงานตามเส้นทางที่เลือก (ตั๋วรุ่น/ตั๋วปี)'],
-      banned: ['ตำรา/เอกสารกฎหมายทุกชนิด', 'อุปกรณ์สื่อสาร/นาฬิกาอัจฉริยะ'] }
+    { key: 'neti1', url: 'https://www.thethaibar.or.th/thaibarweb/', prep: ['pxExamCard', 'pxIdCard', 'pxPen'], banned: ['pxBooks', 'pxPhone', 'pxCalc'] },
+    { key: 'neti2', url: 'https://www.thethaibar.or.th/thaibarweb/', prep: ['pxExamCard', 'pxIdCard', 'pxPen'], banned: ['pxBooks', 'pxPhone', 'pxCalc'] },
+    { key: 'judge', url: 'https://ojc.coj.go.th/', prep: ['pxExamCard', 'pxIdCard', 'pxQual'], banned: ['pxBooks', 'pxPhone'] },
+    { key: 'prosecutor', url: 'https://www3.ago.go.th/', prep: ['pxExamCard', 'pxIdCard', 'pxQual'], banned: ['pxBooks', 'pxPhone'] },
+    { key: 'lawyer', url: 'https://lawyerscouncil.or.th/', prep: ['pxExamCard', 'pxIdCard', 'pxTrain'], banned: ['pxBooks', 'pxPhone'] }
   ];
   var EXAM_KEY = 'tanot:barprep:examdates';
   function loadExamDates() {
@@ -2383,47 +2353,41 @@
     try { localStorage.setItem(EXAM_KEY, JSON.stringify(d)); } catch (e) {}
   }
   function daysUntil(dateStr) { return window.LawExam.daysLeft(dateStr, Date.now()); }
+  function examDay(v) { return v ? dateStr(v + 'T00:00:00') || v : '—'; }
+  // หัวการ์ด (ชื่อ + นับถอยหลัง) และบรรทัดวันที่ — วาดแยกจากช่องกรอก ช่องวันที่จึงไม่หลุดโฟกัสระหว่างพิมพ์
+  function examInfoHtml(key, d) {
+    var days = daysUntil(d.examDate), cdCls = 'exam-cd unset', cdTxt = T('noExamDate');
+    if (days !== null) {
+      if (days > 0) { cdTxt = T(days === 1 ? 'inDay1' : 'inDays', { n: days }); cdCls = 'exam-cd'; }
+      else if (days === 0) { cdTxt = T('today'); cdCls = 'exam-cd'; }
+      else { cdTxt = T('daysAgo', { n: -days }); cdCls = 'exam-cd past'; }
+    }
+    return '<div class="exam-hd"><span class="name">' + esc(T('exf_' + key)) + '</span><span class="' + cdCls + '">' + cdTxt + '</span></div>' +
+      '<div class="exam-dates"><span>' + esc(T('applyOpen')) + ' <b>' + esc(examDay(d.applyStart)) + '</b> ' + esc(T('to')) + ' <b>' + esc(examDay(d.applyEnd)) + '</b></span>' +
+      '<span>' + esc(T('examDay')) + ' <b>' + esc(examDay(d.examDate)) + '</b></span></div>';
+  }
   function renderExams() {
-    var dates = loadExamDates();
-    var wrap = $('bpExamList');
+    var dates = loadExamDates(), wrap = $('bpExamList');
+    var li = function (cls) { return function (k) { return '<li' + cls + '>' + esc(T(k)) + '</li>'; }; };
     wrap.innerHTML = EXAM_TYPES.map(function (ex) {
       var d = dates[ex.key] || {};
-      var days = daysUntil(d.examDate);
-      var cdCls = 'exam-cd unset', cdTxt = T('noExamDate');
-      if (days !== null) {
-        if (days > 0) { cdTxt = T(days === 1 ? 'inDay1' : 'inDays', { n: days }); cdCls = 'exam-cd'; }
-        else if (days === 0) { cdTxt = T('today'); cdCls = 'exam-cd'; }
-        else { cdTxt = T('daysAgo', { n: -days }); cdCls = 'exam-cd past'; }
-      }
-      var prepLi = ex.prep.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('');
-      var banLi = ex.banned.map(function (p) { return '<li class="ban">' + esc(p) + '</li>'; }).join('');
-      return '<div class="exam-card" data-key="' + ex.key + '">' +
-        '<div class="exam-hd"><span class="name" data-i18n-skip>' + ex.icon + ' ' + esc(ex.name) + '</span>' +
-        '<span class="' + cdCls + '">' + cdTxt + '</span></div>' +
-        '<div class="exam-dates">' +
-          '<span>' + esc(T('applyOpen')) + ' <b>' + (d.applyStart ? esc(d.applyStart) : '—') + '</b> ' + esc(T('to')) + ' <b>' + (d.applyEnd ? esc(d.applyEnd) : '—') + '</b></span>' +
-          '<span>' + esc(T('examDay')) + ' <b>' + (d.examDate ? esc(d.examDate) : '—') + '</b></span>' +
-        '</div>' +
-        '<div class="exam-edit">' +
-          '<div class="field"><label>' + esc(T('applyStart')) + '</label><input type="date" aria-label="' + esc(T('applyStart')) + '" data-f="applyStart" value="' + (d.applyStart || '') + '"></div>' +
-          '<div class="field"><label>' + esc(T('applyEnd')) + '</label><input type="date" aria-label="' + esc(T('applyEnd')) + '" data-f="applyEnd" value="' + (d.applyEnd || '') + '"></div>' +
-          '<div class="field"><label>' + esc(T('examDate')) + '</label><input type="date" aria-label="' + esc(T('examDate')) + '" data-f="examDate" value="' + (d.examDate || '') + '"></div>' +
-        '</div>' +
+      var inp = function (f) { return '<div class="field"><label for="ex-' + ex.key + '-' + f + '">' + esc(T(f)) + '</label><input type="date" id="ex-' + ex.key + '-' + f + '" data-f="' + f + '" value="' + esc(d[f] || '') + '"></div>'; };
+      return '<div class="exam-card" data-key="' + ex.key + '"><div data-exinfo>' + examInfoHtml(ex.key, d) + '</div>' +
+        '<div class="exam-edit">' + inp('applyStart') + inp('applyEnd') + inp('examDate') + '</div>' +
         '<details class="exam-prep disclosure"><summary>' + esc(T('prepSum')) + '</summary>' +
-          '<ul data-i18n-skip>' + prepLi + banLi + '</ul></details>' +
-        '<div style="margin-top:8px"><a class="exam-link" href="' + ex.url + '" target="_blank" rel="noopener">↗ ' + esc(T('officialLink')) + '</a></div>' +
+          '<ul>' + ex.prep.map(li('')).join('') + ex.banned.map(li(' class="ban"')).join('') + '</ul></details>' +
+        '<div style="margin-top:8px"><a class="exam-link" href="' + ex.url + '" target="_blank" rel="noopener">' + esc(T('officialLink')) + '</a></div>' +
       '</div>';
     }).join('');
     Array.prototype.forEach.call(wrap.querySelectorAll('.exam-card'), function (card) {
-      var key = card.dataset.key;
-      Array.prototype.forEach.call(card.querySelectorAll('input[data-f]'), function (inp) {
-        inp.addEventListener('change', function () {
-          var dates = loadExamDates();
-          dates[key] = dates[key] || {};
-          dates[key][inp.dataset.f] = inp.value;
-          saveExamDates(dates);
-          renderExams();
-        });
+      card.addEventListener('change', function (e) {
+        var f = e.target.getAttribute('data-f'), key = card.dataset.key;
+        if (!f) return;
+        var dates = loadExamDates();
+        dates[key] = dates[key] || {};
+        dates[key][f] = e.target.value;
+        saveExamDates(dates);
+        card.querySelector('[data-exinfo]').innerHTML = examInfoHtml(key, dates[key]);
       });
     });
   }
@@ -3386,6 +3350,7 @@
     return name + ' · ' + T('ldPages', { n: f.pages });
   }
   function ldStatus(key) {
+    $('ldRetry').hidden = key !== 'lcError' && key !== 'ldFileError';
     liveStatus($('ldStatus'), key ? function () { return T(key); } : function () { return ''; });
   }
   // จำตำแหน่งที่อ่านค้างในเครื่องนี้ (tanot:law:ui — local): วิชา (ชื่อ) · ไฟล์ · หน้า · ขนาดตัวอักษร
@@ -3539,6 +3504,7 @@
     });
   }
   function bindDocs() {
+    $('ldRetry').addEventListener('click', function () { if (ld.state === 'ok') ldOpenFile(ld.fileId, +ldUi().page || 1); else ldStart(); });
     $('ldSubj').addEventListener('change', function () { ld.subj = +this.value; ldOpenFile(''); ldRenderPicks(); });
     $('ldFile').addEventListener('change', function () { ldOpenFile(this.value); });
     $('ldMore').addEventListener('click', function () { ldRenderText(true); });
@@ -3635,7 +3601,7 @@
   function lrHide() {
     if (lr.posTimer) lrSavePos();
     lrStopOwnTts();
-    ['lrTocDlg', 'lrAaDlg', 'lrMkDlg'].forEach(function (id) { if ($(id).open) $(id).close(); });
+    ['lrTocDlg', 'lrAaDlg', 'lrMkDlg', 'lrFixDlg'].forEach(function (id) { if ($(id).open) $(id).close(); });
     lrSelHide(); lrHideRet(); lr.ret = null;
     lrInkSet(false);
     document.documentElement.classList.remove('lr-on');
@@ -4626,16 +4592,20 @@
     $('lrPdfTopic').disabled = off;
     $('lrPdfAll').disabled = off || (lr.mode === 'lessons' && !ls.lesson);
   }
+  // หัวข้อของบทสรุปวิชา: idx < 0 = ทุกหัวข้อ
+  function crsPdfSections(subject, entry, idx) {
+    var out = [], fixes = readFixes();
+    entry.parts.forEach(function (p, i) {
+      if (idx >= 0 && i !== idx) return;
+      var g = crsGroupOf(entry, i);
+      out.push({ part: p.title, crumb: subject.label + (g ? ' · ' + g : ''), title: p.title, html: '<div class="prose">' + figuresHtml(subject.id, p.md, LCALC.fixesFor(fixes, subject.id, p.title)) + '</div>' });
+    });
+    return out;
+  }
   function lrPdfSections(all) {
     var out = [];
-    if (lr.mode === 'course') {
-      var c = lr.course, sid = c.subject.id;
-      c.entry.parts.forEach(function (p, i) {
-        if (!all && i !== c.idx) return;
-        var g = crsGroupOf(c.entry, i);
-        out.push({ part: p.title, crumb: c.subject.label + (g ? ' · ' + g : ''), title: p.title, html: '<div class="prose">' + figuresHtml(sid, p.md, LCALC.fixesFor(readFixes(), sid, p.title)) + '</div>' });
-      });
-    } else if (lr.mode === 'lessons' && ls.file && ls.lesson) {
+    if (lr.mode === 'course') return crsPdfSections(lr.course.subject, lr.course.entry, all ? -1 : lr.course.idx);
+    if (lr.mode === 'lessons' && ls.file && ls.lesson) {
       var labs = lsTopicLabels(ls.file), fk = ls.file.k || ls.file.id;
       ls.lesson.chapters.forEach(function (ch) {
         ch.topics.forEach(function (t) {
@@ -4652,6 +4622,9 @@
     var secs = lrPdfSections(all);
     if (!secs.length) return;
     if ($('lrAaDlg').open) $('lrAaDlg').close();
+    lrPrintSecs(secs, lr.mode, lrReadKey(), all ? lrSubjLabel() + (lr.mode === 'lessons' ? ' - ' + lsFileLabel(ls.file).replace(/\.pdf$/i, '') : '') : lrSubjLabel() + ' - ' + secs[0].title);
+  }
+  function lrPrintSecs(secs, mode, sid, name) {
     var old = $('lrPrint');
     if (old) old.parentNode.removeChild(old);
     var html = document.documentElement, dark = html.getAttribute('data-theme') === 'dark', t0 = document.title;
@@ -4661,7 +4634,7 @@
       return '<section class="lp-sec"><p class="lp-crumb">' + esc(x.crumb) + '</p><h1 class="ls-title">' + esc(x.title) + '</h1>' + (x.fig || '') + '<div class="ld-reader lp-text">' + x.html + '</div></section>';
     }).join('');
     document.body.appendChild(box);
-    var mode = lr.mode, sid = lrReadKey(), marks = readMarks(), inks = readInks();
+    var marks = readMarks(), inks = readInks();
     Array.prototype.forEach.call(box.querySelectorAll('.lp-sec'), function (sec, i) {
       var part = secs[i].part, root = sec.querySelector('.lp-text');
       lrPaintIn(root, marks.filter(function (m) { return m.mode === mode && m.sid === sid && m.part === part; }), function () {});
@@ -4678,7 +4651,6 @@
         lrInkPath(svg, g.pts, g.w, k.c, '', '');
       });
     });
-    var name = all ? lrSubjLabel() + (mode === 'lessons' ? ' - ' + lsFileLabel(ls.file).replace(/\.pdf$/i, '') : '') : lrSubjLabel() + ' - ' + secs[0].title;
     document.title = name.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
     if (dark) html.setAttribute('data-theme', 'light');
     html.classList.add('lr-printing');
@@ -4804,7 +4776,7 @@
   var ls = { idx: null, state: '', subj: '', outline: null, oseq: 0, seq: 0, file: null, lesson: null, topicId: '', open: {} };
   function lsUi() { var u = lawUi().lessons; return isPlainObj(u) ? u : {}; }
   function lsSave(patch) { saveLawUi({ lessons: Object.assign(lsUi(), patch) }); }
-  function lsStatus(key) { liveStatus($('lsStatus'), key ? function () { return T(key); } : function () { return ''; }); }
+  function lsStatus(key) { $('lsRetry').hidden = key !== 'lcError' && key !== 'lsError'; liveStatus($('lsStatus'), key ? function () { return T(key); } : function () { return ''; }); }
   function lsSubjects() { return ls.idx ? ls.idx.subjects.filter(function (s) { return s.outline; }) : []; }
   function lsFileLabel(f) { return ls.subj && f.src.indexOf(ls.subj + '/') === 0 ? f.src.slice(ls.subj.length + 1) : f.src; }
   // ชื่อหัวข้อที่แสดง: ชื่อจริง · หัวข้อต่อ = ชื่อหัวข้อก่อนหน้า (ต่อ) · ไม่มีชื่อ = หน้าเริ่ม
@@ -4954,6 +4926,7 @@
     $('lsBody').hidden = true;
     $('lsCrumb').textContent = name; $('lrName').textContent = '';
     lsRenderTree();
+    ls.resume = resume; // ใช้ตอนกดลองใหม่
     var seq = ++ls.oseq;
     lsStatus('lcLoading');
     TanotLawContent.outline(name).then(function (o) {
@@ -5019,7 +4992,13 @@
     }
     if (lr.mode === 'course') crsGo(lr.course.idx + d); else lsStep(d);
   }
+  function lsRetry() {
+    if (ls.state !== 'ok') lsStart();
+    else if (!ls.outline) lsSelectSubject(ls.subj, ls.resume);
+    else if (ls.file) lsOpen(ls.file.id, ls.topicId);
+  }
   function bindLessons() {
+    $('lsRetry').addEventListener('click', lsRetry);
     $('lrBack').addEventListener('click', function () {
       if (lr.mode === 'course') crsClose(true); else location.hash = '#' + (lr.backHash || 'home');
     });
@@ -5534,7 +5513,8 @@
     var stOf = function (s) { return courseState[s.id] || 'loading'; }, st0 = stOf(COURSE_SUBJECTS[0]);
     var same = st0 !== 'ok' && COURSE_SUBJECTS.every(function (s) { return stOf(s) === st0 && !LESSON_CONTENT[s.id]; });
     var stTxt = function (v) { return '<p class="meta" role="status">' + esc(T({ off: 'lcOff', none: 'lcNone', error: 'lcError' }[v] || 'lcLoading')) + '</p>'; };
-    $('clSubjGrid').innerHTML = (same ? stTxt(st0) : '') + groups.filter(function (g) { return g.s.length; }).map(function (g) {
+    var retryBtn = function (sid, label) { return '<button type="button" class="btn sm" data-homeretry="' + esc(sid) + '"' + (label ? ' aria-label="' + esc(T('lcRetry') + ' ' + label) + '"' : '') + '>' + esc(T('lcRetry')) + '</button>'; };
+    $('clSubjGrid').innerHTML = (same ? stTxt(st0) + (st0 === 'error' ? retryBtn('') : '') : '') + groups.filter(function (g) { return g.s.length; }).map(function (g) {
       return '<section class="cl-grp"><h2>' + esc(g.t) + '</h2><div class="list plain">' + g.s.map(subjRow).join('') + '</div></section>';
     }).join('');
     // ทั้งแถว = ลิงก์เข้าวิชา (a::after คลุมแถว) · ปุ่มอ่านต่อลอยเหนือลิงก์
@@ -5556,9 +5536,10 @@
       if (lt && !hasParts) body += '<div class="meter-row">' + lt + '</div>';
       var go = T(started ? 'readCont' : 'readStart');
       return '<div class="list-row cl-subj" data-sid="' + esc(s.id) + '"><div class="grow"><h3 class="title"><a href="#' + subjBase(s) + '" data-i18n-skip>' + esc(s.label) + '</a></h3>' + body + '</div>' +
-        '<div class="end">' + (hasParts || pl ? '<button type="button" class="btn' + (newest === s.id ? ' primary' : '') + '" data-cont="' + esc(s.id) + '" aria-label="' + esc(go + ' ' + s.label) + '">' + esc(go) + '</button>' : '') + icon('chevron-right') + '</div></div>';
+        '<div class="end">' + (hasParts || pl ? '<button type="button" class="btn' + (newest === s.id ? ' primary' : '') + '" data-cont="' + esc(s.id) + '" aria-label="' + esc(go + ' ' + s.label) + '">' + esc(go) + '</button>' : stt === 'error' && !same ? retryBtn(s.id, s.label) : '') + icon('chevron-right') + '</div></div>';
     }
   }
+  var notesFor = null; // วิชาที่หน้าโน้ตแสดงอยู่ ('' = โน้ตทั้งหมด)
   function navigate(hash) {
     hash = String(hash || '').replace(/^#/, '') || 'home';
     // ตัวบทเดิม (#statutes) = แท็บตัวบทของวิชาที่ใช้ชุดล่าสุด
@@ -5598,8 +5579,15 @@
     if (viewName === 'notes') {
       $('viewNotes').setAttribute('data-tab', 'notes');
       $('clAllNotes').hidden = !subject;
+      if (notesFor !== (subject ? subject.id : '')) { // เปลี่ยนวิชา = การ์ดทบทวน/สถานะสร้างการ์ดของวิชาเดิมไม่ค้าง
+        notesFor = subject ? subject.id : '';
+        reviewQueue = []; reviewIdx = 0; $('bpReviewArea').innerHTML = '';
+        liveStatus($('bpAutoFlashStatus'), null, '');
+      }
+      $('bpAutoFlashWrap').hidden = !subject;
       ['bpNoteSubj', 'bpWrSubj', 'bpOcrSubj'].forEach(function (id) {
         if (subject) $(id).value = subject.label;
+        else if ($(id).readOnly) $(id).value = ''; // ชื่อที่ใส่ให้จากวิชาก่อนหน้า
         $(id).readOnly = !!subject;
       });
       ensureCourse(subject);
@@ -5631,6 +5619,7 @@
 
   /* ══════════════════ init ══════════════════ */
   function init() {
+    $('lrPen').classList.toggle('no-phone', isPhone());
     renderExams();
     loadCareerIntoForm();
     $('bpCareerBtn').addEventListener('click', doCareerEval);
@@ -5668,8 +5657,10 @@
       setTimeout(function () { $('bpExamList').closest('.card').scrollIntoView(); }, 0); // หลัง hashchange วาดหน้าตั้งค่า
     });
     $('clSubjGrid').addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('[data-cont]');
-      if (b) contRead(courseSubjectById(b.getAttribute('data-cont')));
+      var b = e.target.closest && e.target.closest('[data-cont],[data-homeretry]');
+      if (!b) return;
+      if (b.hasAttribute('data-homeretry')) retryHome(b.getAttribute('data-homeretry'));
+      else contRead(courseSubjectById(b.getAttribute('data-cont')));
     });
     $('clLsFull').addEventListener('click', function () { if (currentSubjectFilter) openLessonsFor(subjLsName(currentSubjectFilter)); });
     // ตำแหน่งอ่านค้าง/อ่านแล้ว/การ์ดจากเครื่องอื่น → วาดหน้าวิชาของฉันใหม่

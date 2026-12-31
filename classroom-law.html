@@ -32,6 +32,7 @@
 .cl-page button{height:auto;min-height:38px;padding-top:6px;padding-bottom:6px;white-space:normal;text-align:center}
 .cl-page button.sm{min-height:30px}
 @media (max-width:700px){.cl-page button,.cl-page button.sm{min-height:40px}}
+@media (pointer:coarse){.cl-page :is(button,.btn).sm{min-height:40px;min-width:40px}}
 .cl-page .exsearch select{min-width:0}
 .cl-page :is(.status,.mini):empty{display:none}
 .cl-page .status{margin-top:0}
@@ -357,6 +358,7 @@ html[data-theme="light"] .cl-page .view.lr:not([data-paper]){--lr-bg:var(--ome-s
 .lr-sw.pen[data-c="1"]{background:var(--ome-err-ink)}
 .lr-sw.pen[data-c="2"]{background:var(--ome-info-ink)}
 .lr-pdf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--ome-sp-2)}
+#lrPen.no-phone{display:none}
 @media (max-width:420px){#lrPen{display:none}} /* มือถือ: นิ้วไม่เขียน — ปากกาใช้บนแท็บเล็ต/คอม */
 /* พิมพ์ PDF: ประกอบเนื้อหาไว้นอกจอ (กว้างเท่าหน้า A4 หักขอบ → ลายมือวาดตรงตำแหน่ง) แล้วพิมพ์เฉพาะส่วนนี้ */
 .lr-print{position:absolute;left:-10000px;top:0;width:170mm;--ld-fs:16px;--lr-lh:1.75;font-size:16px;color:var(--ome-text-1);background:var(--ome-surface-1)}
@@ -783,7 +785,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
   <div class="card" id="clImportCard" data-tab="notes">
     <h2 data-i18n="cl.importTitle">นำเข้าข้อความ → ตรวจทาน → บันทึกโน้ต</h2>
     <label class="ocr-drop" for="bpOcrFile" id="bpOcrDrop" data-i18n="cl.ocrDrop">แตะเพื่อถ่ายรูป/เลือกรูปหน้าเอกสาร</label>
-    <input type="file" id="bpOcrFile" accept="image/*" capture="environment" style="display:none">
+    <input type="file" id="bpOcrFile" accept="image/*" style="display:none">
     <img id="bpOcrPreview" class="ocr-preview" alt="ตัวอย่างรูปที่เลือก" data-i18n-attr="alt:cl.ocrPreview">
     <div class="status" id="bpOcrStatus"></div>
     <div class="frow" id="bpOcrEditWrap" style="display:none">
@@ -855,6 +857,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
   </header>
   <div class="lr-scroll" id="lrScroll">
     <div class="status" id="lsStatus" role="status"></div>
+    <button type="button" class="btn sm" id="lsRetry" data-i18n="cl.lcRetry" hidden>ลองใหม่</button>
     <article class="lr-page" id="lsBody" hidden>
       <svg class="lr-ink" id="lrInk" aria-hidden="true"></svg>
       <h2 class="ls-title" id="lsTitle" data-i18n-skip></h2>
@@ -999,6 +1002,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
       <button class="btn primary sm" id="ldPlay" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-headphones"/></svg> <span data-i18n="cl.ldListen">ฟัง</span></button>
     </div>
     <div class="status" id="ldStatus" role="status"></div>
+    <button type="button" class="btn sm" id="ldRetry" data-i18n="cl.lcRetry" hidden>ลองใหม่</button>
     <div id="ldText" class="ld-reader" data-i18n-skip></div>
     <button class="btn ld-more" id="ldMore" type="button" hidden></button>
     <div class="ttsbar-controls ld-player" id="ldTtsControls" style="display:none">
@@ -1026,9 +1030,6 @@ import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/
 window.pdfjsLib = pdfjsLib;
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs';
 </script>
-<!-- ใช้สร้างไฟล์ Export PDF ต่อวิชา (ตัวเดียวกับที่ word.html/excel.html ใช้อยู่แล้ว) -->
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script src="fsrs.js" defer></script>
 <script src="learn-core.js" defer></script>
 <script src="law-figure-calc.js"></script>

@@ -8,6 +8,7 @@ const L = require(path.join(__dirname, '..', 'law-calc.js'));
 const LONG = Array.from({ length: 90 }, (_, i) => 'ย่อหน้าที่ ' + (i + 1) + ' ข้อความทดสอบยาวพอให้เต็มบรรทัดของหน้าอ่านบนจอมือถือและจอกว้าง').join('\n\n');
 const FIGS = { t1: { w: 400, h: 200, p: [['M2 2L398 2L398 198L2 198Z', 's', 'k', 6], ['M2 100L398 100', '', 'l', 0.75]], r: [[10, 50, 16, 0, 60, 'ช่อง']] } };
 const COURSE = { v: 1, subject: 'nitikam', kind: 'summary', topics: {}, drill: [], figs: { 'tb-1': FIGS.t1 },
+  write: [{ id: 'w1', group: 'ข้อสอบ', title: 'โจทย์เขียน 1', facts: 'ข้อเท็จจริงของโจทย์', tasks: [{ title: 'ตัวอย่างคำตอบ', answer: 'ธงคำตอบหนึ่ง' }, { title: 'ร่างคำฟ้อง', answer: 'ธงคำตอบสอง' }] }],
   exam: Array.from({ length: 12 }, (_, i) => ({ q: 'โจทย์ข้อ ' + (i + 1) + (i === 9 ? ' นายดำทำนิติกรรมต้องห้าม มาตรา ๑๕๐ คำเฉพาะโจทย์สิบ' : ' นายแดงขายที่ดินให้นายขาวโดยไม่ได้จดทะเบียนต่อพนักงานเจ้าหน้าที่ตามที่กฎหมายกำหนดไว้'), a: 'ธงคำตอบ' })),
   lesson: { groups: [], parts: [
     { title: 'บทที่ 1', md: 'ผู้มีสทิธิ ตาม ม.150\n@image tb-1 | ผัง\n@endimage\n\n' + LONG },
@@ -273,5 +274,118 @@ test('แผนภูมิ: เส้นไม่หนาเกิน 1.5px �
     }));
     expect(px).toHaveLength(2);
     expect(Math.max(...px), 'กว้าง ' + w).toBeLessThanOrEqual(1.5);
+  }
+});
+
+/* ── ชุด B ── */
+test('ย้อนกลับขณะเปิดกล่องแก้คำ: กล่องปิดไปกับหน้าอ่าน', async ({ page }) => {
+  await open(page, '#course-nitikam');
+  await ready(page);
+  await openPart(page, 1);
+  await page.evaluate(() => document.getElementById('lrFixDlg').showModal());
+  await page.goBack();
+  await expect(page.locator('#lrScroll')).toBeHidden();
+  await expect(page.locator('#lrFixDlg')).toBeHidden();
+  expect(await page.evaluate(() => document.getElementById('lrFixDlg').open)).toBe(false);
+});
+
+test('เปลี่ยนวิชา: การ์ดทบทวนและสถานะสร้างการ์ดของวิชาเดิมไม่ค้าง · โน้ตทั้งหมดไม่มีปุ่มสร้างการ์ดและไม่ค้างชื่อวิชา', async ({ page }) => {
+  await open(page, '#course-nitikam/notes');
+  await ready(page);
+  await page.click('#bpAutoFlash');
+  await expect(page.locator('#bpAutoFlashStatus')).not.toBeEmpty();
+  await page.click('#bpReviewBtn');
+  await expect(page.locator('#bpFlashCard')).toBeVisible();
+  await page.evaluate(() => { location.hash = '#course-vipaeng/notes'; });
+  await expect(page.locator('#bpNoteSubj')).not.toHaveValue(/นิติกรรม/);
+  await expect(page.locator('#bpFlashCard')).toHaveCount(0);
+  await expect(page.locator('#bpAutoFlashStatus')).toBeEmpty();
+  await expect(page.locator('#bpAutoFlashWrap')).toBeVisible();
+  await page.evaluate(() => { location.hash = '#allnotes'; });
+  await expect(page.locator('#bpAutoFlashWrap')).toBeHidden();
+  for (const id of ['bpNoteSubj', 'bpWrSubj', 'bpOcrSubj']) await expect(page.locator('#' + id)).toHaveValue('');
+});
+
+test('PDF ทั้งวิชา: ใช้หน้าพิมพ์ของหน้าอ่าน (ข้อความจริง คำที่แก้ไว้ แผนภูมิ) · เนื้อหาไม่พร้อม = บอก ไม่พิมพ์', async ({ page }) => {
+  const errors = await open(page, '#course-nitikam', FIX);
+  await ready(page);
+  await page.evaluate(() => { window.print = () => { const b = document.getElementById('lrPrint'); window.__p = { t: b.textContent, n: b.querySelectorAll('.lp-sec').length, svg: b.querySelectorAll('.lvec svg').length, title: document.title }; }; });
+  await page.click('#clExportPdf');
+  const p = await page.evaluate(() => window.__p);
+  expect(p.n).toBe(3);
+  expect(p.svg).toBe(1);
+  expect(p.t).toContain('สิทธิพิเศษ');
+  expect(p.t).not.toContain('สทิธิ');
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('#lrPrint')).toHaveCount(0);
+  expect(await page.evaluate(() => typeof window.html2canvas)).toBe('undefined');
+  expect(errors).toEqual([]);
+});
+test('PDF ทั้งวิชา: โหลดเนื้อหาไม่ได้ = แจ้งสถานะ ไม่เปิดหน้าพิมพ์', async ({ page }) => {
+  await open(page, '#course-nitikam', {}, { fail: { on: true } });
+  await expect(page.locator('#clLessonBody [data-lcretry]')).toBeVisible();
+  await page.evaluate(() => { window.__n = 0; window.print = () => { window.__n++; }; });
+  await page.click('#clExportPdf');
+  await expect(page.locator('#clExportPdfStatus')).toHaveText('โหลดเนื้อหาไม่สำเร็จ');
+  expect(await page.evaluate(() => window.__n)).toBe(0);
+});
+
+test('ตั้งค่า: วันที่ตามภาษา · ช่องวันที่ไม่หลุดโฟกัส · ภาษาอังกฤษไม่มีไทยค้าง', async ({ page }) => {
+  await open(page, '#settings', { 'tanot:barprep:examdates': { neti2: { examDate: '2030-04-10' } } });
+  const card = page.locator('.exam-card[data-key="neti2"]');
+  await expect(card.locator('.exam-dates')).toContainText('10 เม.ย. 2573');
+  await card.locator('[data-f="applyStart"]').focus();
+  await card.locator('[data-f="applyStart"]').fill('2030-01-05');
+  await expect(card.locator('.exam-dates')).toContainText('5 ม.ค. 2573');
+  await expect(card.locator('[data-f="applyStart"]')).toBeFocused();
+  expect((await ls(page, 'tanot:barprep:examdates')).neti2).toEqual({ examDate: '2030-04-10', applyStart: '2030-01-05' });
+  await page.evaluate(() => window.OME_LANG.set('en'));
+  await expect(card.locator('.exam-dates')).toContainText('10 Apr 2030');
+  expect(await page.locator('#bpExamList').evaluate((e) => e.textContent)).not.toMatch(/[ก-๙]/);
+});
+
+test('โหลดไม่สำเร็จ: ปุ่มลองใหม่ที่หน้าแรก เอกสารเรียน และหน้าอ่าน', async ({ page }) => {
+  const fail = { on: true };
+  await open(page, '', {}, { fail });
+  const b = page.locator('#clSubjGrid [data-homeretry]');
+  await expect(b).toHaveCount(1);
+  await page.goto('/classroom-law.html#docs');
+  await expect(page.locator('#ldRetry')).toBeVisible();
+  await page.goto('/classroom-law.html#lessons');
+  await expect(page.locator('#lsRetry')).toBeVisible();
+  fail.on = false;
+  await page.click('#lsRetry');
+  await expect(page.locator('#lsRetry')).toBeHidden();
+  await page.goto('/classroom-law.html#docs');
+  await expect(page.locator('#ldRetry')).toBeHidden();
+  fail.on = true;
+  await page.goto('/classroom-law.html');
+  await page.reload();
+  await expect(b).toHaveCount(1);
+  fail.on = false;
+  await b.click();
+  await expect(page.locator('#clSubjGrid [data-sid="nitikam"] [data-cont]')).toBeVisible();
+  await expect(b).toHaveCount(0);
+});
+
+test('นำเข้าจากรูป: เลือกจากคลังรูปได้ (ไม่บังคับกล้อง)', async ({ page }) => {
+  await open(page, '#allnotes');
+  expect(await page.locator('#bpOcrFile').getAttribute('capture')).toBe(null);
+});
+
+test('ปากกาและโหมดเขียนมือ: ไม่ขึ้นบน iPhone ทุกแนว · iPad คงเดิม · ปุ่ม .sm บนจอสัมผัสสูง ≥ 40px', async ({ browser }) => {
+  for (const [w, h, sw, sh, phone] of [[390, 760, 390, 844, true], [440, 860, 440, 956, true], [844, 340, 390, 844, true], [956, 400, 440, 956, true], [744, 1080, 744, 1133, false], [1024, 700, 768, 1024, false]]) {
+    const ctx = await browser.newContext({ baseURL: 'http://localhost:8123', viewport: { width: w, height: h }, screen: { width: sw, height: sh }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+    const page = await ctx.newPage();
+    await open(page, '#course-nitikam/exam');
+    await ready(page);
+    const n = w + 'x' + h;
+    await expect(page.locator(phone ? '[data-ansm="type"]' : '[data-ansm="ink"]').first(), n).toHaveAttribute('aria-pressed', 'true');
+    const small = await page.evaluate(() => [...document.querySelectorAll('.cl-page button.sm, .cl-page .btn.sm')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 39.5).map((b) => b.id || b.className));
+    expect(small, n).toEqual([]);
+    await page.goto('/classroom-law.html#course-nitikam');
+    await openPart(page, 1);
+    if (phone) await expect(page.locator('#lrPen'), n).toBeHidden(); else await expect(page.locator('#lrPen'), n).toBeVisible();
+    await ctx.close();
   }
 });
