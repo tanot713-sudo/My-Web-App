@@ -329,7 +329,7 @@ const PRECACHE = [
   './sport-clips-fight.js',
   './sport-view.js',
   './sport-play.js',
-  './sport-play-rally.js',
+  './sport-play-rally.js', './sport-play-tennis.js',
   './sport-play-fight.js', './sport-play-box.js',
   './sports-log.js',
   './cooking.html',
