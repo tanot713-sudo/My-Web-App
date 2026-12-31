@@ -1,6 +1,7 @@
 // ฝึกสอบเขียน (ห้องเรียนกฎหมาย): LawCalc.cleanCourse รับ write + การ์ดในหน้า + ร่างคำตอบใน tanot:law:writedraft
 // ข้อความทั้งหมดแต่งขึ้นสำหรับเทสต์ (เนื้อหาจริงอยู่ใน R2 เท่านั้น)
 const { test, expect } = require('@playwright/test');
+const { exm } = require('./law-ui.js');
 const L = require('../law-calc.js');
 const F = require('../law-form.js');
 
@@ -46,6 +47,7 @@ test('หน้า: ไม่มี write = ไม่มีการ์ดสอ
 
 test('หน้า: เลือกโจทย์ เขียนร่าง → เก็บใน tanot:law:writedraft, เปิดใหม่ยังอยู่, ลบหมด = ลบคีย์ย่อย', async ({ page }) => {
   await open(page, WRITE);
+  await exm(page, 'write');
   const card = page.locator('#clWriteCard');
   await expect(card).toBeVisible();
   await expect(page.locator('#clWriteSel optgroup')).toHaveCount(2);
@@ -74,8 +76,9 @@ test('หน้า: เลือกโจทย์ เขียนร่าง �
 test('หน้า: ภาษาอังกฤษ — หัวการ์ด/ป้ายเป็นอังกฤษ ข้อความโจทย์คงเดิม', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('ome:lang', 'en'));
   await open(page, WRITE);
+  await exm(page, 'write');
   const card = page.locator('#clWriteCard');
-  await expect(card.locator('h2')).toHaveText('Written exam practice');
+  await expect(page.locator('#clFxT')).toHaveText('Writing');
   await expect(card.locator('.wr-task').first()).toContainText('10 points');
   await expect(card.locator('details.disclosure summary').first()).toHaveText('Model answer');
 });
@@ -102,6 +105,7 @@ test('LawForm: ทุกแบบฟอร์มสร้างหน้า A4 �
 
 test('หน้า: ปุ่มพิมพ์โจทย์/ข้อ/แบบฟอร์มเปล่า เปิดเอกสารที่มีแบบฟอร์มตรงชนิด', async ({ page }) => {
   await open(page, WRITE);
+  await exm(page, 'write');
   await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return {}; }; });
   const read = () => page.evaluate(async () => { const u = window.__opened.pop(); return (await fetch(u)).text(); });
   await page.locator('[data-wprint="all"]').click();

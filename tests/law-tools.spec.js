@@ -2,6 +2,7 @@
 // หน้าเรียนกฎหมาย: เครื่องมือรอบบทเรียน (โน้ต · เส้นทางอาชีพ · ฝึกเขียน · ค้น · อ่านแล้ว · แผนภูมิ · ตั้งค่า)
 // เนื้อหาวิชาในเทสต์แต่งขึ้นเอง ส่งผ่าน /api/files จำลอง
 const { test, expect } = require('@playwright/test');
+const { exm, tool } = require('./law-ui.js');
 const path = require('path');
 const L = require(path.join(__dirname, '..', 'law-calc.js'));
 
@@ -82,7 +83,7 @@ test('โน้ต: คำถามว่าง = ไม่ล้างช่อ
   await page.click('#bpNoteAdd');
   await expect(page.locator('.note-item')).toHaveCount(1);
   await expect(page.locator('#bpNoteA')).toHaveValue('');
-  await page.click('.note-row summary');
+  await page.click('.note-open');
   await page.click('.note-edit');
   await page.fill('#bpNoteQ', '  ');
   await page.click('#bpNoteAdd');
@@ -103,9 +104,37 @@ test('เส้นทางทนายความ: ไม่จบเนติ
   expect(r[0].lawyer.note).toEqual(['ยังไม่จบเนติบัณฑิต — ไม่กระทบเส้นทางทนายความ ใช้ปริญญาตรีนิติศาสตร์และเป็นสมาชิกเนติบัณฑิตยสภา']);
   expect(r[1].lawyer.verdict).toBe('go');
   expect(r[0].judge.verdict).toBe('no'); // เกณฑ์ผู้พิพากษาคงเดิม
-  await page.click('#bpCareerBtn');
-  await expect(page.locator('#bpCareerResult .career-box').nth(2)).toHaveClass(/warn/);
-  await expect(page.locator('#bpCareerResult .career-box').nth(2)).toContainText('ไม่กระทบเส้นทางทนายความ');
+  // เปลี่ยนคุณสมบัติ = ผลขึ้นที่สนามสอบทันที และเก็บรูปแบบเดิม · ยังไม่เคยกรอก = ไม่กล่าวว่าขาดอะไร
+  const row = (k) => page.locator('.exam-card[data-key="' + k + '"]'), miss = (k) => row(k).locator('.exam-need .miss');
+  await expect(page.locator('#bpExamList .exam-need span')).toHaveCount(0);
+  await page.selectOption('#bpMaster', 'th');
+  await expect(miss('judge')).toHaveText(['ขาด เนติบัณฑิต', 'ขาด งาน ~2 ปี']);
+  await expect(miss('prosecutor')).toHaveCount(2);
+  await expect(miss('lawyer')).toHaveCount(0);
+  await expect(page.locator('[data-v="bpMaster"]')).toHaveText('มี (ในประเทศ)');
+  expect(await ls(page, 'tanot:barprep:career')).toEqual({ neti: 'no', exp: 0, master: 'th', lawyer: 'no' });
+  await row('lawyer').locator('> summary').click();
+  await expect(row('lawyer').locator('.exam-q')).toContainText('ไม่กระทบเส้นทางทนายความ');
+  await expect(row('lawyer').locator('.exam-q .miss')).toHaveCount(1);
+  await page.selectOption('#bpNeti', 'yes');
+  await expect(miss('judge')).toHaveText(['ขาด งาน ~2 ปี']);
+  await page.fill('#bpExp', '3');
+  await expect(miss('judge')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('[data-v="bpNeti"]')).toHaveText('จบแล้ว');
+  await expect(page.locator('#bpExp')).toHaveValue('3');
+});
+
+test('สนามสอบ: บรรทัดรับสมัครขึ้นเฉพาะใกล้เปิดหรือเปิดอยู่', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-01-01T10:00:00') });
+  await open(page, '#settings', { 'tanot:barprep:examdates': {
+    neti1: { examDate: '2027-05-01', applyStart: '2027-01-05', applyEnd: '2027-01-25' }, neti2: { examDate: '2027-05-02', applyStart: '2026-12-20', applyEnd: '2027-01-10' },
+    judge: { examDate: '2027-05-03', applyStart: '2027-03-01', applyEnd: '2027-03-20' }, lawyer: { examDate: '2027-05-04', applyStart: '2026-11-01', applyEnd: '2026-12-01' } } });
+  const sub = (k) => page.locator('.exam-card[data-key="' + k + '"] .sub');
+  await expect(sub('neti1')).toHaveText('รับสมัคร 5–25 ม.ค.');
+  await expect(sub('neti2')).toHaveText('รับสมัครถึง 10 ม.ค.');
+  await expect(sub('judge')).toHaveCount(0);
+  await expect(sub('lawyer')).toHaveCount(0);
 });
 
 test('ฝึกเขียน: เวลาไม่รวมช่วงที่หยุด · ถามก่อนล้าง · เปิดคำตอบเดิมจากประวัติ · ลบต้องยืนยัน', async ({ page }) => {
@@ -149,12 +178,14 @@ test('โน้ต: ลบต้องยืนยันก่อน', async ({ 
   await page.fill('#bpNoteQ', 'การ์ดที่จะลบ');
   await page.click('#bpNoteAdd');
   await expect(page.locator('#clNoteDlg')).toBeHidden();
-  await page.click('.note-row summary');
-  await page.click('.note-del');
+  await page.click('.note-open');
+  await page.click('#clFxMore');
+  await page.click('#clNoteDel');
   await expect(page.locator('dialog[open]')).toContainText('การ์ดที่จะลบ');
   await page.locator('dialog[open] .dialog-foot button').first().click();
   await expect(page.locator('.note-item')).toHaveCount(1);
-  await page.click('.note-del');
+  await page.click('#clFxMore');
+  await page.click('#clNoteDel');
   await page.locator('dialog[open] .danger').click();
   await expect(page.locator('.note-item')).toHaveCount(0);
 });
@@ -183,8 +214,10 @@ test('ค้นหน้าแรก: ผลที่เป็นข้อสอ
   await page.fill('#clRefSearch', 'คำเฉพาะโจทย์สิบ');
   await page.click('#clRefResults [data-refjump]');
   await expect(page).toHaveURL(/#course-nitikam\/exam$/);
-  await expect(page.locator('#exq-9')).toHaveAttribute('open', '');
-  await expect(page.locator('#exq-9 > summary')).toBeInViewport();
+  await expect(page.locator('#clExamCard .fx-hd .no')).toHaveText('10');
+  await expect(page.locator('#clExamCard .fx-hd')).toBeInViewport();
+  await page.click('#clFxBack');
+  await expect(page.locator('#clExSeg')).toBeVisible();
 });
 
 test('ค้นตัวบท: กรองดาวก่อนตัดจำนวน · บอกจำนวนที่พบ · แสดงต่อ', async ({ page }) => {
@@ -217,7 +250,7 @@ for (const w of [360, 768, 1100]) test('ขนาดตัวอักษร: �
       const small = [], wk = document.createTreeWalker(document.querySelector('.cl-page'), 4);
       for (let t; (t = wk.nextNode());) if (t.data.trim() && vis(t.parentElement) && fs(t.parentElement) < 14) small.push(t.data.trim().slice(0, 30));
       const pick = (s, min) => [...document.querySelectorAll(s)].filter((e) => vis(e) && fs(e) < min).map((e) => (e.id || e.className) + ' ' + fs(e));
-      return { small, input: pick('.cl-page :is(input:not([type=checkbox],[type=radio]),select,textarea)', 16), read: pick('.lt-t,.st-t,.examq .lsum-txt,.note-row .q,.cl-subj .title', 16), over: document.documentElement.scrollWidth - innerWidth };
+      return { small, input: pick('.cl-page :is(input:not([type=checkbox],[type=radio]),select,textarea)', 16), read: pick('.lt-t,.st-t,.examq .lsum-txt,.note-open .q,.cl-subj .title', 16), over: document.documentElement.scrollWidth - innerWidth };
     });
     expect({ hash, ...r }).toEqual({ hash, small: [], input: [], read: [], over: 0 });
   }
@@ -400,7 +433,7 @@ test('คำที่แก้ไว้มีผลกับ ค้นหน้�
   await expect(page.locator('.note-item')).toContainText(['สิทธิพิเศษ']);
   await page.goto('/classroom-law.html#course-nitikam');
   await openPart(page, 1);
-  await page.click('#lrFind');
+  await tool(page, 'lrFind');
   await page.fill('#lrQ', 'สิทธิ');
   await expect(page.locator('#lsTree .ls-tp')).toHaveCount(2);
   await page.click('#lrTocDlg [data-lrx]');
@@ -528,14 +561,20 @@ test('PDF ทั้งวิชา: โหลดเนื้อหาไม่�
 test('ตั้งค่า: วันที่ตามภาษา · ช่องวันที่ไม่หลุดโฟกัส · ภาษาอังกฤษไม่มีไทยค้าง', async ({ page }) => {
   await open(page, '#settings', { 'tanot:barprep:examdates': { neti2: { examDate: '2030-04-10' } } });
   const card = page.locator('.exam-card[data-key="neti2"]');
-  await expect(card.locator('.exam-dates')).toContainText('10 เม.ย. 2573');
+  await expect(page.locator('.exam-card')).toHaveCount(5);
+  await expect(page.locator('.exam-card[open]')).toHaveCount(0);
+  await expect(page.locator('.exam-card').first()).toHaveAttribute('data-key', 'neti2'); // ใกล้สุดอยู่บนสุด
+  await expect(card.locator('.exam-leaf')).toHaveText('เม.ย.10');
+  await expect(page.locator('.exam-card[data-key="judge"] .exam-leaf')).toHaveText('ตั้งวันสอบ'); // ยังไม่กรอก = ช่อง +
+  await card.locator('> summary').click();
   await card.locator('[data-f="applyStart"]').focus();
   await card.locator('[data-f="applyStart"]').fill('2030-01-05');
-  await expect(card.locator('.exam-dates')).toContainText('5 ม.ค. 2573');
+  await expect(card.locator('.exam-leaf')).toHaveText('เม.ย.10');
   await expect(card.locator('[data-f="applyStart"]')).toBeFocused();
   expect((await ls(page, 'tanot:barprep:examdates')).neti2).toEqual({ examDate: '2030-04-10', applyStart: '2030-01-05' });
   await page.evaluate(() => window.OME_LANG.set('en'));
-  await expect(card.locator('.exam-dates')).toContainText('10 Apr 2030');
+  await expect(card.locator('.exam-leaf')).toHaveText('Apr10');
+  await expect(card).toHaveAttribute('open', ''); // เปลี่ยนภาษาแล้วแถวที่เปิดไว้ไม่ปิด
   expect(await page.locator('#bpExamList').evaluate((e) => e.textContent)).not.toMatch(/[ก-๙]/);
 });
 
@@ -589,7 +628,7 @@ test('ปากกาและโหมดเขียนมือ: ไม่ข
 test('การ์ดทบทวน: ปุ่มให้คะแนนขึ้นหลังเปิด · Enter/Space พลิก · ค่าที่บันทึก = FSRS เดิม · review.html ใช้คำเดียวกัน', async ({ page }) => {
   const note = { id: 'n1', subj: 'นิติกรรมสัญญา', q: 'ถาม', a: 'ตอบ', createdAt: 1, srsIdx: -1, dueAt: 1 };
   await open(page, '#course-nitikam/notes', { 'tanot:barprep:notes': [note, Object.assign({}, note, { id: 'n2', q: 'ถาม 2' })] });
-  await expect(page.locator('#bpReviewBtn')).toHaveText('ทบทวน 2 ใบ');
+  await expect(page.locator('#bpReviewBtn')).toContainText('ทบทวน 2 ใบ');
   await page.click('#bpReviewBtn');
   await expect(page.locator('.flash-btns')).toBeHidden();
   await page.locator('#bpFlashCard').focus();
@@ -631,25 +670,41 @@ test('สอบเขียน: หัวข้อเฉลยไม่เป็
   await expect(page.locator('#clFormPrint')).toHaveText('สั่งพิมพ์แบบฟอร์ม');
 });
 
-test('ข้อสอบตัวอย่างบนมือถือ: เลขข้อ · โจทย์ย่อ · ลูกศรแถวเดียวกัน ไม่ตัดกลางคำ · เปิดแล้วมีปุ่มฟัง', async ({ page }) => {
+test('ข้อสอบตัวอย่างบนมือถือ: ทีละข้อ · กล่องค้นมีเลขข้อกับโจทย์ย่อ ไม่ตัดกลางคำ · จำข้อล่าสุด · ย้อนกลับ = หน้ารวม', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await open(page, '#course-nitikam/exam');
   await ready(page);
-  const g = await page.locator('#exq-0 > summary').evaluate((s) => {
+  await exm(page, 'ex');
+  await expect(page.locator('#clExamCard .fx-hd .no')).toHaveText('1');
+  await expect(page.locator('#clExamCard [data-ttsexam]')).toBeVisible();
+  await page.click('#clFxFind');
+  const g = await page.locator('#exq-0').evaluate((s) => {
     const n = s.querySelector('.no').getBoundingClientRect(), a = s.querySelector('.lsum-txt').getBoundingClientRect(), r = s.getBoundingClientRect();
-    return { side: a.left >= n.right, mid: Math.abs((a.top + a.bottom) / 2 - (r.top + r.bottom) / 2), arrow: r.right - a.right, h: r.height };
+    return { side: a.left >= n.right, mid: Math.abs((a.top + a.bottom) / 2 - (r.top + r.bottom) / 2), h: r.height };
   });
   expect(g.side).toBe(true);
   expect(g.mid).toBeLessThan(4);
-  expect(g.arrow).toBeGreaterThan(12); // ลูกศรอยู่ขวา ไม่ทับข้อความ
   expect(g.h).toBeGreaterThanOrEqual(56);
   const t = await page.locator('#exq-0 .lsum-txt').innerText();
   const words = await page.evaluate(([q, n]) => [...new Intl.Segmenter('th', { granularity: 'word' }).segment(q)].map((x) => x.index).includes(n), [COURSE.exam[0].q, t.replace(/…$/, '').length]);
   expect(t).toMatch(/…$/);
   expect(words).toBe(true);
-  await expect(page.locator('#exq-0 [data-ttsexam]')).toBeHidden();
-  await page.locator('#exq-0 > summary').click();
-  await expect(page.locator('#exq-0 [data-ttsexam]')).toBeVisible();
+  await page.fill('#exqSearch', 'คำเฉพาะโจทย์สิบ');
+  await expect(page.locator('#exqList [data-exq]:visible')).toHaveCount(1);
+  await page.locator('#exqList [data-exq]:visible').click();
+  await expect(page.locator('#clExFind')).toBeHidden();
+  await expect(page.locator('#clExamCard .fx-hd .no')).toHaveText('10');
+  await expect(page.locator('#exqAns')).toBeHidden(); // เฉลยไม่ค้างจากข้อก่อน
+  await page.click('#exqShow');
+  await expect(page.locator('#exqAns')).toBeVisible();
+  await page.click('[data-exstep="-1"]');
+  await expect(page.locator('#clExamCard .fx-hd .no')).toHaveText('9');
+  await expect(page.locator('#exqAns')).toBeHidden();
+  await page.reload(); // โหลดใหม่ = ข้อเดิม
+  await expect(page.locator('#clExamCard .fx-hd .no')).toHaveText('9');
+  await page.goBack();
+  await expect(page.locator('#clExSeg')).toBeVisible();
+  await expect(page.locator('html')).not.toHaveClass(/fx-on/);
 });
 
 test('ค้นในวิชานี้: ข้อความรอบคำที่เจออยู่ใต้ชื่อหัวข้อ · ตรงทั้งเลข · ไม่พบ', async ({ page }) => {
@@ -657,7 +712,7 @@ test('ค้นในวิชานี้: ข้อความรอบคำ
   await ready(page);
   await openPart(page, 1);
   await expect(page.locator('#lrFind')).toHaveAttribute('aria-label', 'ค้นในวิชานี้');
-  await page.click('#lrFind');
+  await tool(page, 'lrFind');
   await expect(page.locator('#lrQ')).toBeFocused();
   await page.fill('#lrQ', '150');
   await expect(page.locator('#lsTree .ls-tp')).toHaveCount(2);
@@ -692,15 +747,15 @@ test('กลับไปจุดเดิม: อยู่ในแถบล่
   await open(page, '#course-nitikam');
   await ready(page);
   await openPart(page, 0);
-  await page.click('#lrToc');
+  await tool(page, 'lrToc');
   await page.locator('#lsTree .ls-tp').nth(2).click();
   await expect(page.locator('#lrRet')).toBeVisible();
   const box = await page.evaluate(() => { const b = document.getElementById('lrRet').getBoundingClientRect(), f = document.querySelector('.lr-bot').getBoundingClientRect(), n = document.getElementById('lsNext').getBoundingClientRect(); return { inBar: b.top >= f.top && b.bottom <= f.bottom, h: f.height, clear: b.right <= n.left, over: n.right <= innerWidth }; });
   expect(box).toMatchObject({ inBar: true, clear: true, over: true });
-  expect(box.h).toBeLessThan(64);
+  expect(box.h).toBeLessThan(112); // ขีดความคืบหน้า + แถวปุ่ม
   await page.click('#lrRet');
   await expect(page.locator('#lsTitle')).toHaveText('บทที่ 1');
-  await page.click('#lrAa');
+  await tool(page, 'lrAa');
   const sel = page.locator('.lr-paper button[aria-pressed="true"]');
   await sel.focus(); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab');
   const st = await sel.evaluate((b) => { const c = getComputedStyle(b); return { o: c.outlineColor, s: c.boxShadow, style: c.outlineStyle }; });
@@ -713,8 +768,63 @@ test('ถ้อยคำ: ชื่อหน้า บทเรียน เน�
   await expect(page.locator('#clNoteCard')).toBeVisible();
   await expect(page.locator('#clRevCard')).toBeHidden(); // ไม่มีการ์ดถึงกำหนด = ไม่มีกล่อง
   await page.goto('/classroom-law.html#settings');
-  await expect(page.locator('label[for="bpNeti"]')).toHaveText('จบเนติบัณฑิตแล้วหรือยัง');
+  await expect(page.locator('label[for="bpNeti"]')).toHaveText('เนติบัณฑิต');
   await page.goto('/classroom-law.html#course-nitikam');
   await expect(page.locator('#clSubjTitle')).toBeVisible();
   await expect(page.locator('#clExportPdf')).toHaveText(/^\s*ส่งออก PDF ทั้งวิชา$/);
+});
+
+test('หน้าข้างในเต็มจอ: ทบทวนโน้ต เปิดโน้ต ท่องเลข · ปุ่มย้อนกลับปิดชั้น ไม่ออกจากวิชา · สีตามสีเน้นที่ตั้งไว้', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  const n = (id, q, dueAt) => ({ id, subj: 'นิติกรรมสัญญา', q, a: 'ตอบ ' + q, createdAt: 1, srsIdx: -1, dueAt });
+  const errors = await open(page, '#course-nitikam/notes', { 'tanot:barprep:notes': [n('n1', 'ถาม ก', 1), n('n2', 'ถาม ข', 2), n('n3', 'ถาม ค', 9e12)] });
+  const cover = () => page.evaluate(() => { const r = document.getElementById('viewNotes').getBoundingClientRect(), b = document.querySelector('#viewNotes .fx-bot'); return [r.top, r.left, r.width - innerWidth, r.height - innerHeight, document.elementFromPoint(195, 780).closest('.fx-bot') === [...document.querySelectorAll('.fx-bot')].find((x) => x.offsetHeight)]; });
+  await expect(page.locator('#bpNoteList .due.on')).toHaveCount(2); // จุดเฉพาะใบที่ถึงกำหนด
+  await page.click('#bpReviewBtn');
+  expect(await cover()).toEqual([0, 0, 0, 0, true]);
+  await expect(page.locator('#clFxR')).toHaveText('1/2');
+  for (const s of ['2/2', '']) { await page.click('#bpFlashShow'); await page.click('#bpFlashGood'); await expect(page.locator('#clFxR')).toHaveText(s); }
+  await expect(page.locator('.rv-done')).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#course-nitikam\/notes$/);
+  await expect(page.locator('#viewNotes')).not.toHaveAttribute('data-fx', /./);
+  await expect(page.locator('#clRevCard')).toBeHidden();
+  // เปิดโน้ต: เลื่อนไปใบถัดไป · แก้แล้วหน้าที่เปิดอยู่เปลี่ยนตาม · ลบแล้วปิดชั้น
+  await page.locator('.note-open').first().click();
+  expect(await cover()).toEqual([0, 0, 0, 0, true]);
+  const first = await page.locator('.note-h').innerText();
+  await page.click('[data-nstep="1"]');
+  await expect(page.locator('.note-h')).not.toHaveText(first);
+  await page.click('.note-edit');
+  await page.fill('#bpNoteQ', 'แก้แล้ว');
+  await page.click('#bpNoteAdd');
+  await expect(page.locator('.note-h')).toHaveText('แก้แล้ว');
+  await page.click('#clFxMore'); await page.click('#clNoteDel');
+  await page.locator('dialog[open] .danger').click();
+  await expect(page.locator('#viewNotes')).not.toHaveAttribute('data-fx', /./);
+  await expect(page.locator('.note-item')).toHaveCount(2);
+  // สีเน้น = token กลาง
+  await page.goto('/classroom-law.html#course-nitikam/exam');
+  await exm(page, 'ex');
+  const color = () => page.evaluate(() => ['#exqShow', '.fx-hd .no', '.ticks > i.on'].map((s) => getComputedStyle(document.querySelector('#clExamCard ' + s)).backgroundColor));
+  const was = await color();
+  await page.evaluate(() => document.documentElement.style.setProperty('--ome-accent', 'rgb(180, 40, 90)'));
+  await expect.poll(color).toEqual(Array(3).fill('rgb(180, 40, 90)'));
+  expect(new Set(was).size).toBe(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#clExSeg')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('ทุกกล่องที่มีปุ่ม X กดแล้วปิดจริง (มือถือไม่มี Esc)', async ({ page }) => {
+  await open(page, '#course-nitikam/exam');
+  const bad = await page.evaluate(() => [...document.querySelectorAll('dialog[id]')].filter((d) => d.querySelector('.dialog-head button')).map((d) => {
+    d.showModal();
+    [...d.querySelectorAll('.dialog-head button')].pop().click();
+    const stuck = d.open;
+    if (stuck) d.close();
+    return [d.id, stuck];
+  }));
+  expect(bad.length).toBeGreaterThan(8);
+  expect(bad.filter((x) => x[1])).toEqual([]);
 });
