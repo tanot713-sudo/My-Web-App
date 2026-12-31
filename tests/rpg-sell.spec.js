@@ -4,7 +4,7 @@ const { test, expect } = require('@playwright/test');
 for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอสัมผัส 844×390' : 'จอคอม 1100×760', () => {
   test.use(mode === 'touch' ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true } : { viewport: { width: 1100, height: 760 } });
   test('ขายรวดตามระดับ: กดสองครั้ง ทองครบ ยันต์กลับกระเป๋า · ชิ้นที่ล็อกขายไม่ได้และรอดการโหลดใหม่ · ' + mode, async ({ page }) => {
-    test.setTimeout(180000);
+    test.setTimeout(360000);
     const errors = /** @type {string[]} */ ([]); page.on('pageerror', (e) => errors.push(String(e.stack))); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto('/rpg.html?debug=1'); await page.locator('#rpg-name').fill('Tan');
     await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).click();

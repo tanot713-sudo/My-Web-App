@@ -14,7 +14,7 @@ const claim = (c, give) => { const r = T.award(c, give || giver(c)); if (r.got.l
 const CASES = {
   1: [flags("ending_use"), flags("ending_seal")], 2: [flags("ending_seal"), flags("ending_use")], 3: null, 4: null, 5: [flags("x_frost", "x_wastes", "x_abyss"), flags("arc2_done")], 6: null, 7: null, 8: null,
   9: [kills("kumbhan", 9), kills("kumbhan", 10)], 10: [kills("swamp", 9), kills("swamp", 10)], 11: [kills("badlands", 9), kills("badlands", 10)], 12: [kills("volcano", 9), kills("volcano", 10)],
-  13: [nine("abyss"), nine()], 14: [{ questBossKills: 9 }, { questBossKills: 10 }], 15: null, 16: [ways(8), ways(9)], 17: [{ caveBest: 1 }, { caveBest: 2 }],
+  13: [nine("abyss"), nine()], 14: [{ questBossKills: 9 }, { questBossKills: 10 }], 15: [{ counts: { echo: 3 } }, { counts: { echo: 4 } }], 16: [ways(8), ways(9)], 17: [{ caveBest: 1 }, { caveBest: 2 }],
   18: [{ counts: { chest: 29 } }, { counts: { chest: 30 } }], 19: [{ counts: { camp: 11 } }, { counts: { camp: 12 } }], 20: [{ counts: { night: 199 } }, { counts: { night: 200 } }],
   21: [{ crystalTotal: 99 }, { crystalTotal: 100 }], 22: [{ soulTotal: 59 }, { soulTotal: 60 }], 23: [{ matTotal: 499 }, { matTotal: 500 }], 24: [{ upgBest: 4 }, { upgBest: 5 }],
   25: [gear({ inv: [{ rarity: "rare" }] }), gear({ inv: [{ rarity: "unique" }] })], 26: [{ rangeBest: 139 }, { rangeBest: 140 }],

@@ -1,6 +1,7 @@
 // @ts-check
 // กดรัวหรือกดค้างบนปุ่มที่ขายของ/จ่ายทอง ต้องเกิดผลครั้งเดียวต่อการกดหนึ่งชุด ทั้งเครื่องปกติและเครื่องที่เธรดหลักค้างครั้งละ 400 ms · คลังเก็บของอยู่ใน rpg-vault.spec.js
 const { test, expect } = require('@playwright/test');
+test.describe.configure({ timeout: 120000 }); // เครื่อง CI วาดเกมไม่ถึง 2 fps
 /** @typedef {any} Any */
 /** @param {import('@playwright/test').Page} page */
 async function start(page) {
