@@ -255,6 +255,37 @@ for (const moved of [false, true]) test('ข้ามหมวดก่อนฟ
   expect(await page.evaluate(() => window.__siv)).toBe(0);
 });
 
+for (const native of [true, false]) test('กล่องเลือกชุดตัวบทกว้างพอดีข้อความ · ความเร็วอยู่กลางกล่อง · จำนวนมาตราไม่ตัดบรรทัด ' + (native ? '' : '(ไม่มี field-sizing)'), async ({ page }) => {
+  if (!native) await page.addInitScript(() => {
+    const o = CSS.supports.bind(CSS); CSS.supports = (a, b) => a !== 'field-sizing' && o(a, b);
+    document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '.cl-page .select.sel-fit{field-sizing:fixed!important}'; document.head.append(s); });
+  });
+  for (const w of [360, 390, 1100]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await open(page, '#course-nitikam/statutes', {});
+    for (const code of ['ppk', 'court', 'ethics']) {
+      await page.selectOption('#stPack', code);
+      await page.waitForSelector('.st-sec');
+      for (const rate of ['1', '0.85']) {
+        await page.selectOption('#clStTtsRate', rate);
+        const m = await page.evaluate(() => {
+          const c = document.createElement('canvas').getContext('2d');
+          const slack = (id) => { const e = document.getElementById(id), s = getComputedStyle(e); c.font = s.font; return e.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - 2 - c.measureText(e.selectedOptions[0].text).width; };
+          const r = getComputedStyle(document.getElementById('clStTtsRate')), me = document.getElementById('stMeta');
+          const pk = document.getElementById('stPack');
+          return { full: pk.getBoundingClientRect().right >= document.getElementById('stList').getBoundingClientRect().right - 1, row: Math.abs(me.getBoundingClientRect().top + me.offsetHeight / 2 - document.getElementById('clStTtsRate').getBoundingClientRect().top - document.getElementById('clStTtsRate').offsetHeight / 2), pack: slack('stPack'), rate: slack('clStTtsRate'), pad: [r.paddingLeft, r.paddingRight, r.textAlign], lines: Math.round(me.getBoundingClientRect().height / parseFloat(getComputedStyle(me).lineHeight)), over: document.documentElement.scrollWidth - innerWidth };
+        });
+        const at = `${w} ${code} ${rate} ${JSON.stringify(m)}`;
+        for (const k of ['pack', 'rate']) { if (k === 'rate' || !m.full) expect(m[k], at).toBeGreaterThan(-1.5); expect(m[k], at).toBeLessThan(10); } // ชื่อที่ยาวกว่าการ์ด = เต็มการ์ด
+        if (code === 'ppk' && rate === '1') expect(m.row, at).toBeLessThan(2); // จำนวนมาตรากับความเร็วอยู่แถวเดียวกัน
+        expect(m.pad, at).toEqual(['22px', '22px', 'center']);
+        expect(m.lines, at).toBe(1);
+        expect(m.over, at).toBeLessThanOrEqual(0);
+      }
+    }
+  }
+});
+
 for (const w of [390, 1100]) test('แท็บริมจอตามบรรพ/ภาค + แตะเลขมาตรา = ติดดาว @' + w, async ({ page }) => {
   await page.setViewportSize({ width: w, height: 800 });
   const errors = await open(page, '#course-nitikam/statutes', {});

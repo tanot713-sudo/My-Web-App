@@ -3224,7 +3224,23 @@
       stLoad();
     }, function () { st.started = false; st.err = 'net'; stLoadingMsg(false); stRender(); });
   }
+  // เบราว์เซอร์ที่ไม่มี field-sizing: วัดความกว้างจากสำเนาที่มีเฉพาะตัวเลือกที่เลือกอยู่
+  function selFit(el) {
+    if (window.CSS && CSS.supports && CSS.supports('field-sizing', 'content')) return;
+    var o = el.options[el.selectedIndex];
+    if (!o) return;
+    var c = el.cloneNode(false);
+    c.removeAttribute('id'); c.hidden = false;
+    c.style.cssText = 'position:absolute;visibility:hidden;width:auto';
+    c.appendChild(o.cloneNode(true));
+    el.parentNode.appendChild(c);
+    var w = Math.ceil(c.getBoundingClientRect().width);
+    c.remove();
+    if (w) el.style.width = w + 'px';
+  }
+  function stFit() { selFit($('stPack')); selFit($('clStTtsRate')); }
   function stLoad() {
+    stFit();
     st.pack = null; st.err = null; st.shown = ST_PAGE; $('stIdx').hidden = true;
     stLoadingMsg(true);
     stRender();
@@ -3411,6 +3427,8 @@
   }
   function bindStatutes() {
     var searchTimer = 0;
+    $('clStTtsRate').addEventListener('change', stFit);
+    if (document.fonts) document.fonts.ready.then(stFit);
     $('stPack').addEventListener('change', function () {
       st.code = this.value; st.q = ''; $('stSearch').value = '';
       saveLawUi({ pack: st.code });
