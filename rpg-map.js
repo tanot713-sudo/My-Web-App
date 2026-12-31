@@ -62,14 +62,14 @@
       } else { const v = o.view(); P = (gx, gy) => { const p = o.iso(gx, gy); return [((p.x - v.x) * v.k - off.x) * D, ((p.y - v.y) * v.k - off.y) * D]; }; }
       const seen = (x, y) => x > -20 * D && x < W + 20 * D && y > -10 * D && y < H + 30 * D;
       const marks = []; o.pins(far).forEach((p) => { const [x, y] = P(p.x, p.y); if (!seen(x, y)) return; pin(g, p, x, y, D); if (p.k === "boss" || p.k === "quest") marks.push([x, y]); });
-      // ชื่อเขต: สำคัญก่อน ชนหมุด = ไปอยู่ใต้หมุด · ชนชื่ออื่น = เลื่อนหนึ่งบรรทัด ยังชนอยู่จึงไม่วาด
+      // ชื่อเขต: สำคัญก่อน ชนหมุด = ไปอยู่ใต้หมุด · ชนชื่ออื่น = เลื่อนลงหนึ่งบรรทัด ยังชนอยู่จึงไม่วาด
       const taken = []; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
       o.labels().forEach((l) => {
         let [x, y] = P(l.x, l.y); if (!seen(x, y)) return;
         const px = (far ? 14 : 17) * D; g.font = font(px); const w = g.measureText(l.t).width / 2 + 4 * D, hit = marks.find((m) => Math.abs(m[0] - x) < w + 12 * D && y > m[1] - 24 * D - px * 0.6 && y < m[1] + 7 * D + px * 0.6);
         if (hit) y = hit[1] + 8 * D + px * 0.7;
         const box = (q) => [x - w, q - px * 0.8, x + w, q + px * 0.8], free = (b) => !taken.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
-        const at = [y, y + px * 1.7, y - px * 1.7].find((q) => free(box(q))); if (at == null) return; y = at; taken.push(box(y));
+        const at = [y, y + px * 1.7].find((q) => free(box(q))); if (at == null) return; y = at; taken.push(box(y));
         g.lineWidth = 3.5 * D; g.strokeStyle = "#2a1207e0"; g.strokeText(l.t, x, y); g.fillStyle = "#fff0c4"; g.fillText(l.t, x, y);
       });
       const m = o.me(), [x, y] = P(m.x, m.y), r = (13 + Math.sin(now / 260)) * D;
