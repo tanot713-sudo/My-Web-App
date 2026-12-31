@@ -107,7 +107,8 @@ for (const [name, extra, days, k, at, cost, after, next] of /** @type {[string, 
   // เครื่องช้ามาก สองคลิกแยกกันห่างเกินเวลายืนยัน (4.5 วิ) คลิกที่สองจะแค่เริ่มยืนยันใหม่ จึงกดคู่: ยืนยันค้างอยู่ = คลิกแรกจ่าย คลิกหลังโดนพักปุ่ม · หมดเวลาแล้ว = คลิกหลังจ่าย
   await K(page, 'rent').dblclick();
   await expect.poll(async () => (await saved(page)).extra).toBe(after + 10);
-  expect((await saved(page)).gold).toBe(20000 - cost - next); expect(errors).toEqual([]);
+  const paid = 20000 - cost - (await saved(page)).gold; expect(next - paid).toBeGreaterThanOrEqual(0); expect(next - paid).toBeLessThanOrEqual(1); // จ่ายครั้งเดียว · ราคาคิดตามเวลาที่เหลือ เครื่องช้าเกิน 2 นาทีถูกลงได้ 1 ทอง
+  expect(errors).toEqual([]);
 });
 
 test('จอคอม: ใช้คีย์บอร์ดล้วน · Esc ปิด', async ({ page }) => {
