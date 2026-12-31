@@ -229,13 +229,23 @@ t("AI: 8 chasers converge on a target and spread into a ring (no stacking)", () 
 
 
 
-t("xpForLevel: เส้นโค้งเรียบ ไม่ถอย เลเวลสูงไม่ต้องฆ่าเยอะเกิน", () => {
+t("xpForLevel: เส้นโค้งเรียบ ไม่ถอย เลเวลตรงกับองก์ในเรื่อง เลเวลสูงไม่ต้องฆ่าเยอะเกิน", () => {
   let prev = 0;
-  for (let L = 1; L <= 60; L++) { const x = P.xpForLevel(L); assert.ok(x > prev, "ต้องเพิ่มขึ้นทุกเลเวล L" + L); prev = x; }
-  const avgKillXp = 47; // มอนสเตอร์ป่าเทียร์ 5 โดยเฉลี่ย
-  assert.ok(P.xpForLevel(30) / avgKillXp <= 40, "เลเวล 30 ≤ 40 ตัว");
-  assert.ok(P.xpForLevel(50) / avgKillXp <= 65, "เลเวล 50 ≤ 65 ตัว");
-  assert.equal(P.xpForLevel(8), Math.floor(20 * Math.pow(1.35, 7)), "ช่วงต้นไม่เปลี่ยน");
+  for (let L = 1; L <= 60; L++) { const x = P.xpForLevel(L); assert.ok(Number.isInteger(x) && x > prev, "ต้องเพิ่มขึ้นทุกเลเวล L" + L); prev = x; }
+  const total = (to) => { let n = 0; for (let L = 1; L < to; L++) n += P.xpForLevel(L); return n; }; // XP รวมก่อนถึงเลเวล
+  assert.deepStrictEqual([10, 15, 20].map(total), [7245, 24393, 57341]);
+  const avgKillXp = 90; // มอนสเตอร์ดินแดนไกลโดยเฉลี่ย
+  assert.ok(P.xpForLevel(30) / avgKillXp <= 125, "เลเวล 30 ≤ 125 ตัว");
+  assert.ok(P.xpForLevel(50) / avgKillXp <= 160, "เลเวล 50 ≤ 160 ตัว");
+});
+t("ราคายาตามเลเวล: เลเวล 1 เท่าราคาเดิม", () => {
+  assert.deepStrictEqual([1, 10, 20].map((L) => P.potionPrice("life", L)), [10, 55, 105]);
+  assert.deepStrictEqual([1, 10, 20].map((L) => P.potionPrice("mana", L)), [12, 57, 107]);
+});
+t("Shadow Tyrant: ครั้งที่ 3 เป็นคลื่นรอบตัว ครึ่งหลังเป็นวงซ้อน ดาเมจตามเลเวลและท่า", () => {
+  const seq = (phase) => [1, 2, 3, 4, 5, 6].map((n) => P.tyrantMove(n, phase)).join(" ");
+  assert.strictEqual(seq(1), "slam slam sweep slam slam sweep"); assert.strictEqual(seq(2), "triple triple sweep triple triple sweep");
+  assert.deepStrictEqual(["slam", "sweep", "triple"].map((m) => P.tyrantDamage(14, m)), [96, 115, 77]);
 });
 
 t("กลางคืน: 18:30–06:00 ได้ XP +25% และมอนมองไกลขึ้น", () => {

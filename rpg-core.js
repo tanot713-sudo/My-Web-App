@@ -360,6 +360,9 @@
     return Math.max(1, Math.round(dmg * (1 - effRes(stats, dmgType) / 100)));
   }
   // ES รับดาเมจก่อนเลือด → คืน {es, life} ที่เหลือ
+  // ทองที่เสียตอนตาย (docs/rpg-design.md หัวข้อ 2) · มีเพดานตามเลเวล ไม่ให้คนรวยเสียเป็นหมื่น
+  const DEATH = { gold: 0.1, cap: 300, capPerLevel: 40 };
+  function deathLoss(gold, level) { return Math.min(Math.floor(gold * DEATH.gold), DEATH.cap + DEATH.capPerLevel * level); }
   function takeHit(es, life, dmg) {
     const a = Math.min(es, dmg);
     return { es: es - a, life: life - (dmg - a), absorbed: a };
@@ -492,6 +495,9 @@
 
   // ---------- ราคาขาย / ฟังก์ชันช่วย ----------
   function sellPrice(it) { return Math.max(1, Math.round((2 + it.ilvl * 1.5) * RARITY[it.rarity].mult * 0.5 + it.aff.length * it.ilvl * 0.8)); }
+  // ของในกระเป๋าที่ปุ่ม "ขายรวด" ขายได้ · เว้นชิ้นที่ล็อกไว้ (keep) ตีบวกแล้ว ของมีชื่อ และชิ้นที่มีข้อเสนอค้าง · ของวิเศษต้องขายทีละชิ้นเสมอ
+  const BULK_RARITY = ["normal", "magic", "rare"];
+  function bulkList(inv, rarity) { return BULK_RARITY.includes(rarity) ? inv.filter((it) => it.rarity === rarity && !it.keep && !it.upg && !it.gid && !it.offer) : []; }
   function fmtMod(stat, v) {
     const t = STAT_TEXT[stat] || stat; const s = String(v).replace("-", ""); // v เป็นช่วง "3–6" ได้ (ชื่อเศษ)
     return t.replace("+#", v < 0 ? "-" + s : "+" + s).replace("#", s);
@@ -734,13 +740,23 @@
   }
   // รวมผลม็อดของ scroll: hp/dmg/pack/rare/boss = เปอร์เซ็นต์ ; rew = โบนัสรางวัล % (รวมค่าพื้นฐานตามเทียร์)
   // รางวัล XP/ทองของมอนสเตอร์ดินแดนไกล: ยิ่งอันตราย (HP/ดาเมจคูณ f) ยิ่งได้มากกว่า (ชดเชยความเสี่ยง)
-  // XP ต่อเลเวล: เร็วช่วงต้น เส้นโค้งเรียบช่วงกลาง และชะลอการโตหลังเลเวล 20 (ยกกำลัง 0.8) ไม่ให้เลเวลสูงต้องฆ่าเป็นร้อยตัว
+  // ---------- สมดุล: ตัวเลขที่ปรับบ่อยรวมไว้ที่เดียว เหตุผลอยู่ใน docs/rpg-design.md 3.8 ----------
+  const BALANCE = {
+    xp: { k: 30, p: 1.9 },
+    potion: { cd: 8000, life: [5, 5], mana: [7, 5] }, // ราคา = [ฐาน, ต่อเลเวล]
+    // every = รอบโจมตีช่วงแรก/ครึ่งหลัง (ms) · dmg = [ฐาน, ต่อเลเวล] · r = ระยะโดนจริง (ช่อง)
+    tyrant: { hp: 15000, every: [3000, 2600], dmg: [40, 4], xp: 385, gold: 305, moves: {
+      slam: { r: 1.7, wind: 900, mul: 1 }, sweep: { r: 3, wind: 1100, mul: 1.2, nth: 3 }, triple: { r: 1.4, wind: 900, mul: 0.8, n: 3, gap: 450 } } },
+  };
+  // XP ต่อเลเวล: จบองก์ 1 ราวเลเวล 10 จบองก์ 2 ราวเลเวล 15 หลังเลเวล 20 โตตามรากที่สอง
   function xpForLevel(L) {
-    if (L <= 8) return Math.floor(20 * Math.pow(1.35, L - 1));
-    const base = (l) => { const a = (10 + 0.8 * l) * (8 + 2.2 * l), f = Math.min(1, 0.5 + (l - 9) * 0.0714); return Math.round(a * f); };
-    if (L <= 20) return base(L);
-    return Math.round(base(20) * Math.pow(L / 20, 0.8));
+    const f = (l) => 20 + BALANCE.xp.k * Math.pow(l, BALANCE.xp.p);
+    return Math.round(L <= 20 ? f(L) : f(20) * Math.sqrt(L / 20));
   }
+  function potionPrice(kind, level) { const [base, per] = BALANCE.potion[kind]; return base + per * level; }
+  // ท่าครั้งที่ n (นับจาก 1) ของ Shadow Tyrant · phase จาก bossPhase
+  function tyrantMove(n, phase) { return n % BALANCE.tyrant.moves.sweep.nth === 0 ? "sweep" : phase === 2 ? "triple" : "slam"; }
+  function tyrantDamage(level, move) { const { dmg: [base, per], moves } = BALANCE.tyrant; return Math.round((base + per * level) * moves[move].mul); }
   // กลางคืน (18:30–06:00): มอนสเตอร์ในโลกเปิดมองเห็นไกลขึ้น 15% แต่ได้ XP +25%
   function isNightHour(h) { return !(h >= 6 && h < 18.5); }
   function nightMods(h) { return isNightHour(h) ? { xp: 1.25, aggro: 1.15 } : { xp: 1, aggro: 1 }; }
@@ -913,16 +929,16 @@
 
   const api = {
     FEEL, walkStep,
-    RARITY, SLOTS, SLOT_ORDER, BASES, BASE_BY_ID, AFFIXES, UNIQUES, STONES, STONE_ORDER, STONE_PRICE, stonePrice, STAT_TEXT, FLASK_DEFS, MON_MODS,
+    RARITY, BULK_RARITY, bulkList, SLOTS, SLOT_ORDER, BASES, BASE_BY_ID, AFFIXES, UNIQUES, STONES, STONE_ORDER, STONE_PRICE, stonePrice, STAT_TEXT, FLASK_DEFS, MON_MODS,
     RES_CAP, BAG_SIZE, TIER_ILVL, ES_DELAY_MS, STUN_MS, CRUSH_MULT,
     setRng, makeItem, makeUnique, rollAffixes, addAffix, rollDrop, applyStone, stoneCheck, embedCheck, takeOffer, candidateAffixes, AFF_MAX, SHARD_MAX, shardParse, shardName, shardPrice, refreshName, itemName,
     UPG_MAX, upgradeCost, canUpgrade, upVal, NAMED, makeNamed, SHOP_BASES, basePrice,
-    sumStats, effRes, physReduction, evadeChance, mitigate, takeHit, esRecharge, emptyStats,
+    DEATH, deathLoss, sumStats, effRes, physReduction, evadeChance, mitigate, takeHit, esRecharge, emptyStats,
     newFlasks, flaskGain, flaskUse, rollMonsterRarity, monsterDamageType, stunBuildUp,
     AIL, rollAilments, freezeStep,
     PATHS, PATH_LINES, PATH_LEN, pathPoints, pathClean, pathUsed, pathCanAdd, pathResetCost, applyPaths,
     SCHOOLS, SCHOOL_BY_ID, SCHOOL_LINKS, SCHOOL_POS, SCHOOL_KIND, SCHOOL_TIERS, schoolPoints, schoolCanAlloc, schoolCanRefund, applySchool, TRIAL_LEVEL, TRIAL_ORDER, trialBoss,
-    SCROLL_MODS, SCROLL_MAX_TIER, SCROLL_BAG_MAX, BOSS_KITS, scrollModText, rollScroll, genCave, caveReach, scrollLayout, scrollAggregate, rollScrollDrop, farRewardMul, xpForLevel, isNightHour, nightMods, pickChestSpots, weatherMods, weatherNote, shouldFlee, bossPhase, separation, ENRAGE,
+    SCROLL_MODS, SCROLL_MAX_TIER, SCROLL_BAG_MAX, BOSS_KITS, scrollModText, rollScroll, genCave, caveReach, scrollLayout, scrollAggregate, rollScrollDrop, farRewardMul, BALANCE, xpForLevel, potionPrice, tyrantMove, tyrantDamage, isNightHour, nightMods, pickChestSpots, weatherMods, weatherNote, shouldFlee, bossPhase, separation, ENRAGE,
     YANT_SKILL, YANT_SKILL_ORDER, YANT_SKILL_TAGS, yantSkillTags, yantSkillFits, AFFINITY_BONUS, WEAPON_AFFINITY, weaponAffinity, affinityWeapons, yantSkillAggregate, yantSkillDesc, equippedSkillYants,
     TIER_MULT, AFFIX_BY_ID, sellPrice, fmtMod, describe, canEquip, bestSlot, tierFor, tierLabel, itemMods,
     YANT_SLOTS, YANT_ELEM, YANT_ELEM_ORDER, YANT_TIER_NAME, YANT_MERGE, yantParse, yantName, yantIcon, yantElemMod, hasYantSlot, yantSort, yantEffect, setYant, yantGive, yantTake, mergeYant, yantBuyPrice, yantSellPrice, rollYantDrop,

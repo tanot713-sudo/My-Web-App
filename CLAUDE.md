@@ -56,7 +56,7 @@ CLAUDE.md นี้เป็นแกนกลาง ส่วนที่เห
 | `games.html/js`, `game-theme.css`, `game-scene.js`, `assets/games/`, ไตเติลของ `rpg.html` | `docs/rules/games.md` |
 | `functions/api/*`, `functions/_lib/*`, `sw.js`, `session-guard.js`, `wrangler.toml`, การดึงราคา/ข่าวสด | `docs/rules/cloud-backend.md` |
 | `data-registry.js`, `tanot-data.js`, `functions/api/sync.js`, `migrate*.html/js`, `data.html/js`, `drive-backup.js`, `insurance.*` | `docs/rules/data-sync.md` |
-| `electrical*.js/html`, `tax*.js/html`, `tax-rules/` | `docs/rules/calc-pages.md` |
+| `electrical*.js/html`, `tax*.js/html`, `tax-theme.css`, `tax-rules/` | `docs/rules/calc-pages.md` |
 | `report-dashboard.*`, `sim-objects.js` | `docs/rules/other-tools.md` |
 | สร้าง/แก้/รับ skill | `docs/rules/skills.md` |
 

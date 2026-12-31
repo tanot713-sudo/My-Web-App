@@ -108,7 +108,8 @@ test('บอสทุกตัว: วงเตือนตรงระยะโ
   // Tyrant King (d3) ออกท่าเอง 0.9 วิ โดนที่ 1.7 ช่อง · บอสแมพ: วงระเบิดและทางพุ่งเท่าระยะโดน
   const r = await page.evaluate(async () => {
     const T = /** @type {any} */ (window).T, D = T.D, out = /** @type {any} */ ({}); T.stand(null, 0); D.maps.setArea('d3'); T.stand(null, 0); T.pics.length = 0;
-    T.until(() => T.live(/^warn_0/).length, 6000, 16); const e = T.live(/^warn_0/)[0], q = D.iso(312.6, 66), t0 = T.now();
+    const q = D.iso(312.6, 66), feet = () => T.live(/^warn_0/).find((/** @type {any} */ o) => Math.hypot(o.x - q.x, o.y - q.y) < 1); // ท่าใต้เท้า (คลื่นรอบตัวบอสอยู่ใน rpg-balance.spec.js)
+    T.until(() => { const e = feet(); if (!e) D.tp(312.6, 66); return e; }, 10000, 16); const e = feet(), t0 = T.now(); T.hurt = 0;
     out.king = [e.scaleX * 160 / (1.7 * 45.2548), Math.hypot(e.x - q.x, e.y - q.y)]; T.until(() => T.hurt, 2000, 8); out.kingAt = T.now() - t0;
     D.maps.configure({ tier: 6, seed: 12345, uid: 500, mods: [] }); D.maps.setArea('mp1'); const B = D.monsters().find((/** @type {any} */ m) => m.boss && m.area === 'mp1');
     T.stand(B, 0.7); T.pics.length = 0; T.hurt = 0; let t1 = T.now(); D.telegraph(B, 'barrage'); T.step(16); T.step(16); const b = T.live(/^warn_0/)[0]; out.blast = b.scaleX * 160 / (1.25 * 0.9 * 45.2548); T.until(() => T.hurt, 2000, 8); out.blastAt = T.now() - t1;

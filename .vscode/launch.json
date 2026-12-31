@@ -114,6 +114,20 @@
       "command": "python tools/rpg-models/grade_heroes.py --cache '${input:herocache}'"
     },
     {
+      "name": "npcs.py (Blender) — แต่งตัวชาวบ้านจากตัวฐาน",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b 'E:/rpg-build/models/npc_base_${input:sex}.blend' -P tools/rpg-models/npcs.py -- --who '${input:npc}'"
+    },
+    {
+      "name": "merge_npcs.py — รวมชีทชาวบ้าน",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "python tools/rpg-models/merge_npcs.py E:/rpg-build/out/npc/s E:/rpg-build/out/npc/shd npc_villager npc_farmer npc_girl npc_explorer npc_smith npc_cook npc_innlady npc_trainer npc_stable npc_master npc_rishi --out assets/rpg/sprites/npc"
+    },
+    {
       "name": "check_fit.py (Blender) — ตรวจของสวมทะลุ/จม",
       "type": "node-terminal",
       "request": "launch",
@@ -122,6 +136,7 @@
     }
   ],
   "inputs": [
+    { "id": "npc", "type": "pickString", "description": "ชาวบ้าน", "options": ["villager", "farmer", "girl", "explorer", "smith", "cook", "innlady", "trainer", "stable", "master", "rishi"], "default": "villager" },
     { "id": "monster", "type": "pickString", "description": "มอนสเตอร์", "options": ["kumbhan", "naga", "pret", "kochasi", "hera0", "hera1", "hera2"], "default": "kumbhan" },
     { "id": "boss", "type": "pickString", "description": "บอสโลก", "options": ["boss_snow", "boss_north", "boss_desert", "boss_swamp", "boss_badlands", "boss_volcano", "boss_frost", "boss_wastes", "boss_abyss"], "default": "boss_snow" },
     { "id": "meshes", "type": "promptString", "description": "heroes.json", "default": "heroes.json" },

@@ -1,4 +1,4 @@
-// rpg-quests.js — เควสต์ทั้ง 20 ข้อ (ตัวนับ + รางวัล) และเส้นเควสต์หลักองก์ 1 (pure, ไม่พึ่ง Phaser/DOM)
+// rpg-quests.js — เควสต์ทั้ง 20 ข้อ (ตัวนับ + รางวัล) เส้นเควสต์หลักองก์ 1 ป้ายรายวัน และ Echo of the Week (pure, ไม่พึ่ง Phaser/DOM)
 // char = ตัวละครในเซฟ · ข้อความอยู่ที่ rpg-content.js (quest) และ rpg-text.js (q.*)
 (function (root) {
   "use strict";
@@ -74,7 +74,48 @@
     return cave.state === "done" ? { ...cave, state: "locked", target: (c.level || 1) >= 5 ? AT.khem : null } : cave;
   }
 
-  const api = { CHAIN, MAIN, questMap, claimed, mainList, mainState };
+  // ----- ป้ายรายวัน + Echo of the Week (docs/rpg-story.md หัวข้อ 4) -----
+  // ตัดวัน 07:00 เวลาไทย (เที่ยงคืน UTC) และวันจันทร์ 07:00 — เจ้าของเลือกแล้ว ห้ามย้ายไปเที่ยงคืนไทย
+  const dayOf = (ms) => Math.floor(ms / 86400000), weekOf = (ms) => Math.floor((dayOf(ms) + 3) / 7);
+  const roll = (n) => { const q = Math.sin(n * 127.1 + 311.7) * 43758.5453; return q - Math.floor(q); }; // สูตรเดียวกับ slotHash ใบล่าของวันจึงตรงกับโค้ดรุ่นก่อน
+  const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : null);
+  const DAILY = ["hunt", "gather", "scout", "refine"], BOUNTY_KINDS = ["naga", "pret", "hera", "kumbhan", "kochasi"];
+  // เซฟ: char.bounty = { day, kinds: [3 แบบ], prog: {ลำดับใบ: n}, claimed: [ลำดับใบ] } · ไม่มี kinds = ชุดล่า 3 ใบของโค้ดรุ่นก่อน ใช้จนหมดวัน
+  function dailyState(c, day) {
+    const b = obj(c.bounty), k = b && b.kinds;
+    if (b && b.day === day && obj(b.prog) && Array.isArray(b.claimed) && (k === undefined || (Array.isArray(k) && k.length === 3 && k.every((t) => DAILY.includes(t))))) return b;
+    const skip = Math.floor(roll(day * 5 + 2) * DAILY.length);
+    return { day, kinds: DAILY.filter((_, i) => i !== skip), prog: {}, claimed: [] };
+  }
+  // ใบของวัน: { i, type, kind (มอน/วัตถุดิบ), n (ต้องครบ), gold, xp, mat } · size = จำนวนที่ใช้คิดรางวัลด้วยสูตรล่าเดิม
+  function dailyList(b, level) {
+    const lv = Math.max(1, level || 1), d = b.day, pick = (n) => Math.floor(roll(n) * BOUNTY_KINDS.length);
+    return (b.kinds || ["hunt", "hunt", "hunt"]).map((type, i) => {
+      const old = !b.kinds, at = old ? i : 0, hunt = pick(d * 7 + at * 13); let k = hunt, n, size;
+      if (type === "hunt") n = size = 8 + Math.floor(roll(d * 3 + at + 11) * 8);
+      else if (type === "gather") { k = pick(d * 11 + 5); if (k === hunt) k = (k + 1) % BOUNTY_KINDS.length; n = 6 + Math.floor(roll(d * 13 + 4) * 5); size = 10; }
+      else { k = pick(d * 17 + i); n = type === "scout" ? 2 : 3; size = type === "scout" ? 12 : 8; }
+      return { i, type, kind: BOUNTY_KINDS[k], n, gold: size * (8 + lv * 2), xp: size * (6 + lv * 3), mat: Math.floor(size / 4) };
+    });
+  }
+  // เกิดเหตุการณ์ type จำนวน n → ก้อน bounty ใหม่ หรือ null เมื่อไม่มีใบไหนขยับ
+  function dailyStep(b, type, kind, n) {
+    const prog = { ...b.prog }; let moved = false;
+    dailyList(b, 1).forEach((x) => {
+      if (x.type !== type || ((type === "hunt" || type === "gather") && x.kind !== kind) || b.claimed.includes(x.i) || (prog[x.i] || 0) >= x.n) return;
+      prog[x.i] = Math.min(x.n, (prog[x.i] || 0) + n); moved = true;
+    });
+    return moved ? { ...b, prog } : null;
+  }
+  // เซฟ: char.weekly = { week, boss, taken, done } · บอสถูกจำตั้งแต่ครั้งแรกที่ดู ปราบตัวใหม่กลางสัปดาห์แล้วเป้าไม่เปลี่ยน
+  const WARDENS = ["pret", "kumbhan", "hera", "swamp", "badlands", "volcano", "frost", "wastes", "abyss"], ECHO = { hp: 1.5, dmg: 1.2, goldPerLevel: 60 };
+  function weeklyState(c, week) {
+    const w = obj(c.weekly); if (w && w.week === week && WARDENS.includes(w.boss)) return w;
+    const met = WARDENS.filter((k) => boss(k)(c) > 0);
+    return { week, boss: met.length ? met[week % met.length] : "pret", taken: false, done: false };
+  }
+
+  const api = { dayOf, weekOf, BOUNTY_KINDS, dailyState, dailyList, dailyStep, ECHO, weeklyState, CHAIN, MAIN, questMap, claimed, mainList, mainState };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.RpgQuests = api;
 })(typeof window !== "undefined" ? window : globalThis);
