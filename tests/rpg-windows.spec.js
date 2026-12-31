@@ -141,7 +141,8 @@ for (const mode of ['touch', 'desk']) test.describe('G4 ' + (mode === 'touch' ? 
     expect(before.ok).toBe(false);
     expect(before.color).toBe('#fecaca');
     expect(await ev(() => [window.__rpgDebug.gear().inv.length, window.__rpgDebug.groundLoot.length])).toEqual([48, before.ground]);
-    const far = await ev(() => { const D = window.__rpgDebug, s = D.scene(); D.tp(30, 30); D.panels.forgeMenu(); const box = (o) => { const b = o.getBounds(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }; return { toast: box(s.children.list.find((o) => o.type === 'Text' && /ร้านตีเหล็ก/.test(o.text) && o.alpha > 0)), map: box(s.children.list.find((o) => o.texture && /^mini_/.test(o.texture.key) && o.visible)) }; });
+    const far = await ev(() => { const D = window.__rpgDebug, s = D.scene(); D.tp(30, 30); D.panels.forgeMenu(); const box = (o) => { const b = o.getBounds(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }; return { toast: box(s.children.list.find((o) => o.type === 'Text' && /ร้านตีเหล็ก/.test(o.text) && o.alpha > 0)), map: (() => { const r = document.querySelector('.h-map').getBoundingClientRect(), g = document.querySelector('#game-container').getBoundingClientRect(); return { x: r.x - g.x, y: r.y - g.y, w: r.width, h: r.height }; })() }; });
+    expect(far.map.w).toBeGreaterThan(80);
     expect(hit(far.toast, far.map), 'ข้อความเด้งไม่ทับแผนที่เล็ก').toBe(false);
 
     // บทพูดยาว (นักสำรวจ): ข้อความอยู่ในกรอบเหนือปุ่มปิด

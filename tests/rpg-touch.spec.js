@@ -41,13 +41,14 @@ test('ระหว่างโหลดภาพ: เห็นตัวโหล
   await page.goto('/rpg.html?debug=1');
   await page.locator('#rpg-name').fill('ทดสอบ');
   await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).tap();
-  await page.locator('.rpg-side').waitFor({ state: 'attached', timeout: 45000 });
+  await page.locator('.rpg-open').waitFor({ state: 'attached', timeout: 45000 });
   await page.locator('#game-container canvas').waitFor({ state: 'attached', timeout: 45000 });
   await expect(page.locator('#rpg-loading')).toBeVisible();
   await expect(page.locator('#rpg-exit')).toBeVisible();
-  for (const q of ['.rpg-side', '.rpg-flask >> nth=0', '.rpg-open']) await expect(page.locator(q)).toBeHidden();
+  for (const q of ['.rpg-side', '#rpg-hud .h-map', '#rpg-hud .h-quest', '#t-life', '.rpg-open']) await expect(page.locator(q)).toBeHidden();
   release();
   await expect(page.locator('#t-atk')).toBeVisible({ timeout: 45000 });
+  for (const q of ['.rpg-side', '#rpg-hud .h-map', '#rpg-hud .h-quest']) await expect(page.locator(q)).toBeVisible();
   await expect(page.locator('#rpg-loading')).toBeHidden(SLOW);
   await expect(page.locator('body')).not.toHaveClass(/rpg-booting/);
 });
@@ -312,13 +313,13 @@ test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไ
   const touch = await fingers(page), D = (fn, a) => page.evaluate(fn, a);
   const money = () => D(() => { const c = /** @type {any} */ (window).__rpgDebug.chars(); return [c.gold, c.level * 1000 + c.xp, c.questClaimed.join()]; });
   const guide = () => D(() => { // บรรทัดเควสต์หลักบน HUD: มองเห็นและอยู่ในจอ
-    const sc = /** @type {any} */ (window).__rpgDebug.scene(), t = sc.children.list.find((o) => o.type === 'Text' && o.visible && /^✦/.test(o.text)); if (!t) return null;
-    const b = t.getBounds(); return { text: t.text, fits: b.x >= 0 && b.right < 330 && b.bottom < 110 };
+    const t = document.querySelector('#rpg-hud .h-quest'), sp = t && t.querySelector('span'); if (!t || !sp || getComputedStyle(t).visibility !== 'visible') return null;
+    const b = sp.getBoundingClientRect(); return { text: (t.textContent || '').trim(), fits: b.width > 0 && b.left >= 0 && b.right < 330 && b.bottom < 110 && sp.scrollWidth <= sp.clientWidth + 1 };
   });
   await D(() => { const d = /** @type {any} */ (window).__rpgDebug; d.monsters().forEach((m) => { m.alive = false; m.respawnAt = 1e15; m.gfx.setVisible(false); }); d.tp(3.3, 23.7); });
-  await expect.poll(guide, SLOW).toEqual({ text: '✦ ปราบมอนสเตอร์ในทุ่ง 0/3', fits: true });
+  await expect.poll(guide, SLOW).toEqual({ text: 'ปราบมอนสเตอร์ในทุ่ง 0/3', fits: true });
   await D(() => { /** @type {any} */ (window).__rpgDebug.chars().questNagaKills = 3; });
-  await expect.poll(guide, SLOW).toEqual({ text: '✦ กลับไปหา Khem ที่หมู่บ้าน', fits: true });
+  await expect.poll(guide, SLOW).toEqual({ text: 'กลับไปหา Khem ที่หมู่บ้าน', fits: true });
   // เดินไปจนปุ่มคุยขึ้น
   await touch('touchStart', [{ x: 120, y: 260, id: 1 }]); await touch('touchMove', [{ x: 180, y: 260, id: 1 }]);
   await expect(page.locator('#t-talk')).toHaveText('คุยกับ Khem', SLOW); await touch('touchEnd');
@@ -329,7 +330,7 @@ test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไ
   await expect.poll(async () => (await money())[2]).toBe('q1_hunt');
   const paid = await money(); expect(paid[0]).toBe(before[0] + 50); expect(paid[1]).toBeGreaterThan(before[1]);
   await answers.first().tap(); await expect(panel).toBeHidden();
-  await expect.poll(guide, SLOW).toEqual({ text: '✦ ปราบ Pret Lord ที่ป่าเหนือ', fits: true });
+  await expect.poll(guide, SLOW).toEqual({ text: 'ปราบ Pret Lord ที่ป่าเหนือ', fits: true });
   // คุยซ้ำ: บทรับรางวัลไม่โผล่อีก · ในสมุดขึ้นว่ารับแล้ว กดซ้ำไม่ได้
   await D(() => { const d = /** @type {any} */ (window).__rpgDebug; d.chars().zoneBossKills = { pret: 1 }; d.openQuest(0); });
   const rows = panel.locator('.t-line'); await expect(rows.first()).toContainText('รับรางวัลแล้ว'); await expect(rows.first().locator('button')).toHaveCount(0);

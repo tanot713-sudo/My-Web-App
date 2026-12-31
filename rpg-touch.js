@@ -7,31 +7,31 @@
   const on = !!(root.matchMedia && root.matchMedia("(hover: none) and (pointer: coarse)").matches);
 
   const CSS = `
-  body.rpg-touch :is(.rpg-hud,.rpg-open,.yantSkill-open,.tr-open,.mp-open,.as-open,#hud-more,#hud-view,#view-btns,#rpg-exit){display:none!important}
+  body.rpg-touch :is(.rpg-open,.yantSkill-open,.tr-open,.mp-open,.as-open,#rpg-exit){display:none!important}
   #rpg-touch,#rpg-touch *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   #rpg-touch{position:fixed;inset:0;z-index:45;pointer-events:none;font-family:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif}
   #rpg-touch.off .tc{display:none!important}
   #rpg-touch .tc{position:absolute;pointer-events:auto;touch-action:none}
   #rpg-stick{left:0;bottom:0;width:42%;top:calc(96px + env(safe-area-inset-top,0px))}
   #rpg-stick i,#rpg-stick b{position:absolute;display:none;border-radius:50%;pointer-events:none}
-  #rpg-stick i{width:112px;height:112px;margin:-56px 0 0 -56px;border:2px solid #e8c87499;background:#150d0559}
-  #rpg-stick b{width:52px;height:52px;margin:-26px 0 0 -26px;border:2px solid #e8c874;background:#5a4122e6}
+  #rpg-stick i{width:118px;height:118px;margin:-59px 0 0 -59px;background:${root.RpgSkin.url("ringbig")} center/100% 100%,radial-gradient(#120b0759,#120b0726)}
+  #rpg-stick b{width:50px;height:50px;margin:-25px 0 0 -25px;background:${root.RpgSkin.url("ring")} center/108%,radial-gradient(circle at 50% 32%,#a83020,#2d0905 82%)}
   #rpg-stick.held i,#rpg-stick.held b{display:block}
-  .tb{--cd:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #a98b4a;background:radial-gradient(circle at 50% 35%,#4a3418e6,#1c1206e6);color:#f6e7bd;padding:0;font:700 22px/1 system-ui,sans-serif;box-shadow:0 3px 8px #000a;overflow:hidden;isolation:isolate}
-  .tb.down{transform:scale(.93);border-color:#fde68a}
-  .tb::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#000b calc(var(--cd)*1turn),#0000 0);pointer-events:none}
-  .tb small{position:absolute;bottom:3px;left:0;right:0;text-align:center;font:700 11px/1 system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;z-index:1}
-  .tb.dim>span{opacity:.4}
-  #t-atk{width:76px;height:76px;font-size:34px;border-color:#ff8a5b;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px))}
-  .t-sk{width:52px;height:52px;right:calc(var(--x) + env(safe-area-inset-right,0px));bottom:calc(var(--y) + env(safe-area-inset-bottom,0px))}
-  .t-row{width:48px;height:48px;bottom:calc(10px + env(safe-area-inset-bottom,0px));right:calc(var(--x) + env(safe-area-inset-right,0px))}
-  #t-life{background:radial-gradient(circle at 50% 35%,#c0392be6,#5b0f0fe6)}
-  #t-mana{background:radial-gradient(circle at 50% 35%,#3b6fd6e6,#14245ce6)}
-  #t-talk{right:calc(188px + env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));min-height:48px;max-width:190px;padding:6px 16px;border-radius:24px;border:2px solid #fde68a;background:#1c1206f2;color:#fde68a;font:700 15px/1.3 inherit;box-shadow:0 3px 8px #000a}
+  .tb{--cd:0;width:var(--d);height:var(--d);border:0;border-radius:50%;background:none;color:#fff;padding:0;isolation:isolate}
+  .tb.down{transform:scale(.93)}
+  .tb .rk-med{position:absolute;inset:0;width:100%;height:100%}
+  .tb::after{content:"";position:absolute;inset:3px;border-radius:50%;background:conic-gradient(#000b calc(var(--cd)*1turn),#0000 0);pointer-events:none}
+  .tb small{position:absolute;inset:0;z-index:1;display:grid;place-items:center;font:700 19px/1 var(--rk-font);color:#fff;text-shadow:0 0 4px #000,0 1px 2px #000;font-variant-numeric:tabular-nums}
+  .tb.dim .rk-med>i{filter:grayscale(.8) brightness(.5)}
+  .t-sk.dim small{font-size:13px;padding-top:24px}.t-sk.dim.cool small{font-size:19px;padding:0}
+  #t-atk{--d:78px;right:calc(15px + env(safe-area-inset-right,0px));bottom:calc(69px + env(safe-area-inset-bottom,0px))}
+  .t-sk{--d:50px;right:calc(var(--x) + env(safe-area-inset-right,0px));bottom:calc(var(--y) + env(safe-area-inset-bottom,0px))}
+  .t-row{--d:46px;bottom:calc(10px + env(safe-area-inset-bottom,0px));right:calc(var(--x) + env(safe-area-inset-right,0px))}
+  .t-row small{inset:auto auto -6px 50%;transform:translateX(-50%);min-width:26px;padding:0 5px;background:#120b07;box-shadow:0 0 0 1px #b07a3c;border-radius:2px;font-size:12px;line-height:15px;color:var(--rk-hi)}.t-row small:empty{display:none}
+  #rpg-touch #t-talk{position:absolute;right:calc(186px + env(safe-area-inset-right,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));min-height:46px;max-width:210px;padding:6px 20px;font-size:15px;color:var(--rk-hi)}
   #t-talk[hidden]{display:none}
-  #t-menu{overflow:visible;width:44px;height:44px;border-radius:10px;right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px))}
-  .t-badge{position:absolute;top:-7px;right:-7px;z-index:1;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#dc2626;color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #150d05;pointer-events:none}
-  .t-badge[hidden]{display:none}
+  #t-menu{--d:44px;right:calc(8px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px))}
+  .t-badge{position:absolute;top:-5px;right:-4px;z-index:2}
   #t-sheet,#t-panel{position:fixed;z-index:2;inset:0;display:flex;flex-direction:column;background:#150d05f7;pointer-events:auto;padding:calc(8px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
   #t-sheet[hidden],#t-panel[hidden]{display:none}
   :is(#t-sheet,#t-panel) header{display:flex;align-items:center;justify-content:space-between;color:#ffe9a8;font:700 18px/1.3 inherit;padding-bottom:8px;border-bottom:1px solid #8a6a2f}
@@ -101,7 +101,7 @@
 
     // ---- ปุ่ม: ทำงานตอนนิ้วแตะ (pointerdown) จึงกดพร้อมกับจอยได้ ----
     function button(id, cls, icon, label, down, up) {
-      const ic = el("span", { textContent: icon }), note = el("small");
+      const ic = root.RpgSkin.med(icon, id === "t-menu" ? "teal" : ""), note = el("small");
       const b = el("button", { id, className: "tb tc " + cls, type: "button" }, [ic, note]);
       b.setAttribute("aria-label", label);
       let held = false;
@@ -117,23 +117,23 @@
     }
     let repeat = null;
     const stopRepeat = () => { clearInterval(repeat); repeat = null; };
-    const atk = button("t-atk", "", "⚔️", t("t.attack"), () => { api.attack(false); stopRepeat(); repeat = setInterval(() => api.attack(true), api.holdMs); }, stopRepeat);
+    const atk = button("t-atk", "", "i-atk", t("t.attack"), () => { api.attack(false); stopRepeat(); repeat = setInterval(() => api.attack(true), api.holdMs); }, stopRepeat);
     // สกิล: โค้งรอบปุ่มโจมตี · ออกทันทีที่นิ้วแตะ (ไม่รอยกนิ้ว) · กดค้าง = ดูชื่อ/ค่า
-    const ARC = [[121, 67], [108, 128], [63, 169], [2, 176]];
+    const ARC = [[121, 68], [109, 130], [62, 171], [5, 179]];
     const skills = ARC.map(([x, y], i) => {
       let timer = null;
-      const b = button("t-sk" + i, "t-sk", "", t("t.skill", { n: i + 1 }),
+      const b = button("t-sk" + i, "t-sk", "@lock", t("t.skill", { n: i + 1 }),
         () => { api.skill(i); clearTimeout(timer); timer = setTimeout(() => api.skillTip(i), 450); },
         () => clearTimeout(timer));
       b.style.setProperty("--x", x + "px"); b.style.setProperty("--y", y + "px");
       return b;
     });
     const row = (id, icon, label, x, run) => { const b = button(id, "t-row", icon, label, run); b.style.setProperty("--x", x + "px"); return b; };
-    const roll = row("t-roll", "💨", t("t.roll"), 10, () => api.roll());
-    const mana = row("t-mana", "💧", t("t.mana"), 66, () => api.potion("mana"));
-    const life = row("t-life", "❤️", t("t.life"), 122, () => api.potion("life"));
+    const roll = row("t-roll", "i-roll", t("t.roll"), 9, () => api.roll());
+    const mana = row("t-mana", "i-mpp", t("t.mana"), 66, () => api.potion("mana"));
+    const life = row("t-life", "i-hpp", t("t.life"), 123, () => api.potion("life"));
 
-    const talk = el("button", { id: "t-talk", className: "tc", type: "button", hidden: true });
+    const talk = el("button", { id: "t-talk", className: "tc rk-btn", type: "button", hidden: true });
     talk.addEventListener("pointerdown", (e) => { e.preventDefault(); api.talk(); });
     layer.appendChild(talk);
 
@@ -150,7 +150,7 @@
         api.menu().forEach((item) => {
           const b = el("button", { type: "button" }, [el("span", { textContent: item.icon }), document.createTextNode(plain(item.label))]);
           if (item.id) b.dataset.k = item.id;
-          if (item.badge) b.appendChild(el("b", { className: "t-badge", textContent: item.badge }));
+          if (item.badge) b.appendChild(el("b", { className: "t-badge rk-badge", textContent: item.badge }));
           b.addEventListener("click", () => { setSheet(false); item.run(); });
           grid.appendChild(b);
         });
@@ -158,8 +158,8 @@
       api.sheet(open);
     }
     close.addEventListener("click", () => setSheet(false));
-    const menuBtn = button("t-menu", "", "≡", t("t.menu"), null, (cancelled) => { if (!cancelled) setTimeout(() => setSheet(true), 0); });
-    const points = menuBtn.appendChild(el("b", { className: "t-badge", hidden: true })); // แต้มสกิลที่ใช้ได้ตอนนี้
+    const menuBtn = button("t-menu", "", "@menu", t("t.menu"), null, (cancelled) => { if (!cancelled) setTimeout(() => setSheet(true), 0); });
+    const points = menuBtn.appendChild(el("b", { className: "t-badge rk-badge", hidden: true })); // แต้มสกิลที่ใช้ได้ตอนนี้
     layer.appendChild(sheet);
 
     // ---- แผงของเกม (ร้าน ตีเหล็ก เควส บทพูด ฯลฯ) เป็นแผ่นเต็มจอ เลื่อนได้ ตัวอักษรอ่านออก ----
@@ -224,7 +224,7 @@
       const key = icon + "|" + note + "|" + cd + "|" + dim;
       if (seen.get(b) === key) return;
       seen.set(b, key);
-      b.ic.textContent = icon; b.note.textContent = note; b.style.setProperty("--cd", cd); b.classList.toggle("dim", !!dim);
+      root.RpgSkin.setArt(b.ic, icon); b.note.textContent = note; b.classList.toggle("cool", cd > 0); b.style.setProperty("--cd", cd); b.classList.toggle("dim", !!dim);
     }
     let hidden = false;
     return {
@@ -236,19 +236,19 @@
       update(s) {
         if (s.off !== hidden) { hidden = s.off; layer.classList.toggle("off", s.off); if (s.off) { drop(); stopRepeat(); } }
         if (s.off) return;
-        s.skills.forEach((k, i) => set(skills[i], k.icon, k.note, k.cd, k.dim));
-        set(life, "❤️", String(s.life), s.lifeCd, s.life <= 0);
-        set(mana, "💧", String(s.mana), s.manaCd, s.mana <= 0);
-        set(roll, "💨", "", s.roll, false);
-        set(atk, "⚔️", "", 0, false);
-        set(menuBtn, "≡", "", 0, false);
+        s.skills.forEach((k, i) => set(skills[i], k.art, k.note, k.cd, k.dim));
+        set(life, "i-hpp", String(s.life), s.lifeCd, s.life <= 0);
+        set(mana, "i-mpp", String(s.mana), s.manaCd, s.mana <= 0);
+        set(roll, "i-roll", "", s.roll, false);
+        set(atk, "i-atk", "", 0, false);
+        set(menuBtn, "@menu", "", 0, false);
         const pts = s.points ? String(s.points) : "";
         if (points.textContent !== pts) {
           points.textContent = pts; points.hidden = !pts;
           menuBtn.setAttribute("aria-label", t("t.menu") + (pts ? " · " + plain(t("m.menu.skillsPts", { pts })) : ""));
         }
         if (talk.hidden !== !s.talk) talk.hidden = !s.talk;
-        if (s.talk && talk.textContent !== s.talk) talk.textContent = s.talk;
+        if (s.talk && talk.textContent !== s.talk) talk.replaceChildren(root.RpgSkin.rich(s.talk));
       },
     };
   }

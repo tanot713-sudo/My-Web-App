@@ -151,7 +151,7 @@ test.describe('จอ iPhone แนวนอน', () => {
     await goArea(page, 'c2', 422, 53); await expect(panel).toContainText('ไม่ใช่น้ำ เป็นเสียงคน', SLOW);
     await panel.locator('header button').tap(); await expect(panel).toBeHidden();
     expect(await main()).toBe('M05 core'); expect((await hero()).flags).toContain('core_near');
-    await expect.poll(() => ev(page, () => { const D = /** @type {any} */ (window).__rpgDebug, t = D.scene().children.list.find((/** @type {any} */ o) => o.type === 'Text' && o.visible && /^✦/.test(o.text)); return t && t.text; }), SLOW).toBe('✦ ตามเสียงไปที่สุดถ้ำชั้น 2');
+    await expect.poll(() => ev(page, () => { const t = document.querySelector('#rpg-hud .h-quest'); return t && getComputedStyle(t).visibility === 'visible' && (t.textContent || '').trim(); }), SLOW).toBe('ตามเสียงไปที่สุดถ้ำชั้น 2');
     await goArea(page, 'world', 3.6, 23.6); await talk('npc_villager', [0]); // ยัง จะกลับไปดู
     // แตะแก่น → เล่าให้ Khem → เลือก
     await goArea(page, 'c2', 440, 41.6); await expect(page.locator('#t-talk')).toHaveText('ฟังเสียงในแก่น', SLOW); await expect(panel).toBeHidden();

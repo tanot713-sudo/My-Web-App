@@ -41,8 +41,8 @@
   .rk-ic.rk-ghost{opacity:.2;filter:grayscale(1)}
   .rk-ic{display:block;flex:none;object-fit:contain;filter:drop-shadow(0 2px 2px #000a)}
   /* อีโมจิในข้อความ → ไอคอนของเกม (ตัวหนังสือเดิมยังอยู่ใน DOM) */
-  .rk-e{display:inline-block;width:1.35em;height:1.35em;margin:0 .15em;vertical-align:-.32em;background:center/contain no-repeat}
-  .rk-e>span,.rk-x{font-size:0}.rk-e>svg{width:100%;height:100%;padding:12%}
+  .rk-e{position:relative;display:inline-block;width:1.35em;height:1.35em;margin:0 .15em;vertical-align:-.32em;background:center/contain no-repeat}
+  .rk-e>span,.rk-x{font-size:0}.rk-e>span{position:absolute}.rk-e>svg{width:100%;height:100%;padding:12%}
   /* ช่องไอเทม */
   .rk-slot{position:relative;display:grid;place-items:center;border:0;border-radius:3px;background:radial-gradient(circle at 50% 40%,var(--rc,#2a1a10),#0e0805 85%),#0e0805;box-shadow:0 0 0 1.5px var(--rb,#5f4022),0 0 0 2.5px #120a05,inset 0 0 6px #000b}
   .rk-well{background:linear-gradient(#1f130c,#120b07);box-shadow:0 0 0 1px var(--rk-line),inset 0 0 12px #000c;border-radius:3px}
@@ -100,7 +100,7 @@
   const glyph = (k) => `<svg viewBox="0 0 24 24" class="rk-gl" fill="currentColor" aria-hidden="true">${GLYPH[k] || ""}</svg>`;
 
   // อีโมจิในข้อความของเกม → ภาพในชุดนี้
-  const EMOJI = { "💰": "g-u_gold", "🔒": "g-u_lock", "👑": "g-u_boss", "🎁": "g-u_chest", "📜": "g-u_quest", "📋": "g-u_quest", "☀": "g-u_sun", "🌙": "g-u_moon", "🌧": "g-u_rain", "🔥": "ye-fire", "❄": "ye-cold", "🧊": "ye-cold", "⚡": "ye-light", "☠": "i-r_poison",
+  const EMOJI = { "💰": "g-u_gold", "🔒": "g-u_lock", "👑": "g-u_boss", "🎁": "g-u_chest", "📜": "g-u_quest", "📋": "g-u_quest", "☀": "g-u_sun", "🌙": "g-u_moon", "🌧": "g-u_rain", "⛈": "g-u_rain", "🔥": "ye-fire", "❄": "ye-cold", "🧊": "ye-cold", "⚡": "ye-light", "☠": "i-r_poison",
     "🧪": "i-hpp", "❤": "i-hpp", "💙": "i-mpp", "🎒": "n-bag", "🌟": "n-skills", "🌳": "n-path", "💎": "n-yant", "🗺": "n-scroll", "🧭": "n-map", "🧺": "n-items", "🛒": "n-shop", "⚒": "n-forge", "🎭": "n-char", "⚔": "i-atk",
     "💧": "g-mt_naga", "🦷": "g-mt_kumbhan", "🦴": "g-mt_pret", "🕸": "g-mt_hera", "🐾": "g-mt_kochasi", "💀": "g-mt_soul", "💠": "g-mt_crystal", "🔮": "g-mt_core", "⭐": "@star", "⚠": "@warn", "✅": "@check", "💚": "i-lotus", "💪": "i-lion", "🌪": "ye-wind", "💨": "i-roll", "👥": "n-char", "🏆": "@medal", "🎯": "i-a_focus", "🛡": "sc-wall", "💬": "@talk", "🏅": "@medal" };
   const PICT = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator})[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}]*/gu, KEEP = /^[▫▪◆◇★☆✦✧●○©®™↔↕▶◀✓]/u;

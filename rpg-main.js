@@ -344,20 +344,6 @@
     return { maxHp: effMaxHp(), power: playerPower(), crit: Math.round((0.12 + gearStats.critChance / 100) * 100), evade: Math.round(P.evadeChance(gearStats.evasion, myChar.level) * 100) };
   }
   let yantUi = null, treeUi = null, schoolUi = null, novelUi = null, titlesUi = null;
-  // จัด HUD ฝั่ง DOM: ปุ่มเมนู 5 ปุ่มย่อเป็นแถบไอคอนเดียว, ขวดอยู่เหนือแช็ต, ป้ายสถานะแมพไม่ชนแถบบอส
-  function tidyGearHud() {
-    try {
-      const st = document.createElement("style");
-      st.textContent = `.rpg-open,.yantSkill-open,.tr-open,.mp-open,.as-open{bottom:174px!important;width:32px!important;height:32px!important;padding:0!important;font-size:0!important;border-radius:8px!important;display:flex!important;align-items:center;justify-content:center;opacity:.92}
-      .rpg-open::before,.yantSkill-open::before,.tr-open::before,.mp-open::before,.as-open::before{font-size:17px;line-height:1}
-      .rpg-open{left:10px!important}.yantSkill-open{left:46px!important}.tr-open{left:82px!important}.mp-open{left:118px!important}.as-open{left:154px!important}
-      .rpg-open::before{content:"🎒"}.yantSkill-open::before{content:"💎"}.tr-open::before{content:"🌳"}.mp-open::before{content:"🗺️"}.as-open::before{content:"👑"}
-      .rpg-open:hover,.yantSkill-open:hover,.tr-open:hover,.mp-open:hover,.as-open:hover{opacity:1;transform:translateY(-1px)}
-      .rpg-hud{display:contents!important}.rpg-flask{position:absolute!important}.rpg-flask svg{width:100%!important;height:100%!important;display:block}.rpg-flask .key{top:30%!important;font-size:11px!important}.rpg-side{position:absolute!important}.rpg-status{bottom:210px!important}.mp-stat{top:56px!important;font-size:11px!important;padding:2px 10px!important}`;
-      document.head.appendChild(st);
-      [[".rpg-open", RT("m.open.items")], [".yantSkill-open", RT("m.open.yantSkill")], [".tr-open", RT("m.open.path")], [".mp-open", RT("sc.open")], [".as-open", RT("m.open.school")]].forEach(([q, t]) => { const b = document.querySelector(q); if (b) { b.title = t; b.setAttribute("aria-label", t); } });
-    } catch (e) { /* ไม่กระทบเกม */ }
-  }
   function initGearUi() {
     const base = {
       gear: () => myChar.gear, cls: () => myChar.classId, level: () => myChar.level, changed: gearChanged, toast: (m) => toast(m), gold: () => myChar.gold,
@@ -370,8 +356,7 @@
     titlesUi = RpgTitles.create({ char: () => myChar, wear: (id) => { saveChar({ title: id }); sfx.quest(); }, onToggle: base.onToggle });
     mapsUi = RpgScroll.create({ ...base, state: scrollsState, start: startMap, blocked: mapBlocked });
     yantUi = RpgYant.create({ ...base, skills: skillList, canMerge: nearForge, atShop: nearRishi });
-    gearUi = RpgUi.create({ ...base, state: base.gear, stats: () => gearStats, derived: gearDerived, cls: () => myChar.classId, useFlask: (k) => (k === "life" ? usePotion() : useManaPotion()), stoneUsed: () => dailyStep("refine") });
-    tidyGearHud(); placeGearDom();
+    gearUi = RpgUi.create({ ...base, state: base.gear, stats: () => gearStats, derived: gearDerived, cls: () => myChar.classId, stoneUsed: () => dailyStep("refine") });
   }
 
   // ---- ฉายา: ตรวจทุกครึ่งวินาที (รอบแรกหลังโหลด = เซฟเดิมได้ของย้อนหลังทันที) ----
@@ -693,7 +678,7 @@
   // ================= บอสท้ายปราสาท (เลือดอยู่ในหน่วยความจำ ฟื้นตามเวลา) =================
   const TYRANT = P.BALANCE.tyrant, bossDefault = { hp: TYRANT.hp, maxHp: TYRANT.hp, alive: true, respawnAt: 0 };
   let bossState = { ...bossDefault };
-  function saveBoss(patch) { bossState = { ...bossState, ...patch }; renderBossBar(); }
+  function saveBoss(patch) { bossState = { ...bossState, ...patch }; }
   setInterval(() => {
     if (!bossState.alive && bossState.respawnAt && Date.now() > bossState.respawnAt) { bossTurn = 0; saveBoss({ hp: bossDefault.maxHp, maxHp: bossDefault.maxHp, alive: true, respawnAt: 0 }); }
   }, 1000);
@@ -2424,11 +2409,10 @@
   function setMusicOn(v) {
     musicOn = v; savePref("music", v);
     if (musicMaster) musicMaster.gain.setTargetAtTime(v ? 0.55 : 0, audioCtx.currentTime, 0.15);
-    if (uiMusicBtn) uiMusicBtn.setAlpha(v ? 1 : 0.35);
   }
   function setShakeOn(v) { shakeOn = v; savePref("shake", v); }
   function toggleShake() { setShakeOn(!shakeOn); toast(shakeOn ? RT("m.shakeOn") : RT("m.shakeOff")); }
-  function setSfxOn(v) { sfxOn = v; savePref("sfx", v); if (uiSfxBtn) uiSfxBtn.setAlpha(v ? 1 : 0.35); }
+  function setSfxOn(v) { sfxOn = v; savePref("sfx", v); }
 
   // ================= สภาพอากาศ (ฝน/พายุ/หมอก/หิมะ/พายุทราย) ทุกคนเห็นเหมือนกันตามนาฬิกา =================
   let wxKind = "none", wxI = 0, wxGfx = null, wxParts = null, wxFlash = 0, wxNextBolt = 0, wxSnd = null;
@@ -2560,7 +2544,7 @@
   function xpBonus() { return (buffActive("bread") ? 0.25 : 0) + (buffActive("rest") ? 0.15 : 0); }
   function dmgTakenMul() { const sh = pAilActive("shock"); return (buffActive("ale") ? 0.8 : 1) * (sh ? 1 + sh.mag : 1) * (1 + (gearStats.dmgTaken || 0) / 100); }
   function regenPct() { return (buffActive("soup") ? 0.015 : 0) + (buffActive("rest") ? 0.01 : 0); }
-  let lastRegen = 0, lastBuffText = "", uiBuffText = null, lastCombatAt = 0;
+  let lastRegen = 0, lastCombatAt = 0;
   function updateBuffs(nowMs) {
     if (nowMs - lastRegen >= 1000) {
       lastRegen = nowMs;
@@ -2570,10 +2554,6 @@
       // ฟื้นมานาเอง: ตามอาชีพ เร็วขึ้น 2 เท่าเมื่อไม่ได้สู้มา 5 วินาที
       const mcap = effMaxMp();
       if (!playerDead && myChar.mp < mcap) saveChar({ mp: Math.min(mcap, myChar.mp + Math.max(1, Math.round(mcap * manaCfg().regen * (nowMs - lastCombatAt > 5000 ? 2 : 1) * (1 + gearStats.manaRegen / 100)))) });
-      if (uiReady && uiBuffText) {
-        const txt = Object.keys(BUFF_DEFS).filter(buffActive).map((id) => RT("m.minShort", { p1: BUFF_DEFS[id].icon, p2: Math.ceil(((myChar.buffs[id] || 0) - nowMs) / 60000) })).join("  ");
-        if (txt !== lastBuffText) { lastBuffText = txt; uiBuffText.setText(txt); }
-      }
     }
   }
 
@@ -3001,7 +2981,6 @@
     groundLoot.filter((g) => g.area === def.id).forEach(removeGround); // ของที่ทิ้งไว้ในแผนที่ก่อนหน้า (ผังเปลี่ยนแล้ว)
     mapObjs.forEach((o) => { sc.tweens.killTweensOf(o); o.destroy(); });
     for (let i = treePositions.length - 1; i >= 0; i--) if (treePositions[i].area === def.id) treePositions.splice(i, 1);
-    if (hud.miniArea === def.id) { hud.miniImg.setTexture(hud.mini.world.key); hud.miniArea = null; }
     ["mini_", "floor_"].forEach((k) => { if (sc.textures.exists(k + def.id)) sc.textures.remove(k + def.id); });
     def.open = L.open; def.seed = L.seed;
     mapObjs = buildCaveArea(sc, def, [...L.mons, L.boss]);
@@ -3142,6 +3121,8 @@
     leanShapes();
     window.__createStarted = true; window.__dbg("create started");
     scene = this;
+    // ข้อความในฉากใช้ฟอนต์ของเกม (ค่าเริ่มต้นของ Phaser คือ Courier)
+    { const add = this.add, text = add.text, fontFamily = getComputedStyle(document.body).fontFamily; add.text = (x, y, t, st) => text.call(add, x, y, t, { fontFamily, ...st }); }
     // ----- แอนิเมชัน 8 ทิศของมอนสเตอร์ (ยืน/เดิน/โจมตี/ตาย) -----
     Object.keys(RpgSprites.MON).forEach((name) => makeMonAnims(this, name));
     this.input.once("pointerdown", ensureAudio);
@@ -3482,7 +3463,7 @@
     if (m.sayText) m.sayText.destroy();
     const t = m.sayText = scene.add.text(0, 0, L[line], { fontSize: "17px", color: "#fff4d6", fontStyle: "bold", align: "center", stroke: "#000000", strokeThickness: 5, wordWrap: { width: 236, useAdvancedWrap: true } }).setOrigin(0.5, 1).setDepth(99998).setAlpha(0);
     const place = () => { // สูงเกิน = เลื่อนลงใต้ช่องชื่อท่า (ตอนล้ม = ใต้ข้อความเด้ง) ให้อยู่ระหว่างแถบเควสต์กับมินิแมพ
-      const p = toIso(m.x, m.y), c = scene.cameras.main, k = RES / c.zoom, top = line === "start" ? hudRoof() + 30 * hud.U * k : c.worldView.y + (uiToastText.y + 18 * hud.U) * k, y = p.y - m.barY0 - 32, low = y - t.height < top, half = t.width / 2;
+      const p = toIso(m.x, m.y), c = scene.cameras.main, k = RES / c.zoom, top = line === "start" ? hudRoof() + 30 * hud.U * k : c.worldView.y + (uiToastText.y + uiToastText.height / 2 + 4) * k, y = p.y - m.barY0 - 32, low = y - t.height < top, half = t.width / 2;
       t.setPosition(low ? Phaser.Math.Clamp(p.x, c.worldView.x + hud.tgtGeom.fx * k + half, c.worldView.x + (hud.mapX - 10) * k - half) : p.x, low ? top + t.height : y);
     };
     place();
@@ -3644,9 +3625,9 @@
       off: off && !sheetOpen,
       skills: [0, 1, 2, 3].map((i) => {
         const d = list[i], lv = d ? skillLevel(d) : 0;
-        if (!lv) return { icon: "🔒", note: d ? `Lv${d.req}` : "", cd: 0, dim: true };
+        if (!lv) return { art: "@lock", note: d ? `Lv${d.req}` : "", cd: 0, dim: true };
         const left = Math.max(0, (skillCdMap[d.id] || 0) - nowMs), total = skillCd(d, lv);
-        return { icon: d.icon, note: left > 0 ? String(Math.ceil(left / 1000)) : "", cd: total ? Math.round((left / total) * 20) / 20 : 0, dim: myChar.mp < skillMp(d, lv) };
+        return { art: RpgArt.skill(d.id), note: left > 0 ? String(Math.ceil(left / 1000)) : "", cd: total ? Math.round((left / total) * 20) / 20 : 0, dim: myChar.mp < skillMp(d, lv) };
       }),
       life: potionUses("life", myChar.potions), mana: potionUses("mana", myChar.mpotions), points: pointsToSpend(), lifeCd: potCd("life"), manaCd: potCd("mana"),
       roll: Math.round(Math.max(0, Math.min(1, (rollReadyAt - nowMs) / ROLL_CD)) * 20) / 20,
@@ -3678,26 +3659,11 @@
     const saved = +loadPref("view", 3) || 3;
     setViewMode(saved === 1 ? 1 : 3, true);
     if (HIDPI) { fitStage(); new ResizeObserver(() => { if (scene.sys && scene.sys.isActive()) fitStage(); }).observe(document.getElementById("game-container")); }
-    try { // ปุ่มมุมมอง
-      if (!document.getElementById("view-btns")) {
-        const st = document.createElement("style");
-        st.textContent = `#view-btns{position:fixed;left:calc(196px + env(safe-area-inset-left,0px));bottom:calc(174px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;gap:4px}
-        #view-btns button{width:32px;height:32px;border-radius:8px;border:1px solid #a98b4a;background:#1c160ccc;color:#f1e2bd;font:700 15px/1 system-ui,sans-serif;cursor:pointer;opacity:.85}
-        #view-btns button.on{background:#8a6a24;color:#fff;opacity:1;box-shadow:0 0 0 1px #fde68a inset}#view-btns button:hover{opacity:1}`;
-        document.head.appendChild(st);
-        const box = document.createElement("div"); box.id = "view-btns";
-        [[1, RT("m.view1")], [3, RT("m.view3")]].forEach(([m, tip]) => {
-          const b = document.createElement("button"); b.textContent = String(m); b.title = tip; b.dataset.v = m; b.onclick = () => setViewMode(m); box.appendChild(b);
-        });
-        document.body.appendChild(box);
-      }
-    } catch (e) { /* ไม่กระทบเกม */ }
     sc.input.keyboard.on("keydown-V", () => setViewMode(viewMode === 1 ? 3 : 1));
   }
   function setViewMode(m, instant) {
     viewMode = m; viewZoom = (VIEW_ZOOM[m] || 1.25) * RES;
     savePref("view", m);
-    document.querySelectorAll("#view-btns button[data-v],#hud-view button").forEach((b) => b.classList.toggle("on", +b.dataset.v === m));
     if (!scene) return;
     const cam = scene.cameras.main;
     if (zoomTween) { zoomTween.stop(); zoomTween = null; }
@@ -4289,8 +4255,8 @@
   }
   // ขอบล่างของกรอบเลือดเป้า/บอสด้านบนจอ เป็นตำแหน่งในโลกเกม: เอฟเฟกต์ตัวสูงใช้หลบ
   function hudRoof() {
-    const c = scene.cameras.main, g = hud.tgtGeom, b = uiBossBg && uiBossBg.visible && bossBarGeom ? bossBarGeom.y + (g ? g.fh * 0.36 : 0) : 0;
-    return c.worldView.y + Math.max(g ? g.fy + g.fh : 0, b) * RES / c.zoom + 12;
+    const c = scene.cameras.main, g = hud.bossOn ? hud.bossGeom : hud.tgtGeom;
+    return c.worldView.y + (g ? g.fy + g.fh : 0) * RES / c.zoom + 12;
   }
   // เงาตามตัวตอนพุ่ง: แดง = กลิ้งหลบ · ม่วงคราม = ท่าจารชน
   const shadeTrail = () => ghostTrail(0x5b45d6);
@@ -4891,9 +4857,8 @@
       if (now - lastTitleCheck > 500) { const first = !lastTitleCheck; lastTitleCheck = now; checkTitles(first); }
       updateGroundLoot(now); playerAilmentStep(now); mapBurnStep(now); occlusionStep(now);
       if (gearUi && now - lastGearHud > 100) {
-        lastGearHud = now; const fq = myChar.gear.flasks;
+        lastGearHud = now;
         if (mapsUi) mapsUi.setStatus(mapStatusText());
-        gearUi.updateHud({ flaskLife: fq.life.ch, flaskMana: fq.mana.ch, es: esNow, esMax: gearStats.es, dodgeFrac: Math.max(0, Math.min(1, 1 - (rollReadyAt - now) / ROLL_CD)), status: playerStatusList(now), wait: potionLeft(now) });
       }
     }
     if (moved && now - lastPosSave > 4000 && currentArea.id === "world") { lastPosSave = now; saveChar({ x: myX, y: myY }); }
@@ -4992,7 +4957,7 @@
       const hh = Math.floor(gameHour), mm = Math.floor((gameHour - hh) * 60);
       const isDay = gameHour >= 6 && gameHour < 18.5;
       const clk = `${isDay ? "☀️" : "🌙"} ${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}${wxKind !== "none" && wxI > 0.3 ? " " + WX_EMOJI[wxKind] : ""}`;
-      if (uiClockText.text !== clk) uiClockText.setText(clk);
+      hud.clock = clk;
     }
     const avg = (((tint >> 16) & 255) + ((tint >> 8) & 255) + (tint & 255)) / 765;
     const nightK = currentArea.id === "world" ? Phaser.Math.Clamp((0.92 - avg) / 0.4, 0, 1) : 0.9;
@@ -5057,21 +5022,14 @@
     checkNearbyPrompts();
   }
 
-  // ================= UI ทั้งหมดอยู่ในแคนวาสเกม — จัดวางแบบ HUD ของเกม ARPG =================
-  // มุมซ้ายบน: เฟรมผู้เล่น+บัฟ+เฟรมเป้าหมาย | มุมขวาบน: มินิแมป+เควส | กลางล่าง: แถบสกิล | ซ้ายล่าง: แชท/บันทึกระบบ
-  // ขวาล่าง: เมนูย่อ+ทอง | ล่างสุด: แถบ XP | กลางบน: บอส | ข้อความสำคัญลอยกลางจอส่วนบน
-  let uiBossBg, uiBossTitle, uiBossFillBg, uiBossFill, uiBossText, bossBarGeom;
-  let uiToastText, uiCallText, uiDark, uiClockText, uiFade, uiPromptText, uiMusicBtn, uiSfxBtn;
-  let hotbarSlots = {};
+  // ================= HUD และแผงของเกม =================
+  // HUD เป็น DOM (rpg-hud.js) · บนแคนวาสเหลือเฉพาะของที่ทับฉาก: ความมืด เฟด ข้อความเด้ง ชื่อท่า ป้าย [F]
+  let uiToastText, uiCallText, uiDark, uiFade, uiPromptText, hudUi = null;
   let uiPanelDim, uiPanelBg, uiPanelTitle, uiPanelClose;
   let uiPanelContentObjs = [];
-  const hud = { U: 1, w: 0, h: 0, pad: 10, mini: {}, big: false, lastMiniDraw: 0, lastQuestDraw: 0, lastBuffDraw: 0, miniArea: "", logDirty: true };
+  const hud = { U: 1, w: 0, h: 0, pad: 10, mini: {}, big: false, lastDraw: 0, lastMiniDraw: 0, lastQuestDraw: 0, lastBuffDraw: 0, quests: [], buffs: [], clock: "", logDirty: true };
   const logLines = [];
 
-  function drawBarBg(g, x, y, w, hgt) {
-    g.clear(); g.fillStyle(0x150d05, 1); g.lineStyle(2, 0x8a6a2f, 1);
-    g.fillRoundedRect(x, y, w, hgt, 7); g.strokeRoundedRect(x, y, w, hgt, 7);
-  }
   function makeTextButton(sc, label, onTap, opts) {
     opts = opts || {};
     const bg = sc.add.graphics().setScrollFactor(0).setDepth(300000);
@@ -5106,15 +5064,8 @@
     hud.logDirty = true;
   }
   function renderLog() {
-    if (!uiReady || !hud.logTexts) return;
-    const n = hud.logTexts.length, maxChars = Math.max(18, Math.floor((hud.chatW - 14) / (5.4 * hud.U)));
-    for (let i = 0; i < n; i++) {
-      const L = logLines[logLines.length - n + i], t = hud.logTexts[i];
-      if (!L) { t.setText(""); continue; }
-      const txt = L.text.length > maxChars ? L.text.slice(0, maxChars - 1) + "…" : L.text;
-      t.setText(txt).setColor(L.color);
-    }
-    hud.logDirty = false;
+    if (!uiReady) return;
+    hudUi.log(logLines.slice(-5)); hud.logDirty = false;
   }
   // ชื่อท่าขึ้นแวบเดียวใต้หลอดเลือดเป้า (นอกตัวละครและวงเตือน) ทีละชื่อ · by = มอน/บอสที่ออกท่า: ได้ก่อนชื่อท่าผู้เล่น และหายเมื่อตัวนั้นตาย
   let callUntil = 0, callBy = null;
@@ -5144,7 +5095,7 @@
     const isErr = !!bad || msg.startsWith("⚠️");
     const important = !isErr && /🎉|🏆|💀|🏥|📜|🏰|🌳|🏠|💎|🎁|🌟|👑|✦|😴/.test(msg);
     if (!important && !isErr && !touchUi) return; // จอสัมผัสไม่มีกล่องบันทึก — ข้อความทุกอันต้องเด้ง
-    uiToastText.setText(msg).setColor(isErr ? "#fecaca" : "#ffffff").setAlpha(1);
+    uiToastText.setText(RpgSkin.plain(msg)).setColor(isErr ? "#fecaca" : "#ffffff").setAlpha(1); uiToastText.y = hud.toastTop + uiToastText.height / 2;
     scene.tweens.killTweensOf(uiToastText);
     scene.tweens.add({ targets: uiToastText, alpha: 0, delay: isErr ? 1100 : 1900, duration: 400 });
   }
@@ -5211,69 +5162,49 @@
     if (Math.hypot(myX - CASTLE_ANCHOR.x, myY - CASTLE_ANCHOR.y) < 6) return RT("m.zone.ruinedKeep");
     return RT("m.zone.wilds");
   }
-  // แปลงพิกัดกริดเป็นพิกเซลบนมินิแมป (รองรับโหมดแผนที่ใหญ่)
-  function miniTransform() {
-    const info = hud.mini[currentArea.id] || hud.mini.world;
-    const U = hud.U;
-    if (hud.big) {
-      const s = Math.min((hud.w * 0.8) / (info.w * info.cell), (hud.h * 0.72) / (info.h * info.cell));
-      const dw = info.w * info.cell * s, dh = info.h * info.cell * s;
-      return { info, s, x: hud.w / 2 - dw / 2, y: hud.h / 2 - dh / 2, dw, dh };
-    }
-    return { info, s: U, x: hud.mapX, y: hud.mapY, dw: info.w * info.cell * U, dh: info.h * info.cell * U };
-  }
-  function applyMinimapArea() {
-    const info = hud.mini[currentArea.id] || hud.mini.world;
-    hud.miniArea = currentArea.id;
-    hud.miniImg.setTexture(info.key);
-    layoutUI(scene);
-  }
-  function updateMinimap(nowMs) {
-    if (!uiReady || !hud.miniDots) return;
-    if (hud.miniArea !== currentArea.id) applyMinimapArea();
-    if (nowMs - hud.lastMiniDraw < 100) return;
-    hud.lastMiniDraw = nowMs;
-    const T = miniTransform(), c = T.info.cell * T.s, ox = currentArea.ox || 0;
-    hud.miniImg.setPosition(T.x, T.y).setDisplaySize(T.dw, T.dh).setDepth(hud.big ? 260100 : 200001);
-    const g = hud.miniDots; g.clear(); g.setDepth(hud.big ? 260102 : 200003);
-    const px = (gx) => T.x + (gx - ox + 0.5) * c, py = (gy) => T.y + (gy - (currentArea.oy || 0) + 0.5) * c;
-    const inside = (x, y) => x >= T.x - 2 && x <= T.x + T.dw + 2 && y >= T.y - 2 && y <= T.y + T.dh + 2;
+  // วาดแผนที่ของพื้นที่ปัจจุบันลงแคนวาส 2D: พอดีกรอบ (มินิแมปและแผนที่ใหญ่ใช้ตัวเดียวกัน)
+  function drawMap(cv, reach, nowMs) {
+    const g = cv.getContext("2d"), info = hud.mini[currentArea.id] || hud.mini.world, W = cv.width, H = cv.height;
+    const c = Math.min(W / info.w, H / info.h), x0 = (W - info.w * c) / 2, y0 = (H - info.h * c) / 2, ox = currentArea.ox || 0, oy = currentArea.oy || 0, k = W / (hud.big ? 420 : 125);
+    g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
+    const src = scene.textures.get(info.key).getSourceImage(); if (src instanceof HTMLCanvasElement) g.drawImage(src, x0, y0, info.w * c, info.h * c);
+    const px = (gx) => x0 + (gx - ox + 0.5) * c, py = (gy) => y0 + (gy - oy + 0.5) * c, inside = (x, y) => x >= x0 && x <= W - x0 && y >= y0 && y <= H - y0;
+    const box = (x, y, r, col) => { g.fillStyle = col; g.fillRect(x - r, y - r, r * 2, r * 2); }, dot = (x, y, r, col, edge) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = col; g.fill(); if (edge) { g.lineWidth = k; g.strokeStyle = edge; g.stroke(); } };
     interactables.forEach((it) => {
       if (it.area !== currentArea.id || (it.disabled && it.disabled())) return;
-      const x = px(it.x), y = py(it.y); if (!inside(x, y)) return;
-      const isChest = it.k === "chest";
-      g.fillStyle(isChest ? 0xb45309 : it.k === "talk" ? 0x34d399 : 0xfb923c, 1);
-      g.fillRect(x - 2.5 * T.s, y - 2.5 * T.s, 5 * T.s, 5 * T.s);
+      const x = px(it.x), y = py(it.y); if (inside(x, y)) box(x, y, 2.2 * k, it.k === "chest" ? "#b45309" : it.k === "talk" ? "#34d399" : "#fb923c");
     });
-    if (currentArea.id === "world") {
-      g.fillStyle(0x22c55e, 1); g.fillCircle(px(SHOP_POS.x), py(SHOP_POS.y), 3 * T.s);
-      g.fillStyle(0xfacc15, 1); g.fillCircle(px(QUEST_GIVER.x), py(QUEST_GIVER.y), 3 * T.s);
-    }
-    const reach = hud.big ? 999 : 15;
+    if (currentArea.id === "world") { dot(px(SHOP_POS.x), py(SHOP_POS.y), 3 * k, "#22c55e"); dot(px(QUEST_GIVER.x), py(QUEST_GIVER.y), 3 * k, "#facc15"); }
     monsters.forEach((m) => {
       if (!m.alive || (m.area || "world") !== currentArea.id || Math.hypot(m.x - myX, m.y - myY) > reach) return;
       const x = px(m.x), y = py(m.y); if (!inside(x, y)) return;
-      // มอนธรรมดาเป็นสี่เหลี่ยมจุดเล็ก: แคนวาส Graphics คำนวณรูปใหม่ทุกเฟรม วงกลมหลายร้อยจุดกินเฟรม
-      if (!m.boss) { g.fillStyle(0xef4444, 1); g.fillRect(x - 1.8 * T.s, y - 1.8 * T.s, 3.6 * T.s, 3.6 * T.s); }
-      else { g.fillStyle(0xfacc15, 1); g.fillCircle(x, y, 3.6 * T.s); g.lineStyle(1, 0x000000, 1); g.strokeCircle(x, y, 3.6 * T.s); }
+      if (m.boss) dot(x, y, 3.6 * k, "#facc15", "#000"); else box(x, y, 1.8 * k, "#ef4444");
     });
-    if (currentArea.id === "d3" && bossState.alive) { g.fillStyle(0xa855f7, 1); g.fillCircle(px(BOSS_POS.x), py(BOSS_POS.y), 4.2 * T.s); g.lineStyle(1, 0xffffff, 1); g.strokeCircle(px(BOSS_POS.x), py(BOSS_POS.y), 4.2 * T.s); }
+    if (currentArea.id === "d3" && bossState.alive) dot(px(BOSS_POS.x), py(BOSS_POS.y), 4.2 * k, "#a855f7", "#fff");
     const goal = currentArea.id === "world" && RpgQuests.mainState(myChar).target; // จุดหมายของเควสต์หลัก
     if (goal) {
-      const gx = px(goal.x), gy = py(goal.y), r = 4.4 * T.s;
-      g.lineStyle(2, 0xffd23f, 0.9); g.strokeCircle(gx, gy, r + (2.5 + 1.5 * Math.sin(nowMs / 260)) * T.s);
-      g.fillStyle(0x000000, 1); g.fillCircle(gx, gy, r); g.fillStyle(0xffd23f, 1); g.fillCircle(gx, gy, r * 0.76);
+      const x = px(goal.x), y = py(goal.y), r = 4.4 * k;
+      g.beginPath(); g.arc(x, y, r + (2.5 + 1.5 * Math.sin(nowMs / 260)) * k, 0, 7); g.lineWidth = 1.6 * k; g.strokeStyle = "#ffd23f"; g.stroke();
+      dot(x, y, r, "#ffd23f", "#000");
     }
     const mx = px(myX), my = py(myY), v = DIR_VEC[myDir];
-    g.fillStyle(0xffffff, 1); g.fillCircle(mx, my, 3.8 * T.s);
-    g.fillStyle(0xfbbf24, 1); g.fillCircle(mx, my, 2.6 * T.s);
-    g.fillStyle(0xffffff, 1); g.fillTriangle(mx + v[0] * 7 * T.s, my + v[1] * 7 * T.s, mx + v[1] * 2.6 * T.s + v[0] * 3 * T.s, my - v[0] * 2.6 * T.s + v[1] * 3 * T.s, mx - v[1] * 2.6 * T.s + v[0] * 3 * T.s, my + v[0] * 2.6 * T.s + v[1] * 3 * T.s);
-    hud.zoneText.setText(zoneLabel());
+    dot(mx, my, 3.6 * k, "#fbbf24", "#fff"); g.beginPath(); g.moveTo(mx + v[0] * 7 * k, my + v[1] * 7 * k); g.lineTo(mx + (v[1] * 2.6 + v[0] * 3) * k, my + (v[1] * 3 - v[0] * 2.6) * k); g.lineTo(mx + (v[0] * 3 - v[1] * 2.6) * k, my + (v[0] * 2.6 + v[1] * 3) * k); g.fillStyle = "#fff"; g.fill();
   }
+  function updateMinimap(nowMs) {
+    if (!uiReady || Math.abs(nowMs - hud.lastMiniDraw) < 100) return;
+    hud.lastMiniDraw = nowMs;
+    drawMap(hud.big ? hud.bigCv : hudUi.canvas, hud.big ? 999 : 15, nowMs);
+  }
+  let bigWin = null;
   function toggleBigMap(force) {
     hud.big = force == null ? !hud.big : force;
-    hud.bigDim.setVisible(hud.big);
-    hud.miniFrame.setVisible(!hud.big);
+    if (!bigWin) {
+      bigWin = RpgSkin.frame("rk-map", RT("t.bigMap"), RT("m.close"), () => toggleBigMap(false)); hud.bigCv = document.createElement("canvas"); hud.bigCv.style.cssText = "display:block;width:100%;height:100%"; bigWin.body.appendChild(hud.bigCv); bigWin.body.style.overflow = "hidden";
+      bigWin.win.style.zIndex = 52; bigWin.win.addEventListener("click", (e) => { if (e.target === bigWin.win) toggleBigMap(false); });
+      ["mousedown", "touchstart"].forEach((t) => bigWin.win.addEventListener(t, (e) => e.stopPropagation(), { passive: true })); document.body.appendChild(bigWin.win);
+    }
+    bigWin.win.hidden = !hud.big;
+    if (hud.big) { const d = Math.min(3, window.devicePixelRatio || 1); hud.bigCv.width = bigWin.body.clientWidth * d; hud.bigCv.height = bigWin.body.clientHeight * d; }
     hud.lastMiniDraw = 0;
     sfx.open();
   }
@@ -5295,150 +5226,31 @@
     if (!t) return null;
     if (t.type === "monster") {
       const m = t.ref, cfg = MONSTER_TYPES[m.kind];
-      return { name: m.boss ? m.title : cfg.name, sub: RT("m.monSub", { p1: cfg.killIcon, p2: m.tier + 1, p3: m.dungeon ? RT("m.dungeonTag") : "", p4: nowStunned(m) ? RT("m.stunTag") : "" }), hp: m.hp, max: m.maxHp, color: m.boss ? 0xfacc15 : TIER_COLORS[m.tier], boss: !!m.boss };
+      return { name: m.boss ? m.title : cfg.name, sub: RT("m.monSub", { p1: cfg.killIcon, p2: m.tier + 1, p3: m.dungeon ? RT("m.dungeonTag") : "", p4: nowStunned(m) ? RT("m.stunTag") : "" }), hp: m.hp, max: m.maxHp, boss: !!m.boss };
     }
-    if (t.type === "nest") return { name: nestName(t.ref), sub: RT("m.monSub", { p1: "🪺", p2: t.ref.tier + 1, p3: "", p4: "" }), hp: t.ref.hp, max: t.ref.maxHp, color: TIER_COLORS[t.ref.tier], boss: false };
-    if (t.type === "boss") return { name: "👑 " + C.boss.d3, sub: C.ui.bossSub, hp: bossState.hp, max: bossState.maxHp, color: 0xa855f7, boss: true };
-    return { name: RT("m.dummy.name"), sub: RT("m.dummy.sub", { p1: t.ref.total }), hp: 1, max: 1, color: 0x9ca3af, boss: false };
+    if (t.type === "nest") return { name: nestName(t.ref), sub: RT("m.monSub", { p1: "🪺", p2: t.ref.tier + 1, p3: "", p4: "" }), hp: t.ref.hp, max: t.ref.maxHp, boss: false };
+    if (t.type === "boss") return { name: "👑 " + C.boss.d3, sub: C.ui.bossSub, hp: bossState.hp, max: bossState.maxHp, boss: true, room: true };
+    return { name: RT("m.dummy.name"), sub: RT("m.dummy.sub", { p1: t.ref.total }), hp: 1, max: 1, boss: false };
   }
-  function updateTargetFrame() {
-    const info = currentTargetInfo();
-    const show = !!info;
-    hud.tgtObjs.forEach((o) => o.setVisible(show));
-    if (!info) return;
-    hud.tgtName.setText(info.name).setColor(info.boss ? "#fde68a" : "#ffffff");
-    hud.tgtSub.setText(info.sub);
-    const frac = Math.max(0, Math.min(1, info.hp / info.max));
-    hud.tgtFill.setFillStyle(info.color).setSize(Math.max(0, hud.tgtGeom.w * frac), hud.tgtGeom.h);
-    hud.tgtHp.setText(info.max > 1 ? `${Math.max(0, Math.round(info.hp))}/${info.max}` : "");
-    hud.tgtBg.clear(); hud.tgtBg.fillStyle(0x150d05, 0.92); hud.tgtBg.lineStyle(2, info.boss ? 0xfacc15 : 0x8a6a2f, 1);
-    hud.tgtBg.fillRoundedRect(hud.tgtGeom.fx, hud.tgtGeom.fy, hud.tgtGeom.fw, hud.tgtGeom.fh, 8); hud.tgtBg.strokeRoundedRect(hud.tgtGeom.fx, hud.tgtGeom.fy, hud.tgtGeom.fw, hud.tgtGeom.fh, 8);
-  }
-
-  // ---------- ตัวช่วยสร้าง/จัดวาง ----------
-  function hudText(sc, size, color, opts) {
-    return sc.add.text(0, 0, "", Object.assign({ fontSize: size + "px", color }, opts || {})).setScrollFactor(0).setDepth(200002);
-  }
-  function makeSlot(sc, key, icon, keyLabel, onTap) {
-    const D = 200000;
-    const bg = sc.add.graphics().setScrollFactor(0).setDepth(D);
-    const iconT = sc.add.text(0, 0, icon, { fontSize: "22px" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 1);
-    const cd = sc.add.graphics().setScrollFactor(0).setDepth(D + 2);
-    const cdText = sc.add.text(0, 0, "", { fontSize: "14px", color: "#ffffff", fontStyle: "bold", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 3);
-    const keyT = sc.add.text(0, 0, keyLabel, { fontSize: "9px", color: "#e8c874", fontStyle: "bold", stroke: "#000000", strokeThickness: 2 }).setOrigin(0, 0).setScrollFactor(0).setDepth(D + 3);
-    const numT = sc.add.text(0, 0, "", { fontSize: "10px", color: "#ffffff", fontStyle: "bold", stroke: "#000000", strokeThickness: 3 }).setOrigin(1, 1).setScrollFactor(0).setDepth(D + 3);
-    const costT = sc.add.text(0, 0, "", { fontSize: "9px", color: "#7dd3fc", fontStyle: "bold", stroke: "#000000", strokeThickness: 3 }).setOrigin(0, 1).setScrollFactor(0).setDepth(D + 3);
-    const hit = sc.add.rectangle(0, 0, 50, 50, 0x000000, 0.001).setScrollFactor(0).setDepth(D + 4).setInteractive({ useHandCursor: true });
-    hit.on("pointerdown", () => onTap());
-    return { bg, icon: iconT, cd, cdText, keyT, numT, costT, hit, key };
-  }
-  function drawSlot(slot, cx, cy, S, accent) {
-    slot.cx = cx; slot.cy = cy; slot.S = S;
-    slot.bg.clear();
-    slot.bg.fillStyle(0x1c1206, 0.95); slot.bg.lineStyle(2, accent ? 0xff8a5b : 0x8a6a2f, 1);
-    slot.bg.fillRoundedRect(cx - S / 2, cy - S / 2, S, S, 9); slot.bg.strokeRoundedRect(cx - S / 2, cy - S / 2, S, S, 9);
-    slot.icon.setPosition(cx, cy + 1).setFontSize(Math.round(S * 0.46));
-    slot.keyT.setPosition(cx - S / 2 + 4, cy - S / 2 + 2);
-    slot.numT.setPosition(cx + S / 2 - 3, cy + S / 2 - 2);
-    slot.costT.setPosition(cx - S / 2 + 3, cy + S / 2 - 2).setFontSize(Math.max(7, Math.round(S * 0.18)));
-    slot.cdText.setPosition(cx, cy);
-    slot.hit.setPosition(cx, cy).setSize(S, S);
-  }
-  function drawSlotCooldown(slot, remain, total) {
-    slot.cd.clear();
-    if (remain > 0 && total > 0) {
-      const f = Math.min(1, remain / total), S = slot.S;
-      slot.cd.fillStyle(0x000000, 0.62); slot.cd.fillRoundedRect(slot.cx - S / 2 + 2, slot.cy - S / 2 + 2, S - 4, (S - 4) * f, 6);
-      slot.cdText.setText(remain >= 1000 ? Math.ceil(remain / 1000) + "" : (remain / 1000).toFixed(1));
-    } else slot.cdText.setText("");
-  }
-
   function buildUI(sc) {
-    const D = 200000;
-    hud.portrait = sc.add.graphics().setScrollFactor(0).setDepth(D);
-    hud.emoji = sc.add.text(0, 0, "🛡️", { fontSize: "26px" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 1);
-    hud.lvBg = sc.add.graphics().setScrollFactor(0).setDepth(D + 1);
-    hud.lvText = sc.add.text(0, 0, "1", { fontSize: "11px", color: "#1c1206", fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 2);
-    hud.nameText = hudText(sc, 12, "#ffe9a8", { fontStyle: "bold", stroke: "#000000", strokeThickness: 3 });
-    hud.hpBg = sc.add.graphics().setScrollFactor(0).setDepth(D);
-    hud.hpFill = sc.add.rectangle(0, 0, 10, 10, 0xe05252).setScrollFactor(0).setDepth(D + 1).setOrigin(0, 0.5);
-    hud.hpText = sc.add.text(0, 0, "", { fontSize: "10px", color: "#ffffff", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 2);
-    hud.mpBg = sc.add.graphics().setScrollFactor(0).setDepth(D);
-    hud.mpFill = sc.add.rectangle(0, 0, 10, 8, 0x3b82f6).setScrollFactor(0).setDepth(D + 1).setOrigin(0, 0.5);
-    hud.mpText = sc.add.text(0, 0, "", { fontSize: "9px", color: "#ffffff", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 2);
-    hud.xpBg = sc.add.graphics().setScrollFactor(0).setDepth(D);
-    hud.xpMini = sc.add.rectangle(0, 0, 10, 4, 0x7dd3fc).setScrollFactor(0).setDepth(D + 1).setOrigin(0, 0.5);
-    hud.gaugeG = sc.add.graphics().setScrollFactor(0).setDepth(D);
-    const gaugeTxt = () => sc.add.text(0, 0, "", { fontSize: "13px", color: "#ffffff", fontStyle: "bold", stroke: "#000000", strokeThickness: 3, align: "center" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 2);
-    hud.lifeGaugeT = gaugeTxt(); hud.manaGaugeT = gaugeTxt();
-    const potTxt = () => sc.add.text(0, 0, "", { fontSize: "10px", color: "#fde68a", fontStyle: "bold", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5, 1).setScrollFactor(0).setDepth(D + 2);
-    hud.potL = potTxt(); hud.potR = potTxt();
-    hud.questBg = sc.add.graphics().setScrollFactor(0).setDepth(D);
-    hud.buffIcons = Array.from({ length: 8 }, (_, i) => {
-      const bg = sc.add.graphics().setScrollFactor(0).setDepth(D);
-      const ic = sc.add.text(0, 0, "", { fontSize: "16px" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 1);
-      const tm = sc.add.text(0, 0, "", { fontSize: "8px", color: "#fde68a", stroke: "#000000", strokeThickness: 2 }).setOrigin(0.5, 1).setScrollFactor(0).setDepth(D + 2);
-      const hit = sc.add.rectangle(0, 0, 24, 24, 0x000000, 0.001).setScrollFactor(0).setDepth(D + 3).setInteractive({ useHandCursor: true });
-      hit.on("pointerdown", () => { if (hud.buffInfo && hud.buffInfo[i]) toast(hud.buffInfo[i]); });
-      return { bg, ic, tm, hit };
-    });
-    hud.tgtBg = sc.add.graphics().setScrollFactor(0).setDepth(D);
-    hud.tgtName = hudText(sc, 12, "#ffffff", { fontStyle: "bold", stroke: "#000000", strokeThickness: 3 });
-    hud.tgtSub = hudText(sc, 9, "#b79a68");
-    hud.tgtFill = sc.add.rectangle(0, 0, 10, 8, 0xef4444).setScrollFactor(0).setDepth(D + 1).setOrigin(0, 0.5);
-    hud.tgtHp = sc.add.text(0, 0, "", { fontSize: "9px", color: "#ffffff", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 2);
-    hud.tgtObjs = [hud.tgtBg, hud.tgtName, hud.tgtSub, hud.tgtFill, hud.tgtHp];
-    hud.tgtObjs.forEach((o) => o.setVisible(false));
+    const D = 200000, font = { fontFamily: getComputedStyle(document.body).fontFamily, fontStyle: "bold" }, mid = (size, color, more) => sc.add.text(0, 0, "", { ...font, fontSize: size + "px", color, ...more }).setOrigin(0.5).setScrollFactor(0);
     bakeMinimaps(sc);
-    hud.miniFrame = sc.add.graphics().setScrollFactor(0).setDepth(D);
-    hud.miniImg = sc.add.image(0, 0, "mini_world").setOrigin(0, 0).setScrollFactor(0).setDepth(D + 1).setInteractive({ useHandCursor: true });
-    hud.miniImg.on("pointerdown", () => toggleBigMap());
-    hud.miniDots = sc.add.graphics().setScrollFactor(0).setDepth(D + 3);
-    hud.zoneText = sc.add.text(0, 0, "", { fontSize: "12px", color: "#ffe9a8", fontStyle: "bold", stroke: "#000000", strokeThickness: 3 }).setOrigin(1, 0).setScrollFactor(0).setDepth(D + 2);
-    hud.bigDim = sc.add.rectangle(0, 0, 10, 10, 0x000000, 0.7).setScrollFactor(0).setDepth(260090).setVisible(false).setInteractive();
-    hud.bigDim.on("pointerdown", () => toggleBigMap(false));
-    uiClockText = sc.add.text(0, 0, "", { fontSize: "11px", color: "#f1e2bd", stroke: "#000000", strokeThickness: 3 }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(D + 1);
-    uiMusicBtn = sc.add.text(0, 0, "🎵", { fontSize: "15px" }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(D + 1).setInteractive({ useHandCursor: true }).setAlpha(musicOn ? 1 : 0.35);
-    uiMusicBtn.on("pointerdown", () => { ensureAudio(); setMusicOn(!musicOn); toast(musicOn ? RT("m.musicOn") : RT("m.musicOff")); });
-    uiSfxBtn = sc.add.text(0, 0, "🔊", { fontSize: "15px" }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(D + 1).setInteractive({ useHandCursor: true }).setAlpha(sfxOn ? 1 : 0.35);
-    uiSfxBtn.on("pointerdown", () => { ensureAudio(); setSfxOn(!sfxOn); toast(sfxOn ? RT("m.sfxOn") : RT("m.sfxOff")); });
-    uiBuffText = { setText() {} };
-    hud.questHead = sc.add.text(0, 0, RT("m.hud.quests"), { fontSize: "12px", color: "#ffe9a8", fontStyle: "bold", stroke: "#000000", strokeThickness: 3 }).setOrigin(1, 0).setScrollFactor(0).setDepth(D + 1).setInteractive({ useHandCursor: true });
-    hud.questHead.on("pointerdown", () => { sfx.open(); openQuestUI(); });
-    hud.questLines = Array.from({ length: 4 }, () => sc.add.text(0, 0, "", { fontSize: "10px", color: "#e5e7eb", stroke: "#000000", strokeThickness: 3, align: "right" }).setOrigin(1, 0).setScrollFactor(0).setDepth(D + 1));
-    hotbarSlots = {};
-    [["attack", "⚔️", "SPC", () => doAttack()], ["skill0", "💥", "1", () => castSkill(0)], ["skill1", "🔒", "2", () => castSkill(1)],
-      ["skill2", "🔒", "3", () => castSkill(2)], ["skill3", "🔒", "4", () => castSkill(3)], ["potion", "🧪", "Q", () => usePotion()], ["mpotion", "💙", "R", () => useManaPotion()]]
-      .forEach(([k, ic, kl, fn]) => { hotbarSlots[k] = makeSlot(sc, k, ic, kl, fn); });
-    hud.goldText = sc.add.text(0, 0, "", { fontSize: "12px", color: "#fde68a", fontStyle: "bold", stroke: "#000000", strokeThickness: 3 }).setOrigin(1, 1).setScrollFactor(0).setDepth(D + 1);
-    hud.tip = sc.add.text(0, 0, "", { fontSize: "11px", color: "#ffffff", backgroundColor: "#000000dd", padding: { x: 6, y: 3 } }).setOrigin(0.5, 1).setScrollFactor(0).setDepth(D + 40).setVisible(false);
-    hud.micro = [["🎒", "B", RT("m.hud.bag"), () => openInventoryUI()], ["🌟", "K", RT("m.hud.skills"), () => openSkillsUI()], ["📜", "L", RT("m.questLabel"), () => openQuestUI()],
-      ["🎭", "C", RT("m.hud.char"), () => openAppearanceUI()], ["🛒", "P", RT("m.shopLabel"), () => openShopUI()], ["☰", "Esc", RT("m.hud.menu"), () => openMenuUI()]].map(([ic, kl, tip, fn]) => {
-      const bg = sc.add.graphics().setScrollFactor(0).setDepth(D);
-      const it = sc.add.text(0, 0, ic, { fontSize: "16px" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 1);
-      const kt = sc.add.text(0, 0, kl, { fontSize: "8px", color: "#e8c874", stroke: "#000000", strokeThickness: 2 }).setOrigin(1, 1).setScrollFactor(0).setDepth(D + 2);
-      const badge = sc.add.text(0, 0, "", { fontSize: "9px", color: "#ffffff", backgroundColor: "#dc2626", padding: { x: 3, y: 1 }, fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 3).setVisible(false);
-      const hit = sc.add.rectangle(0, 0, 30, 30, 0x000000, 0.001).setScrollFactor(0).setDepth(D + 4).setInteractive({ useHandCursor: true });
-      hit.on("pointerdown", () => { sfx.open(); fn(); });
-      hit.on("pointerover", () => { hud.tip.setText(tip).setPosition(hit.x, hit.y - 22 * hud.U).setVisible(true); });
-      hit.on("pointerout", () => hud.tip.setVisible(false));
-      return { bg, it, kt, badge, hit };
+    const panel = (id, fn) => () => { sfx.open(); fn(); hud.panelId = id; };
+    hudUi = RpgHud.create({
+      t: RT, touch: !!(window.RpgTouch && window.RpgTouch.on),
+      attack: () => doAttack(), skill: (i) => castSkill(i), potion: (k) => (k === "life" ? usePotion() : useManaPotion()), quest: panel("quest", () => openQuestUI()), map: () => toggleBigMap(), tip: (m) => toast(m),
+      menu: [{ k: "bag", art: "n-items", key: "B", label: RT("m.hud.bag"), run: panel("bag", () => openInventoryUI()) }, { k: "skills", art: "n-skills", key: "K", label: RT("m.hud.skills"), run: panel("skills", () => openSkillsUI()) },
+        { k: "quest", art: "n-quest", key: "L", label: RT("m.questLabel"), run: panel("quest", () => openQuestUI()) }, { k: "char", art: "n-char", key: "C", label: RT("m.hud.char"), run: panel("char", () => openAppearanceUI()) },
+        { k: "shop", art: "n-shop", key: "P", label: RT("m.shopLabel"), run: panel("shop", () => openShopUI()) }, { k: "view", art: "@view", key: "V", label: RT("m.viewTitle"), run: () => { sfx.open(); setViewMode(viewMode === 1 ? 3 : 1); } },
+        { k: "more", art: "@more", label: RT("m.moreTitle"), run: () => sfx.open() }, { k: "menu", art: "@menu", key: "Esc", label: RT("m.hud.menu"), run: panel("menu", () => openMenuUI()) }],
+      openers: [[".rpg-open", "n-bag", RT("m.open.items")], [".yantSkill-open", "n-yant", RT("m.open.yantSkill")], [".tr-open", "n-path", RT("m.open.path")], [".mp-open", "n-scroll", RT("sc.open")], [".as-open", "n-school", RT("m.open.school")]].map(([q, a, l]) => [q, a, RpgSkin.plain(l)]),
     });
-    hud.xpBarBg = sc.add.graphics().setScrollFactor(0).setDepth(D);
-    hud.xpBarFill = sc.add.rectangle(0, 0, 10, 6, 0x38bdf8).setScrollFactor(0).setDepth(D + 1).setOrigin(0, 0.5);
-    hud.xpBarText = sc.add.text(0, 0, "", { fontSize: "8px", color: "#ffffff", stroke: "#000000", strokeThickness: 2 }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 2);
-    hud.chatBg = sc.add.graphics().setScrollFactor(0).setDepth(D);
-    hud.logTexts = Array.from({ length: 5 }, () => sc.add.text(0, 0, "", { fontSize: "10px", color: "#e5e7eb", stroke: "#000000", strokeThickness: 3 }).setOrigin(0, 0).setScrollFactor(0).setDepth(D + 1));
-    uiBossBg = sc.add.graphics().setScrollFactor(0).setDepth(D);
-    uiBossTitle = sc.add.text(0, 0, "👹 " + C.ui.bossBar, { fontSize: "12px", color: "#ffe9a8", fontStyle: "bold", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 1);
-    uiBossFillBg = sc.add.graphics().setScrollFactor(0).setDepth(D);
-    uiBossFill = sc.add.rectangle(0, 0, 10, 8, 0xa855f7).setScrollFactor(0).setDepth(D + 1).setOrigin(0, 0.5);
-    uiBossText = sc.add.text(0, 0, "-/-", { fontSize: "10px", color: "#fff", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 2);
-    uiToastText = sc.add.text(0, 0, "", { fontSize: "15px", color: "#fff", backgroundColor: "#000000bb", padding: { x: 14, y: 6 }, fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 50).setAlpha(0);
-    uiCallText = sc.add.text(0, 0, "", { fontFamily: getComputedStyle(document.body).fontFamily, fontSize: "24px", color: "#ffe9a8", fontStyle: "bold", stroke: "#3b1206", strokeThickness: 6, padding: { x: 8, y: 8 } }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 49).setAlpha(0);
+    hudUi.gather();
+    uiToastText = mid(15, "#fff", { backgroundColor: "#120b07e6", padding: { x: 14, y: 7 } }).setDepth(D + 50).setAlpha(0);
+    uiCallText = mid(24, "#ffe9a8", { fontFamily: "Chonburi," + font.fontFamily, stroke: "#3b1206", strokeThickness: 6, padding: { x: 8, y: 8 } }).setDepth(D + 49).setAlpha(0);
     uiDark = sc.add.rectangle(0, 0, 10, 10, 0xffffff, 1).setOrigin(0, 0).setScrollFactor(0).setDepth(99000).setBlendMode(Phaser.BlendModes.MULTIPLY);
     uiFade = sc.add.rectangle(0, 0, 10, 10, 0x000000, 1).setOrigin(0, 0).setScrollFactor(0).setDepth(250000).setAlpha(0);
-    uiPromptText = sc.add.text(0, 0, "", { fontSize: "14px", color: "#fde68a", backgroundColor: "#000000cc", padding: { x: 12, y: 6 }, fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 60).setVisible(false).setInteractive({ useHandCursor: true });
+    uiPromptText = mid(15, "#ffe9b0", { backgroundColor: "#120b07e6", padding: { x: 14, y: 7 } }).setDepth(D + 60).setVisible(false).setInteractive({ useHandCursor: true });
     uiPromptText.on("pointerdown", () => interact());
 
     uiPanelDim = sc.add.rectangle(0, 0, 10, 10, 0x000000, 0.6).setScrollFactor(0).setDepth(D + 10).setInteractive();
@@ -5448,331 +5260,71 @@
     uiPanelClose = makeTextButton(sc, RT("m.close"), () => closePanelUI());
     [uiPanelDim, uiPanelBg, uiPanelTitle, uiPanelClose.bg, uiPanelClose.text, uiPanelClose.hit].forEach((o) => o.setVisible(false));
 
-    hud.miniArea = "world";
     layoutUI(sc);
     sc.scale.on("resize", () => layoutUI(sc));
     uiReady = true;
-    renderHud(); renderBossBar(); renderLog();
+    renderHud(); renderLog();
   }
 
-  function layoutUI(sc) {
-    const w = screenW(), h = screenH();
-    const U = Math.max(0.72, Math.min(1, Math.min(w / 960, h / 640))), pad = Math.round(10 * U);
-    hud.U = U; hud.w = w; hud.h = h; hud.pad = pad;
-    const touch = !!touchUi, F = touch ? 1 : U; // จอสัมผัส: กรอบเลือด/มานามุมซ้ายบนขนาดเต็ม (ไม่มีลูกแก้วด้านล่าง)
-    const pr = 27 * F, pcx = pad + pr, pcy = pad + pr;
-    hud.portrait.clear(); hud.portrait.fillStyle(0x1c1206, 1); hud.portrait.lineStyle(3, 0xe8c874, 1);
-    hud.portrait.fillCircle(pcx, pcy, pr); hud.portrait.strokeCircle(pcx, pcy, pr);
-    hud.emoji.setPosition(pcx, pcy).setFontSize(Math.round(26 * F));
-    hud.lvBg.clear(); hud.lvBg.fillStyle(0x1c1206, 1); hud.lvBg.lineStyle(2, 0xe8c874, 1);
-    hud.lvBg.fillCircle(pcx + pr * 0.72, pcy + pr * 0.72, 10 * F); hud.lvBg.strokeCircle(pcx + pr * 0.72, pcy + pr * 0.72, 10 * F);
-    hud.lvText.setPosition(pcx + pr * 0.72, pcy + pr * 0.72).setFontSize(Math.round(11 * F)).setColor("#ffe9a8");
-    const bx = pcx + pr + 8 * F, bw = 180 * F;
-    hud.nameText.setPosition(bx, pad).setFontSize(Math.round(12 * F));
-    const hy = pad + 19 * F, hh = 16 * F;
-    drawBarBg(hud.hpBg, bx, hy, bw, hh);
-    hud.hpGeom = { x: bx + 2, y: hy + hh / 2, w: bw - 4, h: hh - 6 };
-    hud.hpFill.setPosition(hud.hpGeom.x, hud.hpGeom.y).setSize(hud.hpGeom.w, hud.hpGeom.h);
-    hud.hpText.setPosition(bx + bw / 2, hy + hh / 2).setFontSize(Math.round(10 * F));
-    const mpY = hy + hh + 2 * F, mph = 11 * F;
-    drawBarBg(hud.mpBg, bx, mpY, bw, mph);
-    hud.mpGeom = { x: bx + 2, y: mpY + mph / 2, w: bw - 4, h: mph - 5 };
-    hud.mpFill.setPosition(hud.mpGeom.x, hud.mpGeom.y).setSize(hud.mpGeom.w, hud.mpGeom.h);
-    hud.mpText.setPosition(bx + bw / 2, mpY + mph / 2).setFontSize(Math.max(7, Math.round(8 * F)));
-    const xy = mpY + mph + 3 * F;
-    hud.xpBg.clear(); hud.xpBg.fillStyle(0x150d05, 1); hud.xpBg.fillRoundedRect(bx, xy, bw, 6 * F, 3);
-    hud.xpGeom = { x: bx + 1, y: xy + 3 * F, w: bw - 2 };
-    hud.xpMini.setPosition(hud.xpGeom.x, hud.xpGeom.y).setSize(hud.xpGeom.w, 4 * F);
-    [hud.portrait, hud.emoji, hud.lvBg, hud.lvText, hud.nameText, hud.hpBg, hud.hpFill, hud.hpText, hud.mpBg, hud.mpFill, hud.mpText, hud.xpBg, hud.xpMini].forEach((o) => o.setVisible(touch));
-    hud.frameRight = pad;
-    hud.buffY = touch ? pad + 84 : pad + 4 * U; hud.buffSize = 26 * U;
-
-    const info = hud.mini[currentArea.id] || hud.mini.world;
-    const dw = info.w * info.cell * U, dh = info.h * info.cell * U;
-    hud.mapX = w - pad - dw - 6 - (touch ? 52 : 0); hud.mapY = pad + 20 * U; hud.mapW = dw; hud.mapH = dh;
-    hud.miniFrame.clear(); hud.miniFrame.fillStyle(0x150d05, 0.9); hud.miniFrame.lineStyle(2, 0xe8c874, 1);
-    hud.miniFrame.fillRoundedRect(hud.mapX - 6, hud.mapY - 6, dw + 12, dh + 12, 8); hud.miniFrame.strokeRoundedRect(hud.mapX - 6, hud.mapY - 6, dw + 12, dh + 12, 8);
-    hud.miniImg.setTexture(info.key).setPosition(hud.mapX, hud.mapY).setDisplaySize(dw, dh);
-    hud.zoneText.setPosition(hud.mapX + dw + 6, pad).setFontSize(Math.round(12 * U));
-    hud.bigDim.setPosition(w / 2, h / 2).setSize(w, h);
-    const cy2 = hud.mapY + dh + 16 * U;
-    uiClockText.setPosition(hud.mapX - 6, cy2).setFontSize(Math.round(11 * U));
-    uiSfxBtn.setPosition(w - pad, cy2).setFontSize(Math.round(15 * U));
-    uiMusicBtn.setPosition(w - pad - 24 * U, cy2).setFontSize(Math.round(15 * U));
-    hud.questY = cy2 + 16 * U;
-    const qw = 200 * U; hud.questW = qw - 16 * U; const qh = (24 + 3 * 13) * U;
-    hud.questBg.clear(); hud.questBg.fillStyle(0x0b0703, 0.5); hud.questBg.lineStyle(1, 0x8a6a2f, 0.7);
-    hud.questBg.fillRoundedRect(w - pad - qw, hud.questY - 5 * U, qw, qh, 7); hud.questBg.strokeRoundedRect(w - pad - qw, hud.questY - 5 * U, qw, qh, 7);
-    hud.questHead.setPosition(w - pad - 8 * U, hud.questY).setFontSize(Math.round(12 * U));
-    hud.questLines.forEach((t, i) => t.setPosition(w - pad - 8 * U, hud.questY + (18 + i * 13) * U).setFontSize(Math.round(10 * U)));
-
-    const tw = 190 * U, th = 46 * U;
-    const tx = Math.round(w / 2 - tw / 2), ty = pad;
-    hud.tgtGeom = { fx: tx, fy: ty, fw: tw, fh: th, x: tx + 8 * U, y: ty + 33 * U, w: tw - 16 * U, h: 9 * U };
-    hud.tgtName.setPosition(tx + 8 * U, ty + 4 * U).setFontSize(Math.round(12 * U));
-    hud.tgtSub.setPosition(tx + 8 * U, ty + 19 * U).setFontSize(Math.round(9 * U));
-    hud.tgtFill.setPosition(hud.tgtGeom.x, hud.tgtGeom.y);
-    hud.tgtHp.setPosition(tx + tw / 2, hud.tgtGeom.y).setFontSize(Math.round(9 * U));
-
-    const xh = 9 * U;
-    hud.xpBarBg.clear(); hud.xpBarBg.fillStyle(0x0b0703, 0.95); hud.xpBarBg.fillRect(0, h - xh, w, xh); hud.xpBarBg.lineStyle(1, 0x8a6a2f, 1); hud.xpBarBg.strokeRect(0, h - xh, w, xh);
-    hud.xpBarGeom = { x: 1, y: h - xh / 2, w: w - 2, h: xh - 3 };
-    hud.xpBarFill.setPosition(1, h - xh / 2).setSize(w - 2, xh - 3);
-    hud.xpBarText.setPosition(w / 2, h - xh / 2).setFontSize(Math.max(7, Math.round(8 * U)));
-
-    const order = ["attack", "skill0", "skill1", "skill2", "skill3"];
-    ["potion", "mpotion"].forEach((k) => Object.values(hotbarSlots[k]).forEach((o) => { if (o && o.setVisible) { o.setVisible(false); if (o.input) o.disableInteractive(); } }));
-    const gap = 6 * U, R0 = 38 * U, FWMAX = 44 * U;
-    const S = Math.max(34, Math.min(54 * U, (w - 2 * (pad + 2 * R0 + 10 * U + FWMAX + 8 * U) - gap * 4) / 5));
-    const totalW = order.length * S + (order.length - 1) * gap;
-    const sy = h - xh - 8 * U - S / 2;
-    let sx = w / 2 - totalW / 2 + S / 2;
-    order.forEach((k) => { drawSlot(hotbarSlots[k], sx, sy, S, k === "attack"); sx += S + gap; });
-    hud.barLeft = w / 2 - totalW / 2; hud.barRight = w / 2 + totalW / 2; hud.barTop = sy - S / 2;
-    {
-      const fw = Math.round(Math.min(S * 0.9, FWMAX)), fh = Math.round(fw * 1.36), fBottom = Math.max(xh + 2 * U, xh + 8 * U + (S - fh) / 2);
-      const fLx = hud.barLeft - 8 * U - fw, fRx = hud.barRight + 8 * U, oy = h - xh - 4 * U - R0;
-      hud.gauge = { lx: fLx - 10 * U - R0, rx: fRx + fw + 10 * U + R0, y: oy, R: R0, fw, fh, fLx, fRx, fBottom, sideW: Math.round(150 * U), sideBottom: Math.round(h - hud.barTop + 6 * U) };
-      hud.leftEdge = hud.gauge.lx - R0; hud.rightEdge = hud.gauge.rx + R0; hud.gaugeTop = oy - R0;
-      const ptY = h - fBottom - fh - 2 * U;
-      hud.potL.setPosition(fLx + fw / 2, ptY).setFontSize(Math.round(10 * U)); hud.potR.setPosition(fRx + fw / 2, ptY).setFontSize(Math.round(10 * U));
-    }
-
-    const ms = 30 * U, mg = 4 * U, mcount = hud.micro.length;
-    const microW = mcount * ms + (mcount - 1) * mg;
-    const mx0 = w - pad - microW;
-    // จอแคบ: เมนูย่อชนกับแถบสกิล → ยกเมนูย่อขึ้นไปอยู่แถวเหนือแถบสกิลด้านขวา
-    hud.microStacked = hud.rightEdge + 10 * U > mx0 - 144 * U;
-    const my = hud.microStacked ? Math.min(hud.barTop, hud.gaugeTop) - 6 * U - ms / 2 : h - xh - 8 * U - ms / 2;
-    hud.micro.forEach((b, i) => {
-      const cx = mx0 + ms / 2 + i * (ms + mg);
-      b.bg.clear(); b.bg.fillStyle(0x1c1206, 0.95); b.bg.lineStyle(2, 0x8a6a2f, 1);
-      b.bg.fillRoundedRect(cx - ms / 2, my - ms / 2, ms, ms, 7); b.bg.strokeRoundedRect(cx - ms / 2, my - ms / 2, ms, ms, 7);
-      b.it.setPosition(cx, my).setFontSize(Math.round(16 * U));
-      b.kt.setPosition(cx + ms / 2 - 2, my + ms / 2 - 1).setFontSize(Math.max(6, Math.round(8 * U)));
-      b.badge.setPosition(cx + ms / 2 - 3, my - ms / 2 + 3);
-      b.hit.setPosition(cx, my).setSize(ms, ms);
-    });
-    hud.goldText.setPosition(w - pad, my - ms / 2 - 6 * U).setFontSize(Math.round(12 * U));
-    hud.microLeft = mx0; hud.moreBtn = { right: w - mx0 + 6 * U, bottom: h - (my + ms / 2), size: ms, viewRight: w - mx0 + 6 * U + 36 * U };
-
-    const lineH = 13 * U, rows = hud.logTexts.length;
-    let cw = Math.min(300 * U, hud.leftEdge - pad * 2 - 10 * U), cx0 = pad, cbottom = h - xh - 6 * U;
-    if (cw < 190) { cw = Math.min(280 * U, hud.microStacked ? Math.max(120, mx0 - pad * 2) : w - pad * 2); cbottom = Math.min(hud.barTop, hud.gaugeTop) - 8 * U; }
-    const ch = rows * lineH + 10 * U;
-    hud.chatW = cw; hud.chatX = cx0; hud.chatY = cbottom - ch;
-    hud.chatBg.clear(); hud.chatBg.fillStyle(0x000000, 0.22); hud.chatBg.lineStyle(1, 0x8a6a2f, 0.45);
-    hud.chatBg.fillRoundedRect(cx0, hud.chatY, cw, ch, 6); hud.chatBg.strokeRoundedRect(cx0, hud.chatY, cw, ch, 6);
-    hud.logTexts.forEach((t, i) => t.setPosition(cx0 + 7 * U, hud.chatY + 5 * U + i * lineH).setFontSize(Math.round(10 * U)));
-    hud.logDirty = true;
-
-    const bossW = Math.max(180, Math.min(300 * U, w - 40)), bossX = w / 2 - bossW / 2;
-    const bossY = pad + th + 6 * U;
-    uiBossBg.clear(); uiBossBg.fillStyle(0x2a1d10, 0.93); uiBossBg.lineStyle(2, 0xfacc15, 1);
-    uiBossBg.fillRoundedRect(bossX, bossY, bossW, 42 * U, 10); uiBossBg.strokeRoundedRect(bossX, bossY, bossW, 42 * U, 10);
-    uiBossTitle.setPosition(w / 2, bossY + 11 * U).setFontSize(Math.round(12 * U));
-    bossBarGeom = { x: bossX + 12, y: bossY + 29 * U, w: bossW - 24 };
-    drawBarBg(uiBossFillBg, bossX + 10, bossY + 22 * U, bossW - 20, 13 * U);
-    uiBossFill.setPosition(bossBarGeom.x, bossBarGeom.y).setSize(bossBarGeom.w, 8 * U);
-    uiBossText.setPosition(w / 2, bossY + 29 * U);
-    hud.bossObjs = [uiBossBg, uiBossTitle, uiBossFillBg, uiBossFill, uiBossText];
-    uiToastText.setPosition(w / 2, Math.max(bossY + 62 * U, h * 0.2)).setWordWrapWidth(Math.max(200, 2 * (hud.mapX - 14 - w / 2) - 28));
-    uiCallText.setPosition(w / 2, hud.tgtGeom.fy + hud.tgtGeom.fh + 15 * U).setFontSize(Math.round(24 * U));
-    uiPromptText.setPosition(w / 2, hud.barTop - 6 * U - 76);
+  // ของบนแคนวาสวางหลบกล่องจริงของ HUD (ชื่อท่าใต้แถบเป้า ข้อความเด้งใต้ชื่อท่า ป้าย [F] เหนือแถบสกิล)
+  function layoutUI() {
+    const w = screenW(), h = screenH(), L = hudUi.layout(w, h), U = L.u, geom = (b) => ({ fx: b.x, fy: b.y, fw: b.w, fh: b.h });
+    hud.U = U; hud.w = w; hud.h = h;
+    hud.tgtGeom = geom(L.tgt); hud.bossGeom = geom(L.boss); hud.mapX = L.map.x;
+    placeCall(hud.bossOn);
+    hud.toastTop = touchUi ? 124 : Math.max(130 * U, h * 0.18);
+    uiToastText.setPosition(w / 2, hud.toastTop + 16).setWordWrapWidth(Math.max(200, 2 * (hud.mapX - 14 - w / 2) - 28));
+    if (L.deck) uiPromptText.setPosition(w / 2, L.deck.y - 22);
     uiFade.setSize(w, h); uiDark.setSize(w, h);
-
-    if (touch) {
-      // ปุ่มบนแคนวาสถูกแทนด้วยปุ่ม DOM (rpg-touch.js) — ซ่อนไว้ ไม่โชว์ป้ายคีย์บอร์ด
-      [...Object.values(hotbarSlots).flatMap((sl) => Object.values(sl)), ...hud.micro.flatMap((m) => Object.values(m)),
-        hud.gaugeG, hud.lifeGaugeT, hud.manaGaugeT, hud.potL, hud.potR, hud.questBg, hud.questHead, ...hud.questLines,
-        hud.chatBg, ...hud.logTexts, uiSfxBtn, uiMusicBtn, hud.xpBarBg, hud.xpBarFill, hud.xpBarText]
-        .forEach((o) => { if (o && o.setVisible) o.setVisible(false); });
-      hud.goldText.setPosition(hud.mapX + dw + 6, cy2 + 26);
-      hud.questW = hud.tgtGeom.fx - pad - 8; // เควสต์หลักบรรทัดเดียวใต้กรอบเลือด
-      hud.questLines[0].setOrigin(0, 0).setPosition(pad, pad + 62).setFontSize(13).setVisible(true);
-      uiPromptText.setVisible(false);
-    }
+    if (touchUi) uiPromptText.setVisible(false);
     if (uiPanelDim.visible) closePanelUI();
-    renderHud(); renderBossBar(); renderLog(); placeGearDom();
+    hud.lastDraw = hud.lastMiniDraw = 0;
   }
+  // แถบบอสประจำห้องโผล่ใต้แถบเป้า = ชื่อท่าเลื่อนลงไปอีก
+  function placeCall(low) { hud.bossOn = low; const g = low ? hud.bossGeom : hud.tgtGeom; uiCallText.setPosition(hud.w / 2, g.fy + g.fh + 16 * hud.U).setFontSize(Math.round((touchUi ? 21 : 26) * hud.U)); }
+  // ค่าเปลี่ยนแล้ว ให้เฟรมถัดไปวาดทันที
+  function renderHud() { if (uiReady) hud.lastDraw = 0; } // เซฟเลือด 0 ถูกฟื้นก่อนสร้าง HUD
 
-  function renderHud() {
-    if (!uiReady) return;
-    const cap = effMaxHp(), U = hud.U;
-    hud.emoji.setText(classOf(myChar.classId).emoji);
-    hud.lvText.setText(`${myChar.level}`);
-    hud.nameText.setText(`${classOf(myChar.classId).name}  Lv.${myChar.level}`);
-    hud.hpText.setText(`${myChar.hp} / ${cap}`);
-    const hf = Math.max(0, Math.min(1, myChar.hp / cap));
-    hud.hpFill.setFillStyle(hf < 0.25 ? 0xdc2626 : 0xe05252).setSize(Math.max(0, hud.hpGeom.w * hf), hud.hpGeom.h);
-    const mcap = effMaxMp(), mf = Math.max(0, Math.min(1, myChar.mp / mcap));
-    hud.mpText.setText(`${manaCfg().name} ${myChar.mp} / ${mcap}`);
-    hud.mpFill.setSize(Math.max(0, hud.mpGeom.w * mf), hud.mpGeom.h);
-    const xf = Math.max(0, Math.min(1, myChar.xp / myChar.xpToNext));
-    hud.xpMini.setSize(Math.max(0, hud.xpGeom.w * xf), 4 * U);
-    hud.xpBarFill.setSize(Math.max(0, hud.xpBarGeom.w * xf), hud.xpBarGeom.h);
-    hud.xpBarText.setText(`Lv.${myChar.level}   ${myChar.xp} / ${myChar.xpToNext}  (${Math.floor(xf * 100)}%)`);
-    hud.goldText.setText(`💰 ${myChar.gold.toLocaleString()}`);
-    const pts = myChar.skillPoints || 0;
-    hud.micro[1].badge.setText(`${pts}`).setVisible(pts > 0 && !touchUi);
-    if (hud.gauge) {
-      const o = hud.gauge, g = hud.gaugeG; g.clear();
-      drawGauge(g, o.lx, o.y, o.R, hf, hf < 0.25 ? 0xb91c1c : 0x9f1414, 0xff6b6b);
-      drawGauge(g, o.rx, o.y, o.R, mf, 0x1e3a8a, 0x7cb5ff);
-      const fs = Math.max(9, Math.round(o.R * 0.3));
-      hud.lifeGaugeT.setPosition(o.lx, o.y + o.R * 0.1).setFontSize(fs).setText(`${myChar.hp}\n/ ${cap}`);
-      hud.manaGaugeT.setPosition(o.rx, o.y + o.R * 0.1).setFontSize(fs).setText(`${myChar.mp}\n/ ${mcap}`);
-    }
+  function hudBuffs(now) {
+    const left = (ms) => (ms >= 60000 ? Math.ceil(ms / 60000) + RT("m.min") : Math.ceil(ms / 1000) + RT("m.sec")), items = playerStatusList(now).map((x) => ({ icon: x.i, left: x.s + RT("m.sec"), tip: "" }));
+    Object.keys(BUFF_DEFS).forEach((id) => { const B = BUFF_DEFS[id]; if (buffActive(id)) items.push({ icon: B.icon, left: left((myChar.buffs[id] || 0) - now), tip: `${B.icon} ${B.name}: ${B.desc}` }); });
+    if (now < atkBuff.until) items.push({ icon: "⚡", left: left(atkBuff.until - now), tip: RT("m.buff.atk", { p1: Math.round((atkBuff.mul - 1) * 100) }) });
+    return items;
   }
-  // หินหลอมเลือด/มานาแบบเกม ARPG: กรอบทอง ของเหลวโค้งตามวงกลม มีเงาสะท้อน
-  function drawGauge(g, cx, cy, r, f, c1, c2) {
-    g.fillStyle(0x090504, 1); g.fillCircle(cx, cy, r + 7);
-    g.lineStyle(3, 0x8a6a2f, 1); g.strokeCircle(cx, cy, r + 5);
-    g.lineStyle(1, 0xe8c874, 0.7); g.strokeCircle(cx, cy, r + 7.5);
-    g.fillStyle(0x120808, 1); g.fillCircle(cx, cy, r);
-    f = Math.max(0, Math.min(1, f));
-    if (f > 0.005) {
-      const arc = (dy1, dy2) => {
-        const a1 = Math.asin(Math.max(-1, Math.min(1, dy1 / r))), a2 = Math.asin(Math.max(-1, Math.min(1, dy2 / r))), pts = [];
-        for (let i = 0; i <= 16; i++) { const a = a1 + (a2 - a1) * i / 16; pts.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) }); }
-        for (let i = 16; i >= 0; i--) { const a = Math.PI - (a1 + (a2 - a1) * i / 16); pts.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) }); }
-        return pts;
-      };
-      const lvl = -r + 2 * r * (1 - f), dyTop = Math.max(-r, Math.min(r, lvl));
-      g.fillStyle(c1, 1); g.fillPoints(arc(dyTop, r), true);
-      const band = Math.min(r, dyTop + (r - dyTop) * 0.4);
-      g.fillStyle(c2, 0.45); g.fillPoints(arc(dyTop, band), true);
-      const hw = Math.sqrt(Math.max(0, r * r - dyTop * dyTop));
-      g.lineStyle(2, 0xffffff, 0.35); g.lineBetween(cx - hw, cy + dyTop, cx + hw, cy + dyTop);
-    }
-    g.lineStyle(Math.max(3, r * 0.16), 0x000000, 0.3); g.strokeCircle(cx, cy, r * 0.93);
-    g.fillStyle(0xffffff, 0.14); g.fillEllipse(cx - r * 0.28, cy - r * 0.5, r * 0.85, r * 0.4);
+  function hudQuests() {
+    const cur = RpgQuests.mainState(myChar), lines = [{ t: mainText(cur), ok: cur.state === "report" || cur.state === "done" }];
+    QUEST_CHAIN.filter((q) => q.id !== cur.quest && !questClaimed(myChar, q.id)).slice(0, 1).forEach((q) => lines.push({ t: `${q.title} ${q.progress(myChar)}/${q.need}`, ok: q.done(myChar) }));
+    const bs = bountyState(), open = bountyList(bs).find((b) => !bs.claimed.includes(b.i));
+    if (open) { const pr = Math.min(open.n, bs.prog[open.i] || 0); lines.push({ k: "daily", t: RT("m.hud.daily", { p1: bountyName(open), pr, p3: open.n }), ok: pr >= open.n }); }
+    const wk = weeklyState(); if (wk.taken && !wk.done) lines.push({ k: "echo", t: RT("m.echo.name", { p1: zoneBossName(wk.boss) }) });
+    return lines;
   }
-  // วางปุ่ม/ขวด DOM ให้ตรงกับเลย์เอาต์ของ HUD และรวมปุ่มเมนูเล็กๆ ไว้ในปุ่ม "⋯" ปุ่มเดียว
-  function gatherMenuDom() {
-    let box = document.getElementById("hud-more");
-    if (!box) {
-      const st = document.createElement("style");
-      st.textContent = `#hud-more{position:fixed;z-index:45}
-      #hud-more-btn{width:30px;height:30px;padding:0;border-radius:7px;border:2px solid #8a6a2f;background:#1c1206f2;color:#e8c874;font:700 16px/1 system-ui,sans-serif;cursor:pointer}
-      #hud-more-btn:hover,#hud-more.open #hud-more-btn{border-color:#e8c874;background:#2a1d10}
-      #hud-more-pop{display:none;position:absolute;right:0;bottom:calc(100% + 8px);width:214px;flex-wrap:wrap;gap:4px;padding:8px;background:#150d05f2;border:2px solid #8a6a2f;border-radius:10px;box-shadow:0 6px 18px #000a}
-      #hud-more.open #hud-more-pop{display:flex}
-      #hud-more-pop #view-btns{position:static!important;display:contents!important}
-      #hud-more-pop #view-btns button[data-v]{display:none!important}
-      #hud-view{position:fixed;z-index:45;display:flex;align-items:center;height:30px;border:2px solid #8a6a2f;border-radius:8px;overflow:hidden;background:#1c1206f2}
-      #hud-view span{padding:0 6px 0 7px;font-size:13px;line-height:1;opacity:.9}
-      #hud-view button{width:28px;height:100%;border:0;border-left:1px solid #8a6a2f;background:transparent;color:#d9c79a;font:700 13px/1 system-ui,sans-serif;cursor:pointer;padding:0}
-      #hud-view button.on{background:#8a6a24;color:#fff}#hud-view button:hover{color:#fff}
-      #hud-more-pop>button,#hud-more-pop #view-btns button{position:static!important;left:auto!important;bottom:auto!important;top:auto!important;margin:0!important;width:38px!important;height:38px!important;opacity:.95}`;
-      document.head.appendChild(st);
-      box = document.createElement("div"); box.id = "hud-more";
-      const btn = document.createElement("button"); btn.id = "hud-more-btn"; btn.textContent = "⋯"; btn.title = RT("m.moreTitle");
-      const pop = document.createElement("div"); pop.id = "hud-more-pop";
-      btn.onclick = (e) => { e.stopPropagation(); box.classList.toggle("open"); sfx.open(); };
-      pop.addEventListener("click", () => setTimeout(() => box.classList.remove("open"), 60));
-      document.addEventListener("click", (e) => { if (!box.contains(e.target)) box.classList.remove("open"); });
-      box.append(btn, pop); document.body.appendChild(box);
-    }
-    if (!document.getElementById("hud-view")) {
-      const vb = document.createElement("div"); vb.id = "hud-view"; vb.title = RT("m.viewTitle");
-      const eye = document.createElement("span"); eye.textContent = "👁"; vb.appendChild(eye);
-      [[1, RT("m.view1")], [3, RT("m.view3")]].forEach(([m, tip]) => {
-        const b = document.createElement("button"); b.textContent = String(m); b.title = tip; b.dataset.v = m; b.classList.toggle("on", viewMode === m);
-        b.onclick = () => { sfx.open(); setViewMode(m); }; vb.appendChild(b);
-      });
-      document.body.appendChild(vb);
-    }
-    const pop = box.querySelector("#hud-more-pop");
-    document.querySelectorAll(".rpg-open,.yantSkill-open,.tr-open,.mp-open,.as-open,#view-btns").forEach((e) => { if (e.parentNode !== pop) pop.appendChild(e); });
+  function hudSlots(nowMs) {
+    const step = (a, b) => (b > 0 ? Math.round(Math.max(0, Math.min(1, a / b)) * 40) / 40 : 0), out = {}, wait = potionLeft(nowMs);
+    skillList().slice(0, 4).forEach((d, i) => {
+      const lv = skillLevel(d); if (!lv) { out[i] = { art: "@lock", lv: "Lv" + d.req, dim: true, title: `${d.name} · Lv${d.req}` }; return; }
+      const cost = skillMp(d, lv), left = Math.max(0, (skillCdMap[d.id] || 0) - nowMs), low = myChar.mp < cost;
+      out[i] = { art: RpgArt.skill(d.id), num: cost, low, dim: low, cd: step(left, skillCd(d, lv)), note: left ? (left >= 1000 ? String(Math.ceil(left / 1000)) : (left / 1000).toFixed(1)) : "", title: `${d.name} · Lv ${lv} · ${d.desc}` };
+    });
+    out.atk = { art: "i-atk", cd: step(attackReadyAt - nowMs, 460), title: RT("t.attack") };
+    [["life", myChar.potions, "i-hpp"], ["mana", myChar.mpotions, "i-mpp"]].forEach(([k, carried, art]) => { const n = potionUses(k, carried), left = wait[k]; out[k] = { art, num: n, low: n < 1, dim: n < 1, ready: n >= 1 && !left, cd: step(left, P.BALANCE.potion.cd), note: left ? Math.ceil(left / 1000) + "s" : "", title: P.FLASK_DEFS[k].name }; });
+    return out;
   }
-  function placeGearDom() {
-    try {
-      const o = hud.gauge; if (!o) return;
-      const set = (el, st) => { if (el) Object.keys(st).forEach((k) => el.style.setProperty(k, st[k], "important")); };
-      const px = (n) => Math.round(n) + "px";
-      const root = document.querySelector(".rpg-hud");
-      if (root) {
-        const fls = root.querySelectorAll(".rpg-flask");
-        [[fls[0], o.fLx], [fls[1], o.fRx]].forEach(([f, x]) => set(f, { left: px(x), bottom: px(o.fBottom), width: px(o.fw), height: px(o.fh) }));
-        set(root.querySelector(".rpg-side"), { left: px(hud.w / 2 - o.sideW / 2), bottom: px(o.sideBottom), width: px(o.sideW) });
-      }
-      gatherMenuDom();
-      const mb = document.getElementById("hud-more");
-      if (mb && hud.moreBtn) set(mb, { right: px(hud.moreBtn.right), bottom: px(hud.moreBtn.bottom) });
-      const vw = document.getElementById("hud-view");
-      if (vw && hud.moreBtn) set(vw, { right: px(hud.moreBtn.viewRight), bottom: px(hud.moreBtn.bottom + (hud.moreBtn.size - 30) / 2) });
-    } catch (e) { /* ไม่กระทบเกม */ }
-  }
-  setTimeout(placeGearDom, 1500); setTimeout(placeGearDom, 5000);
-  function renderBossBar() {
-    if (!uiReady) return;
-    uiBossTitle.setText(bossState.alive ? "👑 " + C.boss.d3 : "💀 " + C.boss.d3 + " — " + C.ui.bossDead);
-    uiBossText.setText(`${bossState.hp}/${bossState.maxHp}`);
-    uiBossFill.setSize(Math.max(0, bossBarGeom.w * (bossState.hp / bossState.maxHp)), 8 * hud.U);
-  }
-
   function updateHud(nowMs) {
     if (!uiReady) return;
-    const list = skillList();
-    for (let i = 0; i < 4; i++) {
-      const slot = hotbarSlots["skill" + i], def = list[i];
-      const lv = skillLevel(def), remain = Math.max(0, (skillCdMap[def.id] || 0) - nowMs);
-      const ic = lv > 0 ? def.icon : "🔒";
-      if (slot.icon.text !== ic) slot.icon.setText(ic);
-      slot.icon.setAlpha(lv <= 0 ? 0.4 : 1);
-      slot.numT.setText(lv > 0 ? `${lv}` : `Lv${def.req}`).setColor(lv > 0 ? "#fde68a" : "#fca5a5");
-      const cost = lv > 0 ? skillMp(def, lv) : 0, enough = myChar.mp >= cost;
-      slot.costT.setText(lv > 0 ? `💙${cost}` : "").setColor(enough ? "#7dd3fc" : "#fca5a5");
-      if (lv > 0) slot.icon.setAlpha(enough ? 1 : 0.5);
-      drawSlotCooldown(slot, remain, lv > 0 ? skillCd(def, lv) : 0);
-    }
-    const at = hotbarSlots.attack; drawSlotCooldown(at, Math.max(0, attackReadyAt - nowMs), 460); at.cdText.setText("");
-    const wait = potionLeft(nowMs); drawSlotCooldown(hotbarSlots.potion, wait.life, P.BALANCE.potion.cd); drawSlotCooldown(hotbarSlots.mpotion, wait.mana, P.BALANCE.potion.cd);
-    const mpt = hotbarSlots.mpotion; mpt.numT.setText(`${myChar.mpotions || 0}`).setColor((myChar.mpotions || 0) > 0 ? "#ffffff" : "#fca5a5"); mpt.icon.setAlpha((myChar.mpotions || 0) > 0 ? 1 : 0.4);
-    const pt = hotbarSlots.potion; pt.numT.setText(`${myChar.potions}`).setColor(myChar.potions > 0 ? "#ffffff" : "#fca5a5"); pt.icon.setAlpha(myChar.potions > 0 ? 1 : 0.4);
-    const showBoss = currentArea.id === "d3" && Math.hypot(myX - BOSS_POS.x, myY - BOSS_POS.y) < 14;
-    hud.bossObjs.forEach((o) => o.setVisible(showBoss));
-    if (showBoss) renderBossBar();
-    hud.potL.setText(`x${myChar.potions}`).setColor(myChar.potions > 0 ? "#fde68a" : "#fca5a5");
-    hud.potR.setText(`x${myChar.mpotions || 0}`).setColor((myChar.mpotions || 0) > 0 ? "#fde68a" : "#fca5a5");
-    updateTargetFrame();
     updateMinimap(nowMs);
     if (hud.logDirty) renderLog();
-    if (nowMs - hud.lastBuffDraw > 250) {
-      hud.lastBuffDraw = nowMs;
-      const items = [];
-      Object.keys(BUFF_DEFS).forEach((id) => { if (buffActive(id)) items.push({ icon: BUFF_DEFS[id].icon, ms: (myChar.buffs[id] || 0) - Date.now(), tip: `${BUFF_DEFS[id].icon} ${BUFF_DEFS[id].name}: ${BUFF_DEFS[id].desc}` }); });
-      if (Date.now() < atkBuff.until) items.push({ icon: "⚡", ms: atkBuff.until - Date.now(), tip: RT("m.buff.atk", { p1: Math.round((atkBuff.mul - 1) * 100) }) });
-      hud.buffInfo = items.map((b) => b.tip);
-      const bs = hud.buffSize, U = hud.U;
-      hud.buffIcons.forEach((b, i) => {
-        const it = items[i];
-        b.bg.clear(); b.ic.setVisible(!!it); b.tm.setVisible(!!it); b.hit.setVisible(!!it);
-        if (!it) return;
-        const cx = hud.pad + bs / 2 + i * (bs + 4 * U), cy = hud.buffY + bs / 2;
-        b.bg.fillStyle(0x1c1206, 0.95); b.bg.lineStyle(2, 0xe8c874, 1); b.bg.fillRoundedRect(cx - bs / 2, cy - bs / 2, bs, bs, 6); b.bg.strokeRoundedRect(cx - bs / 2, cy - bs / 2, bs, bs, 6);
-        b.ic.setPosition(cx, cy - 2).setText(it.icon).setFontSize(Math.round(16 * U));
-        b.tm.setPosition(cx, cy + bs / 2 + 9 * U).setText(it.ms >= 60000 ? Math.ceil(it.ms / 60000) + RT("m.min") : Math.ceil(it.ms / 1000) + RT("m.sec")).setFontSize(Math.round(8 * U));
-        b.hit.setPosition(cx, cy).setSize(bs, bs);
-      });
-    }
-    if (nowMs - hud.lastQuestDraw > 500) {
-      hud.lastQuestDraw = nowMs;
-      const lines = [];
-      const cur = RpgQuests.mainState(myChar);
-      lines.push({ t: "✦ " + mainText(cur), c: cur.state === "report" || cur.state === "done" ? "#86efac" : "#fde68a" });
-      QUEST_CHAIN.filter((q) => q.id !== cur.quest && !questClaimed(myChar, q.id)).slice(0, 1).forEach((q) => {
-        const done = q.done(myChar);
-        lines.push({ t: `${done ? "✅" : "▫️"} ${q.title} ${q.progress(myChar)}/${q.need}`, c: done ? "#86efac" : "#e5e7eb" });
-      });
-      const bs = bountyState();
-      const open = bountyList(bs).find((b) => !bs.claimed.includes(b.i));
-      if (open) { const pr = Math.min(open.n, bs.prog[open.i] || 0); lines.push({ t: RT("m.hud.daily", { p1: bountyName(open), pr, p3: open.n }), c: pr >= open.n ? "#86efac" : "#93c5fd" }); }
-      const wk = weeklyState(); if (wk.taken && !wk.done) lines.push({ t: RT("m.echo.name", { p1: zoneBossName(wk.boss) }), c: "#d8b4fe" });
-      if (!lines.length) lines.push({ t: RT("m.hud.allQuests"), c: "#fde68a" });
-      hud.questLines.forEach((t, i) => { const L = lines[i]; t.setText(L ? L.t : "").setColor(L ? L.c : "#ffffff").setScale(1); if (t.width > hud.questW) t.setScale(hud.questW / t.width); });
-    }
+    if (Math.abs(nowMs - hud.lastDraw) < 60) return;
+    hud.lastDraw = nowMs;
+    if (Math.abs(nowMs - hud.lastBuffDraw) > 250) { hud.lastBuffDraw = nowMs; hud.buffs = hudBuffs(Date.now()); }
+    if (Math.abs(nowMs - hud.lastQuestDraw) > 500) { hud.lastQuestDraw = nowMs; hud.quests = hudQuests(); }
+    const nearBoss = currentArea.id === "d3" && Math.hypot(myX - BOSS_POS.x, myY - BOSS_POS.y) < 14, room = nearBoss ? { name: bossState.alive ? C.boss.d3 : C.boss.d3 + " — " + C.ui.bossDead, hp: bossState.hp, max: bossState.maxHp, boss: true } : null, t = currentTargetInfo(), two = !!(room && t && !t.room);
+    if (two !== !!hud.bossOn) placeCall(two);
+    hudUi.update({
+      name: myChar.name || classOf(myChar.classId).name, cls: classOf(myChar.classId).name, look: RpgSkin.look(myChar.classId), level: myChar.level, hp: myChar.hp, hpMax: effMaxHp(), mp: myChar.mp, mpMax: effMaxMp(), xp: myChar.xp, xpMax: myChar.xpToNext,
+      es: esNow, esMax: gearStats.es, dodge: 1 - (rollReadyAt - nowMs) / ROLL_CD, gold: myChar.gold, zone: zoneLabel(), clock: hud.clock, quests: hud.quests, buffs: hud.buffs, target: t || room, boss: two ? room : null,
+      points: pointsToSpend(), slots: touchUi ? null : hudSlots(nowMs),
+    });
   }
 
   function clearPanelContent() { uiPanelContentObjs.forEach((o) => o.destroy()); uiPanelContentObjs = []; }

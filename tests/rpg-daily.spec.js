@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
       press: (/** @type {string} */ re) => { const t = texts().find((/** @type {any} */ o) => o.depth >= 300000 && new RegExp(re).test(o.text)); if (!t) return null; const hit = T.scene.children.list.find((/** @type {any} */ o) => o.input && o.input.enabled && o.type !== 'Text' && Math.abs(o.x - t.x) < 2 && Math.abs(o.y - t.y) < 2); if (hit) hit.emit('pointerdown', {}); return hit ? t.text : null; },
       board: () => { D.panels.bounty(); return texts().filter((/** @type {any} */ o) => o.depth >= 300000).map((/** @type {any} */ o) => o.text); },
       close: () => { D.panels.close(); T.run(100); },
-      hud: () => { T.run(700, 50); return texts().map((/** @type {any} */ o) => o.text).filter((/** @type {string} */ s) => /^(📋|👑 Echo)/.test(s)); },
+      hud: () => { T.run(700, 50); return [...document.querySelectorAll('#rpg-hud .h-list [data-k]')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => (e.textContent || '').trim()); },
       boss: (/** @type {string} */ k) => D.monsters().find((/** @type {any} */ m) => m.boss && !m.dungeon && (m.bossKey || m.kind) === k),
     };
     X.close();
@@ -62,7 +62,7 @@ test('ใบล่าและแถบเควสต์: ล่าตรงช
     X.kill(X.wild(L[1].kind)); out.other = X.prog()[0] || 0; for (let i = 0; i < L[0].n + 2; i++) X.kill(X.wild(L[0].kind)); out.hunt = X.prog()[0] === L[0].n; out.hud = X.hud();
     const g = X.prog()[1]; D.chars().bounty.prog = { ...X.prog() }; X.board(); X.press('รับรางวัล$'); X.close(); out.same = X.prog()[1] === g; out.next = X.hud(); return out;
   });
-  expect(r.other).toBe(0); expect(r.hunt).toBe(true); expect(r.hud[0]).toMatch(/^📋 ล่า /); expect(r.same).toBe(true); expect(r.next[0]).toMatch(/^📋 เก็บ /);
+  expect(r.other).toBe(0); expect(r.hunt).toBe(true); expect(r.hud[0]).toMatch(/^ล่า /); expect(r.same).toBe(true); expect(r.next[0]).toMatch(/^เก็บ /);
 });
 
 test('Echo of the Week: รับแล้วบอสเลือด ×1.5 ดาเมจ ×1.2 จนกว่าจะปราบ · รางวัลครั้งเดียว · หลังจากนั้นปกติ', async ({ page }) => {

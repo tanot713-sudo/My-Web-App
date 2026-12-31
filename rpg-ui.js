@@ -7,23 +7,6 @@
   .rpg-ico{display:block;filter:drop-shadow(0 2px 2px #000c)}
   .stone-icon{display:inline-block;border-radius:50%;flex:none}
   /* HUD */
-  .rpg-hud{position:absolute;left:10px;bottom:108px;display:flex;gap:6px;align-items:flex-end;pointer-events:auto;user-select:none}
-  .rpg-flask{width:52px;height:70px;position:relative;cursor:pointer;filter:drop-shadow(0 3px 4px #000c);transition:transform .1s}
-  .rpg-flask:hover{transform:translateY(-2px)}.rpg-flask:active{transform:scale(.95)}
-  .rpg-flask .liq{transition:y .3s ease}.rpg-flask .wave{transition:y .3s ease}
-  .rpg-flask .key{position:absolute;top:22px;left:50%;transform:translateX(-50%);font:700 12px serif;color:#fff;text-shadow:0 0 4px #000,0 1px 2px #000;pointer-events:none}
-  .rpg-flask .num{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font:700 11px sans-serif;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}
-  .rpg-flask.low{filter:grayscale(.6) drop-shadow(0 3px 4px #000c)}
-  .rpg-flask.ready{animation:rpg-glow 2.4s ease-in-out infinite}
-  @keyframes rpg-glow{50%{filter:drop-shadow(0 0 7px var(--fc)) drop-shadow(0 3px 4px #000c)}}
-  .rpg-side{display:flex;flex-direction:column;gap:3px;width:104px;padding-bottom:4px}
-  .rpg-bar{height:9px;border:1px solid #000;border-radius:5px;background:linear-gradient(#050302,#150d07);overflow:hidden;box-shadow:0 0 0 1px #8a6a2a88,inset 0 1px 2px #000}
-  .rpg-bar i{display:block;height:100%;transition:width .15s;box-shadow:inset 0 2px 0 #fff4}
-  .rpg-cap{font:700 10px 'Noto Sans Thai',sans-serif;display:flex;justify-content:space-between;text-shadow:0 0 3px #000,0 1px 1px #000;color:#f6e7bd}
-  .rpg-status{position:absolute;left:10px;bottom:218px;display:flex;gap:4px;pointer-events:none}
-  .rpg-chip{background:#000b;border:1px solid #e8c874;border-radius:10px;padding:1px 7px;font:700 12px 'Noto Sans Thai',sans-serif;color:#f6e7bd}
-  .rpg-open{pointer-events:auto;position:absolute;left:10px;bottom:184px;background:linear-gradient(#5a4122,#2a1d10);border:1px solid #e8c874;border-radius:6px;color:#f6e7bd;font:700 12px 'Noto Sans Thai',sans-serif;padding:5px 12px;cursor:pointer;box-shadow:0 2px 6px #000a,inset 0 1px 0 #fff3}
-  .rpg-open:hover{background:linear-gradient(#73532c,#3a2a14)}
   /* กระเป๋า/หลอมของ: สวมใส่ | ช่องของ | รายละเอียด — แต่ละช่องเลื่อนเอง */
   .rpg-win .rk-side{position:absolute;right:58px;top:11px;z-index:2}
   .rpg-win .rk-body{overflow:hidden;padding:4px 0 2px}
@@ -83,22 +66,6 @@
     const ART = root.RpgArt, S = root.RpgSkin;
 
     // ----- HUD -----
-    const hud = el("div", "rpg-hud"); rootEl.appendChild(hud);
-    let flaskUid = 0;
-    const mkFlask = (kind, key) => {
-      const d = P.FLASK_DEFS[kind], f = el("div", "rpg-flask"); f.title = RT("u.flaskTitle", { p1: d.name, key }); f.style.setProperty("--fc", d.color);
-      f.innerHTML = ART.flaskSvg(kind, d.color, ++flaskUid);
-      f.append(el("div", "key", key)); const num = el("div", "num", ""); f.appendChild(num);
-      f.addEventListener("click", () => host.useFlask && host.useFlask(kind));
-      hud.appendChild(f); return { f, liq: f.querySelector(".liq"), wave: f.querySelector(".wave"), num };
-    };
-    const fl = { life: mkFlask("life", "Q"), mana: mkFlask("mana", "R") };
-    const side = el("div", "rpg-side"); hud.appendChild(side);
-    const esCap = el("div", "rpg-cap"), esBar = el("div", "rpg-bar"), esFill = el("i"); esFill.style.background = "linear-gradient(#7dd3fc,#0284c7)"; esBar.appendChild(esFill);
-    const dgCap = el("div", "rpg-cap"), dgBar = el("div", "rpg-bar"), dgFill = el("i"); dgFill.style.background = "linear-gradient(#fde68a,#d97706)"; dgBar.appendChild(dgFill);
-    esCap.append(el("span", null, "ES"), el("span", null, "")); dgCap.append(el("span", null, RT("u.roll")), el("span", null, ""));
-    side.append(esCap, esBar, dgCap, dgBar);
-    const stEl = el("div", "rpg-status"); rootEl.appendChild(stEl); let stSig = "";
 
     // ----- หน้าต่างกระเป๋า + หลอมของ -----
     let sel = null;            // {from:'bag'|'eq', key}
@@ -266,17 +233,7 @@
     const ui = W.create({ root: rootEl, cls: "rpg-win", openCls: "rpg-open", openLabel: RT("m.open.items"), title: RT("u.title"), code: "KeyI", draw, onToggle: host.onToggle,
       onOpen() { sel = null; mode = null; tab = "bag"; }, onEsc() { if (!mode) return false; mode = null; ui.render(); return true; } });
 
-    // ----- HUD update (เรียกทุกเฟรม ถูกเมื่อเปลี่ยน) -----
-    function updateHud(d) {
-      if (d.status) { const sig = JSON.stringify(d.status); if (sig !== stSig) { stSig = sig; stEl.innerHTML = d.status.map((x) => '<span class="rpg-chip">' + x.i + ' ' + x.s + 's</span>').join(''); } }
-      // d: {flaskLife, flaskMana, es, esMax, dodgeFrac, wait: {life, mana} = คูลดาวน์ยาที่เหลือ (ms)}
-      const p = (kind, ch) => { const left = d.wait ? Math.ceil(d.wait[kind] / 1000) : 0; const f = fl[kind], mx = P.FLASK_DEFS[kind].max, y = 66 - Math.min(1, ch / mx) * 60; f.liq.style.y = y + "px"; f.wave.style.y = y + "px"; const n = Math.floor(ch / P.FLASK_DEFS[kind].cost); f.num.textContent = left ? left + "s" : n; f.f.classList.toggle("low", n < 1 || left > 0); f.f.classList.toggle("ready", n >= 1 && !left); };
-      p("life", d.flaskLife); p("mana", d.flaskMana);
-      const showEs = d.esMax > 0; esCap.style.display = esBar.style.display = showEs ? "" : "none";
-      if (showEs) { esFill.style.width = Math.round((d.es / d.esMax) * 100) + "%"; esCap.lastChild.textContent = Math.round(d.es) + "/" + d.esMax; }
-      dgFill.style.width = Math.round(d.dodgeFrac * 100) + "%"; dgCap.lastChild.textContent = d.dodgeFrac >= 1 ? RT("u.ready") : "";
-    }
-    return { toggle: ui.toggle, render: ui.render, updateHud, isOpen: ui.isOpen, root: rootEl };
+    return { toggle: ui.toggle, render: ui.render, isOpen: ui.isOpen, root: rootEl };
   }
   root.RpgUi = { create };
 })(window);

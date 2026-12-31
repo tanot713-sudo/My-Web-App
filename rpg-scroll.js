@@ -4,7 +4,8 @@
   "use strict";
   const P = root.RpgCore, RT = root.RpgText.T, W = root.RpgWin, el = W.el, btn = W.btn;
   document.head.appendChild(Object.assign(document.createElement("style"), { textContent: `
-  .mp-stat{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:#0b0612cc;border:1px solid #d8b4fe;border-radius:14px;padding:3px 14px;font-weight:700;font-size:12px;color:#f3e8ff;display:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+  .mp-stat{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:none;padding:3px 14px;background:#120b07d9;box-shadow:0 0 0 1px #a56f35;border-radius:3px;font:600 13px/20px var(--rk-font);color:var(--rk-hi);white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+  body:not(.rpg-touch) .mp-stat{top:112px;bottom:auto}
   .mp-win .rk-body{display:flex;flex-direction:column;overflow:hidden}
   .mp-list{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-content:start;grid-auto-rows:max-content;gap:26px 9px;padding:18px 3px}
   .hw button.mp-card{display:flex;flex-direction:column;justify-content:flex-start;padding:10px 26px;border:0;border-radius:3px;background:none;border-image:none;position:relative;isolation:isolate;text-align:left;font-weight:600;font-size:13px;line-height:20px;color:#3a2110}
