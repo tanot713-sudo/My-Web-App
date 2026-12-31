@@ -350,3 +350,25 @@ test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไ
   }
   expect(errors).toEqual([]);
 });
+
+test('แผนที่: เปิดจากมินิแมป กล้องถอย ลากดูได้ ซูมออกเป็นทั้งโลก ปิดแล้วกล้องกลับที่ตัว', async ({ page }) => {
+  const errors = await play(page), cam = () => page.evaluate(() => { const D = /** @type {any} */ (window).__rpgDebug, c = D.scene().cameras.main, v = c.worldView; return { big: D.bigMap(), zoom: c.zoom, x: v.centerX, y: v.centerY }; });
+  await page.evaluate(() => { const D = /** @type {any} */ (window).__rpgDebug; D.tp(24, 16); });
+  const say = page.locator('#t-say'); if (await say.isVisible()) await say.locator('.rk-close').tap();
+  const map = page.locator('.rk-map'), press = (k) => map.locator(`[data-k=${k}]`), old = await cam();
+  await page.locator('#rpg-hud .h-map').tap(); await expect(map).toBeVisible();
+  await expect(page.locator('#rpg-hud .h-quest')).toBeHidden(); await expect(page.locator('#t-atk')).toBeHidden();
+  await expect.poll(async () => (await cam()).zoom, SLOW).toBeLessThan(old.zoom / 2);
+  for (const b of await map.locator('button').all()) { const r = await b.boundingBox(); expect(Math.min(r.width, r.height)).toBeGreaterThanOrEqual(44); expect(r.x).toBeGreaterThanOrEqual(0); expect(r.x + r.width).toBeLessThanOrEqual(844); expect(r.y + r.height).toBeLessThanOrEqual(390); }
+  // โลกหยุด ตัวเราไม่เดิน · ลากซ้าย = กล้องไปทางขวา
+  await page.waitForTimeout(400); const from = await cam(), stand = await me(page), touch = await fingers(page);
+  await touch('touchStart', [{ x: 500, y: 220 }]); for (let i = 1; i <= 6; i++) await touch('touchMove', [{ x: 500 - i * 30, y: 220 }]); await touch('touchEnd');
+  await expect.poll(async () => (await cam()).x, SLOW).toBeGreaterThan(from.x + 100); expect(await me(page)).toEqual(stand);
+  // ทั้งโลก: ใช้ภาพนิ่ง กล้องเกมกลับระยะเดิม (ไม่วาดทั้งโลกทุกเฟรม)
+  await expect(press('in')).toBeDisabled(); await press('out').tap(); await expect(map).toHaveClass(/far/); await expect(press('out')).toBeDisabled();
+  expect((await cam()).zoom).toBeCloseTo(old.zoom, 3);
+  await press('in').tap(); await expect(map).not.toHaveClass(/far/);
+  await map.locator('.rk-close').tap(); await expect(map).toBeHidden(); expect((await cam()).big).toBe(false);
+  await expect.poll(async () => { const c = await cam(); return Math.abs(c.zoom - old.zoom) < 0.01 && (await page.evaluate(([x, y]) => { const D = /** @type {any} */ (window).__rpgDebug, p = D.iso(...D.me()); return Math.hypot(p.x - x, p.y - y); }, [c.x, c.y])) < 90; }, SLOW).toBe(true);
+  await expect(page.locator('#t-atk')).toBeVisible(); expect(errors).toEqual([]);
+});

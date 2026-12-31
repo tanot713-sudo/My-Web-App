@@ -3609,7 +3609,7 @@
           if (camera && (camera.__hudOnly || camera.__worldOnly)) {
             let o = this; while (o.parentContainer) o = o.parentContainer;
             const hud = o.scrollFactorX === 0;
-            if (camera.__hudOnly ? !hud : hud) return false;
+            if ((camera.__hudOnly ? !hud : hud) || (camera.__noText && this.type === "Text")) return false;
           }
           return orig.call(this, camera, ...rest);
         };
@@ -3630,11 +3630,12 @@
     savePref("view", m);
     if (!scene) return;
     const cam = scene.cameras.main;
+    if (hud.big) { mapUi.fit(); return; } // แผนที่คุมกล้องอยู่
     if (zoomTween) { zoomTween.stop(); zoomTween = null; }
     if (instant) cam.setZoom(viewZoom); else scene.tweens.add({ targets: cam, zoom: viewZoom, duration: 380, ease: "Sine.easeInOut" });
   }
   function zoomPunch(amount, ms) {
-    if (!scene || !shakeOn) return;
+    if (!scene || !shakeOn || hud.big) return;
     const cam = scene.cameras.main;
     if (zoomTween) { zoomTween.stop(); cam.setZoom(viewZoom); }
     zoomTween = scene.tweens.add({ targets: cam, zoom: viewZoom * (1 + amount), duration: (ms || 320) * 0.35, yoyo: true, ease: "Quad.easeOut",
@@ -4647,7 +4648,7 @@
   // เครื่องช้า (เฉลี่ยต่ำกว่า ~45 FPS) → ตัด particle/เงา ค้างไว้จนออกจากเกม
   let lowFx = false, fxWarm = 0, slowSum = 0, slowN = 0;
   function fxBudget(delta) {
-    if (lowFx || !(delta < 200) || ++fxWarm < 120) return;
+    if (lowFx || hud.big || !(delta < 200) || ++fxWarm < 120) return;
     slowSum += delta;
     if (++slowN < 90) return;
     if (slowSum / slowN > 22) {
@@ -4803,7 +4804,7 @@
     // กล้องมองนำไปทางที่เดินเล็กน้อย แล้วคืนตัวนุ่มๆ ตอนหยุด
     const camK = 1 - Math.exp(-dt / 270);
     camOffX += (-walkX * 16 - camOffX) * camK; camOffY += (-walkY * 16 - camOffY) * camK;
-    scene.cameras.main.setFollowOffset(camOffX, camOffY);
+    scene.cameras.main.setFollowOffset(camOffX + mapPan.x, camOffY + mapPan.y);
     placeAt(myBody, myLabel, myX, myY); heroTint(); fx.step(delta); callStep();
     syncLabel();
     if (!controlsLocked()) updateCharAnim(myBody, moved, myDir, Phaser.Math.Clamp(spdNow / MAX_V, 0.55, 1.2));
@@ -5105,10 +5106,10 @@
     if (Math.hypot(myX - CASTLE_ANCHOR.x, myY - CASTLE_ANCHOR.y) < 6) return RT("m.zone.ruinedKeep");
     return RT("m.zone.wilds");
   }
-  // วาดแผนที่ของพื้นที่ปัจจุบันลงแคนวาส 2D: พอดีกรอบ (มินิแมปและแผนที่ใหญ่ใช้ตัวเดียวกัน)
+  // วาดแผนที่ของพื้นที่ปัจจุบันลงแคนวาส 2D: พอดีกรอบ (มินิแมปของถ้ำ/ปราสาท และของโลกตอนภาพยังโหลดไม่เสร็จ)
   function drawMap(cv, reach, nowMs) {
     const g = cv.getContext("2d"), info = hud.mini[currentArea.id] || hud.mini.world, W = cv.width, H = cv.height;
-    const c = Math.min(W / info.w, H / info.h), x0 = (W - info.w * c) / 2, y0 = (H - info.h * c) / 2, ox = currentArea.ox || 0, oy = currentArea.oy || 0, k = W / (hud.big ? 420 : 125);
+    const c = Math.min(W / info.w, H / info.h), x0 = (W - info.w * c) / 2, y0 = (H - info.h * c) / 2, ox = currentArea.ox || 0, oy = currentArea.oy || 0, k = W / 125;
     g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
     const src = scene.textures.get(info.key).getSourceImage(); if (src instanceof HTMLCanvasElement) g.drawImage(src, x0, y0, info.w * c, info.h * c);
     const px = (gx) => x0 + (gx - ox + 0.5) * c, py = (gy) => y0 + (gy - oy + 0.5) * c, inside = (x, y) => x >= x0 && x <= W - x0 && y >= y0 && y <= H - y0;
@@ -5133,21 +5134,58 @@
     const mx = px(myX), my = py(myY), v = DIR_VEC[myDir];
     dot(mx, my, 3.6 * k, "#fbbf24", "#fff"); g.beginPath(); g.moveTo(mx + v[0] * 7 * k, my + v[1] * 7 * k); g.lineTo(mx + (v[1] * 2.6 + v[0] * 3) * k, my + (v[1] * 3 - v[0] * 2.6) * k); g.lineTo(mx + (v[0] * 3 - v[1] * 2.6) * k, my + (v[0] * 2.6 + v[1] * 3) * k); g.fillStyle = "#fff"; g.fill();
   }
+  // หมุดบนแผนที่ของพื้นที่ปัจจุบัน · mini = เฉพาะใกล้ตัว + มอน · far = ทั้งโลก (จุดเล็กในหมู่บ้านไม่วาด ส่วนหีบระยะใกล้เห็นใบจริงอยู่แล้ว)
+  function mapPins(mini, far) {
+    const out = [], here = (o) => (o.area || "world") === currentArea.id;
+    interactables.forEach((it) => { if (here(it) && !(it.disabled && it.disabled()) && (mini || (it.k === "chest") === !!far)) out.push({ k: it.k === "chest" ? "chest" : it.k === "talk" ? "talk" : "spot", x: it.x, y: it.y }); });
+    monsters.forEach((m) => { if (m.alive && here(m) && (m.boss || mini) && (!mini || Math.hypot(m.x - myX, m.y - myY) <= 15)) out.push({ k: m.boss ? "boss" : "mon", x: m.x, y: m.y }); });
+    if (currentArea.id === "d3" && bossState.alive) out.push({ k: "boss", x: BOSS_POS.x, y: BOSS_POS.y });
+    const goal = currentArea.id === "world" && RpgQuests.mainState(myChar).target; if (goal) out.push({ k: "quest", x: goal.x, y: goal.y }); // จุดหมายของเควสต์หลัก
+    return out;
+  }
+  // ชื่อเขตวางกลางถิ่นจริง (หาจาก biomeAt ครั้งเดียว) เรียงถิ่นใหญ่ก่อน
+  let mapNames = null;
+  function mapLabels() {
+    if (currentArea.id !== "world") return [];
+    if (mapNames) return mapNames;
+    const at = {};
+    for (let y = 1; y < GRID_H; y += 2) for (let x = 1; x < GRID_W; x += 2) { const id = pocketAt(x, y) || biomeAt(x, y); if (C.biome[id]) (at[id] = at[id] || []).push([x, y]); }
+    const mid = (l) => { const cx = l.reduce((n, p) => n + p[0], 0) / l.length, cy = l.reduce((n, p) => n + p[1], 0) / l.length; return l.reduce((a, p) => (Math.hypot(p[0] - cx, p[1] - cy) < Math.hypot(a[0] - cx, a[1] - cy) ? p : a)); };
+    mapNames = [{ t: C.place.village, x: VILLAGE.x1 / 2, y: (VILLAGE.y0 + VILLAGE.y1) / 2 }, ...Object.entries(at).sort((a, b) => b[1].length - a[1].length).map(([id, l]) => { const p = mid(l); return { t: C.biome[id], x: p[0], y: p[1] }; }),
+      { t: RpgSkin.plain(RT("m.zone.ruinedKeep")), x: CASTLE_ANCHOR.x + 1, y: CASTLE_ANCHOR.y + 1 }];
+    return mapNames;
+  }
   function updateMinimap(nowMs) {
     if (!uiReady || Math.abs(nowMs - hud.lastMiniDraw) < 100) return;
     hud.lastMiniDraw = nowMs;
-    drawMap(hud.big ? hud.bigCv : hudUi.canvas, hud.big ? 999 : 15, nowMs);
+    if (hud.big) { if (!mapUi.near()) mapUi.draw(nowMs); return; } // ระยะใกล้วาดหลังกล้องขยับทุกเฟรม (mapUi.draw ใน "render")
+    if (currentArea.id !== "world" || !mapUi.mini(hudUi.canvas, mapPins(true))) drawMap(hudUi.canvas, 15, nowMs);
   }
-  let bigWin = null;
+  // กล้องของแผนที่ระยะใกล้: ถอยออกที่ 0.42 (ห้องเล็กไม่ถอยเกินขอบ) เลื่อนด้วย mapPan · on = false คืนกล้องตามตัว
+  const MAP_ZOOM = 0.42; let mapUi = null; const mapPan = { x: 0, y: 0 };
+  function mapCam(on) {
+    const cam = scene.cameras.main, b = cam.getBounds();
+    if (zoomTween) { zoomTween.stop(); zoomTween = null; } scene.tweens.killTweensOf(cam);
+    cam.setZoom(on ? Math.min(viewZoom, Math.max(MAP_ZOOM * RES, cam.width / b.width, cam.height / b.height)) : viewZoom); cam.setLerp(on ? 1 : 0.09, on ? 1 : 0.09); cam.__noText = on; // ชื่อในฉากเล็กจนอ่านไม่ออก
+    if (!on) { mapPan.x = mapPan.y = 0; cam.centerOn(myBody.x + camOffX * -1, myBody.y - camOffY); }
+    cam.setFollowOffset(camOffX + mapPan.x, camOffY + mapPan.y);
+  }
+  function panMap(dx, dy) { // px จอ → px ฉาก หยุดที่ขอบพื้นที่
+    const cam = scene.cameras.main, b = cam.getBounds(), k = cam.zoom / RES, w = cam.width / cam.zoom / 2, h = cam.height / cam.zoom / 2;
+    const lim = (v, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)));
+    mapPan.x = myBody.x - camOffX - lim(myBody.x - camOffX - mapPan.x - dx / k, b.x + w, b.right - w); mapPan.y = myBody.y - camOffY - lim(myBody.y - camOffY - mapPan.y - dy / k, b.y + h, b.bottom - h);
+    cam.setFollowOffset(camOffX + mapPan.x, camOffY + mapPan.y);
+  }
+  function buildMap(sc) {
+    mapUi = RpgMap.create({
+      t: RT, size: [TEX_W, TEX_H], iso: toIso, inWorld: () => currentArea.id === "world", labels: mapLabels, pins: (far) => mapPins(false, far), near: (on) => mapCam(on), pan: panMap, onClose: () => toggleBigMap(false),
+      me: () => { const v = DIR_VEC[myDir]; return { x: myX, y: myY, v: [(v[0] - v[1]) * 2, v[0] + v[1]] }; },
+      view: () => { const c = scene.cameras.main, v = c.worldView; return { x: v.x, y: v.y, k: c.zoom / RES }; },
+    });
+    sc.events.on("render", () => { if (hud.big && mapUi.near()) mapUi.draw(performance.now()); });
+  }
   function toggleBigMap(force) {
-    hud.big = force == null ? !hud.big : force;
-    if (!bigWin) {
-      bigWin = RpgSkin.frame("rk-map", RT("t.bigMap"), RT("m.close"), () => toggleBigMap(false)); hud.bigCv = document.createElement("canvas"); hud.bigCv.style.cssText = "display:block;width:100%;height:100%"; bigWin.body.appendChild(hud.bigCv); bigWin.body.style.overflow = "hidden";
-      bigWin.win.style.zIndex = 52; bigWin.win.addEventListener("click", (e) => { if (e.target === bigWin.win) toggleBigMap(false); });
-      ["mousedown", "touchstart"].forEach((t) => bigWin.win.addEventListener(t, (e) => e.stopPropagation(), { passive: true })); document.body.appendChild(bigWin.win);
-    }
-    bigWin.win.hidden = !hud.big;
-    if (hud.big) { const d = Math.min(3, window.devicePixelRatio || 1); hud.bigCv.width = bigWin.body.clientWidth * d; hud.bigCv.height = bigWin.body.clientHeight * d; }
+    const on = force == null ? !hud.big : !!force; if (on && panelUi.isOpen()) return; if (on !== hud.big) { hud.big = on; if (uiCam) uiCam.setVisible(!on); mapUi.toggle(on); if (!on) { mapCam(false); scene.game.canvas.focus({ preventScroll: true }); } }
     hud.lastMiniDraw = 0;
     sfx.open();
   }
@@ -5177,7 +5215,7 @@
   }
   function buildUI(sc) {
     const D = 200000, font = { fontFamily: getComputedStyle(document.body).fontFamily, fontStyle: "bold" }, mid = (size, color, more) => sc.add.text(0, 0, "", { ...font, fontSize: size + "px", color, ...more }).setOrigin(0.5).setScrollFactor(0);
-    bakeMinimaps(sc);
+    bakeMinimaps(sc); buildMap(sc);
     const panel = (id, fn) => () => { sfx.open(); fn(); hud.panelId = id; };
     hudUi = RpgHud.create({
       t: RT, touch: !!(window.RpgTouch && window.RpgTouch.on),
@@ -5213,7 +5251,7 @@
     uiToastText.setPosition(w / 2, hud.toastTop + 16).setWordWrapWidth(Math.max(200, 2 * (hud.mapX - 14 - w / 2) - 28));
     if (L.deck) uiPromptText.setPosition(w / 2, L.deck.y - 22);
     panelUi.place(L.deck ? h - L.deck.y + 14 : 12);
-    uiFade.setSize(w, h); uiDark.setSize(w, h);
+    uiFade.setSize(w, h); uiDark.setSize(w, h); if (hud.big) mapUi.fit();
     if (touchUi) uiPromptText.setVisible(false);
     hud.lastDraw = hud.lastMiniDraw = 0;
   }
