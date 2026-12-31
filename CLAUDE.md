@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **ลำดับ `<head>` ของทุกหน้า**: `theme-boot.js` → `data-registry.js` → `tanot-data.js` → `i18n.js` (หลัง tanot-data), `shell.js defer` (บังคับโดย `repo-guards.mjs`)
 - **โมเดลของ `Tanotfin/*` (Hugging Face private) โหลดผ่าน `/api/hf/` เท่านั้น** — ทุกจุดที่โหลด transformers.js ต้องเรียก `TanotMediaModels.useHfProxy(env)` · ห้ามเพิ่มทางถอยไปเสียง/โมเดลอื่นเงียบๆ · ห้ามชื่อ repo ของ Tanotfin ใน `credits.html` · รายละเอียด: `docs/rules/tts-asr.md`
 - **3 หน้า React** (`languages`, `classroom-business`, `classroom-engineering` — หน้าร่างกฎหมาย `legal` ถูกรวมเป็นแม่แบบกฎหมายของ `word-pro.html` แล้ว 2026-12): แก้ `.jsx`/`.html` แล้วต้องรัน `./build-react.sh` และ commit `*.compiled.js` + `react-pages.css` ด้วยกัน · รายละเอียด: `docs/rules/react-pages.md`
-- **workflow YAML**: ชื่อขั้นตอน `name:` ห้ามมี `: ` · ไลบรารี/API ภายนอกใหม่ต้องลง `credits.html`
+- **workflow YAML**: ชื่อขั้นตอน `name:` ห้ามมี `: ` · ลง `credits.html` เฉพาะของที่ license/ข้อกำหนด**บังคับ**ให้แสดงที่มา หรือเจ้าของสั่ง (ดู "Licensing / attribution")
 - **Skills ไม่เก็บใน repo** (อยู่ในบัญชี Claude ของเจ้าของ; `.claude/skills/` ถูก gitignore ห้าม commit skill) · ลำดับความสำคัญ: คำสั่งผู้ใช้ > กฎของเว็บ (CLAUDE.md + `docs/rules/`, `tanot-design`, `tanot-pr-review`) > skill ภายนอก · ตอบเป็นภาษาไทยเสมอ · เริ่มทุก session ด้วย skill `tanot-session` · กฎเต็มของ skill (รวมวิธีรับ skill ภายนอก): `docs/rules/skills.md`
 - **ข้อมูลผู้ใช้ห้ามหาย**: ไม่ลบ/เปลี่ยนชื่อคีย์เดิม, ข้อมูลตัวบทกฎหมายห้ามย่อ, การนำเข้า/กู้คืนต้องสำรองของเดิมก่อนทับ (ดู "Data layer / sync")
 
@@ -110,4 +110,7 @@ When you finish a task in this repo, **do not close with a heavy formatted summa
 
 ## Licensing / attribution
 
-`credits.html` is the canonical list of every third-party library/API used and its license. **Any time a new external library or free/no-key API is added, add an entry there** — this has been done consistently for every addition so far (Lightweight Charts, thai-gold-api, Alternative.me Fear & Greed, LanguageTool, etc.) and reviewers rely on it being complete.
+`credits.html` lists third-party material whose license or terms **require** attribution or a license notice (MIT, Apache-2.0, OFL, CC BY, an API that asks for a link back, …). **Owner's rule (2026-12-30): if the license/terms do not require credit, do not add one unless the owner asks** — e.g. images the owner generates with a paid Gemini plan get no entry.
+
+- Read the actual license/terms before deciding; when attribution is required, the entry is still mandatory. If the terms cannot be found or are unclear, ask the owner instead of guessing.
+- Entries already in `credits.html` stay unless the owner asks to remove them, and `tests/repo-guards.mjs` still checks CDN/vendor libraries against it.

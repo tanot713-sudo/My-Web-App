@@ -16,14 +16,11 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
     const tap = async (sel) => { await page.locator(sel).first().evaluate((e) => e.scrollIntoView({ block: 'center' })); return tap0(sel); };
     const tap0 = (sel) => (mode === 'touch' ? page.locator(sel).first().tap({ force: true }) : page.locator(sel).first().click({ force: true }));
     const small = async (w) => { if (mode !== 'touch') return; const b = await page.locator('.hw.open button:visible').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.k || e.className, Math.round(r.width), Math.round(r.height)]; }).filter((x) => x[1] < 44 || x[2] < 44)); if (b.length) errors.push(w + ' small ' + JSON.stringify(b)); };
-    const wide = async (w) => { const o = await page.locator('.hw.open').evaluate((e) => [e.scrollWidth, e.clientWidth]); if (o[0] > o[1] + 1) errors.push(w + ' overflow ' + o); };
+    const wide = async (w) => { const o = await page.locator('.hw.open').evaluate((e) => [e, ...e.querySelectorAll('.rk-body, .rk-scroll')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => [x.className, x.scrollWidth, x.clientWidth])); if (o.length) errors.push(w + ' overflow ' + JSON.stringify(o)); };
     const win = async (key, sel) => { if (mode === 'touch') { await page.locator('#t-menu').tap(); await page.locator(`#t-sheet [data-k="${sel}"]`).tap(); } else await page.keyboard.press(key); await expect(page.locator('.hw.open')).toHaveCount(1); };
     const close = async () => { await tap('.hw.open [data-k="close"]'); await expect(page.locator('.hw.open')).toHaveCount(0); expect(await ev(() => window.__rpgDebug.bigMap()), 'กดปิดหน้าต่างไม่ทะลุไปเปิดแผนที่ใหญ่').toBe(false); };
-    const btn = async (re) => { // ปุ่มในแผง: จอสัมผัส = DOM · จอคอม = แคนวาส
-      if (mode === 'touch') return page.locator('#t-panel button').filter({ hasText: re }).first().tap();
-      const f = await ev(() => window.__rpgDebug.scene().game.loop.frame); await page.waitForFunction((n) => window.__rpgDebug.scene().game.loop.frame > n + 1, f); // Phaser รับคลิกของปุ่มใหม่ในเฟรมถัดไป
-      const p = await ev((s) => { const r = new RegExp(s), sc = window.__rpgDebug.scene(), t = sc.children.list.find((o) => o.type === 'Text' && o.visible && o.depth >= 300000 && r.test(o.text)); const c = sc.game.canvas.getBoundingClientRect(), k = c.width / sc.scale.width; const b = t && t.getCenter(); return t && [c.x + b.x * k, c.y + b.y * k]; }, re.source);
-      if (!p) throw new Error('no button ' + re); await page.mouse.click(p[0], p[1]);
+    const btn = async (re) => { // ปุ่มในแผง (DOM ทั้งสองโหมด)
+      const b = page.locator('#t-panel button:not(:disabled)').filter({ hasText: re }).first(); return mode === 'touch' ? b.tap() : b.click();
     };
     const arrived = (id) => page.waitForFunction((a) => window.__rpgDebug.area() === a && !window.__rpgDebug.moving(), id, { timeout: 45000 });
     const panel = (k, a) => ev(([k, a]) => window.__rpgDebug.panels[k](a), [k, a]);
@@ -59,7 +56,7 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
     await win('KeyT', 'path'); await tap('[data-node="a1"]'); await tap('.tr-win [data-k="open"]'); await expect.poll(() => ev(() => window.__rpgDebug.paths())).toEqual({ a: 1, b: 0, c: 0 }); await close(); // มีแต้มให้ฤๅษีล้าง
     // --- แผงช่าง ร้าน ฤๅษี ค่ายฝึก
     await panel('smith'); await panel('forge'); await btn(/^\+1$/); await expect.poll(() => ev(() => window.__rpgDebug.chars().upgBest)).toBe(1);
-    await panel('craft', 0); await btn(lang === 'th' ? /^สร้าง$/ : /^Craft$/); await panel('craft', 1); await panel('shop'); await btn(/^\d+💰$/); await panel('close');
+    await panel('craft'); await btn(lang === 'th' ? /^สร้าง$/ : /^Craft$/); await panel('shop'); await btn(/^💰 \d+$/); await panel('close');
     await ev(() => { const D = window.__rpgDebug; D.tp(5.6, 24.4); });
     await panel('rishi'); await btn(lang === 'th' ? /ซื้อขายยันต์/ : /Yant shop/); await expect(page.locator('.yantSkill-win.open')).toHaveCount(1); await small('yantshop'); await tap('[data-k="buy:ye_fire:0"]'); await close();
     await panel('rishi'); await btn(lang === 'th' ? /ล้างเส้นทาง/ : /Reset paths/); await expect.poll(() => ev(() => window.__rpgDebug.paths())).toEqual({ a: 0, b: 0, c: 0 }); await panel('close');
@@ -94,13 +91,13 @@ for (const mode of ['touch', 'desk']) test.describe('G4 ' + (mode === 'touch' ? 
     const ev = (f, a) => page.evaluate(f, a);
     const frames = async () => { const f = await ev(() => window.__rpgDebug.scene().game.loop.frame); await page.waitForFunction((n) => window.__rpgDebug.scene().game.loop.frame > n + 2, f, { timeout: 45000 }); };
     // ข้อความในฉากที่ตรงกับคำ (รวมของนอกจอที่ถูกพักไว้) → กรอบบนจอ
-    const texts = (re) => ev((s) => { const D = window.__rpgDebug, r = new RegExp(s); return D.scene().children.list.concat(D.parked()).filter((o) => o.type === 'Text' && o.visible && o.alpha > 0 && r.test(o.text)).map((o) => { const b = o.getBounds(); return { t: o.text, x: b.x, y: b.y, w: b.width, h: b.height, color: o.style.color }; }); }, re.source);
+    const texts = (re, all) => ev(([s, all]) => { const D = window.__rpgDebug, r = new RegExp(s); return D.scene().children.list.concat(D.parked()).filter((o) => o.type === 'Text' && o.visible && (all || o.alpha > 0) && r.test(o.text)).map((o) => { const b = o.getBounds(); return { t: o.text, x: b.x, y: b.y, w: b.width, h: b.height, color: o.style.color }; }); }, [re.source, !!all]);
     const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     await ev(() => { const D = window.__rpgDebug; D.monsters().forEach((m) => { m.alive = false; m.respawnAt = 1e15; m.gfx.setVisible(false); }); });
 
     // ป้ายชื่อในหมู่บ้าน: ฤๅษี ร้านค้า ศิลาแผนที่ ไม่ทับกัน
     await ev(() => window.__rpgDebug.tp(5.6, 24.4)); await frames();
-    const [shop, rishi, altar] = await Promise.all([texts(/^ร้านค้า$/), texts(/^Muni · ฤๅษี$/), texts(/^Map Shrine$/)]);
+    const [shop, rishi, altar] = await Promise.all([texts(/^ร้านค้า$/, true), texts(/^Muni · ฤๅษี$/, true), texts(/^Map Shrine$/, true)]);
     expect([shop.length, rishi.length, altar.length]).toEqual([1, 1, 1]);
     expect(hit(shop[0], rishi[0]) || hit(shop[0], altar[0]) || hit(rishi[0], altar[0])).toBe(false);
     const mid = (o) => [o.x + o.w / 2, o.y + o.h / 2], [sx, sy] = mid(shop[0]), [rx, ry] = mid(rishi[0]); // กึ่งกลางป้าย = จุดวาง ไม่ขึ้นกับความกว้างฟอนต์ของเครื่อง
@@ -141,18 +138,24 @@ for (const mode of ['touch', 'desk']) test.describe('G4 ' + (mode === 'touch' ? 
     expect(before.ok).toBe(false);
     expect(before.color).toBe('#fecaca');
     expect(await ev(() => [window.__rpgDebug.gear().inv.length, window.__rpgDebug.groundLoot.length])).toEqual([48, before.ground]);
-    const far = await ev(() => { const D = window.__rpgDebug, s = D.scene(); D.tp(30, 30); D.panels.forgeMenu(); const box = (o) => { const b = o.getBounds(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }; return { toast: box(s.children.list.find((o) => o.type === 'Text' && /ร้านตีเหล็ก/.test(o.text) && o.alpha > 0)), map: box(s.children.list.find((o) => o.texture && /^mini_/.test(o.texture.key) && o.visible)) }; });
+    const far = await ev(() => { const D = window.__rpgDebug, s = D.scene(); D.tp(30, 30); D.panels.forgeMenu(); const box = (o) => { const b = o.getBounds(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }; return { toast: box(s.children.list.find((o) => o.type === 'Text' && /ร้านตีเหล็ก/.test(o.text) && o.alpha > 0)), map: (() => { const r = document.querySelector('.h-map').getBoundingClientRect(), g = document.querySelector('#game-container').getBoundingClientRect(); return { x: r.x - g.x, y: r.y - g.y, w: r.width, h: r.height }; })() }; });
+    expect(far.map.w).toBeGreaterThan(80);
     expect(hit(far.toast, far.map), 'ข้อความเด้งไม่ทับแผนที่เล็ก').toBe(false);
 
     // บทพูดยาว (นักสำรวจ): ข้อความอยู่ในกรอบเหนือปุ่มปิด
     if (mode === 'desk') {
       await ev(() => window.__rpgDebug.panels.say('นักสำรวจ', window.RpgContent.flat(window.RpgContent.lang()).npc.explorer.lines.concat('ถ้าอยากได้ทักษะเพิ่ม ต้องเก็บเลเวลก่อน')));
       await frames();
-      const r = await ev(() => { const s = window.__rpgDebug.scene(), all = s.children.list.filter((o) => o.type === 'Text' && o.visible), close = all.find((o) => o.text === 'ปิด' && o.depth > 100000), body = all.filter((o) => o.depth === 300001 && o !== close); return { n: body.length, bottom: Math.max(...body.map((o) => o.getBounds().bottom)), close: close.getBounds().top, h: s.scale.height }; });
-      expect(r.n).toBeGreaterThan(5);
-      expect(r.bottom).toBeLessThan(r.close);
-      expect(r.close).toBeLessThan(r.h);
-      await page.keyboard.press('Escape');
+      const say = page.locator('#t-say'), lines = await ev(() => window.RpgContent.flat(window.RpgContent.lang()).npc.explorer.lines); let n = 0;
+      for (;; n++) { // ทุกบรรทัดอ่านได้เต็ม อยู่ในกล่อง ในจอ ไม่ชนปุ่มปิด
+        const r = await say.evaluate((e) => { const box = (x) => x.getBoundingClientRect(), p = box(e.querySelector('p')), w = e.querySelector('.t-say'), c = box(e.querySelector('header button')), b = box(e.querySelector('.t-box')); return { text: e.querySelector('p').textContent, over: w.scrollHeight - w.clientHeight, top: p.top - c.bottom, bottom: b.bottom - p.bottom, left: b.left, right: innerWidth - b.right, low: innerHeight - b.bottom, high: c.top }; });
+        expect(r.over).toBeLessThanOrEqual(1); expect(r.text.length).toBeGreaterThan(0); for (const k of ['bottom', 'left', 'right', 'low', 'high']) expect(r[k], k).toBeGreaterThanOrEqual(0); expect(r.top, 'top').toBeGreaterThanOrEqual(-8);
+        if (n < lines.length) expect(r.text).toBe(lines[n]); else break;
+        await say.locator('[data-k=next]').click();
+      }
+      expect(n + 1).toBeGreaterThan(5); await say.locator('[data-k=next]').click(); await expect(say).toBeHidden();
+      await ev(() => window.__rpgDebug.panels.say('นักสำรวจ', ['ทดสอบ'])); await expect(say).toBeVisible();
+      await page.keyboard.press('Escape'); await expect(say).toBeHidden();
     }
     expect(errors).toEqual([]);
   });
