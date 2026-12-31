@@ -122,6 +122,7 @@ test.describe('หน้าเว็บ', () => {
     }, [Object.assign({ 'ome:lang': 'th', 'tanot:law:ui': { ansMode: 'type', aiFb: 1 }, 'tanot:law:writedraft': { [KEY]: ANS } }, o.seed), !!o.sync, o.cloud !== false]);
     await page.goto('/classroom-law.html' + (o.hash || '#course-nitikam/exam'));
     await page.waitForFunction(() => window.__barprep && document.querySelector('#clWriteArea .wr-task'));
+    if (!o.hash) await page.locator('#clExSeg [data-exm="write"]').click();
     return errors;
   }
   const box = (page, k) => page.locator('[data-fb="' + (k || D) + '"]');
@@ -263,6 +264,7 @@ test.describe('หน้าเว็บ', () => {
   test('ข้อสอบจับเวลา: ระหว่างทำไม่มีปุ่ม ปิดรอบแล้วขอได้ ลบครั้งที่ทำ = ลบความเห็น แต่ผลประเมินอยู่', async ({ page }) => {
     const errors = await open(page);
     await ai(page, { text: out(iss()) });
+    await page.locator('#clExSeg [data-exm="mock"]').click();
     await page.locator('#clMockSel').selectOption('w|ex-one');
     await page.locator('#clMockStart').click();
     await page.locator('#clMockAns').fill(ANS);

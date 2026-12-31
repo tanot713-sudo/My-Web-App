@@ -77,7 +77,7 @@ test('ปุ่มขวดบอกจำนวนครั้งที่เ�
     };
     out.l1 = buy(1, 22); out.l10 = buy(10, 112); out.poor = buy(20, 104); return out;
   });
-  expect([r.idle, r.cool, r.back]).toEqual([['5|', true], ['4|8s', false], ['4|', true]]);
+  expect([r.idle, r.cool, r.back]).toEqual([['5|', true], ['4|8ว', false], ['4|', true]]);
   expect(r.l1).toEqual(['💰 10', '💰 12', 1, 1, 0]); expect(r.l10).toEqual(['💰 55', '💰 57', 1, 1, 0]); expect(r.poor).toEqual(['💰 105', '💰 107', 0, 0, 104]);
 });
 

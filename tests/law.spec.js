@@ -28,6 +28,12 @@ test.describe('law-calc.js — รหัสประมวล + เลขมา�
     for (const c of L.CODES) { expect(c.name).toBeTruthy(); expect(c.subject).toBeTruthy(); }
   });
 
+  test('tocNums: แยกเลขบทจากชื่อ · ไม่มีเลข = เลขลำดับ · ปนกัน = ชื่อเต็มไม่แตะ', () => {
+    expect(L.tocNums(['บทที่ 1: บททั่วไป', 'บทที่ ๒ ความสามารถ'])).toEqual([{ no: '1', t: 'บททั่วไป' }, { no: '๒', t: 'ความสามารถ' }]);
+    expect(L.tocNums(['1.1 ก', '1.2 ข'])).toEqual([{ no: '1.1', t: 'ก' }, { no: '1.2', t: 'ข' }]);
+    expect(L.tocNums(['กลฉ้อฉล', 'ข่มขู่ ม.164'])).toEqual([{ no: '1', t: 'กลฉ้อฉล' }, { no: '2', t: 'ข่มขู่ ม.164' }]);
+    for (const t of [['บทที่ 1', 'บทที่ 2'], ['ส่วนนำ', 'บทที่ 1 ก'], ['เนติ ภาค 1 ครั้งที่ 1: เขตอำนาจ'], ['มาตรา 1–3', 'มาตรา 4']]) expect(L.tocNums(t)).toBe(null);
+  });
   test('parseSectionRef: รูปแบบที่ผู้ใช้พิมพ์ค้น', () => {
     expect(L.parseSectionRef('ป.พ.พ. มาตรา 150')).toEqual({ code: 'ppk', n: '150' });
     expect(L.parseSectionRef('ปพพ 150')).toEqual({ code: 'ppk', n: '150' });
@@ -949,14 +955,14 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     await expect(page.locator('#lsCrumb')).toHaveText('เล่ม1.pdf · บทที่ 1 หลักทั่วไป');
     await expect(page.locator('.ls-p')).toHaveText(['ย่อหน้าแรกของหัวข้อ', 'ย่อหน้าที่สอง']);
     await expect(page.locator('.ls-pg')).toHaveText(['หน้า 2', 'หน้า 3']);
-    await expect(page.locator('#lrPct')).toHaveText(/^\d+%$/);
+    await expect(page.locator('#lrPct')).toHaveText(/^หัวข้อ \d\/\d$/);
     await page.click('#lsNext');
     await expect(page.locator('#lsTitle')).toHaveText('1.1 ความหมาย (ต่อ)');
     await page.click('#lsNext');
     await expect(page.locator('#lsTitle')).toHaveText('การฟ้อง');
     await expect(page.locator('.ls-p')).toHaveText(['ข้อความไฟล์สอง']);
     await expect(page.locator('#lsNext')).toBeDisabled();
-    await expect(page.locator('#lrPct')).toHaveText('100%');
+    await expect(page.locator('#lrPct')).toHaveText(/^หัวข้อ (\d)\/\1$/); // หัวข้อสุดท้าย
     // กดถัดไป = หัวข้อที่ผ่านมาอ่านแล้ว (คีย์เดิม tanot:barprep:lessonread วิชา ls:<ชื่อ>)
     const read = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:barprep:lessonread'))['ls:วิชาข']);
     expect(read).toEqual({ [K1 + '|t1']: 1, [K1 + '|t1-c1']: 1 });
@@ -994,8 +1000,8 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     await pick(page, 'lesson0001|t1');
     await expect(page.locator('.ls-p').first()).toHaveText('ย่อหน้าแรกของหัวข้อ');
     // ค้น: ชื่อหัวข้อทุกไฟล์ + ข้อความของไฟล์ที่เปิดอยู่
-    await page.click('#lrFind');
-    await expect(page.locator('#lrQ')).toBeFocused();
+    await expect(page.locator('#lrFind')).toBeHidden(); // มือถือ: ช่องค้นอยู่ในสารบัญ
+    await page.click('#lrToc');
     await page.fill('#lrQ', 'ฟ้อง');
     await expect(page.locator('#lsTree .ls-tp')).toHaveText(['การฟ้อง']);
     await page.fill('#lrQ', 'ส่วนต่อ');
@@ -1108,26 +1114,22 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
     await expect(page.locator('#clRefSearch')).toBeVisible();
     expect(await page.locator('#clHbPanel .clhb-list a').evaluateAll((a) => a.map((x) => x.getAttribute('href')))).toEqual(['#home', 'review.html#law', '#docs', '#settings']);
     await expect(page.locator('#clSubjectNav, #viewDashboard, #clStatRow')).toHaveCount(0);
-    await expect(page.locator('#clDue')).toHaveText('ไม่มีการ์ดถึงกำหนดวันนี้');
+    await expect(page.locator('[data-due]')).toHaveCount(0);
     await expect(page.locator('.cl-subj')).toHaveCount(9); // + วิชาพยาน (แถว 9g6) + วิ.อาญา (แถว 9g7) + ภาษาอังกฤษกฎหมาย (แถว 9g11) + ว่าความ (แถว 9g12) + ล้มละลาย (แถว 9g9)
     const n = page.locator('.cl-subj[data-sid="nitikam"]');
-    await expect(n.locator('.meter-row .v')).toHaveText('1/2 · 50%');
-    await expect(n.locator('[data-cont]')).toHaveText('อ่านต่อ');
-    await expect(n.locator('[data-cont]')).toHaveClass(/primary/);
-    await expect(n.locator('.last')).toHaveText('ล่าสุด: บทที่ 2');
-    await expect(page.locator('.cl-subj[data-sid="vipaeng"] [data-cont]')).toHaveText('เริ่มอ่าน');
-    await expect(page.locator('.cl-subj[data-sid="lawyer474"] [data-cont]')).toHaveCount(0); // ไม่มีเนื้อหา = ไม่มีปุ่มอ่าน
+    await expect(n.locator('.v')).toHaveText('1/2');
+    const now = page.locator('#clNow [data-cont]');
+    await expect(now).toHaveText('อ่านต่อ');
+    await expect(now).toHaveClass(/primary/);
+    await expect(page.locator('#clNow h2')).toHaveText('บทที่ 2');
+    await expect(page.locator('.cl-subj[data-sid="vipaeng"] .v')).toHaveText(/^0\//);
+    await expect(page.locator('#clSubjGrid details .cl-subj[data-sid="lawyer474"] a')).toHaveCount(1); // ไม่มีเนื้อหา = พับท้ายกล่อง ยังเปิดได้
     await expect(page.locator('.cl-subj[data-sid="tanai"]')).toContainText('วิชาทนาย');
-    await expect(page.locator('.cl-subj[data-sid="tanai"] [data-cont]')).toHaveCount(0);
     await expect(page.locator('.cl-subj[data-sid="phayan"]')).toContainText('พยาน');
-    await expect(page.locator('.cl-subj[data-sid="phayan"] [data-cont]')).toHaveCount(0);
     await expect(page.locator('.cl-subj[data-sid="viaya"]')).toContainText('วิ.อาญา');
-    await expect(page.locator('.cl-subj[data-sid="viaya"] [data-cont]')).toHaveCount(0);
     await expect(page.locator('.cl-subj[data-sid="english"]')).toContainText('ภาษาอังกฤษกฎหมาย');
-    await expect(page.locator('.cl-subj[data-sid="english"] [data-cont]')).toHaveCount(0);
     await expect(page.locator('.cl-subj[data-sid="wakwam"]')).toContainText('ว่าความ');
-    await expect(page.locator('.cl-subj[data-sid="wakwam"] [data-cont]')).toHaveCount(0);
-    await n.locator('[data-cont]').click();
+    await now.click();
     await expect(page).toHaveURL(/#course-nitikam$/);
     await expect(page.locator('#viewLessons')).toBeVisible();
     await expect(page.locator('#lsTitle')).toHaveText('บทที่ 2');
@@ -1137,8 +1139,11 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
   test('แท็บรายวิชา: ซ่อนแท็บที่ไม่มีข้อมูล · สลับแท็บ · hash เก่าพาไปที่ใหม่', async ({ page }) => {
     const errors = await open(page, { 'tanot:law:ui': { pack: 'lawyer' } });
     const tabs = page.locator('#clSubjTabs .tab');
-    await page.goto('/classroom-law.html#course-nitikam/exam'); // ไม่มีข้อสอบ → แท็บแรก
-    await expect(tabs).toHaveText(['บทเรียน', 'ตัวบท', 'โน้ต']);
+    await page.goto('/classroom-law.html#course-nitikam/exam'); // ไม่มีข้อสอบ = มีแค่ฝึกเขียน ไม่มีตัวสลับ
+    await expect(tabs).toHaveText(['บทเรียน', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
+    await expect(page.locator('#clWrCard')).toBeVisible();
+    await expect(page.locator('#clExSeg')).toBeHidden();
+    await page.goto('/classroom-law.html#course-nitikam');
     await expect(page.locator('#clSubjTabs .tab.on')).toHaveText('บทเรียน');
     await expect(page.locator('#clLessonCard')).toBeVisible();
     await expect(page.locator('#clNoteCard')).toBeHidden();
@@ -1170,7 +1175,7 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
     await expect(page.locator('#clNoteCard')).toBeVisible();
     await expect(page.locator('#clSubjHead')).toBeHidden();
     await page.goto('/classroom-law.html#subject-civil'); // วิชาสอบเดิม: ไม่มีในเมนูแล้ว แต่ hash ยังเปิดได้ (โน้ตเดิม)
-    await expect(tabs).toHaveText(['ตัวบท', 'โน้ต']);
+    await expect(tabs).toHaveText(['ตัวบท', 'ข้อสอบ', 'โน้ต']);
     await expect(page.locator('#clSubjTabs .tab.on')).toHaveText('โน้ต');
     await expect(page.locator('#bpNoteSubj')).toHaveValue('ป.พ.พ.');
     expect(errors).toEqual([]);

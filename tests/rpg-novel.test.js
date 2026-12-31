@@ -7,7 +7,7 @@ const SEAL = /กลิ้งหินมาปิด/, USE = /แสงสี�
 
 test("ไทยตรงกับ docs/rpg-novel.md บทนำถึงบทที่ 6 ทุกตัวอักษร", () => {
   const md = fs.readFileSync(path.join(__dirname, "../docs/rpg-novel.md"), "utf8").replace(/\r/g, "");
-  const want = md.slice(md.indexOf("## บทนำ"), md.indexOf("# องก์ 2")).replace("# องก์ 1 — The Waking Core\n\n", "").replace(/---\n\n/g, "").trim();
+  const want = md.slice(md.indexOf("## บทนำ"), md.indexOf("# องก์ 2")).replace("# องก์ 1 — แก่นที่ตื่น\n\n", "").replace(/---\n\n/g, "").trim();
   const mark = { seal: "**ถ้าเจ้าผนึก:** ", use: "**ถ้าเจ้าใช้:** " };
   const got = N.CHAPTERS.map((h) => [`## ${h.id === "0" ? "บทนำ — " : h.id + ". "}${h.title.th}`, ...h.text.map((p) => (p.when ? mark[p.when] : "") + p.th)].join("\n\n")).join("\n\n");
   assert.equal(got, want);

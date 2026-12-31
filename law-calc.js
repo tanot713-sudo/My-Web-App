@@ -1078,7 +1078,16 @@
       .filter(function (r) { return /[0-9A-Za-z฀-๿]/.test(r.text); });
   }
 
+  // เลขหน้าสารบัญ: ทุกชื่อขึ้นต้นด้วยเลข ("บทที่ 1 ชื่อ", "2. ชื่อ") = แยกเลขออก · ไม่มีเลขเลยสักชื่อ = เลขลำดับ · ปนกันหรือไม่มีชื่อตามหลัง = null (แสดงชื่อเต็ม)
+  function tocNums(titles) {
+    var hit = titles.map(function (t) { return /^(?:(?:บทที่|ครั้งที่|หัวข้อที่)\s*)?([0-9๐-๙]+(?:\.[0-9๐-๙]+)*)(?:\s*[:.)–—-]\s*|\s+)(\S.*)$/.exec(t); });
+    if (titles.length && hit.every(Boolean)) return hit.map(function (m) { return { no: m[1], t: m[2] }; });
+    if (titles.some(function (t) { return /^[^:]*[0-9๐-๙][^:]*:|^\S*\s*[0-9๐-๙]/.test(t); })) return null;
+    return titles.map(function (t, i) { return { no: String(i + 1), t: t }; });
+  }
+
   return {
+    tocNums: tocNums,
     speechRuns: speechRuns, hash53: hash53,
     PAGE_W: PAGE_W, PAGE_H: PAGE_H, packStroke: packStroke, unpackStroke: unpackStroke, pageStrokes: pageStrokes, mergePage: mergePage, inkPageOf: inkPageOf, strokeHit: strokeHit,
     inkId: inkId, cleanInk: cleanInk, cleanInks: cleanInks, inkSimplify: inkSimplify, inkFlow: inkFlow, inkPos: inkPos, inkFrag: inkFrag,
