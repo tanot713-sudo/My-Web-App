@@ -137,7 +137,8 @@
   }
   function summary(save) {
     const g = save.gear || {};
-    const items = (Array.isArray(g.inv) ? g.inv.length : 0) + (g.eq && isObj(g.eq) ? Object.keys(g.eq).length : 0);
+    const items = (Array.isArray(g.inv) ? g.inv.length : 0) + (g.eq && isObj(g.eq) ? Object.keys(g.eq).length : 0)
+      + Object.values(isObj(g.vault) ? g.vault : {}).reduce((n, c) => n + (c && Array.isArray(c.items) ? c.items.length : 0), 0); // ของในคลังทุกเมือง
     return { classId: save.char.classId || "knight", name: save.char.name || "", level: save.char.level || 1, gold: save.char.gold || 0, items, savedAt: save.savedAt || 0, playMs: (save.stats && save.stats.playMs) || 0 };
   }
   // ผู้เล่นกดยืนยันแล้ว: สำรองเซฟเดิม → เขียน → อ่านกลับตรวจ · คืน { ok, error }
