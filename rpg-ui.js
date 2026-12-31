@@ -37,6 +37,9 @@
   :is(.rpg-cell,.rpg-slot) .lv{position:absolute;right:3px;top:1px;font:700 11px sans-serif;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
   :is(.rpg-cell,.rpg-slot) .mk{position:absolute;left:3px;top:1px;font:700 11px sans-serif;color:#fde68a;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
   .rpg-bag{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px}
+  .rpg-bulk{display:flex;gap:6px;margin-top:8px}
+  .rpg-bulk .hw-btn{flex:1;min-width:0;padding:4px 6px;border-color:var(--rb)}
+  .rpg-bulk small{display:block;font-size:12px;color:#ffe08a;font-variant-numeric:tabular-nums}
   .rpg-stats{margin-top:10px;font-size:12px;line-height:1.7}
   .rpg-stats div{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
   .rpg-stats b{color:#cdb98a;font-weight:400}
@@ -92,7 +95,7 @@
         const col = P.RARITY[it.rarity].color; b.style.setProperty("--rb", col); b.style.setProperty("--rc", col + "30");
         b.insertAdjacentHTML("beforeend", ART.icon(it.base, 36));
         const g = el("span", "lv", it.ilvl); g.style.color = col; b.appendChild(g);
-        const mk = (it.locked ? "🔒" : "") + (it.offer ? "✨" : "") + (it.yant ? P.yantIcon(it.yant) : ""); if (mk) b.appendChild(el("span", "mk", mk));
+        const mk = (it.keep ? "⭐" : "") + (it.locked ? "🔒" : "") + (it.offer ? "✨" : "") + (it.yant ? P.yantIcon(it.yant) : ""); if (mk) b.appendChild(el("span", "mk", mk));
       }
       b.setAttribute("aria-label", (label ? label + ": " : "") + (it ? P.itemName(it) : RT("u.empty")));
       return b;
@@ -123,6 +126,7 @@
       if ((o === "strip" || o === "embed") && arg == null) { mode = mode === o ? null : o; return ui.render(); }
       const r = P.applyStone(o, it, arg, s.shards);
       if (r.ok && !--s.stones[o]) delete s.stones[o];
+      if (r.ok && host.stoneUsed) host.stoneUsed();
       done(r);
     }
     function drawPick(it) {
@@ -149,8 +153,9 @@
       const acts = el("div", "hw-acts");
       if (sel.from === "bag") {
         const good = it.rarity === "rare" || it.rarity === "unique", price = P.sellPrice(it);
-        acts.append(btn(RT("m.shop.equip"), () => equip(sel.key), { cls: "hw-btn pri", k: "equip" }), btn(RT("u.sell", { p1: price }), () => sell(sel.key), { k: "sell", ask: good ? RT("u.sellAsk", { p1: price }) : "" }));
+        acts.append(btn(RT("m.shop.equip"), () => equip(sel.key), { cls: "hw-btn pri", k: "equip" }), btn(RT("u.sell", { p1: price }), () => sell(sel.key), { k: "sell", why: it.keep ? RT("u.kept") : "", ask: good ? RT("u.sellAsk", { p1: price }) : "" }));
       } else acts.append(btn(RT("u.unequip"), () => unequip(sel.key), { k: "unequip" }));
+      acts.append(btn(RT(it.keep ? "u.unkeep" : "u.keep"), () => { if (it.keep) delete it.keep; else it.keep = true; host.changed(); ui.render(); }, { k: "keep", on: !!it.keep }));
       if (P.hasYantSlot(it)) acts.append(btn(RT("u.yant"), () => { mode = mode === "yant" ? null : "yant"; ui.render(); }, { k: "yant", on: mode === "yant" }));
       box.appendChild(acts); return box;
     }
@@ -161,7 +166,18 @@
         const it = s.inv[i], c = cell("rpg-cell", it, "bag:" + i, !!(sel && sel.from === "bag" && sel.key === i), () => pick(it ? { from: "bag", key: i } : null));
         c.ondblclick = () => { if (it) equip(i); }; g.appendChild(c);
       }
-      return g;
+      const box = el("div"); box.append(g, drawBulk(s)); return box;
+    }
+    // ขายรวดตามระดับ: มีปุ่มเฉพาะระดับที่มีของขายได้ กดซ้ำเพื่อยืนยัน
+    function drawBulk(s) {
+      const box = el("div", "rpg-bulk");
+      P.BULK_RARITY.forEach((r) => {
+        const list = P.bulkList(s.inv, r), n = list.length; if (!n) return;
+        const gold = list.reduce((sum, it) => sum + P.sellPrice(it), 0).toLocaleString(), label = el("span", null, RT("u.bulk", { p1: P.RARITY[r].name, n }));
+        label.append(el("small", null, RT("u.bulkGold", { p1: gold })));
+        const b = btn(label, () => sellBulk(r), { k: "bulk:" + r, ask: RT("u.bulkAsk", { n, p1: gold }) }); b.style.setProperty("--rb", P.RARITY[r].color); box.appendChild(b);
+      });
+      return box;
     }
     function drawShards(s) {
       const box = el("div", "hw-list"), ids = P.AFFIXES.flatMap((a) => [4, 3, 2, 1, 0].map((t) => a.id + ":" + t)).filter((k) => s.shards[k] > 0);
@@ -217,6 +233,12 @@
       const s = host.state(), it = s.inv[i]; if (!it) return;
       if (it.yant) P.setYant(it, null, s.yants); // ยันต์กลับเข้ากระเป๋าก่อนขาย
       s.inv.splice(i, 1); host.addGold(P.sellPrice(it)); host.changed(); pick(null);
+    }
+    function sellBulk(r) {
+      const s = host.state(), list = P.bulkList(s.inv, r); if (!list.length) return;
+      let gold = 0;
+      list.forEach((it) => { if (it.yant) P.setYant(it, null, s.yants); gold += P.sellPrice(it); s.inv.splice(s.inv.indexOf(it), 1); });
+      host.addGold(gold); host.changed(); pick(null); host.toast(RT("u.bulkDone", { n: list.length, p1: gold.toLocaleString() }));
     }
     const ui = W.create({ root: rootEl, cls: "rpg-win", openCls: "rpg-open", openLabel: RT("m.open.items"), title: RT("u.title"), code: "KeyI", draw, onToggle: host.onToggle,
       onOpen() { sel = null; mode = null; tab = "bag"; }, onEsc() { if (!mode) return false; mode = null; ui.render(); return true; } });
