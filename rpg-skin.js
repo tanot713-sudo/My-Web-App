@@ -5,7 +5,11 @@
   const DIR = "assets/rpg/ui/", url = (n) => `url(${DIR}${n}.webp)`;
   // ปุ่มทุกชนิดหน้าตาเดียวกัน — แยกเป็นรายการ (ไม่ใช้ :is) เพื่อไม่ให้ id ดันน้ำหนักของกฎทั้งชุด
   const BTN = (x) => [".rk-btn", ".hw-btn", "body.rpg-playing dialog.dialog button", "body.rpg-playing #rpg-exit.btn"].map((b) => b + (x || "")).join(",");
+  // ฟอนต์หัว Chonburi (SIL OFL จาก Google Fonts) เก็บในชุดภาพของเกม จึงใช้ได้ตอนออฟไลน์
+  const face = (f, range) => `@font-face{font-family:Chonburi;font-weight:400;font-display:swap;src:url(${DIR}chonburi-${f}.woff2) format("woff2");unicode-range:${range}}`;
   const CSS = `
+  ${face("th", "U+0E01-0E5B,U+200C-200D,U+25CC")}
+  ${face("la", "U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2122,U+2212")}
   :root{--rk-gold:#e3b565;--rk-hi:#ffe9b0;--rk-dim:#c9a97c;--rk-ink:#f3e3c3;--rk-blk:#120b07;--rk-line:#8a5c2d;--rk-bad:#ff9a86;--rk-good:#9fe07a;--rk-blue:#a9d6ff;
     --rk-font:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;--rk-disp:Chonburi,'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif}
   .rk-wood{background:${url("wood")} center/330px}
@@ -74,6 +78,7 @@
   :is(.rk-win,#rpg-hud) button:focus-visible,:is(.rk-btn,#rpg-exit):focus-visible{outline:2px solid #fff;outline-offset:2px}
   @media(prefers-reduced-motion:reduce){.rk-win *{transition:none!important;animation:none!important}}`;
   document.head.appendChild(Object.assign(document.createElement("style"), { textContent: CSS }));
+  if (document.fonts && document.fonts.load) document.fonts.load("16px Chonburi", "กA").catch(() => {}); // ข้อความบนแคนวาส (ชื่อท่า ชื่อเขต) ไม่ทำให้เบราว์เซอร์โหลดฟอนต์เอง
 
   const L = (d, w) => `<g fill="none" stroke="currentColor" stroke-width="${w || 1.9}" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
   const GLYPH = {
