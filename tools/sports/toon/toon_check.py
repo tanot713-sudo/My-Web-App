@@ -33,6 +33,10 @@ def arm_points(P, s):
     return np.array([e + (w - e) * t for t in (0.4, 0.7, 1)] + [w + (h - w) * t for t in (0.5, 1)])
 
 
+def head(p):
+    return S.head_sdf(S.HEAD_PIVOT + (p - S.HEAD_PIVOT) / S.HEAD_BIG) * S.HEAD_BIG
+
+
 def torso(p):
     r = S.curve(S.TORSO_Z, S.TORSO_R, p[:, 2])
     q = np.hypot(p[:, 0] / r[:, 0], (p[:, 1] - r[:, 2]) / r[:, 1])
@@ -57,20 +61,20 @@ def main():
             for s, m in (("L", 1), ("R", -1)):
                 x, y, z, yaw, pitch = st[f"foot.{s}"]
                 r, a = P[f"foot.{s}"]
-                sole = S.V(0.1 * m, -0.118, 0) if pitch >= 0 else S.V(0.1 * m, 0.07, 0)
+                sole = S.V(0.1 * m, S.BALL[1], 0) if pitch >= 0 else S.V(0.1 * m, S.HEEL_Y, 0)
                 got = a + r @ (sole - Rest[f"foot.{s}"])
                 want = S.V(x, y, z)
                 if pitch < 0:
-                    want = want + T.ypr(yaw) @ (sole - S.V(0.1 * m, -0.118, 0))
+                    want = want + T.ypr(yaw) @ (sole - S.V(0.1 * m, S.BALL[1], 0))
                 note("foot off target mm", np.linalg.norm(got - want) * 1000, t)
                 note("sole under floor mm", -got[2] * 1000, t)
                 arm = arm_points(P, s)
                 note("arm in torso mm", (0.036 - torso(to_rest(P, "chest", arm)).min()) * 1000, t)
-                note("arm in head mm", (0.036 - S.head_sdf(to_rest(P, "head", arm)).min()) * 1000, t)
+                note("arm in head mm", (0.036 - head(to_rest(P, "head", arm)).min()) * 1000, t)
                 note(f"wrist {s} deg", info[f"wrist.{s}"], t)
             q = racket_points(P)
             note("racket in torso mm", (0.01 - torso(to_rest(P, "chest", q)).min()) * 1000, t)
-            note("racket in head mm", (0.035 - S.head_sdf(to_rest(P, "head", q)).min()) * 1000, t)
+            note("racket in head mm", (0.035 - head(to_rest(P, "head", q)).min()) * 1000, t)
             if prev:
                 for b, (r, p) in P.items():
                     par = T.BONES[b][2]

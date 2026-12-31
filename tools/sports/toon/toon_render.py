@@ -3,7 +3,7 @@
 blender --background --python toon_render.py -- <mode> <out dir> [options]
   sheet  name:view:zoom:time ...   quick stills, e.g. forehand:front34:body:1.1
   video  width samples k n         every n-th PNG frame of the reel, from k
-  stills                           the six review pictures
+  stills                           the review pictures
 """
 
 import math
@@ -44,6 +44,7 @@ class Stage:
     def __init__(self, width=1280, height=720, samples=48):
         self.rig, self.body, self.racket = B.build(actions=False)
         for ob, lv in ((self.body, 2), (self.racket, 1)):
+            B.dress(ob)
             m = ob.modifiers.new("Smooth", "SUBSURF")
             m.levels = m.render_levels = lv
         sc = self.scene = bpy.context.scene
@@ -93,8 +94,8 @@ class Stage:
         self.scene.world = w
         w.use_nodes = True
         bg = w.node_tree.nodes["Background"]
-        bg.inputs[0].default_value = (0.50, 0.72, 0.95, 1)
-        bg.inputs[1].default_value = 0.42
+        bg.inputs[0].default_value = (0.80, 0.76, 0.78, 1)
+        bg.inputs[1].default_value = 0.34
         nt = w.node_tree  # the camera sees a clear sky, the scene gets softer light
         sky, mix = nt.nodes.new("ShaderNodeBackground"), nt.nodes.new("ShaderNodeMixShader")
         sky.inputs[0].default_value = (0.30, 0.62, 0.92, 1)
@@ -106,9 +107,10 @@ class Stage:
         self.lamps = bpy.data.objects.new("Lamps", None)
         self.scene.collection.objects.link(self.lamps)
         for name, energy, size, rot, col in (
-            ("Key", 2.9, 0.10, (42, 0, -34), (1.0, 0.955, 0.88)),
-            ("Fill", 0.35, 1.2, (62, 0, 75), (0.82, 0.90, 1.0)),
-            ("Rim", 1.2, 0.35, (-58, 0, 25), (1.0, 0.97, 0.92)),
+            ("Key", 2.5, 0.10, (46, 0, -30), (1.0, 0.92, 0.80)),
+            ("Fill", 0.7, 1.2, (66, 0, 50), (1.0, 0.88, 0.80)),
+            ("Rim", 2.6, 0.20, (-62, 0, 38), (0.62, 0.80, 1.0)),
+            ("Rim2", 1.6, 0.20, (-62, 0, -48), (0.70, 0.85, 1.0)),
         ):
             d = bpy.data.lights.new(name, "SUN")
             d.energy, d.angle, d.color = energy, size, col
@@ -134,6 +136,7 @@ class Stage:
     def set(self, name, t, travel=0.0):
         P = {n: (T.np.eye(3), v[0]) for n, v in T.BONES.items()} if name == "rest" else T.pose(name, t)[0]
         B.apply_pose(self.rig, P)
+        self.body.data.shape_keys.key_blocks["mouth_closed"].value = T.mouth(name, t)
         self.rig.location = (0, -travel, 0)
         show = name == "forehand"
         self.ball.hide_render = not show
@@ -143,15 +146,16 @@ class Stage:
 
 
 def zoomed(stage, P, zoom, yaw):
-    head = Vector(P["head"][1] + P["head"][0] @ S.V(0, -0.03, 0.14))
+    head = Vector(P["head"][1] + P["head"][0] @ S.V(0, -0.03, 0.17))
     spots = {
         "body": (Vector((P["hips"][1][0], P["hips"][1][1], 0.86)), 3.9, 0.35),
-        "face": (head, 1.35, 0.03),
+        "face": (head, 1.45, 0.03),
         "eyes": (head, 0.55, 0.0),
-        "torso": (Vector(P["chest"][1]) + Vector((0, 0, 0.05)), 1.9, 0.25),
+        "torso": (Vector(P["chest"][1]) + Vector((0, 0, 0.17)), 2.35, 0.25),
         "handR": (Vector(P["racket"][1]), 0.8, 0.1),
         "handL": (Vector(P["hand.L"][1]), 0.8, 0.1),
         "feet": (Vector((P["hips"][1][0], P["hips"][1][1], 0.15)), 2.0, 0.25),
+        "low": (Vector((0.04, 0, 0.93)), 3.15, 0.05),
         "wide": (Vector((P["hips"][1][0], P["hips"][1][1], 0.95)), 5.6, 0.55),
     }
     c, d, h = spots[zoom]
@@ -176,6 +180,7 @@ STILLS = {
     "4_racket_back": ("forehand", "back34", "torso", 0.86),
     "5_contact": ("forehand", "front34", "body", T.HIT),
     "6_follow_through": ("forehand", "left34", "torso", 1.5),
+    "7_reference_pose": ("reach", "front", "low", 0.0),
 }
 
 

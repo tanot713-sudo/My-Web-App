@@ -185,7 +185,7 @@ def solve(st):
         m = 1 if s == "L" else -1
         yw = ypr(fyaw)
         R = yw @ rot(X, math.radians(pitch))
-        ballp, heel = V(0.1 * m, -0.118, 0), V(0.1 * m, 0.070, 0)
+        ballp, heel = V(0.1 * m, S.BALL[1], 0), V(0.1 * m, S.HEEL_Y, 0)
         ank = rest(f"foot.{s}")
         if pitch >= 0:
             a = V(x, y, z) + R @ (ank - ballp)
@@ -269,7 +269,7 @@ POLE_R, POLE_L = (-0.62, 0.42, -0.72), (0.62, 0.42, -0.72)
 
 
 def blink(t, *at):
-    return 42 * max([0] + [float(smooth(0, 0.07, t - a) * smooth(0.19, 0.09, t - a)) for a in at])
+    return S.LID_CLOSE * max([0] + [float(smooth(0, 0.07, t - a) * smooth(0.19, 0.09, t - a)) for a in at])
 
 
 # ---- 1. ready stance ---------------------------------------------------------
@@ -521,13 +521,42 @@ def forehand(t):
     return st
 
 
+# ---- still: racket back, reaching for the ball ------------------------------
+def reach(_t):
+    return {
+        "hips_p": V(0.05, 0.02, -0.085),
+        "hips_r": ypr(-6, 10, 9),
+        "chest_r": ypr(-16, 6, 10),
+        "head_r": ypr(18, 0, 6),
+        "frame_r": ypr(-14),
+        "hand_p.R": V(-0.385, -0.090, 0.070),
+        "hand_r.R": racket_hand((0.36, 0.16, 0.92), (0.10, -0.98, 0.12)),
+        "pole.R": V(-0.35, 0.25, -0.90),
+        "hand_p.L": V(0.580, -0.200, 0.150),
+        "hand_r.L": left_hand((0.82, -0.12, 0.56), (0.12, -0.98, -0.10)),
+        "pole.L": V(0.2, 0.5, -0.8),
+        "fingers.L": S.spread_pose(),
+        "foot.R": (-0.400, -0.230, 0.0, -14, -6),
+        "foot.L": (0.300, 0.160, 0.170, 6, 34),
+        "tail": rot(Y, math.radians(35)) @ rot(X, math.radians(15)),
+    }
+
+
+POSES = {"reach": (reach, 1.0)}
 MOTIONS = {"idle": (idle, IDLE), "run": (run, RUN), "forehand": (forehand, SWING)}
 
 
 def pose(name, t):
-    fn, length = MOTIONS[name]
+    fn, length = (MOTIONS | POSES)[name]
     t = t % length if name != "forehand" else min(max(t, 0), length)
     return solve(fn(t))
+
+
+def mouth(name, t):
+    """Weight of the closed smile: 0 = open laugh."""
+    if name == "forehand":
+        return float(smooth(0.10, 0.35, t) * (1 - smooth(1.02, 1.14, t)))
+    return 0.0
 
 
 def racket_point(P, along):

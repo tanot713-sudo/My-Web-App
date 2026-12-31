@@ -25,13 +25,35 @@ def material(name):
     mat.use_nodes = True
     b = mat.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*S.MATS[name], 1)
-    rough = {"eye": 0.25, "iris": 0.3, "dark": 0.85, "frame": 0.3, "hair": 0.55}.get(name, 0.62)
+    rough = {"eye": 0.35, "iris": 0.4, "dark": 0.6, "frame": 0.25, "hair": 0.42, "skin": 0.48}.get(name, 0.66)
     b.inputs["Roughness"].default_value = rough
     b.inputs["Specular IOR Level"].default_value = 0.35
     if name == "glint":
         b.inputs["Emission Color"].default_value = (1, 1, 1, 1)
         b.inputs["Emission Strength"].default_value = 1.0
     return mat
+
+
+def dress(ob):
+    """Render look: vertex colours, soft skin, a little fabric sheen (not in the glb)."""
+    for mat in ob.data.materials:
+        nt = mat.node_tree
+        b = nt.nodes["Principled BSDF"]
+        if "tint" not in nt.nodes:
+            att, mul = nt.nodes.new("ShaderNodeVertexColor"), nt.nodes.new("ShaderNodeMix")
+            att.name, att.layer_name = "tint", "Color"
+            mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
+            mul.inputs[0].default_value = 1
+            mul.inputs[6].default_value = b.inputs["Base Color"].default_value
+            nt.links.new(att.outputs[0], mul.inputs[7])
+            nt.links.new(mul.outputs[2], b.inputs["Base Color"])
+        if mat.name == "skin":
+            b.inputs["Subsurface Weight"].default_value = 0.25
+            b.inputs["Subsurface Radius"].default_value = (1.0, 0.35, 0.2)
+            b.inputs["Subsurface Scale"].default_value = 0.02
+        if mat.name in ("shirt", "shorts", "trim", "seam"):
+            b.inputs["Sheen Weight"].default_value = 0.25
+            b.inputs["Sheen Roughness"].default_value = 0.4
 
 
 def mesh_object(name, M):
@@ -68,8 +90,17 @@ def mesh_object(name, M):
     for i in reversed(range(len(me.materials))):  # drop unused slots
         if i not in set(M.m):
             me.materials.pop(index=i)
+    col = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
+    col.data.foreach_set("color", [x for i in range(len(M.v)) for x in (*M.tint.get(i, (1, 1, 1)), 1)])
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
+    if M.shapes:
+        ob.shape_key_add(name="Basis")
+        for key, moved in M.shapes.items():
+            k = ob.shape_key_add(name=key)
+            k.value = 0
+            for i, p in moved.items():
+                k.data[i].co = p
     groups = {}
     for i, w in enumerate(M.w):
         top = sorted(((x, b) for b, x in w.items() if x > 1e-4), reverse=True)[:4]  # glTF: 4 per vertex
@@ -118,11 +149,15 @@ def apply_pose(rig, P):
         pb.location = loc if name == "hips" else (0, 0, 0)
 
 
-def bake(rig, name):
+def bake(rig, body, name):
     act = bpy.data.actions.new(name)
     act.use_fake_user = True
     rig.animation_data_create()
     rig.animation_data.action = act
+    keys = body.data.shape_keys
+    keys.animation_data_create()
+    keys.animation_data.action = act
+    smile = keys.key_blocks["mouth_closed"]
     frames = round(T.MOTIONS[name][1] * T.FPS)
     for f in range(frames + 1):
         apply_pose(rig, T.pose(name, f / T.FPS)[0])
@@ -130,6 +165,8 @@ def bake(rig, name):
             pb.keyframe_insert("rotation_quaternion", frame=f)
             if pb.name == "hips":
                 pb.keyframe_insert("location", frame=f)
+        smile.value = T.mouth(name, f / T.FPS)
+        smile.keyframe_insert("value", frame=f)
     return act
 
 
@@ -150,14 +187,25 @@ def build(actions=True):
         ob.modifiers.new("Armature", "ARMATURE").object = rig
     if actions:
         for n in T.MOTIONS:
-            bake(rig, n)
-        rig.animation_data.action = bpy.data.actions["idle"]
+            bake(rig, body, n)
+        for data in (rig, body.data.shape_keys):
+            data.animation_data.action = bpy.data.actions["idle"]
+        keys = body.data.shape_keys
+        for n in T.MOTIONS:  # the glTF exporter only finds other shape key actions as NLA strips
+            track = keys.animation_data.nla_tracks.new()
+            track.name, track.mute = n, True
+            strip = track.strips.new(n, 0, bpy.data.actions[n])
+            strip.action_slot = next(s for s in strip.action.slots if s.target_id_type == "KEY")
     return rig, body, racket
 
 
 if __name__ == "__main__":
     out = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    build()
+    _, *meshes = build()
+    bpy.ops.export_scene.gltf(
+        filepath=str(out / "toon_player.glb"), export_animation_mode="ACTIONS", export_yup=True, export_vertex_color="ACTIVE"
+    )
+    for ob in meshes:
+        dress(ob)
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "toon_player.blend"))
-    bpy.ops.export_scene.gltf(filepath=str(out / "toon_player.glb"), export_animation_mode="ACTIONS", export_yup=True)
