@@ -41,6 +41,7 @@
   .h-tgt{height:44px;text-align:center}
   .h-tgt .n{display:flex;justify-content:center;align-items:baseline;gap:7px;height:19px;white-space:nowrap;font:400 14px/19px var(--rk-disp);color:#fff6e0;text-shadow:0 1px 2px #000,0 0 4px #000}
   .h-tgt.boss .n{color:#ffe9b0}.h-tgt .n small{font:600 12px/19px var(--rk-font);color:#ffd98a}
+  .h-tgt .n.rare>span{color:#ffe066}.h-tgt .n.magic>span{color:#c3caff}.h-tgt .n.long{margin:0 -18px}.h-tgt .n.long>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .h-tgt .rk-bar{position:absolute;left:16px;right:16px;top:23px;height:15px;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%)}
   .h-tgt .rk-bar b{font-size:11.500px;line-height:1}
   .h-tgt::after{content:"";position:absolute;inset:15px 0 -1px;border-style:solid;border-width:10px 28px;border-image:${url("bar")} 36 100/10px 28px stretch}
@@ -151,7 +152,11 @@
     const tw = touch ? 184 : 240, tgt = target(touch ? "left:max(calc(50% - 92px),266px);top:10px;width:184px" : `left:50%;top:14px;width:${tw}px;margin-left:${-tw / 2}px`), boss = target(touch ? "left:max(calc(50% - 92px),266px);top:60px;width:184px" : `left:50%;top:66px;width:${tw}px;margin-left:${-tw / 2}px`);
     const setTarget = (T, d) => {
       once(T.box, "on", !!d, () => T.box.classList.toggle("off", !d)); if (!d) return;
-      richText(T.n, S.plain(d.name)); richText(T.sub, S.plain(d.sub || "")); text(T.b.b, d.max > 1 ? pair(Math.max(0, d.hp), d.max) : ""); frac(T.b.i, d.hp, d.max); once(T.box, "boss", !!d.boss, () => T.box.classList.toggle("boss", !!d.boss));
+      richText(T.n, S.plain(d.name)); richText(T.sub, S.plain(d.sub || ""));
+      once(T.n, "fit", d.name + d.sub + d.rar, () => { // ชื่อมอนแรร์ยาว: ย่อก่อน แล้วค่อยตัดท้าย ไม่ให้ชนกรอบเลือดกับแผนที่
+        const row = T.n.parentNode, room = row.clientWidth + 36; row.className = "n" + (d.rar ? " " + d.rar : ""); row.style.fontSize = "";
+        const k = room / (T.n.offsetWidth + T.sub.offsetWidth + 7); if (k < 1) { row.style.fontSize = Math.max(11, 14 * k) + "px"; row.classList.add("long"); }
+      }); text(T.b.b, d.max > 1 ? pair(Math.max(0, d.hp), d.max) : ""); frac(T.b.i, d.hp, d.max); once(T.box, "boss", !!d.boss, () => T.box.classList.toggle("boss", !!d.boss));
     };
 
     // ---- มินิแมป ----

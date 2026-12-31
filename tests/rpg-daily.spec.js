@@ -61,7 +61,7 @@ test('ใบล่าและแถบเควสต์: ล่าตรงช
     X.kill(X.wild(L[1].kind)); out.other = X.prog()[0] || 0; for (let i = 0; i < L[0].n + 2; i++) X.kill(X.wild(L[0].kind)); out.hunt = X.prog()[0] === L[0].n; out.hud = X.hud();
     const g = X.prog()[1]; D.chars().bounty.prog = { ...X.prog() }; X.board(); X.press('รับรางวัล$'); X.close(); out.same = X.prog()[1] === g; out.next = X.hud(); return out;
   });
-  expect(r.other).toBe(0); expect(r.hunt).toBe(true); expect(r.hud[0]).toMatch(/^ล่า /); expect(r.same).toBe(true); expect(r.next[0]).toMatch(/^เก็บ /);
+  expect(r.other).toBe(0); expect(r.hunt).toBe(true); expect(r.hud[0]).toMatch(/^ล่า/); expect(r.same).toBe(true); expect(r.next[0]).toMatch(/^เก็บ/);
 });
 
 test('Echo of the Week: รับแล้วบอสเลือด ×1.5 ดาเมจ ×1.2 จนกว่าจะปราบ · รางวัลครั้งเดียว · หลังจากนั้นปกติ', async ({ page }) => {

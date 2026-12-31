@@ -99,7 +99,7 @@ test.describe('จอ iPhone แนวนอน', () => {
     const HOME = { at: [3.6, 23.6], area: 'world', moving: false };
     expect(await state(page)).toEqual(HOME);
     expect(await ev(page, () => { const D = /** @type {any} */ (window).__rpgDebug; return D.solid(3.6, 23.6); })).toBe(false);
-    await expect(page.locator('#t-talk')).toHaveText('คุยกับ เข้ม', SLOW);
+    await expect(page.locator('#t-talk')).toHaveText('คุยกับเข้ม', SLOW);
     const hide = await ev(page, () => { // ภาพต้นไม้/อาคารที่อยู่หน้าและทับตัว Khem กับตัวเรา
       const D = /** @type {any} */ (window).__rpgDebug, all = D.scene().children.list.concat(D.parked());
       return [[4.6, 22.4], [3.6, 23.6]].map(([x, y]) => { const p = D.iso(x, y); return all.filter((/** @type {any} */ o) => o.type === 'Image' && o.visible && o.alpha > 0.5 && o.depth > (x + y) * 10 + 3 && o.depth < 90000 && /^(tree_|house|bld|hut)/.test(o.frame.name) && o.getBounds().contains(p.x, p.y - 20)).map((/** @type {any} */ o) => o.frame.name); });

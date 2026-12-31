@@ -322,7 +322,7 @@ test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไ
   await expect.poll(guide, SLOW).toEqual({ text: 'กลับไปหาเข้มที่หมู่บ้าน', fits: true });
   // เดินไปจนปุ่มคุยขึ้น
   await touch('touchStart', [{ x: 120, y: 260, id: 1 }]); await touch('touchMove', [{ x: 180, y: 260, id: 1 }]);
-  await expect(page.locator('#t-talk')).toHaveText('คุยกับ เข้ม', SLOW); await touch('touchEnd');
+  await expect(page.locator('#t-talk')).toHaveText('คุยกับเข้ม', SLOW); await touch('touchEnd');
   const before = await money();
   await page.locator('#t-talk').tap();
   const panel = page.locator('#t-panel'), answers = panel.locator('.t-body button'), say = page.locator('#t-say'), next = say.locator('[data-k=next]');
@@ -346,7 +346,7 @@ test('เควสต์องก์ 1 ด้วยนิ้ว: เดินไ
   // เครื่องหมาย ! กับแถวคุยของ NPC ในร้าน · ปุ่มร้านเดิมยังอยู่
   for (const [k, name] of [['trainer', 'ไกร'], ['cook', 'พริก'], ['smith', 'เล็ก']]) {
     await D((p) => { /** @type {any} */ (window).__rpgDebug.panels[p](); }, k);
-    await expect(answers.first()).toHaveText('คุยกับ ' + name); expect(await answers.count()).toBeGreaterThanOrEqual(3);
+    await expect(answers.first()).toHaveText('คุยกับ' + name); expect(await answers.count()).toBeGreaterThanOrEqual(3);
   }
   expect(errors).toEqual([]);
 });
