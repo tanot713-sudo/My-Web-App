@@ -73,7 +73,7 @@ details.lesson > summary button{flex-shrink:0}
 .lvec-wrap{overflow-x:auto}
 .lvec svg{display:block;width:100%;height:auto;font-family:var(--ome-f);overflow:visible}
 .lvec text{fill:var(--ome-text-1)}
-.lvec path{fill:none}
+.lvec path{fill:none;vector-effect:non-scaling-stroke} /* ความหนาเส้นเป็น px ของจอ ไม่ขยายตามภาพ (vecHtml จำกัด ≤ 1.5) */
 .lvec path.f-s{fill:var(--ome-surface-2)}
 .lvec path.f-a{fill:var(--ome-accent-soft)}
 .lvec path.f-k{fill:var(--ome-text-2)}
@@ -166,6 +166,9 @@ body:has(#viewNotes[data-mock][data-tab="exam"]:not([style*="none"]) .mock-top) 
 .wr-blank{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:var(--ome-sp-4);padding-top:var(--ome-sp-3);border-top:1px solid var(--ome-border)}
 .wr-blank .field{flex:1 1 220px;margin:0}
 .drill-score{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-accent-strong)}
+.wr-txt{white-space:pre-wrap;overflow-wrap:anywhere}
+#bpWrTbody tr{cursor:pointer}
+.examq{scroll-margin-top:calc(var(--ome-nav-h) + 12px)}
 .refres-item{border-bottom:1px solid var(--ome-border);padding:10px 0}
 .refres-item:last-child{border-bottom:0}
 .refres-loc{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-accent-strong);margin-bottom:3px}
@@ -719,7 +722,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
         <input type="text" id="bpNoteSubj" placeholder="เช่น ป.พ.พ. บรรพ 1" data-i18n-attr="placeholder:cl.subjPh">
       </div>
       <div class="field" style="flex:2 1 260px"><label for="bpNoteQ" data-i18n="cl.cardQ">คำถาม (ด้านหน้าการ์ด)</label>
-        <input type="text" id="bpNoteQ" placeholder="เช่น มาตรา 420 ว่าด้วยเรื่องอะไร" data-i18n-attr="placeholder:cl.cardQPh">
+        <input type="text" id="bpNoteQ" aria-describedby="bpNoteMsg" placeholder="เช่น มาตรา 420 ว่าด้วยเรื่องอะไร" data-i18n-attr="placeholder:cl.cardQPh">
       </div>
     </div>
     <div class="field"><label for="bpNoteA" data-i18n="cl.cardA">คำตอบ/เนื้อหา (ด้านหลังการ์ด)</label>
@@ -729,6 +732,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
       <button class="btn primary sm" id="bpNoteAdd" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg> <span data-i18n="cl.saveNote">บันทึกโน้ต/การ์ด</span></button>
       <button class="btn sm" id="bpNoteCancelEdit" type="button" style="display:none" data-i18n="cl.cancelEdit">ยกเลิกการแก้ไข</button>
     </div>
+    <p class="form-msg" id="bpNoteMsg" role="alert"></p>
 
     <div id="bpAutoFlashWrap">
       <button class="btn sm" id="bpAutoFlash" type="button" data-i18n="cl.autoFlash">สร้าง flashcard จากคำศัพท์/คำที่ขีดเน้นในบทเรียน (วิชานี้)</button>
@@ -832,7 +836,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
       <button class="btn sm" id="clStTtsNext" type="button"></button>
       <button class="btn sm" id="clStTtsStopBtn" type="button"></button>
     </div>
-    <p class="mini" id="stMeta"></p>
+    <p class="mini" id="stMeta" aria-live="polite"></p>
     <div class="status" id="stStatus" role="status"></div>
     <div id="stList" data-i18n-skip></div>
   </div>
