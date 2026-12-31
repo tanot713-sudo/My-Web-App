@@ -141,20 +141,24 @@ def shirt_sdf(p):
     q = (np.abs(p[:, 0] / w) ** 2.25 + np.abs((p[:, 1] - cy) / d) ** 2.25) ** (1 / 2.25)
     f = (q - 1) * np.minimum(w, d)
     f = smin(f, cone(p, V(0, 0.016, 1.262), V(0.17, 0.006, 1.205), 0.058, 0.051), 0.05)
-    return smin(f, cone(p, SHOULDER, SHOULDER + ARM * 0.17, 0.063, 0.069), 0.035)
+    return smin(f, cone(p, SHOULDER, SHOULDER + ARM * 0.14, 0.064, 0.0575), 0.035)
 
 
 def head_sdf(p):
     p = p * V(1, 1, 1)
     p[:, 0] = np.abs(p[:, 0])
-    f = ellipsoid(p, V(0, 0.012, 1.538), V(0.160, 0.176, 0.163))
-    f = smin(f, ellipsoid(p, V(0, -0.030, 1.448), V(0.113, 0.128, 0.092)), 0.06)
-    f = smin(f, ellipsoid(p, V(0.066, -0.084, 1.446), V(0.054, 0.056, 0.048)), 0.06)  # cheeks
-    f = smin(f, ellipsoid(p, V(0, -0.110, 1.374), V(0.042, 0.038, 0.030)), 0.045)  # chin
-    f = -smin(-f, ellipsoid(p, V(0.066, -0.200, 1.502), V(0.058, 0.066, 0.046)), 0.022)  # eye hollows
-    f = smin(f, cone(p, V(0, -0.146, 1.512), V(0, -0.160, 1.478), 0.007, 0.010), 0.016)  # bridge
-    f = smin(f, ellipsoid(p, V(0, -0.172, 1.4665), V(0.0165, 0.0165, 0.0140)), 0.010)  # button tip
-    return smin(f, ellipsoid(p, V(0.0155, -0.160, 1.4640), V(0.0095, 0.0105, 0.0090)), 0.008)
+    f = ellipsoid(p, V(0, 0.012, 1.538), V(0.159, 0.176, 0.163))
+    f = -smin(-f, 0.150 - p[:, 0], 0.02)  # flat temples
+    f = smin(f, ellipsoid(p, V(0, -0.034, 1.440), V(0.110, 0.116, 0.084)), 0.055)
+    f = smin(f, cone(p, V(0.101, 0.012, 1.430), V(0.030, -0.108, 1.373), 0.034, 0.026), 0.032)  # jaw line
+    f = smin(f, ellipsoid(p, V(0.082, -0.082, 1.458), V(0.052, 0.052, 0.042)), 0.050)  # cheekbones
+    f = smin(f, ellipsoid(p, V(0, -0.116, 1.416), V(0.056, 0.046, 0.034)), 0.035)  # mouth mound
+    f = smin(f, ellipsoid(p, V(0, -0.129, 1.364), V(0.036, 0.031, 0.024)), 0.016)  # chin
+    f = -smin(-f, ellipsoid(p, V(0.066, -0.202, 1.505), V(0.056, 0.062, 0.041)), 0.022)  # eye sockets
+    f = smin(f, cone(p, V(0.018, -0.148, 1.549), V(0.088, -0.120, 1.556), 0.013, 0.010), 0.020)  # brow ridge
+    f = smin(f, cone(p, V(0, -0.148, 1.522), V(0, -0.171, 1.476), 0.0075, 0.0105), 0.014)  # bridge
+    f = smin(f, ellipsoid(p, V(0, -0.174, 1.4665), V(0.0185, 0.0180, 0.0150)), 0.012)  # tip
+    return smin(f, ellipsoid(p, V(0.0160, -0.165, 1.4635), V(0.0095, 0.0110, 0.0088)), 0.007)
 
 
 def project(f, p, n=4):
@@ -374,9 +378,9 @@ def build_body(M):
         return c + np.outer(np.cos(phi) * rv, ARM_UP) + np.outer(np.sin(phi) * ry, V(0, 1, 0))
 
     prev, sleeve = loop, []
-    for length, r in ((0.062, 0.066), (0.092, 0.0675), (0.122, 0.069), (0.143, 0.07), (0.158, 0.0705)):
+    for length, r in ((0.050, 0.0635), (0.074, 0.0618), (0.096, 0.0600), (0.114, 0.0585), (0.127, 0.0580)):
         cur = M.add(arm_ring(length, r, r), {})
-        M.bridge(prev, cur, "trim" if length > 0.15 else "shirt")
+        M.bridge(prev, cur, "trim" if length > 0.12 else "shirt")
         sleeve.append(cur)
         prev = cur
     relax_end = len(M.v)
@@ -385,9 +389,10 @@ def build_body(M):
     set_weights(M, faces0, relax_end, shirt_w, smooth_steps=4)
 
     arm_rows = [
-        (0.160, 0.066, 0.066, 0, "trim"),
-        (0.140, 0.052, 0.052, 0, "shirt"),
-        (0.163, 0.0500, 0.0515, 0, "skin"),
+        (0.129, 0.0545, 0.0545, 0, "trim"),
+        (0.112, 0.0495, 0.0500, 0, "shirt"),
+        (0.133, 0.0490, 0.0500, 0, "skin"),
+        (0.170, 0.0475, 0.0490, 0, "skin"),
         (0.207, 0.0455, 0.0475, 0.001, "skin"),
         (0.222, 0.0442, 0.0465, 0.003, "skin"),
         (0.235, 0.0440, 0.0465, 0.004, "skin"),
@@ -455,28 +460,28 @@ def build_body(M):
     def leg_ring(z, rx, ry, cx, cy):
         k = 1.0
         if rx > 0.08:  # loose cloth: soft folds that deepen towards the hem
-            k = 1 + 0.055 * smooth(0.66, 0.53, z) * np.cos(4 * lt + 0.9 + 5 * (z - 0.53))
+            k = 1 + 0.060 * smooth(0.66, 0.53, z) * np.cos(4 * lt + 0.9 + 5 * (z - 0.53))
         return np.stack([cx + rx * k * np.cos(lt), cy + ry * k * np.sin(lt), np.full(16, z)], axis=1)
 
     legs = [
         (0.640, 0.0880, 0.107, 0.093, 0.003, "shorts"),
-        (0.570, 0.0935, 0.110, 0.102, -0.002, "shorts"),
-        (0.522, 0.0965, 0.113, 0.106, -0.004, "shorts"),
-        (0.512, 0.0965, 0.113, 0.106, -0.004, "shorts"),
-        (0.510, 0.0900, 0.106, 0.106, -0.004, "shorts"),
-        (0.560, 0.0690, 0.077, 0.096, -0.003, "shorts"),
+        (0.570, 0.0870, 0.103, 0.097, -0.002, "shorts"),
+        (0.522, 0.0835, 0.096, 0.098, -0.004, "shorts"),
+        (0.512, 0.0830, 0.095, 0.098, -0.004, "shorts"),
+        (0.510, 0.0770, 0.088, 0.098, -0.004, "shorts"),
+        (0.560, 0.0680, 0.076, 0.096, -0.003, "shorts"),
         (0.520, 0.0660, 0.074, 0.097, -0.003, "skin"),
         (0.450, 0.0565, 0.062, 0.098, -0.004, "skin"),
         (0.425, 0.0535, 0.059, 0.098, -0.006, "skin"),
         (0.408, 0.0525, 0.058, 0.098, -0.006, "skin"),
         (0.390, 0.0540, 0.0590, 0.098, -0.004, "skin"),
-        (0.360, 0.0560, 0.0620, 0.099, 0.001, "skin"),
-        (0.320, 0.0650, 0.0730, 0.100, 0.009, "skin"),
-        (0.280, 0.0660, 0.0750, 0.100, 0.013, "skin"),
+        (0.360, 0.0565, 0.0625, 0.099, 0.001, "skin"),
+        (0.320, 0.0610, 0.0690, 0.100, 0.009, "skin"),
+        (0.280, 0.0615, 0.0705, 0.100, 0.013, "skin"),
         (0.240, 0.0580, 0.0660, 0.100, 0.012, "skin"),
-        (0.212, 0.0505, 0.0570, 0.100, 0.009, "skin"),
-        (0.210, 0.0545, 0.0610, 0.100, 0.009, "white"),
-        (0.204, 0.0560, 0.0625, 0.100, 0.009, "white"),
+        (0.212, 0.0535, 0.0600, 0.100, 0.009, "skin"),
+        (0.210, 0.0555, 0.0620, 0.100, 0.009, "white"),
+        (0.204, 0.0562, 0.0627, 0.100, 0.009, "white"),
         (0.180, 0.0530, 0.0590, 0.100, 0.009, "trim"),
         (0.150, 0.0480, 0.0530, 0.100, 0.010, "white"),
         (0.075, 0.0420, 0.0460, 0.100, 0.010, "white"),
@@ -670,7 +675,7 @@ HEAD = {"head": 1.0}
 
 
 def build_head(M, neck_top):
-    n = 18
+    n = 20
     f0 = len(M.f)
     index, dirs, keys = {}, [], []
 
@@ -716,7 +721,7 @@ def build_head(M, neck_top):
             nb.setdefault(index[b], set()).add(index[a])
     for i, v in rim_ids.items():
         pts[i] = M.v[v]
-    low = [i for i, k in enumerate(keys) if k[2] == -n // 2 and i not in rim_ids and max(abs(k[0]), abs(k[1])) < 8]
+    low = [i for i, k in enumerate(keys) if k[2] == -n // 2 and i not in rim_ids and max(abs(k[0]), abs(k[1])) < 9]
     for _ in range(25):
         for i in low:
             pts[i] = np.mean([pts[j] for j in nb[i]], axis=0)
@@ -738,12 +743,15 @@ def build_ear(M):
         fwd = -fwd
     rings = []
     # back of the ear -> rim -> bowl
-    for d, r in ((-0.012, 0.55), (0.0, 0.86), (0.010, 1.0), (0.017, 0.95), (0.017, 0.74), (0.009, 0.52), (0.006, 0.25)):
-        a = np.linspace(0, 2 * np.pi, 12, endpoint=False)
+    for d, r in ((-0.012, 0.55), (0.0, 0.86), (0.010, 1.0), (0.017, 0.95), (0.010, 0.76), (0.0145, 0.60), (0.003, 0.40), (0.001, 0.16)):
+        a = np.linspace(0, 2 * np.pi, 10, endpoint=False)
         h = 0.046 * r * (1 + 0.10 * np.sin(a))
         w = 0.031 * r * (1 + 0.18 * np.sin(a))
         rings.append(c + out * d + np.outer(np.cos(a) * w, fwd) + np.outer(np.sin(a) * h, up))
-    M.loft(rings, [HEAD] * 7, ["skin"] * 4 + ["skin"] * 2)
+    ids = M.loft(rings, [HEAD] * 8, "skin")
+    for k, g in ((4, 0.86), (6, 0.72), (7, 0.66)):  # shaded folds
+        for i in ids[k]:
+            M.tint[i] = (g, g * 0.86, g * 0.84)
 
 
 def build_eye(M):
@@ -797,7 +805,7 @@ def build_eye(M):
     )
     turn = rot(EYE_AXIS, math.radians(LID_CLOSE))
     M.shapes.setdefault("blink", {}).update({i: EYE + turn @ (M.v[i] - EYE) for i in range(first, len(M.v))})
-    lid((-42, -45, -56, -80), (R + 0.0004, R + 0.0010, R + 0.0002, R - 0.004), ["skin"] * 3, "head")
+    lid((-37, -40, -52, -80), (R + 0.0004, R + 0.0010, R + 0.0002, R - 0.004), ["skin"] * 3, "head")
 
 
 LID_CLOSE = 70
@@ -840,7 +848,7 @@ def build_mouth(M):
     gap = top - low
     cx = 0.0385 * u
     ctop = 1.4085 + 0.0095 * u**2 + 0.0015 * u
-    clow = ctop - 0.0050 * (1 - u**4)
+    clow = ctop - 0.0022 * (1 - u**4)
     teeth = np.minimum(0.0125, gap * 0.9)
     tongue = np.minimum(gap, gap * (0.60 + 0.30 * u**2))
     s = len(M.f)
@@ -858,12 +866,17 @@ def build_mouth(M):
     for a, b, m in zip(rows, rows[1:], ("white", "mouth", "tongue", "tongue")):
         M.bridge(a, b, m, closed=False)
     M.orient(s, HEAD_C)
-    # soft skin rim, no lipstick
-    for line, shut, off in ((top, ctop, 0.0022), (low, clow, -0.0022)):
+    # soft lips: a thin rim on the laugh, two full lips when closed
+    for line, shut, off, full in ((top, ctop, 0.0022, 0.0040), (low, clow, -0.0022, 0.0050)):
         half = 0.0024 + 0.0008 * (1 - np.abs(u))
         ids = ribbon(M, face_point(x, line + off, 0.0002), half, 0.0030, "skin")
-        for i, ring in zip(ids, ribbon_rings(face_point(cx, shut + off * 1.15, -0.0004), half * 0.55, 0.0016)):
+        shape = full * np.sqrt(np.clip(1.03 - u**2, 0, 1))
+        if off > 0:  # cupid's bow
+            shape = shape * (1 - 0.22 * np.exp(-((u / 0.16) ** 2)))
+        for i, ring in zip(ids, ribbon_rings(face_point(cx, shut + np.sign(off) * shape * 0.95, 0.0004), shape, 0.0042)):
             key.update(zip(i, ring))
+            for k in i:
+                M.tint[k] = (0.96, 0.76, 0.72)
 
 
 # ---- hair and headband -------------------------------------------------------
@@ -971,21 +984,21 @@ def build_hair(M):
         (-1.55, 1.632, (-0.90, 0.18, 0.34), 0.092, 0.052, 0.50, 0.45),
         (-1.16, 1.632, (-0.83, -0.16, 0.34), 0.092, 0.052, 0.50, 0.45),
         # front row: big chunks swept up and to the left
-        (-1.05, 1.652, (-0.35, 0.10, 0.85), 0.120, 0.056, 0.10, 0.85),
-        (-0.55, 1.654, (0.20, -0.10, 0.95), 0.150, 0.064, 0.20, 0.80),
-        (0.00, 1.656, (0.78, -0.22, 0.75), 0.205, 0.076, 0.22, 0.85),
-        (0.62, 1.650, (1.00, -0.10, 0.36), 0.180, 0.070, 0.22, 0.80),
+        (-1.05, 1.652, (-0.35, 0.46, 0.53), 0.108, 0.063, 0.20, 0.61),
+        (-0.55, 1.654, (0.20, 0.30, 0.59), 0.135, 0.072, 0.30, 0.58),
+        (0.00, 1.656, (0.80, 0.02, 0.56), 0.184, 0.072, 0.28, 0.61),
+        (0.62, 1.650, (1.00, 0.05, 0.22), 0.162, 0.078, 0.32, 0.58),
         # second row and crown, following the sweep
-        (1.30, 1.655, (1.00, 0.25, 0.12), 0.130, 0.062, 0.25, 0.70),
-        (-1.55, 1.660, (-0.45, 0.35, 0.72), 0.115, 0.062, 0.15, 0.80),
-        (-0.75, 1.684, (0.25, 0.20, 0.92), 0.150, 0.072, 0.20, 0.80),
-        (0.45, 1.684, (0.85, 0.18, 0.62), 0.180, 0.078, 0.25, 0.80),
-        (1.95, 1.662, (0.80, 0.62, 0.18), 0.125, 0.066, 0.25, 0.75),
-        (-2.10, 1.662, (-0.35, 0.80, 0.42), 0.118, 0.066, 0.25, 0.75),
-        (2.70, 1.662, (0.40, 0.92, 0.16), 0.122, 0.068, 0.25, 0.75),
-        (-2.75, 1.662, (0.00, 0.95, 0.26), 0.122, 0.068, 0.25, 0.75),
-        (3.14, 1.688, (0.40, 0.78, 0.45), 0.130, 0.074, 0.25, 0.75),
-        (1.50, 1.688, (0.80, 0.50, 0.42), 0.135, 0.074, 0.25, 0.75),
+        (1.30, 1.655, (1.00, 0.30, 0.07), 0.117, 0.069, 0.35, 0.50),
+        (-1.55, 1.660, (-0.45, 0.65, 0.45), 0.104, 0.069, 0.25, 0.58),
+        (-0.75, 1.684, (0.25, 0.59, 0.57), 0.135, 0.081, 0.30, 0.58),
+        (0.45, 1.684, (0.85, 0.44, 0.38), 0.162, 0.087, 0.35, 0.58),
+        (1.95, 1.662, (0.80, 0.70, 0.11), 0.113, 0.074, 0.35, 0.54),
+        (-2.10, 1.662, (-0.35, 0.98, 0.26), 0.106, 0.074, 0.35, 0.54),
+        (2.70, 1.662, (0.40, 0.99, 0.10), 0.110, 0.076, 0.35, 0.54),
+        (-2.75, 1.662, (0.00, 1.06, 0.16), 0.110, 0.076, 0.35, 0.54),
+        (3.14, 1.688, (0.40, 0.97, 0.28), 0.117, 0.083, 0.35, 0.54),
+        (1.50, 1.688, (0.80, 0.68, 0.26), 0.122, 0.083, 0.35, 0.54),
         # nape
         (2.42, 1.515, (0.10, 0.10, -1.00), 0.095, 0.048, 0.00, 0.10),
         (2.78, 1.505, (0.05, 0.10, -1.00), 0.095, 0.048, 0.00, 0.10),
@@ -1170,31 +1183,44 @@ def near_weights(M, p, ids):
 def build_seams(M):
     """Raglan seams from the collar to the armpit, front and back."""
     cloth = sorted({i for f, m in zip(M.f, M.m) if m == MAT_ID["shirt"] for i in f})
-    t = np.linspace(0, 1, 9)
+    k = np.linspace(0, 1, 9)
+    a, b = (g.ravel()[:, None] for g in np.meshgrid(k, k))
+    skin = []  # dense points on the shirt
+    for face, m in zip(M.f, M.m):
+        if m == MAT_ID["shirt"]:
+            p = [M.v[i] for i in face]
+            skin.append((p[0] * (1 - a) + p[1] * a) * (1 - b) + (p[3] * (1 - a) + p[2] * a) * b)
+    skin = np.vstack(skin)
+    t = np.linspace(0, 1, 12)
+    q = np.linspace(0, 2 * np.pi, 6, endpoint=False)
     for sg in (-1, 1):
-        x = curve([0, 0.5, 1], [0.060, 0.112, 0.150], t)
-        z = curve([0, 0.5, 1], [1.268, 1.195, 1.085], t)
-        line = project(shirt_sdf, np.stack([x, np.full(9, 0.11 * sg), z], axis=1), 6)
+        x = curve([0, 0.5, 1], [0.056, 0.115, 0.176], t)
+        y = curve([0, 0.6, 1], [0.050, 0.085, 0.060], t) * sg
+        z = curve([0, 0.5, 1], [1.280, 1.205, 1.085], t)
+        line = np.stack([x, y, z], axis=1)
+        for _ in range(3):  # onto the cloth itself, then even out the steps
+            line = np.array([skin[np.argmin(np.sum((skin - p) ** 2, axis=1))] for p in line])
+            line[1:-1] = line[1:-1] * 0.5 + (line[:-2] + line[2:]) * 0.25
         tan = np.gradient(line, axis=0)
         rings, ws = [], []
         for p, d in zip(line, tan):
             n = unit(p - project(lambda s: shirt_sdf(s) + 0.01, p[None], 4)[0])
             b = unit(np.cross(n, d))
-            rings.append(np.array([p - b * 0.0032 - n * 0.003, p + n * 0.0014, p + b * 0.0032 - n * 0.003, p - n * 0.004]))
+            rings.append(p + np.outer(np.cos(q) * 0.0042, b) + np.outer(np.sin(q) * 0.0042, n))
             ws.append(near_weights(M, p, cloth))
         M.loft(rings, ws, "seam")
 
 
 def blush(M):
     """Warm pink on cheeks, nose, ears and knuckles (vertex colour)."""
-    spots = [(V(0.090, -0.112, 1.436), 0.036, 1.0), (V(0, -0.185, 1.466), 0.020, 0.9), (V(0.160, 0.02, 1.474), 0.045, 0.7)]
+    spots = [(V(0.092, -0.112, 1.448), 0.036, 0.75), (V(0, -0.185, 1.466), 0.020, 0.9), (V(0.160, 0.02, 1.474), 0.045, 0.7)]
     for f in FINGERS:
         j = finger_joints(f)
         spots += [(j[0] + ARM_UP * 0.012, 0.012, 0.55), (j[1], 0.009, 0.6), (j[3], 0.010, 0.5)]
     for i in {i for f, m in zip(M.f, M.m) if m == MAT_ID["skin"] for i in f}:
         k = max(a * math.exp(-(((M.v[i] - c) @ (M.v[i] - c)) / r**2)) for c, r, a in spots)
         if k > 0.02:
-            M.tint[i] = tuple(1 - k * V(0.0, 0.34, 0.26))
+            M.tint[i] = tuple(np.array(M.tint.get(i, (1, 1, 1))) * (1 - k * V(0.0, 0.34, 0.26)))
 
 
 def big(p):

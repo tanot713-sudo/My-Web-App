@@ -11,6 +11,7 @@ import toon_shape as S
 from toon_shape import V, curve, rot, smooth, unit
 
 FPS = 30
+WRIST_SOFT, WRIST_MAX = 34, 50
 BONES = S.skeleton()
 MX = np.diag([-1.0, 1, 1])
 X, Y, Z = np.eye(3)
@@ -142,8 +143,8 @@ def solve(st):
         # shoulder blade follows the arm
         d = C.T @ (tgt - (clav0 + C @ sh0))
         d = m @ d / (S.UPPER + S.FORE)
-        up = float(np.clip(4 + 26 * (d[2] + 0.35), 0, 26))
-        fw = float(np.clip(-24 * d[1] - 14 * min(d[0], 0), -14, 24))
+        up = float(np.clip(4 + 28 * (d[2] + 0.35), 0, 32))
+        fw = float(np.clip(-24 * d[1] - 14 * min(d[0], 0), -14, 32))
         cl = rot(Z, -math.radians(fw)) @ rot(Y, -math.radians(up))
         CL = C @ (m @ cl @ m)
         P[f"clavicle.{s}"] = (CL, clav0)
@@ -162,6 +163,11 @@ def solve(st):
             if s == "L" and st.get("throat", 0) > 0:
                 hand = slerp(hand, lh, st["throat"])
         bend, tw, ang = swing_twist(F.T @ hand, axis)
+        deg = math.degrees(math.acos(np.clip((np.trace(bend) - 1) / 2, -1, 1)))
+        if deg > WRIST_SOFT:  # the wrist gives way gently, the racket follows
+            room = WRIST_MAX - WRIST_SOFT
+            keep = WRIST_SOFT + room * (1 - math.exp(-(deg - WRIST_SOFT) / room))
+            hand = F @ slerp(np.eye(3), bend, keep / deg) @ tw
         P[f"forearm_twist.{s}"] = (F @ slerp(np.eye(3), tw, 0.85), el + F @ off(f"forearm_twist.{s}", f"forearm.{s}"))
         P[f"hand.{s}"] = (hand, wr)
         fore = F @ axis
@@ -306,20 +312,22 @@ def idle(t):
 
 # ---- 2. run ------------------------------------------------------------------
 RUN = 20 / FPS
-RUN_SPEED = 2.55
+RUN_SPEED = 2.8
 STANCE = 0.34
 STRIDE = RUN_SPEED * RUN
 
 
 def run_foot(p, sg):
     p = p % 1
-    front = -0.262
+    front = -0.292
     back = front + STRIDE * STANCE
     if p <= STANCE:
         y, z = front + STRIDE * p, 0.0
     else:
         s = STANCE
-        y = curve([s, s + 0.07, 0.50, 0.62, 0.74, 0.86, 0.95, 1.0], [back, back + 0.085, back + 0.10, 0.16, -0.14, -0.36, -0.325, front], p)
+        y = curve(
+            [s, s + 0.07, 0.50, 0.62, 0.74, 0.86, 0.95, 1.0], [back, back + 0.085, back + 0.10, 0.17, -0.15, -0.395, -0.358, front], p
+        )
         z = curve([s, s + 0.07, 0.50, 0.62, 0.74, 0.86, 0.95, 1.0], [0, 0.085, 0.27, 0.30, 0.23, 0.125, 0.035, 0], p)
         y = float(y)
     pitch = loop({0.0: -7, 0.06: 0, 0.16: 2, 0.26: 24, STANCE: 52, 0.43: 84, 0.54: 88, 0.68: 48, 0.82: 8, 0.93: -8}, p)
@@ -343,9 +351,9 @@ def run(t):
         "hand_p.L": V(0.255, 0.145, -0.215) * (1 - fa) + V(0.115, -0.300, -0.045) * fa + V(0.03, 0, -0.05) * 4 * fa * ba,
         "hand_r.L": (15, 0),
         "pole.L": V(0.40, 0.85, -0.45),
-        "hand_p.R": V(-0.300, -0.030, -0.235) * (1 - ba) + V(-0.135, -0.290, -0.085) * ba + V(-0.03, 0, -0.035) * 4 * fa * ba,
+        "hand_p.R": V(-0.300, -0.030, -0.235) * (1 - ba) + V(-0.170, -0.275, -0.165) * ba + V(-0.03, 0, -0.035) * 4 * fa * ba,
         "hand_r.R": slerp(
-            racket_hand((-0.28, -0.80, 0.42), (0.95, -0.25, 0.1)), racket_hand((-0.016, -0.561, 0.828), (0.989, 0.113, 0.095)), ba
+            racket_hand((-0.28, -0.80, 0.42), (0.95, -0.25, 0.1)), racket_hand((-0.20, -0.92, 0.26), (0.975, -0.20, 0.06)), ba
         ),
         "pole.R": V(-0.42, 0.85, -0.42),
         "fingers.L": FIST,
