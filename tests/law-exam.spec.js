@@ -2,6 +2,7 @@
 // ข้อความทั้งหมดแต่งขึ้นสำหรับเทสต์ (เนื้อหาจริงอยู่ใน R2 เท่านั้น)
 const path = require('path');
 const { test, expect } = require('@playwright/test');
+const { exm, mx } = require('./law-ui.js');
 const X = require('../law-exam-calc.js');
 
 const DAY = 86400000, MIN = 60000;
@@ -107,7 +108,6 @@ const rows = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('tano
 
 const answers = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:mockans') || '{}'));
 
-const exm = (page, m) => page.locator('#clExSeg [data-exm="' + m + '"]').click(); // เลือกแบบในแท็บข้อสอบ
 async function open(page, hash, seed, lang, sync) {
   const files = { idx00001: { v: 1, at: '2026-11-29T00:00:00Z', courses: { nitikam: { summary: 'crs00001' } }, subjects: [] }, crs00001: COURSE };
   const errors = [];
@@ -135,15 +135,30 @@ test('หน้าแรก: ยังไม่ตั้งวันสอบ �
   const errors = await open(page, '');
   const r = page.locator('#clExamRows [data-exam]');
   await expect(r).toHaveCount(2);
-  await expect(r.locator('.d')).toHaveText(['ตั้งวันสอบ', 'ตั้งวันสอบ']);
-  await r.first().locator('a').click();
-  await expect(page.locator('.exam-card[data-key="lawyer"], .exam-card[data-key="neti2"]').first()).toBeInViewport();
+  await expect(r.locator('a')).toHaveText([/ตั้งวันสอบ$/, /ตั้งวันสอบ$/]);
+  await expect(r.locator('.exam-leaf.none')).toHaveCount(2);
+  const key = await r.first().getAttribute('data-exam'), other = key === 'neti2' ? 'lawyer' : 'neti2';
+  await r.first().locator('a').click(); // เปิดแถวของสนามที่กดให้เลย
+  await expect(page.locator('.exam-card[open]')).toHaveCount(1);
+  await expect(page.locator('.exam-card[data-key="' + key + '"] [data-f="examDate"]')).toBeInViewport();
+  await page.locator('.exam-card[data-key="' + other + '"] > summary').click();
   await page.locator('.exam-card[data-key="neti2"] [data-f="examDate"]').fill('2030-04-10');
   await page.locator('.exam-card[data-key="lawyer"] [data-f="examDate"]').fill('2030-02-07');
   await page.evaluate(() => { location.hash = '#home'; });
   await expect(r.locator('.d')).toHaveText(['อีก 28 วัน', 'อีก 90 วัน']);
   await expect(r.first()).toHaveAttribute('data-exam', 'lawyer');
   await expect(page.locator('#clExamRows .near')).toHaveCount(1);
+  // แผ่นปฏิทินอยู่ระดับเดียวกัน · "ภาค 2" ไม่ถูกตัดกลาง ทุกความกว้าง
+  for (const width of [360, 390, 768, 1100]) {
+    await page.setViewportSize({ width, height: 844 });
+    const g = await page.evaluate(() => {
+      const t = document.querySelector('[data-exam="neti2"] .title').firstChild, at = t.data.indexOf('ภาค'), a = document.createRange();
+      a.setStart(t, at); a.setEnd(t, t.length);
+      return { lines: new Set([...a.getClientRects()].map((r) => Math.round(r.top))).size, leaf: [...document.querySelectorAll('#clExamRows .exam-leaf')].map((e) => Math.round(e.getBoundingClientRect().top)) };
+    });
+    expect(g.lines, String(width)).toBe(1);
+    expect(Math.abs(g.leaf[0] - g.leaf[1]), String(width)).toBeLessThanOrEqual(1);
+  }
   expect(errors).toEqual([]);
 });
 
@@ -160,18 +175,28 @@ const PLAN_SEED = {
 
 test('วันนี้ทำอะไร: ลำดับจากข้อมูลจริง กดแล้วไปที่มาตรา/บทที่ค้าง', async ({ page }) => {
   const errors = await open(page, '', PLAN_SEED);
-  await expect(page.locator('#clNow [data-due]')).toHaveText('ทบทวน 1 ใบ');
-  await expect(page.locator('#clNow')).toContainText('วันนี้อ่าน 1 หัวข้อ (เหลือ 2)'); // บทที่ค้างอยู่หัวกล่อง ไม่ซ้ำเป็นแถว
-  await expect(page.locator('#clNow h2')).toHaveText('บทที่ 2');
+  await expect(page.locator('#clPlan [data-due]')).toHaveAttribute('aria-label', 'ทบทวน 1 ใบ');
+  await expect(page.locator('#clPlan [data-due] .v')).toHaveText('1');
+  await expect(page.locator('#clNow [data-cont]')).toHaveAttribute('aria-label', /วันนี้อ่าน 1 หัวข้อ \(เหลือ 2\)$/); // บทที่ค้างอยู่หัวกล่อง ไม่ซ้ำเป็นแถว
+  await expect(page.locator('#clNow b[data-i18n-skip]')).toHaveText('บทที่ 2');
+  await expect(page.locator('#clNow .ticks > i.on')).toHaveCount(1);
   const p = page.locator('#clPlan [data-plan]');
   await expect(p).toHaveCount(2);
   expect(await p.evaluateAll((a) => a.map((x) => x.dataset.plan))).toEqual(['weak', 'learn']);
-  expect(await page.locator('#clPlan [data-ref]').evaluateAll((a) => a.map((x) => x.dataset.ref))).toEqual(['lawyer:52', 'lawyer:33']);
+  await expect(p.locator('.v')).toHaveText(['1', '1']);
+  await expect(page.locator('#clToday [data-ref]')).toHaveCount(0); // เลขมาตราอยู่ในกล่องที่เปิดจากแถว
+  const dlg = page.locator('#clSecDlg');
   // ครบทุกมาตราแล้ว = ไม่บอกจำนวน · ชื่อกฎหมายครั้งเดียว ชิปเหลือเลข ชื่อเต็มอยู่ใน aria-label
-  await expect(p.nth(0).locator('.meta')).toHaveCount(0);
-  await expect(p.nth(0).locator('.chip')).toHaveText('ม.52');
-  expect(await p.nth(0).locator('.chip').getAttribute('aria-label')).toBe(require('../law-calc.js').secLabel('lawyer', '52'));
-  await page.locator('#clPlan [data-ref="lawyer:33"]').click();
+  await p.nth(0).click();
+  await expect(dlg.locator('h2')).toHaveText('มาตราที่ยังอ่อน');
+  await expect(dlg.locator('.meta')).toHaveCount(0);
+  await expect(dlg.locator('.chip')).toHaveText('ม.52');
+  expect(await dlg.locator('.chip').getAttribute('aria-label')).toBe(require('../law-calc.js').secLabel('lawyer', '52'));
+  await dlg.locator('[data-moreclose]').click();
+  await expect(dlg).toBeHidden();
+  await p.nth(1).click();
+  await dlg.locator('[data-ref="lawyer:33"]').click();
+  await expect(dlg).toBeHidden();
   await expect(page).toHaveURL(/#course-lawyer474\/statutes$/);
   await expect(page.locator('.st-sec[data-n="33"]')).toBeInViewport({ timeout: 15000 });
   await page.evaluate(() => { location.hash = '#home'; });
@@ -200,7 +225,7 @@ test('จับเวลา: ตั้งเวลา เริ่ม เขี�
   await expect(page.locator('#clMockAns')).toHaveValue('คำตอบข้อแรก');
   await page.clock.fastForward('30:00');
   await expect(page.locator('#clMockTimer')).toHaveText(/^(1:00:00|0:59:\d\d)$/);
-  await page.locator('#clMockPause').click();
+  await mx(page, 'clMockPause');
   const left = await page.locator('#clMockArea [role="status"]').textContent();
   await expect(page.locator('#clMockAns')).toHaveCount(0);
   await page.clock.fastForward('05:00:00');
@@ -210,7 +235,7 @@ test('จับเวลา: ตั้งเวลา เริ่ม เขี�
   await expect(page.locator('#clMockRows')).toContainText('โจทย์หนึ่ง');
   await page.locator('#clMockRows a').click();
   await page.locator('#clMockResume').click();
-  await page.locator('#clMockFinish').click();
+  await mx(page, 'clMockFinish');
   await expect(page.locator('#clMockArea .callout')).toContainText('ส่งแล้ว — ตอบ 2 จาก 2 ข้อ ใช้เวลา 0:30:');
   await page.locator('#clMockArea details').first().locator('summary').first().click();
   await expect(page.locator('#clMockArea .mock-my').first()).toHaveText('คำตอบข้อแรก');
@@ -255,7 +280,7 @@ test('จับเวลา: ส่งทั้งที่ยังตอบไ
   await open(page, '#course-nitikam/exam');
   await exm(page, 'mock');
   await page.locator('#clMockStart').click();
-  await page.locator('#clMockFinish').click();
+  await mx(page, 'clMockFinish');
   await expect(page.locator('dialog[open]')).toContainText('ยังไม่ได้ตอบ 3 ข้อ');
   await page.locator('dialog[open] .btn').first().click();
   await expect(page.locator('#clMockTimer')).toBeVisible();
@@ -263,7 +288,7 @@ test('จับเวลา: ส่งทั้งที่ยังตอบไ
   await b.goto('/credits.html');
   await b.evaluate(() => { const l = JSON.parse(localStorage.getItem('tanot:law:mock')); l[0].used = 60000; l[0].runAt = null; localStorage.setItem('tanot:law:mock', JSON.stringify(l)); });
   await expect(page.locator('#clMockResume')).toBeVisible();
-  await page.locator('#clMockAbort').click();
+  await page.locator('#clMockDrop').click();
   await page.locator('dialog[open] .btn.danger').click();
   await expect(page.locator('#clMockStart')).toBeVisible();
   expect(await rows(page)).toEqual([]);
@@ -301,7 +326,7 @@ const inkRows = (page) => page.evaluate(() => new Promise((res) => {
 // ลากเส้นบนกระดาษแผ่นที่ n (0 = แผ่นแรก) ที่ความสูง fy ของแผ่น
 async function draw(page, box, fy, n) {
   const pg = page.locator(box + ' .ans-page').nth(n || 0);
-  await pg.evaluate((el, f) => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top + r.height * f - innerHeight / 2); }, fy);
+  await pg.evaluate((el, f) => { const r = el.getBoundingClientRect(); (el.closest('[data-fx]') || document.scrollingElement).scrollBy(0, r.top + r.height * f - innerHeight / 2); }, fy);
   const b = await pg.boundingBox(), y = b.y + b.height * fy;
   await page.mouse.move(b.x + b.width * 0.2, y); await page.mouse.down();
   await page.mouse.move(b.x + b.width * 0.5, y + 4, { steps: 4 }); await page.mouse.up();
@@ -378,7 +403,7 @@ test('จับเวลา: เขียนด้วยปากกา เป�
   // เวลาหมดขณะปากกายังแตะกระดาษ
   await page.locator('#clMockNext').click();
   await expect(strokes(page, M)).toHaveCount(2);
-  await page.locator(M + ' .ans-page').first().evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 200));
+  await page.locator(M + ' .ans-page').first().evaluate((el) => el.closest('[data-fx]').scrollBy(0, el.getBoundingClientRect().top - 200));
   const b = await page.locator(M + ' .ans-page').first().boundingBox();
   await page.mouse.move(b.x + 60, b.y + 200); await page.mouse.down(); await page.mouse.move(b.x + 160, b.y + 210, { steps: 3 });
   await page.clock.fastForward('10:01');
@@ -397,7 +422,7 @@ test('จับเวลา: เขียนด้วยปากกา เป�
 // เริ่มลากเส้นค้างไว้ (ยังไม่ยกปากกา) → คืนตำแหน่ง
 async function hold(page, box, fy) {
   const pg = page.locator(box + ' .ans-page').first();
-  await pg.evaluate((el, f) => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top + r.height * f - innerHeight / 2); }, fy);
+  await pg.evaluate((el, f) => { const r = el.getBoundingClientRect(); (el.closest('[data-fx]') || document.scrollingElement).scrollBy(0, r.top + r.height * f - innerHeight / 2); }, fy);
   const b = await pg.boundingBox(), at = { x: b.x + 40, y: b.y + b.height * fy };
   await page.mouse.move(at.x, at.y); await page.mouse.down(); await page.mouse.move(at.x + 60, at.y, { steps: 3 });
   return at;
@@ -445,6 +470,8 @@ test('แท็บข้อสอบ: เห็นทีละแบบ · โ�
   await page.evaluate(() => { location.hash = '#course-vipaeng/exam'; });
   await expect(page.locator('#bpWrSubj')).toHaveValue('นิติกรรมสัญญา'); // ไม่กลายเป็นของวิชาที่เปิดอยู่
   await page.evaluate(() => { location.hash = '#course-nitikam/exam'; });
+  await expect(page.locator('#clExSeg [data-exm="write"] .n')).toHaveText('ทำค้าง');
+  await exm(page, 'write');
   await page.locator('#bpWrSave').click();
   await expect(page.locator('#bpWrForm')).toBeHidden();
   const list = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:barprep:writing')));
@@ -474,7 +501,7 @@ for (const [w, h, mode] of [[390, 844, 'type'], [820, 1180, 'ink']]) test(`จ�
   if (mode === 'ink') {
     const top = page.locator('#clMockArea .mock-top');
     expect((await top.boundingBox()).height).toBeLessThan(64); // เวลา + เครื่องมือแถวเดียว
-    await page.locator('#clMockArea .ans-page').evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2 - innerHeight / 2));
+    await page.locator('#clMockArea .ans-page').evaluate((el) => el.closest('[data-fx]').scrollBy(0, el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2 - innerHeight / 2));
     const hit = await page.locator('#clMockArea .mock-top button:not([disabled])').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }));
     expect(hit.length).toBeGreaterThan(4); expect(hit.every(Boolean)).toBe(true);
   }
@@ -507,7 +534,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8156)', 
     await A.locator('#clMockNext').click();
     expect(await sync(A)).toBe('ok'); expect(await sync(B)).toBe('ok');
     await expect(B.locator('.mock-progress')).toHaveText('ข้อที่ 2/2');
-    await B.locator('#clMockPause').click();
+    await mx(B, 'clMockPause');
     await B.clock.fastForward('20:00');
     await B.locator('#clMockResume').click();
     await B.locator('#clMockAns').fill('จากเครื่อง B');
@@ -518,7 +545,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8156)', 
     await expect(A.locator('#clMockTimer')).toBeVisible();
     await expect(A.locator('#clMockAns')).toHaveValue('จากเครื่อง B');
     expect((await rows(A))[0].doneAt).toBeNull();
-    await A.locator('#clMockFinish').click();
+    await mx(A, 'clMockFinish');
     await expect(A.locator('#clMockArea .callout')).toContainText('ตอบ 2 จาก 2 ข้อ');
     expect(await sync(A)).toBe('ok'); expect(await sync(B)).toBe('ok');
     await expect(B.locator('#clMockTimer')).toHaveCount(0);
@@ -588,24 +615,28 @@ for (const lang of ['th', 'en']) for (const width of [390, 1100]) test(`หน�
   const p = page.locator('#clPlan [data-plan]');
   await expect(p).toHaveCount(2);
   for (const i of [0, 1]) {
-    const row = p.nth(i), hd = await row.locator('.title').boundingBox(), m = await row.locator('.hd .meta').boundingBox();
-    expect(Math.abs(hd.y + hd.height - m.y - m.height)).toBeLessThan(6); // บรรทัดเดียวกัน
-    expect(await row.locator('.law').allTextContents()).toEqual([...new Set(await row.locator('.law').allTextContents())]);
-    expect(await row.locator('.chip').count()).toBeGreaterThan(4);
+    const row = p.nth(i), dlg = page.locator('#clSecDlg');
+    expect((await row.boundingBox()).height).toBeLessThan(62); // แถวเดียว
+    const v = +(await row.locator('.v').innerText());
+    expect(v).toBeGreaterThan(4);
+    await row.click();
+    await expect(dlg.locator('.chip')).toHaveCount(v);
+    await expect(dlg.locator('.meta')).toHaveCount(1);
+    expect(await dlg.locator('.law').allTextContents()).toEqual([...new Set(await dlg.locator('.law').allTextContents())]);
+    await page.keyboard.press('Escape');
   }
   // ชื่อบทยาวในหัวกล่องไม่เกิน 3 บรรทัด
-  expect(await page.locator('#clNow h2').evaluate((e) => e.clientHeight / parseFloat(getComputedStyle(e).lineHeight))).toBeLessThan(3.2);
-  // ตัวอักษร 3 ระดับ + ชื่อบทในหัวกล่อง (ไม่นับปุ่ม/ช่องค้นหา)
+  expect(await page.locator('#clNow b[data-i18n-skip]').evaluate((e) => e.clientHeight / parseFloat(getComputedStyle(e).lineHeight))).toBeLessThan(3.2);
+  // ตัวอักษร 3 ระดับ + ชื่อบทในหัวกล่อง (ไม่นับปุ่ม/ช่องค้นหา/แผ่นปฏิทิน)
   const sizes = await page.evaluate(() => {
     const out = {}, tw = document.createTreeWalker(document.getElementById('viewHome'), NodeFilter.SHOW_TEXT);
-    for (let n = tw.nextNode(); n; n = tw.nextNode()) { const e = n.parentElement; if (n.nodeValue.trim() && e.getClientRects().length && !e.closest('.btn,input,select')) (out[getComputedStyle(e).fontSize] = out[getComputedStyle(e).fontSize] || []).push(n.nodeValue.trim().slice(0, 20)); }
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) { const e = n.parentElement; if (n.nodeValue.trim() && e.getClientRects().length && !e.closest('.btn,input,select,.exam-leaf')) (out[getComputedStyle(e).fontSize] = out[getComputedStyle(e).fontSize] || []).push(n.nodeValue.trim().slice(0, 20)); }
     return out;
   });
   expect(Object.keys(sizes).length, JSON.stringify(sizes)).toBe(4);
   if (process.env.LAW_EXAM_SHOTS) await page.screenshot({ path: path.join(process.env.LAW_EXAM_SHOTS, `big-${width}-${lang}.png`), fullPage: true });
   await page.evaluate(() => { location.hash = '#course-nitikam/exam'; });
-  await exm(page, 'mock');
-  await expect(page.locator('#clMockStart')).toBeVisible();
+  await expect(page.locator('#clExSeg')).toBeVisible();
   const g = await page.evaluate(() => {
     const c = [...document.querySelectorAll('#clSubjHead,#clExSeg,#viewNotes > .card')].filter((e) => e.offsetHeight).map((e) => e.getBoundingClientRect());
     return c.slice(1).map((r, i) => Math.round(r.top - c[i].bottom));
@@ -646,10 +677,10 @@ for (const theme of ['light', 'dark']) for (const width of [360, 390, 1100]) {
     await page.locator('#clMockStart').click();
     await page.locator('#clMockAns').fill('My answer');
     await check('run');
-    await page.locator('#clMockPause').click();
+    await mx(page, 'clMockPause');
     await check('paused');
     await page.locator('#clMockResume').click();
-    await page.locator('#clMockFinish').click();
+    await mx(page, 'clMockFinish');
     await page.locator('dialog[open] .btn.primary').click();
     await page.locator('#clMockArea details').first().locator('summary').first().click();
     await check('result');

@@ -713,7 +713,9 @@ test.describe('หน้าเว็บ', () => {
     await expect(stop.first()).toHaveAttribute('aria-expanded', 'true');
     await expect(box).toHaveCount(1);
     await expect(stop.first()).toBeFocused();
-    await map.locator('.pt text').nth(1).locator('..').click({ force: true });
+    // แผนที่วาดใหม่ทันทีหลังเปลี่ยนวง/จุด: หมุดที่หาเจออาจเพิ่งถูกแทน และ force ไม่รอให้ — กดไม่ติดเท่านั้นที่กดใหม่
+    const pin = (l) => expect(() => l.click({ force: true, timeout: 1000 })).toPass({ timeout: 5000 });
+    await pin(map.locator('.pt text').nth(1).locator('..'));
     const a2 = d.places.find((q) => q.name === 'A2');
     await expect(box.locator('dd:not(.s)')).toHaveText(['15 กม.', `${Math.round(a2.day + a2.night).toLocaleString('en-US')} ชม./ปี`]);
     await expect(box.locator('dd.s')).toHaveCount(4);
@@ -721,7 +723,7 @@ test.describe('หน้าเว็บ', () => {
     await expect(map.locator('.pt.on text')).toHaveText('2');
     await stop.nth(1).click(); // กดซ้ำ = เอาออก
     await expect(box).toHaveCount(0);
-    await map.locator('.pt.dim').first().click({ force: true }); // จุดของวงอื่น = สลับไปวงนั้น
+    await pin(map.locator('.pt.dim').first()); // จุดของวงอื่น = สลับไปวงนั้น
     await expect(loop.nth(0)).toHaveAttribute('aria-expanded', 'true');
     await expect(box).toHaveCount(1);
     await loop.nth(0).click(); // กดซ้ำ = เหลือแต่จุด
