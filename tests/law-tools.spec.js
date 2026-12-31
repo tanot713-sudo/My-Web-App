@@ -190,7 +190,7 @@ test('ค้นหน้าแรก: ผลที่เป็นข้อสอ
 test('ค้นตัวบท: กรองดาวก่อนตัดจำนวน · บอกจำนวนที่พบ · แสดงต่อ', async ({ page }) => {
   // มาตราท้ายๆ ของ ป.พ.พ. ที่มีคำว่า "ให้" — ผลค้นรวมเกิน 50 รายการมาก
   await open(page, '#statutes', { 'tanot:law:ui': { pack: 'ppk' }, 'tanot:law:stars': { 'ppk:1700': { at: 1 } } });
-  await page.waitForSelector('.st-sec');
+  await page.waitForSelector('.st-books');
   await page.fill('#stSearch', 'หรือ');
   await expect(page.locator('#stMeta')).toContainText('พบ');
   const n = +(await page.locator('#stMeta').innerText()).replace(/[^\d]/g, '');
@@ -203,6 +203,188 @@ test('ค้นตัวบท: กรองดาวก่อนตัดจำ
   await expect(page.locator('.st-sec')).toHaveCount(1);
   await expect(page.locator('.st-sec')).toHaveAttribute('data-n', '1700');
   await expect(page.locator('#stMeta')).toContainText('พบ 1');
+});
+
+for (const w of [360, 768, 1100]) test('ขนาดตัวอักษร: อ่าน ≥ 16 · ข้อความรอง ≥ 14 · ช่องกรอก ≥ 16 · ไม่ล้นจอ @' + w, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: 800 });
+  await open(page, '', {});
+  for (const hash of ['', '#course-nitikam', '#course-nitikam/statutes', '#course-nitikam/exam', '#course-nitikam/notes', '#settings']) {
+    await page.evaluate((h) => { location.hash = h; }, hash);
+    await page.waitForFunction((h) => location.hash === h && [...document.querySelectorAll('.cl-page > .view')].some((v) => v.checkVisibility()), hash);
+    if (hash.endsWith('statutes')) { await page.waitForSelector('.st-books'); await page.locator('#stList [data-top="1"]').click(); }
+    const r = await page.evaluate(() => {
+      const fs = (e) => parseFloat(getComputedStyle(e).fontSize), vis = (e) => e.checkVisibility() && !e.closest('.sr-only,option,svg');
+      const small = [], wk = document.createTreeWalker(document.querySelector('.cl-page'), 4);
+      for (let t; (t = wk.nextNode());) if (t.data.trim() && vis(t.parentElement) && fs(t.parentElement) < 14) small.push(t.data.trim().slice(0, 30));
+      const pick = (s, min) => [...document.querySelectorAll(s)].filter((e) => vis(e) && fs(e) < min).map((e) => (e.id || e.className) + ' ' + fs(e));
+      return { small, input: pick('.cl-page :is(input:not([type=checkbox],[type=radio]),select,textarea)', 16), read: pick('.lt-t,.st-t,.examq .lsum-txt,.note-row .q,.cl-subj .title', 16), over: document.documentElement.scrollWidth - innerWidth };
+    });
+    expect({ hash, ...r }).toEqual({ hash, small: [], input: [], read: [], over: 0 });
+  }
+});
+
+test('packToc: หัวข้อซ้อนชั้น · ช่วงมาตรารวมหัวข้อย่อย · มาตราที่ไม่มีหัวข้อ', () => {
+  const p = { s: [['1', ''], ['2', ''], ['3', 'ก › ข'], ['4', 'ก › ข'], ['5', 'ก › ค › ง'], ['6', 'จ'], ['7', 'จ › ฉ']].map(([n, b]) => (b ? { n, b, t: 'x' } : { n, t: 'x' })) };
+  expect(L.packToc(p).map((r) => [r.t, r.lv, p.s[r.a].n, p.s[r.z].n])).toEqual([
+    ['', 0, '1', '2'], ['ก', 0, '3', '5'], ['ข', 1, '3', '4'], ['ค', 1, '5', '5'], ['ง', 2, '5', '5'], ['จ', 0, '6', '7'], ['ฉ', 1, '7', '7'],
+  ]);
+  expect(L.packToc(null)).toEqual([]);
+});
+
+for (const moved of [false, true]) test('ข้ามหมวดก่อนฟอนต์โหลดเสร็จ: ' + (moved ? 'ผู้ใช้เลื่อนเองแล้วไม่ดึงกลับ' : 'มาตรายังอยู่ที่เดิมหลังสลับฟอนต์'), async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  let go; const gate = new Promise((r) => { go = r; });
+  await page.route('**/slow-font*.woff2', async (r) => { if (r.request().url().includes('font1')) await gate; await r.fulfill({ contentType: 'font/woff2', path: path.join(__dirname, '..', 'assets/rpg/ui/chonburi-th.woff2') }); });
+  await open(page, '#course-nitikam/statutes', {});
+  await page.waitForSelector('.st-books');
+  await page.addStyleTag({ content: '@font-face{font-family:SlowT;src:url(/slow-font1.woff2);font-display:swap}.st-t{font-family:SlowT,Sarabun,sans-serif!important}' });
+  await page.click('#stTocBtn');
+  await page.locator('#stTocList button', { hasText: 'พินัยกรรม' }).first().click();
+  const top = () => page.locator('.st-sec[data-n="1646"]').evaluate((e) => Math.round(e.getBoundingClientRect().top));
+  const h0 = await page.evaluate(() => document.documentElement.scrollHeight), t0 = await top();
+  expect(await page.evaluate(() => document.fonts.status)).toBe('loading');
+  if (moved) {
+    await page.evaluate(() => { window.__siv = 0; const o = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (a) { window.__siv++; o.call(this, a); }; });
+    const y0 = await page.evaluate(() => scrollY);
+    await page.mouse.move(150, 500); await page.mouse.wheel(0, 300);
+    await expect.poll(() => page.evaluate(() => scrollY)).not.toBe(y0); // เลื่อนถึงหน้าแล้วค่อยปล่อยฟอนต์
+  }
+  go();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).not.toBe(h0); // ฟอนต์เปลี่ยนความสูงจริง
+  if (!moved) return void (await expect.poll(async () => Math.abs((await top()) - t0)).toBeLessThan(40));
+  await page.evaluate(() => document.fonts.ready.then(() => new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q)))));
+  expect(await page.evaluate(() => window.__siv)).toBe(0);
+});
+
+test('packTops: เลขแยกเมื่อคำนำหน้าตรงกันทุกส่วน · ปนกัน = ชื่อเต็ม · ส่วนท้ายชุดต่อท้าย · ครบทุกมาตราของทุกชุดจริง', () => {
+  const mk = (bs, x) => ({ s: bs.map((b, i) => ({ n: String(i + 1), b, t: 'x' })), x });
+  const f = (p) => { const r = L.packTops(p); return [r.kind, r.rows.map((x) => [x.no, x.name, x.x == null ? x.a + '-' + x.z : 'x' + x.x])]; };
+  expect(f(mk(['บรรพ ๑ และ ๒ ใหม่', 'บรรพ ๑ หลัก › ลักษณะ ๑ ก', 'บรรพ ๑ หลัก › ลักษณะ ๒ ข', 'บรรพ ๑๒ หนี้'], [{ h: 'ตาราง', t: 't' }]))).toEqual(['บรรพ', [['', 'บรรพ ๑ และ ๒ ใหม่', '0-0'], ['๑', 'หลัก', '1-2'], ['๑๒', 'หนี้', '3-3'], ['', 'ตาราง', 'x0']]]);
+  expect(f(mk(['หมวด ๒ ก', 'ภาค ๒ ข']))).toEqual(['', [['', 'หมวด ๒ ก', '0-0'], ['', 'ภาค ๒ ข', '1-1']]]);
+  expect(L.packTops(null)).toEqual({ kind: '', rows: [] });
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'law-packs');
+  for (const n of fs.readdirSync(dir).filter((x) => x.endsWith('.gz'))) {
+    const p = JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(dir, n)))), r = L.packTops(p).rows;
+    expect(r.filter((x) => x.x == null).flatMap((x) => p.s.slice(x.a, x.z + 1).map((s) => s.n)), n).toEqual(p.s.map((s) => s.n));
+    expect(r.filter((x) => x.x != null).length, n).toBe((p.x || []).length);
+  }
+});
+
+for (const w of [360, 390, 1100]) test('หน้าบรรพ → เปิดบรรพ: ชื่อกฎหมาย ปุ่มเปลี่ยน ปุ่มความเร็ว อยู่ที่เดิม · แท็บสลับบรรพ · ย้อนกลับ @' + w, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: 800 });
+  const errors = await open(page, '#course-nitikam/statutes', {});
+  const tiles = page.locator('#stList .st-books button');
+  await expect(tiles).toHaveCount(7); // มาตรา 1–3 + บรรพ ๑–๖
+  await expect(page.locator('.st-sec')).toHaveCount(0);
+  await expect(page.locator('#stIdx')).toBeHidden();
+  await expect(page.locator('#stName')).toHaveText('ประมวลกฎหมายแพ่งและพาณิชย์');
+  const at = () => page.evaluate(() => ['stName', 'stPack', 'clStTtsRate'].map((i) => { const r = document.getElementById(i).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }));
+  await page.evaluate(() => document.fonts.ready);
+  const a0 = await at();
+  for (const r of a0.slice(1)) { expect(r[2]).toBeGreaterThanOrEqual(40); expect(r[3]).toBeGreaterThanOrEqual(40); }
+  if (w > 360) expect(await page.locator('#stMeta').evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)))).toBe(1); // จำนวนมาตราบรรทัดเดียว
+  expect([a0[2][0], a0[2][1] >= a0[1][1] + a0[1][3] + 8, a0[2][2], a0[2][3]]).toEqual([a0[1][0], true, a0[1][2], a0[1][3]]); // สองปุ่มเรียงคอลัมน์เดียว
+  expect(a0[1][0]).toBeGreaterThan(a0[0][0] + a0[0][2] - 1); // ปุ่มอยู่ขวาของชื่อ
+  await tiles.nth(1).click();
+  await expect(page.locator('.st-sec').first()).toHaveAttribute('data-n', '4');
+  expect(await at()).toEqual(a0);
+  await expect(page.locator('#stIdx button')).toHaveText(['๑', '๒', '๓', '๔', '๕', '๖']);
+  await expect(page.locator('#stIdx [aria-current]')).toHaveText('๑');
+  await page.mouse.move(w / 3, 500); await page.mouse.wheel(0, 3000);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+  await page.locator('#stIdx button').nth(3).click();
+  await expect(page.locator('.st-sec').first()).toHaveAttribute('data-n', '1298');
+  await expect(page.locator('#stName')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#stIdx [aria-current]')).toHaveText('๔');
+  // แท็บต้องไม่ทับตัวบทหรือปุ่มดาว
+  expect(await page.evaluate(() => {
+    const L = Math.min(...[...document.querySelectorAll('#stIdx button')].map((b) => b.getBoundingClientRect().left));
+    return [...document.querySelectorAll('.st-t,.st-act button,.st-pick')].filter((e) => e.getBoundingClientRect().right > L + 0.5).length;
+  })).toBe(0);
+  await page.locator('.st-sec[data-n="1298"] .st-no').click(); // แตะเลขมาตรา = ติดดาว
+  await expect(page.locator('.st-sec[data-n="1298"] [data-star]')).toHaveAttribute('aria-pressed', 'true');
+  expect(Object.keys(await ls(page, 'tanot:law:stars'))).toEqual(['ppk:1298']);
+  await page.reload(); // โหลดใหม่ = บรรพเดิม
+  await expect(page.locator('.st-sec').first()).toHaveAttribute('data-n', '1298');
+  await page.goBack(); // สลับแท็บไม่เพิ่มประวัติ — ย้อนครั้งเดียว = หน้าบรรพ
+  await expect(tiles).toHaveCount(7);
+  await tiles.nth(6).click();
+  await expect(page.locator('#clSubjBack')).toHaveAttribute('aria-label', 'ทุกบรรพ');
+  await page.click('#clSubjBack'); // ลูกศรหน้าชื่อวิชา = กลับหน้าบรรพก่อน ไม่ออกจากวิชา
+  await expect(tiles).toHaveCount(7);
+  await expect(page.locator('#clSubjBack')).toHaveAttribute('aria-label', 'วิชาของฉัน');
+  await tiles.nth(5).click();
+  await page.click('#clSubjTabs [data-tab="statutes"]'); // แตะแท็บตัวบทซ้ำ
+  await expect(tiles).toHaveCount(7);
+  await page.fill('#stSearch', 'โมฆะ');
+  await expect(page.locator('.st-sec').first()).toBeVisible();
+  await page.click('#clSubjBack');
+  await expect(tiles).toHaveCount(7);
+  await expect(page.locator('#stSearch')).toHaveValue('');
+  await tiles.nth(0).click();
+  await expect(page.locator('.st-sec')).toHaveCount(3);
+  await page.click('.st-next');
+  await expect(page.locator('#stIdx [aria-current]')).toHaveText('๑');
+  await page.selectOption('#stPack', 'pvp'); // เปลี่ยนกฎหมาย = หน้าแรกของฉบับนั้น
+  await expect(page.locator('#stName')).toHaveText('ประมวลกฎหมายวิธีพิจารณาความแพ่ง');
+  await expect(tiles).toHaveCount(11);
+  await tiles.nth(4).click();
+  await expect(page.locator('#stList .sub-head')).toHaveText('ตาราง ๑');
+  await expect(page.locator('.st-sec')).toHaveCount(0);
+  await expect(page.locator('#clSubjBack')).toHaveAttribute('aria-label', 'ทุกภาค');
+  await page.selectOption('#stPack', 'lawyer');
+  await tiles.nth(1).click();
+  await expect(page.locator('#stIdx')).toBeHidden();
+  await page.click('#clSubjBack');
+  await expect(tiles).toHaveCount(13);
+  await page.click('#clSubjBack'); // อยู่หน้าบรรพแล้ว = ออกไปหน้าวิชาตามเดิม
+  await expect(page).toHaveURL(/#home$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+test('ปุ่มความเร็ว: ค่าบนปุ่มตรงกับที่เลือก · เข็มขยับ · เปลี่ยนระหว่างฟังมีผลกับประโยคถัดไป', async ({ page }) => {
+  await open(page, '#course-nitikam/statutes', {});
+  await page.evaluate(() => { window.__u = []; speechSynthesis.speak = (u) => window.__u.push(u); });
+  await page.locator('#stList [data-top="1"]').click();
+  await page.locator('[data-stplay="7"]').click();
+  await page.selectOption('#clStTtsRate', '1.3');
+  await expect(page.locator('#stRateLbl')).toHaveText('1.3x');
+  expect(await page.locator('#stRateBox').evaluate((e) => e.style.getPropertyValue('--a'))).toBe('60deg');
+  await page.locator('[data-stplay="8"]').click();
+  expect(await page.evaluate(() => window.__u.map((u) => +u.rate.toFixed(2)))).toEqual([1, 1.3]);
+});
+
+for (const w of [390, 1100]) test('สารบัญตัวบท: หัวข้อครบทุกหมวด · กระโดดถึงหัวข้อใต้แถบค้น · บอกหมวดที่อ่านอยู่ · ค้นจากกลางหน้ากลับไปผลแรก @' + w, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: 800 });
+  const errors = await open(page, '#course-nitikam/statutes', {});
+  await page.waitForSelector('.st-books');
+  await expect(page.locator('#stMemo')).toBeHidden(); // ยังไม่มีดาว
+  await expect(page.locator('#stPlayStars')).toBeHidden();
+  await page.click('#stTocBtn');
+  const want = await page.evaluate(() => TanotLawPacks.load('ppk').then((p) => [...new Set(p.s.map((s) => s.b.split(' › ').pop()))]));
+  const got = await page.locator('#stTocList button > span:first-child').allTextContents();
+  expect(want.filter((t) => !got.includes(t))).toEqual([]);
+  const row = page.locator('#stTocList button', { hasText: 'พินัยกรรม' }).first();
+  const label = await row.locator('span').first().innerText(), first = (await row.locator('.rg').innerText()).split('–')[0];
+  await row.click();
+  await expect(page.locator('#stTocDlg')).toBeHidden();
+  const sec = page.locator('.st-sec[data-n="' + first + '"]');
+  await expect(sec).toBeInViewport();
+  await expect(page.locator('#stList .st-sec.hit')).toHaveCount(0);
+  const y = await sec.evaluate((e) => [e.previousElementSibling.getBoundingClientRect().top, document.getElementById('stBar').getBoundingClientRect().bottom, e.previousElementSibling.textContent]);
+  expect(y[0]).toBeGreaterThanOrEqual(y[1]); expect(y[0] - y[1]).toBeLessThan(40);
+  expect(y[2]).toContain(label);
+  await page.click('#stTocBtn'); // เปิดซ้ำ = แถวของหมวดที่อ่านอยู่
+  await expect(page.locator('#stTocList [aria-current]')).toHaveCount(1);
+  await expect(page.locator('#stTocList [aria-current]')).toBeInViewport();
+  expect((await page.locator('#stTocList [aria-current] .rg').innerText()).split('–')[0]).toBe(first);
+  await page.click('#stTocX');
+  await page.fill('#stSearch', 'ม.๑๕๐');
+  await expect(page.locator('.st-sec.hit')).toHaveAttribute('data-n', '150');
+  await expect(page.locator('.st-sec.hit .st-no')).toBeInViewport();
+  expect(await page.evaluate(() => document.querySelector('.st-sec.hit').getBoundingClientRect().top >= document.getElementById('stBar').getBoundingClientRect().bottom)).toBe(true);
+  expect(errors).toEqual([]);
 });
 
 test('คำที่แก้ไว้มีผลกับ ค้นหน้าแรก · สารบัญ · เสียงอ่าน · การ์ดอัตโนมัติ', async ({ page }) => {
