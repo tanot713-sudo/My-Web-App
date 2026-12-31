@@ -1,0 +1,22 @@
+// อบตาข่ายนักมวยสากลชายที่คำนวณเสร็จแล้วเป็น assets/sports/boxer-m.bin: node tools/sports/bake-boxer.mjs [โฟลเดอร์ที่มี node_modules/@playwright/test]
+// รันใหม่ทุกครั้งที่แก้ส่วนของนักมวยใน sport-glb.js, sport-boxface.js, face-box-m.bin, athlete-m.glb หรือ kit-boxing-m.glb · รูปแบบไฟล์อยู่ที่ baked() ใน sport-glb.js
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), { chromium } = createRequire(path.resolve(process.argv[2] || path.join(root, 'tests'), 'x.js'))('@playwright/test');
+const TYPE = { '.js': 'text/javascript', '.webp': 'image/webp', '.glb': 'model/gltf-binary' };
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0); await new Promise((k) => srv.once('listening', k));
+const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', (e) => { throw e; });
+await p.route('**/x.html', (r) => r.fulfill({ contentType: 'text/html', body: '<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/jsm/"}}</script>' })); await p.goto('http://localhost:' + srv.address().port + '/x.html');
+const out = await p.evaluate(async () => {
+  const G = await import('/sport-glb.js'), M = await import('/sport-3d.js'); G.LIVE.on = true; await M.bodyReady(['boxer-m']); M.setWho('m'); new M.Athlete(Object.assign(M.kitOf('boxing', 'a'), { face: 1 }));
+  const { geos, at } = G.liveGeos(), parts = []; let size = 0; const top = (A) => { let m = 0; for (const v of A) m = Math.max(m, Math.abs(v)); return m; }, all = Object.values(geos).flatMap((g) => (g.hi ? [g.hi, g.lo] : [g])), one = Math.max(...all.map((g) => top(g.attributes.position.array))) / 32767;
+  const STEP = { normal: 1 / 500, tn: 1 / 500, uv: 1 / 16384, skinWeight: 1 / 16384, 'd-position': 4e-5, 'd-normal': 1 / 250 }; // ความละเอียดที่ตามองไม่เห็นต่าง (ตำแหน่ง .04 มม.) ไฟล์จึงเล็กลง
+  const put = (a, name) => { const A = a.array, s = a.itemSize, n = a.count, N = s * n, type = A instanceof Float32Array ? '' : name === 'index' ? 'u16' : 'u8', k = type ? 1 : name === 'position' || name === 'rest' ? one : Math.max(STEP[name] || 0, (top(A) || 1) / 32767), o = new Uint8Array(N * 2); if (name === 'index' && top(A) > 65535) throw Error('index');
+    for (let c = 0; c < s; c++) for (let i = 0, was = 0; i < n; i++) { const v = Math.round(A[i * s + c] / k) & 65535, d = (v - was) & 65535; was = v; o[c * n + i] = d; o[c * n + i + N] = d >> 8; } const at = size; parts.push(o); size += o.length; return [s, n, k, at, type]; };
+  const geo = (g) => ({ a: Object.fromEntries(Object.keys(g.attributes).map((k) => [k, put(g.attributes[k], k)])), i: put(g.index, 'index'), m: Object.fromEntries(Object.keys(g.morphAttributes).map((k) => [k, g.morphAttributes[k].map((a) => put(a, 'd-' + k))])) });
+  const H = { at, geos: Object.fromEntries(Object.keys(geos).map((k) => [k, geos[k].hi ? { hi: geo(geos[k].hi), lo: geos[k].lo === geos[k].hi ? 0 : geo(geos[k].lo) } : { one: 1, hi: geo(geos[k]) }])) };
+  const D = new Uint8Array(size); let q = 0; parts.forEach((o) => { D.set(o, q); q += o.length; }); let s = ''; for (let i = 0; i < size; i += 32768) s += String.fromCharCode(...D.subarray(i, i + 32768)); return { H: JSON.stringify(H), D: btoa(s) };
+});
+await b.close(); srv.close();
+const D = [Buffer.from(out.D, 'base64')], H = JSON.parse(out.H); let at = D[0].length; H.tex = [];
+[['athlete-m', 'tex-skin'], ['athlete-m', 'tex-hair'], ['kit-boxing-m', 'tex-kit']].forEach(([f, name]) => { const g = fs.readFileSync(path.join(root, 'assets/sports/glb', f + '.glb')), n = g.readUInt32LE(12), j = JSON.parse(g.subarray(20, 20 + n)), v = j.bufferViews[j.images.find((i) => i.name === name).bufferView], s = 28 + n + (v.byteOffset || 0); D.push(g.subarray(s, s + v.byteLength)); H.tex.push([at, v.byteLength]); at += v.byteLength; });
+const h = Buffer.from(JSON.stringify(H)), n = Buffer.alloc(4); n.writeUInt32LE(h.length); const z = zlib.gzipSync(Buffer.concat([n, h, ...D]), { level: 9 }); z[9] = 255; fs.writeFileSync(path.join(root, 'assets/sports/boxer-m.bin'), z); console.log('boxer-m.bin', z.length);
