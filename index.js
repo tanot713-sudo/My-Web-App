@@ -240,20 +240,35 @@
   var totalsLoading = {};
   function cache() { var c = lsGet(CACHE_KEY); return c && typeof c === 'object' ? c : {}; }
   /* ดึงยอดรวมบท/วลีจากหน้าของวิชาเอง (same-origin) เมื่อผู้ใช้มีความคืบหน้าแต่ยังไม่มียอดรวม/เก่าเกิน 14 วัน */
+  // ยอดบทของวิศวกรรมมาจากดัชนีใน R2 ของสาขาที่เรียนล่าสุด — โหลด eng-content.js เฉพาะผู้ที่มีความคืบหน้าของวิชานี้
+  function engTotals() {
+    var load = window.TanotEng ? Promise.resolve() : new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = 'eng-content.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    });
+    return load.then(function () { return TanotEng.index(); }).then(function (idx) {
+      var b = engB(), cur = cache();
+      cur.eng = TanotEng.branch(idx, b) ? TanotEng.listOf(idx, b).map(function (id) { return { k: TanotEng.keyOf(idx, id), title: idx.topics[id].t }; }) : [];
+      cur.engB = b;
+      return cur;
+    });
+  }
+  function engB() { return HM.engBranch(rd('lbe:engineering:last', {}), rd('lbe:engineering:completed', {})); }
+  function totalsOf(c, src) { return src === 'eng' && c.engB !== engB() ? null : c[src]; }
   function ensureTotals(need) {
     var c = cache(), now = Date.now(), fresh = HM.cacheFresh(c, now);
     need.forEach(function (src) {
-      var has = src === 'lang' ? c.lang : c[src];
-      if (fresh && has) return;
+      if (fresh && totalsOf(c, src)) return;
       if (totalsLoading[src]) return;
-      var page = { lang: 'languages.html', biz: 'classroom-business.html', eng: 'classroom-engineering.html' }[src];
+      var page = { lang: 'languages.html', biz: 'classroom-business.html' }[src];
       var tag = src === 'lang' ? 'lang-data' : 'course-data';
       totalsLoading[src] = true;
-      fetch(page, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
+      (src === 'eng' ? engTotals() : fetch(page, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
         var m = new RegExp('<script id="' + tag + '" type="application/json">([\\s\\S]*?)</script>').exec(html);
         if (!m) throw new Error('no data');
         var data = JSON.parse(m[1]), cur = cache();
         if (src === 'lang') cur.lang = HM.langMeta(data); else cur[src] = HM.lbeTopics(src, data);
+        return cur;
+      })).then(function (cur) {
         cur.ts = Date.now();
         try { localStorage.setItem(CACHE_KEY, JSON.stringify(cur)); } catch (e) {}
         totalsLoading[src] = false;
@@ -266,8 +281,8 @@
     var lang = HM.langRows(rd('lang-practice:progress', {}), c.lang);
     if (lang.length) { rows = rows.concat(lang); if (!c.lang || !HM.cacheFresh(c, Date.now())) need.push('lang'); }
     ['biz', 'eng'].forEach(function (src) {
-      var comp = rd('lbe:' + (src === 'biz' ? 'business' : 'engineering') + ':completed', {}), r = HM.lbeRow(src, comp, c[src]);
-      if (r) { rows.push(r); if (!c[src] || !HM.cacheFresh(c, Date.now())) need.push(src); }
+      var comp = rd('lbe:' + (src === 'biz' ? 'business' : 'engineering') + ':completed', {}), tot = totalsOf(c, src), r = HM.lbeRow(src, comp, tot);
+      if (r) { rows.push(r); if (!tot || !HM.cacheFresh(c, Date.now())) need.push(src); }
     });
     var law = HM.lawRow(rd('tanot:barprep:lessonread', {}));
     if (law) rows.push(law);

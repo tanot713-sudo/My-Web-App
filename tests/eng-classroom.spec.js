@@ -1,0 +1,211 @@
+// @ts-check
+// ห้องเรียนวิศวกรรม (classroom-engineering.html + eng-content.js + eng-sims.js + /api/files ns eng) — กฎ: docs/rules/engineering.md
+// เนื้อหาในเทสต์เป็นของสังเคราะห์ (eng-content-fixture.js) ของจริงอยู่ใน R2
+const { test, expect } = require('@playwright/test');
+const { execFileSync } = require('child_process');
+const path = require('path');
+const zlib = require('zlib');
+const { prepare } = require('./helpers');
+const E = require('../eng-content.js');
+const LC = require('../learn-core.js');
+const F = require('./eng-content-fixture');
+
+const PAGE = '/classroom-engineering.html', SRV = 'http://localhost:8158';
+const NOW = new Date('2027-01-01T03:00:00Z'), DAY = 86400000;
+const K = 'lbe:engineering:';
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const read = (page, k) => page.evaluate((x) => JSON.parse(localStorage.getItem(x) || 'null'), K + k);
+
+async function open(page, { hash = '', seed = {}, mode = 'ok' } = {}) {
+  const errors = await prepare(page);
+  const eng = await F.mockEng(page, mode);
+  await page.addInitScript((s) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    for (const k of Object.keys(s)) localStorage.setItem(k, typeof s[k] === 'string' ? s[k] : JSON.stringify(s[k]));
+  }, Object.fromEntries(Object.entries(seed).map(([k, v]) => [K + k, v])));
+  await page.clock.setFixedTime(NOW);
+  await page.goto(PAGE + (hash ? '#' + hash : ''), { waitUntil: 'load' });
+  return { errors, eng };
+}
+
+test.describe('ตัวล้าง/ตัวอ่าน (known-answer)', () => {
+  const idx = E.cleanIndex(F.INDEX);
+  test('ดัชนี: ลำดับหลักสูตร คีย์ความคืบหน้า และสาขาของวิชาใช้ร่วม', () => {
+    expect(E.listOf(idx, 'electrical-eng')).toEqual(['electrical-eng', 'f-calc1', 'f-phys1', 'ee-circuit', 'ee-power']);
+    expect(E.listOf(idx, 'elec-maint')).toEqual(['grounding']);
+    expect(E.keyOf(idx, 'electrical-eng')).toBe('engineering:electrical-eng'); // คีย์เดิมของผู้ใช้
+    expect(E.keyOf(idx, 'grounding')).toBe('elec-maint:grounding');
+    expect(E.homeOf(idx, 'f-calc1')).toBe('eng-foundation');
+  });
+  test('ชุดเสีย: ปฏิเสธ · ข้อสอบผิดรูปเป็น null ไม่ขยับเลขข้อ · ลิงก์ที่ไม่ใช่ https ถูกตัด', () => {
+    expect(E.checkBundle(F.BUNDLE)).toBe('');
+    for (const bad of [null, [], {}, { kind: 'x' }, { ...F.BUNDLE, index: { v: 2 } }, { ...F.BUNDLE, packs: {} }]) expect(E.checkBundle(bad)).not.toBe('');
+    const p = clone(F.PACKS['elec-maint']); p.topics[0].quiz[1] = { q: 'x', options: ['a'], answer: 5 };
+    const t = E.cleanPack(p, 'elec-maint').topics.grounding;
+    expect(t.quiz[1]).toBeNull(); expect(t.quiz[2].q).toBe(F.quiz('grounding')[2].q);
+    expect(E.cleanPack(F.PACKS['electrical-eng'], 'electrical-eng').topics['ee-circuit'].links.map((l) => l.url)).toEqual(['https://example.org/sim']);
+    expect(E.cleanPack(p, 'civil-eng')).toBeNull();
+  });
+  test('แบบจำลองทุกตัวผ่านค่าตรวจ', () => {
+    const out = execFileSync('node', [path.join(__dirname, '../tools/eng-content/check-sims.mjs')], { encoding: 'utf8' });
+    expect(out).toContain('ผ่านทั้งหมด');
+  });
+});
+
+test.describe('R2 ns eng ผ่าน /api/files ตัวจริง', () => {
+  test.describe.configure({ mode: 'serial' });
+  test('ยังไม่มีบทเรียน → อัปโหลดไฟล์เดียว → เห็นสาขา · ไฟล์ผิดไม่แตะของเดิม · รับเฉพาะ gzip', async ({ page, request }) => {
+    await request.post(SRV + '/__reset');
+    const errors = await prepare(page);
+    await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; });
+    await page.goto(SRV + PAGE);
+    await expect(page.locator('#root')).toContainText('ยังไม่มีบทเรียนใน Cloudflare');
+    const file = (v) => ({ name: 'eng-content.json', mimeType: 'application/json', buffer: Buffer.from(typeof v === 'string' ? v : JSON.stringify(v)) });
+    await page.setInputFiles('input[type=file]', file('{"a":1}'));
+    await expect(page.locator('#root [role=alert]').last()).toContainText('ไม่ใช่ชุดบทเรียน');
+    await page.setInputFiles('input[type=file]', file(F.BUNDLE));
+    await expect(page.locator('[data-k=branch]')).toHaveCount(4);
+    await page.reload();
+    await page.locator('[data-bid=electrical-eng]').click();
+    await page.locator('[data-tid=ee-circuit]').click({ force: true }).catch(() => {});
+    await page.goto(SRV + PAGE + '#b=electrical-eng&t=ee-circuit');
+    await expect(page.locator('h1')).toHaveText('วงจรตัวอย่าง');
+    expect(errors.filter((e) => !/404/.test(e))).toEqual([]);
+    const up = (type, body) => request.post(SRV + '/api/files?ns=eng&ref=pack:x&name=x.json.gz', { headers: { 'Content-Type': type, Origin: SRV }, data: body });
+    expect((await up('application/pdf', Buffer.from('%PDF-1.4'))).status()).toBeGreaterThanOrEqual(400);
+    expect((await up('application/gzip', Buffer.from('not gzip'))).status()).toBeGreaterThanOrEqual(400);
+    expect((await up('application/gzip', zlib.gzipSync('{}'))).ok()).toBe(true);
+  });
+});
+
+test.describe('หน้าเรียน', () => {
+  test('หน้าแรก: สาขาเรียงตามกลุ่ม ค้นหาวิชา เรียนต่อจากบทล่าสุด', async ({ page }) => {
+    const { errors } = await open(page, { seed: { last: { b: 'electrical-eng', t: 'ee-circuit', at: 1 }, completed: { 'eng-foundation:f-calc1': true } } });
+    await expect(page.locator('[data-k=branch]')).toHaveText([/วิชาฐานร่วม1\/2/, /^วิศวกรรมไฟฟ้า/, /^วิศวกรรมโยธา/, /^บำรุงรักษาระบบไฟฟ้า/]);
+    await expect(page.locator('.eng-go')).toContainText('เรียนครบ 1 จาก 5 บท');
+    await page.fill('[data-k=search]', 'กำลัง');
+    await expect(page.locator('[data-k=hit]')).toHaveText(['ระบบกำลังตัวอย่างวิศวกรรมไฟฟ้า']);
+    await page.fill('[data-k=search]', 'ไม่มีวิชานี้');
+    await expect(page.locator('#root')).toContainText('ไม่พบวิชานี้');
+    await page.fill('[data-k=search]', '');
+    await page.locator('[data-k=resume]').click();
+    await expect(page.locator('h1')).toHaveText('วงจรตัวอย่าง');
+    expect(errors).toEqual([]);
+  });
+
+  test('สาขา: วิชาเรียงตามปี วิชาที่ต้องเรียนก่อนสว่างทั้งสาย ปุ่มย้อนกลับใช้ได้ มือถือเลือกปี', async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 900 });
+    const { errors } = await open(page);
+    await page.locator('[data-bid=electrical-eng]').click();
+    const years = page.locator('.eng-board > section');
+    await expect(years).toHaveCount(4);
+    await expect(years.nth(0).locator('li')).toHaveText(['แคลคูลัสตัวอย่าง', 'ฟิสิกส์ตัวอย่าง', /ปฏิบัติการฟิสิกส์แล็บ/]);
+    await expect(years.nth(2).locator('li')).toHaveText(['ระบบกำลังตัวอย่าง', /ระบบดิน.*ระบบต่อลงดิน/]);
+    await expect(years.nth(3).locator('li')).toHaveText([/วิชาเลือก/, /โครงงาน/]);
+    await page.locator('[data-tid=ee-power]').hover();
+    await expect(page.locator('.eng-it.pre')).toHaveText(['แคลคูลัสตัวอย่าง', 'ฟิสิกส์ตัวอย่าง', 'วงจรตัวอย่าง']);
+    await page.locator('[data-tid=ee-circuit]').click();
+    await expect(page.locator('h1')).toHaveText('วงจรตัวอย่าง');
+    await page.goBack();
+    await expect(page.locator('h1')).toHaveText('วิศวกรรมไฟฟ้า');
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect(years.nth(1)).toBeHidden();
+    await page.locator('[data-k=year]').nth(1).click();
+    await expect(years.nth(1)).toBeVisible(); await expect(years.nth(0)).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test('บทเรียน: เนื้อหา escape แล้ว แบบจำลองขยับค่าได้ แล็บ/ลิงก์ โน้ตเก็บทันที', async ({ page }) => {
+    const { errors } = await open(page, { hash: 'b=electrical-eng&t=ee-circuit' });
+    await expect(page.locator('.eng-md code')).toHaveText('V = IR');
+    await expect(page.locator('.eng-md img')).toHaveCount(0);
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+    expect(await read(page, 'last')).toMatchObject({ b: 'electrical-eng', t: 'ee-circuit' });
+    await page.fill('#engNote', '**จำ** V = IR');
+    expect((await read(page, 'notes'))['eng-subject:ee-circuit'].text).toBe('**จำ** V = IR');
+    await page.locator('[data-k=note-preview]').click();
+    await expect(page.locator('aside .eng-md strong')).toHaveText('จำ');
+    await page.locator('[data-k=tab-lab]').click();
+    await expect(page.locator('.sim svg')).toBeVisible();
+    const before = await page.locator('.sim-out').innerText();
+    await page.locator('.sim-in input').first().focus(); await page.keyboard.press('End');
+    await expect.poll(() => page.locator('.sim-out').innerText()).not.toBe(before);
+    await page.locator('[data-k=simsel]').selectOption('projectile');
+    await expect(page.locator('.sim svg')).toBeVisible();
+    await expect(page.locator('#root')).toContainText('วัดแรงดันถ่าน');
+    await expect(page.locator('#root a[href^="javascript"]')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('ฝึก: ถูก/ผิดเข้าคิวทบทวน ทำครบ = เรียนครบ XP เดิมบวกต่อ ข้อมูลเดิมไม่หาย', async ({ page }) => {
+    const t0 = NOW.getTime();
+    const old = { srs: { 'engineering:civil-eng:0': { interval: 3, due: t0 - 1 } }, completed: { 'engineering:mining-eng': true }, written: { 'civil-eng:0': 'คำตอบเดิม' } };
+    const { errors } = await open(page, { hash: 'b=elec-maint&t=grounding&v=quiz', seed: { xp: '1300', ...old } });
+    const qs = F.quiz('grounding');
+    for (let i = 0; i < qs.length; i++) {
+      await expect(page.locator('.eng-q')).toHaveText(qs[i].q);
+      const pick = i === 1 ? (qs[i].answer + 1) % 4 : qs[i].answer;
+      await page.locator('[data-k=opt]').nth(pick).click();
+      await expect(page.locator('.eng-fb')).toContainText(i === 1 ? qs[i].options[qs[i].answer] : 'ถูกต้อง');
+      expect((await read(page, 'completed'))['elec-maint:grounding']).toBeUndefined();
+      await page.locator('[data-k=qnext]').click();
+    }
+    await expect(page.locator('.eng-score')).toHaveText('4/5');
+    expect(await read(page, 'completed')).toEqual({ ...old.completed, 'elec-maint:grounding': true });
+    expect(await read(page, 'xp')).toBe(1700);
+    expect(await read(page, 'written')).toEqual(old.written);
+    const srs = await read(page, 'srs');
+    expect(Object.keys(srs).sort()).toEqual(['engineering:civil-eng:0', ...qs.map((_, i) => 'elec-maint:grounding:' + i)].sort().sort());
+    expect(srs['elec-maint:grounding:1']).toEqual(LC.lbeNext(undefined, false, t0));
+    expect(srs['elec-maint:grounding:0']).toEqual(LC.lbeNext(undefined, true, t0));
+    expect((await page.evaluate(() => window.LearnCore.summary())).todayBySrc).toEqual({ eng: 400 });
+    expect(errors).toEqual([]);
+  });
+
+  test('ทบทวน: เฉพาะการ์ดถึงกำหนดที่มีในเนื้อหา · จำได้ขยับขั้น · การ์ดที่ไม่มีเนื้อหาไม่ถูกลบ', async ({ page }) => {
+    const t0 = NOW.getTime();
+    const srs = { 'engineering:civil-eng:0': { interval: 3, due: t0 - 2 }, 'engineering:gone:0': { interval: 7, due: t0 - 1 }, 'eng-foundation:f-calc1:0': { interval: 1, due: t0 + DAY } };
+    const { errors } = await open(page, { hash: 'v=review', seed: { srs, xp: '1300' } });
+    await expect(page.locator('[data-k=tab-review] .badge')).toHaveText('1');
+    await expect(page.locator('.eng-q')).toHaveText(F.quiz('civil-eng')[0].q);
+    await page.locator('[data-k=reveal]').click();
+    await expect(page.locator('#root .card')).toHaveText(F.quiz('civil-eng')[0].options[1]);
+    await page.locator('[data-k=recalled]').click();
+    await expect(page.locator('.empty')).toContainText('ทบทวนครบ 1 ข้อแล้ว');
+    expect(await read(page, 'srs')).toEqual({ ...srs, 'engineering:civil-eng:0': { interval: 7, due: t0 + 7 * DAY } });
+    expect(await read(page, 'xp')).toBe(1330);
+    expect(errors).toEqual([]);
+  });
+
+  test('สอบ: สุ่มตามขอบเขต เก็บผลต่อจากผลเดิม · โน้ตเดิมค้นได้', async ({ page }) => {
+    const exams = [{ date: '2026-10-01T00:00:00.000Z', score: 6, total: 10, sec: 200 }];
+    const { errors } = await open(page, { hash: 'v=exam', seed: { exams, notes: { 'engineering:civil-eng': { text: 'คานรับแรงดัด', updatedAt: 2 }, 'old:gone': { text: 'โน้ตของหัวข้อเก่า', updatedAt: 1 } } } });
+    await page.locator('#engScope').selectOption('elec-maint');
+    await page.locator('[data-k=start10]').click();
+    for (let i = 0; i < 5; i++) { await page.locator('[data-right]').click(); await page.locator('[data-k=qnext]').click(); }
+    await expect(page.locator('.eng-score')).toHaveText('5/5');
+    const got = await read(page, 'exams');
+    expect(got).toHaveLength(2); expect(got[0]).toMatchObject({ score: 5, total: 5 }); expect(got[1]).toEqual(exams[0]);
+    await page.locator('[data-k=tab-notes]').click();
+    await expect(page.locator('[data-k=noteRow]')).toHaveCount(2);
+    await page.fill('[data-k=notesQuery]', 'เก่า');
+    await expect(page.locator('[data-k=noteRow]')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('เปิดไม่ได้: ปุ่มลองอีกครั้ง โน้ตยังอ่านได้ · นอก pages.dev บอกที่อยู่ ไม่มีปุ่มอัปโหลด', async ({ page, context }) => {
+    const { eng } = await open(page, { mode: 'down', seed: { notes: { 'engineering:civil-eng': { text: 'อ่านได้ตอนออฟไลน์', updatedAt: 1 } } } });
+    await expect(page.locator('#root')).toContainText('เปิดบทเรียนไม่ได้');
+    await page.locator('[data-k=tab-notes]').click();
+    await expect(page.locator('[data-k=noteRow]')).toContainText('อ่านได้ตอนออฟไลน์');
+    await page.locator('[data-k=tab-learn]').click();
+    eng.state.mode = 'ok';
+    await page.locator('[data-k=reload]').click();
+    await expect(page.locator('[data-k=branch]')).toHaveCount(4);
+    const p2 = await context.newPage(); await prepare(p2);
+    await p2.goto(PAGE);
+    await expect(p2.locator('#root')).toContainText('my-web-app-5w2.pages.dev');
+    await expect(p2.locator('[data-k=upload]')).toHaveCount(0);
+  });
+});

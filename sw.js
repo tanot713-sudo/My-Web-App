@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v970';
+const CACHE = 'ome-v971';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -17,6 +17,8 @@ const LP_CACHE = 'tanot-langpics-v1';
 /* เนื้อหาเรียนกฎหมายส่วนตัว (แถว 9h: /api/files?id=…&law=1 = ไฟล์ gzip ใน R2 ns law) — แบบเดียวกับ &lp=1: cache-first แยก ไม่อยู่ใน PRECACHE
    ไม่ถูกลบตอน bump CACHE (id ใหม่ทุกครั้งที่อัปโหลด = เนื้อไม่เปลี่ยน) · law-content.js ลบรายการที่ดัชนีใหม่ไม่อ้างถึงเอง */
 const LAW_CACHE = 'tanot-law-v1';
+/* บทเรียนวิศวกรรม (/api/files?id=…&eng=1 = gzip ใน R2 ns eng) — กฎเดียวกับ &law=1 · eng-content.js ลบรายการเก่าเอง */
+const ENG_CACHE = 'tanot-eng-v1';
 /* สถานะเล็กๆ ของ SW ที่ต้องอยู่รอดตอน iOS ปิด SW ทิ้ง (ตอนนี้มีแค่ "หน้าเว็บยืนยันว่าเซสชันใช้ได้ถึงเวลา…") — ไม่ถูกล้างตอน bump CACHE */
 const STATE_CACHE = 'ome-state-v1';
 /* โมเดล ONNX ของ "อ่านแบบใหม่ (ทดลอง)" (PaddleOCR ~51 MB จาก Hugging Face — ocr-paddle-worker.js เขียนเอง ตอนใช้ครั้งแรก) — ไม่อยู่ใน PRECACHE
@@ -78,6 +80,9 @@ const PRECACHE = [
   './classroom-business.compiled.js',
   './classroom-engineering.html',
   './classroom-engineering.compiled.js',
+  './eng-content.js',
+  './eng-sims.js',
+  './eng-sims.css',
   './languages.html',
   './languages.compiled.js',
   './lang-tts.js',
@@ -607,9 +612,9 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // เนื้อหากฎหมายส่วนตัว (เฉพาะ GET /api/files?id=…&law=1 ที่เป็น gzip จริง) — ออฟไลน์ใช้ได้ · ไม่ ok/ไม่ใช่ gzip = ผ่านไปเครือข่ายตามปกติ ไม่แคช
-  if (url.pathname === '/api/files' && url.searchParams.get('law') === '1' && req.method === 'GET') {
-    e.respondWith(caches.open(LAW_CACHE).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
+  // เนื้อหากฎหมาย/วิศวกรรม (เฉพาะ GET /api/files?id=…&law=1 หรือ &eng=1 ที่เป็น gzip จริง) — ออฟไลน์ใช้ได้ · ไม่ ok/ไม่ใช่ gzip = ผ่านไปเครือข่ายตามปกติ ไม่แคช
+  if (url.pathname === '/api/files' && (url.searchParams.get('law') === '1' || url.searchParams.get('eng') === '1') && req.method === 'GET') {
+    e.respondWith(caches.open(url.searchParams.get('eng') === '1' ? ENG_CACHE : LAW_CACHE).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok && res.type === 'basic' && /^application\/gzip/.test(res.headers.get('Content-Type') || '')) e.waitUntil(c.put(req, res.clone()));
       return res;
     }))));

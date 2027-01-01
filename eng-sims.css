@@ -1,0 +1,18 @@
+/* ใช้คู่กับ eng-sims.js. สีมาจาก token ของหน้า ถ้าอยู่ใน My Web App จะใช้ --ome-* เอง */
+.sim{--s1:var(--br,var(--ome-accent,currentColor));--s2:var(--mut,var(--ome-text-2,currentColor));--sl:var(--line,var(--ome-border,currentColor));display:grid;gap:16px}
+.sim-view,.sim-in{display:grid;gap:12px;align-content:start;min-width:0}
+.sim-fig{margin:0}.sim-fig figcaption{font-size:14px;color:var(--s2)}
+.sim-fig svg{display:block;width:100%;height:auto;max-height:300px}
+.sim-fig text{font-size:12px;fill:var(--s2);font-variant-numeric:tabular-nums}
+.sim-fig line.g{stroke:var(--sl)}.sim-fig line.a{stroke:var(--s2)}.sim-fig line.v{stroke:var(--s2);stroke-dasharray:4 4}
+.sim-fig polyline{fill:none;stroke-width:2;stroke:var(--s1);stroke-linejoin:round}.sim-fig .l1{stroke:var(--s2);stroke-dasharray:6 4}
+.sim-fig .m{fill:var(--s1);stroke:var(--card,var(--ome-surface-1,Canvas));stroke-width:2}
+.sim-key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--s2)}
+.sim-key span::before{content:"";display:inline-block;width:18px;border-top:2px solid var(--s1);vertical-align:middle;margin-inline-end:6px}.sim-key .k1::before{border-top:2px dashed var(--s2)}
+.sim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 16px;margin:0}
+.sim-out dt{font-size:14px;line-height:1.4;color:var(--s2)}.sim-out dd{margin:0;font-size:20px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sim-out small{font-size:14px;font-weight:400;color:var(--s2)}
+.sim-in label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;font-size:15px;line-height:1.4}
+.sim-in output{font-variant-numeric:tabular-nums;font-weight:500;text-align:end}
+.sim-in input{grid-column:1/-1;width:100%;height:40px;margin:0;accent-color:var(--s1);touch-action:pan-y}
+.sim-more summary{min-height:44px;font-size:15px;font-weight:500}.sim-more .disclosure-body{font-size:15px}
+.sim-more p{margin:0 0 8px}.sim-more code{font:inherit;overflow-wrap:anywhere}

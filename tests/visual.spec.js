@@ -4,6 +4,7 @@
 const { test, expect } = require('@playwright/test');
 const { prepare, selectPages, NO_NAV, VISUAL_PAGES } = require('./helpers');
 
+const { mockEng } = require('./eng-content-fixture'); // บทเรียนวิศวกรรมอยู่ใน R2 — ใช้เนื้อหาสังเคราะห์
 const PAGES = selectPages(VISUAL_PAGES); // PR = เฉพาะหน้าที่กระทบ (affected-pages.js)
 const WIDTHS = [390, 1100];
 const THEMES = ['light', 'dark'];
@@ -15,6 +16,7 @@ for (const p of PAGES) {
       const name = `${p.split('?')[0].replace('.html', '')}${area ? '-' + area[1] : ''}-${w}-${theme}.png`;
       test(`visual: ${name}`, async ({ page }) => {
         await prepare(page, { theme });
+        if (p === 'classroom-engineering.html') await mockEng(page);
         // หน้าแรกแสดงวันที่/นาฬิกา — ตรึงเวลาไว้ ไม่งั้น baseline เปลี่ยนทุกวัน
         await page.clock.setFixedTime(new Date('2026-09-30T10:30:00+07:00'));
         await page.setViewportSize({ width: w, height: 800 });
@@ -51,6 +53,7 @@ for (const w of [...WIDTHS, 360]) {
     }
     if (PAGES.includes('index.html')) test(`visual: index-data-${w}-${theme}.png`, async ({ page }) => {
       await prepare(page, { theme });
+      await mockEng(page);
       await page.addInitScript(seedFull);
       await page.clock.setFixedTime(NOW);
       await page.setViewportSize({ width: w, height: 800 });

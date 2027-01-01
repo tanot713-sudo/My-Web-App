@@ -252,6 +252,13 @@ module.exports = defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
+      // eng-classroom.spec.js: บทเรียนวิศวกรรมใน R2 ns eng ผ่าน /api/files ตัวจริง — แยกพอร์ตเพราะ /__reset
+      command: 'node --no-warnings sync-server.mjs 8158',
+      cwd: __dirname,
+      url: 'http://localhost:8158/index.html',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
       // rpg.spec.js: เซฟเกม (tanot:rpg:save) ซิงก์ 2 เครื่อง — แยกพอร์ตเพราะ /__reset
       command: 'node --no-warnings sync-server.mjs 8170',
       cwd: __dirname,

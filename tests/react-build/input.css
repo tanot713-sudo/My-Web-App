@@ -9,6 +9,7 @@
 @layer components {
   :is(.btn, .tab, .tabs, .chip, .card, .badge, .pill, .callout, .list-row, .stat-card, .input, .select, .textarea, .segmented, .meter, .empty, .field, .kpi, .kpi-grid, .dialog) { all: revert-layer; }
   .segmented > button { all: revert-layer; }
+  .disclosure, .disclosure > summary, .disclosure > summary::before, .disclosure-body { all: revert-layer; }
   .field :is(input, select, textarea) { all: revert-layer; }
 }
 

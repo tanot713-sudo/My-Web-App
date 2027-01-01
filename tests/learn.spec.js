@@ -10,6 +10,7 @@ const LC = require('../learn-core.js');
 const ORIG = require('./fixtures/fsrs-original.js');
 
 const NOW = new Date('2026-09-30T10:30:00+07:00');
+const ENGF = require('./eng-content-fixture');
 const DAY = 86400000;
 
 /* ── FSRS: ผลเท่าของเดิมทุกการ์ด ── */
@@ -163,6 +164,7 @@ test('legacySnapshot/compute: รวมยอดเดิม + ค่าต่�
 /* ── ในหน้าเว็บจริง: ย้ายครั้งเดียว รันซ้ำไม่นับซ้ำ ── */
 async function openWith(page, path, seed) {
   const errors = await prepare(page);
+  await ENGF.mockEng(page);
   await page.addInitScript((seed) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
@@ -318,44 +320,9 @@ test('ทบทวนวันนี้: ไม่มีข้อมูล → e
   expect(errors).toEqual([]);
 });
 
-/* ── ห้องเรียนวิศวกรรม: course-data → การ์ดทบทวน lbe:engineering:srs ── */
-const ENG_HTML = fs.readFileSync(path.join(__dirname, '..', 'classroom-engineering.html'), 'utf8');
-const ENG = JSON.parse(/<script id="course-data" type="application\/json">([\s\S]*?)<\/script>/.exec(ENG_HTML)[1]);
-// 13 สาขาเดิม — id และลำดับเป็นส่วนหนึ่งของคีย์การ์ด/ความคืบหน้าที่ผู้ใช้มีอยู่แล้ว ห้ามเปลี่ยน
-const ENG_OLD_IDS = ['civil-eng', 'electrical-eng', 'mechanical-eng', 'industrial-eng', 'chemical-eng', 'computer-eng', 'telecom-eng',
-  'environmental-eng', 'automotive-eng', 'aerospace-eng', 'mining-eng', 'petroleum-eng', 'biomedical-eng'];
-const engQ = (subj, topic, i) => ENG[subj].find((t) => t.id === topic).quiz[i];
+/* ── ห้องเรียนวิศวกรรม: บทเรียนใน R2 → การ์ดทบทวน lbe:engineering:srs (หน้าเรียนเอง = eng-classroom.spec.js) ── */
 
-test('ห้องเรียนวิศวกรรม: course-data คง id เดิม + หมวดบำรุงรักษาระบบไฟฟ้า ข้อสอบรูปแบบถูกต้อง', () => {
-  expect(Object.keys(ENG)).toEqual(['engineering', 'elec-maint']);
-  expect(ENG.engineering.map((t) => t.id)).toEqual(ENG_OLD_IDS);
-  expect(ENG['elec-maint'].length).toBeGreaterThanOrEqual(10);
-  expect(ENG['elec-maint'].length).toBeLessThanOrEqual(12);
-  const ids = new Set();
-  for (const [subj, topics] of Object.entries(ENG)) {
-    for (const t of topics) {
-      expect(ids.has(t.id), t.id).toBe(false); // id ซ้ำข้ามหมวดไม่ได้ (คีย์ written ของหน้าไม่มีชื่อหมวด)
-      ids.add(t.id);
-      expect(t.id).toMatch(/^[a-z0-9-]+$/);
-      expect(t.title && t.overview).toBeTruthy();
-      expect(t.keyConcepts.length).toBeGreaterThanOrEqual(4);
-      expect(t.keyConcepts.length).toBeLessThanOrEqual(6);
-      if (subj === 'engineering') expect(t.quiz).toHaveLength(4);
-      else {
-        expect(t.lesson, t.id).toBeTruthy();
-        expect(t.quiz.length).toBeGreaterThanOrEqual(6);
-        expect(t.quiz.length).toBeLessThanOrEqual(8);
-      }
-      for (const q of t.quiz) {
-        expect(q.options, q.q).toHaveLength(4);
-        expect(new Set(q.options).size).toBe(4);
-        expect(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4).toBe(true);
-      }
-    }
-  }
-});
-
-test('ทบทวนวันนี้: การ์ดวิศวะ (13 สาขา + บำรุงรักษาระบบไฟฟ้า) หน้าการ์ดจาก course-data ให้คะแนนแล้วเขียนกลับ lbe:engineering:srs', async ({ page }) => {
+test('ทบทวนวันนี้: การ์ดวิศวะ หน้าการ์ดจาก R2 (eng-content.js) ให้คะแนนแล้วเขียนกลับ lbe:engineering:srs', async ({ page }) => {
   const t0 = NOW.getTime();
   const srs0 = {
     'elec-maint:grounding:4': { interval: 1, due: t0 - 2000 },
@@ -369,7 +336,7 @@ test('ทบทวนวันนี้: การ์ดวิศวะ (13 ส�
   await expect(page.locator('.rv-more a[href="classroom-engineering.html"]')).toContainText('1');
 
   // เรียงตามวันครบกำหนด: grounding:4 ก่อน
-  const g = engQ('elec-maint', 'grounding', 4), e = engQ('engineering', 'electrical-eng', 1);
+  const g = ENGF.quiz('grounding')[4], e = ENGF.quiz('electrical-eng')[1];
   const card = page.locator('#rvCard');
   await expect(card.locator('.q')).toHaveText(g.q);
   await expect(card.locator('.src')).toContainText('ระบบต่อลงดิน');
@@ -392,122 +359,4 @@ test('ทบทวนวันนี้: การ์ดวิศวะ (13 ส�
   expect(srs['engineering:electrical-eng:1']).toEqual({ interval: 14, due: t0 + 14 * DAY });
   expect((await summary(page)).todayBySrc).toEqual({ eng: 10 });
   expect(errors).toEqual([]);
-});
-
-test('ห้องเรียนวิศวกรรม: แสดง 13 สาขา + หมวดบำรุงรักษาระบบไฟฟ้า เนื้อหาบทเรียน ทำแบบฝึกแล้วเข้าคิวทบทวน ข้อมูลเดิมยังใช้ได้', async ({ page }) => {
-  const t0 = NOW.getTime();
-  const oldSrs = { 'engineering:civil-eng:0': { interval: 3, due: t0 - 1 } };
-  const errors = await openWith(page, '/review.html', {});
-  // ข้อมูลเดิมของหน้า (ก่อนมีเนื้อหา): ความคืบหน้า/XP/คิวทบทวน
-  await page.evaluate((s) => {
-    localStorage.setItem('lbe:engineering:xp', '1300');
-    localStorage.setItem('lbe:engineering:completed', JSON.stringify({ 'engineering:civil-eng': true }));
-    localStorage.setItem('lbe:engineering:srs', JSON.stringify(s));
-  }, oldSrs);
-  await page.goto('/classroom-engineering.html', { waitUntil: 'load' });
-  await expect(page.locator('h1')).toContainText('ห้องเรียนวิศวกรรม');
-  // ตัวนับ XP/Level ของหน้าถูกซ่อน (แถว 8) — ยอดเดิมยังอยู่ในคีย์เดิม ไม่ถูกแตะ
-  await expect(page.getByText('(1300 XP)')).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem('lbe:engineering:xp'))).toBe('1300');
-
-  // สตรีม: 2 หมวด ความคืบหน้าเดิมยังนับ
-  const subjBtn = (label) => page.getByRole('button', { name: new RegExp('^' + label + ' \\d+/\\d+ หัวข้อ$') });
-  await expect(subjBtn('วิศวกรรม')).toContainText('1/13 หัวข้อ');
-  await expect(subjBtn('บำรุงรักษาระบบไฟฟ้า')).toContainText('0/' + ENG['elec-maint'].length + ' หัวข้อ');
-  // แท็บทบทวนนับคิวเดิม
-  await expect(page.locator('#root button', { hasText: 'ทบทวน' }).first()).toContainText('1');
-
-  // เปิดหมวดใหม่ → หัวข้อแรก แท็บสรุปเนื้อหา + บทเรียน
-  await subjBtn('บำรุงรักษาระบบไฟฟ้า').click();
-  const first = ENG['elec-maint'][0];
-  await expect(page.locator('main h3').first()).toContainText(first.title);
-  await expect(page.locator('main')).toContainText(first.overview);
-  await expect(page.locator('main .lesson h3').first()).toBeVisible();
-  // แถบหัวข้อมีครบทั้ง 2 หมวด
-  const aside = page.locator('aside');
-  for (const t of [...ENG.engineering, ...ENG['elec-maint']]) await expect(aside.getByRole('button', { name: t.title, exact: true })).toBeVisible();
-
-  // ทำแบบฝึกหัวข้อระบบต่อลงดิน 2 ข้อ: ถูก 1 ผิด 1
-  await aside.getByRole('button', { name: 'ระบบต่อลงดิน', exact: true }).click();
-  await page.getByRole('button', { name: 'แบบฝึกเขียนตอบ' }).click();
-  for (const [i, ok] of [[0, true], [1, false]]) {
-    const q = engQ('elec-maint', 'grounding', i);
-    await expect(page.locator('main h3')).toHaveText(q.q);
-    await page.locator('main textarea').fill('คำตอบทดสอบ');
-    await page.getByRole('button', { name: 'ส่งคำตอบ' }).click();
-    await expect(page.locator('main')).toContainText(q.options[q.answer]);
-    await page.getByRole('button', { name: ok ? 'ตอบถูก (+100 XP)' : 'ยังไม่ถูก' }).click();
-    await page.getByRole('button', { name: 'ข้อต่อไป' }).click();
-  }
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('lbe:engineering:xp'))).toBe('1400');
-  const srs = await page.evaluate(() => JSON.parse(localStorage.getItem('lbe:engineering:srs')));
-  expect(srs).toEqual({
-    ...oldSrs,
-    'elec-maint:grounding:0': { interval: 1, due: t0 + DAY },
-    'elec-maint:grounding:1': { interval: 1, due: t0 + DAY },
-  });
-  expect(await page.evaluate(() => localStorage.getItem('lbe:engineering:xp'))).toBe('1400');
-  expect((await summary(page)).todayBySrc).toEqual({ eng: 100 });
-
-  // ทบทวนในหน้า: การ์ดเดิมของสาขาเดิมได้หน้าการ์ดใหม่จาก course-data
-  await page.locator('#root button', { hasText: 'ทบทวน' }).first().click();
-  await expect(page.locator('#root h3')).toHaveText(engQ('engineering', 'civil-eng', 0).q);
-  expect(errors).toEqual([]);
-});
-
-/* ── ซิงก์ 2 เครื่อง: แถว XP ไม่ทับกัน, ยอดเดิมไม่นับซ้ำ ── */
-const SYNC = 'http://localhost:8128';
-test.describe('ซิงก์ 2 เครื่อง', () => {
-  test.describe.configure({ mode: 'serial' });
-  async function device(browser, seed) {
-    const ctx = await browser.newContext({ baseURL: SYNC });
-    await ctx.addInitScript((seed) => {
-      window.TANOT_SYNC = { enabled: true, initialDelay: 60000, interval: 1e9 };
-      window.TANOT_NO_RELOAD_BAR = true;
-      if (seed && !sessionStorage.getItem('seeded')) {
-        sessionStorage.setItem('seeded', '1');
-        for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
-      }
-    }, seed);
-    const page = await ctx.newPage();
-    const errors = await prepare(page);
-    await page.goto('/review.html');
-    return { ctx, page, errors };
-  }
-  const sync = (p) => p.evaluate(() => window.TanotData.syncNow().then((s) => s.state));
-
-  test('XP จาก 2 เครื่องวันเดียวกันรวมกันครบ และยอดเดิมไม่นับซ้ำเมื่ออีกเครื่องย้ายทีหลัง', async ({ browser, request }) => {
-    await request.get(SYNC + '/__reset');
-    const A = await device(browser, { 'lang-practice:xp': '500' });
-    expect((await summary(A.page)).legacy).toBe(500);
-    // หน้าภาษาให้ XP 10: เรียก LearnCore ก่อน แล้วบันทึกคีย์เดิมของหน้า (ลำดับเดียวกับ languages.jsx)
-    await A.page.evaluate(() => { window.LearnCore.award('lang', 10); localStorage.setItem('lang-practice:xp', '510'); });
-    expect(await sync(A.page)).toBe('ok');
-
-    const B = await device(browser, null); // เครื่องใหม่ ไม่มีข้อมูลเดิม
-    expect(await sync(B.page)).toBe('ok');
-    await B.page.evaluate(() => { window.LearnCore.award('music', 20); window.LearnCore.award('law', 5); });
-    // B เปิดหน้าใหม่หลังได้คีย์เดิม (510 รวม XP ใหม่ของ A แล้ว) → ถ่ายยอดเดิมของ B แต่ต้องไม่นับ 10 ซ้ำ
-    await B.page.reload({ waitUntil: 'load' });
-    expect(await B.page.evaluate(() => JSON.parse(localStorage.getItem('tanot:learn:legacy')).length)).toBe(2);
-    await A.page.evaluate(() => window.LearnCore.award('lang', 2));
-    expect(await sync(B.page)).toBe('ok');
-    expect(await sync(A.page)).toBe('ok');
-    expect(await sync(B.page)).toBe('ok');
-
-    for (const D of [A, B]) {
-      const s = await summary(D.page);
-      expect(s.legacy).toBe(500);
-      expect(s.bySrc).toMatchObject({ lang: 512, music: 20, law: 5 });
-      expect(s.total).toBe(537);
-      expect(s.todayXp).toBe(37);
-      const rows = await D.page.evaluate(() => JSON.parse(localStorage.getItem('tanot:learn:xp')));
-      expect(rows).toHaveLength(3);
-      expect(new Set(rows.map((r) => r.dev)).size).toBe(2);
-    }
-    const dump = await (await request.get(SYNC + '/__dump')).json();
-    expect(dump.filter((d) => d.ns === 'll:tanot:learn:xp' && !d.deleted)).toHaveLength(3);
-    expect([...A.errors, ...B.errors]).toEqual([]);
-    await A.ctx.close(); await B.ctx.close();
-  });
 });

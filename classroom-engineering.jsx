@@ -1,294 +1,97 @@
+        // ห้องเรียนวิศวกรรม — เนื้อหาทั้งหมดมาจาก R2 ผ่าน eng-content.js (ไม่มีบทเรียนในไฟล์นี้) · กฎ: docs/rules/engineering.md
         const { useState, useEffect, useMemo, useRef } = React;
-        const COURSE = JSON.parse(document.getElementById('course-data').textContent);
+        const TE = window.TanotEng, LC = window.LearnCore;
 
-        // ── ภาษา UI (ไทย/อังกฤษ) — เนื้อหาบทเรียน/ข้อสอบ/โน้ตของผู้ใช้เป็นเนื้อหา ไม่แปล (data-i18n-skip) ──
+        // ── ภาษา UI (ไทย/อังกฤษ) — ชื่อวิชา/บทเรียน/ข้อสอบ/โน้ตเป็นเนื้อหา ไม่แปล (data-i18n-skip) ──
         const T = OME_I18N.scope('lbe-engineering', {
             th: {
-                openNav: 'เปิดเมนูหัวข้อ',
-                closeNav: 'ปิดเมนู',
-                allTopics: 'หัวข้อทั้งหมด',
-                back: 'กลับ Tanot',
-                tabStream: 'สตรีม',
-                tabWork: 'งานเรียน',
-                tabReview: 'ทบทวน',
-                tabExam: 'สอบรวม',
-                tabNotes: 'โน้ตทั้งหมด',
-                classroom: 'ห้องเรียน',
-                progressAll: 'ความคืบหน้ารวม',
-                ofTopics: '{done}/{total} หัวข้อ',
-                reviewToday: 'ทบทวนวันนี้',
-                noDue: 'ยังไม่มีข้อครบกำหนด',
-                dueN: 'ข้อครบกำหนดทบทวน',
-                startReview: 'เริ่มทบทวน',
-                lastExam: 'สอบรวมล่าสุด',
-                neverExam: 'ยังไม่เคยสอบ',
-                startExamAll: 'เริ่มสอบรวม',
-                examAgain: 'สอบอีกครั้ง',
-                todo: 'งานที่ยังไม่เสร็จ',
-                allDone: 'ทำครบทุกหัวข้อแล้ว เยี่ยมมาก!',
-                noDueReview: 'ยังไม่มีข้อครบกำหนดทบทวน',
-                reviewDone: 'ทบทวนครบ {n} ข้อแล้ว!',
-                backStream: 'กลับหน้าสตรีม',
-                reviewOf: 'ทบทวน {i} / {n}',
-                yourAnswer: 'คำตอบของคุณ...',
-                reveal: 'ดูเฉลย',
-                answerKey: 'เฉลย',
-                recalled: 'จำได้ (+30 XP)',
-                notYetTomorrow: 'ยังไม่ได้ (ถามใหม่พรุ่งนี้)',
-                start10: 'เริ่มสอบ 10 ข้อ',
-                start20: 'เริ่มสอบ 20 ข้อ',
-                recent: 'ผลสอบล่าสุด',
-                scoreIs: 'ได้ {s} / {n} คะแนน',
-                timeUsed: 'ใช้เวลา {t} นาที',
-                qOf: 'ข้อ {i} / {n}',
-                typeAns: 'พิมพ์คำตอบของคุณ...',
-                submit: 'ส่งคำตอบ',
-                correct: 'ตอบถูก',
-                wrong: 'ยังไม่ถูก',
-                resultTime: '{score}/{total} ({m}:{s} นาที)',
-                searchNotes: 'ค้นหาในโน้ตทุกหัวข้อ...',
-                noMatch: 'ไม่พบโน้ตที่ตรงกับคำค้น',
-                noNotes: 'ยังไม่มีโน้ต',
-                tabSummary: 'สรุปเนื้อหา',
-                tabQuiz: 'แบบฝึกเขียนตอบ',
-                tabMyNotes: 'โน้ตของฉัน',
-                edit: 'แก้ไข',
-                preview: 'ดูตัวอย่าง',
-                savedAt: 'บันทึกล่าสุด {d}',
-                emptyPreview: 'ยังไม่มีเนื้อหา',
-                notePh: 'จดสรุป คำจำกัดความ หรือประเด็นที่อยากจำไว้สำหรับหัวข้อนี้...',
-                keyPoints: 'ประเด็นสำคัญ',
-                noContent: 'ยังไม่มีเนื้อหา',
-                qNofN: 'คำถามที่ {i} จาก {n}',
-                typeHere: 'พิมพ์คำตอบของคุณที่นี่...',
-                refAnswer: 'คำตอบอ้างอิง',
-                correctXp: 'ตอบถูก (+100 XP)',
-                markedCorrect: 'บันทึกว่าตอบถูกแล้ว',
-                markedWrong: 'บันทึกว่ายังไม่ถูก',
-                savedAns: 'บันทึกคำตอบแล้ว (+50 XP)',
-                next: 'ข้อต่อไป',
-                seeSummary: 'ดูสรุปผล',
-                allWritten: 'เขียนตอบครบทุกข้อแล้ว!',
-                topicLabel: 'หัวข้อ',
-                nQuestions: '{n} ข้อ',
-                retry: 'ทำแบบฝึกอีกครั้ง',
-                reflect1: 'อธิบายหลักการสำคัญของ "{t}" ตามความเข้าใจของคุณ',
-                reflect2: 'ยกตัวอย่างสถานการณ์จริงที่ต้องใช้ความรู้เรื่อง "{t}"',
-                title: 'ห้องเรียนวิศวกรรม',
-                subj_engineering: 'วิศวกรรม',
-                'subj_elec-maint': 'บำรุงรักษาระบบไฟฟ้า'
+                title: 'ห้องเรียนวิศวกรรม', navAria: 'ห้องเรียน', tabLearn: 'เรียน', tabReview: 'ทบทวน', tabExam: 'สอบ', tabNotes: 'โน้ต',
+                loading: 'กำลังเปิดบทเรียน', none: 'ยังไม่มีบทเรียนใน Cloudflare', off: 'บทเรียนเปิดได้ที่ my-web-app-5w2.pages.dev', offline: 'เปิดบทเรียนไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง',
+                bad: 'ไฟล์บทเรียนใน Cloudflare เสีย อัปโหลดใหม่เพื่อแก้', unsupported: 'เบราว์เซอร์รุ่นนี้เปิดบทเรียนไม่ได้ อัปเดตแล้วลองใหม่', retry: 'ลองอีกครั้ง',
+                upload: 'อัปโหลดบทเรียน', update: 'อัปเดตบทเรียน', uploading: 'กำลังอัปโหลด {i}/{n}', uploaded: 'อัปโหลดบทเรียนแล้ว', badFile: 'ไฟล์นี้ไม่ใช่ชุดบทเรียน (eng-content.json)', upFail: 'อัปโหลดไม่สำเร็จ บทเรียนเดิมยังใช้ได้ ลองอีกครั้ง',
+                resume: 'เรียนต่อ', start: 'เริ่มเรียน', doneOf: 'เรียนครบ {d} จาก {n} บท', search: 'ค้นหาสาขาหรือวิชา', noHit: 'ไม่พบวิชานี้',
+                allBranches: 'ทุกสาขา', overview: 'ภาพรวมสาขา', year: 'ปี {n}', step: 'ขั้น {n}', yearAria: 'เลือกปี', stepAria: 'เลือกขั้น',
+                k_lab: 'แล็บ', k_project: 'โครงงาน', k_elective: 'วิชาเลือก', k_none: 'ยังไม่มีบทเรียน', partIn: 'อ่านบางส่วนในวิชา {t}', done: 'เรียนครบแล้ว',
+                ref: 'หลักสูตรอ้างอิง', refYear: 'ปี {y} · {c} หน่วยกิต', licence: 'สถานะวิชาชีพ', council: 'องค์ความรู้ตามสภาวิศวกร',
+                before: 'เรียนก่อน', lesson: 'บทเรียน', lab: 'ทดลอง', key: 'ประเด็นสำคัญ', sources: 'แหล่งอ้างอิง', myNote: 'โน้ตของฉัน', preview: 'ดูตัวอย่าง', edit: 'แก้ไข',
+                practice: 'ฝึก {n} ข้อ', nextL: 'ถัดไป {t}', sims: 'แบบจำลอง', pickSim: 'เลือกแบบจำลอง', simReset: 'คืนค่าเริ่ม', simMore: 'สูตรและขอบเขต', realLab: 'การทดลองจริง', otherSim: 'แบบจำลองจากเว็บอื่น',
+                w_home: 'ทำเองได้', w_lab: 'ห้องปฏิบัติการ มีผู้ดูแล', w_site: 'หน้างานจริง ต้องได้รับอนุญาต', gear: 'อุปกรณ์', safety: 'ความปลอดภัย',
+                qOf: 'ข้อ {i} จาก {n}', right: 'ถูกต้อง', wrong: 'คำตอบคือ {a}', next: 'ข้อถัดไป', result: 'ดูผล', allRight: 'ตอบถูกทุกข้อ', missed: 'ข้อที่พลาดจะกลับมาในทบทวนพรุ่งนี้', back: 'กลับไปบทเรียน', again: 'ทำอีกครั้ง',
+                noDue: 'ไม่มีข้อครบกำหนดวันนี้', goLearn: 'ไปเรียน', left: 'เหลือ {n} ข้อ', reveal: 'ดูคำตอบ', notYet: 'ยังไม่ได้', recalled: 'จำได้', reviewed: 'ทบทวนครบ {n} ข้อแล้ว',
+                scope: 'ขอบเขต', scopeDone: 'บทที่เรียนครบแล้ว', examN: 'สอบ {n} ข้อ', quit: 'เลิกสอบ', recent: 'ผลสอบล่าสุด', examAgain: 'สอบอีกครั้ง', mins: '{m} นาที',
+                noNotes: 'ยังไม่มีโน้ต', searchNotes: 'ค้นหาในโน้ต', noMatch: 'ไม่พบโน้ตที่ตรงกับคำค้น'
             },
             en: {
-                openNav: 'Open topics menu',
-                closeNav: 'Close menu',
-                allTopics: 'All topics',
-                back: 'Back to Tanot',
-                tabStream: 'Stream',
-                tabWork: 'Coursework',
-                tabReview: 'Review',
-                tabExam: 'Exam',
-                tabNotes: 'All notes',
-                classroom: 'Classroom',
-                progressAll: 'Overall progress',
-                ofTopics: '{done}/{total} topics',
-                reviewToday: 'Review today',
-                noDue: 'Nothing due yet',
-                dueN: 'items due for review',
-                startReview: 'Start review',
-                lastExam: 'Latest exams',
-                neverExam: 'No exams yet',
-                startExamAll: 'Start exam',
-                examAgain: 'Take it again',
-                todo: 'Unfinished topics',
-                allDone: 'All topics done — great work!',
-                noDueReview: 'No items due for review',
-                reviewDone: 'Reviewed all {n} items!',
-                backStream: 'Back to stream',
-                reviewOf: 'Review {i} / {n}',
-                yourAnswer: 'Your answer...',
-                reveal: 'Show answer',
-                answerKey: 'Answer',
-                recalled: 'Got it (+30 XP)',
-                notYetTomorrow: 'Not yet (ask again tomorrow)',
-                start10: 'Start 10 questions',
-                start20: 'Start 20 questions',
-                recent: 'Recent results',
-                scoreIs: 'Scored {s} / {n}',
-                timeUsed: 'Time taken {t}',
-                qOf: 'Question {i} / {n}',
-                typeAns: 'Type your answer...',
-                submit: 'Submit answer',
-                correct: 'Correct',
-                wrong: 'Not yet',
-                resultTime: '{score}/{total} ({m}:{s})',
-                searchNotes: 'Search notes across all topics...',
-                noMatch: 'No notes match your search',
-                noNotes: 'No notes yet',
-                tabSummary: 'Summary',
-                tabQuiz: 'Written practice',
-                tabMyNotes: 'My notes',
-                edit: 'Edit',
-                preview: 'Preview',
-                savedAt: 'Last saved {d}',
-                emptyPreview: 'Nothing here yet',
-                notePh: 'Write summaries, definitions or points to remember for this topic...',
-                keyPoints: 'Key points',
-                noContent: 'No content yet',
-                qNofN: 'Question {i} of {n}',
-                typeHere: 'Type your answer here...',
-                refAnswer: 'Reference answer',
-                correctXp: 'Correct (+100 XP)',
-                markedCorrect: 'Marked as correct',
-                markedWrong: 'Marked as not yet correct',
-                savedAns: 'Answer saved (+50 XP)',
-                next: 'Next question',
-                seeSummary: 'See results',
-                allWritten: 'You answered every question!',
-                topicLabel: 'Topic',
-                nQuestions: '{n} questions',
-                retry: 'Practice again',
-                reflect1: 'Explain the key principle of "{t}" in your own understanding',
-                reflect2: 'Give a real situation where knowing "{t}" is needed',
-                title: 'Engineering classroom',
-                subj_engineering: 'Engineering',
-                'subj_elec-maint': 'Electrical maintenance'
+                title: 'Engineering classroom', navAria: 'Classroom', tabLearn: 'Learn', tabReview: 'Review', tabExam: 'Exam', tabNotes: 'Notes',
+                loading: 'Opening lessons', none: 'No lessons in Cloudflare yet', off: 'Lessons open at my-web-app-5w2.pages.dev', offline: 'Could not open the lessons. Check the connection and try again',
+                bad: 'The lesson files in Cloudflare are damaged. Upload them again to fix this', unsupported: 'This browser version cannot open the lessons. Update it and try again', retry: 'Try again',
+                upload: 'Upload lessons', update: 'Update lessons', uploading: 'Uploading {i}/{n}', uploaded: 'Lessons uploaded', badFile: 'This file is not a lesson set (eng-content.json)', upFail: 'Upload failed. The earlier lessons still work. Try again',
+                resume: 'Continue', start: 'Start', doneOf: '{d} of {n} lessons done', search: 'Search branches or subjects', noHit: 'No subject found',
+                allBranches: 'All branches', overview: 'Branch overview', year: 'Year {n}', step: 'Step {n}', yearAria: 'Choose year', stepAria: 'Choose step',
+                k_lab: 'Lab', k_project: 'Project', k_elective: 'Elective', k_none: 'No lesson yet', partIn: 'Partly covered in {t}', done: 'Done',
+                ref: 'Reference curriculum', refYear: 'Year {y} · {c} credits', licence: 'Professional status', council: 'Council of Engineers knowledge areas',
+                before: 'Learn first', lesson: 'Lesson', lab: 'Try it', key: 'Key points', sources: 'Sources', myNote: 'My note', preview: 'Preview', edit: 'Edit',
+                practice: 'Practise {n} questions', nextL: 'Next {t}', sims: 'Simulation', pickSim: 'Choose a simulation', simReset: 'Reset', simMore: 'Formulas and limits', realLab: 'Real experiments', otherSim: 'Simulations on other sites',
+                w_home: 'Do it yourself', w_lab: 'Supervised laboratory', w_site: 'Real site, permission needed', gear: 'Equipment', safety: 'Safety',
+                qOf: 'Question {i} of {n}', right: 'Correct', wrong: 'The answer is {a}', next: 'Next question', result: 'See result', allRight: 'All correct', missed: 'Missed questions come back in Review tomorrow', back: 'Back to the lesson', again: 'Do it again',
+                noDue: 'Nothing due today', goLearn: 'Go to lessons', left: '{n} left', reveal: 'Show answer', notYet: 'Not yet', recalled: 'Got it', reviewed: 'Reviewed all {n} questions',
+                scope: 'Scope', scopeDone: 'Lessons I have finished', examN: '{n} questions', quit: 'Quit exam', recent: 'Latest exams', examAgain: 'Take another', mins: '{m} min',
+                noNotes: 'No notes yet', searchNotes: 'Search notes', noMatch: 'No notes match'
             },
         });
         window.OME_PAGE_LIVE_LANG = true;
-        const subjLabel = s => T('subj_' + (s.subjId || s.id));
+        window.TANOT_NO_RELOAD_BAR = true; // วาดใหม่เองเมื่อข้อมูลมาจากเครื่องอื่น
 
-        // ไอคอน lucide ต้องห่อใน span ที่ React เป็นเจ้าของ — ไม่งั้นตอน lucide แทนที่ <i> ด้วย <svg>
-        // React จะ unmount ไม่ได้ (removeChild error) เวลาสลับหัวข้อ
-        const icon = (name, cls) => () => (
-            <span className="inline-flex" dangerouslySetInnerHTML={{ __html: `<i data-lucide="${name}" class="${cls}"></i>` }} />
-        );
-        const Play = icon('play-circle', 'w-5 h-5');
-        const Check = icon('check-circle-2', 'w-5 h-5 text-success');
-        const Clock = icon('clock', 'w-4 h-4');
-        const Bookmark = icon('bookmark', 'w-4 h-4');
-        const Trophy = icon('trophy', 'w-4 h-4 text-accent');
-        const Target = icon('target', 'w-4 h-4');
-        const Scale = icon('scale', 'w-4 h-4');
-        const Briefcase = icon('briefcase', 'w-4 h-4');
-        const Wrench = icon('wrench', 'w-4 h-4');
-        const Zap = icon('zap', 'w-4 h-4');
-        const ChevronDown = icon('chevron-down', 'w-4 h-4');
-        const PenLine = icon('pen-line', 'w-5 h-5');
-        const Menu = icon('menu', 'w-5 h-5');
-        const CloseIcon = icon('x', 'w-5 h-5');
-        const NotebookIcon = icon('notebook-pen', 'w-5 h-5');
-        const HeadIcon = icon('wrench', 'w-5 h-5');
-
-        // หมวด = คีย์ใน course-data (id หมวด/หัวข้อเป็นส่วนหนึ่งของคีย์การ์ดทบทวน "<หมวด>:<หัวข้อ>:<ลำดับข้อ>" — ห้ามเปลี่ยน)
-        // หัวข้อที่มี quiz เป็นแบบฝึกมีเฉลย และเข้าระบบทบทวนเว้นช่วง + สอบรวม + review.html อัตโนมัติ
-        const enrich = t => ({
-            id: t.id, title: t.title,
-            kind: (t.quiz && t.quiz.length) ? 'quiz' : 'reflection',
-            data: t,
-        });
-        const hasSummary = t => !!(t.data && (t.data.overview || t.data.lesson || (t.data.keyConcepts || []).length));
-        const SUBJECTS = [
-            { id: 'engineering', label: 'วิศวกรรม', icon: Wrench, topics: COURSE.engineering.map(enrich) },
-            { id: 'elec-maint', label: 'บำรุงรักษาระบบไฟฟ้า', icon: Zap, topics: (COURSE['elec-maint'] || []).map(enrich) },
-        ];
-
-        function reflectionPrompts(title) {
-            return [1, 2].map(n => ({
-                q: T('reflect' + n, { t: title }),
-                reflect: T('reflect' + n, { t: '\u0000' }).split('\u0000'),
-            }));
+        // ── ข้อมูลผู้ใช้: คีย์ lbe:engineering:* เดิมทุกตัว — อ่านสด แก้ แล้วเขียนทันที (ไม่ถือค่าเก่า) ──
+        //   completed {'<หมวด>:<หัวข้อ>': true} · srs {'<หมวด>:<หัวข้อ>:<ข้อ>': {interval, due}} · notes {…: {text, updatedAt}} · exams [{date, score, total, sec}] · xp · last {b, t, at}
+        const K = 'lbe:engineering:';
+        const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v);
+        const readMap = n => { const v = TanotData.read(K + n, {}); return isMap(v) ? v : {}; };
+        const subs = new Set();
+        const notify = () => subs.forEach(f => f());
+        function update(n, fn) { try { TanotData.update(K + n, fn); } catch (e) { tanotToast(String(e.message || e), 'err'); } notify(); }
+        function useData() {
+            const [, tick] = useState(0);
+            useEffect(() => {
+                const f = () => tick(x => x + 1);
+                subs.add(f);
+                const off = TanotData.onChange(keys => { if (!keys.length || keys.some(k => k && k.indexOf(K) === 0)) f(); });
+                return () => { subs.delete(f); off(); };
+            }, []);
+            const exams = TanotData.read(K + 'exams', []);
+            return { completed: readMap('completed'), srs: readMap('srs'), notes: readMap('notes'), last: readMap('last'), exams: Array.isArray(exams) ? exams : [] };
         }
-
-        function loadXp() {
-            try { return JSON.parse(localStorage.getItem('lbe:engineering:xp') || '1250'); } catch { return 1250; }
+        function addXp(n) {
+            LC.award('eng', n); // ก่อนเขียนคีย์เดิมเสมอ (learn-core ถ่ายยอดเดิมไว้)
+            update('xp', v => (Number(v) || 1250) + n); // 1250 = ค่าเริ่มต้นเดิมของหน้านี้ (LBE_SEED ใน learn-core.js)
         }
-        function saveXp(v) { localStorage.setItem('lbe:engineering:xp', JSON.stringify(v)); }
-
-        function loadWritten() {
-            try { return JSON.parse(localStorage.getItem('lbe:engineering:written') || '{}'); } catch { return {}; }
-        }
-        function saveWritten(v) { localStorage.setItem('lbe:engineering:written', JSON.stringify(v)); }
-
-        function loadCompleted() {
-            try { return JSON.parse(localStorage.getItem('lbe:engineering:completed') || '{}'); } catch { return {}; }
-        }
-        function saveCompleted(v) { localStorage.setItem('lbe:engineering:completed', JSON.stringify(v)); }
-
-        function loadNotes() {
-            try { return JSON.parse(localStorage.getItem('lbe:engineering:notes') || '{}'); } catch { return {}; }
-        }
-        function saveNotes(v) { localStorage.setItem('lbe:engineering:notes', JSON.stringify(v)); }
-
-        function mergeNotes(a, b) {
-            const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
-            const out = {};
-            keys.forEach(k => {
-                const na = a && a[k], nb = b && b[k];
-                if (!na) { out[k] = nb; return; }
-                if (!nb) { out[k] = na; return; }
-                out[k] = (na.updatedAt || 0) >= (nb.updatedAt || 0) ? na : nb;
-            });
-            return out;
-        }
-
-        // ── คลังข้อสอบรวม (เฉพาะข้อที่มีเฉลย) ใช้ทั้งโหมดทบทวนและสอบรวม ─────────
-        const QUESTION_BANK = [];
-        SUBJECTS.forEach(s => s.topics.forEach(t => {
-            if (t.kind !== 'quiz') return;
-            t.data.quiz.forEach((q, i) => QUESTION_BANK.push({
-                qKey: `${s.id}:${t.id}:${i}`, subjId: s.id, topicId: t.id, topicTitle: t.title,
-                q: q.q, refAnswer: q.options[q.answer],
-            }));
-        }));
-        const QUESTION_BY_KEY = Object.fromEntries(QUESTION_BANK.map(q => [q.qKey, q]));
-
-        // ── Spaced repetition: ตอบถูกเลื่อนรอบ 1→3→7→14→30 วัน, ตอบผิดถอยกลับ 1 วัน ──
-        const SRS_STEPS = [1, 3, 7, 14, 30];
-        const DAY_MS = 86400000;
-        function nextSrs(prev, correct) {
-            let interval;
-            if (!correct) interval = 1;
-            else {
-                const i = SRS_STEPS.indexOf(prev ? prev.interval : -1);
-                interval = SRS_STEPS[Math.min(i + 1, SRS_STEPS.length - 1)];
-            }
-            return { interval, due: Date.now() + interval * DAY_MS };
-        }
-
-        function loadSrs() {
-            try { return JSON.parse(localStorage.getItem('lbe:engineering:srs') || '{}'); } catch { return {}; }
-        }
-        function saveSrs(v) { localStorage.setItem('lbe:engineering:srs', JSON.stringify(v)); }
-        function mergeSrs(a, b) {
-            const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
-            const out = {};
-            keys.forEach(k => {
-                const va = a && a[k], vb = b && b[k];
-                out[k] = !va ? vb : !vb ? va : ((va.due || 0) >= (vb.due || 0) ? va : vb);
-            });
-            return out;
-        }
-
-        function loadExams() {
-            try { return JSON.parse(localStorage.getItem('lbe:engineering:exams') || '[]'); } catch { return []; }
-        }
-        function saveExams(v) { localStorage.setItem('lbe:engineering:exams', JSON.stringify(v)); }
-        function mergeExams(a, b) {
-            const seen = {};
-            [...(a || []), ...(b || [])].forEach(e => { if (e && e.date) seen[e.date] = e; });
-            return Object.values(seen).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 50);
-        }
+        const answerCard = (key, ok) => update('srs', m => { m = isMap(m) ? m : {}; return { ...m, [key]: LC.lbeNext(m[key], ok) }; });
+        const dueKeys = (srs, idx) => Object.keys(srs).filter(k => {
+            const m = /^([^:]+):([^:]+):(\d+)$/.exec(k), t = m && idx.topics[m[2]];
+            return t && t.c === m[1] && +m[3] < t.q && srs[k] && srs[k].due <= Date.now();
+        }).sort((a, b) => srs[a].due - srs[b].due);
 
         function shuffled(arr) {
             const a = arr.slice();
-            for (let i = a.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [a[i], a[j]] = [a[j], a[i]];
-            }
+            for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
             return a;
         }
 
-        // ── Markdown-lite สำหรับโน้ต (escape ก่อนเสมอ กัน XSS) ─────────────────
+        // ── เส้นทางในหน้าอยู่ใน hash: #b=<สาขา>&t=<หัวข้อ>&v=lab|quiz · #v=review|exam|notes — ปุ่มย้อนกลับของเบราว์เซอร์ใช้ได้ ──
+        const parseRoute = () => { const p = new URLSearchParams(location.hash.slice(1)); return { b: p.get('b') || '', t: p.get('t') || '', v: p.get('v') || '' }; };
+        const href = (b, t, v) => '#' + new URLSearchParams(Object.entries({ b, t, v }).filter(x => x[1])).toString();
+        const go = (b, t, v) => { location.hash = href(b, t, v); };
+        function useRoute() {
+            const [r, set] = useState(parseRoute);
+            useEffect(() => {
+                const f = () => { set(parseRoute()); window.scrollTo(0, 0); };
+                window.addEventListener('hashchange', f);
+                return () => window.removeEventListener('hashchange', f);
+            }, []);
+            return r;
+        }
+
+        // ── Markdown-lite ของบทเรียน/โน้ต (escape ก่อนเสมอ กัน XSS) ──
         function escapeHtml(s) {
             return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
@@ -323,633 +126,455 @@
             return html;
         }
 
+        // ── ชิ้นส่วนร่วม ──
+        const Icon = ({ name, label }) => <svg className="ome-icon" aria-hidden={label ? undefined : 'true'} role={label ? 'img' : undefined} aria-label={label}><use href={`icons.svg#i-${name}`} /></svg>;
+        const C = ({ children }) => <span data-i18n-skip>{children}</span>;
+        const Meter = ({ value, max }) => <div className="meter sm" aria-hidden="true"><i style={{ width: `${max ? value / max * 100 : 0}%` }}></i></div>;
+        const Back = ({ to, children }) => <div><a className="btn ghost eng-act" style={{ marginLeft: -14 }} data-k="back" href={to}><Icon name="arrow-left" />{children}</a></div>;
+        const isDone = (d, idx, id) => !!d.completed[TE.keyOf(idx, id)];
+        const branchStat = (d, idx, b) => { const L = TE.listOf(idx, b); return { list: L, done: L.filter(id => isDone(d, idx, id)).length, next: L.find(id => !isDone(d, idx, id)) || L[0] }; };
 
-        function App() {
-            const initialSubject = 'engineering';
-            const [view, setView] = useState('stream'); // 'stream' | 'classwork'
-            const [activeSubject, setActiveSubject] = useState(initialSubject);
-            const [activeTopicId, setActiveTopicId] = useState(SUBJECTS.find(s => s.id === initialSubject).topics[0].id);
-            const [activeTab, setActiveTab] = useState(hasSummary(SUBJECTS.find(s => s.id === initialSubject).topics[0]) ? 'summary' : 'quiz');
-            const [openGroups, setOpenGroups] = useState(Object.fromEntries(SUBJECTS.map(s => [s.id, s.id === initialSubject])));
-            const [qIndex, setQIndex] = useState(0);
-            const [answerText, setAnswerText] = useState('');
-            const [revealed, setRevealed] = useState(false);
-            const [selfMark, setSelfMark] = useState(null); // 'correct' | 'wrong'
-            const [xp, setXp] = useState(loadXp());
-            const [written, setWritten] = useState(loadWritten());
-            const [completed, setCompleted] = useState(loadCompleted());
-            const [notes, setNotes] = useState(loadNotes());
-            const [srs, setSrs] = useState(loadSrs());
-            const [exams, setExams] = useState(loadExams());
-            const [mobileNavOpen, setMobileNavOpen] = useState(false);
-            const [lang, setLang] = useState(OME_I18N.lang());
-            useEffect(() => OME_LANG.onChange(l => setLang(l)), []);
-            useEffect(() => { document.title = T('title') + ' | Tanot'; }, [lang]);
-
-            // เซสชันทบทวน (spaced repetition)
-            const [revList, setRevList] = useState([]);       // qKey[]
-            const [revIndex, setRevIndex] = useState(0);
-            const [revAnswer, setRevAnswer] = useState('');
-            const [revRevealed, setRevRevealed] = useState(false);
-
-            // เซสชันสอบรวม
-            const [examList, setExamList] = useState([]);     // question objects
-            const [examIndex, setExamIndex] = useState(0);
-            const [examAnswer, setExamAnswer] = useState('');
-            const [examRevealed, setExamRevealed] = useState(false);
-            const [examScore, setExamScore] = useState(0);
-            const [examStart, setExamStart] = useState(null);
-
-            // โน้ต: โหมดพรีวิว + ค้นหาในหน้ารวมโน้ต
-            const [notePreview, setNotePreview] = useState(false);
-            const [notesQuery, setNotesQuery] = useState('');
-
-            useEffect(() => { if (window.lucide) lucide.createIcons(); });
-            // XP กลาง (learn-core.js): ส่งเฉพาะส่วนที่เพิ่มจากการฝึกในหน้านี้ (ไม่นับตอนโหลดค่าเดิม/รวมค่าจาก Drive)
-            // ต้องอยู่ก่อน effect ที่บันทึก xp — ให้ learn-core ถ่ายยอดเดิมก่อนคีย์เดิมรวม XP ก้อนนี้
-            const xpPrevRef = useRef(xp);
-            useEffect(() => {
-                const gained = xp - xpPrevRef.current;
-                xpPrevRef.current = xp;
-                if (gained > 0 && window.LearnCore) window.LearnCore.award('eng', gained);
-            }, [xp]);
-            useEffect(() => { saveXp(xp); }, [xp]);
-            useEffect(() => { saveWritten(written); }, [written]);
-            useEffect(() => { saveCompleted(completed); }, [completed]);
-            useEffect(() => { saveNotes(notes); }, [notes]);
-            useEffect(() => { saveSrs(srs); }, [srs]);
-            useEffect(() => { saveExams(exams); }, [exams]);
-
-            const dueKeys = Object.keys(srs).filter(k => QUESTION_BY_KEY[k] && srs[k].due <= Date.now());
-
-            const startReview = () => {
-                setRevList(shuffled(dueKeys));
-                setRevIndex(0); setRevAnswer(''); setRevRevealed(false);
-                setView('review');
+        function Uploader({ primary, onDone }) {
+            const [st, setSt] = useState(null); // {i, n} ระหว่างอัปโหลด · {err}
+            const input = useRef(null);
+            const pick = async e => {
+                const f = e.target.files[0]; e.target.value = '';
+                if (!f) return;
+                let data = null;
+                try { data = JSON.parse(await f.text()); } catch (x) { /* ไม่ใช่ JSON */ }
+                if (!data || TE.checkBundle(data)) { setSt({ err: 'badFile' }); return; }
+                setSt({ i: 0, n: Object.keys(data.packs).length + 1 });
+                try { const idx = await TE.upload(data, (i, n) => setSt({ i, n })); setSt(null); tanotToast(T('uploaded'), 'ok'); onDone(idx); }
+                catch (x) { setSt({ err: x.code === 'unsupported' ? 'unsupported' : 'upFail' }); }
             };
-            const markReview = (correct) => {
-                const key = revList[revIndex];
-                setSrs(s => ({ ...s, [key]: nextSrs(s[key], correct) }));
-                if (correct) setXp(x => x + 30);
-                setRevIndex(i => i + 1); setRevAnswer(''); setRevRevealed(false);
-            };
-
-            const startExam = (n) => {
-                setExamList(shuffled(QUESTION_BANK).slice(0, n));
-                setExamIndex(0); setExamAnswer(''); setExamRevealed(false);
-                setExamScore(0); setExamStart(Date.now());
-                setView('exam');
-            };
-            const markExam = (correct) => {
-                const q = examList[examIndex];
-                setSrs(s => ({ ...s, [q.qKey]: nextSrs(s[q.qKey], correct) }));
-                if (correct) { setExamScore(sc => sc + 1); setXp(x => x + 20); }
-                const isLast = examIndex + 1 >= examList.length;
-                if (isLast) {
-                    const finalScore = examScore + (correct ? 1 : 0);
-                    setExams(ex => mergeExams(ex, [{
-                        date: new Date().toISOString(), score: finalScore,
-                        total: examList.length, sec: Math.round((Date.now() - examStart) / 1000),
-                    }]));
-                }
-                setExamIndex(i => i + 1); setExamAnswer(''); setExamRevealed(false);
-            };
-
-
-            const subject = SUBJECTS.find(s => s.id === activeSubject);
-            const topic = subject.topics.find(t => t.id === activeTopicId) || subject.topics[0];
-
-            const questions = useMemo(() => {
-                if (topic.kind === 'quiz') {
-                    return topic.data.quiz.map(q => ({ q: q.q, refAnswer: q.options[q.answer], hasKey: true }));
-                }
-                return reflectionPrompts(topic.title).map(p => ({ q: p.q, reflect: p.reflect, refAnswer: null, hasKey: false }));
-            }, [topic, lang]);
-
-            const level = Math.floor(xp / 250) + 1;
-
-            const noteKey = `${activeSubject}:${topic.id}`;
-            const noteText = (notes[noteKey] && notes[noteKey].text) || '';
-            const updateNote = (text) => setNotes(n => ({ ...n, [noteKey]: { text, updatedAt: Date.now() } }));
-
-            const allTopics = useMemo(() => SUBJECTS.flatMap(s => s.topics.map(t => ({ subjId: s.id, subjLabel: s.label, ...t }))), []);
-            const topicByKey = useMemo(() => Object.fromEntries(allTopics.map(t => [`${t.subjId}:${t.id}`, t])), []);
-            const totalTopics = allTopics.length;
-            const completedCount = allTopics.filter(t => completed[`${t.subjId}:${t.id}`]).length;
-            const todoTopics = allTopics.filter(t => !completed[`${t.subjId}:${t.id}`]);
-            const subjectStats = SUBJECTS.map(s => ({
-                ...s,
-                done: s.topics.filter(t => completed[`${s.id}:${t.id}`]).length,
-                total: s.topics.length,
-            }));
-
-            const selectTopic = (subjId, topicId) => {
-                const t = SUBJECTS.find(s => s.id === subjId).topics.find(x => x.id === topicId);
-                setActiveSubject(subjId);
-                setActiveTopicId(topicId);
-                setActiveTab(t && hasSummary(t) ? 'summary' : 'quiz');
-                setQIndex(0);
-                setAnswerText('');
-                setRevealed(false);
-                setSelfMark(null);
-                setView('classwork');
-                setMobileNavOpen(false);
-            };
-
-            const openSubject = (subjId) => {
-                setOpenGroups(g => ({ ...g, [subjId]: true }));
-                if (subjId !== activeSubject) selectTopic(subjId, SUBJECTS.find(s => s.id === subjId).topics[0].id);
-                else setView('classwork');
-            };
-
-            const submitAnswer = () => {
-                if (!answerText.trim()) return;
-                setRevealed(true);
-                const key = `${topic.id}:${qIndex}`;
-                setWritten(w => ({ ...w, [key]: answerText.trim() }));
-                if (!questions[qIndex].hasKey) setXp(x => x + 50);
-            };
-
-            const markSelf = (correct) => {
-                setSelfMark(correct ? 'correct' : 'wrong');
-                if (correct) setXp(x => x + 100);
-                // เข้าคิวทบทวนแบบเว้นช่วง (เฉพาะข้อที่มีเฉลย)
-                if (topic.kind === 'quiz') {
-                    const key = `${activeSubject}:${topic.id}:${qIndex}`;
-                    setSrs(s => ({ ...s, [key]: nextSrs(s[key], correct) }));
-                }
-            };
-
-            const nextQuestion = () => {
-                setQIndex(i => i + 1);
-                setAnswerText('');
-                setRevealed(false);
-                setSelfMark(null);
-            };
-
-            const restartTopic = () => {
-                setQIndex(0);
-                setAnswerText('');
-                setRevealed(false);
-                setSelfMark(null);
-            };
-
-            const isDone = qIndex >= questions.length;
-
-            useEffect(() => {
-                if (!isDone) return;
-                const key = `${activeSubject}:${topic.id}`;
-                if (!completed[key]) setCompleted(c => ({ ...c, [key]: true }));
-            }, [isDone, activeSubject, topic.id]);
-
+            const busy = st && !st.err;
             return (
-                <div className="lbe-app h-[calc(100vh-48px)] w-full flex flex-col bg-slate-50 font-sans">
+                <div className="eng-stack" style={{ justifyItems: primary ? 'center' : 'start' }}>
+                    <button data-k="upload" className={primary ? 'btn primary eng-act' : 'btn ghost eng-act'} style={primary ? undefined : { marginLeft: -14 }} disabled={busy} onClick={() => input.current.click()}>
+                        <Icon name="upload" />{busy ? T('uploading', { i: st.i, n: st.n }) : T(primary ? 'upload' : 'update')}
+                    </button>
+                    <input ref={input} type="file" accept=".json,application/json" hidden onChange={pick} aria-label={T('upload')} />
+                    {st && st.err && <p className="eng-fb no" role="alert">{T(st.err)}</p>}
+                </div>
+            );
+        }
 
-                    <header className="bg-white border-b border-slate-200 flex items-center flex-wrap gap-x-3 gap-y-2 justify-between px-4 sm:px-6 py-2 shrink-0 z-10">
-                        <div className="flex items-center gap-2 min-w-0">
-                            <button data-k="menu" onClick={() => setMobileNavOpen(true)} className="btn ghost icon md:hidden -ml-2" aria-label={T('openNav')}>
-                                <Menu />
-                            </button>
-                            <span className="lbe-headicon"><HeadIcon /></span>
-                            <h1 className="text-lg font-bold">{T('title')} <span className="hidden sm:inline text-slate-400 font-normal">| Tanot</span></h1>
-                        </div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <a href="./index.html" className="btn ghost sm">&larr; {T('back')}</a>
-                        </div>
-                    </header>
+        // ── โหลด: ดัชนีครั้งเดียว · ชุดของสาขาเมื่อเปิดบท ──
+        function useLoad(fn, deps) {
+            const [s, set] = useState({ st: 'load' });
+            const [n, again] = useState(0);
+            useEffect(() => {
+                let live = true;
+                set({ st: 'load' });
+                fn().then(v => live && set({ st: 'ok', v }), e => live && set({ st: 'err', code: ['off', 'none', 'bad', 'unsupported'].includes(e.code) ? e.code : 'offline' }));
+                return () => { live = false; };
+            }, [...deps, n]);
+            return [s, () => again(x => x + 1), v => set({ st: 'ok', v })];
+        }
+        function Gate({ s, retry, onUpload, children }) {
+            if (s.st === 'ok') return children(s.v);
+            if (s.st === 'load') return <div className="empty" role="status"><span className="spinner" aria-hidden="true"></span><p>{T('loading')}</p></div>;
+            const canUp = onUpload && (s.code === 'none' || s.code === 'bad');
+            return (
+                <div className="empty" role="alert">
+                    <Icon name={s.code === 'none' ? 'book-open' : 'cloud'} />
+                    <p>{T(s.code)}</p>
+                    {canUp ? <Uploader primary onDone={onUpload} /> : s.code !== 'off' && <button className="btn eng-act" data-k="reload" onClick={retry}>{T('retry')}</button>}
+                </div>
+            );
+        }
 
-                    <div className="tabs bg-white px-2 sm:px-4 shrink-0">
-                        <button data-k="tab-stream" onClick={() => setView('stream')} aria-current={view === 'stream' ? 'page' : undefined} className={`tab${view === 'stream' ? ' on' : ''}`}>{T('tabStream')}</button>
-                        <button data-k="tab-work" onClick={() => setView('classwork')} aria-current={view === 'classwork' ? 'page' : undefined} className={`tab${view === 'classwork' ? ' on' : ''}`}>{T('tabWork')}</button>
-                        <button data-k="tab-review" onClick={startReview} aria-current={view === 'review' ? 'page' : undefined} className={`tab${view === 'review' ? ' on' : ''} inline-flex items-center gap-2`}>
-                            {T('tabReview')}
-                            {dueKeys.length > 0 && <span className="badge accent">{dueKeys.length}</span>}
-                        </button>
-                        <button data-k="tab-exam" onClick={() => { setExamList([]); setExamIndex(0); setView('exam'); }} aria-current={view === 'exam' ? 'page' : undefined} className={`tab${view === 'exam' ? ' on' : ''}`}>{T('tabExam')}</button>
-                        <button data-k="tab-notes" onClick={() => setView('allnotes')} aria-current={view === 'allnotes' ? 'page' : undefined} className={`tab${view === 'allnotes' ? ' on' : ''}`}>{T('tabNotes')}</button>
-                    </div>
-
-                    {view === 'stream' ? (
-                    <div className="flex-1 overflow-y-auto">
-                        <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-4">
-                            <section className="card">
-                                <p className="text-sm text-slate-500 mb-1">{T('classroom')}</p>
-                                <h2 className="text-xl font-bold mb-4">{subjectStats.length === 1 ? subjLabel(subjectStats[0]) : T('title')}</h2>
-                                <div className="max-w-sm">
-                                    <div className="flex justify-between text-sm text-slate-500 mb-1">
-                                        <span>{T('progressAll')}</span><span>{completedCount}/{totalTopics}</span>
-                                    </div>
-                                    <div className="meter"><i style={{width: `${totalTopics ? (completedCount / totalTopics * 100) : 0}%`}}></i></div>
-                                </div>
-                            </section>
-
-                            <div className={`grid grid-cols-1 gap-4 ${subjectStats.length > 1 ? 'sm:grid-cols-2' : ''}`}>
-                                {subjectStats.map(s => (
-                                    <button key={s.id} data-k="subj" data-sid={s.id} onClick={() => openSubject(s.id)} className="stat-card">
-                                        <div className="flex items-center gap-2 text-slate-500"><s.icon /><span className="text-sm font-bold">{subjLabel(s)}</span></div>
-                                        <div className="text-lg font-bold text-slate-800">{T('ofTopics', { done: s.done, total: s.total })}</div>
-                                        <div className="meter sm"><i style={{width: `${s.total ? (s.done / s.total * 100) : 0}%`}}></i></div>
-                                    </button>
-                                ))}
+        // ── หน้าแรก: เรียนต่อ + สาขาตามกลุ่ม ──
+        function Home({ idx, d, setIdx }) {
+            const [q, setQ] = useState('');
+            const last = idx.topics[d.last.t] && TE.branch(idx, d.last.b) ? d.last : null;
+            const f = q.trim().toLowerCase();
+            const hits = useMemo(() => {
+                if (!f) return null;
+                const out = idx.branches.filter(b => b.th.toLowerCase().includes(f)).map(b => ({ b: b.id, t: '', th: b.th, sub: '' }));
+                Object.values(idx.topics).forEach(t => { if (t.c !== 'engineering' && t.t.toLowerCase().includes(f)) out.push({ b: t.k, t: t.id, th: t.t, sub: (TE.branch(idx, t.k) || {}).th }); });
+                return out.slice(0, 60);
+            }, [f, idx]);
+            const st = last && branchStat(d, idx, last.b);
+            return (
+                <div className="eng-stack wide">
+                    {last && (
+                        <section className="card eng-go">
+                            <div className="in">
+                                <h2 data-i18n-skip>{idx.topics[last.t].t}</h2>
+                                <p className="eng-mut"><a data-k="lastBranch" href={href(last.b)} data-i18n-skip>{TE.branch(idx, last.b).th}</a> · {T('doneOf', { d: st.done, n: st.list.length })}</p>
+                                <Meter value={st.done} max={st.list.length} />
                             </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <section className="card">
-                                    <h3 className="font-bold mb-3 flex items-center gap-2"><Clock /> {T('reviewToday')}</h3>
-                                    {dueKeys.length === 0 ? (
-                                        <p className="text-sm text-slate-500">{T('noDue')}</p>
-                                    ) : (
-                                        <>
-                                            <p className="mb-4"><span className="text-3xl font-bold text-slate-800">{dueKeys.length}</span> <span className="text-sm text-slate-500">{T('dueN')}</span></p>
-                                            <button data-k="startReview" onClick={startReview} className="btn primary">{T('startReview')}</button>
-                                        </>
-                                    )}
-                                </section>
-                                <section className="card">
-                                    <h3 className="font-bold mb-3 flex items-center gap-2"><Trophy /> {T('lastExam')}</h3>
-                                    {exams.length === 0 ? (
-                                        <>
-                                            <p className="text-sm text-slate-500 mb-4">{T('neverExam')}</p>
-                                            <button onClick={() => { setExamList([]); setExamIndex(0); setView('exam'); }} className="btn primary">{T('startExamAll')}</button>
-                                        </>
-                                    ) : (
-                                        <>
-                                            {exams.slice(0, 3).map((e, i) => (
-                                                <div key={i} className="flex justify-between text-sm py-1.5 border-b border-slate-100">
-                                                    <span className="text-slate-500">{OME_I18N.date(e.date)}</span>
-                                                    <span className={`badge ${e.score / e.total >= 0.7 ? 'ok' : ''}`}>{e.score}/{e.total}</span>
-                                                </div>
-                                            ))}
-                                            <button onClick={() => { setExamList([]); setExamIndex(0); setView('exam'); }} className="btn primary mt-3">{T('examAgain')}</button>
-                                        </>
-                                    )}
-                                </section>
-                            </div>
-
-                            <section className="card">
-                                <h3 className="font-bold mb-3 flex items-center gap-2"><Target /> {T('todo')}</h3>
-                                {todoTopics.length === 0 ? (
-                                    <p className="text-sm text-slate-500">{T('allDone')}</p>
-                                ) : (
-                                    <div className="-mx-2">
-                                        {todoTopics.slice(0, 6).map(t => (
-                                            <button key={`${t.subjId}:${t.id}`} data-k="todo" onClick={() => selectTopic(t.subjId, t.id)} className="list-row !border-0 w-full text-left">
-                                                <span className="grow leading-tight" data-i18n-skip>{t.title}</span>
-                                                <span className="text-xs font-bold text-slate-500 shrink-0 text-right max-w-[40%]">{subjLabel(t)}</span>
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-                            </section>
-                        </div>
-                    </div>
-                    ) : view === 'review' ? (
-                    <div className="flex-1 overflow-y-auto">
-                        <div className="max-w-2xl mx-auto p-4 sm:p-6">
-                            {revIndex >= revList.length ? (
-                                <section className="card text-center">
-                                    {revList.length === 0 ? (
-                                        <h2 className="text-xl font-bold mb-6">{T('noDueReview')}</h2>
-                                    ) : (
-                                        <>
-                                            <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4"><Trophy /></div>
-                                            <h2 className="text-xl font-bold mb-6">{T('reviewDone', { n: revList.length })}</h2>
-                                        </>
-                                    )}
-                                    <button onClick={() => setView('stream')} className="btn primary">{T('backStream')}</button>
-                                </section>
-                            ) : (() => {
-                                const rq = QUESTION_BY_KEY[revList[revIndex]];
-                                return (
-                                <section className="card">
-                                    <div className="flex justify-between items-center gap-2 flex-wrap mb-4">
-                                        <span className="text-sm font-bold text-slate-500">{T('reviewOf', { i: revIndex + 1, n: revList.length })}</span>
-                                        <span className="badge info wrap" data-i18n-skip>{rq.topicTitle}</span>
-                                    </div>
-                                    <h3 className="text-lg sm:text-xl font-bold mb-4 leading-snug" data-i18n-skip>{rq.q}</h3>
-                                    <textarea
-                                        value={revAnswer}
-                                        onChange={e => setRevAnswer(e.target.value)}
-                                        disabled={revRevealed}
-                                        rows={4}
-                                        placeholder={T('yourAnswer')}
-                                        className="textarea"
-                                    />
-                                    <div className="mt-4">
-                                        {!revRevealed ? (
-                                            <button data-k="reveal" onClick={() => setRevRevealed(true)} className="btn primary lg w-full">{T('reveal')}</button>
-                                        ) : (
-                                            <div className="animate-fade-in-up">
-                                                <div className="callout info mb-4">
-                                                    <h4 className="font-bold mb-1 text-sm">{T('answerKey')}</h4>
-                                                    <p className="text-base" data-i18n-skip>{rq.refAnswer}</p>
-                                                </div>
-                                                <div className="flex flex-col sm:flex-row gap-3">
-                                                    <button data-k="recalled" onClick={() => markReview(true)} className="btn primary lg sm:flex-1">{T('recalled')}</button>
-                                                    <button data-k="notyet" onClick={() => markReview(false)} className="btn lg sm:flex-1">{T('notYetTomorrow')}</button>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                </section>
-                                );
-                            })()}
-                        </div>
-                    </div>
-                    ) : view === 'exam' ? (
-                    <div className="flex-1 overflow-y-auto">
-                        <div className="max-w-2xl mx-auto p-4 sm:p-6">
-                            {examList.length === 0 ? (
-                                <section className="card">
-                                    <h2 className="text-xl font-bold mb-4">{T('tabExam')}</h2>
-                                    <div className="flex flex-col sm:flex-row gap-3 mb-6">
-                                        <button data-k="start10" onClick={() => startExam(10)} className="btn primary lg">{T('start10')}</button>
-                                        <button data-k="start20" onClick={() => startExam(20)} className="btn lg">{T('start20')}</button>
-                                    </div>
-                                    {exams.length > 0 && (
-                                        <div className="border-t border-slate-100 pt-4">
-                                            <h4 className="text-sm font-bold text-slate-500 mb-3">{T('recent')}</h4>
-                                            {exams.slice(0, 5).map((e, i) => (
-                                                <div key={i} className="flex justify-between gap-2 text-sm py-1.5 border-b border-slate-100">
-                                                    <span className="text-slate-500">{OME_I18N.date(e.date, { dateStyle: 'short', timeStyle: 'short' })}</span>
-                                                    <span className={`badge ${e.score / e.total >= 0.7 ? 'ok' : ''}`}>{T('resultTime', { score: e.score, total: e.total, m: Math.floor(e.sec / 60), s: String(e.sec % 60).padStart(2, '0') })}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </section>
-                            ) : examIndex >= examList.length ? (
-                                <section className="card text-center">
-                                    <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4"><Trophy /></div>
-                                    <h2 className="text-xl font-bold mb-1">{T('scoreIs', { s: examScore, n: examList.length })}</h2>
-                                    <p className="text-sm text-slate-500 mb-6">
-                                        {T('timeUsed', { t: `${Math.floor((exams[0]?.sec || 0) / 60)}:${String((exams[0]?.sec || 0) % 60).padStart(2, '0')}` })}
-                                    </p>
-                                    <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                                        <button onClick={() => { setExamList([]); setExamIndex(0); }} className="btn primary lg">{T('examAgain')}</button>
-                                        <button onClick={() => setView('stream')} className="btn lg">{T('backStream')}</button>
-                                    </div>
-                                </section>
-                            ) : (
-                                <section className="card">
-                                    <div className="flex justify-between items-center gap-2 flex-wrap mb-4">
-                                        <span className="text-sm font-bold text-slate-500">{T('qOf', { i: examIndex + 1, n: examList.length })}</span>
-                                        <span className="badge info wrap" data-i18n-skip>{examList[examIndex].topicTitle}</span>
-                                    </div>
-                                    <h3 className="text-lg sm:text-xl font-bold mb-4 leading-snug" data-i18n-skip>{examList[examIndex].q}</h3>
-                                    <textarea
-                                        value={examAnswer}
-                                        onChange={e => setExamAnswer(e.target.value)}
-                                        disabled={examRevealed}
-                                        rows={4}
-                                        placeholder={T('typeAns')}
-                                        className="textarea"
-                                    />
-                                    <div className="mt-4">
-                                        {!examRevealed ? (
-                                            <button data-k="esubmit" onClick={() => setExamRevealed(true)} disabled={!examAnswer.trim()} className="btn primary lg w-full">{T('submit')}</button>
-                                        ) : (
-                                            <div className="animate-fade-in-up">
-                                                <div className="callout info mb-4">
-                                                    <h4 className="font-bold mb-1 text-sm">{T('answerKey')}</h4>
-                                                    <p className="text-base" data-i18n-skip>{examList[examIndex].refAnswer}</p>
-                                                </div>
-                                                <div className="flex flex-col sm:flex-row gap-3">
-                                                    <button data-k="ecorrect" onClick={() => markExam(true)} className="btn primary lg sm:flex-1">{T('correct')}</button>
-                                                    <button data-k="ewrong" onClick={() => markExam(false)} className="btn lg sm:flex-1">{T('wrong')}</button>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                </section>
-                            )}
-                        </div>
-                    </div>
-                    ) : view === 'allnotes' ? (
-                    <div className="flex-1 overflow-y-auto">
-                        <div className="max-w-3xl mx-auto p-4 sm:p-6">
-                            <section className="card">
-                                <h2 className="text-lg font-bold mb-4 flex items-center gap-2"><NotebookIcon /> {T('tabNotes')}</h2>
-                                <input
-                                    type="text"
-                                    value={notesQuery}
-                                    onChange={e => setNotesQuery(e.target.value)}
-                                    placeholder={T('searchNotes')}
-                                    data-k="notesQuery" className="input mb-4"
-                                />
-                                {(() => {
-                                    const q = notesQuery.trim().toLowerCase();
-                                    const entries = Object.entries(notes)
-                                        .filter(([k, v]) => v && v.text && v.text.trim())
-                                        .map(([k, v]) => ({ key: k, note: v, topic: topicByKey[k] }))
-                                        .filter(e => e.topic)
-                                        .filter(e => !q || e.topic.title.toLowerCase().includes(q) || e.note.text.toLowerCase().includes(q))
-                                        .sort((a, b) => (b.note.updatedAt || 0) - (a.note.updatedAt || 0));
-                                    if (!entries.length) return (
-                                        <p className="text-sm text-slate-500 text-center py-8">
-                                            {q ? T('noMatch') : T('noNotes')}
-                                        </p>
-                                    );
-                                    return entries.map(e => (
-                                        <button key={e.key} data-k="noteRow"
-                                            onClick={() => { selectTopic(e.topic.subjId, e.topic.id); setActiveTab('notes'); }}
-                                            className="stat-card w-full mb-3">
-                                            <div className="flex justify-between items-center gap-2 w-full">
-                                                <span className="font-bold text-sm text-slate-800" data-i18n-skip>{e.topic.title}</span>
-                                                <span className="text-xs text-slate-500 shrink-0">{OME_I18N.date(e.note.updatedAt)}</span>
-                                            </div>
-                                            <p className="text-sm text-slate-500 line-clamp-2" data-i18n-skip>{e.note.text.slice(0, 160)}</p>
-                                        </button>
-                                    ));
-                                })()}
-                            </section>
-                        </div>
-                    </div>
+                            <a className="btn primary eng-act" data-k="resume" href={href(last.b, last.t)}>{T('resume')}</a>
+                        </section>
+                    )}
+                    <input className="input eng-find" type="search" enterKeyHint="search" data-k="search" value={q} onChange={e => setQ(e.target.value)} placeholder={T('search')} aria-label={T('search')} />
+                    {hits ? (
+                        hits.length ? <div className="card eng-list">{hits.map(h => (
+                            <a key={h.b + h.t} data-k="hit" className="list-row" style={{ textDecoration: 'none', color: 'inherit' }} href={href(h.b, h.t)}>
+                                <span className="grow" data-i18n-skip>{h.th}{h.sub && <span className="eng-mut" style={{ display: 'block' }}>{h.sub}</span>}</span>
+                            </a>
+                        ))}</div> : <p className="eng-mut" role="status">{T('noHit')}</p>
                     ) : (
-                    <div className="flex flex-1 overflow-hidden relative">
-
-                        {mobileNavOpen && (
-                            <div className="fixed inset-x-0 bottom-0 top-12 bg-black/30 z-30 md:hidden" onClick={() => setMobileNavOpen(false)}></div>
-                        )}
-
-                        <aside className={`fixed md:static top-12 bottom-0 left-0 z-40 w-80 max-w-[88vw] bg-white border-r border-slate-200 overflow-y-auto flex flex-col shrink-0 p-3 transform transition-transform duration-200 md:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full max-md:invisible'}`}>
-                            <div className="flex items-center justify-between mb-2 md:hidden">
-                                <span className="text-base font-bold">{T('allTopics')}</span>
-                                <button data-k="closeNav" onClick={() => setMobileNavOpen(false)} className="btn ghost icon" aria-label={T('closeNav')}><CloseIcon /></button>
-                            </div>
-                            {SUBJECTS.map(s => (
-                                <div key={s.id} className="mb-2">
-                                    <button
-                                        data-k="group" onClick={() => setOpenGroups(g => ({ ...g, [s.id]: !g[s.id] }))}
-                                        className="btn ghost w-full justify-between"
-                                        aria-expanded={!!openGroups[s.id]}
-                                    >
-                                        <span className="flex items-center gap-2 font-bold"><s.icon /> {subjLabel(s)} <span className="text-slate-500 font-normal">({s.topics.length})</span></span>
-                                        <span className={`transition-transform ${openGroups[s.id] ? 'rotate-180' : ''}`}><ChevronDown /></span>
-                                    </button>
-                                    {openGroups[s.id] && (
-                                        <div className="mt-2">
-                                            {s.topics.map(t => {
-                                                const active = activeSubject === s.id && activeTopicId === t.id;
-                                                return (
-                                                    <button
-                                                        key={t.id}
-                                                        data-k="topic" data-tid={t.id}
-                                                        onClick={() => selectTopic(s.id, t.id)}
-                                                        aria-current={active ? 'true' : undefined}
-                                                        className={`list-row !border-0 w-full text-left rounded-lg ${active ? 'bg-blue-50 text-slate-800 font-semibold' : ''}`}
-                                                    >
-                                                        {active ? <Play className="shrink-0" /> : (completed[`${s.id}:${t.id}`] ? <Check className="shrink-0" /> : <Clock className="shrink-0 text-slate-400" />)}
-                                                        <span className="grow leading-tight" data-i18n-skip>{t.title}</span>
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
-                                </div>
+                        <div className="eng-groups">
+                            {idx.groups.map(g => (
+                                <section key={g.th}>
+                                    <h2 data-i18n-skip>{g.th}</h2>
+                                    <div className="card eng-list">
+                                        {g.ids.map(id => {
+                                            const s = branchStat(d, idx, id), own = s.list.some(t => idx.topics[t].k === id && isDone(d, idx, t));
+                                            return (
+                                                <a key={id} data-k="branch" data-bid={id} className="list-row" style={{ textDecoration: 'none', color: 'inherit' }} href={href(id)}>
+                                                    <span className="grow" data-i18n-skip>{TE.branch(idx, id).th}</span>
+                                                    {own && <span className="end eng-num">{s.done}/{s.list.length}</span>}
+                                                </a>
+                                            );
+                                        })}
+                                    </div>
+                                </section>
                             ))}
-                        </aside>
+                        </div>
+                    )}
+                    {!hits && <Uploader onDone={setIdx} />}
+                </div>
+            );
+        }
 
-                        <main className="flex-1 overflow-y-auto p-4 sm:p-6 flex justify-center">
-                            <div className="w-full max-w-[72ch]">
-
-                                <div className="tabs mb-4">
-                                    <button data-k="tab-summary" onClick={() => setActiveTab('summary')} className={`tab${activeTab === 'summary' ? ' on' : ''}`}>{T('tabSummary')}</button>
-                                    <button data-k="tab-quiz" onClick={() => setActiveTab('quiz')} className={`tab${activeTab === 'quiz' ? ' on' : ''} inline-flex items-center gap-2`}><span className="hidden sm:inline-flex"><Target /></span> {T('tabQuiz')}</button>
-                                    <button data-k="tab-mynotes" onClick={() => setActiveTab('notes')} className={`tab${activeTab === 'notes' ? ' on' : ''} inline-flex items-center gap-2`}><span className="hidden sm:inline-flex"><NotebookIcon /></span> {T('tabMyNotes')} {noteText && <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>}</button>
-                                </div>
-
-                                {activeTab === 'notes' ? (
-                                    <section className="card">
-                                        <div className="flex items-center justify-between gap-3 flex-wrap mb-1">
-                                            <h3 className="text-lg font-bold flex items-center gap-2"><NotebookIcon /> {T('tabMyNotes')} — <span data-i18n-skip>{topic.title}</span></h3>
-                                            <div className="segmented">
-                                                <button data-k="note-edit" onClick={() => setNotePreview(false)} className={!notePreview ? 'on' : ''}>{T('edit')}</button>
-                                                <button data-k="note-preview" onClick={() => setNotePreview(true)} className={notePreview ? 'on' : ''}>{T('preview')}</button>
-                                            </div>
-                                        </div>
-                                        <p className="text-sm text-slate-500 mb-3 min-h-[1.25rem]">
-                                            {notes[noteKey] ? T('savedAt', { d: OME_I18N.date(notes[noteKey].updatedAt, { dateStyle: 'medium', timeStyle: 'short' }) }) : ''}
-                                        </p>
-                                        {notePreview ? (
-                                            <div className="md-preview border-2 border-slate-100 rounded-xl p-4 min-h-[200px]" data-i18n-skip
-                                                dangerouslySetInnerHTML={{ __html: noteText.trim() ? mdToHtml(noteText) : `<p style="opacity:.6">${escapeHtml(T('emptyPreview'))}</p>` }} />
-                                        ) : (
-                                            <textarea
-                                                value={noteText}
-                                                onChange={e => updateNote(e.target.value)}
-                                                rows={10}
-                                                placeholder={T('notePh')}
-                                                className="textarea"
-                                            />
-                                        )}
-                                    </section>
-                                ) : activeTab === 'summary' ? (
-                                    <section className="card">
-                                        <h3 className="text-xl font-bold mb-4 flex items-center gap-2"><Bookmark /> <span data-i18n-skip>{topic.title}</span></h3>
-                                        {hasSummary(topic) ? (
-                                            <div data-i18n-skip>
-                                                {topic.data.overview && <p className="text-base text-slate-600 mb-4 leading-relaxed">{topic.data.overview}</p>}
-                                                {(topic.data.keyConcepts || []).length > 0 && (
-                                                    <>
-                                                        <h4 className="text-sm font-bold text-slate-500 mb-2">{T('keyPoints')}</h4>
-                                                        <ul className="space-y-2">
-                                                            {topic.data.keyConcepts.map((k, i) => (
-                                                                <li key={i} className="flex items-start gap-2 text-base text-slate-700 leading-relaxed">
-                                                                    <span className="text-secondary">&bull;</span> {k}
-                                                                </li>
-                                                            ))}
-                                                        </ul>
-                                                    </>
-                                                )}
-                                                {topic.data.lesson && (
-                                                    <div className="md-preview lesson mt-6 pt-2 border-t border-slate-100 text-slate-700"
-                                                        dangerouslySetInnerHTML={{ __html: mdToHtml(topic.data.lesson) }} />
-                                                )}
-                                            </div>
-                                        ) : (
-                                            <p className="text-slate-500">{T('noContent')}</p>
-                                        )}
-                                    </section>
-                                ) : (
-                                    <section className="card">
-
-                                        {!isDone ? (
-                                            <>
-                                                <div className="flex justify-between items-center mb-4">
-                                                    <span className="text-sm font-bold text-slate-500">{T('qNofN', { i: qIndex + 1, n: questions.length })}</span>
-                                                </div>
-
-                                                <h3 className="text-xl font-bold mb-4 leading-snug">
-                                                    {questions[qIndex].hasKey
-                                                        ? <span data-i18n-skip>{questions[qIndex].q}</span>
-                                                        : <>{questions[qIndex].reflect[0]}<span data-i18n-skip>{topic.title}</span>{questions[qIndex].reflect[1]}</>}
-                                                </h3>
-
-                                                <textarea
-                                                    value={answerText}
-                                                    onChange={e => setAnswerText(e.target.value)}
-                                                    disabled={revealed}
-                                                    rows={5}
-                                                    placeholder={T('typeHere')}
-                                                    className="textarea"
-                                                />
-
-                                                <div className="mt-4">
-                                                    {!revealed ? (
-                                                        <button data-k="qsubmit" onClick={submitAnswer} disabled={!answerText.trim()} className="btn primary lg w-full">
-                                                            {T('submit')}
-                                                        </button>
-                                                    ) : (
-                                                        <div className="animate-fade-in-up">
-                                                            {questions[qIndex].hasKey ? (
-                                                                <div className="callout info mb-4">
-                                                                    <h4 className="font-bold mb-1">{T('refAnswer')}</h4>
-                                                                    <p className="text-base leading-relaxed mb-4" data-i18n-skip>{questions[qIndex].refAnswer}</p>
-                                                                </div>
-                                                            ) : (
-                                                                <div className="callout ok mb-4">
-                                                                    <h4 className="font-bold">{T('savedAns')}</h4>
-                                                                </div>
-                                                            )}
-                                                            {questions[qIndex].hasKey && (selfMark === null ? (
-                                                                <div className="flex flex-wrap gap-3 mb-4">
-                                                                    <button data-k="qcorrect" onClick={() => markSelf(true)} className="btn primary">{T('correctXp')}</button>
-                                                                    <button data-k="qwrong" onClick={() => markSelf(false)} className="btn">{T('wrong')}</button>
-                                                                </div>
-                                                            ) : (
-                                                                <p className="text-sm font-semibold mb-4">
-                                                                    {selfMark === 'correct' ? T('markedCorrect') : T('markedWrong')}
-                                                                </p>
-                                                            ))}
-                                                            {(questions[qIndex].hasKey ? selfMark !== null : true) && (
-                                                                <button data-k="qnext" onClick={nextQuestion} className="btn primary lg w-full">
-                                                                    {qIndex < questions.length - 1 ? T('next') : T('seeSummary')}
-                                                                </button>
-                                                            )}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </>
-                                        ) : (
-                                            <div className="text-center py-8">
-                                                <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                                    <Trophy className="w-12 h-12 text-accent" />
-                                                </div>
-                                                <h2 className="text-xl font-bold mb-2">{T('allWritten')}</h2>
-                                                <p className="text-slate-500 mb-6">{T('topicLabel')} "<span data-i18n-skip>{topic.title}</span>" — {T('nQuestions', { n: questions.length })}</p>
-                                                <button data-k="retry" onClick={restartTopic} className="btn lg">{T('retry')}</button>
-                                            </div>
-                                        )}
-                                    </section>
-                                )}
-                            </div>
-                        </main>
+        // ── สาขา: ผังหลักสูตรตามปี เรียงวิชาตามไฟล์หลักสูตร ──
+        function PlanItem({ i, idx, d, b, hot, setHot }) {
+            const pre = hot.has(i.id) ? ' pre' : '';
+            if (!i.lesson) {
+                const note = T(['lab', 'project', 'elective'].includes(i.kind) ? 'k_' + i.kind : 'k_none');
+                if (!i.related) return <div className={'eng-it' + pre}><i aria-hidden="true"></i><span data-i18n-skip>{i.th}</span><small>{note}</small></div>;
+                const r = idx.topics[i.related];
+                return <div className={'eng-it' + pre}><i aria-hidden="true"></i><span data-i18n-skip>{i.th}</span><small><a href={href(r.k, r.id)}>{T('partIn', { t: '' })}<C>{r.t}</C></a></small></div>;
+            }
+            const done = isDone(d, idx, i.lesson);
+            return (
+                <a data-k="topic" data-tid={i.lesson} className={'eng-it' + pre} href={href(b.id, i.lesson)} onMouseEnter={() => setHot(i.id)} onMouseLeave={() => setHot('')} onFocus={() => setHot(i.id)} onBlur={() => setHot('')}>
+                    {done ? <Icon name="circle-check" label={T('done')} /> : <i aria-hidden="true"></i>}
+                    <span data-i18n-skip>{i.th}</span>
+                </a>
+            );
+        }
+        function Branch({ idx, d, b }) {
+            const s = branchStat(d, idx, b.id);
+            const ys = useMemo(() => [...new Set(b.items.map(i => i.y))].sort(), [b]);
+            const nextItem = b.items.find(i => i.lesson === s.next);
+            const [y, setY] = useState(nextItem ? nextItem.y : ys[0]);
+            const [hotId, setHot] = useState('');
+            // สายวิชาที่ต้องเรียนก่อน ย้อนจนสุด
+            const hot = useMemo(() => {
+                const by = Object.fromEntries(b.items.map(i => [i.id, i])), out = new Set(), walk = id => (by[id] ? by[id].p : []).forEach(p => { if (!out.has(p)) { out.add(p); walk(p); } });
+                if (hotId) walk(hotId);
+                return out;
+            }, [hotId, b]);
+            const label = n => T(b.unit, { n });
+            return (
+                <div className="eng-stack wide">
+                    <Back to="#">{T('allBranches')}</Back>
+                    <h1 data-i18n-skip>{b.th}</h1>
+                    <section className="card eng-go">
+                        <div className="in">
+                            <h2 data-i18n-skip>{idx.topics[s.next].c === 'engineering' ? T('overview') : idx.topics[s.next].t}</h2>
+                            <p className="eng-mut">{T('doneOf', { d: s.done, n: s.list.length })}</p>
+                            <Meter value={s.done} max={s.list.length} />
+                        </div>
+                        <div className="eng-acts">
+                            {idx.topics[b.id] && s.next !== b.id && <a className="btn eng-act" data-k="overview" href={href(b.id, b.id)}>{T('overview')}</a>}
+                            <a className="btn primary eng-act" data-k="next" href={href(b.id, s.next)}>{T(s.done ? 'resume' : 'start')}</a>
+                        </div>
+                    </section>
+                    {b.unit && (
+                        <div className="segmented eng-years" role="group" aria-label={T(b.unit + 'Aria')}>
+                            {ys.map(n => <button key={n} data-k="year" aria-pressed={n === y} onClick={() => setY(n)}>{label(n)}</button>)}
+                        </div>
+                    )}
+                    <div className={'eng-board' + (b.unit ? '' : ' flat')}>
+                        {ys.map(n => {
+                            const L = b.items.filter(i => i.y === n), les = L.filter(i => i.lesson);
+                            return (
+                                <section key={n} className={n === y ? 'on' : undefined} aria-label={b.unit ? label(n) : undefined}>
+                                    {b.unit && <div className="eng-yhead"><h2>{label(n)}</h2><span className="eng-num">{les.filter(i => isDone(d, idx, i.lesson)).length}/{les.length}</span></div>}
+                                    <div className="card eng-plan"><ul>{L.map(i => <li key={i.id}><PlanItem i={i} idx={idx} d={d} b={b} hot={hot} setHot={setHot} /></li>)}</ul></div>
+                                </section>
+                            );
+                        })}
                     </div>
+                    {b.ref && (
+                        <details className="disclosure eng-ref">
+                            <summary>{T('ref')}</summary>
+                            <div className="disclosure-body">
+                                <p><a href={b.ref.url} target="_blank" rel="noopener" data-i18n-skip>{b.ref.program}</a><br />{T('refYear', { y: b.ref.year, c: b.ref.credits })}<br /><C>{b.ref.status}</C></p>
+                                <dl>
+                                    <div><dt>{T('licence')}</dt><dd data-i18n-skip>{b.status}</dd></div>
+                                    {b.groups.length > 0 && <div><dt>{T('council')}</dt>{b.groups.map(g => <dd key={g.th} data-i18n-skip>{g.th}: {g.items.join(' · ')}</dd>)}</div>}
+                                </dl>
+                            </div>
+                        </details>
                     )}
                 </div>
             );
         }
 
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
+        // ── บทเรียน ──
+        let simsP = null;
+        function loadSims() {
+            if (window.ENG_SIMS) return Promise.resolve(window.ENG_SIMS);
+            return simsP = simsP || new Promise((ok, no) => {
+                const s = document.createElement('script');
+                s.src = 'eng-sims.js'; s.onload = () => ok(window.ENG_SIMS); s.onerror = () => { simsP = null; no(new Error('offline')); };
+                document.head.appendChild(s);
+            });
+        }
+        function Sims({ ids }) {
+            const [s, retry] = useLoad(loadSims, []);
+            return <Gate s={s} retry={retry}>{E => <SimBox E={E} ids={ids.filter(id => E.byId[id])} />}</Gate>;
+        }
+        function SimBox({ E, ids }) {
+            const [id, setId] = useState(ids[0]);
+            const box = useRef(null), lang = OME_I18N.lang();
+            useEffect(() => { if (id) E.mount(box.current, id, { reset: T('simReset'), more: T('simMore') }); }, [id, lang]);
+            if (!id) return null;
+            return (
+                <section className="eng-stack">
+                    <h2>{T('sims')}</h2>
+                    {ids.length > 1 ? <select className="select" data-k="simsel" data-i18n-skip value={id} onChange={e => setId(e.target.value)} aria-label={T('pickSim')}>{ids.map(x => <option key={x} value={x}>{E.byId[x].title}</option>)}</select> : <h3 data-i18n-skip>{E.byId[id].title}</h3>}
+                    <div className="card" ref={box} data-i18n-skip></div>
+                </section>
+            );
+        }
+        function Note({ noteKey, d }) {
+            const [prev, setPrev] = useState(false);
+            const text = (d.notes[noteKey] && d.notes[noteKey].text) || '';
+            const save = v => update('notes', m => ({ ...(isMap(m) ? m : {}), [noteKey]: { text: v, updatedAt: Date.now() } }));
+            return (
+                <section className="card">
+                    <div className="card-head"><h2><label htmlFor="engNote">{T('myNote')}</label></h2>{text.trim() && <button className="btn ghost sm" data-k="note-preview" onClick={() => setPrev(!prev)}>{T(prev ? 'edit' : 'preview')}</button>}</div>
+                    {prev && text.trim() ? <div className="eng-md" data-i18n-skip dangerouslySetInnerHTML={{ __html: mdToHtml(text) }} /> : <textarea id="engNote" className="textarea" style={{ width: '100%' }} rows={5} value={text} onChange={e => save(e.target.value)} />}
+                </section>
+            );
+        }
+        function Topic({ idx, d, b, t, v }) {
+            const L = TE.listOf(idx, b.id), nx = L[L.indexOf(t.id) + 1];
+            const hasLab = t.sims.length || t.labs.length || t.links.length, lab = v === 'lab' && hasLab;
+            const pre = t.prereqs.filter(p => idx.topics[p]), n = t.quiz.filter(Boolean).length;
+            useEffect(() => { update('last', () => ({ b: b.id, t: t.id, at: Date.now() })); }, [b.id, t.id]);
+            const home = id => (L.includes(id) ? b.id : idx.topics[id].k);
+            return (
+                <div className="eng-stack">
+                    <Back to={href(b.id)}><C>{b.th}</C></Back>
+                    <div className="eng-les">
+                        <article className="eng-stack wide">
+                            <header className="eng-stack">
+                                <h1 data-i18n-skip>{t.title}</h1>
+                                {pre.length > 0 && <div className="eng-pre"><span className="eng-mut">{T('before')}</span>{pre.map(p => <button key={p} className="chip" data-k="prereq" onClick={() => go(home(p), p)} data-i18n-skip>{idx.topics[p].t}</button>)}</div>}
+                            </header>
+                            {hasLab ? <div className="tabs" role="tablist" style={{ marginBottom: 0 }}>
+                                <button role="tab" className="tab" data-k="tab-lesson" aria-selected={!lab} onClick={() => go(b.id, t.id)}>{T('lesson')}</button>
+                                <button role="tab" className="tab" data-k="tab-lab" aria-selected={!!lab} onClick={() => go(b.id, t.id, 'lab')}>{T('lab')}</button>
+                            </div> : null}
+                            {lab ? (
+                                <div className="eng-stack wide">
+                                    {t.sims.length > 0 && <Sims key={t.id} ids={t.sims} />}
+                                    {t.labs.length > 0 && <section className="eng-stack"><h2>{T('realLab')}</h2>{t.labs.map((l, i) => (
+                                        <article key={i} className="card eng-exp">
+                                            <h3 data-i18n-skip>{l.title}</h3>
+                                            {['home', 'lab', 'site'].includes(l.where) && <p className="eng-mut">{T('w_' + l.where)}</p>}
+                                            <p data-i18n-skip>{l.todo}</p>
+                                            <p><b>{T('gear')}</b> <C>{l.gear}</C></p>
+                                            <p><b>{T('safety')}</b> <C>{l.safety}</C></p>
+                                        </article>
+                                    ))}</section>}
+                                    {t.links.length > 0 && <section className="eng-stack"><h2>{T('otherSim')}</h2><ul className="eng-dots">{t.links.map(l => <li key={l.url}><a href={l.url} target="_blank" rel="noopener" data-i18n-skip>{l.title}</a></li>)}</ul></section>}
+                                </div>
+                            ) : (
+                                <div className="eng-md" data-i18n-skip>
+                                    <p>{t.overview}</p>
+                                    <div dangerouslySetInnerHTML={{ __html: mdToHtml(t.lesson) }} />
+                                </div>
+                            )}
+                            <div className="eng-acts">
+                                {n > 0 && <a className="btn primary eng-act" data-k="tab-quiz" href={href(b.id, t.id, 'quiz')}>{T('practice', { n })}</a>}
+                                {nx && <a className="btn eng-act" data-k="nextTopic" href={href(b.id, nx)}>{T('nextL', { t: '' })}<C>{idx.topics[nx].t}</C></a>}
+                            </div>
+                        </article>
+                        <aside className="eng-stack">
+                            {t.keyConcepts.length > 0 && <section className="card"><h2 style={{ marginBottom: 12 }}>{T('key')}</h2><ul className="eng-dots" data-i18n-skip>{t.keyConcepts.map((k, i) => <li key={i}>{k}</li>)}</ul></section>}
+                            <Note key={t.id} noteKey={TE.keyOf(idx, t.id)} d={d} />
+                            {t.sources.length > 0 && <section className="card"><h2 style={{ marginBottom: 12 }}>{T('sources')}</h2><ul className="eng-dots" data-i18n-skip>{t.sources.map((s, i) => <li key={i}><a href={s.url} target="_blank" rel="noopener">{s.title}</a>{(s.license || s.note) && <><br /><small>{[s.license, s.note].filter(Boolean).join(' · ')}</small></>}</li>)}</ul></section>}
+                        </aside>
+                    </div>
+                </div>
+            );
+        }
+
+        // ── ข้อสอบเลือกตอบ (ฝึกของบท + สอบ) ──
+        function Choice({ q, i, n, last, onAnswer, onNext, meta }) {
+            const [a, setA] = useState(null);
+            const nextRef = useRef(null);
+            useEffect(() => { if (a != null && nextRef.current) nextRef.current.focus({ preventScroll: true }); }, [a]);
+            const pick = j => { setA(j); onAnswer(j === q.answer); };
+            return (
+                <div className="eng-stack">
+                    <p className="eng-mut">{T('qOf', { i: i + 1, n })}{meta && <> · <C>{meta}</C></>}</p>
+                    <Meter value={i + 1} max={n} />
+                    <h2 className="eng-q" data-i18n-skip>{q.q}</h2>
+                    <div className="eng-ans" data-i18n-skip>
+                        {q.options.map((o, j) => <button key={j} data-k="opt" data-right={j === q.answer ? '1' : undefined} disabled={a != null} className={'btn eng-opt' + (a == null ? '' : j === q.answer ? ' ok' : j === a ? ' no' : '')} onClick={() => pick(j)}>{o}</button>)}
+                    </div>
+                    <p role="status" className={'eng-fb ' + (a === q.answer ? 'ok' : 'no')}>{a == null ? '' : a === q.answer ? T('right') : <>{T('wrong', { a: '' })}<C>{q.options[q.answer]}</C></>}</p>
+                    {a != null && <button ref={nextRef} className="btn primary eng-act" data-k="qnext" onClick={onNext}>{T(last ? 'result' : 'next')}</button>}
+                </div>
+            );
+        }
+        function Quiz({ idx, b, t }) {
+            const qs = useMemo(() => t.quiz.map((q, i) => ({ q, i })).filter(x => x.q), [t]);
+            const [i, setI] = useState(0), [score, setScore] = useState(0), [round, setRound] = useState(0);
+            const key = TE.keyOf(idx, t.id);
+            const answer = ok => { answerCard(key + ':' + qs[i].i, ok); if (ok) { setScore(s => s + 1); addXp(100); } };
+            const next = () => { if (i + 1 >= qs.length) update('completed', m => ({ ...(isMap(m) ? m : {}), [key]: true })); setI(i + 1); window.scrollTo(0, 0); };
+            const L = TE.listOf(idx, b.id), nx = L[L.indexOf(t.id) + 1];
+            return (
+                <div className="eng-stack eng-narrow">
+                    <Back to={href(b.id, t.id)}><C>{t.title}</C></Back>
+                    {i < qs.length ? <Choice key={round + ':' + i} q={qs[i].q} i={i} n={qs.length} last={i + 1 >= qs.length} onAnswer={answer} onNext={next} /> : (
+                        <section className="card eng-stack">
+                            <p className="eng-score">{score}/{qs.length}</p>
+                            <h2>{T(score === qs.length ? 'allRight' : 'missed')}</h2>
+                            <div className="eng-acts">
+                                {nx && <a className="btn primary eng-act" data-k="nextTopic" href={href(b.id, nx)}>{T('nextL', { t: '' })}<C>{idx.topics[nx].t}</C></a>}
+                                <button className={nx ? 'btn eng-act' : 'btn primary eng-act'} data-k="retry" onClick={() => { setI(0); setScore(0); setRound(round + 1); }}>{T('again')}</button>
+                                <a className="btn eng-act" href={href(b.id, t.id)}>{T('back')}</a>
+                            </div>
+                        </section>
+                    )}
+                </div>
+            );
+        }
+
+        // ── ทบทวน: กองที่ครบกำหนดตอนเปิดหน้า ──
+        function Review({ idx }) {
+            const [keys] = useState(() => dueKeys(readMap('srs'), idx));
+            const [s, retry] = useLoad(() => TE.questions(keys).then(m => { if (keys.length && !Object.keys(m).length) throw Object.assign(new Error(), { code: 'offline' }); return keys.filter(k => m[k]).map(k => ({ k, ...m[k] })); }), []);
+            const [i, setI] = useState(0), [open, setOpen] = useState(false);
+            const mark = ok => { answerCard(s.v[i].k, ok); if (ok) addXp(30); setOpen(false); setI(i + 1); };
+            return <Gate s={s} retry={retry}>{deck => {
+                if (i >= deck.length) return <div className="empty"><Icon name="circle-check" /><p className="empty-title">{deck.length ? T('reviewed', { n: deck.length }) : T('noDue')}</p><a className="btn eng-act" href="#">{T('goLearn')}</a></div>;
+                const c = deck[i];
+                return (
+                    <div className="eng-stack eng-narrow">
+                        <p className="eng-mut">{T('left', { n: deck.length - i })} · <C>{c.topic}</C></p>
+                        <h2 className="eng-q" data-i18n-skip>{c.q}</h2>
+                        {open ? <><div className="card" data-i18n-skip>{c.a}</div><div className="eng-acts"><button className="btn eng-act" data-k="notyet" onClick={() => mark(false)}>{T('notYet')}</button><button className="btn primary eng-act" data-k="recalled" onClick={() => mark(true)}>{T('recalled')}</button></div></>
+                            : <div><button className="btn primary eng-act" data-k="reveal" onClick={() => setOpen(true)}>{T('reveal')}</button></div>}
+                    </div>
+                );
+            }}</Gate>;
+        }
+
+        // ── สอบ: สุ่มจากสาขาที่เลือก หรือจากบทที่เรียนครบแล้ว ──
+        function Exam({ idx, d }) {
+            const doneIds = Object.keys(idx.topics).filter(id => isDone(d, idx, id));
+            const [scope, setScope] = useState(() => (TE.branch(idx, d.last.b) ? d.last.b : idx.branches[1] ? idx.branches[1].id : idx.branches[0].id));
+            const [run, setRun] = useState(null); // {qs, i, score, at} | 'load' | 'err'
+            const start = async n => {
+                const ids = scope === '*' ? doneIds : TE.listOf(idx, scope);
+                const keys = shuffled(ids.flatMap(id => Array.from({ length: idx.topics[id].q }, (_, i) => TE.keyOf(idx, id) + ':' + i))).slice(0, n);
+                setRun('load');
+                try {
+                    const m = await TE.questions(keys), qs = keys.filter(k => m[k]).map(k => ({ k, ...m[k] }));
+                    setRun(qs.length ? { qs, i: 0, score: 0, at: Date.now() } : 'err');
+                } catch (e) { setRun('err'); }
+            };
+            const answer = ok => { answerCard(run.qs[run.i].k, ok); if (ok) { addXp(20); setRun(r => ({ ...r, score: r.score + 1 })); } };
+            const next = () => {
+                if (run.i + 1 >= run.qs.length) update('exams', a => [{ date: new Date().toISOString(), score: run.score, total: run.qs.length, sec: Math.round((Date.now() - run.at) / 1000) }, ...(Array.isArray(a) ? a : [])].slice(0, 50));
+                setRun({ ...run, i: run.i + 1 }); window.scrollTo(0, 0);
+            };
+            if (run && run.qs) {
+                const end = run.i >= run.qs.length;
+                return (
+                    <div className="eng-stack eng-narrow">
+                        {end ? <section className="card eng-stack"><p className="eng-score">{run.score}/{run.qs.length}</p><h2>{T(run.score === run.qs.length ? 'allRight' : 'missed')}</h2><div><button className="btn primary eng-act" data-k="examAgain" onClick={() => setRun(null)}>{T('examAgain')}</button></div></section>
+                            : <><Choice key={run.i} q={run.qs[run.i]} i={run.i} n={run.qs.length} last={run.i + 1 >= run.qs.length} onAnswer={answer} onNext={next} meta={run.qs[run.i].topic} /><div><button className="btn ghost eng-act" style={{ marginLeft: -14 }} data-k="quit" onClick={() => setRun(null)}>{T('quit')}</button></div></>}
+                    </div>
+                );
+            }
+            return (
+                <div className="eng-stack wide eng-narrow">
+                    <section className="card eng-stack">
+                        <div className="field"><label htmlFor="engScope">{T('scope')}</label>
+                            <select id="engScope" className="select" value={scope} onChange={e => setScope(e.target.value)}>
+                                {doneIds.length > 0 && <option value="*">{T('scopeDone')}</option>}
+                                {idx.groups.map(g => <optgroup key={g.th} label={g.th}>{g.ids.map(id => <option key={id} value={id}>{TE.branch(idx, id).th}</option>)}</optgroup>)}
+                            </select></div>
+                        <div className="eng-acts">
+                            <button className="btn primary eng-act" data-k="start10" disabled={run === 'load'} onClick={() => start(10)}>{T('examN', { n: 10 })}</button>
+                            <button className="btn eng-act" data-k="start20" disabled={run === 'load'} onClick={() => start(20)}>{T('examN', { n: 20 })}</button>
+                        </div>
+                        {run === 'err' && <p className="eng-fb no" role="alert">{T('offline')}</p>}
+                    </section>
+                    {d.exams.length > 0 && <section><h2 style={{ marginBottom: 8 }}>{T('recent')}</h2><div className="card eng-list">{d.exams.slice(0, 5).map(e => (
+                        <div key={e.date} className="list-row"><span className="grow">{OME_I18N.date(e.date, { dateStyle: 'medium' })}</span><span className="end eng-num">{T('mins', { m: Math.max(1, Math.round((e.sec || 0) / 60)) })}</span><b className="eng-num">{e.score}/{e.total}</b></div>
+                    ))}</div></section>}
+                </div>
+            );
+        }
+
+        // ── โน้ต: เปิดได้แม้โหลดบทเรียนไม่ได้ ──
+        function Notes({ idx, d }) {
+            const [q, setQ] = useState('');
+            const all = Object.keys(d.notes).filter(k => d.notes[k] && String(d.notes[k].text || '').trim()).map(k => {
+                const t = idx && idx.topics[k.slice(k.indexOf(':') + 1)];
+                return { k, t, title: t ? t.t : k.slice(k.indexOf(':') + 1), text: String(d.notes[k].text), at: d.notes[k].updatedAt || 0 };
+            }).sort((a, b) => b.at - a.at);
+            const f = q.trim().toLowerCase(), L = f ? all.filter(n => (n.title + ' ' + n.text).toLowerCase().includes(f)) : all;
+            if (!all.length) return <div className="empty"><Icon name="notebook-pen" /><p>{T('noNotes')}</p><a className="btn eng-act" href="#">{T('goLearn')}</a></div>;
+            return (
+                <div className="eng-stack eng-narrow">
+                    <input className="input" type="search" data-k="notesQuery" value={q} onChange={e => setQ(e.target.value)} placeholder={T('searchNotes')} aria-label={T('searchNotes')} />
+                    {L.length ? L.map(n => (
+                        <article key={n.k} className="card" data-k="noteRow">
+                            <h2 data-i18n-skip style={{ marginBottom: 8 }}>{n.t ? <a href={href(n.t.k, n.t.id)}>{n.title}</a> : n.title}</h2>
+                            <div className="eng-md" style={{ fontSize: 'var(--ome-fs-base)' }} data-i18n-skip dangerouslySetInnerHTML={{ __html: mdToHtml(n.text) }} />
+                        </article>
+                    )) : <p className="eng-mut" role="status">{T('noMatch')}</p>}
+                </div>
+            );
+        }
+
+        function App() {
+            const r = useRoute(), d = useData();
+            const [, setLang] = useState(OME_I18N.lang());
+            useEffect(() => OME_LANG.onChange(l => setLang(l)), []);
+            const [s, retry, setIdx] = useLoad(() => TE.index(), []);
+            const idx = s.st === 'ok' ? s.v : null;
+            const b = idx && r.b ? TE.branch(idx, r.b) : null;
+            const tid = b && idx.topics[r.t] ? r.t : '', packId = tid && idx.topics[tid].k;
+            const [p, pRetry] = useLoad(() => (packId ? TE.pack(packId) : Promise.resolve(null)), [packId, idx]);
+            const name = tid ? idx.topics[tid].t : b ? b.th : T('title');
+            useEffect(() => { document.title = name + ' | Tanot'; });
+            const due = idx ? dueKeys(d.srs, idx).length : 0;
+
+            if (b && tid) return <Gate s={p.st === 'ok' && !p.v ? { st: 'load' } : p} retry={pRetry}>{pk => {
+                const t = pk.topics[tid];
+                if (!t) return <Gate s={{ st: p.st === 'ok' && pk.id !== packId ? 'load' : 'err', code: 'bad' }} retry={pRetry} />;
+                return r.v === 'quiz' ? <Quiz key={tid} idx={idx} b={b} t={t} /> : <Topic key={tid} idx={idx} d={d} b={b} t={t} v={r.v} />;
+            }}</Gate>;
+            if (b) return <Branch key={b.id} idx={idx} d={d} b={b} />;
+
+            const view = ['review', 'exam', 'notes'].includes(r.v) ? r.v : '';
+            const tab = (v, label, n) => <a key={v} data-k={'tab-' + (v || 'learn')} className={'tab' + (view === v ? ' on' : '')} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: view === v ? 'var(--ome-text-1)' : 'var(--ome-text-2)' }} aria-current={view === v ? 'page' : undefined} href={v ? href('', '', v) : '#'}>{T(label)}{n > 0 && <span className="badge accent">{n}</span>}</a>;
+            return (
+                <>
+                    <div className="page-head"><h1>{T('title')}</h1></div>
+                    <nav className="tabs" aria-label={T('navAria')}>{tab('', 'tabLearn')}{tab('review', 'tabReview', due)}{tab('exam', 'tabExam')}{tab('notes', 'tabNotes')}</nav>
+                    {view === 'notes' ? <Notes idx={idx} d={d} /> : (
+                        <Gate s={s} retry={retry} onUpload={setIdx}>{ix => view === 'review' ? <Review key={view} idx={ix} /> : view === 'exam' ? <Exam idx={ix} d={d} /> : <Home idx={ix} d={d} setIdx={setIdx} />}</Gate>
+                    )}
+                </>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);

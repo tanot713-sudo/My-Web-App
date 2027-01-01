@@ -101,7 +101,7 @@ const REACT_PAGES = ['languages', 'classroom-business', 'classroom-engineering']
     for (const need of ['href="react-pages.css"', 'src="vendor/react/react.production.min.js"', 'src="vendor/react/react-dom.production.min.js"', `src="${page}.compiled.js"`]) {
       if (!h.includes(need)) bad.push(`${page}.html ไม่มี ${need}`);
     }
-    if (!/<body data-layout="(tool|reader|app)"/.test(h)) bad.push(`${page}.html ไม่มี body[data-layout]`);
+    if (!/<body data-layout="(tool|reader|app|dashboard)"/.test(h)) bad.push(`${page}.html ไม่มี body[data-layout]`);
   }
   if (bad.length) fail('react-no-cdn', `หน้า React ต้องไม่พึ่ง Tailwind/Babel/unpkg ตอนรัน: ${bad.join('; ')}`);
   else ok('react-no-cdn', '3 หน้าใช้ vendor/ + CSS/JS ที่คอมไพล์แล้ว ไม่มี CDN ของ Tailwind/React/Babel');

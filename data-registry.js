@@ -193,6 +193,8 @@
     // ภาษา "เรียนต่อ": จุดที่ฝึกล่าสุด — 1 ภาษา = 1 doc · LangCalc.resume เป็นเจ้าของรูปแบบ/ตัวล้าง
     { key: 'lang-practice:last', kind: 'sync', mode: 'map' },
     { key: 'lang-practice:ttsvoice', kind: 'local' }, // L6 lang-tts.js: เสียงโมเดลที่เลือกต่อภาษา — เสียงที่เครื่องมีต่างกันทุกเครื่อง จึงไม่ซิงก์
+    { key: 'tanot:eng:content', kind: 'cache' }, // {v, id, at} — id ดัชนีบทเรียนวิศวกรรมใน R2 ns eng ล่าสุด (eng-content.js; ใช้ตอนออฟไลน์)
+    { key: 'lbe:engineering:last', kind: 'sync' }, // {b: สาขา, t: หัวข้อ, at} บทที่เปิดล่าสุดของห้องเรียนวิศวกรรม — เรียนต่อข้ามเครื่อง
     { prefix: 'lbe:', suffixes: [':srs', ':notes', ':written', ':completed'], kind: 'sync', mode: 'map' },
     { prefix: 'lbe:', suffix: ':exams', kind: 'sync', mode: 'list', idField: 'date' },
     { key: 'legal:drafts', kind: 'sync', mode: 'map' },
