@@ -29,6 +29,7 @@ MODELS = [
     "lab-electronics",
     "lab-survey",
     "lab-heat",
+    "lab-shear",
 ]
 
 

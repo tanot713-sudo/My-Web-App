@@ -36,6 +36,7 @@ NAMES = {
     "lab-survey": "tripod base alidade telescope bubble prism pole",
     "lab-heat": "furnace furnace_door tongs tank_water tank_oil specimen"
     " hardness_tester indenter",
+    "lab-shear": "box_top box_bottom soil_top soil_bottom weight ram",
 }
 FLUID = {"water", "oil", "floc"}  # ของไหลทะลุชิ้นอื่นได้
 
