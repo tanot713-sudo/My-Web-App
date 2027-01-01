@@ -58,7 +58,7 @@ const CASES = [
 const forTopic = (id, sims) => CASES.filter(c => (c.topics || []).includes(id) || (c.sims || []).some(x => sims.includes(x)));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const btn = (k, t, c = '', a = '') => `<button type="button" class="btn${c}" data-do="${k}"${a}><span>${t}</span></button>`;
-function mountFault(el, c, L, rnd = Math.random) {
+function mountFault(el, c, L, rnd = Math.random, done) {
   let truth, seen, pick;
   const fresh = () => { truth = Math.floor(rnd() * c.c.length); seen = new Set(); pick = null; };
   const draw = focus => {
@@ -71,7 +71,7 @@ ${c.k.map(([n, ok, r], i) => `<div role="row"><span role="cell">${n}</span><span
     const f = focus && el.querySelector(focus); if (f) f.focus();
   };
   el.onclick = e => { const n = e.target.closest('[data-do]'); if (!n) return; const [k, i] = n.dataset.do.split('-');
-    if (k == 'see') { seen.add(+i); draw('[data-do^=see]'); } else if (k == 'pick') { pick = +i; draw('[data-do=again]'); } else { fresh(); draw('[data-do^=see]'); } };
+    if (k == 'see') { seen.add(+i); draw('[data-do^=see]'); } else if (k == 'pick') { pick = +i; draw('[data-do=again]'); if (pick == truth && done) done(); } else { fresh(); draw('[data-do^=see]'); } };
   fresh(); draw();
 }
 /* ── ผลทดลองที่บ้าน ── x/y = คอลัมน์ที่กรอก · p = ค่าคงที่ของการทดลอง · run(p, rows) → {p: ข้อมูลกราฟ, res: [ชื่อ, ค่า, หน่วย, ทศนิยม]}

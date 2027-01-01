@@ -3,6 +3,7 @@ import { createRequire } from 'module'; import path from 'path'; import fs from 
 const here = path.dirname(new URL(import.meta.url).pathname), E = createRequire(import.meta.url)(path.resolve(process.argv[2] || here + '/../../eng-sims.js'));
 const FIG = createRequire(import.meta.url)(path.resolve(here + '/../../eng-figs.js'));
 const B = createRequire(import.meta.url)(path.resolve(here + '/../../eng-bench.js'));
+const K = createRequire(import.meta.url)(path.resolve(here + '/../../eng-work.js'));
 const err = [], ids = new Set(); let checks = 0, corners = 0;
 for (const s of E.list) {
   if (ids.has(s.id)) err.push('ซ้ำ ' + s.id); ids.add(s.id);
@@ -20,6 +21,18 @@ for (const s of E.list) {
   const n = s.in.length; for (let m = 0; m < 2 ** n; m++) for (const mid of [0, 1]) { const v = {}; s.in.forEach((i, j) => v[i[0]] = mid && j == m % n ? i[6] : (m >> j & 1 ? i[4] : i[3])); corners++;
     try { const r = s.f(v); for (const [k] of s.out) if (r[k] === undefined || Number.isNaN(r[k])) err.push(`${s.id}.${k} ไม่มีค่าที่ ${JSON.stringify(v)}`); const h = E.chart(s.plot(v, r), s.title); if (/NaN|Infinity|undefined/.test(h)) err.push(`${s.id} กราฟเสียที่ ${JSON.stringify(v)}`); const g = FIG.svg(s.id, v, r); if (/NaN|Infinity|undefined/.test(g)) err.push(`${s.id} ไดอะแกรมเสียที่ ${JSON.stringify(v)} ${(/<[^<]*(NaN|Infinity|undefined)[^<]*/.exec(g) || [''])[0].slice(0, 120)}`); } catch (e) { err.push(`${s.id} ${e.message} ${JSON.stringify(v)}`); } }
 }
+// โจทย์คำนวณ: ขั้นคิดมือต้องได้ค่าเดียวกับสูตร ปัดเลขระหว่างทาง 4 หลักแล้วยังอยู่ในเกณฑ์ และทุกผลลัพธ์ที่ประกาศต้องออกโจทย์ได้
+let asked = 0;
+for (const id in K.W) {
+  const s = E.byId[id]; if (!s) { err.push('โจทย์คำนวณอ้าง ' + id); continue; }
+  let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, seen = new Set();
+  for (let n = 0; n < 60; n++) {
+    let p; try { p = K.problem(s, rnd); } catch (e) { err.push(id + ' ' + e.message); break; } if (!p) { err.push(id + ' ตั้งโจทย์คำนวณไม่ได้'); break; }
+    asked++; seen.add(p.k); const r = K.work(id, p.k, p.v, 4); if (K.judge(p, r.x) != 'ok') err.push(`${id}.${p.k} ปัดเลขแล้วตก ${r.x} / ${p.x} ${JSON.stringify(p.v)}`);
+    if (r.steps.some(x => /NaN|undefined|Infinity/.test(x[1]))) err.push(`${id}.${p.k} ขั้นคิดเสีย`);
+  }
+  for (const k in K.W[id]) if (!seen.has(k)) err.push(`${id}.${k} ไม่เคยออกเป็นโจทย์`);
+}
 // เคสหาของเสีย: แต่ละคู่สาเหตุต้องแยกกันได้จากสิ่งที่ตรวจ และทุกสาเหตุมีค่าที่ผิดปกติอย่างน้อย 1 จุด
 for (const c of B.CASES) {
   for (const [n, , r] of c.k) if (r.length != c.c.length) err.push(`${c.id} ${n} จำนวนค่าไม่ครบ`);
@@ -30,5 +43,5 @@ for (const c of B.CASES) {
 const HOME = { pendulum: 9.8, video: 0.402, algo: 2, coil: 2.36, support: 5, spc: 10.2, cool: 0.0307, cups: 0.0418, incline: 0.297, ruler: 12.46, kettle: 87.1, bulb: 399, roots: 2.041, lux: 456.7, work: 47.15, gm: 10.7, index: 48.67 };
 for (const [n, d] of Object.entries(B.HOME)) { const o = B.runHome(d, { r: d.ex }), x = HOME[d.id]; if (!o) { err.push('คำนวณไม่ได้ ' + n); continue; } if (!(Math.abs(o.res[0][1] - x) <= x * 0.01)) err.push(`${n} ได้ ${o.res[0][1]} ควรเป็น ${x}`); if (/NaN|Infinity|undefined/.test(E.chart(o.p, n))) err.push('กราฟเสีย ' + n); if (B.runHome(d, null) || B.runHome(d, { p: 1, r: [1, null, ['x', {}]] })) err.push(n + ' ต้องไม่คำนวณเมื่อไม่มีข้อมูล'); }
 const mp = here + '/eng-map.json'; if (fs.existsSync(mp)) { const M = JSON.parse(fs.readFileSync(mp, 'utf8')); for (const t of [...M.foundation, ...M.branches]) if (!E.forTopic(t.id).length) err.push('ยังไม่มีแบบจำลอง ' + t.id); const all = new Set([...M.foundation, ...M.branches].map(t => t.id)); for (const s of E.list) for (const f of s.for) if (!all.has(f)) err.push(s.id + ' อ้าง ' + f); }
-console.log(`${E.list.length} แบบจำลอง ค่าตรวจ ${checks} ค่า ลองมุมช่วงค่า ${corners} ชุด · หาของเสีย ${B.CASES.length} เคส · ทดลองที่บ้าน ${Object.keys(B.HOME).length} แบบ`);
+console.log(`${E.list.length} แบบจำลอง ค่าตรวจ ${checks} ค่า ลองมุมช่วงค่า ${corners} ชุด · หาของเสีย ${B.CASES.length} เคส · ทดลองที่บ้าน ${Object.keys(B.HOME).length} แบบ · โจทย์คำนวณ ${Object.keys(K.W).length} แบบจำลอง ลอง ${asked} ข้อ`);
 if (err.length) { console.log([...new Set(err)].slice(0, 60).join('\n')); process.exit(1); } console.log('ผ่านทั้งหมด');

@@ -145,6 +145,10 @@
         .eng-ticks .at { background: var(--en-ink); } .eng-ticks .ok { background: var(--ome-ok); border-color: var(--ome-ok); } .eng-ticks .no { background: repeating-linear-gradient(135deg, var(--ome-err) 0 2px, transparent 2px 5px); border-color: var(--ome-err); }
         .eng-combo { display: inline-block; margin-left: 10px; padding: 0 10px; border: 1.5px solid currentColor; font-weight: 600; }
         .eng-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+        /* งานที่ต้องลงมือทำของบท */
+        .eng-work { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1.5px solid var(--en-line); background: var(--en-paper); }
+        .eng-work > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 8px; padding: 10px 12px; } .eng-work > div + div { border-left: 1.5px solid var(--en-line); }
+        .eng-work small { font-size: var(--ome-fs-xs); line-height: 1.35; color: var(--ome-text-2); } .eng-work b { font-family: var(--ome-font-mono); font-weight: 600; } .eng-work .eng-ticks { grid-column: 1 / -1; }
         /* ตราประทับเรียนครบ */
         .eng-stamp { display: inline-block; flex: none; padding: 2px 12px; border: 3px double var(--ome-accent-strong); color: var(--ome-accent-strong); font-weight: 600; font-size: var(--ome-fs-base); line-height: 1.5; transform: rotate(-5deg); }
         .eng-end .eng-stamp { padding: 6px 20px; font-size: calc(24px * var(--ome-fz)); margin-right: 12px; }

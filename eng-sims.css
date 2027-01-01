@@ -47,6 +47,16 @@
 .sim-opt.wrong{border-color:var(--ome-err);color:var(--ome-err-ink);background:var(--ome-err-soft)}.sim-opt.wrong::after{content:"✕"}
 .sim-goal:has(.sim-guess) > p{grid-column:1/-1}.sim-goal:has(.sim-guess) > [data-do=goal]{grid-column:1/-1;grid-row:auto;justify-self:start;margin-top:6px}
 .sim-log tfoot :is(th,td){border-top:1px solid var(--sl);font-weight:600;color:var(--si);font-size:16px}.sim-log tfoot th{text-align:start}
+/* โจทย์คำนวณ */
+.sim-task{display:grid;gap:12px;align-content:start}.sim-mode{display:flex}.sim-mode > button{flex:1;min-height:44px;font-size:16px;border-radius:0}
+.sim-goal.is-calc{display:block}.sim.calcing :is(.sim-in,.sim-out,.sim-plot,.sim-view,.sim-log,.sim-more){display:none}
+.calc{display:grid;gap:14px}.calc p{margin:0}.calc-in{display:grid;margin:0}.calc-in > div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-block:6px;border-bottom:1px solid var(--sl);font-size:16px;line-height:1.45}
+.calc-in dt{color:var(--s2)}.calc-in dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:end;flex:none;max-width:60%}.calc-in small{font-size:15px;font-weight:400;color:var(--s2)}
+.calc form{display:grid;gap:6px}.calc label{font-size:18px;font-weight:600;line-height:1.45}.calc-row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}.calc-a{flex:1 1 160px;display:flex;align-items:center;gap:10px;min-width:0;font-size:16px}.calc-a .input{flex:1;min-width:0;min-height:48px;font-size:20px;font-variant-numeric:tabular-nums}.calc-a > span{flex:none}.calc-a .input:disabled{opacity:1}
+.calc-row [data-calc]{min-height:48px;font-size:16px}.calc-acts{display:flex;flex-wrap:wrap;gap:10px}.calc-acts:empty,.calc-fb:empty{display:none}.calc-acts [data-calc]{min-height:44px;font-size:16px}
+.calc-fb{font-size:17px;line-height:1.5}.calc-fb b{font-weight:600}.calc.ok .calc-fb{color:var(--ome-ok-ink)}.calc.ok .calc-a .input{border-color:var(--ome-ok);background:var(--ome-ok-soft)}.calc.no .calc-a .input{border-color:var(--ome-err);background:var(--ome-err-soft)}
+.calc-f{display:grid;gap:6px;font-size:16px;line-height:1.6}.calc-f[hidden]{display:none}.calc-f code{font:inherit;font-weight:500;overflow-wrap:anywhere}.calc-f p:last-child{color:var(--s2);font-size:15px}
+.calc-s{display:grid;gap:10px;margin:0;padding-left:1.5em;list-style:decimal;font-size:17px;line-height:1.7;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.calc-s li::marker{color:var(--s2)}.calc-s span,.calc-s b{font-weight:600}.calc-s sup,.calc-s sub{font-size:.75em;line-height:0}
 /* หาของเสีย */
 .fault{display:grid;gap:16px}.fault h3{margin:0;font-size:18px;font-weight:600;line-height:1.5}
 .fault-tb [role=row]{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr);gap:4px 16px;align-items:center;min-height:56px;padding-block:6px;border-bottom:1px solid var(--en-rule,var(--ome-border));font-size:16px;line-height:1.45}
@@ -69,6 +79,6 @@
 @media (min-width:901px){
   .sim.lab{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.sim.lab > *{grid-column:1/-1}
   .sim.lab .sim-top{display:grid;grid-template-columns:subgrid;grid-template-rows:auto 1fr;gap:20px 32px}
-  .sim.lab .sim-draw{grid-area:1/1/span 2/2}.sim.lab .sim-goal{grid-area:1/2}.sim.lab .sim-in{grid-area:2/2}
+  .sim.lab .sim-draw{grid-area:1/1/span 2/2}.sim.lab .sim-task{grid-area:1/2}.sim.lab .sim-in{grid-area:2/2}
   .sim.lab > .sim-plot{grid-column:1}.sim.lab > .sim-out{grid-column:2;grid-row:2;grid-template-columns:minmax(0,1fr)}
 }

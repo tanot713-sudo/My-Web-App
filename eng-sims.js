@@ -40,7 +40,7 @@ S('big-o', 'จำนวนขั้นตอนของอัลกอริ�
   out: [['a', 'แบบ n²', 'ขั้น', 0], ['b', 'แบบ n log₂ n', 'ขั้น', 0], ['ta', 'เวลาแบบ n²', 'ms', 3], ['tb', 'เวลาแบบ n log₂ n', 'ms', 4]],
   f: v => { const a = v.n ** 2, b = v.n * Math.log2(v.n); return { a, b, ta: a / v.r / 1e3, tb: b / v.r / 1e3 }; },
   plot: v => ({ x: 'จำนวนข้อมูล', ly: 1, y: 'ขั้นตอน', s: [['n²', sweep(10, 5000, n => log10(n * n))], ['n log₂ n', sweep(10, 5000, n => log10(n * Math.log2(n)))]], m: [v.n, log10(v.n ** 2)] }),
-  formula: ['เวลา = จำนวนขั้น / ความเร็ว'], valid: 'นับเฉพาะพจน์ที่โตเร็วที่สุด', check: [{ n: 1000, r: 100 }, { a: 1e6, b: 9966, ta: 10 }] });
+  formula: ['จำนวนขั้น = n² หรือ n log₂ n', 'เวลา = จำนวนขั้น / ความเร็ว'], valid: 'นับเฉพาะพจน์ที่โตเร็วที่สุด', check: [{ n: 1000, r: 100 }, { a: 1e6, b: 9966, ta: 10 }] });
 S('noise-dose', 'เวลาทำงานในที่เสียงดัง', 'f-safety', { aim: 'เห็นว่าเสียงดังขึ้น 3 dB เวลาที่รับได้เหลือครึ่งเดียว',
   in: [['L', 'ระดับเสียง', 'dBA', 80, 110, 1, 94], ['t', 'เวลาที่อยู่จริง', 'ชม.', 0.5, 12, 0.5, 2]],
   out: [['T', 'เวลาที่ยอมรับ', 'ชม.', 2], ['D', 'ปริมาณเสียงสะสม', '%', 0]],
@@ -57,7 +57,7 @@ S('wire-field', 'สนามแม่เหล็กรอบตัวนำ', 
   in: [['I', 'กระแส', 'A', 1, 3000, 1, 100], ['r', 'ระยะห่าง', 'm', 0.05, 5, 0.05, 0.1]],
   out: [['B', 'ความหนาแน่นฟลักซ์', 'µT', 2]], f: v => ({ B: 0.2 * v.I / v.r }),
   plot: (v, o) => ({ x: 'ระยะห่าง (m)', y: 'B (µT)', s: [['B', sweep(Math.min(0.05, v.r), Math.max(1, v.r), r => 0.2 * v.I / r)]], m: [v.r, o.B] }),
-  formula: ['B = µ₀ I / (2π r)'], valid: 'สายตรงยาวเส้นเดียวในอากาศ', check: [{ I: 100, r: 0.1 }, { B: 200 }] });
+  formula: ['B = µ₀ I / (2π r)', 'µ₀ = 4π × 10⁻⁷ T·m/A'], valid: 'สายตรงยาวเส้นเดียวในอากาศ', check: [{ I: 100, r: 0.1 }, { B: 200 }] });
 S('matrix', 'เมทริกซ์แปลงวงกลม', 'f-linalg', { aim: 'เห็นค่าลักษณะเฉพาะเป็นทิศที่ยืดหรือหด',
   in: [['a', 'a', '', -3, 3, 0.5, 2], ['b', 'b', '', -3, 3, 0.5, 1], ['c', 'c', '', -3, 3, 0.5, 1], ['d', 'd', '', -3, 3, 0.5, 2]],
   out: [['D', 'ดีเทอร์มิแนนต์', '', 2], ['l1', 'ค่าลักษณะเฉพาะ 1', '', 3], ['l2', 'ค่าลักษณะเฉพาะ 2', '', 3]],
@@ -128,7 +128,7 @@ S('pipe-loss', 'แรงดันตกในท่อน้ำ', 'f-fluids mec
   in: [['Q', 'อัตราไหล', 'm³/h', 1, 200, 1, 36], ['D', 'เส้นผ่านศูนย์กลางใน', 'mm', 20, 300, 1, 100], ['L', 'ความยาว', 'm', 1, 500, 1, 100], ['e', 'ความหยาบ', 'mm', 0.001, 0.5, 0.001, 0.045]],
   out: [['h', 'เฮดสูญเสีย', 'm', 3], ['v', 'ความเร็วน้ำ', 'm/s', 2], ['R', 'เรย์โนลด์', '', 0], ['k', 'ตัวประกอบเสียดทาน', '', 4]],
   f: v => pipe(v.Q, v.D, v.L, v.e), plot: (v, o) => ({ x: 'อัตราไหล (m³/h)', y: 'เฮดสูญเสีย (m)', s: [['เฮดสูญเสีย', sweep(0.5, Math.max(50, v.Q * 1.4), q => pipe(q, v.D, v.L, v.e).h)]], m: [v.Q, o.h] }),
-  formula: ['h = f (L/D) v² / 2g', 'f = 0.25 / [log(ε/3.7D + 5.74/Re^0.9)]²'], valid: 'น้ำที่ 20 °C ท่อกลมเต็มท่อ ไหลราบใช้ f = 64/Re ช่วง Re 2,300 ถึง 4,000 ค่าไม่แน่นอน ไม่รวมข้อต่อ', check: [{ Q: 36, D: 100, L: 100, e: 0.045 }, { h: 1.619, v: 1.273, k: 0.0196 }] });
+  formula: ['Re = v D / ν', 'ν = 1.004 × 10⁻⁶ m²/s', 'h = f (L/D) v² / 2g', 'f = 0.25 / [log(ε/3.7D + 5.74/Re^0.9)]²'], valid: 'น้ำที่ 20 °C ท่อกลมเต็มท่อ ไหลราบใช้ f = 64/Re ช่วง Re 2,300 ถึง 4,000 ค่าไม่แน่นอน ไม่รวมข้อต่อ', check: [{ Q: 36, D: 100, L: 100, e: 0.045 }, { h: 1.619, v: 1.273, k: 0.0196 }] });
 function pipe(Q, D, L, e) { const d = D / 1e3, v = Q / 3600 / (PI * d * d / 4), R = v * d / 1.004e-6, k = R < 2300 ? 64 / R : 0.25 / log10(e / 3.7 / D + 5.74 / R ** 0.9) ** 2; return { v, R, k, h: k * L / d * v * v / 2 / G }; }
 S('insulation', 'ความร้อนผ่านผนังที่มีฉนวน', 'f-heat architectural-eng', { aim: 'เห็นว่าฉนวนหนาขึ้นช่วยได้น้อยลงเรื่อย ๆ',
   in: [['d', 'อุณหภูมิต่างกัน', 'K', 1, 60, 1, 20], ['a', 'ผนังหนา', 'mm', 50, 300, 10, 100], ['k', 'ค่านำความร้อนผนัง', 'W/m·K', 0.1, 2, 0.05, 0.7], ['b', 'ฉนวนหนา', 'mm', 0, 150, 5, 50], ['j', 'ค่านำความร้อนฉนวน', 'W/m·K', 0.02, 0.1, 0.005, 0.04]],
@@ -141,7 +141,7 @@ S('second-order', 'ผลตอบสนองอันดับสอง', 'f-c
   out: [['o', 'เกินเป้า', '%', 1], ['p', 'เวลาถึงยอด', 's', 2], ['s', 'เวลาเข้าที่โดยประมาณ (2%)', 's', 2]],
   f: v => v.z < 1 ? { o: 100 * Math.exp(-PI * v.z / Math.sqrt(1 - v.z ** 2)), p: PI / v.w / Math.sqrt(1 - v.z ** 2), s: 4 / v.z / v.w } : { o: 0, p: 'ไม่มียอด', s: 4 / (v.w * (v.z - Math.sqrt(v.z ** 2 - 1))) },
   plot: v => { const { z, w } = v, T = Math.min(60, Math.max(3 / w, 6 / Math.min(z, 1) / w * (z > 1 ? z * 1.6 : 1))); return { x: 'เวลา (s)', y: 'ผลตอบสนอง', s: [['เอาต์พุต', sweep(0, T, t => { if (z < 1) { const d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); } if (Math.abs(z - 1) < 1e-9) return 1 - Math.exp(-w * t) * (1 + w * t); const q = Math.sqrt(z * z - 1), a = w * (z - q), b = w * (z + q); return 1 - (b * Math.exp(-a * t) - a * Math.exp(-b * t)) / (b - a); }, 160)], ['เป้า', [[0, 1], [T, 1]]]] }; },
-  formula: ['เกินเป้า = e^(−πζ/√(1−ζ²))', 'เวลาเข้าที่ ≈ 4 / (ζω)'], valid: 'ระบบอันดับสองมาตรฐาน อินพุตแบบขั้น', check: [{ z: 0.5, w: 2 }, { o: 16.3, p: 1.814, s: 4 }] });
+  formula: ['เกินเป้า = e^(−πζ/√(1−ζ²))', 'เวลาถึงยอด = π / (ω√(1−ζ²))', 'เวลาเข้าที่ ≈ 4 / (ζω)'], valid: 'ระบบอันดับสองมาตรฐาน อินพุตแบบขั้น', check: [{ z: 0.5, w: 2 }, { o: 16.3, p: 1.814, s: 4 }] });
 /* ---------- รายสาขา ---------- */
 S('rc-beam', 'กำลังรับโมเมนต์คานคอนกรีตเสริมเหล็ก', 'civil-eng', { aim: 'เห็นผลของเหล็กเสริมและความลึกต่อกำลังของคาน',
   in: [['b', 'ความกว้าง', 'mm', 150, 600, 10, 300], ['d', 'ความลึกประสิทธิผล', 'mm', 200, 900, 10, 500], ['A', 'พื้นที่เหล็กรับแรงดึง', 'mm²', 200, 5000, 50, 1500], ['y', 'กำลังคราก fy', 'MPa', 240, 500, 10, 400], ['c', 'กำลังคอนกรีต fc′', 'MPa', 18, 28, 1, 28]],
@@ -160,7 +160,7 @@ S('short-circuit', 'กระแสลัดวงจรหลังหม้อ
   out: [['n', 'กระแสพิกัด', 'A', 0], ['a', 'ลัดวงจร คิดหม้อแปลงอย่างเดียว', 'kA', 2], ['b', 'ลัดวงจร รวมระบบต้นทาง', 'kA', 2]],
   f: v => { const n = v.S * 1e3 / Math.sqrt(3) / v.V; return { n, a: n / v.Z / 10, b: n / (v.Z / 100 + v.S / 1e3 / v.q) / 1e3 }; },
   plot: (v, o) => ({ x: '%Z', y: 'กระแสลัดวงจร (kA)', s: [['รวมระบบต้นทาง', sweep(3, 10, z => o.n / (z / 100 + v.S / 1e3 / v.q) / 1e3)]], m: [v.Z, o.b] }),
-  formula: ['In = S / (√3 V)', 'Isc = In / (Z% / 100)'], valid: 'ลัดวงจรสามเฟสที่ขั้วหม้อแปลง บวกอิมพีแดนซ์แบบตัวเลขตรง ไม่คิดสาย มอเตอร์ และกระแสยอดไม่สมมาตร', check: [{ S: 1000, V: 400, Z: 6, q: 500 }, { n: 1443.4, a: 24.06, b: 23.28 }] });
+  formula: ['In = S / (√3 V)', 'Isc = In / (Z% / 100)', 'รวมระบบต้นทาง: Isc = In / (Z% / 100 + S / Sระบบ)'], valid: 'ลัดวงจรสามเฟสที่ขั้วหม้อแปลง บวกอิมพีแดนซ์แบบตัวเลขตรง ไม่คิดสาย มอเตอร์ และกระแสยอดไม่สมมาตร', check: [{ S: 1000, V: 400, Z: 6, q: 500 }, { n: 1443.4, a: 24.06, b: 23.28 }] });
 S('idmt', 'เวลาตัดของรีเลย์กระแสเกิน', 'electrical-eng rail-eng', { aim: 'อ่านเส้นเวลาของรีเลย์และเห็นการจัดลำดับการตัด',
   in: [['I', 'กระแสลัดวงจร', 'A', 200, 20000, 50, 4000], ['s', 'กระแสตั้งด้านปฐมภูมิ', 'A', 50, 2000, 10, 400], ['t', 'ตัวคูณเวลา TMS', '', 0.05, 1, 0.01, 0.1], ['c', 'เส้นกราฟ (1 ปกติ 2 ชันมาก 3 ชันพิเศษ)', '', 1, 3, 1, 1]],
   out: [['T', 'เวลาตัด', 's', 3], ['m', 'กระแสต่อค่าตั้ง', 'เท่า', 2]],
@@ -226,7 +226,7 @@ S('vibration', 'การสั่นและเรโซแนนซ์', 'mec
   out: [['w', 'ความถี่ธรรมชาติ', 'Hz', 2], ['z', 'อัตราส่วนความหน่วง', '', 3], ['x', 'ขยายการสั่น', 'เท่า', 2]],
   f: v => { const w = Math.sqrt(v.k * 1e3 / v.m), z = v.c / 2 / Math.sqrt(v.k * 1e3 * v.m), r = v.n * PI / 30 / w; return { w: w / 2 / PI, z, x: 1 / Math.hypot(1 - r * r, 2 * z * r), r }; },
   plot: (v, o) => ({ x: 'ความถี่กระตุ้น / ความถี่ธรรมชาติ', y: 'ขยาย (เท่า)', s: [['ขยาย', sweep(0, 3, r => 1 / Math.max(1e-3, Math.hypot(1 - r * r, 2 * o.z * r)), 150)]], m: o.r <= 3 ? [o.r, o.x] : null }),
-  formula: ['ωn = √(k/m)', 'X/δ = 1 / √((1−r²)² + (2ζr)²)'], valid: 'มวลเดียวสปริงเชิงเส้น แรงกระตุ้นขนาดคงที่', check: [{ m: 10, k: 4, c: 40, n: 190.986 }, { w: 3.183, z: 0.1, x: 5 }] });
+  formula: ['ωn = √(k/m)', 'ζ = c / (2√(k m))', 'r = ω / ωn', 'X/δ = 1 / √((1−r²)² + (2ζr)²)'], valid: 'มวลเดียวสปริงเชิงเส้น แรงกระตุ้นขนาดคงที่', check: [{ m: 10, k: 4, c: 40, n: 190.986 }, { w: 3.183, z: 0.1, x: 5 }] });
 S('ev-range', 'ระยะทางรถไฟฟ้า', 'automotive-eng', { aim: 'เห็นว่าความเร็วสูงทำให้ระยะทางสั้นลงเพราะแรงต้านอากาศ',
   in: [['v', 'ความเร็ว', 'km/h', 20, 160, 1, 90], ['m', 'มวลรถ', 'kg', 800, 3000, 10, 1600], ['a', 'CdA', 'm²', 0.4, 1.2, 0.01, 0.6], ['r', 'แรงต้านการหมุน', '×10⁻³', 5, 20, 1, 10], ['b', 'แบตเตอรี่ใช้ได้', 'kWh', 20, 120, 1, 60], ['x', 'กำลังอุปกรณ์อื่น', 'kW', 0, 5, 0.1, 0]],
   out: [['P', 'กำลังจากแบตเตอรี่', 'kW', 2], ['e', 'ใช้พลังงาน', 'Wh/km', 1], ['d', 'ระยะทาง', 'km', 0]],
@@ -239,18 +239,18 @@ S('lift', 'แรงยกของปีก', 'aerospace-eng', { aim: 'เห�
   out: [['L', 'แรงยก', 'kN', 2], ['r', 'ความหนาแน่นอากาศ', 'kg/m³', 4], ['m', 'ยกมวลได้', 'kg', 0]],
   f: v => { const r = 1.225 * (1 - 2.25577e-5 * v.h) ** 4.2559, L = r * v.v ** 2 * v.S * v.c / 2; return { r, L: L / 1e3, m: L / G }; },
   plot: (v, o) => ({ x: 'ความเร็ว (m/s)', y: 'แรงยก (kN)', s: [['แรงยก', sweep(0, 250, u => o.r * u * u * v.S * v.c / 2e3)]], m: [v.v, o.L] }),
-  formula: ['L = ½ ρ v² S CL', 'ρ จากบรรยากาศมาตรฐาน'], valid: 'ความเร็วต่ำกว่าเสียงมาก สูงไม่เกิน 11 km ยังไม่ถึงมุมร่วงหล่น', check: [{ v: 70, S: 16.2, c: 0.5, h: 0 }, { L: 24.31, r: 1.225 }] });
+  formula: ['L = ½ ρ v² S CL', 'ρ = 1.225 (1 − 2.25577 × 10⁻⁵ h)^4.2559'], valid: 'ความเร็วต่ำกว่าเสียงมาก สูงไม่เกิน 11 km ยังไม่ถึงมุมร่วงหล่น', check: [{ v: 70, S: 16.2, c: 0.5, h: 0 }, { L: 24.31, r: 1.225 }] });
 S('orbit', 'วงโคจรวงกลม', 'aerospace-eng', { aim: 'เห็นว่าวงโคจรสูงขึ้นเคลื่อนช้าลงและใช้เวลานานขึ้น',
   in: [['h', 'ความสูง', 'km', 200, 36000, 1, 400]], out: [['v', 'ความเร็ว', 'km/s', 3], ['T', 'คาบ', 'นาที', 2]],
   f: v => { const r = 6371 + v.h; return { v: Math.sqrt(398600.44 / r), T: 2 * PI * Math.sqrt(r ** 3 / 398600.44) / 60 }; },
   plot: (v, o) => ({ x: 'ความสูง (km)', y: 'คาบ (นาที)', s: [['คาบ', sweep(200, 36000, h => 2 * PI * Math.sqrt((6371 + h) ** 3 / 398600.44) / 60)]], m: [v.h, o.T] }),
-  formula: ['v = √(µ / r)', 'T = 2π √(r³ / µ)'], valid: 'วงโคจรวงกลมรอบโลกทรงกลมรัศมี 6,371 km ไม่คิดแรงต้าน', check: [{ h: 400 }, { v: 7.6726, T: 92.41 }] });
+  formula: ['v = √(µ / r)', 'T = 2π √(r³ / µ)', 'µ = 398,600 km³/s²'], valid: 'วงโคจรวงกลมรอบโลกทรงกลมรัศมี 6,371 km ไม่คิดแรงต้าน', check: [{ h: 400 }, { v: 7.6726, T: 92.41 }] });
 S('ship-gm', 'การทรงตัวของเรือท้องแบน', 'naval-eng', { aim: 'เห็นว่าจุดศูนย์ถ่วงสูงขึ้นทำให้เรือพลิกง่าย',
   in: [['B', 'ความกว้าง', 'm', 3, 30, 0.5, 10], ['T', 'กินน้ำลึก', 'm', 0.5, 10, 0.1, 3], ['K', 'ศูนย์ถ่วงจากท้องเรือ', 'm', 0.5, 15, 0.1, 4]],
   out: [['b', 'KB', 'm', 2], ['m', 'BM', 'm', 3], ['g', 'GM', 'm', 3], ['s', 'สถานะ', '', 0]],
   f: v => { const b = v.T / 2, m = v.B ** 2 / 12 / v.T, g = b + m - v.K; return { b, m, g, s: g > 0 ? 'ทรงตัวกลับได้' : 'ไม่ทรงตัว' }; },
   plot: (v, o) => ({ x: 'ศูนย์ถ่วง KG (m)', y: 'GM (m)', s: [['GM', [[0.5, o.b + o.m - 0.5], [15, o.b + o.m - 15]]]], m: [v.K, o.g], z: 1 }),
-  formula: ['GM = KB + BM − KG', 'BM = B² / (12 T)'], valid: 'เรือหน้าตัดสี่เหลี่ยม เอียงไม่เกินราว 10° ไม่คิดของเหลวในถัง', check: [{ B: 10, T: 3, K: 4 }, { b: 1.5, m: 2.778, g: 0.278 }] });
+  formula: ['GM = KB + BM − KG', 'KB = T / 2', 'BM = B² / (12 T)'], valid: 'เรือหน้าตัดสี่เหลี่ยม เอียงไม่เกินราว 10° ไม่คิดของเหลวในถัง', check: [{ B: 10, T: 3, K: 4 }, { b: 1.5, m: 2.778, g: 0.278 }] });
 S('traction-drop', 'แรงดันตกของไฟขับเคลื่อนกระแสตรง', 'rail-eng', { aim: 'เห็นว่ารถไกลสถานีจ่ายไฟแล้วแรงดันที่รถลดลง',
   in: [['V', 'แรงดันสถานี', 'V', 600, 1800, 10, 825], ['I', 'กระแสรถ', 'A', 100, 6000, 50, 2000], ['r', 'ความต้านทานรางจ่ายไฟและรางกลับ', 'mΩ/km', 5, 60, 1, 30], ['L', 'ระยะระหว่างสถานี', 'km', 0.5, 6, 0.1, 3], ['x', 'ตำแหน่งรถ', '% ของระยะ', 0, 100, 1, 50], ['n', 'จ่ายจากกี่ด้าน', 'ด้าน', 1, 2, 1, 2]],
   out: [['u', 'แรงดันที่รถ', 'V', 1], ['d', 'แรงดันตก', 'V', 1], ['w', 'กำลังสูญเสีย', 'kW', 1]],
@@ -263,7 +263,7 @@ S('psd-door', 'การเคลื่อนที่ของประตู�
   out: [['v', 'ความเร็วสูงสุด', 'm/s', 3], ['E', 'พลังงานจลน์สูงสุด', 'J', 2], ['c', 'ความเร่ง', 'm/s²', 2], ['F', 'แรงเร่งบาน', 'N', 1]],
   f: v => { const r = v.a / 100, u = v.s / v.t / (1 - r); return { v: u, E: v.m * u * u / 2, c: u / r / v.t, F: v.m * u / r / v.t }; },
   plot: (v, o) => { const r = v.a / 100 * v.t; return { x: 'เวลา (s)', y: 'ความเร็ว (m/s)', s: [['ความเร็วบาน', [[0, 0], [r, o.v], [v.t - r, o.v], [v.t, 0]]]] }; },
-  formula: ['v = s / (t (1 − r))', 'E = ½ m v²', 'F = m a'], valid: 'ความเร็วรูปสี่เหลี่ยมคางหมู ไม่คิดแรงเสียดทาน เกณฑ์พลังงานและแรงหนีบให้ใช้ค่าจากสเปกโครงการและคู่มือผู้ผลิต', check: [{ m: 100, s: 1, t: 3, a: 50 }, { v: 0.6667, E: 22.22, c: 0.444, F: 44.4 }] });
+  formula: ['r = สัดส่วนเวลาช่วงเร่ง', 'v = s / (t (1 − r))', 'a = v / (r t)', 'E = ½ m v²', 'F = m a'], valid: 'ความเร็วรูปสี่เหลี่ยมคางหมู ไม่คิดแรงเสียดทาน เกณฑ์พลังงานและแรงหนีบให้ใช้ค่าจากสเปกโครงการและคู่มือผู้ผลิต', check: [{ m: 100, s: 1, t: 3, a: 50 }, { v: 0.6667, E: 22.22, c: 0.444, F: 44.4 }] });
 S('pid', 'ปรับตัวควบคุม PID', 'mechatronics-eng chemical-eng f-control', { aim: 'ลองปรับ P I D แล้วดูผลต่อการแกว่งและความคลาดเคลื่อน',
   in: [['p', 'Kp', '', 0, 20, 0.1, 2], ['i', 'Ki', '1/s', 0, 10, 0.1, 0], ['d', 'Kd', 's', 0, 5, 0.1, 0], ['T', 'ค่าคงที่เวลาของระบบ', 's', 0.5, 20, 0.5, 5], ['L', 'เวลาหน่วง', 's', 0, 3, 0.1, 0]],
   out: [['e', 'ค่าสุดท้ายในช่วงจำลอง', '', 3], ['o', 'ค่าสูงสุด', '', 3]],
@@ -276,19 +276,19 @@ S('eoq', 'ปริมาณสั่งซื้อที่ประหยั�
   out: [['Q', 'สั่งครั้งละ', 'ชิ้น', 1], ['c', 'ค่าใช้จ่ายต่ำสุด', 'บาท/ปี', 0], ['n', 'ค่าใช้จ่ายตอนนี้', 'บาท/ปี', 0]],
   f: v => { const c = q => v.D / q * v.S + q / 2 * v.H, Q = Math.sqrt(2 * v.D * v.S / v.H); return { Q, c: c(Q), n: c(v.q) }; },
   plot: (v, o) => ({ x: 'สั่งครั้งละ (ชิ้น)', y: 'บาทต่อปี', s: [['รวม', sweep(o.Q * 0.2, Math.max(o.Q * 3, v.q), q => v.D / q * v.S + q / 2 * v.H)]], m: v.q >= o.Q * 0.2 ? [v.q, o.n] : null }),
-  formula: ['EOQ = √(2DS / H)'], valid: 'ใช้สม่ำเสมอ ราคาไม่เปลี่ยนตามจำนวน', check: [{ D: 12000, S: 500, H: 20, q: 2000 }, { Q: 774.6, c: 15492, n: 23000 }] });
+  formula: ['EOQ = √(2DS / H)', 'ค่าใช้จ่าย = (D / Q) S + (Q / 2) H'], valid: 'ใช้สม่ำเสมอ ราคาไม่เปลี่ยนตามจำนวน', check: [{ D: 12000, S: 500, H: 20, q: 2000 }, { Q: 774.6, c: 15492, n: 23000 }] });
 S('cutting', 'ความเร็วตัดและอายุมีด', 'manufacturing-eng', { aim: 'เห็นว่ากลึงเร็วขึ้นได้งานมากขึ้นแต่มีดหมดเร็ว',
   in: [['D', 'เส้นผ่านศูนย์กลางงาน', 'mm', 5, 200, 1, 50], ['N', 'รอบหมุน', 'rpm', 50, 3000, 10, 600], ['f', 'อัตราป้อน', 'mm/รอบ', 0.05, 0.6, 0.01, 0.2], ['d', 'ความลึกตัด', 'mm', 0.2, 5, 0.1, 2], ['C', 'ค่าคงที่ C', 'm/min', 50, 500, 10, 300], ['n', 'เลขชี้กำลัง n', '', 0.1, 0.5, 0.01, 0.25]],
   out: [['V', 'ความเร็วตัด', 'm/min', 1], ['q', 'อัตราเอาเนื้อออก', 'cm³/min', 1], ['T', 'อายุมีด', 'min', 1]],
   f: v => { const V = PI * v.D * v.N / 1e3; return { V, q: V * v.f * v.d, T: (v.C / V) ** (1 / v.n) }; },
   plot: (v, o) => ({ x: 'ความเร็วตัด (m/min)', ly: 1, y: 'อายุมีด (min)', s: [['อายุมีด', sweep(Math.max(5, o.V / 3), o.V * 2, V => log10((v.C / V) ** (1 / v.n)))]], m: [o.V, log10(o.T)] }),
-  formula: ['V = π D N / 1000', 'V Tⁿ = C'], valid: 'สมการเทย์เลอร์ใช้ได้เฉพาะช่วงที่ทดสอบ C และ n ให้ใช้จากคู่มือมีด', check: [{ D: 50, N: 600, f: 0.2, d: 2, C: 300, n: 0.25 }, { V: 94.25, q: 37.7, T: 102.7 }] });
+  formula: ['V = π D N / 1000', 'V Tⁿ = C', 'เอาเนื้อออก = V f d'], valid: 'สมการเทย์เลอร์ใช้ได้เฉพาะช่วงที่ทดสอบ C และ n ให้ใช้จากคู่มือมีด', check: [{ D: 50, N: 600, f: 0.2, d: 2, C: 300, n: 0.25 }, { V: 94.25, q: 37.7, T: 102.7 }] });
 S('lever-rule', 'โครงสร้างของเหล็กกล้าคาร์บอน', 'materials-eng', { aim: 'อ่านสัดส่วนเฟสจากแผนภูมิเหล็กคาร์บอน',
   in: [['C', 'คาร์บอน', '%', 0.03, 1.5, 0.01, 0.4]],
   out: [['p', 'เพิร์ลไลต์', '%', 1], ['o', 'เฟสที่เกิดก่อน', '%', 1], ['k', 'เฟสนั้นคือ', '', 0]],
   f: v => { const p = v.C <= 0.76 ? (v.C - 0.022) / 0.738 : (6.7 - v.C) / 5.94; return { p: p * 100, o: 100 - p * 100, k: Math.abs(v.C - 0.76) < 0.005 ? 'ไม่มี' : v.C < 0.76 ? 'เฟอร์ไรต์' : 'ซีเมนไทต์' }; },
   plot: (v, o) => ({ x: 'คาร์บอน (%)', y: 'เพิร์ลไลต์ (%)', s: [['เพิร์ลไลต์', [[0.022, 0], [0.76, 100], [1.5, 5.2 / 5.94 * 100]]]], m: [v.C, o.p] }),
-  formula: ['เพิร์ลไลต์ = (C − 0.022) / (0.76 − 0.022)'], valid: 'เย็นตัวช้าจนสมดุลที่ต่ำกว่า 727 °C เล็กน้อย', check: [{ C: 0.4 }, { p: 51.2, o: 48.8 }] });
+  formula: ['C ไม่เกิน 0.76%: เพิร์ลไลต์ = (C − 0.022) / (0.76 − 0.022)', 'C เกิน 0.76%: เพิร์ลไลต์ = (6.7 − C) / (6.7 − 0.76)'], valid: 'เย็นตัวช้าจนสมดุลที่ต่ำกว่า 727 °C เล็กน้อย', check: [{ C: 0.4 }, { p: 51.2, o: 48.8 }] });
 S('fracture', 'รอยร้าวกับการแตกหัก', 'materials-eng aerospace-eng mechanical-eng', { aim: 'เห็นว่ารอยร้าวเล็กลดความเค้นที่รับได้',
   in: [['s', 'ความเค้น', 'MPa', 10, 600, 5, 200], ['a', 'ความยาวรอยร้าวที่ขอบ', 'mm', 0.1, 50, 0.1, 5], ['K', 'ความเหนียวแตก KIc', 'MPa√m', 10, 200, 1, 50]],
   out: [['k', 'ค่า K', 'MPa√m', 2], ['c', 'รอยร้าววิกฤต', 'mm', 2], ['n', 'ส่วนเผื่อ', 'เท่า', 2]],
@@ -398,7 +398,7 @@ S('evm', 'ติดตามต้นทุนและความคืบห�
   out: [['c', 'CPI', '', 3], ['s', 'SPI', '', 3], ['f', 'คาดว่าจบที่', 'ล้านบาท', 1]],
   f: v => { const E = v.B * v.e / 100, c = E / v.a; return { c, s: v.e / v.p, f: v.B / c }; },
   plot: (v, o) => ({ x: 'ทำได้จริง (%)', y: 'คาดว่าจบที่ (ล้านบาท)', s: [['คาดการณ์', sweep(Math.max(5, v.e / 2), 100, e => v.a / e * 100)], ['งบ', [[Math.max(5, v.e / 2), v.B], [100, v.B]]]], m: v.e >= 5 ? [v.e, o.f] : null }),
-  formula: ['CPI = EV / AC', 'SPI = EV / PV', 'EAC = BAC / CPI'], valid: 'สมมติประสิทธิภาพต้นทุนที่เหลือเท่าเดิม', check: [{ B: 100, p: 50, e: 40, a: 45 }, { c: 0.889, s: 0.8, f: 112.5 }] });
+  formula: ['EV = งบ · ทำได้จริง', 'CPI = EV / AC', 'SPI = EV / PV', 'EAC = BAC / CPI'], valid: 'สมมติประสิทธิภาพต้นทุนที่เหลือเท่าเดิม', check: [{ B: 100, p: 50, e: 40, a: 45 }, { c: 0.889, s: 0.8, f: 112.5 }] });
 S('traverse', 'พิกัดจากมุมและระยะ', 'survey-eng', { aim: 'เห็นว่าความคลาดมุมเล็กน้อยทำให้พิกัดเพี้ยนตามระยะ',
   in: [['z', 'อะซิมุท', '°', 0, 360, 1, 60], ['d', 'ระยะราบ', 'm', 1, 2000, 1, 100], ['a', 'ความคลาดมุม', '″', 1, 60, 1, 5], ['m', 'ความคลาดระยะคงที่', 'mm', 0, 10, 0.5, 2], ['p', 'ความคลาดระยะตามความยาว', 'ppm', 0, 10, 0.5, 2]],
   out: [['E', 'ΔE', 'm', 3], ['N', 'ΔN', 'm', 3], ['s', 'คลาดตามขวาง', 'mm', 2], ['l', 'คลาดตามแนว', 'mm', 2]],
@@ -416,7 +416,7 @@ S('slope-fs', 'เสถียรภาพลาดดินยาว', 'geologi
   out: [['F', 'อัตราส่วนปลอดภัย', '', 2], ['s', 'สถานะ', '', 0]],
   f: v => { const F = sfs(v, v.w); return { F, s: F >= 1.5 ? 'มากกว่า 1.5' : F >= 1 ? 'ต่ำ ต้องตรวจเพิ่ม' : 'พัง' }; },
   plot: (v, o) => ({ x: 'ระดับน้ำ (%)', y: 'อัตราส่วนปลอดภัย', s: [['F', [[0, sfs(v, 0)], [100, sfs(v, 100)]]], ['เส้นพัง', [[0, 1], [100, 1]]]], m: [v.w, o.F] }),
-  formula: ['F = [c + (γ − m γw) z cos²β tanφ] / (γ z sinβ cosβ)'], valid: 'ลาดยาวแนวพังขนานผิวดิน น้ำไหลขนานลาด งานจริงต้องเจาะสำรวจและให้วิศวกรวิเคราะห์', check: [{ b: 25, z: 3, c: 10, p: 30, g: 18, w: 0 }, { F: 1.7216 }] });
+  formula: ['F = [c + (γ − m γw) z cos²β tanφ] / (γ z sinβ cosβ)', 'γw = 9.81 kN/m³'], valid: 'ลาดยาวแนวพังขนานผิวดิน น้ำไหลขนานลาด งานจริงต้องเจาะสำรวจและให้วิศวกรวิเคราะห์', check: [{ b: 25, z: 3, c: 10, p: 30, g: 18, w: 0 }, { F: 1.7216 }] });
 function sfs(v, w) { const B = rad(v.b); return (v.c + (v.g - w / 100 * G) * v.z * Math.cos(B) ** 2 * Math.tan(rad(v.p))) / (v.g * v.z * Math.sin(B) * Math.cos(B)); }
 S('thin-lens', 'ภาพจากเลนส์บาง', 'optical-eng', { aim: 'เห็นว่าภาพกลับด้านและขยายเมื่อวัตถุเข้าใกล้โฟกัส',
   in: [['f', 'ความยาวโฟกัส', 'mm', 10, 200, 1, 50], ['o', 'ระยะวัตถุ', 'mm', 5, 1000, 1, 200], ['h', 'ความสูงวัตถุ', 'mm', 1, 100, 1, 10]],
@@ -534,7 +534,7 @@ S('chain-reaction', 'ปฏิกิริยาลูกโซ่', 'nuclear-en
   out: [['N', 'นิวตรอน เริ่มจาก 1,000', 'ตัว', 0], ['r', 'รีแอกทิวิตี', 'pcm', 0], ['s', 'สถานะ', '', 0]],
   f: v => ({ N: 1000 * v.k ** v.n, r: (v.k - 1) / v.k * 1e5, s: v.k > 1 ? 'เพิ่มขึ้น' : v.k < 1 ? 'ลดลง' : 'คงที่' }),
   plot: (v, o) => ({ x: 'รุ่น', y: 'จำนวนนิวตรอน', s: [['นิวตรอน', sweep(0, 200, n => 1000 * v.k ** n)], ['k = 1', [[0, 1000], [200, 1000]]]], m: [v.n, o.N] }),
-  formula: ['N = N₀ kⁿ', 'ρ = (k − 1) / k'], valid: 'แสดงการคูณต่อรุ่นอย่างเดียว ไม่คิดนิวตรอนล่าช้าและผลป้อนกลับ', check: [{ k: 1.01, n: 50 }, { N: 1644.6, r: 990.1 }] });
+  formula: ['N = N₀ kⁿ', '1 pcm = 10⁻⁵', 'ρ = (k − 1) / k'], valid: 'แสดงการคูณต่อรุ่นอย่างเดียว ไม่คิดนิวตรอนล่าช้าและผลป้อนกลับ', check: [{ k: 1.01, n: 50 }, { N: 1644.6, r: 990.1 }] });
 S('conveyor', 'สายพานลำเลียง', 'food-eng/x12', { aim: 'เห็นว่าอัตราลำเลียงมาจากหน้าตัดกองและความเร็ว',
   in: [['A', 'หน้าตัดกองวัสดุ', 'm²', 0.005, 0.5, 0.005, 0.05], ['v', 'ความเร็วสายพาน', 'm/s', 0.1, 5, 0.1, 1], ['r', 'ความหนาแน่นรวม', 'kg/m³', 200, 2500, 10, 800], ['H', 'ยกสูง', 'm', 0, 30, 0.5, 5]],
   out: [['Q', 'อัตราลำเลียง', 't/h', 1], ['P', 'กำลังยกวัสดุ', 'kW', 2]],
@@ -546,7 +546,7 @@ S('growth', 'การเติบโตของจุลินทรีย์'
   out: [['N', 'จำนวนเซลล์', 'เซลล์/mL', 0], ['d', 'เพิ่มเป็นสองเท่าทุก', 'ชม.', 2]],
   f: v => ({ N: v.K / (1 + (v.K / v.a - 1) * Math.exp(-v.r * v.t)), d: Math.LN2 / v.r }),
   plot: (v, o) => ({ x: 'เวลา (ชม.)', y: 'จำนวนเซลล์', s: [['จำนวนเซลล์', sweep(0, 48, t => v.K / (1 + (v.K / v.a - 1) * Math.exp(-v.r * t)))], ['สูงสุด', [[0, v.K], [48, v.K]]]], m: [v.t, o.N] }),
-  formula: ['N = K / (1 + (K/N₀ − 1) e^(−rt))'], valid: 'แบบจำลองลอจิสติก ไม่มีช่วงปรับตัวและช่วงตาย เวลาเพิ่มสองเท่าใช้กับช่วงแรก', check: [{ a: 100, r: 0.5, K: 10000, t: 8 }, { N: 3554.6, d: 1.386 }] });
+  formula: ['N = K / (1 + (K/N₀ − 1) e^(−rt))', 'เวลาเพิ่มสองเท่า = ln 2 / r'], valid: 'แบบจำลองลอจิสติก ไม่มีช่วงปรับตัวและช่วงตาย เวลาเพิ่มสองเท่าใช้กับช่วงแรก', check: [{ a: 100, r: 0.5, K: 10000, t: 8 }, { N: 3554.6, d: 1.386 }] });
 S('soil-water', 'น้ำที่ดินเก็บไว้ให้พืช', 'agricultural-eng/x05', { aim: 'เห็นว่าดินและความลึกรากกำหนดว่ารดน้ำครั้งหนึ่งอยู่ได้กี่วัน',
   in: [['c', 'ความจุสนาม', '%', 15, 45, 1, 30], ['w', 'จุดเหี่ยวถาวร', '%', 3, 14, 1, 14], ['n', 'ความชื้นตอนนี้', '%', 3, 45, 1, 22], ['D', 'ความลึกราก', 'cm', 10, 150, 5, 60], ['e', 'พืชใช้น้ำ', 'mm/วัน', 1, 10, 0.5, 5]],
   out: [['T', 'น้ำที่เก็บได้ทั้งหมด', 'mm', 1], ['L', 'น้ำที่ยังเหลือ', 'mm', 1], ['d', 'อยู่ได้อีก', 'วัน', 1]],
@@ -558,7 +558,7 @@ S('tide', 'น้ำเกิดและน้ำตาย', 'coastal-eng/tides
   out: [['R', 'พิสัยน้ำวันนั้น', 'm', 2], ['a', 'พิสัยช่วงน้ำเกิด', 'm', 2], ['b', 'พิสัยช่วงน้ำตาย', 'm', 2]],
   f: v => ({ R: 2 * Math.sqrt(Math.max(0, v.m ** 2 + v.s ** 2 + 2 * v.m * v.s * Math.cos(2 * PI * v.t / 14.765))), a: 2 * (v.m + v.s), b: 2 * Math.abs(v.m - v.s) }),
   plot: v => ({ z: 1, x: 'วันหลังน้ำเกิด', y: 'ระดับน้ำ (m)', s: [['ระดับน้ำ', sweep(0, 15, t => v.m * Math.cos(2 * PI * t * 24 / 12.4206) + v.s * Math.cos(2 * PI * t * 2), 700)]], v: [v.t] }),
-  formula: ['h = M₂ cos(2πt / 12.42 ชม.) + S₂ cos(2πt / 12 ชม.)'], valid: 'สององค์ประกอบหลักของน้ำคู่ อ่าวไทยมีองค์ประกอบน้ำเดี่ยวเด่นด้วย งานจริงใช้ตารางน้ำ', check: [{ m: 1, s: 0.4, t: 0 }, { R: 2.8, a: 2.8, b: 1.2 }] });
+  formula: ['h = M₂ cos(2πt / 12.42 ชม.) + S₂ cos(2πt / 12 ชม.)', 'พิสัยน้ำเกิด = 2 (M₂ + S₂)', 'พิสัยน้ำตาย = 2 (M₂ − S₂)'], valid: 'สององค์ประกอบหลักของน้ำคู่ อ่าวไทยมีองค์ประกอบน้ำเดี่ยวเด่นด้วย งานจริงใช้ตารางน้ำ', check: [{ m: 1, s: 0.4, t: 0 }, { R: 2.8, a: 2.8, b: 1.2 }] });
 S('sonar', 'เสียงเดินทางใต้น้ำ', 'coastal-eng/x07', { aim: 'เห็นว่าความถี่สูงไปได้ไม่ไกล',
   in: [['S', 'ระดับเสียงต้นทาง', 'dB', 150, 230, 1, 200], ['f', 'ความถี่', 'kHz', 1, 100, 1, 10], ['r', 'ระยะ', 'km', 0.1, 20, 0.1, 1]],
   out: [['a', 'การดูดกลืน', 'dB/km', 3], ['L', 'สูญเสียรวม', 'dB', 1], ['R', 'ระดับเสียงที่รับได้', 'dB', 1], ['t', 'เวลาเดินทาง', 's', 2]],
@@ -570,7 +570,7 @@ S('settling', 'ตะกอนตกในน้ำนิ่ง', 'coastal-eng/s
   out: [['v', 'ความเร็วตก', 'mm/s', 3], ['t', 'เวลาถึงพื้น', 'min', 1]],
   f: v => { const u = (v.r - 1000) * G * (v.d * 1e-6) ** 2 / 0.018; return { v: u * 1e3, t: v.H / u / 60 }; },
   plot: (v, o) => ({ x: 'ขนาดเม็ด (µm)', y: 'ความเร็วตก (mm/s)', s: [['ความเร็วตก', sweep(0, 90, d => o.v * (d / v.d) ** 2)]], m: [v.d, o.v] }),
-  formula: ['v = (ρs − ρ) g d² / (18 µ)'], valid: 'กฎของสโตกส์ น้ำจืด 20 °C เม็ดกลมเล็กกว่า 0.1 mm โดยประมาณ', check: [{ d: 50, r: 2650, H: 2 }, { v: 2.248, t: 14.83 }] });
+  formula: ['v = (ρs − ρ) g d² / (18 µ)', 'µ = 0.001 Pa·s'], valid: 'กฎของสโตกส์ น้ำจืด 20 °C เม็ดกลมเล็กกว่า 0.1 mm โดยประมาณ', check: [{ d: 50, r: 2650, H: 2 }, { v: 2.248, t: 14.83 }] });
 S('longshore', 'ทรายไหลตามชายฝั่ง', 'coastal-eng/coastal-morphology', { aim: 'เห็นว่าคลื่นเข้าเฉียงพาทรายไปตามหาด',
   in: [['H', 'ความสูงคลื่นที่แตก', 'm', 0.3, 5, 0.1, 1.5], ['a', 'มุมคลื่นกับชายฝั่ง', '°', 0, 45, 1, 10]],
   out: [['Q', 'ทรายไหลตามฝั่ง', 'm³/วัน', 0]],
@@ -667,13 +667,15 @@ const D3 = { tensile: 'lab-tensile', rlc: 'lab-electronics' };
 const ROWS = 30;
 // แถวที่บันทึกไว้อาจมาจากรุ่นก่อนหรือเครื่องอื่น: ใช้เฉพาะแถวที่มีค่าครบและอยู่ในช่วง
 const cleanRows = (s, a) => (Array.isArray(a) ? a : []).filter(r => r && typeof r == 'object' && s.in.every(i => typeof r[i[0]] == 'number' && r[i[0]] >= i[3] && r[i[0]] <= i[4])).slice(-ROWS);
-/* คืนฟังก์ชันปิด (ทิ้งภาพ 3 มิติ) · opt.fig = eng-figs.js · opt.compact = ไดอะแกรม + ตัวปรับ (ในหน้าบทเรียน) · opt.rows()/opt.save(rows)/opt.confirm() = ตารางบันทึกผล */
+/* คืนฟังก์ชันปิด (ทิ้งภาพ 3 มิติ) · opt.fig = eng-figs.js · opt.work = eng-work.js · opt.done('c'|'g') = คำนวณถูก/ปรับค่าได้ · opt.compact = ไดอะแกรม + ตัวปรับ (ในหน้าบทเรียน) · opt.rows()/opt.save(rows)/opt.confirm() = ตารางบันทึกผล */
 function mount(el, id, label = {}, opt = {}) {
   const s = byId[id]; if (!s) return; let v = start(s), g = null, a = null, load = () => cleanRows(s, opt.rows ? opt.rows() : []), rows = load();
-  const L = { reset: 'คืนค่าเริ่ม', more: 'สูตรและขอบเขต', goal: 'โจทย์', make: 'ทำให้{t}ได้ {x}', now: 'ตอนนี้ {x}', hit: 'ได้แล้ว', again: 'โจทย์ใหม่', guess: 'ทายก่อนลอง', ask: '{i}เปลี่ยนจาก {a} เป็น {b} แล้ว{o}จะเป็นอย่างไร', up: 'เพิ่มขึ้น', down: 'ลดลง', same: 'เท่าเดิม', yes: 'ทายถูก', no: 'ยังไม่ใช่', avg: 'เฉลี่ย {n} ครั้ง', calc: 'ตามสูตร', measure: 'วัดค่า', record: 'บันทึกผล', log: 'ผลที่บันทึก', clear: 'ล้างตาราง', v2: 'แบบเขียน', v3: '3 มิติ', apart: 'แยกชิ้น', fail3: 'เปิดภาพ 3 มิติไม่ได้', view: 'มุมมอง', play: 'เล่น{t}', pause: 'หยุด{t}', ...label }, lab = !opt.compact, d3 = lab && D3[id];
+  const L = { reset: 'คืนค่าเริ่ม', more: 'สูตรและขอบเขต', goal: 'โจทย์', make: 'ทำให้{t}ได้ {x}', now: 'ตอนนี้ {x}', hit: 'ได้แล้ว', again: 'โจทย์ใหม่', guess: 'ทายก่อนลอง', ask: '{i}เปลี่ยนจาก {a} เป็น {b} แล้ว{o}จะเป็นอย่างไร', up: 'เพิ่มขึ้น', down: 'ลดลง', same: 'เท่าเดิม', yes: 'ทายถูก', no: 'ยังไม่ใช่', avg: 'เฉลี่ย {n} ครั้ง', calc: 'ตามสูตร', measure: 'วัดค่า', record: 'บันทึกผล', log: 'ผลที่บันทึก', clear: 'ล้างตาราง', v2: 'แบบเขียน', v3: '3 มิติ', apart: 'แยกชิ้น', fail3: 'เปิดภาพ 3 มิติไม่ได้', view: 'มุมมอง', play: 'เล่น{t}', pause: 'หยุด{t}', mode: 'งาน', m_calc: 'คำนวณ', m_goal: 'ปรับค่า', m_ask: 'ทายผล', ...label }, lab = !opt.compact, d3 = lab && D3[id];
+  // งานในแล็บ: คำนวณด้วยมือ (eng-work.js) · ปรับค่าให้ได้ตามโจทย์ · แบบจำลองที่คิดมือไม่ได้ให้ทายทิศแทน
+  const modes = opt.work && opt.work.can(s) ? ['calc', 'goal'] : ['goal', 'ask']; let mode = modes[0], c = null; // c = โจทย์คำนวณที่ยังไม่เฉลย
   let big = null, want = false, dead = false; // big = ภาพ 3 มิติที่เปิดอยู่
   const tx = ([k, , u, d], o) => fmt(o[k], d) + (u && typeof o[k] == 'number' ? ' ' + u : ''), b = (k, t, c = '') => `<button type="button" class="btn${c}" data-do="${k}"><span>${t}</span></button>`;
-  el.innerHTML = `<div class="sim${lab ? ' lab' : ''}"><div class="sim-top">${lab ? '<div class="sim-goal"></div>' : ''}<div class="sim-draw"><div class="sim-2d"></div>${d3 ? `<div class="sim-3d" hidden></div><div class="sim-view"><div class="segmented" role="group" aria-label="${L.view}"><button type="button" data-do="v2" aria-pressed="true">${L.v2}</button><button type="button" data-do="v3" aria-pressed="false">${L.v3}</button></div><button type="button" class="btn" data-do="apart" aria-pressed="false" hidden>${L.apart}</button><span role="status"></span></div>` : ''}</div>
+  el.innerHTML = `<div class="sim${lab ? ' lab' : ''}"><div class="sim-top">${lab ? `<div class="sim-task"><div class="segmented sim-mode" role="group" aria-label="${L.mode}">${modes.map(m => `<button type="button" data-do="mode" data-m="${m}">${L['m_' + m]}</button>`).join('')}</div><div class="sim-goal"></div></div>` : ''}<div class="sim-draw"><div class="sim-2d"></div>${d3 ? `<div class="sim-3d" hidden></div><div class="sim-view"><div class="segmented" role="group" aria-label="${L.view}"><button type="button" data-do="v2" aria-pressed="true">${L.v2}</button><button type="button" data-do="v3" aria-pressed="false">${L.v3}</button></div><button type="button" class="btn" data-do="apart" aria-pressed="false" hidden>${L.apart}</button><span role="status"></span></div>` : ''}</div>
 <div class="sim-in">${s.in.map((i, n) => `<div class="sim-row"><label for="sim-${id}-${n}"><span>${i[1]}</span><output></output><input id="sim-${id}-${n}" type="range" data-k="${i[0]}" min="${i[3]}" max="${i[4]}" step="${i[5]}"></label><button type="button" class="btn icon" data-do="play" data-n="${n}"></button></div>`).join('')}<div class="sim-acts">${b('reset', L.reset)}${lab && opt.save ? b('record', real(s) ? L.measure : L.record, ' primary') : ''}</div></div></div>
 ${lab ? `<dl class="sim-out"></dl><div class="sim-plot"></div><div class="sim-log"></div>
 <details class="sim-more disclosure"><summary>${L.more}</summary><div class="disclosure-body"><div>${s.formula.map(f => `<p><code>${f}</code></p>`).join('')}<p>${s.valid}</p></div></div></details>` : ''}</div>`;
@@ -684,7 +686,7 @@ ${lab ? `<dl class="sim-out"></dl><div class="sim-plot"></div><div class="sim-lo
     box.innerHTML = `<h3>${L.guess}</h3><p>${L.ask.replace('{i}', i[1] + ' ').replace('{a}', w(start(s)[a.i], 4, i[2])).replace('{b}', w(a.to, 4, i[2])).replace('{o}', ' ' + r[1] + ' ')}</p>
 <div class="sim-guess">${B.map(([n, t]) => `<button type="button" class="btn sim-opt${a.pick == null ? '' : n == a.ans ? ' right' : n == a.pick ? ' wrong' : ''}" data-do="pick" data-n="${n}"${a.pick == null ? '' : ' disabled'}>${t}</button>`).join('')}</div>
 <p class="sim-now" role="status">${a.pick == null ? '' : `${a.pick == a.ans ? L.yes : L.no} ${r[1]} ${w(a.a, r[3], r[2])} → ${w(a.b, r[3], r[2])}`}</p>${a.pick == null ? '' : b('goal', L.again)}`; };
-  const drawGoal = o => { if (!lab || a) return; if (!g) { q('.sim-goal').innerHTML = ''; return; } const r = s.out.find(x => x[0] == g.k), ok = hit(g, o), now = tx(r, o);
+  const drawGoal = o => { if (!lab || mode != 'goal') return; if (!g) { q('.sim-goal').innerHTML = ''; return; } const r = s.out.find(x => x[0] == g.k), ok = g.done || hit(g, o), now = tx(r, o);
     if (!q('.sim-goal p')) q('.sim-goal').innerHTML = `<h3>${L.goal}</h3><p>${L.make.replace('{t}', ' ' + r[1] + ' ').replace('{x}', fmt(g.x, r[3]) + (r[2] ? ' ' + r[2] : ''))}</p><p class="sim-now" role="status"></p>${b('goal', L.again)}`;
     const n = q('.sim-now'), t = ok ? L.hit : L.now.replace('{x}', now); if (n.textContent != t) n.textContent = t; q('.sim-goal').classList.toggle('ok', ok); };
   const drawLog = () => { const box = q('.sim-log'); if (!box) return; if (!rows.length) { box.innerHTML = ''; return; }
@@ -696,9 +698,10 @@ ${lab ? `<dl class="sim-out"></dl><div class="sim-plot"></div><div class="sim-lo
     for (const [k] of s.out) m[k] = typeof f[k] == 'number' ? n.reduce((c, i) => c + O[i][k], 0) / n.length : f[k];
     return `<tfoot>${tr(L.avg.replace('{n}', n.length), m)}${tr(L.calc, f)}</tfoot>`; };
   const draw = () => { const o = s.f(v); ins.forEach((n, i) => { n.value = v[n.dataset.k]; const u = s.in[i][2], t = fmt(v[n.dataset.k], 4) + (u ? ' ' + u : ''); n.previousElementSibling.textContent = t; n.setAttribute('aria-valuetext', t); });
-    q('.sim-2d').innerHTML = opt.fig ? opt.fig.svg(id, v, o, s.title + ' ' + s.out.map(x => x[1] + ' ' + tx(x, o)).join(' ')) : '';
+    q('.sim-2d').innerHTML = opt.fig ? opt.fig.svg(id, v, o, s.title + (c ? '' : ' ' + s.out.map(x => x[1] + ' ' + tx(x, o)).join(' '))) : '';
+    if (c) q('.sim-2d').querySelectorAll('text').forEach(n => { if (/\d/.test(n.textContent)) n.remove(); }); // ตัวเลขในภาพคือคำตอบ
     if (big) big.draw(v, o);
-    if (!lab) return;
+    if (!lab) return; q('.sim').classList.toggle('calcing', !!c);
     const p = s.plot(v, o); if (p.m) p.d = rows.map(r => s.plot(r, reading(s, r)).m).filter(Boolean);
     q('.sim-plot').innerHTML = chart(p, s.title);
     q('.sim-out').innerHTML = s.out.map(x => `<div><dt>${x[1]}</dt><dd>${fmt(o[x[0]], x[3])}${x[2] && typeof o[x[0]] == 'number' ? ` <small>${x[2]}</small>` : ''}</dd></div>`).join(''); drawGoal(o); };
@@ -721,21 +724,29 @@ ${lab ? `<dl class="sim-out"></dl><div class="sim-plot"></div><div class="sim-lo
       x = Math.min(hi, +(lo + Math.round((x - lo) / st) * st).toFixed(8)); if (x != v[k]) { v[k] = x; draw(); } run.raf = requestAnimationFrame(step); };
     run.raf = requestAnimationFrame(step); playIcons();
   };
+  // เริ่มงานของโหมดนี้ใหม่
+  const task = () => {
+    stop(); const box = q('.sim-goal'); box.innerHTML = ''; box.className = 'sim-goal' + (mode == 'calc' ? ' is-calc' : ''); box.onclick = box.onsubmit = null; v = start(s); a = g = c = null;
+    el.querySelectorAll('[data-do=mode]').forEach(n => n.setAttribute('aria-pressed', n.dataset.m == mode));
+    if (mode == 'calc') { if (want) show(false); opt.work.mount(box, s, label, { onStart: p => { c = p; v = { ...p.v }; draw(); }, onEnd: ok => { c = null; draw(); if (ok && opt.done) opt.done('c'); } }); return; }
+    if (mode == 'ask') a = ask(s); else g = goal(s); draw(); if (a) drawAsk();
+  };
   const act = {
     play: n => { const same = run && run.n == n.dataset.n; stop(); if (!same) play(n.dataset.n); },
     v2: () => show(false), v3: open3,
     apart: n => { const on = n.getAttribute('aria-pressed') != 'true'; n.setAttribute('aria-pressed', on); big.explode(on); },
     reset: () => { stop(); v = start(s); draw(); },
-    // สลับ ทาย ↔ โจทย์ตั้งค่า
-    goal: () => { stop(); const was = a; a = was ? null : ask(s); g = a ? null : goal(s); q('.sim-goal').innerHTML = ''; q('.sim-goal').classList.remove('ok'); v = start(s); draw(); if (a) drawAsk(); const n = q(a ? '[data-do=pick]' : '[data-do=goal]'); if (n) n.focus(); },
+    mode: n => { if (n.dataset.m == mode) return; mode = n.dataset.m; task(); },
+    goal: () => { task(); const n = q(a ? '[data-do=pick]' : '[data-do=goal]'); if (n) n.focus(); },
     pick: n => { stop(); a.pick = +n.dataset.n; v = { ...start(s), [a.i]: a.to }; draw(); drawAsk(); q('[data-do=goal]').focus(); },
     record: () => { rows = load().concat(real(s) ? { ...v, m: measure(s, v) } : { ...v }).slice(-ROWS); opt.save(rows); drawLog(); draw(); },
     clear: async () => { if (opt.confirm && !(await opt.confirm())) return; rows = []; opt.save(rows); drawLog(); draw(); const n = q('[data-do=record]'); if (n) n.focus(); },
   };
   el.oninput = e => { const k = e.target.dataset.k; if (k) { stop(); v[k] = +e.target.value; draw(); } };
+  // นับว่าทำได้เมื่อปล่อยแถบตรงเป้า ไม่ใช่แค่ลากผ่าน
+  el.onchange = e => { if (e.target.dataset.k && g && !g.done && hit(g, s.f(v))) { g.done = true; draw(); if (opt.done) opt.done('g'); } };
   el.onclick = e => { const n = e.target.closest('[data-do]'); if (n) act[n.dataset.do](n); };
-  if (lab) { a = ask(s); if (!a) g = goal(s); }
-  playIcons(); drawLog(); draw(); if (a) drawAsk();
+  playIcons(); drawLog(); if (lab) task(); else draw();
   // ครั้งแรกที่เปิด เส้นของไดอะแกรมวาดตัวเอง (CSS .draw-in; draw() ครั้งถัดไปสร้าง SVG ใหม่จึงหยุดเอง)
   const ink = q('.sim-2d svg'); if (ink) { ink.classList.add('draw-in'); ink.querySelectorAll('path:not(.z):not(.n),line:not(.z),polyline,rect:not(.n),circle:not(.n)').forEach(n => n.setAttribute('pathLength', 1)); ink.addEventListener('animationend', () => ink.classList.remove('draw-in'), { once: true }); }
   return () => { dead = true; stop(); if (big) big.dispose(); big = null; };

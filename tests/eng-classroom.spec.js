@@ -136,7 +136,7 @@ test.describe('หน้าเรียน', () => {
     await page.locator('[data-k=note-preview]').click();
     await expect(page.locator('aside .eng-md strong')).toHaveText('จำ');
     await page.locator('[data-k=tab-lab]').click();
-    await expect(page.locator('.sim .eng-fig')).toBeVisible(); await expect(page.locator('.sim-plot svg')).toBeVisible();
+    await expect(page.locator('.sim .eng-fig')).toBeVisible(); await page.locator('[data-m=goal]').click(); await expect(page.locator('.sim-plot svg')).toBeVisible();
     const before = await page.locator('.sim-out').innerText();
     await page.locator('.sim-in input').first().focus(); await page.keyboard.press('End');
     await expect.poll(() => page.locator('.sim-out').innerText()).not.toBe(before);
@@ -154,7 +154,7 @@ test.describe('หน้าเรียน', () => {
     const before = await fig.innerHTML();
     await page.locator('[data-k=fig] input').first().focus(); await page.keyboard.press('End');
     await expect.poll(() => fig.innerHTML()).not.toBe(before);
-    await page.locator('[data-k=fig-lab]').click();
+    await page.locator('[data-k=do]').click();
     await expect(page.locator('.sim.lab')).toBeVisible();
     expect(errors).toEqual([]);
     const p2 = await context.newPage();
@@ -170,8 +170,7 @@ test.describe('หน้าเรียน', () => {
     const rows = page.locator('.sim-log tbody tr');
     await expect(page.locator('.sim-goal')).toBeVisible();
     await expect(rows).toHaveCount(0);
-    await page.locator('.sim-guess button').first().click();
-    await page.locator('[data-do=goal]').click();
+    await page.locator('[data-m=goal]').click();
     // หาค่าที่ตอบโจทย์จากสูตรตัวเดียวกัน แล้วเลื่อนแถบไปที่ค่านั้น
     await page.evaluate(() => {
       const E = window.ENG_SIMS, s = E.byId.riemann, want = document.querySelector('.sim-goal h3 + p').textContent;
@@ -184,7 +183,9 @@ test.describe('หน้าเรียน', () => {
         for (const a of r(ins[i])) { set(i, a); if (ok()) break; if (i !== j) for (const b of r(ins[j])) { set(j, b); if (ok()) break; } if (ok()) break; }
       }
     });
+    await page.locator('.sim-in input').first().dispatchEvent('change');
     await expect(page.locator('.sim-goal')).toHaveClass(/ok/);
+    expect((await read(page, 'work'))['eng-subject:ee-circuit']).toEqual({ g: 1 });
     await expect(page.locator('.sim-now')).toHaveText('ได้แล้ว');
     await page.locator('[data-do=record]').click();
     await page.locator('[data-do=reset]').click();
@@ -193,7 +194,7 @@ test.describe('หน้าเรียน', () => {
     await expect.poll(() => read(page, 'lab')).toMatchObject({ other: [{ a: 1 }] });
     expect((await read(page, 'lab')).riemann).toHaveLength(2);
     await page.reload();
-    await expect(rows).toHaveCount(2);
+    await expect(rows).toHaveCount(2); await page.locator('[data-m=goal]').click();
     await page.locator('[data-do=clear]').click();
     await page.locator('dialog[open] button').filter({ hasText: 'ยกเลิก' }).click();
     await expect(rows).toHaveCount(2);
@@ -207,13 +208,14 @@ test.describe('หน้าเรียน', () => {
   const LAB = 'b=electrical-eng&t=ee-circuit&v=lab';
   test('แล็บ: ทายก่อนลอง แล้วภาพกับค่าเลื่อนไปตามคำถาม · วัดซ้ำได้ค่าแกว่ง มีค่าเฉลี่ยเทียบสูตร', async ({ page }) => {
     const { errors } = await open(page, { hash: LAB });
-    await page.locator('[data-k=simsel]').selectOption('projectile');
+    await page.locator('[data-k=simsel]').selectOption('pid'); await page.locator('[data-m=ask]').click();
     const before = await page.locator('.sim-in').innerText();
     await expect(page.locator('.sim-goal h3')).toHaveText('ทายก่อนลอง');
     await page.locator('.sim-guess button').nth(1).click();
     await expect(page.locator('.sim-guess .right')).toHaveCount(1);
     await expect(page.locator('.sim-now')).toHaveText(/^(ทายถูก|ยังไม่ใช่) .+ → /);
     expect(await page.locator('.sim-in').innerText()).not.toBe(before);
+    await page.locator('[data-k=simsel]').selectOption('projectile'); await page.locator('[data-m=goal]').click();
     await expect(page.locator('[data-do=record]')).toHaveText('วัดค่า');
     for (let i = 0; i < 3; i++) await page.locator('[data-do=record]').click();
     await expect(page.locator('.sim-log tbody tr')).toHaveCount(3);
@@ -222,7 +224,7 @@ test.describe('หน้าเรียน', () => {
     const saved = (await read(page, 'lab')).projectile;
     expect(new Set(saved.map((r) => r.m.R)).size).toBeGreaterThan(1);
     const text = await page.locator('.sim-log tbody').innerText();
-    await page.reload(); await page.locator('[data-k=simsel]').selectOption('projectile');
+    await page.reload(); await page.locator('[data-k=simsel]').selectOption('projectile'); await page.locator('[data-m=goal]').click();
     expect(await page.locator('.sim-log tbody').innerText()).toBe(text); // ค่าที่วัดไว้แล้วไม่สุ่มใหม่
     expect(errors).toEqual([]);
   });
@@ -233,7 +235,7 @@ test.describe('หน้าเรียน', () => {
     const set = (k, x) => page.locator(`.sim-in [data-k=${k}]`).evaluate((n, y) => { n.value = y; n.dispatchEvent(new Event('input', { bubbles: true })); }, x);
     const C = page.locator('.sim-3d canvas');
     for (const [id, k, a, b] of [['tensile', 'F', 20, 50], ['rlc', 'f', 50, 200]]) {
-      await page.locator('[data-k=simsel]').selectOption(id);
+      await page.locator('[data-k=simsel]').selectOption(id); await page.locator('[data-m=goal]').click();
       await expect(page.locator('.sim-2d svg')).toBeVisible(); await expect(C).toHaveCount(0);
       await page.locator('[data-do=v3]').click();
       await expect(page.locator('[data-do=apart]')).toBeVisible({ timeout: 30000 });
@@ -249,7 +251,7 @@ test.describe('หน้าเรียน', () => {
   });
   test('แล็บ 3 มิติ: เครื่องที่ไม่มี WebGL หรือไฟล์โหลดไม่ได้ กลับไปแบบเขียน แล้วกดใหม่ได้', async ({ page }) => {
     await open(page, { hash: LAB });
-    await page.locator('[data-k=simsel]').selectOption('tensile');
+    await page.locator('[data-k=simsel]').selectOption('tensile'); await page.locator('[data-m=goal]').click();
     await page.route('**/lab-tensile.glb', (r) => r.abort());
     await page.locator('[data-do=v3]').click();
     await expect(page.locator('.sim-view [role=status]')).toHaveText('เปิดภาพ 3 มิติไม่ได้');
@@ -325,7 +327,7 @@ test.describe('หน้าเรียน', () => {
   });
 
   test('เล่นแถบปรับ: ค่าเลื่อนเอง กดซ้ำหรือแตะแถบแล้วหยุด ออกจากหน้าไม่มี error', async ({ page }) => {
-    const { errors } = await open(page, { hash: LAB });
+    const { errors } = await open(page, { hash: LAB }); await page.locator('[data-m=goal]').click();
     const play = page.locator('.sim-row [data-do=play]').first(), input = page.locator('.sim-row input').first();
     const v0 = await input.inputValue();
     await play.click(); await expect(play).toHaveAttribute('aria-label', /^หยุด/);
@@ -336,6 +338,67 @@ test.describe('หน้าเรียน', () => {
     await play.click(); await input.focus(); await page.keyboard.press('End');
     await expect(play).toHaveAttribute('aria-label', /^เล่น/); expect(await input.inputValue()).toBe(await input.getAttribute('max'));
     await play.click(); await page.locator('[data-k=tab-lesson]').click(); await expect(page.locator('[data-k=fig]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  // โจทย์ที่เห็นบนจอ → คำตอบจากสูตร (ค่าที่ให้อ่านจากหน้า ไม่ใช่จากตัวแปรภายใน)
+  const answer = (page, id) => page.evaluate((id) => {
+    const s = window.ENG_SIMS.byId[id], v = {}; document.querySelectorAll('.calc-in dd').forEach((n, i) => { v[s.in[i][0]] = +n.firstChild.textContent.replace(/,/g, '').replace('−', '-'); });
+    const name = document.querySelector('.calc label').textContent.slice(2); return s.f(v)[s.out.find((o) => o[1] === name)[0]];
+  }, id);
+
+  test('คำนวณ: ตัวเลขผลไม่โผล่ก่อนตอบ ผิดแล้วบอกว่าต่างอย่างไร ดูวิธีคิดไม่นับ ถูกแล้วแบบจำลองเดินตามโจทย์', async ({ page }) => {
+    const { errors } = await open(page, { hash: LAB });
+    await page.locator('[data-k=simsel]').selectOption('tensile');
+    await expect(page.locator('.sim-out')).toBeHidden(); await expect(page.locator('.sim-in')).toBeHidden();
+    await expect(page.locator('.sim-2d text').filter({ hasText: /\d/ })).toHaveCount(0);
+    expect(await page.locator('.sim-2d svg').getAttribute('aria-label')).not.toMatch(/\d/);
+    const box = page.locator('.calc input'), fb = page.locator('.calc-fb'), check = page.locator('[data-calc=check]');
+    await check.click(); await expect(fb).toHaveText('ใส่ตัวเลข');
+    let x = await answer(page, 'tensile');
+    await box.fill(String(x * 1000)); await check.click(); await expect(fb).toHaveText('ต่างกัน 1,000 เท่า ตรวจการแปลงหน่วย');
+    await box.fill(String(x * 1.2)); await check.click(); await expect(fb).toHaveText('มากไป 20%');
+    await page.locator('[data-calc=solve]').click(); await expect(page.locator('.calc-s li').last()).toContainText('=');
+    expect(await read(page, 'work')).toBeNull();
+    await page.locator('[data-calc=again]').click(); x = await answer(page, 'tensile');
+    const given = await page.locator('.calc-in dd').first().innerText();
+    await box.fill(String(x)); await box.press('Enter');
+    await expect(fb).toContainText('ถูกต้อง');
+    await expect(page.locator('.sim-in output').first()).toHaveText(given);
+    expect(await read(page, 'work')).toEqual({ 'eng-subject:ee-circuit': { c: 1 } });
+    expect(errors).toEqual([]);
+  });
+
+  test('เรียนครบ = ลงมือทำครบ ไม่ใช่ตอบคำถามครบ', async ({ page }) => {
+    const key = 'eng-subject:ee-circuit';
+    const { errors } = await open(page, { hash: LAB, seed: { work: { [key]: { c: 2, g: 2, f: 1 } } } });
+    await expect(page.locator('[data-w=c] b')).toHaveText('2/3');
+    await page.locator('[data-k=tab-quiz]').click();
+    for (let i = 0; i < 4; i++) { await page.locator('[data-right]').click(); await page.locator('[data-k=qnext]').click(); }
+    await expect(page.locator('.eng-score')).toHaveText('4/4'); await expect(page.locator('[data-k=stamp]')).toHaveCount(0);
+    expect((await read(page, 'completed') || {})[key]).toBeUndefined();
+    await page.goto(PAGE + '#' + LAB);
+    await page.locator('[data-k=simsel]').selectOption('rlc');
+    await page.locator('.calc input').fill(String(await answer(page, 'rlc'))); await page.locator('[data-calc=check]').click();
+    await expect(page.locator('.eng-tt [data-k=stamp]')).toBeVisible(); await expect(page.locator('[data-w=c] b')).toHaveText('3/3');
+    expect((await read(page, 'completed'))[key]).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('สอบคำนวณ: 5 ข้อ ตอบได้ครั้งเดียว เห็นวิธีคิด เก็บผลสอบ ไม่เข้าคิวท่องจำ', async ({ page }) => {
+    const { errors } = await open(page, { hash: 'v=exam' });
+    await page.locator('#engScope').selectOption('eng-foundation');
+    await page.locator('[data-k=startCalc]').click();
+    for (let i = 0; i < 5; i++) {
+      await expect(page.locator('.calc label')).toBeVisible();
+      const id = await page.evaluate(() => window.ENG_SIMS.list.find((s) => s.title === document.querySelector('#root h2').textContent).id), x = await answer(page, id);
+      await page.locator('.calc input').fill(String(i === 1 ? x * 2 : x)); await page.locator('[data-calc=check]').click();
+      await expect(page.locator('.calc-s li').first()).toBeVisible(); await expect(page.locator('.calc input')).toBeDisabled();
+      await page.locator('[data-k=qnext]').click();
+    }
+    await expect(page.locator('.eng-score')).toHaveText('4/5');
+    expect((await read(page, 'exams'))[0]).toMatchObject({ score: 4, total: 5 });
+    expect(await read(page, 'srs')).toBeNull();
     expect(errors).toEqual([]);
   });
 
