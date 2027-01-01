@@ -173,6 +173,11 @@
 @media (max-height:480px) and (orientation:landscape){.sp-hud .pl-tip.pl-tip.pl-tip.pl-tip.pl-tip{left:calc(14px + env(safe-area-inset-left));top:calc(66px + env(safe-area-inset-top));bottom:auto;transform:none;max-width:min(230px,28vw);padding:6px 12px 8px;text-align:left}
   .sp-hud.pow .pl-call{left:calc(14px + env(safe-area-inset-left));max-width:min(230px,30vw);padding:5px 16px 7px;font-size:17px;transform:skewX(-9deg);text-align:left}}
 
+/* ── เทนนิส (sport-play-tennis.js): ท็อปสปินปุ่มใหญ่มุมขวา สไลซ์ซ้าย ลูกโด่งบน · ป้ายคะแนนสีเดียวกับเสื้อ ── */
+.tn .pl-btns{grid-template-columns:auto auto;gap:12px;direction:ltr;align-items:end;justify-items:center}
+.sport .tn .pl-btns .tn-t{grid-area:2/2;width:104px;height:104px;font-size:18px} .sport .tn .pl-btns .tn-s{grid-area:2/1} .sport .tn .pl-btns .tn-o{grid-area:1/2}
+.tn .pl-score{--pl-blue:var(--pl-org);--pl-blue-lo:var(--pl-org-lo)} .tn-m .pl-score{--pl-red:var(--pl-blue-tn);--pl-red-lo:var(--pl-blue-tn-lo)}
+.tn:not(.tn-m) .pl-score{--pl-red:var(--pl-dim);--pl-red-lo:var(--pl-dim)} .tn:not(.tn-m) .pl-score .n.a{color:var(--pl-bg)}
 /* ── มวยสากล (sport-play-box.js): จอโล่ง · บน = พลังชีวิต เกจ เวลา · ขวา = ชก การ์ด หลบ · ซ้าย = แถบเดิน ── */
 .sp-hud.box{--mid:58px;--l:calc(14px + env(safe-area-inset-left));--r:calc(68px + env(safe-area-inset-right));--t:calc(14px + env(safe-area-inset-top))}
 .sp-hud.box::before{background:linear-gradient(var(--pl-shade),transparent 15%)}
