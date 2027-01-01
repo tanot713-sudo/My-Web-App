@@ -291,6 +291,14 @@ def join(name, parts, pivot):
     return ob
 
 
+def twin(ob, name, loc):
+    """ชิ้นที่สองรูปเดียวกัน ใช้เมชร่วมกัน ไฟล์จึงเก็บครั้งเดียว"""
+    other = bpy.data.objects.new(name, ob.data)
+    other.location = loc
+    bpy.context.collection.objects.link(other)
+    return other
+
+
 def smooth(ob, angle=61):
     me = ob.data
     bm = bmesh.new()
@@ -314,16 +322,30 @@ def export(filename, objs):
     lo = Vector(min(p[i] for p in pts) for i in range(3))
     hi = Vector(max(p[i] for p in pts) for i in range(3))
     scale, mid = 2 / max(hi - lo), (lo + hi) / 2
+    shared = {}  # object ที่ใช้เมชเดียวกันถูกเขียนลงไฟล์ครั้งเดียว
     for ob in objs:
-        ob.data.transform(Matrix.Scale(scale, 4))
         ob.location = (ob.location - mid) * scale
-        smooth(ob)
+        raw = ob.data
+        if raw not in shared:
+            raw.transform(Matrix.Scale(scale, 4))
+            smooth(ob)
+            dg = bpy.context.evaluated_depsgraph_get()
+            done = bpy.data.meshes.new_from_object(
+                ob.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg
+            )
+            ob.modifiers.clear()
+            shared[raw] = done
+        ob.data = shared[raw]
+    for raw, done in shared.items():
+        name = raw.name
+        bpy.data.meshes.remove(raw)
+        done.name = name
     OUT.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
         filepath=str(OUT / filename),
         export_format="GLB",
         export_yup=True,
-        export_apply=True,
+        export_apply=False,
         export_texcoords=False,
         export_normals=True,
         export_animations=False,

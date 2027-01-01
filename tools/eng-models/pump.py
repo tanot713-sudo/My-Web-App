@@ -27,6 +27,15 @@ BETA = math.radians(25)  # มุมใบเทียบแนวเส้น�
 SHAFT_R = 10
 
 
+# ระยะเลื่อนของแต่ละชิ้นเมื่อแยกประกอบ (มม. แกนตอนปั้น)
+EXPLODE = {
+    "housing": (0, 0, 0),
+    "impeller": (0, -170, 0),
+    "seal": (0, 160, 0),
+    "shaft": (0, 260, 0),
+}
+
+
 def volute(deg, extra=0.0):
     return polar(64 + 36 * deg / 360 + extra, math.radians(deg))
 
@@ -104,7 +113,7 @@ def seal():
 def build():
     reset()
     scale = export("pump.glb", [housing(), impeller(), shaft(), seal()])
-    return {
+    return scale, {
         "blades": BLADES,
         "impeller_radius": round(IMPELLER_R * scale, 6),
         "eye_radius": round(EYE_R * scale, 6),

@@ -38,6 +38,19 @@ ENDS = {
 }
 
 
+# ระยะเลื่อนของแต่ละชิ้นเมื่อแยกประกอบ (มม. แกนตอนปั้น)
+EXPLODE = {
+    "housing": (0, 0, 0),
+    "fan": (0, 130, 0),
+    "stator": (0, -240, 0),
+    "coil_a": (-240, -240, 60),
+    "coil_b": (0, -240, 270),
+    "coil_c": (240, -240, 60),
+    "rotor": (0, -420, 0),
+    "shaft": (0, -640, 0),
+}
+
+
 def slot_angle(k):
     return (k + 0.5) * PITCH
 
@@ -201,7 +214,7 @@ def build():
     reset()
     objs = [housing(), stator(), *(coil(c) for c in FIRST), rotor(), shaft(), fan()]
     scale = export("motor.glb", objs)
-    return {
+    return scale, {
         "poles": POLES,
         "stator_slots": SLOTS,
         "rotor_bars": BARS,

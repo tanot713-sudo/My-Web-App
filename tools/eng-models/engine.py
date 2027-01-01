@@ -50,6 +50,21 @@ PIVOT_Z = VALVE_Z + TIP * math.cos(TILT) + ARM_OUT * math.sin(TILT)
 CAM_Z = PIVOT_Z - CAM_DROP
 
 
+# ระยะเลื่อนของแต่ละชิ้นเมื่อแยกประกอบ (มม. แกนตอนปั้น)
+EXPLODE = {
+    "housing": (0, 150, 0),
+    "crank": (0, -190, -130),
+    "rod": (0, -190, -30),
+    "piston": (0, -190, 70),
+    "valve_in": (-90, -190, 130),
+    "valve_out": (90, -190, 130),
+    "spark": (0, -190, 170),
+    "rocker_in": (-110, -190, 190),
+    "rocker_out": (110, -190, 190),
+    "cam": (0, -190, 270),
+}
+
+
 def swing(which, crank_deg):
     """มุมกระเดื่อง (เรเดียน) ที่มุมข้อเหวี่ยงนั้น; ระยะยกวาล์ว = ARM_OUT * sin(มุม)"""
     start, end = EVENTS[which]
@@ -330,7 +345,7 @@ def build():
     ]
     scale = export("engine.glb", objs)
     deg = round(math.degrees(SWING), 4)
-    return {
+    return scale, {
         "crank_radius": round(CRANK_R * scale, 6),
         "rod_length": round(ROD_L * scale, 6),
         "bore_radius": round(BORE_R * scale, 6),

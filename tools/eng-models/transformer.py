@@ -24,6 +24,17 @@ UP = (0, 0, 1)
 LEADS = {"lv": math.radians(60), "hv": math.radians(112)}
 
 
+# ระยะเลื่อนของแต่ละชิ้นเมื่อแยกประกอบ (มม. แกนตอนปั้น)
+EXPLODE = {
+    "tank": (0, 0, 0),
+    "radiator": (0, 190, 0),
+    "bushing": (0, 0, 160),
+    "core": (0, -330, 0),
+    **{f"lv_{p}": (0, -330, 190) for p in LIMBS},
+    **{f"hv_{p}": (0, -330, 340) for p in LIMBS},
+}
+
+
 def core():
     """สองชั้นซ้อนกันให้หน้าตัดขาใกล้วงกลม"""
     parts = []
@@ -126,7 +137,7 @@ def build():
     objs += [winding(f"hv_{p}", x, HV, 8, 2.5, -6, "accent") for p, x in LIMBS.items()]
     objs += [bushing(), radiator()]
     scale = export("transformer.glb", objs)
-    return {
+    return scale, {
         "limb_spacing": round(95 * scale, 6),
         "lv_radius": [round(r * scale, 6) for r in LV],
         "hv_radius": [round(r * scale, 6) for r in HV],

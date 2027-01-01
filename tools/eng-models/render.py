@@ -17,20 +17,31 @@ VIEWS = {
     "motor": {"angle": (52, 30), "front": (16, 22), "back": (140, 24)},
     "transformer": {"front": (0, 10), "angle": (32, 24), "back": (150, 24)},
 }
+VIEWS["gearbox"] = {"side": (78, 14), "angle": (48, 24), "back": (128, 22)}
+VIEWS["turbofan"] = {"side": (62, 16), "angle": (38, 20), "back": (118, 20)}
+VIEWS["bogie"] = {"angle": (34, 24), "axle": (82, 12), "front": (8, 12)}
 OTHER = {"front": (14, 14), "angle": (48, 28), "back": (140, 24)}
 
 name, out, *rest = sys.argv[sys.argv.index("--") + 1 :]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(GLB / f"{name}.glb"))
-if rest:
-    sys.path.insert(0, str(HERE))
-    sys.dont_write_bytecode = True
-    from check import POSES
+sys.path.insert(0, str(HERE))
+sys.dont_write_bytecode = True
+from check import POSES, explode
 
-    bpy.context.view_layer.update()
-    home = {o.name: o.matrix_world.copy() for o in bpy.data.objects}
-    for key, mat in POSES[name][0](float(rest[0]), home).items():
+bpy.context.view_layer.update()
+parts = [o for o in bpy.data.objects if o.type == "MESH"]
+home = {o.name: o.matrix_world.copy() for o in parts}
+if rest:
+    far = rest[0] == "explode"
+    moved = explode(name, home) if far else POSES[name][0](float(rest[0]), home)
+    for key, mat in moved.items():
         bpy.data.objects[key].matrix_world = mat
+    bpy.context.view_layer.update()
+corners = [o.matrix_world @ Vector(c) for o in parts for c in o.bound_box]
+lo = Vector(min(c[i] for c in corners) for i in range(3))
+hi = Vector(max(c[i] for c in corners) for i in range(3))
+mid = (lo + hi) / 2
 
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
@@ -56,8 +67,16 @@ sun.data.energy, sun.data.angle = 2.6, 0.2
 for view, (az, el) in VIEWS.get(name, OTHER).items():
     a, e = math.radians(az), math.radians(el)
     d = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
-    cam.location = d * {"engine": 4.9, "motor": 5.7}.get(name, 6.2)
     cam.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+    # ถอยกล้องจนเห็นครบทุกมุมกล่อง
+    turn = cam.rotation_euler.to_matrix().transposed()
+    wide = math.tan(cam.data.angle / 2) * 0.92
+    tall = wide * min(1, scene.render.resolution_y / scene.render.resolution_x)
+    wide *= min(1, scene.render.resolution_x / scene.render.resolution_y)
+    seen = [turn @ (c - mid) for c in corners]
+    cam.location = mid + d * max(
+        p.z + max(abs(p.x) / wide, abs(p.y) / tall) for p in seen
+    )
     light = (d + Vector((-0.5 * math.cos(a), -0.5 * math.sin(a), 0.6))).normalized()
     sun.rotation_euler = light.to_track_quat("Z", "Y").to_euler()
     tag = f"-{rest[0]}" if rest else ""
