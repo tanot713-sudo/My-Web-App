@@ -42,6 +42,7 @@ NAMES = {
     "lab-titration": "stand burette tap flask ph_meter",
     "lab-motor": "base motor coupling brake torque_arm power_meter tachometer",
     "lab-tunnel": "tunnel window fan airfoil balance",
+    "lab-panel": "cabinet door breaker lock tag tester earth_lead",
 }
 FLUID = {"water", "oil", "floc"}  # ของไหลทะลุชิ้นอื่นได้
 

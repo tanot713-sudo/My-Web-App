@@ -35,6 +35,7 @@ MODELS = [
     "lab-titration",
     "lab-motor",
     "lab-tunnel",
+    "lab-panel",
 ]
 
 
