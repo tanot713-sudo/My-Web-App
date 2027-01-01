@@ -18,6 +18,8 @@ PARTS = json.loads((GLB / "parts.json").read_text("utf-8"))
 NAMES = {
     "engine": "housing crank rod piston valve_in valve_out cam spark",
     "motor": "housing stator coil_a coil_b coil_c rotor shaft fan",
+    "pump": "housing impeller shaft seal",
+    "transformer": "tank core lv_a lv_b lv_c hv_a hv_b hv_c bushing radiator",
 }
 
 
@@ -61,6 +63,8 @@ def spin(*names):
 POSES = {
     "engine": (pose_engine, range(0, 720, 10)),
     "motor": (spin("rotor", "shaft", "fan"), range(0, 360, 5)),
+    "pump": (spin("impeller", "shaft"), range(0, 360, 5)),
+    "transformer": (spin(), [0]),
 }
 
 

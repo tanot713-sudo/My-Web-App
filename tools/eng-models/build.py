@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 
 from kit import OUT
 
-MODELS = ["engine", "motor"]
+MODELS = ["engine", "motor", "pump", "transformer"]
 
 names = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else MODELS
 table = OUT / "parts.json"

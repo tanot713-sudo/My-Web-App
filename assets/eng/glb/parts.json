@@ -93,5 +93,38 @@
       "shaft.rotation.z": "เท่ากับ rotor",
       "fan.rotation.z": "เท่ากับ rotor"
     }
+  },
+  "pump": {
+    "blades": 6,
+    "impeller_radius": 0.441065,
+    "eye_radius": 0.18251,
+    "blade_inlet_radius": 0.152091,
+    "blade_outlet_angle_deg": 25,
+    "volute_tongue_deg": 30,
+    "motion": {
+      "a": "มุมหมุน องศา ทวนเข็มเมื่อมองจาก +Z (ทางดูด)",
+      "impeller.rotation.z": "a",
+      "shaft.rotation.z": "a",
+      "seal": "อยู่นิ่ง (ปะเก็นเชือกรอบเพลา)",
+      "flow": "เข้าตามแกน Z จาก +Z ที่กลางใบ ออกทางรอบนอก แล้วขึ้น +Y ทางขวา",
+      "cavitation": "เริ่มที่ขอบใบด้านใน (วัสดุ accent ของ impeller)"
+    }
+  },
+  "transformer": {
+    "limb_spacing": 0.427928,
+    "lv_radius": [
+      0.117117,
+      0.148649
+    ],
+    "hv_radius": [
+      0.166667,
+      0.207207
+    ],
+    "winding_half_height": 0.279279,
+    "motion": {
+      "static": "ไม่มีชิ้นที่หมุน",
+      "flux": "a: sin(360*f*t)  b: sin(360*f*t-120)  c: sin(360*f*t-240) ผลรวมสามขาเป็นศูนย์",
+      "oil": "ร้อนลอยขึ้นตามขดลวด ออกท่อบนเข้า radiator เย็นลงแล้วไหลกลับท่อล่าง"
+    }
   }
 }

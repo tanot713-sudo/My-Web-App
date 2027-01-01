@@ -15,7 +15,9 @@ GLB = HERE.parents[1] / "assets" / "eng" / "glb"
 VIEWS = {
     "engine": {"front": (0, 4), "angle": (38, 20), "back": (205, 18)},
     "motor": {"angle": (52, 30), "front": (16, 22), "back": (140, 24)},
+    "transformer": {"front": (0, 10), "angle": (32, 24), "back": (150, 24)},
 }
+OTHER = {"front": (14, 14), "angle": (48, 28), "back": (140, 24)}
 
 name, out, *rest = sys.argv[sys.argv.index("--") + 1 :]
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -51,10 +53,10 @@ sun = bpy.data.objects.new("sun", bpy.data.lights.new("s", "SUN"))
 scene.collection.objects.link(sun)
 sun.data.energy, sun.data.angle = 2.6, 0.2
 
-for view, (az, el) in VIEWS[name].items():
+for view, (az, el) in VIEWS.get(name, OTHER).items():
     a, e = math.radians(az), math.radians(el)
     d = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
-    cam.location = d * (4.9 if name == "engine" else 5.7)
+    cam.location = d * {"engine": 4.9, "motor": 5.7}.get(name, 6.2)
     cam.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
     light = (d + Vector((-0.5 * math.cos(a), -0.5 * math.sin(a), 0.6))).normalized()
     sun.rotation_euler = light.to_track_quat("Z", "Y").to_euler()

@@ -232,33 +232,45 @@ def boolean(a, others, op="DIFFERENCE"):
     return a
 
 
-def section(ob, y):
-    """ตัดส่วนที่อยู่หน้าระนาบ Y = y ออก แล้วให้ผิวรอยผ่าเป็นวัสดุ cut"""
-    big = 2000
-    box = [(-big, -big), (big, -big), (big, big), (-big, big)]
-    boolean(ob, extrude(box, -big, y))
-    cut = NAMES.index("cut")
+BIG = 2000
+
+
+def cutaway(ob, x0=-BIG, z0=-BIG, y1=BIG):
+    """ตัดส่วน X > x0, Z > z0, Y < y1 ออก แล้วให้ผิวรอยผ่าเป็นวัสดุ cut"""
+    boolean(ob, extrude([(x0, z0), (BIG, z0), (BIG, BIG), (x0, BIG)], -BIG, y1))
+    vs, eps = ob.data.vertices, 1e-3
     for p in ob.data.polygons:
-        flat = all(abs(ob.data.vertices[v].co.y - y) < 1e-3 for v in p.vertices)
-        if flat and p.normal.y < -0.99:
-            p.material_index = cut
+        pts = [vs[v].co for v in p.vertices]
+        if not all(c.x > x0 - eps and c.z > z0 - eps and c.y < y1 + eps for c in pts):
+            continue
+        n = p.normal
+        if (
+            (n.x > 0.99 and all(abs(c.x - x0) < eps for c in pts))
+            or (n.z > 0.99 and all(abs(c.z - z0) < eps for c in pts))
+            or (n.y < -0.99 and all(abs(c.y - y1) < eps for c in pts))
+        ):
+            p.material_index = NAMES.index("cut")
     return ob
+
+
+def section(ob, y):
+    """ผ่าตามระนาบ Y = y เอาด้านหน้าออก"""
+    return cutaway(ob, y1=y)
 
 
 def quarter(ob, half=False):
-    """ตัดหนึ่งในสี่ด้าน X > 0, Z > 0 ออก ให้เห็นข้างในของชิ้นกลม; half = ตัดครึ่งบนทั้งหมด"""
-    big = 2000
-    x0 = -big if half else 0
-    boolean(ob, extrude([(x0, 0), (big, 0), (big, big), (x0, big)], -big, big))
-    cut, vs = NAMES.index("cut"), ob.data.vertices
-    for p in ob.data.polygons:
-        for axis, other, low in ((0, 2, 0), (2, 0, x0)):
-            if p.normal[axis] > 0.99 and all(
-                abs(vs[v].co[axis]) < 1e-3 and vs[v].co[other] > low - 1e-3
-                for v in p.vertices
-            ):
-                p.material_index = cut
-    return ob
+    """ตัดหนึ่งในสี่ด้าน X > 0, Z > 0 ออก; half = ตัดครึ่งบนทั้งหมด"""
+    return cutaway(ob, x0=-BIG if half else 0, z0=0)
+
+
+def box(x, y, z, mat="steel"):
+    """กล่องจากช่วง (ต่ำ, สูง) ของแต่ละแกน"""
+    return extrude([(x[0], z[0]), (x[1], z[0]), (x[1], z[1]), (x[0], z[1])], *y, mat)
+
+
+def polar(r, a, off=0.0):
+    """จุดที่รัศมี r มุม a แล้วเลื่อนตั้งฉากไปอีก off"""
+    return (r * math.cos(a) - off * math.sin(a), r * math.sin(a) + off * math.cos(a))
 
 
 def join(name, parts, pivot):

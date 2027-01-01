@@ -15,6 +15,7 @@ from kit import (
     join,
     lathe,
     pipe,
+    polar,
     quarter,
     reset,
     rounded,
@@ -35,11 +36,6 @@ ENDS = {
     "coil_b": ((16, 75.5), (16, 68.5)),
     "coil_c": ((32, SLOT_MID), (25, SLOT_MID)),
 }
-
-
-def polar(r, a, off=0.0):
-    """จุดที่รัศมี r มุม a แล้วเลื่อนตั้งฉากไปอีก off"""
-    return (r * math.cos(a) - off * math.sin(a), r * math.sin(a) + off * math.cos(a))
 
 
 def slot_angle(k):
