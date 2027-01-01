@@ -28,7 +28,9 @@ NAMES = {
     "differential": "pinion ring carrier spider_1 spider_2 side_l side_r axle_l axle_r",
     "bogie": "frame wheelset_1 wheelset_2 spring_1 spring_2 rail_l rail_r",
     "turbofan": "housing fan compressor combustor turbine_hp turbine_lp shaft nozzle",
+    "lab-tensile": "frame crosshead grip_top grip_bottom specimen neck",
 }
+FLUID = {"water", "oil", "floc"}  # ของไหลทะลุชิ้นอื่นได้
 
 
 def turn(z_deg):
@@ -154,6 +156,46 @@ POSES = {
 }
 
 
+def pose_lab(name):
+    """ท่าจาก moves/follow ใน parts.json: v = {ตัวปรับ: 0-1}"""
+    data = PARTS[name]
+
+    def up(v):
+        return Vector((v[0], -v[2], v[1]))
+
+    def pose(values, home):
+        own = {k: m.copy() for k, m in home.items()}
+        for control, v in values.items():
+            for ob, m in data["moves"][control].items():
+                if "slide" in m:
+                    own[ob] = Matrix.Translation(up(m["slide"]) * v) @ own[ob]
+                else:
+                    spun = Matrix.Rotation(math.radians(m["deg"] * v), 4, up(m["axis"]))
+                    own[ob] = own[ob] @ spun
+
+        def world(ob):
+            lead = data["follow"].get(ob)
+            return world(lead) @ home[lead].inverted() @ own[ob] if lead else own[ob]
+
+        return {k: world(k) for k in home}
+
+    return pose
+
+
+def lab_steps(name):
+    """ทีละตัวปรับ 13 ระดับ แล้วทุกตัวพร้อมกันที่ต่ำ-กลาง-สูง"""
+    controls = list(PARTS[name]["moves"])
+    steps = [{c: k / 12} for c in controls for k in range(13)]
+    levels = (0, 0.5, 1) if len(controls) < 5 else (0, 1)
+    return steps + [
+        dict(zip(controls, v, strict=True))
+        for v in itertools.product(levels, repeat=len(controls))
+    ]
+
+
+POSES.update({n: (pose_lab(n), lab_steps(n)) for n in PARTS if "moves" in PARTS[n]})
+
+
 def explode(name, home, f=1.0):
     off = PARTS[name]["explode"]
     return {
@@ -204,10 +246,17 @@ def check(name):
     pose, steps = POSES[name]
     home = {k: o.matrix_world.copy() for k, o in obs.items()}
     hits = {}
+    swap = PARTS[name].get("hidden", {})
+    fluid = {k for k, o in obs.items() if {m.name for m in o.data.materials} <= FLUID}
     lost = set(obs) ^ set(PARTS[name]["explode"])
     if lost:
         bad.append(f"ไม่มีระยะแยกชิ้นหรือชื่อเกิน {lost}")
     poses = [(a, pose(a, home)) for a in steps] + [("แยกชิ้น", explode(name, home))]
+    for ob, spots in PARTS[name].get("stations", {}).items():
+        for spot, v in spots.items():
+            at = pose(PARTS[name].get("needs", {}).get(ob, {}), home)
+            at[ob] = Matrix.Translation((v[0], -v[2], v[1])) @ at[ob]
+            poses.append((f"{ob} ที่ {spot}", at))
     for a, moved in poses:
         world = {**home, **moved}
         trees = {}
@@ -215,6 +264,8 @@ def check(name):
             vs = [world[k] @ v.co for v in o.data.vertices]
             trees[k] = BVHTree.FromPolygons(vs, [p.vertices for p in o.data.polygons])
         for p, q in itertools.combinations(trees, 2):
+            if p in fluid or q in fluid or swap.get(p) == q or swap.get(q) == p:
+                continue
             if trees[p].overlap(trees[q]):
                 hits.setdefault(f"{p} x {q}", []).append(a)
     print(f"  หมุนตรวจ {len(steps)} มุม + แยกชิ้น")

@@ -579,5 +579,101 @@
         0.0
       ]
     }
+  },
+  "lab-tensile": {
+    "gauge_length": 0.204545,
+    "gauge_radius": 0.021591,
+    "motion": {
+      "pull": "ระยะคานเลื่อนขึ้น; ปากจับบนและปลายบนตามไปด้วย",
+      "gauge": "ก่อนคอด scale.y = 1 + pull*slide/gauge_length (จุดหมุนอยู่ปลายล่าง) scale.x = scale.z = 1/sqrt(scale.y)",
+      "neck, neck_top": "ซ่อนใน gauge; เริ่มคอดให้ซ่อน gauge แล้วยืด neck กับ neck_top ด้วย scale.y = 1 + (ระยะยืดตอนคอด)/gauge_length จนขาด แล้วหยุดยืด"
+    },
+    "moves": {
+      "pull": {
+        "crosshead": {
+          "slide": [
+            0.0,
+            0.15909,
+            0.0
+          ]
+        }
+      }
+    },
+    "follow": {
+      "grip_top": "crosshead",
+      "specimen_top": "crosshead",
+      "neck_top": "crosshead"
+    },
+    "screens": {
+      "force": {
+        "object": "frame",
+        "center": [
+          0.70455,
+          1.18182,
+          0.08295
+        ],
+        "size": [
+          0.25,
+          0.17045
+        ],
+        "turn_y": 0
+      }
+    },
+    "hidden": {
+      "neck": "gauge",
+      "neck_top": "gauge"
+    },
+    "show": {},
+    "view": [
+      28,
+      12
+    ],
+    "explode": {
+      "frame": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "crosshead": [
+        0.0,
+        0.25,
+        0.51136
+      ],
+      "grip_top": [
+        0.0,
+        0.15909,
+        0.79545
+      ],
+      "grip_bottom": [
+        0.0,
+        -0.13636,
+        0.79545
+      ],
+      "specimen": [
+        0.0,
+        -0.06818,
+        1.13636
+      ],
+      "gauge": [
+        0.0,
+        0.0,
+        1.13636
+      ],
+      "neck": [
+        0.20455,
+        -0.02273,
+        1.13636
+      ],
+      "neck_top": [
+        0.20455,
+        0.02273,
+        1.13636
+      ],
+      "specimen_top": [
+        0.0,
+        0.06818,
+        1.13636
+      ]
+    }
   }
 }

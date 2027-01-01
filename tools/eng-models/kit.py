@@ -40,6 +40,16 @@ MATERIALS = {
     "paint_blue": ((0.018, 0.12, 0.30), 0.0, 0.4),
     "paint_green": ((0.02, 0.15, 0.10), 0.0, 0.4),
     "paint_yellow": ((0.80, 0.42, 0.02), 0.0, 0.45),
+    "paint_red": ((0.50, 0.02, 0.018), 0.0, 0.4),
+    "firebrick": ((0.62, 0.45, 0.28), 0.0, 0.95),
+    "concrete": ((0.42, 0.41, 0.385), 0.0, 0.95),
+    "soil": ((0.13, 0.065, 0.03), 0.0, 1.0),
+    "wood": ((0.50, 0.29, 0.12), 0.0, 0.6),
+    "screen": ((0.008, 0.035, 0.045), 0.0, 0.2),
+    "glass": ((0.55, 0.72, 0.76), 0.0, 0.08, 0.16),
+    "water": ((0.22, 0.50, 0.62), 0.0, 0.1, 0.5),
+    "oil": ((0.14, 0.06, 0.012), 0.0, 0.15, 0.85),
+    "floc": ((0.40, 0.30, 0.18), 0.0, 0.95),
     "cut": ((0.52, 0.028, 0.02), 0.0, 0.55),
 }
 NAMES = list(MATERIALS)
@@ -47,13 +57,16 @@ NAMES = list(MATERIALS)
 
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    for name, (rgb, metal, rough) in MATERIALS.items():
+    for name, (rgb, metal, rough, *alpha) in MATERIALS.items():
         mat = bpy.data.materials.new(name)
         mat.use_nodes = True
         bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
         bsdf.inputs["Base Color"].default_value = (*rgb, 1)
         bsdf.inputs["Roughness"].default_value = rough
         bsdf.inputs["Metallic"].default_value = metal
+        if alpha:  # ใส: .glb ได้ alphaMode BLEND
+            bsdf.inputs["Alpha"].default_value = alpha[0]
+            mat.surface_render_method = "BLENDED"
 
 
 # ---------- เมช ----------
