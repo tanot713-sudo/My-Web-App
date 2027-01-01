@@ -78,18 +78,18 @@
     }
     return { step, stats: () => ({ live: live.size, made }) };
   }
-  // พื้นสีใต้สุด: อบชิ้น 512 หน่วยรอบกล้องที่ครึ่งความละเอียด · bake(ctx, ox, oy, tw, th, ps, แถวเริ่ม, แถวจบ)
+  // พื้นสีใต้สุด: อบชิ้น 512 หน่วยรอบกล้องที่ครึ่งความละเอียด · bake(พิกเซล, กว้าง, ox, oy, ps, แถวเริ่ม, แถวจบ)
   // ชิ้นที่ยังไม่เข้าจอแบ่งทำทีละแถบตามงบเวลา จึงไม่สะดุดตอนเดิน · วาร์ปไปที่ใหม่ = ทำชิ้นที่เห็นให้จบทันที
   function createBase(scene, bake, bounds) {
-    const PS = 2, N = SIZE / PS + 1, BAND = 8, BUDGET = 1.5, NEAR = 420, KEEP = 900, live = new Map(), free = []; // N = 257 ไม่ใช่เลขยกกำลังสอง Phaser จึงไม่ตั้ง REPEAT (ไม่มีเส้นรอยต่อ)
+    const PS = 2, N = SIZE / PS + 1, BAND = 8, BUDGET = 1.5, NEAR = 260, KEEP = 900, live = new Map(), free = []; // N = 257 ไม่ใช่เลขยกกำลังสอง Phaser จึงไม่ตั้ง REPEAT (ไม่มีเส้นรอยต่อ)
     let made = 0, worst = 0;
     function begin(x, y, k) {
-      const s = free.pop() || (() => { const key = "groundPx_" + made++, tex = scene.textures.createCanvas(key, N, N), img = scene.add.image(0, 0, key).setOrigin(0, 0).setScale(PS).setDepth(-20001); img.__keep = true; return { tex, img }; })();
-      s.x = x * SIZE; s.y = y * SIZE; s.row = 0; s.img.setVisible(false); s.tex.getContext().clearRect(0, 0, N, N); live.set(k, s); return s;
+      const s = free.pop() || (() => { const key = "groundPx_" + made++, tex = scene.textures.createCanvas(key, N, N), img = scene.add.image(0, 0, key).setOrigin(0, 0).setScale(PS).setDepth(-20001); img.__keep = true; return { tex, img, px: tex.getContext().createImageData(N, N) }; })();
+      s.x = x * SIZE; s.y = y * SIZE; s.row = 0; s.img.setVisible(false); s.px.data.fill(0); live.set(k, s); return s;
     }
     function run(s, rows) {
-      const to = Math.min(N, s.row + rows); bake(s.tex.getContext(), s.x, s.y, SIZE + PS, SIZE + PS, PS, s.row, to); s.row = to;
-      if (s.row >= N) { s.tex.refresh(); s.img.setPosition(s.x, s.y).setVisible(true); }
+      const to = Math.min(N, s.row + rows); bake(s.px.data, N, s.x, s.y, PS, s.row, to); s.row = to;
+      if (s.row >= N) { s.tex.getContext().putImageData(s.px, 0, 0); s.tex.refresh(); s.img.setPosition(s.x, s.y).setVisible(true); }
     }
     function step(v) {
       const gap = (s) => Math.max(s.x - v.right, v.x - s.x - SIZE, s.y - v.bottom, v.y - s.y - SIZE);

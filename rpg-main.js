@@ -1206,6 +1206,7 @@
     }
     return q;
   }
+  let _sw = null; // ตารางน้ำหนักไบโอม หยิบตรงๆ ไม่ค้นชื่อทุกจุด
   function groundSample(wx, wy, o) {
     const D = groundPixelData(), X = (wx - ISO_OX) / (TILE_W / 2), Y = (wy - ISO_OY) / (TILE_H / 2), gx = (X + Y) / 2, gy = (Y - X) / 2;
     o.w.start = o.w.snow = o.w.desert = o.w.swamp = o.w.bog = o.w.badlands = o.w.volcano = o.w.lava = o.w.sea_water = o.w.sea_foam = o.w.sea_deck = o.w.sea_cliff = o.w.sea_floor = 0; o.dirt = 0; o.r = o.g = o.b = 1;
@@ -1213,19 +1214,23 @@
       const q = gy > L.H - 8 && landSurf(gx, gy); if (q && q.any) { const far = Math.max(gy - GRID_H, -gx, gx - GRID_W), k = 1 - 0.8 * sstep(0, 13, far); if (far < 15) o.w.sea_water = q.water; o.r = q.r * k; o.g = q.g * k; o.b = q.b * k; } // มืดลงด้วยสี ไม่ใช่ความโปร่ง: รอยต่อชิ้นจึงไม่ขึ้นเส้น
       return;
     }
-    const at = (A, W, H, x, y) => { x = Math.max(0, Math.min(W - 1.001, x)); y = Math.max(0, Math.min(H - 1.001, y)); const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * W + x0; return A[i] * (1 - fx) * (1 - fy) + A[i + 1] * fx * (1 - fy) + A[i + W] * (1 - fx) * fy + A[i + W + 1] * fx * fy; };
-    const dry = at(biomeWeight("land", ["start", "snow", "desert"]), GRID_W, GRID_H, gx, gy), wet = at(biomeWeight("swamp", ["swamp"]), GRID_W, GRID_H, gx, gy), red = at(biomeWeight("badlands", ["badlands"]), GRID_W, GRID_H, gx, gy), ash = at(biomeWeight("volcano", ["volcano"]), GRID_W, GRID_H, gx, gy), bw = dry + Math.min(dry, wet); const q = landSurf(gx, gy); if (dry + wet + red + ash < 0.02) return;
-    const n1 = vnoise(gx * 0.8, gy * 0.8, 61), n2 = vnoise(gx * 3.1, gy * 3.1, 62), n3 = vnoise(gx * 0.28, gy * 0.28, 63), ev = at(D.E, GRID_W, GRID_H, gx, gy);
-    const flat = 1 - sstep(0.06, 0.2, ev), n4 = vnoise(gx * 1.3, gy * 1.3, 64), over = (b) => sstep(0.4, 0.62, at(biomeWeight(b, [b]), GRID_W, GRID_H, gx, gy) + (n2 - 0.5) * 0.3 + (n4 - 0.5) * 0.4);
+    if (!_sw) _sw = { land: biomeWeight("land", ["start", "snow", "desert"]), swamp: biomeWeight("swamp", ["swamp"]), badlands: biomeWeight("badlands", ["badlands"]), volcano: biomeWeight("volcano", ["volcano"]), snow: biomeWeight("snow", ["snow"]), desert: biomeWeight("desert", ["desert"]), bog: biomeWeight("bog", []), lava: biomeWeight("lava", []) };
+    let x = Math.max(0, Math.min(GRID_W - 1.001, gx)), y = Math.max(0, Math.min(GRID_H - 1.001, gy)), x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0;
+    const i = y0 * GRID_W + x0, w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy, at = (A) => A[i] * w0 + A[i + 1] * w1 + A[i + GRID_W] * w2 + A[i + GRID_W + 1] * w3;
+    x = Math.max(0, Math.min(D.TW - 1.001, gx * 2)); y = Math.max(0, Math.min(D.TH - 1.001, gy * 2)); x0 = x | 0; y0 = y | 0; fx = x - x0; fy = y - y0;
+    const j = y0 * D.TW + x0, v0 = (1 - fx) * (1 - fy), v1 = fx * (1 - fy), v2 = (1 - fx) * fy, v3 = fx * fy, at2 = (A) => A[j] * v0 + A[j + 1] * v1 + A[j + D.TW] * v2 + A[j + D.TW + 1] * v3;
+    const dry = at(_sw.land), wet = at(_sw.swamp), red = at(_sw.badlands), ash = at(_sw.volcano), bw = dry + Math.min(dry, wet); const q = landSurf(gx, gy); if (dry + wet + red + ash < 0.02) return;
+    const n1 = vnoise(gx * 0.8, gy * 0.8, 61), n2 = vnoise(gx * 3.1, gy * 3.1, 62), n3 = vnoise(gx * 0.28, gy * 0.28, 63), ev = at(D.E);
+    const flat = 1 - sstep(0.06, 0.2, ev), n4 = vnoise(gx * 1.3, gy * 1.3, 64), over = (b) => sstep(0.4, 0.62, at(_sw[b]) + (n2 - 0.5) * 0.3 + (n4 - 0.5) * 0.4);
     o.w.snow = over("snow") * flat; o.w.desert = over("desert") * flat; o.w.swamp = wet > 0.02 ? over("swamp") * flat : 0;
-    const pool = wet > 0.02 ? at(biomeWeight("bog", []), GRID_W, GRID_H, gx, gy) + (n2 - 0.5) * 0.12 + (n4 - 0.5) * 0.14 : 0; o.w.bog = sstep(0.2, 0.27, pool) * flat;
+    const pool = wet > 0.02 ? at(_sw.bog) + (n2 - 0.5) * 0.12 + (n4 - 0.5) * 0.14 : 0; o.w.bog = sstep(0.2, 0.27, pool) * flat;
     if (red > 0.02) o.w.badlands = over("badlands") * flat;
     if (ash > 0.02) o.w.volcano = over("volcano") * flat;
-    const melt = ash > 0.02 ? at(biomeWeight("lava", []), GRID_W, GRID_H, gx, gy) + (n2 - 0.5) * 0.12 + (n4 - 0.5) * 0.14 : 0; o.w.lava = sstep(0.2, 0.27, melt) * flat;
+    const melt = ash > 0.02 ? at(_sw.lava) + (n2 - 0.5) * 0.12 + (n4 - 0.5) * 0.14 : 0; o.w.lava = sstep(0.2, 0.27, melt) * flat;
     o.w.start = o.w.snow > 0.99 || o.w.desert > 0.99 || o.w.swamp > 0.99 ? 0 : sstep(0.3, 0.75, bw + (n2 - 0.5) * 0.45) * flat;
-    const ts = at(D.TS, D.TW, D.TH, gx * 2, gy * 2), t = sstep(0.3, 0.62, ts + (n2 - 0.5) * 0.5);
+    const ts = at2(D.TS), t = sstep(0.3, 0.62, ts + (n2 - 0.5) * 0.5);
     o.dirt = ts > 0.02 ? t * (1 - o.w.bog) * (1 - o.w.lava) * (1 - 0.45 * o.w.volcano) : 0; // ทางบนลานเถ้า: ดินบางๆ ทับหินไหม้
-    const gr = 1 - Math.max(o.w.snow, o.w.desert * 0.6, o.w.badlands * 0.7, o.w.volcano * 0.6), k = (1 - 0.05 * gr + (n1 - 0.5) * 0.12 * gr + (n3 - 0.5) * 0.34 * gr) * (1 - at(D.AO, GRID_W, GRID_H, gx, gy) * 0.2 * (1 - t)) * (1 - 0.13 * 4 * t * (1 - t)) * (1 - 0.42 * sstep(0.05, 0.2, pool + melt) * (1 - sstep(0.26, 0.5, pool + melt))), sd = at(D.SD, D.TW, D.TH, gx * 2, gy * 2);
+    const gr = 1 - Math.max(o.w.snow, o.w.desert * 0.6, o.w.badlands * 0.7, o.w.volcano * 0.6), k = (1 - 0.05 * gr + (n1 - 0.5) * 0.12 * gr + (n3 - 0.5) * 0.34 * gr) * (1 - at(D.AO) * 0.2 * (1 - t)) * (1 - 0.13 * 4 * t * (1 - t)) * (1 - 0.42 * sstep(0.05, 0.2, pool + melt) * (1 - sstep(0.26, 0.5, pool + melt))), sd = at2(D.SD);
     const tr = o.dirt * o.w.badlands, ta = o.dirt * o.w.volcano; // ทางเดินใช้ดินผืนเดียว ย้อมให้เข้าถิ่น: ผาแดงอมส้ม ลานเถ้าหม่นเย็น
     o.r = (1 - ta * 0.5) * Math.max(0, Math.min(1, k * (1 + (n3 - 0.5) * 0.3 * gr) * (1 - sd * 0.5))); o.g = (1 - tr * 0.17) * (1 - ta * 0.42) * Math.max(0, Math.min(1, k * (1 - sd * 0.45))); o.b = (1 - tr * 0.2) * (1 - ta * 0.16) * Math.max(0, Math.min(1, k * (1 - (n3 - 0.5) * 0.25 * gr) * (1 - sd * 0.3)));
     if (!q.any) return;
@@ -1331,17 +1336,40 @@
     _gp = { R, G, B, TS, TR, TG, TB, NT, TW, TH, E, SH, SL, SD, AO }; return _gp;
   }
   // วาดพื้นของชิ้น (ox,oy,tw,th) ลง ctx ที่ความละเอียด 1/S ; ctx เป็น Canvas 2D (ใช้ทั้งในเกมและตอนทดสอบเรนเดอร์)
-  function bakeGroundChunk(ctx, ox, oy, tw, th, S, r0, r1) { // r0–r1 = แถวพิกเซลที่จะทำรอบนี้ (ไม่ใส่ = ทั้งชิ้น)
-    r0 = r0 || 0; const D = groundPixelData(), w = Math.ceil(tw / S), h = (r1 == null ? Math.ceil(th / S) : r1) - r0, img = ctx.createImageData(w, h), d = img.data, hx = TILE_W / 2, hy = TILE_H / 2, NT = D.NT;
+  // ช่องที่พื้นละเอียดทับทึบสนิท (ไบโอมเดียวบนที่ราบ หรือทะเล/หาด) พื้นสีข้างใต้ไม่มีใครเห็น จึงลงสีเรียบ ไม่ต้องคิดลาย · เกณฑ์ตรงกับ groundSample
+  let _hid = null;
+  function hiddenGround() {
+    if (!envGround) return null; if (_hid) return _hid;
+    const n = GRID_W * GRID_H, E = elevGrid(), ok = new Uint8Array(n), W = [biomeWeight("land", ["start", "snow", "desert"]), ...["swamp", "badlands", "volcano"].map((b) => biomeWeight(b, [b]))]; _hid = new Uint8Array(n);
+    for (let y = 0, i = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++, i++) {
+      const s = L.isNew(x, y) || L.isNew(x + 1, y) || L.isNew(x, y + 1) ? L.shoreDist(x, y) : -99; // 1 = ดินไกลหาด 2 = ทรายเต็มผืนลงไปถึงทะเล
+      ok[i] = s > -L.BEACH + 1 ? 2 : s < -L.BEACH - 1.5 && E[i] <= 0.06 && W.some((w) => w[i] > 0.98) ? 1 : 0;
+    }
+    for (let y = 1; y < GRID_H - 2; y++) for (let x = 1; x < GRID_W - 2; x++) {
+      const i = y * GRID_W + x, k = ok[i]; let same = k > 0;
+      for (let v = -1; v <= 2 && same; v++) for (let u = -1; u <= 2; u++) if (ok[i + v * GRID_W + u] !== k) { same = false; break; }
+      if (same) _hid[i] = 1;
+    }
+    return _hid;
+  }
+  function bakeGroundChunk(d, w, ox, oy, S, r0, r1) { // d = พิกเซล RGBA ของชิ้นกว้าง w · r0–r1 = แถวที่จะทำรอบนี้
+    const D = groundPixelData(), hid = hiddenGround(), hx = TILE_W / 2, hy = TILE_H / 2, NT = D.NT;
     const nt = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, a = NT[((yi & 255) << 8) | (xi & 255)], b = NT[((yi & 255) << 8) | ((xi + 1) & 255)], c = NT[(((yi + 1) & 255) << 8) | (xi & 255)], e = NT[(((yi + 1) & 255) << 8) | ((xi + 1) & 255)]; return a + (b - a) * fx + (c - a) * fy + (a - b - c + e) * fx * fy; };
-    const bil = (A, W, Hh, x, y) => { const x0 = Math.min(W - 2, Math.max(0, Math.floor(x))), y0 = Math.min(Hh - 2, Math.max(0, Math.floor(y))), fx = Math.min(1, Math.max(0, x - x0)), fy = Math.min(1, Math.max(0, y - y0)), i = y0 * W + x0; return A[i] * (1 - fx) * (1 - fy) + A[i + 1] * fx * (1 - fy) + A[i + W] * (1 - fx) * fy + A[i + W + 1] * fx * fy; };
-    for (let py = 0; py < h; py++) {
-      const Y = (oy + (py + r0) * S - ISO_OY) / hy;
+    // ทุกตารางใช้จุดและน้ำหนักเดียวกันต่อพิกเซล คิดครั้งเดียว (i, w0–w3 = ตาราง 1 ช่อง · j, v0–v3 = ตารางครึ่งช่อง) งานนี้ทำระหว่างเดิน จึงต้องเบา
+    const GW = GRID_W, TW = D.TW, { R, G, B, E, SH, SL, AO, TS, TR, TG, TB, SD } = D; let i = 0, w0 = 0, w1 = 0, w2 = 0, w3 = 0, j = 0, v0 = 0, v1 = 0, v2 = 0, v3 = 0;
+    const at = (A) => A[i] * w0 + A[i + 1] * w1 + A[i + GW] * w2 + A[i + GW + 1] * w3, at2 = (A) => A[j] * v0 + A[j + 1] * v1 + A[j + TW] * v2 + A[j + TW + 1] * v3;
+    for (let py = r0; py < r1; py++) {
+      const Y = (oy + py * S - ISO_OY) / hy;
       for (let px = 0; px < w; px++) {
         const X = (ox + px * S - ISO_OX) / hx, gx = (X + Y) / 2, gy = (Y - X) / 2, o = (py * w + px) * 4;
         if (gx < -0.5 || gy < -0.5 || gx > GRID_W - 0.5 || gy > GRID_H - 0.5) continue;
-        let r = bil(D.R, GRID_W, GRID_H, gx, gy), g = bil(D.G, GRID_W, GRID_H, gx, gy), b = bil(D.B, GRID_W, GRID_H, gx, gy);
-        const n1 = nt(gx * 2.3, gy * 2.3), n2 = nt(gx * 7.1 + 31, gy * 7.1 + 17), n3 = nt(gx * 19 + 5, gy * 19 + 9), el = elevAt(gx, gy);
+        let x0 = gx <= 0 ? 0 : gx >= GW - 2 ? GW - 2 : Math.floor(gx), y0 = gy <= 0 ? 0 : gy >= GRID_H - 2 ? GRID_H - 2 : Math.floor(gy), fx = Math.min(1, Math.max(0, gx - x0)), fy = Math.min(1, Math.max(0, gy - y0));
+        i = y0 * GW + x0; w0 = (1 - fx) * (1 - fy); w1 = fx * (1 - fy); w2 = (1 - fx) * fy; w3 = fx * fy;
+        const hx2 = gx * 2, hy2 = gy * 2; x0 = hx2 <= 0 ? 0 : hx2 >= TW - 2 ? TW - 2 : Math.floor(hx2); y0 = hy2 <= 0 ? 0 : hy2 >= D.TH - 2 ? D.TH - 2 : Math.floor(hy2); fx = Math.min(1, Math.max(0, hx2 - x0)); fy = Math.min(1, Math.max(0, hy2 - y0));
+        j = y0 * TW + x0; v0 = (1 - fx) * (1 - fy); v1 = fx * (1 - fy); v2 = (1 - fx) * fy; v3 = fx * fy;
+        let r = at(R), g = at(G), b = at(B);
+        if (hid && hid[i]) { d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255; continue; }
+        const n1 = nt(gx * 2.3, gy * 2.3), n2 = nt(gx * 7.1 + 31, gy * 7.1 + 17), n3 = nt(gx * 19 + 5, gy * 19 + 9), el = at(E);
         let k = 1 + (n1 - 0.5) * 0.16 + (n2 - 0.5) * 0.12 + (n3 - 0.5) * 0.09;
         if (el > 0.04) { // แสงเงาจากทิศตะวันตกเฉียงเหนือ ให้เห็นความนูนของเขา + รอยแตกหิน
           const wgt = sstep(0.08, 0.4, el), relief = (elevAt(gx - 0.7, gy - 0.7) - elevAt(gx + 0.7, gy + 0.7)) * 0.6;
@@ -1349,30 +1377,29 @@
           const cr = Math.abs(nt(gx * 5.3 + 7, gy * 11.7 + 3) * 2 - 1); if (cr < 0.05) k *= 0.85 + cr * 3;
           k = Math.max(0.6, Math.min(1.35, k));
         }
-        const ts = bil(D.TS, D.TW, D.TH, gx * 2, gy * 2), ev = bil(D.E, GRID_W, GRID_H, gx, gy);
+        const ts = at2(TS), ev = el;
         let kk = k;
         if (ev > 0.03) { // ภูเขา: เงาเนิน + ริ้วชั้นหินแตกร้าว (ridged noise)
           const m = sstep(0.03, 0.3, ev), rid = 1 - Math.abs(2 * nt(gx * 5.2 + 11, gy * 3.1 + 5) - 1), rid2 = 1 - Math.abs(2 * nt(gx * 13 + 3, gy * 9 + 21) - 1);
-          kk = Math.min(1.2, k * (1 + bil(D.SH, GRID_W, GRID_H, gx, gy) * 0.8 * m + (rid - 0.55) * 0.34 * m + (rid2 - 0.55) * 0.18 * m));
+          kk = Math.min(1.2, k * (1 + at(SH) * 0.8 * m + (rid - 0.55) * 0.34 * m + (rid2 - 0.55) * 0.18 * m));
         }
-        const sl = bil(D.SL, GRID_W, GRID_H, gx, gy);
+        const sl = at(SL);
         if (sl > 0.09 && ev > 0.03) { // หน้าผา: ชันมาก = หินโผล่ เทา-น้ำตาล มืดลง ไม่มีหญ้า
           const w = sstep(0.09, 0.34, sl) * sstep(0.03, 0.2, ev), rk = 0.55 + n2 * 0.5;
           r = r * (1 - 0.5 * w) + 122 * rk * 0.5 * w; g = g * (1 - 0.5 * w) + 114 * rk * 0.5 * w; b = b * (1 - 0.5 * w) + 104 * rk * 0.5 * w; kk *= 1 - 0.14 * w;
         }
-        const ao = bil(D.AO, GRID_W, GRID_H, gx, gy); if (ao > 0.01) { kk *= 1 - ao * 0.2; g *= 1 + ao * 0.03; }
-        const sd = bil(D.SD, D.TW, D.TH, gx * 2, gy * 2); let sr = 1, sg = 1, sb = 1;
+        const ao = at(AO); if (ao > 0.01) { kk *= 1 - ao * 0.2; g *= 1 + ao * 0.03; }
+        const sd = at2(SD); let sr = 1, sg = 1, sb = 1;
         if (sd > 0.01) { sr = 1 - sd * 0.58; sg = 1 - sd * 0.53; sb = 1 - sd * 0.36; } // เงาภูเขา: เย็นและมืด
         if (ts > 0.02) {
           const t = Math.max(0, Math.min(1, ((ts + (n2 - 0.5) * 0.5) - 0.3) / 0.4)), e = t * t * (3 - 2 * t) * 0.92;
-          if (e > 0) { const tk = 0.88 + n3 * 0.24; r = r * (1 - e) + bil(D.TR, D.TW, D.TH, gx * 2, gy * 2) * tk * e; g = g * (1 - e) + bil(D.TG, D.TW, D.TH, gx * 2, gy * 2) * tk * e; b = b * (1 - e) + bil(D.TB, D.TW, D.TH, gx * 2, gy * 2) * tk * e; }
+          if (e > 0) { const tk = 0.88 + n3 * 0.24; r = r * (1 - e) + at2(TR) * tk * e; g = g * (1 - e) + at2(TG) * tk * e; b = b * (1 - e) + at2(TB) * tk * e; }
         }
         const q = landSurf(gx, gy);
         if (q.any) { const c = q.cliff ? 0x8a5236 : q.deck ? 0x7d5c3c : q.floor ? 0x6fa9ab : q.water > 0.5 ? 0x3f9fb0 : q.sand > 0.5 ? 0xd2bd85 : -1; if (c >= 0) { kk = 1; sr = sg = sb = 1; r = (c >> 16) & 255; g = (c >> 8) & 255; b = c & 255; } r *= q.r; g *= q.g; b *= q.b; }
         d[o] = Math.max(0, Math.min(255, r * kk * sr)); d[o + 1] = Math.max(0, Math.min(255, g * kk * sg)); d[o + 2] = Math.max(0, Math.min(255, b * kk * sb)); d[o + 3] = 255;
       }
     }
-    ctx.putImageData(img, 0, r0);
   }
   // ---- ภูเขาตามภูมิภาค: ย้อมสไปรต์ภูเขาเดิมให้เข้ากับไบโอม (หินเทา / น้ำแข็ง / เถ้าดำ / ม่วงห้วงเหว) ----
   const MTN_MODE = { start: "moss", desert: "sand", swamp: "moss", badlands: "sand", snow: "ice", frost: "ice", wastes: "ash", abyss: "void" };
@@ -1739,7 +1766,7 @@
   let mistBlobs = [];
   let fallingLeaves = [];
   let skyColor = { r: 0x0b, g: 0x12, b: 0x20 };
-  const treePositions = [], treeFade = [];
+  const treePositions = [], treeFade = []; let fadeNear = [], fadeAt = 0, fadeX = 0, fadeY = 0, monNear = [], monAt = 0, monN = -1, monX = 0, monY = 0;
   // ดัชนีจุดชนเป็นตาราง 2×2 ช่อง: จุดชนโตตามโลก แต่ถามทีละตำแหน่ง · ผู้อื่นเพิ่ม/ลบใน treePositions ตรงๆ ได้ (เทียบความยาวกับตัวสุดท้าย)
   const wallCells = new Map(), NO_WALLS = []; let wallN = 0, wallLast = null;
   const cellKey = (x, y) => (Math.floor(x / 2) + 8) * 4096 + Math.floor(y / 2) + 8;
@@ -5024,7 +5051,8 @@
     }
     if (currentArea.id === "world") { // ต้นไม้ที่บังตัวละคร: จางลงให้เห็นตัวเรา
       const hs = myX + myY, hd = myX - myY;
-      for (const t of treeFade) { // hw/h = ครึ่งกว้าง (ช่อง) และความสูง (พิกเซล) ของอาคาร: หลังคาสอบขึ้น ยิ่งสูงยิ่งแคบ
+      if (nowAct > fadeAt || Math.abs(myX - fadeX) + Math.abs(myY - fadeY) > 3) { fadeAt = nowAct + 400; fadeX = myX; fadeY = myY; fadeNear = treeFade.filter((t) => t.a < 0.99 || Math.abs(t.x - myX) + Math.abs(t.y - myY) < 16); } // ทั้งโลกมีหลายพันต้น ดูเฉพาะรอบตัว
+      for (const t of fadeNear) { // hw/h = ครึ่งกว้าง (ช่อง) และความสูง (พิกเซล) ของอาคาร: หลังคาสอบขึ้น ยิ่งสูงยิ่งแคบ
         const ds = t.x + t.y - hs, want = ds > 0 && ds < 7.5 && Math.abs(t.x - t.y - hd) < (t.hw ? t.hw * Math.min(1, (t.h - ds * 16) / (t.h * 0.7)) : 2.2) ? (envOn ? 0.2 : 0.38) : 1; // พุ่มจริงใหญ่กว่าภาพชั่วคราว ซ้อนกันหลายต้นแล้วบังตัวมากกว่า
         if (Math.abs(t.a - want) > 0.01) { t.a += (want - t.a) * 0.2; t.img.setAlpha(t.a); }
       }
@@ -5068,7 +5096,10 @@
 
     const nowMs = Date.now();
     syncBossArt(Date.now()); const safe = playerSafe(), camId = scene.cameras.main.id; nestStep(nowMs, safe);
-    monsters.forEach((m) => {
+    if (nowMs > monAt || monN !== monsters.length || Math.abs(myX - monX) + Math.abs(myY - monY) > 2) { // ทั้งโลกมีหลายร้อยตัว: ตัวที่หลับอยู่ไกลไม่ต้องไล่ดูทุกเฟรม
+      monAt = nowMs + 150; monN = monsters.length; monX = myX; monY = myY; monNear = monsters.filter((m) => !(m.nap && m.alive && !m.engaged && !m.ail && m.hp >= m.maxHp) || Math.abs(m.x - myX) + Math.abs(m.y - myY) < 24);
+    }
+    monNear.forEach((m) => {
       if (m.nap && m.alive && !m.engaged && !m.ail && m.hp >= m.maxHp && Math.abs(m.x - myX) + Math.abs(m.y - myY) > 20 && (m.gfx.cameraFilter & camId)) return; // หลับอยู่ไกล: ไม่ต้องคิดต่อ
       if (!m.alive) { if (m.nap) napMon(m, false); if (nowMs > m.respawnAt) respawnMonster(m); return; }
       const dP = Math.hypot(myX - m.x, myY - m.y);
