@@ -71,7 +71,7 @@ def stator():
             if i != 8:  # รอยต่อกับชิ้นถัดไป
                 p = base + i
                 faces.append([p, p + 1, p + n + 1, p + n])
-    return join("stator", [quarter(solid(verts, faces, "dark"))], (0, 0, 0))
+    return join("stator", [quarter(solid(verts, faces, "lamination"))], (0, 0, 0))
 
 
 def coil(name):
@@ -84,7 +84,7 @@ def coil(name):
                 a = slot_angle(k)
                 side = [polar(54.5, a, -3.7), polar(67.5, a, -4.9)]
                 side += [polar(67.5, a, 4.9), polar(54.5, a, 3.7)]
-                parts.append(extrude(side, -HALF - 1, HALF + 1, "accent"))
+                parts.append(extrude(side, -HALF - 1, HALF + 1, "copper"))
             rise, r = ENDS[name][nest]
             a0, a1 = slot_angle(k0), slot_angle(k1)
             arc = [(SLOT_MID, a0, 0), (SLOT_MID, a0, rise - 3)]
@@ -98,7 +98,7 @@ def coil(name):
                 for rad, a, h in arc:
                     x, z = polar(rad, a)
                     path.append((x, end * (HALF + h), z))
-                parts.append(tube(path, WIRE, 6, "accent"))
+                parts.append(tube(path, WIRE, 6, "copper"))
     kept = []
     for ob in parts:
         pts = [v.co for v in ob.data.vertices]
@@ -124,21 +124,21 @@ def rotor():
     for j in range(rows + 2):
         p, q = j * n, (j + 1) % (rows + 2) * n
         faces += [(p + i, p + (i + 1) % n, q + (i + 1) % n, q + i) for i in range(n)]
-    core = solid(verts, faces)
+    core = solid(verts, faces, "aluminium")
     for p in core.data.polygons[: (rows - 1) * n]:
         if p.index % 2 == 0:
-            p.material_index = NAMES.index("dark")
+            p.material_index = NAMES.index("lamination")
     parts = [core]
     for s in (-1, 1):
         ring = [(37, s * HALF), (48, s * HALF), (48, s * (HALF + 10))]
         ring.append((37, s * (HALF + 10)))
-        parts.append(lathe(ring, n=32, mat="dark", closed=True))
+        parts.append(lathe(ring, n=32, mat="aluminium", closed=True))
         for k in range(8):  # ครีบกวนลมบนวงแหวน
             a = math.tau * k / 8
             fin = [polar(38.5, a, -1.5), polar(46.5, a, -1.5)]
             fin += [polar(46.5, a, 1.5), polar(38.5, a, 1.5)]
             ys = sorted((s * (HALF + 9), s * (HALF + 19)))
-            parts.append(extrude(fin, *ys, "dark"))
+            parts.append(extrude(fin, *ys, "aluminium"))
     return join("rotor", parts, (0, 0, 0))
 
 
@@ -147,21 +147,21 @@ def shaft():
     prof += [(12, 90), (12, 134), (11, 135), (0, 135)]
     parts = [lathe(prof, n=32)]
     for y in (-106, 94):  # วงในตลับลูกปืนหมุนไปกับเพลา
-        parts.append(pipe(17, 11.5, y, y + 12, n=32, mat="steel"))
+        parts.append(pipe(17, 11.5, y, y + 12, n=32, mat="machined"))
     key = rounded([(-3, 8), (3, 8), (3, 15), (-3, 15)], 0)
-    parts.append(extrude(key, -160, -125, "accent"))
+    parts.append(extrude(key, -160, -125, "forged"))
     return join("shaft", parts, (0, 0, 0))
 
 
 def fan():
     hub = [(12.2, 114), (20, 114), (20, 117), (72, 117), (72, 119.5), (20, 119.5)]
     hub += [(20, 130), (12.2, 130)]
-    parts = [lathe(hub, n=32, mat="accent", closed=True)]
+    parts = [lathe(hub, n=32, mat="plastic", closed=True)]
     for k in range(8):
         a = math.tau * k / 8
         blade = [polar(19, a, -1.4), polar(71, a, -1.4)]
         blade += [polar(71, a, 1.4), polar(19, a, 1.4)]
-        parts.append(extrude(blade, 119, 132, "accent"))
+        parts.append(extrude(blade, 119, 132, "plastic"))
     return join("fan", parts, (0, 0, 0))
 
 
@@ -172,7 +172,7 @@ def housing():
             a = math.tau * (k + f) / fins
             outer.append(polar(r, a))
             inner.append(polar(84.6, a))
-    parts = [quarter(extrude_ring(outer, inner, -92, 92))]
+    parts = [quarter(extrude_ring(outer, inner, -92, 92, "paint_blue"))]
     for s in (-1, 1):  # ฝาปิดหัวท้ายกับเบ้าตลับลูกปืน
         shield = [(84, 92), (95, 92), (95, 97), (90, 100), (34, 100), (30, 110)]
         shield += [
@@ -185,29 +185,31 @@ def housing():
             (84, 94),
         ]
         prof = [(r, s * y) for r, y in shield]
-        parts.append(quarter(lathe(prof, n=40, closed=True), half=s < 0))
+        parts.append(
+            quarter(lathe(prof, n=40, mat="paint_blue", closed=True), half=s < 0)
+        )
         race = [(18, 94), (24.2, 94), (24.2, 106), (18, 106)]
         parts.append(quarter(pipe_of(race, s), half=s < 0))
     cowl = [(89, 99), (92, 99), (92, 139), (88, 143), (46, 143), (46, 140)]
     cowl += [(87, 140), (89, 138)]
-    parts.append(quarter(lathe(cowl, n=40, closed=True)))
+    parts.append(quarter(lathe(cowl, n=40, mat="paint_blue", closed=True)))
     for deg, start in ((135, -48), (225, 2)):  # ตะแกรงช่องลมเข้า
         a = math.radians(deg)
         rib = [polar(start, a, -2), polar(48, a, -2), polar(48, a, 2)]
-        parts.append(extrude([*rib, polar(start, a, 2)], 140.3, 142.7))
+        parts.append(extrude([*rib, polar(start, a, 2)], 140.3, 142.7, "paint_blue"))
     for y0 in (-78, 48):  # ขาตั้ง
         foot = [(-78, -116), (78, -116), (78, -107), (58, -107), (46, -74)]
         foot += [(30, -86), (-30, -86), (-46, -74), (-58, -107), (-78, -107)]
-        parts.append(extrude(foot, y0, y0 + 30))
+        parts.append(extrude(foot, y0, y0 + 30, "paint_blue"))
     box = rounded([(-136, -26), (-90, -26), (-90, 26), (-136, 26)], [4, 0, 0, 4], 3)
-    parts.append(extrude(box, -38, 38))
+    parts.append(extrude(box, -38, 38, "paint_blue"))
     lid = rounded([(-141, -29), (-136, -29), (-136, 29), (-141, 29)], 0)
-    parts.append(extrude(lid, -41, 41, "dark"))
+    parts.append(extrude(lid, -41, 41, "paint_blue"))
     return join("housing", parts, (0, 0, 0))
 
 
 def pipe_of(ring, s):
-    return lathe([(r, s * y) for r, y in ring], n=32, mat="dark", closed=True)
+    return lathe([(r, s * y) for r, y in ring], n=32, mat="machined", closed=True)
 
 
 def build():

@@ -40,18 +40,18 @@ def pinion():
         78,
         54,
         0.35,
-        mat="accent",
+        mat="forged",
         flank=4,
     )
     parts = [
         gear,
         rod(7.5, 55, 79, axis=(-1, 0, 0), n=20),
         rod(13, 77, 150, axis=(-1, 0, 0), n=28),
-        rod(24, 142, 150, axis=(-1, 0, 0), n=28, mat="dark"),
+        rod(24, 142, 150, axis=(-1, 0, 0), n=28, mat="cast_iron"),
     ]
     for k in range(4):
         y, z = polar(18, math.tau * (k + 0.5) / 4)
-        parts.append(rod(2.6, 149, 153, (0, y, z), (-1, 0, 0), 6))
+        parts.append(rod(2.6, 149, 153, (0, y, z), (-1, 0, 0), 6, "blackened"))
     return join("pinion", parts, (0, 0, 0))
 
 
@@ -68,6 +68,7 @@ def ring():
         20,
         -0.35,
         True,
+        mat="forged",
         flank=3,
     )
     return join("ring", [gear], (0, 0, 0))
@@ -79,18 +80,18 @@ def carrier():
     flange += [(18, 62), (AXLE_R + 0.5, 62)]
     front = [(AXLE_R + 0.5, -62), (18, -62), (18, -37), (22, -37), (22, -30)]
     parts = [
-        lathe(flange, n=40, mat="dark", closed=True),
-        lathe([*front, (AXLE_R + 0.5, -30)], n=28, mat="dark", closed=True),
+        lathe(flange, n=36, mat="cast_iron", closed=True),
+        lathe([*front, (AXLE_R + 0.5, -30)], n=28, mat="cast_iron", closed=True),
         rod(PIN_R, -40.5, 40.5, axis=(0, 0, 1), n=20),
     ]
     for s in (-1, 1):
         zs = sorted((s * 33, s * 41))
-        parts.append(box((-11, 11), (-36.8, 36), zs, "dark"))
+        parts.append(box((-11, 11), (-36.8, 36), zs, "cast_iron"))
         zs = sorted((s * 20, s * 33.5))
-        parts.append(box((-10.8, 10.8), (-36.6, -30.2), zs, "dark"))
+        parts.append(box((-10.8, 10.8), (-36.6, -30.2), zs, "cast_iron"))
     for k in range(8):
         x, z = polar(55, math.tau * (k + 0.5) / 8)
-        parts.append(rod(3, 40, 44, (x, 0, z), n=6))
+        parts.append(rod(3, 40, 44, (x, 0, z), n=6, mat="machined"))
     return join("carrier", parts, (0, 0, 0))
 
 
@@ -106,7 +107,7 @@ def spider(name, s):
         30,
         15,
         0.3,
-        mat="accent",
+        mat="brass",
     )
     return join(name, [gear], (0, 0, 0))
 
@@ -122,11 +123,13 @@ def side(name, s):
 def axle(name, s):
     prof = [(0, 7), (AXLE_R, 7), (AXLE_R, 104), (16, 104), (16, 110), (36, 110)]
     prof += [(36, 117), (12, 117), (12, 122), (0, 122)]
-    parts = [lathe([(r, s * y) for r, y in prof], n=28)]
+    parts = [lathe([(r, s * y) for r, y in prof], n=24, mat="machined")]
     for k in range(5):
         x, z = polar(26, math.tau * k / 5 + math.pi / 2)
         ys = sorted((s * 116, s * 128))
-        parts.append(rod(2.8, *ys, (x, 0, z), n=8, mat="accent" if k == 0 else "dark"))
+        parts.append(
+            rod(2.8, *ys, (x, 0, z), n=8, mat="paint_yellow" if k == 0 else "blackened")
+        )
     return join(name, parts, (0, 0, 0))
 
 

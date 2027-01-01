@@ -13,31 +13,53 @@ from mathutils import Matrix, Vector
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "eng" / "glb"
 
-# สีตัวอย่างเท่านั้น หน้าเว็บเปลี่ยนสีตามชื่อวัสดุเอง
-COLORS = {
-    "steel": ((0.58, 0.62, 0.67), 0.45),
-    "dark": ((0.085, 0.10, 0.125), 0.5),
-    "accent": ((0.03, 0.23, 0.62), 0.45),
-    "cut": ((0.80, 0.27, 0.08), 0.7),
+# หน้าเว็บต้องตั้ง scene.environment (เช่น RoomEnvironment) ไม่งั้นผิวโลหะจะมืด
+# สีวัสดุจริง: (สีแบบ linear, ความเป็นโลหะ, ความหยาบ) cut = สีแดงแบบแบบจำลองผ่าของโรงเรียนช่าง
+MATERIALS = {
+    "machined": ((0.50, 0.51, 0.53), 0.8, 0.3),
+    "forged": ((0.19, 0.195, 0.205), 0.7, 0.45),
+    "blackened": ((0.035, 0.036, 0.04), 0.5, 0.45),
+    "cast_iron": ((0.085, 0.085, 0.088), 0.4, 0.7),
+    "aluminium": ((0.60, 0.61, 0.62), 0.65, 0.5),
+    "titanium": ((0.33, 0.335, 0.36), 0.75, 0.35),
+    "superalloy": ((0.36, 0.235, 0.14), 0.7, 0.45),
+    "lamination": ((0.15, 0.16, 0.18), 0.6, 0.5),
+    "copper": ((0.60, 0.19, 0.07), 0.7, 0.35),
+    "brass": ((0.63, 0.40, 0.12), 0.75, 0.35),
+    "bronze": ((0.45, 0.24, 0.09), 0.7, 0.4),
+    "pitted": ((0.13, 0.075, 0.04), 0.3, 0.9),
+    "rust": ((0.16, 0.07, 0.038), 0.15, 0.85),
+    "rubber": ((0.014, 0.014, 0.015), 0.0, 0.8),
+    "plastic": ((0.022, 0.023, 0.026), 0.0, 0.45),
+    "lining": ((0.10, 0.072, 0.05), 0.0, 0.95),
+    "paper": ((0.56, 0.38, 0.20), 0.0, 0.9),
+    "ceramic": ((0.84, 0.83, 0.79), 0.0, 0.25),
+    "porcelain": ((0.17, 0.045, 0.02), 0.0, 0.18),
+    "paint_white": ((0.78, 0.80, 0.82), 0.0, 0.3),
+    "paint_grey": ((0.33, 0.37, 0.38), 0.0, 0.45),
+    "paint_blue": ((0.018, 0.12, 0.30), 0.0, 0.4),
+    "paint_green": ((0.02, 0.15, 0.10), 0.0, 0.4),
+    "paint_yellow": ((0.80, 0.42, 0.02), 0.0, 0.45),
+    "cut": ((0.52, 0.028, 0.02), 0.0, 0.55),
 }
-NAMES = list(COLORS)
+NAMES = list(MATERIALS)
 
 
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    for name, (rgb, rough) in COLORS.items():
+    for name, (rgb, metal, rough) in MATERIALS.items():
         mat = bpy.data.materials.new(name)
         mat.use_nodes = True
         bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
         bsdf.inputs["Base Color"].default_value = (*rgb, 1)
         bsdf.inputs["Roughness"].default_value = rough
-        bsdf.inputs["Metallic"].default_value = 0.0
+        bsdf.inputs["Metallic"].default_value = metal
 
 
 # ---------- เมช ----------
 
 
-def solid(verts, faces, mat="steel"):
+def solid(verts, faces, mat=None):
     """ผิวปิดหนึ่งชิ้น ทิศผิวหันออกนอกเสมอ"""
     bm = bmesh.new()
     vs = [bm.verts.new(v) for v in verts]
@@ -47,18 +69,19 @@ def solid(verts, faces, mat="steel"):
     bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-5)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces:
-        f.material_index = NAMES.index(mat)
+        f.material_index = NAMES.index(mat or NAMES[0])
     me = bpy.data.meshes.new("part")
     bm.to_mesh(me)
     bm.free()
     for name in NAMES:
         me.materials.append(bpy.data.materials[name])
     ob = bpy.data.objects.new("part", me)
+    ob["plain"] = mat is None  # ไม่ระบุวัสดุ: ถ้าเป็นตัวเจาะ ผิวรูใช้วัสดุของชิ้นที่ถูกเจาะ
     bpy.context.collection.objects.link(ob)
     return ob
 
 
-def extrude(outline, y0, y1, mat="steel"):
+def extrude(outline, y0, y1, mat=None):
     """เส้นรอบรูป (x, z) ยืดตามแกน Y"""
     n = len(outline)
     verts = [(x, y0, z) for x, z in outline] + [(x, y1, z) for x, z in outline]
@@ -67,7 +90,7 @@ def extrude(outline, y0, y1, mat="steel"):
     return solid(verts, faces, mat)
 
 
-def extrude_ring(outer, inner, y0, y1, mat="steel"):
+def extrude_ring(outer, inner, y0, y1, mat=None):
     """แผ่นมีรู: เส้นนอกกับเส้นในต้องมีจุดเท่ากันและเรียงคู่กัน"""
     n = len(outer)
     verts = [(x, y, z) for y in (y0, y1) for loop in (outer, inner) for x, z in loop]
@@ -86,7 +109,7 @@ def frame(axis):
     return Vector(axis).to_track_quat("Z", "Y").to_matrix()
 
 
-def lathe(profile, origin=(0, 0, 0), axis=(0, 1, 0), n=32, mat="steel", closed=False):
+def lathe(profile, origin=(0, 0, 0), axis=(0, 1, 0), n=32, mat=None, closed=False):
     """กลึงเส้น (รัศมี, ระยะตามแกน) รอบแกน; closed = เส้นวนปิดเอง (ชิ้นที่มีรูกลาง)"""
     rot, org, m = frame(axis), Vector(origin), len(profile)
     verts = []
@@ -109,7 +132,7 @@ def lathe(profile, origin=(0, 0, 0), axis=(0, 1, 0), n=32, mat="steel", closed=F
     return solid(verts, faces, mat)
 
 
-def rod(r, t0, t1, origin=(0, 0, 0), axis=(0, 1, 0), n=32, mat="steel", bevel=0.0):
+def rod(r, t0, t1, origin=(0, 0, 0), axis=(0, 1, 0), n=32, mat=None, bevel=0.0):
     b = bevel
     if b:
         prof = [(0, t0), (r - b, t0), (r, t0 + b), (r, t1 - b), (r - b, t1), (0, t1)]
@@ -118,12 +141,12 @@ def rod(r, t0, t1, origin=(0, 0, 0), axis=(0, 1, 0), n=32, mat="steel", bevel=0.
     return lathe(prof, origin, axis, n, mat)
 
 
-def pipe(r_out, r_in, t0, t1, origin=(0, 0, 0), axis=(0, 1, 0), n=32, mat="steel"):
+def pipe(r_out, r_in, t0, t1, origin=(0, 0, 0), axis=(0, 1, 0), n=32, mat=None):
     prof = [(r_in, t0), (r_out, t0), (r_out, t1), (r_in, t1)]
     return lathe(prof, origin, axis, n, mat, closed=True)
 
 
-def tube(path, r, n=16, mat="steel"):
+def tube(path, r, n=16, mat=None):
     """หน้าตัดกลมลากตามเส้นทาง ปิดหัวท้าย"""
     pts = [Vector(p) for p in path]
     verts, normal = [], None
@@ -145,7 +168,7 @@ def tube(path, r, n=16, mat="steel"):
     return solid(verts, faces, mat)
 
 
-def spring(r, wire, t0, t1, turns, origin, axis, seg=10, n=6, mat="steel"):
+def spring(r, wire, t0, t1, turns, origin, axis, seg=10, n=6, mat=None):
     rot, org, steps = frame(axis), Vector(origin), int(turns * seg)
     path = []
     for i in range(steps + 1):
@@ -212,8 +235,25 @@ def volume(ob):
     return v
 
 
+def main_material(ob):
+    used = [p.material_index for p in ob.data.polygons]
+    return max(set(used), key=used.count)
+
+
+def paint(ob, mat, test):
+    """เปลี่ยนวัสดุเฉพาะผิวที่ test(จุดทั้งหมดของผิว, ทิศผิว) เป็นจริง"""
+    for p in ob.data.polygons:
+        if test([ob.data.vertices[v].co for v in p.vertices], p.normal):
+            p.material_index = NAMES.index(mat)
+    return ob
+
+
 def boolean(a, others, op="DIFFERENCE"):
     for b in others if isinstance(others, (list, tuple)) else [others]:
+        if b["plain"]:
+            own = main_material(a)
+            for p in b.data.polygons:
+                p.material_index = own
         mod = a.modifiers.new("b", "BOOLEAN")
         mod.operation, mod.object, mod.solver = op, b, "MANIFOLD"
         dg = bpy.context.evaluated_depsgraph_get()
@@ -263,7 +303,7 @@ def quarter(ob, half=False):
     return cutaway(ob, x0=-BIG if half else 0, z0=0)
 
 
-def box(x, y, z, mat="steel"):
+def box(x, y, z, mat=None):
     """กล่องจากช่วง (ต่ำ, สูง) ของแต่ละแกน"""
     return extrude([(x[0], z[0]), (x[1], z[0]), (x[1], z[1]), (x[0], z[1])], *y, mat)
 

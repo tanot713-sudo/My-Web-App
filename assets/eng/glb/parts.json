@@ -201,7 +201,7 @@
       "shaft.rotation.z": "a",
       "seal": "อยู่นิ่ง (ปะเก็นเชือกรอบเพลา)",
       "flow": "เข้าตามแกน Z จาก +Z ที่กลางใบ ออกทางรอบนอก แล้วขึ้น +Y ทางขวา",
-      "cavitation": "เริ่มที่ขอบใบด้านใน (วัสดุ accent ของ impeller)"
+      "cavitation": "เริ่มที่ขอบใบด้านใน (วัสดุ pitted ของ impeller)"
     },
     "explode": {
       "housing": [

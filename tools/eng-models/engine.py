@@ -128,14 +128,17 @@ def block():
     outer += [(-x, z) for x, z in reversed(outer)]
     inner += [(-x, z) for x, z in reversed(inner)]
     body = extrude(
-        rounded(outer, [0, 14, 20, 24, 16] + [16, 24, 20, 14, 0]), -10, DEPTH
+        rounded(outer, [0, 14, 20, 24, 16] + [16, 24, 20, 14, 0]),
+        -10,
+        DEPTH,
+        "cast_iron",
     )
     boolean(
         body,
         [
             extrude(rounded(inner, [6, 14, 20, 12] + [12, 20, 14, 6]), -15, 50),
-            rod(BORE_R, 60, DECK + 5, axis=(0, 0, 1), n=32),
-            pipe(57, 49, 112, 204, axis=(0, 0, 1), n=20, mat="dark"),
+            rod(BORE_R, 60, DECK + 5, axis=(0, 0, 1), n=32, mat="machined"),
+            pipe(57, 49, 112, 204, axis=(0, 0, 1), n=20),
             rod(24.4, 40, 80, n=32),
         ],
     )
@@ -144,7 +147,10 @@ def block():
 
 def head():
     body = extrude(
-        [(-72, DECK), (72, DECK), (72, HEAD_TOP), (-72, HEAD_TOP)], -10, DEPTH
+        [(-72, DECK), (72, DECK), (72, HEAD_TOP), (-72, HEAD_TOP)],
+        -10,
+        DEPTH,
+        "aluminium",
     )
     eave = ROOF - BORE_R * math.tan(TILT)
     roof = [(-50, DECK - 5), (50, DECK - 5), (50, eave - 7 * math.tan(TILT))]
@@ -176,7 +182,7 @@ def cover():
     def shape(w, top, r):
         return rounded([(-w, HEAD_TOP), (w, HEAD_TOP), (w, top), (-w, top)], r, 5)
 
-    body = extrude(shape(72, COVER_TOP, [0, 0, 20, 20]), -10, DEPTH)
+    body = extrude(shape(72, COVER_TOP, [0, 0, 20, 20]), -10, DEPTH, "aluminium")
     inner = rounded(
         [(-67.5, 270), (67.5, 270), (67.5, COVER_TOP - 4.5), (-67.5, COVER_TOP - 4.5)],
         [0, 0, 15.5, 15.5],
@@ -190,9 +196,12 @@ def housing():
     parts = [block(), head(), cover()]
     for side in (-1, 1):
         end, ax = (side * 72, 0, 247), (side, 0, 0)
+        mat = "aluminium" if side < 0 else "cast_iron"
         flange = [(12, 0), (19, 0), (19, 4), (15, 4), (15, 24), (12, 24)]
-        parts.append(section(lathe(flange, end, ax, 16, closed=True), 0))
-        parts.append(rod(5, -15, 60, (side * PIVOT_X, 0, PIVOT_Z), n=16, mat="dark"))
+        parts.append(section(lathe(flange, end, ax, 16, mat, closed=True), 0))
+        parts.append(
+            rod(5, -15, 60, (side * PIVOT_X, 0, PIVOT_Z), n=16, mat="machined")
+        )
         parts.append(
             spring(
                 8.6, 1.3, 50.2, 79, 5, (side * VALVE_X, 0, VALVE_Z), valve_axis(side)
@@ -201,7 +210,7 @@ def housing():
     r1, r2 = (TEETH[0] * PITCH, TEETH[1] * PITCH)
     c1, c2 = (0, 0), (0, CAM_Z)
     loops = [belt_loop(c1, r1 + g, c2, r2 + g) for g in (3.4, 0.4)]
-    parts.append(extrude_ring(*loops, 70.5, 79.5, "dark"))
+    parts.append(extrude_ring(*loops, 70.5, 79.5, "rubber"))
     return join("housing", parts, (0, 0, 0))
 
 
@@ -223,13 +232,13 @@ def crank():
         r = 62 if abs(a - math.pi) < math.radians(62) else web_radius(a)
         web.append((r * math.sin(a), r * math.cos(a)))
     parts = [
-        extrude(web, -31, -15.2, "dark"),
-        extrude(web, 15.2, 31, "dark"),
-        rod(20, -20, 20, (0, 0, CRANK_R), n=32, mat="steel"),
-        rod(24, -56, -28, n=32, mat="steel", bevel=1.5),
-        rod(24, 28, 67, n=32, mat="steel"),
-        rod(12, 60, 84, n=20, mat="steel", bevel=1.5),
-        extrude(pulley(0, 0, TEETH[0] * PITCH, 20.8, TEETH[0]), 70, 80, "dark"),
+        extrude(web, -31, -15.2, "forged"),
+        extrude(web, 15.2, 31, "forged"),
+        rod(20, -20, 20, (0, 0, CRANK_R), n=26, mat="machined"),
+        rod(24, -56, -28, n=26, mat="machined", bevel=1.5),
+        rod(24, 28, 67, n=26, mat="machined"),
+        rod(12, 60, 84, n=20, mat="machined", bevel=1.5),
+        extrude(pulley(0, 0, TEETH[0] * PITCH, 20.8, TEETH[0]), 70, 80, "blackened"),
     ]
     return join("crank", parts, (0, 0, 0))
 
@@ -238,17 +247,20 @@ def conrod():
     z0, z1 = CRANK_R, CRANK_R + ROD_L
     beam = [(-13, z0 + 25), (13, z0 + 25), (8, z1 - 11), (-8, z1 - 11)]
     web = [(-9, z0 + 25), (9, z0 + 25), (5, z1 - 11), (-5, z1 - 11)]
-    sides = [extrude([beam[i], web[i], web[3 - i], beam[3 - i]], -7, 7) for i in (0, 1)]
+    sides = [
+        extrude([beam[i], web[i], web[3 - i], beam[3 - i]], -7, 7, "forged")
+        for i in (0, 1)
+    ]
     parts = [
         *sides,
-        extrude(web, -3, 3),
-        pipe(30, 20.4, -13, 13, (0, 0, z0), n=32),
-        pipe(14, 9.4, -11, 11, (0, 0, z1), n=24),
+        extrude(web, -3, 3, "forged"),
+        pipe(30, 20.4, -13, 13, (0, 0, z0), n=28, mat="forged"),
+        pipe(14, 9.4, -11, 11, (0, 0, z1), n=20, mat="forged"),
     ]
     for x in (-27, 27):  # ประกับก้านสูบ
         box = [(x - 5, z0 - 11), (x + 5, z0 - 11), (x + 5, z0 + 11), (x - 5, z0 + 11)]
-        parts.append(extrude(rounded(box, 1.5, 2), -8, 8))
-        parts.append(rod(3.6, -14.5, -10, (x, 0, z0), (0, 0, 1), 6, "dark"))
+        parts.append(extrude(rounded(box, 1.5, 2), -8, 8, "forged"))
+        parts.append(rod(3.6, -14.5, -10, (x, 0, z0), (0, 0, 1), 6, "blackened"))
     return join("rod", parts, (0, 0, z0))
 
 
@@ -259,22 +271,24 @@ def piston():
     for top in (26, 20, 14):  # ร่องแหวน
         prof += [(r, top), (g, top), (g, top - 2.6), (r, top - 2.6)]
     prof += [(r, -28), (36, -28), (36, 15), (30, 21), (0, 21)]
-    body = lathe(prof, (0, 0, z), (0, 0, 1), 32, "accent")
+    body = lathe(prof, (0, 0, z), (0, 0, 1), 32, "aluminium")
     parts = [section(body, -12)]
     for top in (26, 20, 14):
-        ring = pipe(42.7, 39, top - 2.3, top - 0.3, (0, 0, z), (0, 0, 1), 32, "dark")
+        ring = pipe(
+            42.7, 39, top - 2.3, top - 0.3, (0, 0, z), (0, 0, 1), 32, "cast_iron"
+        )
         parts.append(section(ring, -12))
-    parts.append(pipe(14, 9, 12.4, 37, (0, 0, z), n=24, mat="accent"))
-    parts.append(section(rod(9, -20, 36.5, (0, 0, z), n=24, mat="dark"), -12))
+    parts.append(pipe(14, 9, 12.4, 37, (0, 0, z), n=24, mat="aluminium"))
+    parts.append(section(rod(9, -20, 36.5, (0, 0, z), n=24, mat="machined"), -12))
     return join("piston", parts, (0, 0, z))
 
 
-def valve(name, side):
+def valve(name, side, mat):
     prof = [(0, 0), (16, 0), (16, 1.6), (10.5, 4.8), (5, 9), (3.2, 15), (3.2, 88)]
     prof += [(11, 88), (11, 75), (12.5, 75), (12.5, 89), (11.5, 90), (3.2, 90)]
     prof += [(3.2, STEM), (0, STEM)]
     org = along(side, 0)
-    return join(name, [lathe(prof, org, valve_axis(side), 20, "accent")], org)
+    return join(name, [lathe(prof, org, valve_axis(side), 20, mat)], org)
 
 
 def rocker(name, side):
@@ -291,10 +305,12 @@ def rocker(name, side):
     up_in = Vector((-arm_in.y, arm_in.x)) * -side
     up_out = Vector((-arm_out.y, arm_out.x)) * side
     parts = [
-        pipe(9, 5.3, -14, 14, (pivot.x, 0, pivot.y), n=22),
-        extrude(bar(pivot + arm_in * 6, home, up_in, -1, 8, 6.9), y - 4.5, y + 4.5),
+        pipe(9, 5.3, -14, 14, (pivot.x, 0, pivot.y), n=22, mat="forged"),
+        extrude(
+            bar(pivot + arm_in * 6, home, up_in, -1, 8, 6.9), y - 4.5, y + 4.5, "forged"
+        ),
         rod(ROLLER_R, y - 5, y + 5, (home.x, 0, home.y), n=20),
-        extrude(bar(pivot + arm_out * 6, tip, up_out, -2, 7, 4.9), -4.5, 4.5),
+        extrude(bar(pivot + arm_out * 6, tip, up_out, -2, 7, 4.9), -4.5, 4.5, "forged"),
         rod(PAD_R, -5, 5, (tip.x, 0, tip.y), n=18),
     ]
     return join(name, parts, (pivot.x, 0, pivot.y))
@@ -303,10 +319,12 @@ def rocker(name, side):
 def cam():
     c = (0, 0, CAM_Z)
     parts = [
-        rod(9, -22, 82, c, n=32, mat="steel", bevel=1),
-        extrude(lobe("in", -1), -14, -4, "dark"),
-        extrude(lobe("ex", 1), 4, 14, "dark"),
-        extrude(pulley(0, CAM_Z, TEETH[1] * PITCH, 44.8, TEETH[1]), 70, 80, "dark"),
+        rod(9, -22, 82, c, n=32, mat="forged", bevel=1),
+        extrude(lobe("in", -1), -14, -4, "machined"),
+        extrude(lobe("ex", 1), 4, 14, "machined"),
+        extrude(
+            pulley(0, CAM_Z, TEETH[1] * PITCH, 44.8, TEETH[1]), 70, 80, "blackened"
+        ),
     ]
     return join("cam", parts, c)
 
@@ -315,15 +333,15 @@ def spark():
     shell = [(0, 229), (2.4, 229), (2.4, 231), (5.8, 232.5), (5.8, 249.3)]
     shell += [(9.5, 249.3), (9.5, 259), (0, 259)]
     parts = [
-        lathe(shell, axis=(0, 0, 1), n=14, mat="steel"),
+        lathe(shell, axis=(0, 0, 1), n=14, mat="machined"),
         lathe(
             [(0, 258), (6, 258), (4.6, 262), (4.2, 275), (0, 275)],
             axis=(0, 0, 1),
             n=20,
-            mat="accent",
+            mat="ceramic",
         ),
-        rod(2, 274, 281, axis=(0, 0, 1), n=12, mat="dark"),
-        rod(1, 226.6, 230, axis=(0, 0, 1), n=10, mat="dark"),
+        rod(2, 274, 281, axis=(0, 0, 1), n=12, mat="machined"),
+        rod(1, 226.6, 230, axis=(0, 0, 1), n=10, mat="machined"),
         tube([(0, 4.6, 233), (0, 4.6, 225.6), (0, 3.6, 224.6), (0, -1, 224.6)], 0.9, 6),
     ]
     return join("spark", parts, (0, 0, ROOF))
@@ -336,8 +354,8 @@ def build():
         crank(),
         conrod(),
         piston(),
-        valve("valve_in", -1),
-        valve("valve_out", 1),
+        valve("valve_in", -1, "machined"),
+        valve("valve_out", 1, "superalloy"),
         cam(),
         spark(),
         rocker("rocker_in", -1),

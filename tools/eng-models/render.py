@@ -53,8 +53,24 @@ scene.view_settings.view_transform = "Standard"
 world = bpy.data.worlds.new("w")
 scene.world = world
 world.use_nodes = True
-world.node_tree.nodes["Background"].inputs[0].default_value = (0.93, 0.94, 0.96, 1)
-world.node_tree.nodes["Background"].inputs[1].default_value = 0.9
+nodes, link = world.node_tree.nodes, world.node_tree.links.new
+# ฉากหลังเรียบ แต่โลหะสะท้อนท้องฟ้าไล่จากพื้นมืดไปเพดานสว่าง
+geo, sep = nodes.new("ShaderNodeTexCoord"), nodes.new("ShaderNodeSeparateXYZ")
+ramp, path = nodes.new("ShaderNodeValToRGB"), nodes.new("ShaderNodeLightPath")
+half, mix = nodes.new("ShaderNodeMapRange"), nodes.new("ShaderNodeMixRGB")
+half.inputs["From Min"].default_value = -1
+steps = ((0.0, 0.25), (0.47, 0.4), (0.55, 0.85), (0.72, 0.6), (1.0, 1.0))
+for at, v in steps[1:-1]:
+    ramp.color_ramp.elements.new(at).color = (v, v, v, 1)
+for el, v in ((ramp.color_ramp.elements[0], 0.25), (ramp.color_ramp.elements[-1], 1)):
+    el.color = (v, v, v * 1.02, 1)
+mix.inputs[2].default_value = (0.84, 0.86, 0.89, 1)
+link(geo.outputs["Generated"], sep.inputs[0])
+link(sep.outputs["Z"], half.inputs["Value"])
+link(half.outputs[0], ramp.inputs[0])
+link(ramp.outputs[0], mix.inputs[1])
+link(path.outputs["Is Camera Ray"], mix.inputs[0])
+link(mix.outputs[0], nodes["Background"].inputs[0])
 
 cam = bpy.data.objects.new("cam_view", bpy.data.cameras.new("c"))
 scene.collection.objects.link(cam)

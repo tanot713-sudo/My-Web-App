@@ -65,7 +65,7 @@ def blades(count, y, r0, r1, chord, thick, root, tip, mat, rows=2, left_only=Fal
     return parts
 
 
-def half(prof, n=40, mat="steel"):
+def half(prof, n=40, mat="titanium"):
     return cutaway(lathe(prof, n=n, mat=mat, closed=True), x0=0)
 
 
@@ -83,13 +83,13 @@ def housing():
         (45, -56),
     ]
     hub = [(11, -66), (25, -66), (25.5, -46), (11, -46)]
-    parts = [half(nacelle, 44), half(core), half(hub, 24, "dark")]
-    parts += blades(14, -42, 52, 88.5, 12, 1.6, 12, 6, "steel", left_only=True)
-    parts += blades(8, -55, 24.5, 46, 9, 1.6, 0, 0, "dark", left_only=True)
+    parts = [half(nacelle, 44, "paint_white"), half(core), half(hub, 24, "aluminium")]
+    parts += blades(14, -42, 52, 88.5, 12, 1.6, 12, 6, "aluminium", left_only=True)
+    parts += blades(8, -55, 24.5, 46, 9, 1.6, 0, 0, "aluminium", left_only=True)
     for (y, r0, r1), after in pairwise(STAGES):
         mid, tip = (y + after[0]) / 2, (r1 + after[2]) / 2
         parts += blades(
-            20, mid, r0 + 1.3, tip + 1.5, 3.4, 0.6, 22, 22, "dark", left_only=True
+            20, mid, r0 + 1.3, tip + 1.5, 3.4, 0.6, 22, 22, "forged", left_only=True
         )
     for y, r0, r1 in (
         (79.5, 31, 43.2),
@@ -97,23 +97,25 @@ def housing():
         (109.5, 27.5, 46.6),
         (119.5, 27.5, 48),
     ):
-        parts += blades(18, y, r0, r1, 3.2, 0.7, 32, 32, "dark", left_only=True)
+        parts += blades(18, y, r0, r1, 3.2, 0.7, 32, 32, "superalloy", left_only=True)
     return join("housing", parts, (0, 0, 0))
 
 
 def fan():
     spinner = [(0, -122), (7, -117), (15, -106), (22, -94), (FAN_HUB, -84)]
     spinner += [(FAN_HUB, -70), (10.3, -70), (10.3, -89), (0, -89)]
-    parts = [lathe(spinner, n=28, mat="dark")]
-    parts += blades(18, -82, FAN_HUB - 0.8, FAN_R, 17, 1.5, -24, -58, "accent", rows=5)
+    parts = [lathe(spinner, n=28, mat="blackened")]
+    parts += blades(
+        18, -82, FAN_HUB - 0.8, FAN_R, 17, 1.5, -24, -58, "titanium", rows=5
+    )
     return join("fan", parts, (0, 0, 0))
 
 
 def compressor():
     drum = [(13.5, -43), (26, -43), (30, 22), (30, 24), (17, 27), (17, 95), (13.5, 95)]
-    parts = [lathe(drum, n=32, mat="steel", closed=True)]
+    parts = [lathe(drum, n=32, mat="forged", closed=True)]
     for y, r0, r1 in STAGES:
-        parts += blades(18, y, r0 - 0.3, r1, 5, 0.8, -40, -50, "accent")
+        parts += blades(18, y, r0 - 0.3, r1, 5, 0.8, -40, -50, "machined")
     return join("compressor", parts, (0, 0, 0))
 
 
@@ -121,12 +123,12 @@ def combustor():
     """ห้องเผาไหม้วงแหวน เปิดท้ายเข้ากังหัน มีหัวฉีดเชื้อเพลิงรอบวง"""
     wall = [(22, 75), (22, 37), (26, 31), (38, 31), (43, 37), (43, 75), (41.6, 75)]
     wall += [(41.6, 38), (37, 32.6), (27, 32.6), (23.4, 38), (23.4, 75)]
-    parts = [half(wall, 40, "accent")]
+    parts = [half(wall, 40, "superalloy")]
     for k in range(12):
         a = math.tau * (k + 0.5) / 12
         if math.cos(a) < -0.1:
             x, z = polar(32, a)
-            parts.append(rod(1.8, 26, 37, (x, 0, z), n=10, mat="dark"))
+            parts.append(rod(1.8, 26, 37, (x, 0, z), n=10, mat="machined"))
     return join("combustor", parts, (0, 0, 0))
 
 
@@ -141,16 +143,16 @@ def turbine_hp():
         (22, 94),
         (17.3, 94),
     ]
-    parts = [lathe(disc, n=32, mat="dark", closed=True)]
-    parts += blades(26, 89, 29.6, 41.8, 6.5, 1.3, -38, -48, "accent")
+    parts = [lathe(disc, n=32, mat="forged", closed=True)]
+    parts += blades(26, 89, 29.6, 41.8, 6.5, 1.3, -38, -48, "superalloy")
     return join("turbine_hp", parts, (0, 0, 0))
 
 
 def turbine_lp():
     drum = [(10.3, 101), (26, 101), (26.5, 128), (22, 130), (10.3, 130)]
-    parts = [lathe(drum, n=32, mat="dark", closed=True)]
+    parts = [lathe(drum, n=32, mat="forged", closed=True)]
     for y, tip in ((104.5, 44.4), (114.5, 45.9), (124.5, 47.4)):
-        parts += blades(20, y, 25.6, tip, 5, 1, -36, -48, "accent")
+        parts += blades(20, y, 25.6, tip, 5, 1, -36, -48, "superalloy")
     return join("turbine_lp", parts, (0, 0, 0))
 
 
@@ -161,8 +163,8 @@ def shaft():
 def nozzle():
     shell = [(53, 131.8), (41, 168), (39.8, 168), (49.5, 131.8)]
     plug = [(0, 131.5), (25, 131.5), (24, 145), (14, 168), (4, 186), (0, 188)]
-    parts = [half(shell), lathe(plug, n=28, mat="dark")]
-    parts += blades(8, 139, 24, 49, 10, 1.4, 0, 0, "dark", left_only=True)
+    parts = [half(shell, 40, "superalloy"), lathe(plug, n=28, mat="superalloy")]
+    parts += blades(8, 139, 24, 49, 10, 1.4, 0, 0, "superalloy", left_only=True)
     return join("nozzle", parts, (0, 0, 0))
 
 

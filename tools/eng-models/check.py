@@ -13,6 +13,10 @@ import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+from kit import MATERIALS
+
 GLB = Path(__file__).resolve().parents[2] / "assets" / "eng" / "glb"
 PARTS = json.loads((GLB / "parts.json").read_text("utf-8"))
 NAMES = {
@@ -182,7 +186,7 @@ def check(name):
         f"ขาดชิ้น {missing}": missing,
         "ไฟล์เกิน 300 KB": size > 300_000,
         "สามเหลี่ยมเกิน 15,000": tris > 15_000,
-        f"วัสดุนอกชุด {mats}": mats - {"steel", "dark", "accent", "cut"},
+        f"วัสดุนอกชุด {mats}": mats - set(MATERIALS),
         "ด้านยาวสุดไม่ใช่ 2": abs(max(span) - 2) > 1e-3,
         "ศูนย์กลางไม่อยู่ที่ 0": any(abs(h + q) > 2e-3 for h, q in zip(hi, lo)),
         "มีกล้อง ไฟ หรือ animation": bpy.data.cameras

@@ -26,7 +26,7 @@ def tooth(z, m, shift=0.0, backlash=0.1, flank=3):
     return [(q, -h) for q, h in side] + [(q, h) for q, h in reversed(side)]
 
 
-def spur(z, m, x, zc, y0, y1, at, mat="steel", flank=3):
+def spur(z, m, x, zc, y0, y1, at, mat=None, flank=3):
     """เฟืองตรง ศูนย์กลาง (x, zc) มีฟันซี่หนึ่งชี้ไปที่มุม at (เรเดียน)"""
     one, pts = tooth(z, m, flank=flank), []
     for k in range(z):
@@ -48,7 +48,7 @@ def bevel(
     front,
     shift=0.0,
     gap=False,
-    mat="steel",
+    mat=None,
     flank=3,
 ):
     """เฟืองดอกจอกยอดกรวยอยู่ที่จุดกำเนิด
