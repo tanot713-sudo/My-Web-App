@@ -42,7 +42,9 @@ for (const how of ['ปกติ', 'เครื่องช้า', 'กดค�
   test('ขายยกชุด: ชุดละระดับเดียว ระดับถัดไปต้องหยุดแล้วยืนยันใหม่ · ' + how, async ({ page }) => {
     const errors = await start(page), was = await state(page); await open(page, '.rpg-open'); await mash(page, 'bulk:normal', how);
     let gold = was.gold + was.worth[0]; expect(await state(page)).toMatchObject({ inv: [1, 2, 3, 1], gold, worn: true });
-    await K(page, 'bulk:magic').click(); expect((await state(page)).inv).toEqual([1, 2, 3, 1]); await K(page, 'bulk:magic').click();
+    await expect(K(page, 'bulk:magic')).toBeEnabled();
+    // กดสองครั้งในหน้าเดียวกัน: คำยืนยันหมดอายุใน 4.5 วิ เครื่อง CI ที่ช้ากดผ่าน Playwright ไม่ทัน · ครั้งแรกต้องยังไม่ขาย
+    const asked = await K(page, 'bulk:magic').evaluate((b) => { const D = /** @type {Any} */ (window).__rpgDebug, el = /** @type {Any} */ (b); el.click(); const r = [D.gear().inv.length, D.chars().gold]; el.click(); return r; }); expect(asked).toEqual([1 + 2 + 3 + 1, gold]);
     gold += was.worth[1]; await expect.poll(() => state(page)).toMatchObject({ inv: [1, 0, 3, 1], gold, worn: true }); expect(errors).toEqual([]);
   });
   test('ขายทีละชิ้น: หนึ่งชิ้นต่อการเลือก · ' + how, async ({ page }) => {

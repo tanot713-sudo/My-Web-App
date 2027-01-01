@@ -56,7 +56,7 @@ test("เอฟเฟกต์บอส: ทุกแผ่นมีเฟรม
 });
 test("ชื่อท่าและชื่ออาชีพ: ครบสองภาษา ไม่ซ้ำกัน · เสียงประจำท่าของท่าที่มีภาพแล้วครบ", () => {
   const D = require("../rpg-content.js").DATA; require("../rpg-sfx.js");
-  assert.equal(Object.keys(D.skill).length, 16);
+  assert.equal(Object.keys(D.skill).length, 16 + Object.keys(require("../rpg-skills.js").CITY).length);
   for (const g of [Object.values(D.skill).map((s) => s.name), Object.values(D.cls)]) for (const l of ["th", "en"]) { const n = g.map((x) => x[l]); assert.ok(n.every(Boolean)); assert.equal(new Set(n).size, n.length, l); }
   for (const k of ["foe", ...globalThis.RpgFx.SETS.filter((x) => /^boss_/.test(x))]) for (const id of ["slam", "slam_hit", "sweep", "sweep_hit"]) assert.ok(globalThis.RpgSfx.MOVES[k + "_" + id], k + id);
   assert.ok(globalThis.RpgSfx.MOVES.mob_slam && globalThis.RpgSfx.MOVES.mob_slam_hit);

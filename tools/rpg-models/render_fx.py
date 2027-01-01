@@ -1410,15 +1410,17 @@ def main():
     ap.add_argument("--spirits", default="E:/rpg-build/out/c2/spirits", help="โฟลเดอร์ภาพจาก spirits.py")
     ap.add_argument("--relics", default="E:/rpg-build/out/c2/relics", help="โฟลเดอร์ภาพจาก relics.py, garuda.py, phantoms.py (ชุด mage, archer, rogue)")
     ap.add_argument("--stones", default="E:/rpg-build/out/c2/boss2/stone", help="โฟลเดอร์ร่างหินทวารบาลจาก spirits.py --stone (ชุด boss_*)")
+    ap.add_argument("--earth", default="E:/rpg-build/out/t2/relics", help="โฟลเดอร์ภาพจาก relics.py --only earth (ชุด earth)")
     ap.add_argument("--quality", type=int, default=84)
     ap.add_argument("--preview", default="", help="บันทึกแผ่นบนพื้นหญ้าไว้ตรวจ (ต่อท้ายชื่อชุด)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     import fx_bosses  # ไฟล์นั้นใช้พู่กันจากไฟล์นี้ จึงโหลดตอนรัน
+    import fx_earth
     import fx_mobs
 
-    for name, make in {**SETS, **fx_bosses.SETS, **fx_mobs.SETS}.items():
+    for name, make in {**SETS, **fx_bosses.SETS, **fx_mobs.SETS, **fx_earth.SETS}.items():
         if a.only and name not in a.only.split(","):
             continue
         items = {}

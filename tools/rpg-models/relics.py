@@ -324,8 +324,12 @@ def quiver(st, out):
 
 
 # ---------- แผ่นผาแดงของ Red Cliff Yaksha ----------
-def cliff_skin():
-    """หินทรายผาแดง: ชั้นหินสลับเข้มอ่อนตามแนวนอน โคนที่เพิ่งแตกยังคุแดงตามรอยแยก"""
+RED_ROCK = ((0.2, (0.075, 0.014, 0.01)), (0.5, (0.3, 0.075, 0.035)), (0.8, (0.52, 0.19, 0.095))), ((0.0, (1.0, 0.2, 0.05)), (0.035, (0.75, 0.035, 0.012)), (0.09, (0.1, 0.002, 0.002)), (0.16, (0.0, 0.0, 0.0)))
+CLAY = ((0.2, (0.06, 0.032, 0.014)), (0.5, (0.24, 0.13, 0.055)), (0.8, (0.5, 0.32, 0.15))), ((0.0, (1.0, 0.72, 0.24)), (0.035, (0.85, 0.36, 0.06)), (0.09, (0.1, 0.03, 0.004)), (0.16, (0.0, 0.0, 0.0)))  # ดินของสกิลธาตุดิน: รอยแยกเรืองทอง
+
+
+def cliff_skin(tint=RED_ROCK, deep=0.62):
+    """หินทรายผาแดง: ชั้นหินสลับเข้มอ่อนตามแนวนอน โคนที่เพิ่งแตกยังคุแดงตามรอยแยก · deep = รอยคุสูงถึงไหนของก้อน"""
     s = Skin("cliff")
     co = s.add("TexCoord").outputs["Object"]
     sep = s.add("SeparateXYZ")
@@ -337,9 +341,9 @@ def cliff_skin():
     vo = s.add("TexVoronoi", feature="DISTANCE_TO_EDGE")
     vo.inputs["Scale"].default_value = 3.4
     s.put(vo.inputs["Vector"], co)
-    d = s.calc("ADD", vo.outputs["Distance"], s.span(z, 0.02, 0.62, 0.0, 0.16))
-    s.set(Base_Color=s.ramp(tone, (0.2, (0.075, 0.014, 0.01)), (0.5, (0.3, 0.075, 0.035)), (0.8, (0.52, 0.19, 0.095))), Roughness=0.85)
-    s.set(Emission_Color=s.ramp(d, (0.0, (1.0, 0.2, 0.05)), (0.035, (0.75, 0.035, 0.012)), (0.09, (0.1, 0.002, 0.002)), (0.16, (0.0, 0.0, 0.0))), Emission_Strength=1.5)
+    d = s.calc("ADD", vo.outputs["Distance"], s.span(z, 0.02, deep, 0.0, 0.16))
+    s.set(Base_Color=s.ramp(tone, *tint[0]), Roughness=0.85)
+    s.set(Emission_Color=s.ramp(d, *tint[1]), Emission_Strength=1.5)
     s.bump(s.calc("ADD", s.noise(16, 6), s.calc("MULTIPLY", band, 0.35)), 0.7, 0.05)
     return s.m
 
@@ -373,6 +377,74 @@ def cliff(h, r, skin, rng, sides=7):
     f = [(i * sides + j, i * sides + (j + 1) % sides, (i + 1) * sides + (j + 1) % sides, (i + 1) * sides + j) for i in range(len(rows) - 1) for j in range(sides)]
     f.append(tuple(range((len(rows) - 1) * sides, len(rows) * sides)))
     return mesh("cliff", v, f, (skin,))
+
+
+def earth(st, out):
+    """สกิลธาตุดิน: แท่งดินผุดสี่แบบ (clod_0..3) และของในไอคอนสามรูป (ico_guard, ico_pull, ico_wave ประกอบฉากหลังด้วย fx_earth.py --icons)"""
+    clay, gold, rng = cliff_skin(CLAY), gold_skin("earth_gold", 0.2), random.Random(23)
+
+    def rock(h, r, x=0.0, y=0.0, lean=0.0, face=0.0, sides=7):
+        """แท่งดินที่ (x, y) เอนไปทางมุม face"""
+        o = cliff(h * U, r * U, clay, rng, sides)
+        o.matrix_world = Matrix.Translation((x * U, y * U, -2 * U)) @ Matrix.Rotation(face, 4, "Z") @ Matrix.Rotation(lean, 4, "Y") @ Matrix.Rotation(rng.random() * 6, 4, "Z")
+        return o
+
+    for i, (h, r, lean) in enumerate(((46, 11, 0.3), (37, 12, 0.16), (29, 9.5, 0.44), (20, 11, 0.24))):
+        rock(h, r, lean=lean)
+        for k in range(4):
+            q = 1.7 * k + i
+            rock(6 + 2 * k, 3.6, math.cos(q) * r, math.sin(q) * r * 0.8, 0.5, q, 5)
+        st.shoot(out / f"clod_{i}.png", 76, 110)
+        st.clear()
+    # ธรณีสูบ: แท่งดินล้อมวงเอนเข้าหาหลุมเรืองทอง
+    for ring, n, h, lean in ((33, 11, 24, -0.55), (20, 7, 13, -0.75)):
+        for k in range(n):
+            q = k / n * math.tau + ring
+            rock(h * rng.uniform(0.75, 1.2) * (1.25 if math.sin(q) > 0 else 0.7), h * 0.3, math.cos(q) * ring, math.sin(q) * ring, lean, q)
+    for k in range(9):
+        q, r = k * 2.4, 5 + 2.2 * k
+        rock(5, 2.6, math.cos(q) * r, math.sin(q) * r, 0.6, q, 5).location.z += (7 + 3.2 * k) * U
+    st.shoot(out / "ico_pull.png", 84, 84, 8)
+    st.clear()
+    # แผ่นดินพิโรธ: กำแพงดินสามระลอก สูงขึ้นทุกระลอก
+    for row, (y, h) in enumerate(((-34, 13), (-8, 27), (20, 50))):
+        for k in range(5):
+            x = (k - 2) * 14 - 8 + 5 * row + rng.uniform(-2, 2)
+            rock(h * (0.55 + 0.16 * k - 0.05 * max(0, k - 3) * 5), 6 + h * 0.15, x, y + abs(k - 2) * 2, 0.5, rng.uniform(-0.25, 0.25))
+    st.shoot(out / "ico_wave.png", 92, 92, 16)
+    st.clear()
+    # เกราะธรณี: โล่ดินขอบทองหันเข้ากล้อง ดอกบัวทองกลางโล่ ยอดผาอยู่หลัง
+    for k in range(7):
+        rock(50 - 6 * abs(k - 3) + rng.uniform(-3, 3), 9, (k - 3) * 11, 26, 0.16 * (k - 3) / 3, 0)
+    look = Matrix.Translation((0, 0, 27 * U)) @ Matrix.Rotation(math.pi / 2 - rs.TILT, 4, "X")
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=1)
+    o = bpy.context.object
+    o.data.materials.append(clay)
+    o.matrix_world = look @ Matrix.Diagonal((29 * U, 29 * U, 9 * U, 1))
+    for r, w in ((29, 2.6), (19, 1.1)):
+        bpy.ops.mesh.primitive_torus_add(major_segments=72, minor_segments=14, major_radius=r * U, minor_radius=w * U)
+        o = bpy.context.object
+        o.data.materials.append(gold)
+        o.matrix_world = look @ Matrix.Translation((0, 0, (1.5 if r > 20 else 7.0) * U))
+    for n, ln, wd, z in ((8, 17, 6.2, 8.0), (8, 11, 4.6, 9.5)):
+        for k in range(n):
+            o = leaf(ln * U, wd * U, 1.6 * U, gold)
+            o.matrix_world = look @ Matrix.Translation((0, 0, z * U)) @ Matrix.Rotation((k + (0.5 if ln < 12 else 0)) / n * math.tau, 4, "Z")
+    st.shoot(out / "ico_guard.png", 92, 92, 27)
+    st.clear()
+
+
+def leaf(ln, wd, high, mat, n=14):
+    """กลีบนูนแบนชี้ +X"""
+    v, f = [], []
+    for i in range(n + 1):
+        t = i / n
+        b = wd * 0.5 * math.sin(math.pi * t**0.75) ** 0.8 if 0 < t < 1 else 0.0
+        v += [Vector((ln * t, -b, 0)), Vector((ln * t, 0, high * math.sin(math.pi * min(1, t * 0.9 + 0.1)))), Vector((ln * t, b, 0))]
+    for i in range(n):
+        for j in (0, 1):
+            f.append((i * 3 + j, i * 3 + 3 + j, i * 3 + 4 + j, i * 3 + 1 + j))
+    return mesh("leaf", v, f, (mat,))
 
 
 # ---------- ฉาก ----------
@@ -486,6 +558,8 @@ def main():
                 stand(cliff((7 + 2 * k) * U, 4 * U, skin, r2, 5), math.cos(q) * r, math.sin(q) * r * 0.8, 0.5, q)
             st.shoot(out / f"cliff_{i}.png", 76, 110)
             st.clear()
+    if "earth" in want:
+        earth(st, out)
     if "blade" in want:  # คลังศาสตราถล่ม: ดาบ หอก ขวานเหล็กดำปักดิน ด้ามพันผ้าแดง
         iron = Skin("iron")
         rust = iron.noise(14, 5)
