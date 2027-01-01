@@ -33,6 +33,7 @@ NAMES = {
     "lab-hydraulic": "tank pump valve pipe_small pipe_large gauge_1 gauge_2 flowmeter",
     "lab-electronics": "scope generator board resistor inductor capacitor"
     " probe_1 probe_2 knob_f",
+    "lab-survey": "tripod base alidade telescope bubble prism pole",
 }
 FLUID = {"water", "oil", "floc"}  # ของไหลทะลุชิ้นอื่นได้
 
