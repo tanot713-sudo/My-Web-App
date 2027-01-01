@@ -284,4 +284,27 @@ t("อากาศ: ลดระยะมองเห็นตามความ
   ["rain", "storm", "fog", "dust", "snow"].forEach((k) => assert.ok(P.weatherNote(k).length > 5));
   assert.equal(P.weatherNote("none"), "");
 });
+t("ธาตุ: ครบ 100 คู่ · คู่ตรงข้ามสองทิศ · ไม่มีธาตุหรือไม่รู้จัก = 1", () => {
+  const PAIRS = [["earth", "wind"], ["water", "fire"], ["lightning", "rock"], ["dark", "light"], ["machine", "wood"]], ALL = PAIRS.flat();
+  assert.deepEqual([...P.ELEM_ORDER].sort(), [...ALL].sort());
+  let pairs = 0; const seen = { 1.25: 0, 0.75: 0, 1: 0 };
+  ALL.forEach((a) => ALL.forEach((d) => { const want = a === d ? 0.75 : PAIRS.some((p) => p.includes(a) && p.includes(d)) ? 1.25 : 1; assert.equal(P.elemMul(a, d), want, a + " → " + d); pairs++; seen[want]++; }));
+  assert.equal(pairs, 100); assert.deepEqual(seen, { 1.25: 10, 0.75: 10, 1: 80 });
+  ALL.forEach((e) => { assert.equal(P.elemOpp(P.elemOpp(e)), e); [null, undefined, "", "phys", "constructor"].forEach((x) => { assert.equal(P.elemMul(e, x), 1); assert.equal(P.elemMul(x, e), 1); assert.equal(P.elemMul(x, x), 1); }); });
+  const C = require("../rpg-content.js"); for (const l of ["th", "en"]) { const names = ALL.map((e) => C.flat(l).elem[e]); assert.equal(new Set(names).size, 10); names.forEach((s) => assert.ok(l === "th" ? !/[A-Za-z]/.test(s) : /^[A-Z][a-z]+$/.test(s), s)); }
+});
+t("ธาตุของไอเทม: ดรอปราว 35% เฉพาะอาวุธกับเกราะตัว · ของเดิมไม่ถูกทับ · ธาตุไม่ทำให้ตัวสุ่มเดินเมื่อเขตไม่มีธาตุ", () => {
+  let hit = 0; for (let i = 0; i < 4000; i++) if (P.rollElem(P.makeItem(i % 2 ? "sword" : "body_ar", 10), "water").elem) hit++;
+  assert.ok(hit / 4000 > 0.32 && hit / 4000 < 0.38, "ได้ " + hit / 4000);
+  P.BASES.filter((b) => b.slot !== "weapon" && b.slot !== "body").forEach((b) => { for (let i = 0; i < 20; i++) assert.ok(!("elem" in P.rollElem(P.makeItem(b.id, 10), "fire"))); });
+  const u = P.makeUnique(P.UNIQUES.find((x) => x.id === "u_inferno"), 20); assert.equal(u.elem, "fire"); for (let i = 0; i < 20; i++) assert.equal(P.rollElem(u, "water").elem, "fire");
+  P.UNIQUES.filter((x) => x.id !== "u_inferno").forEach((x) => assert.ok(!P.makeUnique(x, 30).elem));
+  P.setRng(() => { throw new Error("ห้ามสุ่ม"); }); [undefined, null, "", "phys"].forEach((e) => assert.ok(!P.rollElem({ slot: "weapon" }, e).elem)); P.setRng(Math.random);
+  const line = (e) => P.describe({ ...P.makeItem("sword", 5), elem: e }).filter((l) => l.k === "elem").map((l) => l.t); assert.deepEqual(line("rock"), ["ธาตุหินผา"]); assert.deepEqual(line(undefined), []); assert.deepEqual(line("unknown"), []);
+});
+t("ตารางเขต: เขตแรกไม่มีธาตุ · ตัวคูณของแดนไกลเท่าเดิม", () => {
+  const Z = P.BALANCE.zones, mul = {}, elem = {}; for (const k in Z) { if (Z[k].mul) mul[k] = Z[k].mul; if (Z[k].elem) elem[k] = Z[k].elem; assert.ok(Z[k].lv[0] < Z[k].lv[1] && Z[k].tier[0] <= Z[k].tier[1] && Z[k].tier[1] <= 5, k); }
+  assert.deepEqual(mul, { fen: 1.5, dune: 1.5, frost: 1.25, abyss: 1.6, wastes: 1.35, deep: 1.5 });
+  assert.deepEqual(elem, { swamp: "water", fen: "water", volcano: "fire", badlands: "rock", dune: "wind", frost: "lightning", abyss: "dark", wastes: "machine", deep: "wood" });
+});
 console.log(n + " tests passed");

@@ -488,7 +488,7 @@
     const d = P.rollDrop(ilvl, { mon, rarity: gearStats.rarity + mapQuant() });
     const area = m.area || "world";
     let k = 0;
-    d.items.forEach((it) => addGround(m.x, m.y, area, { item: it }, k++));
+    d.items.forEach((it) => addGround(m.x, m.y, area, { item: P.rollElem(it, m.elem) }, k++));
     Object.entries(d.stones).forEach(([stone, n]) => addGround(m.x, m.y, area, { stone, n }, k++));
     grantYants(d.yants);
     const bonus = m.boss ? 4 : isMagicPlus ? 2 : 1;
@@ -500,15 +500,19 @@
 
   // ---- รับดาเมจ: หลบ → ต้านทาน/เกราะ → ES → เลือด ----
   const playerSafe = () => currentArea.id === "world" && inVillage(myX, myY); // ในหมู่บ้านไม่โดนดาเมจจากมอน
-  function applyPlayerDamage(raw, dtype, monLevel, fromGx, fromGy) {
+  const gearElem = (slot) => { const it = myChar.gear.eq[slot]; return it ? it.elem : null; };
+  // ธาตุได้เปรียบ/เสียเปรียบ มองจากผู้เล่นเสมอ (1 / -1 / 0) → ลูกศรและสีของตัวเลขลอย
+  const ADV = { 1: ["▲", "#ffe27a"], "-1": ["▼", "#aab2bd"] };
+  function floatHit(x, y, text, color, big, adv) { const a = ADV[adv]; floatDamage(x, y, text + (a ? a[0] : ""), a ? a[1] : color, big); }
+  function applyPlayerDamage(raw, dtype, monLevel, fromGx, fromGy, elem) {
     if (playerSafe()) return 0;
     const mp = myIsoPos();
     if (Math.random() < P.evadeChance(gearStats.evasion, monLevel)) { floatDamage(mp.x, mp.y - 30, RT("m.dodge"), "#a7f3d0"); return 0; }
-    const dmg = Math.max(1, Math.round(P.mitigate(raw, dtype, gearStats) * dmgTakenMul()));
+    const em = P.elemMul(elem, gearElem("body")), dmg = Math.max(1, Math.round(P.mitigate(raw, dtype, gearStats) * dmgTakenMul() * em));
     const r = P.takeHit(esNow, myChar.hp, dmg);
     esNow = r.es; lastHurtAt = Date.now();
     saveChar({ hp: Math.max(0, r.life) });
-    floatDamage(mp.x, mp.y - 30, `-${dmg}`, r.absorbed >= dmg ? "#38bdf8" : (DTYPE_COLOR[dtype] || "#f87171"));
+    floatHit(mp.x, mp.y - 30, `-${dmg}`, r.absorbed >= dmg ? "#38bdf8" : (DTYPE_COLOR[dtype] || "#f87171"), false, Math.sign(1 - em));
     if (dtype === "fire" || dtype === "cold" || dtype === "lightning") applyPlayerAilments(dtype, dmg);
     return dmg;
   }
@@ -604,7 +608,7 @@
     m_fire: { elem: "fire" }, m_ice: { elem: "cold" }, m_meteor: { elem: "fire" },
   };
   const ELEM_CSS = { fire: "#fb923c", cold: "#7dd3fc", lightning: "#fde047", phys: "#fbbf24" };
-  let curElem = null, curBleed = null, curDot = false, curHitColor = null, curAilBonus = 0, curCritBonus = 0;
+  let curElem = null, curBleed = null, curDot = false, curHitColor = null, curAdv = 0, curAilBonus = 0, curCritBonus = 0;
   function safeApplyBase(t, d, l, q) { return safeApply(t, d, l, q); }
   function monAilActive(m, k, now) { const a = m.ail && m.ail[k]; return a && now < (a.until || 0) ? a : null; }
   function chillMul(m, now) { const c = monAilActive(m, "chill", now); return c ? 1 - c.slow : 1; }
@@ -616,11 +620,12 @@
     if (curElem) parts[curElem] = dmg; else parts.phys = dmg;
     if (!curDot) { parts.fire += gearStats.addFire; parts.cold += gearStats.addCold; parts.lightning += gearStats.addLight; }
     const own = monsterDType(m); // มอนสเตอร์ต้านทานธาตุของตัวเองครึ่งหนึ่ง
-    if (own === "fire" || own === "cold" || own === "lightning") parts[own] = Math.round(parts[own] * 0.5);
+    const halved = own === "fire" || own === "cold" || own === "lightning"; if (halved) parts[own] = Math.round(parts[own] * 0.5);
+    const el = curDot ? 1 : P.elemMul(gearElem("weapon"), m.elem); curAdv = Math.sign(el - 1); // ไหม้/เลือดออกคิดจากฮิตที่คูณธาตุแล้ว
     const sh = monAilActive(m, "shock", now);
     const mul = sh ? 1 + sh.mag : 1;
     let total = 0, top = "phys", topV = -1;
-    for (const k of ["phys", "fire", "cold", "lightning"]) { parts[k] = Math.round(parts[k] * mul); total += parts[k]; if (parts[k] > topV) { topV = parts[k]; top = k; } }
+    for (const k of ["phys", "fire", "cold", "lightning"]) { parts[k] = Math.round(parts[k] * mul * (halved && k === own && el < 1 ? 1 : el)); total += parts[k]; if (parts[k] > topV) { topV = parts[k]; top = k; } }
     curHitColor = ELEM_CSS[top];
     if (curDot) return Math.max(1, total);
     const cls = myChar.classId, bc = curBleed != null ? curBleed : (cls === "knight" || cls === "rogue" ? 0.08 : 0);
@@ -1638,9 +1643,10 @@
     }
     return false;
   }
+  const zoneOf = (gx, gy) => P.BALANCE.zones[pocketAt(gx, gy) || biomeAt(gx, gy)];
   function tierAt(gx, gy) {
     const dist = Phaser.Math.Distance.Between(gx, gy, WORLD_CENTER.x, WORLD_CENTER.y);
-    return Math.min(5, Math.floor(dist / 8.5));
+    return Phaser.Math.Clamp(Math.floor(dist / 8.5), ...zoneOf(gx, gy).tier);
   }
   // ================= ตารางชนิดมอนสเตอร์ =================
   // mobile: เดินสุ่มรอบจุดเกิดไหม | hpBase/hpPerTier: สูตรเลือด | counterMul: ความแรงตีสวน
@@ -1687,7 +1693,6 @@
     return r < 0.45 ? "naga" : r < 0.82 ? "pret" : "kochasi"; // tier 3: มีโอกาสเจอ Kochasi
   }
 
-  const FAR_MUL = { frost: 1.25, wastes: 1.35, abyss: 1.6, deep: 1.5, dune: 1.5, fen: 1.5 }; // ดินแดนไกล: เลือดและดาเมจมอนสเตอร์สูงกว่า
   function spawnMonster(far, at) { // far: false = แดนใน · true = ถิ่นไกลเดิม · "out" = ส่วนต่อขยาย
     let x, y;
     const startBias = !far && !at && rnd() < 0.34; // เกิดในดินแดนเริ่มต้นราว 1/3 เพื่อให้ผู้เล่นใหม่ไม่เจอแต่ของแรง
@@ -1711,10 +1716,10 @@
     else if (bio === "abyss") { kind = pickW([["hera", 0.35], ["kochasi", 0.3], ["pret", 0.25], ["kumbhan", 0.1]]); variant = 1; }
     else kind = pickForestKind(tier);
     if (at && at.kind) kind = at.kind;
-    const cfg = MONSTER_TYPES[kind], fmul = FAR_MUL[pocketAt(x, y) || bio];
+    const cfg = MONSTER_TYPES[kind], { mul: fmul, elem } = zoneOf(x, y);
     const hp = Math.round((cfg.hpBase + tier * cfg.hpPerTier) * (fmul || 1));
     return {
-      x, y, homeX: x, homeY: y, hp, maxHp: hp, tier, kind, variant, alive: true, gfx: null, bar: null, respawnAt: 0, far: far || false, mapDmg: fmul,
+      x, y, homeX: x, homeY: y, hp, maxHp: hp, tier, kind, variant, alive: true, gfx: null, bar: null, respawnAt: 0, far: far || false, mapDmg: fmul, elem,
       patrolOX: x, patrolOY: y, patrolTX: x, patrolTY: y, nextAtk: 0,
     };
   }
@@ -1736,10 +1741,10 @@
   monsters.push(makeZoneBoss("pret", 14, 4, 2, 0, "👑 " + C.boss.north));
   // บอสประจำภูมิภาคใหม่ (นับเควสแยกด้วย bossKey)
   [["naga", 18, 40, 3, "👑 " + C.boss.swamp, "swamp"], ["kumbhan", 54, 12, 4, "👑 " + C.boss.badlands, "badlands"], ["kochasi", 54, 40, 5, "👑 " + C.boss.volcano, "volcano"]]
-    .forEach(([kind, x, y, tier, title, key]) => { const b = makeZoneBoss(kind, x, y, tier, 0, title); b.bossKey = key; monsters.push(b); });
+    .forEach(([kind, x, y, tier, title, key]) => { const b = makeZoneBoss(kind, x, y, tier, 0, title); b.bossKey = key; b.elem = P.BALANCE.zones[key].elem; monsters.push(b); });
   // บอสประจำดินแดนไกล (โลกใหญ่): เลือด/ดาเมจสูงกว่าบอสเดิม
   [["kochasi", 104, 30, 5, "👑 " + C.boss.frost, "frost", 1.3, 1.25], ["pret", 28, 80, 5, "👑 " + C.boss.wastes, "wastes", 1.5, 1.35], ["hera", 100, 74, 5, "👑 " + C.boss.abyss, "abyss", 1.8, 1.6]]
-    .forEach(([kind, x, y, tier, title, key, hpm, dmm]) => { const b = makeZoneBoss(kind, x, y, tier, kind === "hera" ? 2 : 0, title); b.bossKey = key; b.maxHp = b.hp = Math.round(b.hp * hpm); b.mapDmg = dmm; monsters.push(b); });
+    .forEach(([kind, x, y, tier, title, key, hpm, dmm]) => { const b = makeZoneBoss(kind, x, y, tier, kind === "hera" ? 2 : 0, title); b.bossKey = key; b.maxHp = b.hp = Math.round(b.hp * hpm); b.mapDmg = dmm; b.elem = key === "frost" ? "light" : P.BALANCE.zones[key].elem; monsters.push(b); }); // มกรอโนดาตเป็นบอสของเมืองแสง อยู่ในเขตสายฟ้า
 
   // ---- รังมอน: ลูกฝูง 4 + หัวหน้าแรร์ 1 ชนิดเดียวกัน เฝ้าหีบหน้ารัง · รังยังอยู่ = ลูกฝูงเกิดใหม่ทีละตัว · สถานะอยู่ในหน่วยความจำ ไม่ลงเซฟ ----
   const worldCamps = []; // จุดหีบของค่ายเดิม 6 จุด ห้ามขยับ (เลือกหีบป่าโดยเว้นรอบจุดนี้)
@@ -1764,7 +1769,7 @@
       monsters.push(m); n.mons.push(m);
     }
     const cfg = MONSTER_TYPES[kind];
-    n.maxHp = n.hp = Math.round((cfg.hpBase + n.tier * cfg.hpPerTier) * (FAR_MUL[pocketAt(x, y) || biomeAt(x, y)] || 1) * NEST.hpMul);
+    n.maxHp = n.hp = Math.round((cfg.hpBase + n.tier * cfg.hpPerTier) * (zoneOf(x, y).mul || 1) * NEST.hpMul);
     treePositions.push({ x: n.x, y: n.y, r: NEST.r });
     return n;
   });
@@ -1920,7 +1925,7 @@
       let fresh = spawnMonster(m.far); for (let i = 0; i < 60 && fresh.tier !== m.tier0; i++) fresh = spawnMonster(m.far);
       rnd = Math.random;
       m.x = fresh.x; m.y = fresh.y; m.homeX = fresh.x; m.homeY = fresh.y; m.hp = fresh.maxHp; m.maxHp = fresh.maxHp; m.tier = fresh.tier;
-      m.kind = fresh.kind; m.variant = fresh.variant; m.mapDmg = fresh.mapDmg; m.alive = true;
+      m.kind = fresh.kind; m.variant = fresh.variant; m.mapDmg = fresh.mapDmg; m.elem = fresh.elem; m.alive = true;
       m.patrolOX = fresh.x; m.patrolOY = fresh.y; m.patrolTX = fresh.x; m.patrolTY = fresh.y;
     }
     m.nextAtk = 0; m.animLock = 0; m.atkUntil = 0; m.stunUntil = 0; m.wasStunned = false; m.telegraphing = false; m.fled = false; m.fleeUntil = 0; m.engaged = false; m.spoke = false; m.alertUntil = 0; m.enraged = false; m.trialVoid = false; gearResetAil(m);
@@ -2202,7 +2207,7 @@
     const ilvl = Math.max(1, myChar.level + ch.tier + (ch.far ? 2 : 0) + (ch.camp ? 2 : 0));
     const d = P.rollDrop(ilvl, { mon: ch.camp || ch.far || ch.tier >= 4 ? "boss" : "rare", rarity: gearStats.rarity });
     let k = 0;
-    d.items.forEach((it) => addGround(ch.gx, ch.gy, "world", { item: it }, k++));
+    d.items.forEach((it) => addGround(ch.gx, ch.gy, "world", { item: P.rollElem(it, zoneOf(ch.gx, ch.gy).elem) }, k++));
     Object.entries(d.stones).forEach(([stone, n]) => addGround(ch.gx, ch.gy, "world", { stone, n }, k++));
     grantYants(d.yants);
     burst(p.x, p.y - 10, 0xfde047); ringEffect(p.x, p.y, 0xfde047); sfx.levelUp();
@@ -4047,7 +4052,7 @@
       if (playerDead) return;
       if (Math.hypot(myX - cx, myY - cy) > R * 0.9) return; // หนีพ้นวงทัน
       if (Date.now() < invulnUntil) { const ip = myIsoPos(); floatDamage(ip.x, ip.y - 40, RT("m.evaded"), "#a7f3d0", true); return; }
-      const hit = applyPlayerDamage(Math.round(monRawDmg(m) * (boss ? 1.9 : 2.2)), dtype, myChar.level + m.tier, m.x, m.y);
+      const hit = applyPlayerDamage(Math.round(monRawDmg(m) * (boss ? 1.9 : 2.2)), dtype, myChar.level + m.tier, m.x, m.y, m.elem);
       if (!hit) return;
       flashPlayerHurt(); shakeCam(150, 0.009); sfx.hit();
       const rv = screenVecFromGrid(myX - cx, myY - cy), rl = Math.hypot(rv.x, rv.y) || 1;
@@ -4069,7 +4074,7 @@
       if (!m.alive || playerDead || Date.now() < invulnUntil) return;
       if (Math.hypot(myX - m.x, myY - m.y) > 1.5) return; // เราหนีออกไปทันก่อนโดน
       const raw = Math.max(1, Math.round((m.tier + 1) * cfg.counterMul * (m.boss ? 1.6 : 1) * 0.85 * (1 + 0.06 * (myChar.level - 1)) * (m.dungeon ? 1.15 : 1) * (m.rar ? m.rar.dmg : 1) * (m.mapDmg || 1) * echoDmg(m)));
-      const hitDmg = applyPlayerDamage(raw, monsterDType(m), myChar.level + m.tier, m.x, m.y);
+      const hitDmg = applyPlayerDamage(raw, monsterDType(m), myChar.level + m.tier, m.x, m.y, m.elem);
       if (!hitDmg) return;
       flashPlayerHurt(); shakeCam(110, 0.006); sfx.hit();
       // ถูกตีแล้วเซถอยหลัง (ใช้แรงส่งของระบบเดินนุ่มๆ)
@@ -4116,7 +4121,7 @@
       if (m.dungeon || m.boss) dmg = Math.max(1, Math.round(dmg / (1 + 0.06 * Math.max(0, myChar.level - 10))));
       m.hp -= dmg;
       const p = toIso(m.x, m.y);
-      floatDamage(p.x, p.y - 8, crit ? `${dmg}!` : `-${dmg}`, crit ? "#fb923c" : (curHitColor || "#fbbf24"), crit);
+      floatHit(p.x, p.y - 8, crit ? `${dmg}!` : `-${dmg}`, crit ? "#fb923c" : (curHitColor || "#fbbf24"), crit, curAdv);
       if (crit) { shakeCam(150, 0.008); sfx.crit(); }
       if (!quiet) {
         if (m.hp > 0) monsterHitAnim(m);
@@ -5261,7 +5266,7 @@
     if (!t) return null;
     if (t.type === "monster") {
       const m = t.ref, cfg = MONSTER_TYPES[m.kind];
-      return { name: monName(m), rar: m.boss ? "" : (m.rar && m.rar.rarity) || "", sub: RT("m.monSub", { p1: cfg.killIcon, p2: m.tier + 1, p3: m.dungeon ? RT("m.dungeonTag") : "", p4: nowStunned(m) ? RT("m.stunTag") : "" }), hp: m.hp, max: m.maxHp, boss: !!m.boss };
+      return { name: monName(m), elem: m.elem, rar: m.boss ? "" : (m.rar && m.rar.rarity) || "", sub: RT("m.monSub", { p1: cfg.killIcon, p2: m.tier + 1, p3: m.dungeon ? RT("m.dungeonTag") : "", p4: nowStunned(m) ? RT("m.stunTag") : "" }), hp: m.hp, max: m.maxHp, boss: !!m.boss };
     }
     if (t.type === "nest") return { name: nestName(t.ref), sub: RT("m.monSub", { p1: "🪺", p2: t.ref.tier + 1, p3: "", p4: "" }), hp: t.ref.hp, max: t.ref.maxHp, boss: false };
     if (t.type === "boss") return { name: "👑 " + C.boss.d3, sub: C.ui.bossSub, hp: bossState.hp, max: bossState.maxHp, boss: true, room: true };

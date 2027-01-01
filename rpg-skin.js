@@ -103,6 +103,20 @@
  check:'<path d="m3.500 12.500 6 6L21 6l-2.600-2.400-9 9.800-3.500-3.500z"/>',
  warn:'<path fill-rule="evenodd" d="M12 2 23 21H1zm-1.300 6.500.4 6h1.800l.4-6zM12 16a1.400 1.400 0 1 0 0 2.800 1.400 1.400 0 0 0 0-2.800z"/>',
   };
+  // ธาตุ: [สี, รูปทรงทึบ] อ่านออกที่ 15px
+  const ELEM = {
+   earth:["#d9a05b",'<path d="M8.300 5 1 20h5.200L10 5zM11.400 5 8.700 20h6.600L12.600 5zM14 5l3.800 15H23L15.700 5z"/>'],
+   water:["#5cc8ff",'<path d="M12 1.500c4 5.200 7.500 8.800 7.500 13.200a7.500 7.500 0 0 1-15 0C4.500 10.300 8 6.700 12 1.500z"/>'],
+   wind:["#a5ecd0",L('<path d="M2 8.500h12.500a3.200 3.200 0 1 0-3.200-3.200M2 13h17a2.800 2.800 0 1 1-2.800 2.800M2 17.500h8a2.300 2.300 0 1 1-2.300 2.300"/>',2.600)],
+   fire:["#ff8a4c",'<path fill-rule="evenodd" d="M13 1c1 5 8 7.500 8 14 0 5-4 8-9 8s-9-3-9-8c0-3 1.500-5 3.500-7 0 2 .5 3.500 2 4.500C8 8 11 5.500 13 1zm-.5 12c-1.500 2-3 2.800-3 4.800A2.600 2.600 0 0 0 12 20.500a2.600 2.600 0 0 0 2.700-2.700c0-2-1.200-3-2.200-4.800z"/>'],
+   lightning:["#ffe14d",'<path d="M14.500 1 4 14h6.500L8 23 20 9.500h-7z"/>'],
+   rock:["#cdbba6",'<path d="M8 3h7l1.500 5.500L8 11zM6.500 4 1.500 13l5-1.500zM17 4l5.500 9-4.500-4zM7.500 13l9.500-3 5 5.500-3.500 5.500H11zM6 13.500l-4 1.700L5 21h4z"/>'],
+   dark:["#b794ff",'<path d="M15.500 1.800A10.300 10.300 0 1 0 22.200 16 8.700 8.700 0 0 1 15.500 1.800z"/>'],
+   light:["#fff1a8",'<path d="M12 .5 14.300 9.700 23.500 12l-9.200 2.300L12 23.500l-2.300-9.200L.5 12l9.200-2.300z"/><path d="m4 4 4.500 3L7 8.500zM20 4l-3 4.500L15.500 7zM4 20l3-4.500L8.500 17zM20 20l-4.500-3 1.500-1.500z"/>'],
+   machine:["#a9c2d6",L('<circle cx="12" cy="12" r="5.600"/>',3.600)+L('<path d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M19.400 4.600l-2.100 2.100M6.700 17.300l-2.100 2.100"/>',3.600)],
+   wood:["#86db72",'<path d="M21.500 2.500C10 2 3 7 3 14.500c0 1.500.3 2.800.9 4L13 9.500 5.300 20.200C15 23 22.500 15 21.500 2.500z"/><path d="M5.500 18 3 23H.8L4 17z"/>'],
+  };
+  const elem = (e) => { const s = document.createElement("span"), [color, d] = ELEM[e]; s.innerHTML = `<svg viewBox="0 0 24 24" class="rk-gl" fill="currentColor">${d}</svg>`; s.firstChild.style.color = color; s.firstChild.dataset.elem = e; return s.firstChild; };
   const glyph = (k) => `<svg viewBox="0 0 24 24" class="rk-gl" fill="currentColor" aria-hidden="true">${GLYPH[k] || ""}</svg>`;
 
   // อีโมจิในข้อความของเกม → ภาพในชุดนี้
@@ -154,5 +168,5 @@
   }
   function closeBtn(label, run) { const b = el("button", "rk-close", svg("x")); b.type = "button"; b.setAttribute("aria-label", label); b.onclick = run; return b; }
 
-  root.RpgSkin = { url, glyph, svg, plain, pic, rich, el, img, med, setArt, look, closeBtn, frame, keepScroll };
+  root.RpgSkin = { url, glyph, svg, elem, plain, pic, rich, el, img, med, setArt, look, closeBtn, frame, keepScroll };
 })(window);
