@@ -294,5 +294,112 @@
         1.48649
       ]
     }
+  },
+  "gearbox": {
+    "teeth": {
+      "input": 17,
+      "counter_drive": 28,
+      "gear_1": 29,
+      "gear_2": 24,
+      "gear_3": 17,
+      "counter_1": 16,
+      "counter_2": 21,
+      "counter_3": 28
+    },
+    "ratio": {
+      "gear_1": 2.9853,
+      "gear_2": 1.8824,
+      "gear_3": 1.0
+    },
+    "center_distance": 0.457627,
+    "shift": {
+      "gear_1": {
+        "sleeve": "sleeve",
+        "z": -0.054237
+      },
+      "gear_2": {
+        "sleeve": "sleeve",
+        "z": 0.054237
+      },
+      "gear_3": {
+        "sleeve": "sleeve_3",
+        "z": 0.054237
+      }
+    },
+    "clutch_open": {
+      "clutch.z": -0.013559,
+      "pressure_plate.z": -0.027119
+    },
+    "motion": {
+      "a": "มุมเพลาเข้า องศา ตามเข็มเมื่อมองจาก +Z (ด้านเครื่องยนต์)",
+      "flywheel, pressure_plate": "หมุนตามเครื่องยนต์เสมอ เท่ากับ -a เมื่อคลัตช์จับ",
+      "input, clutch": "rotation.z = -a",
+      "counter": "rotation.z = a*input/counter_drive",
+      "gear_n": "rotation.z = -a/ratio[gear_n] หมุนตลอดแม้ไม่ได้เข้าเกียร์",
+      "output, sleeve, sleeve_3": "rotation.z = -a/ratio ของเกียร์ที่เข้า เลื่อนปลอกตาม shift.z (เกียร์ว่าง = ไม่เลื่อน)",
+      "align": "เข้าเกียร์เมื่อมุม output ตรงกับมุมเฟืองนั้น (หารด้วย 40 องศาลงตัว)"
+    },
+    "explode": {
+      "housing": [
+        -1.15254,
+        0.0,
+        0.0
+      ],
+      "flywheel": [
+        0.0,
+        0.0,
+        1.18644
+      ],
+      "clutch": [
+        0.0,
+        0.0,
+        0.88136
+      ],
+      "pressure_plate": [
+        0.0,
+        0.0,
+        0.64407
+      ],
+      "input": [
+        0.0,
+        0.0,
+        0.27119
+      ],
+      "gear_3": [
+        0.0,
+        0.0,
+        0.13559
+      ],
+      "sleeve_3": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gear_2": [
+        0.0,
+        0.0,
+        -0.13559
+      ],
+      "sleeve": [
+        0.0,
+        0.0,
+        -0.27119
+      ],
+      "gear_1": [
+        0.0,
+        0.0,
+        -0.44068
+      ],
+      "output": [
+        0.0,
+        0.81356,
+        0.0
+      ],
+      "counter": [
+        0.0,
+        -0.61017,
+        0.0
+      ]
+    }
   }
 }
