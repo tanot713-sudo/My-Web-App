@@ -63,5 +63,35 @@
       "rocker.rotation.z": "rocker_sign*s",
       "valve.position": "ตำแหน่งเดิม + down*rocker_arm*sin(s)"
     }
+  },
+  "motor": {
+    "poles": 4,
+    "stator_slots": 24,
+    "rotor_bars": 22,
+    "rotor_radius": 0.318182,
+    "stator_bore": 0.324675,
+    "phase_axis_deg": {
+      "coil_a": [
+        60,
+        240
+      ],
+      "coil_b": [
+        120,
+        300
+      ],
+      "coil_c": [
+        180,
+        360
+      ]
+    },
+    "motion": {
+      "phase_axis_deg": "มุมกลางกลุ่มขด วัดจาก +X ทวนเข็มเมื่อมองจาก +Z ขั้วตรงข้ามอยู่ถัดไป 90 องศา",
+      "t": "เวลา f = ความถี่ไฟ s = สลิป (0-1)",
+      "current": "a: cos(360*f*t)  b: cos(360*f*t-120)  c: cos(360*f*t-240)",
+      "field_deg": "360*f*t/(poles/2) ทวนเข็มเมื่อมองจาก +Z เริ่มที่แกนเฟส a",
+      "rotor.rotation.z": "(1-s)*360*f*t/(poles/2)",
+      "shaft.rotation.z": "เท่ากับ rotor",
+      "fan.rotation.z": "เท่ากับ rotor"
+    }
   }
 }

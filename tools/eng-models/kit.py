@@ -245,6 +245,22 @@ def section(ob, y):
     return ob
 
 
+def quarter(ob, half=False):
+    """ตัดหนึ่งในสี่ด้าน X > 0, Z > 0 ออก ให้เห็นข้างในของชิ้นกลม; half = ตัดครึ่งบนทั้งหมด"""
+    big = 2000
+    x0 = -big if half else 0
+    boolean(ob, extrude([(x0, 0), (big, 0), (big, big), (x0, big)], -big, big))
+    cut, vs = NAMES.index("cut"), ob.data.vertices
+    for p in ob.data.polygons:
+        for axis, other, low in ((0, 2, 0), (2, 0, x0)):
+            if p.normal[axis] > 0.99 and all(
+                abs(vs[v].co[axis]) < 1e-3 and vs[v].co[other] > low - 1e-3
+                for v in p.vertices
+            ):
+                p.material_index = cut
+    return ob
+
+
 def join(name, parts, pivot):
     """รวมชิ้นย่อยเป็น object เดียว จุดหมุนอยู่ที่ pivot (x, y, z)"""
     bm = bmesh.new()

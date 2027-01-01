@@ -12,7 +12,10 @@ from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 GLB = HERE.parents[1] / "assets" / "eng" / "glb"
-VIEWS = {"front": (0, 4), "angle": (38, 20), "back": (205, 18)}
+VIEWS = {
+    "engine": {"front": (0, 4), "angle": (38, 20), "back": (205, 18)},
+    "motor": {"angle": (52, 30), "front": (16, 22), "back": (140, 24)},
+}
 
 name, out, *rest = sys.argv[sys.argv.index("--") + 1 :]
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -31,7 +34,8 @@ scene = bpy.context.scene
 scene.render.engine = "CYCLES"
 scene.cycles.samples = 64
 scene.cycles.use_denoising = True
-scene.render.resolution_x, scene.render.resolution_y = 1000, 1250
+scene.render.resolution_x = 1000 if name == "engine" else 1250
+scene.render.resolution_y = 1250 if name == "engine" else 1000
 scene.view_settings.view_transform = "Standard"
 world = bpy.data.worlds.new("w")
 scene.world = world
@@ -47,10 +51,10 @@ sun = bpy.data.objects.new("sun", bpy.data.lights.new("s", "SUN"))
 scene.collection.objects.link(sun)
 sun.data.energy, sun.data.angle = 2.6, 0.2
 
-for view, (az, el) in VIEWS.items():
+for view, (az, el) in VIEWS[name].items():
     a, e = math.radians(az), math.radians(el)
     d = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
-    cam.location = d * 4.9
+    cam.location = d * (4.9 if name == "engine" else 5.7)
     cam.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
     light = (d + Vector((-0.5 * math.cos(a), -0.5 * math.sin(a), 0.6))).normalized()
     sun.rotation_euler = light.to_track_quat("Z", "Y").to_euler()
