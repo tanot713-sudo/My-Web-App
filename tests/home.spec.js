@@ -310,7 +310,7 @@ test.describe('หน้าแรก: ข้อมูลครบ', () => {
     await expect(en.locator('.meter')).toHaveAttribute('aria-valuenow', '2');
     const biz = l.locator('[data-src=biz]');
     await expect(biz.locator('[data-p]')).toHaveText('17%'); // 2 / 12 หัวข้อ
-    await expect(biz).toContainText('บทถัดไป: การตลาด');
+    await expect(biz).toContainText('บทถัดไป: เศรษฐศาสตร์ธุรกิจ'); // ลำดับตามแผนที่สาขา (biz-content.js)
     await expect(biz.locator('a.btn')).toHaveAttribute('href', 'classroom-business.html');
     await expect(l.locator('[data-src=eng] [data-p]')).toHaveText(/\d+%/);
     // วิชาที่ไม่มียอดรวม: แสดงเท่าที่มี + ลิงก์ไปหน้านั้น

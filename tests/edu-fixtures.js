@@ -195,7 +195,40 @@ function books(h) {
   };
 }
 
-/* ───────── classroom-business / classroom-engineering ───────── */
+/* ───────── classroom-business (หน้าใหม่ 2027-01: แผนที่ → สาขา → อ่าน → คำถาม) ───────── */
+function biz(h) {
+  const { settle } = h;
+  const base = lbe(h, 'business');
+  const go = (hash) => async (p) => { await p.evaluate((x) => { location.hash = x; }, hash); await settle(p, 300); };
+  const k = async (p, key, nth = 0) => { const l = p.locator(`[data-k="${key}"]`); if (await l.count() > nth) await l.nth(nth).click({ timeout: 4000 }); await settle(p, 120); };
+  const through = async (p) => { for (let i = 0; i < 24 && !(await p.locator('[data-k="result"]').count()); i++) { await k(p, 'opt', i % 4); await k(p, 'next'); } await settle(p, 200); };
+  return { page: 'classroom-business.html', seed: Object.assign({}, base.seed, {
+    'lbe:business:mastery': { management: { lv: 1, at: NOW }, marketing: { lv: 2, at: NOW } }
+  }), states: [
+    ['map', async () => {}],
+    ['map-search', async (p) => { await p.fill('[data-k="search"]', 'งบ'); await settle(p, 200); }],
+    ['map-none', async (p) => { await p.fill('[data-k="search"]', 'zzqq'); await settle(p, 200); }],
+    ['field', go('f/financial-accounting')],
+    ['field-syllabus', go('f/taxation')],
+    ['read', go('u/management')],
+    ['note-view', async (p) => { await k(p, 'note-view'); }],
+    ['quiz', go('q/management')],
+    ['quiz-answered', async (p) => { await k(p, 'opt', 1); await settle(p, 200); }],
+    ['quiz-type', async (p) => { await k(p, 'next'); await k(p, 'mode'); await p.fill('[data-k="typed"]', 'answer'); await k(p, 'show'); }],
+    ['quiz-result', async (p) => { await k(p, 'missed'); await through(p); }],
+    ['quiz-retry', async (p) => { await k(p, 'retry-wrong'); }],
+    ['review', go('review')],
+    ['review-done', through],
+    ['exam', go('exam')],
+    ['exam-q', async (p) => { await k(p, 'start10'); await k(p, 'opt', 0); }],
+    ['exam-result', through],
+    ['notes', go('notes')],
+    ['notes-none', async (p) => { await p.fill('[data-k="notesQuery"]', 'zzqq'); await settle(p, 200); }],
+    ['unknown', go('u/nope')]
+  ] };
+}
+
+/* ───────── classroom-engineering (และข้อมูลตั้งต้นของ business) ───────── */
 function lbe(h, name) {
   const { dom, settle, val } = h;
   const list = name === 'business' ? BIZ : ENG;
@@ -451,6 +484,6 @@ function law(h) {
 const ALLOW = [];
 
 function targets(h) {
-  return [review(h), books(h), law(h), lbe(h, 'business'), lbe(h, 'engineering')];
+  return [review(h), books(h), law(h), biz(h), lbe(h, 'engineering')];
 }
 module.exports = { targets, ALLOW, NOW };

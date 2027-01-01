@@ -6,18 +6,19 @@
    ns ที่รองรับ: insurance, maintenance, health, receipts, compare, slides, recipes, car, images (ภาพจาก /api/ai/image) · ชนิดไฟล์: PDF และรูปภาพ · ขนาดสูงสุด 15 MiB
    ns law (ROADMAP แถว 9h — เนื้อหาเรียนกฎหมายส่วนตัว, docs/law-classroom-design.md 5.6): รับเฉพาะข้อความที่บีบแล้ว application/gzip
      (ตรวจไบต์ 1f 8b ด้วย) — ไม่รับ PDF/รูป (เจ้าของเลือกขึ้นแค่ข้อความ) · ns อื่นไม่รับ gzip · ส่งกลับเป็น gzip ตามที่เก็บ (เบราว์เซอร์แตกเอง)
+   ns business: ชุดเนื้อหาห้องเรียนธุรกิจ (ref 'pack', อัปโหลดจากปุ่มนำเข้าใน classroom-business.html — biz-content.js) กติกา gzip เดียวกับ law
    ด่าน Access JWT อยู่ที่ _middleware.js แล้ว — ที่นี่ไม่เชื่อชื่อไฟล์/ชนิดจากผู้ใช้เกินจำเป็น:
    key ใน R2 สร้างจาก ns + uuid เอง (ไม่เอาชื่อไฟล์ไปต่อเป็นพาธ), ชนิดต้องอยู่ใน allowlist, ตอนส่งกลับใส่ nosniff + CSP sandbox */
 
 import { putFile } from '../_lib/files.js';
 
 const MAX_BYTES = 15 * 1024 * 1024;
-const NAMESPACES = ['insurance', 'maintenance', 'health', 'receipts', 'compare', 'slides', 'recipes', 'car', 'images', 'law'];
+const NAMESPACES = ['insurance', 'maintenance', 'health', 'receipts', 'compare', 'slides', 'recipes', 'car', 'images', 'law', 'business'];
 const MIMES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'image/gif'];
-// ns ที่มีชุดชนิดไฟล์ของตัวเอง (แทน MIMES ไม่ใช่เพิ่ม) — law = ข้อความบีบ .json.gz / .txt.gz เท่านั้น
-const NS_MIMES = { law: ['application/gzip'] };
+// ns ที่มีชุดชนิดไฟล์ของตัวเอง (แทน MIMES ไม่ใช่เพิ่ม) — law/business = ข้อความบีบ .json.gz / .txt.gz เท่านั้น
+const NS_MIMES = { law: ['application/gzip'], business: ['application/gzip'] };
 // ns ที่ถามหาไฟล์ล่าสุดตาม ref ได้ (?latest=) — law ใช้หาไฟล์ดัชนี (ref 'index') ที่สคริปต์ในเครื่องอัปโหลด
-const LATEST_NS = ['law'];
+const LATEST_NS = ['law', 'business'];
 const isGzip = (b) => b.byteLength > 2 && b[0] === 0x1f && b[1] === 0x8b;
 
 function json(status, body) {

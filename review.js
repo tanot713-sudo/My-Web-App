@@ -76,6 +76,12 @@
     }).then(function (html) {
       var m = /<script id="course-data" type="application\/json">([\s\S]*?)<\/script>/.exec(html);
       var course = m ? JSON.parse(m[1]) : {}, out = {};
+      if (src === 'biz' && window.TanotBiz) { // 12 สาขาในหน้า + ชุดจาก R2 (รวมบทย่อย)
+        return TanotBiz.load(course.business).then(function (r) {
+          TanotBiz.bank(r.course).forEach(function (q) { out[q.key] = { q: q.q, a: q.options[q.answer], topic: q.topic }; });
+          return out;
+        });
+      }
       Object.keys(course).forEach(function (subjId) {
         var subj = course[subjId];
         var topics = Array.isArray(subj) ? subj : Object.keys(subj || {}).map(function (id) { return Object.assign({}, subj[id], { id: id }); });
