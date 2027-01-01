@@ -57,6 +57,11 @@
       sheet: "\u0E41\u0E1C\u0E48\u0E19\u0E17\u0E35\u0E48",
       learned: "\u0E40\u0E23\u0E35\u0E22\u0E19\u0E41\u0E25\u0E49\u0E27",
       tryIt: "\u0E40\u0E1B\u0E34\u0E14\u0E2B\u0E19\u0E49\u0E32\u0E17\u0E14\u0E25\u0E2D\u0E07",
+      v2d: "\u0E41\u0E1A\u0E1A\u0E40\u0E02\u0E35\u0E22\u0E19",
+      v3d: "3 \u0E21\u0E34\u0E15\u0E34",
+      apart: "\u0E41\u0E22\u0E01\u0E0A\u0E34\u0E49\u0E19",
+      fail3: "\u0E40\u0E1B\u0E34\u0E14\u0E20\u0E32\u0E1E 3 \u0E21\u0E34\u0E15\u0E34\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49",
+      view: "\u0E21\u0E38\u0E21\u0E21\u0E2D\u0E07",
       goal: "\u0E42\u0E08\u0E17\u0E22\u0E4C",
       make: "\u0E17\u0E33\u0E43\u0E2B\u0E49{t}\u0E44\u0E14\u0E49 {x}",
       nowAt: "\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49 {x}",
@@ -185,6 +190,11 @@
       sheet: "Sheet",
       learned: "Done",
       tryIt: "Open the lab",
+      v2d: "Drawing",
+      v3d: "3D",
+      apart: "Take apart",
+      fail3: "Could not open the 3D view",
+      view: "View",
       goal: "Challenge",
       make: "Make{t}equal {x}",
       nowAt: "Now {x}",
@@ -536,10 +546,10 @@
     const box = useRef(null), lang = OME_I18N.lang();
     useEffect(() => {
       if (!id) return;
-      E.mount(
+      return E.mount(
         box.current,
         id,
-        { reset: T("simReset"), more: T("simMore"), goal: T("goal"), make: T("make"), now: T("nowAt"), hit: T("hit"), again: T("newGoal"), guess: T("guess"), ask: T("ask"), up: T("up"), down: T("down"), same: T("same"), yes: T("yes"), no: T("no"), avg: T("avg"), calc: T("byCalc"), measure: T("measure"), record: T("record"), log: T("log"), clear: T("clear") },
+        { v2: T("v2d"), v3: T("v3d"), apart: T("apart"), fail3: T("fail3"), view: T("view"), reset: T("simReset"), more: T("simMore"), goal: T("goal"), make: T("make"), now: T("nowAt"), hit: T("hit"), again: T("newGoal"), guess: T("guess"), ask: T("ask"), up: T("up"), down: T("down"), same: T("same"), yes: T("yes"), no: T("no"), avg: T("avg"), calc: T("byCalc"), measure: T("measure"), record: T("record"), log: T("log"), clear: T("clear") },
         { fig: window.ENG_FIGS, rows: () => readMap("lab")[id], save: (rows) => update("lab", (m) => {
           const o = { ...isMap(m) ? m : {} };
           if (rows.length) o[id] = rows;

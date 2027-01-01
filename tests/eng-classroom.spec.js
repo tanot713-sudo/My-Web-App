@@ -47,6 +47,14 @@ test.describe('ตัวล้าง/ตัวอ่าน (known-answer)', () =
     expect(E.cleanPack(F.PACKS['electrical-eng'], 'electrical-eng').topics['ee-circuit'].links.map((l) => l.url)).toEqual(['https://example.org/sim']);
     expect(E.cleanPack(p, 'civil-eng')).toBeNull();
   });
+  test('โมเดล 3 มิติ: ทุกตัวมีไฟล์ มีข้อมูลใน parts.json มีตัวขยับ และอยู่ใน PRECACHE', () => {
+    const root = path.join(__dirname, '..'), fs = require('fs'), txt = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+    const { D3, byId } = require('../eng-sims.js'), parts = JSON.parse(txt('assets/eng/glb/parts.json')), mod = txt('eng-3d.js'), sw = txt('sw.js');
+    for (const [id, glb] of Object.entries(D3)) {
+      expect(byId[id], id).toBeTruthy(); expect(parts[glb], glb).toBeTruthy(); expect(mod).toMatch(new RegExp(`^  ${id}\\(m, v, o\\)`, 'm'));
+      expect(fs.existsSync(path.join(root, `assets/eng/glb/${glb}.glb`))).toBe(true); expect(sw).toContain(`'./assets/eng/glb/${glb}.glb'`);
+    }
+  });
   test('แบบจำลองทุกตัวผ่านค่าตรวจ', () => {
     const out = execFileSync('node', [path.join(__dirname, '../tools/eng-content/check-sims.mjs')], { encoding: 'utf8' });
     expect(out).toContain('ผ่านทั้งหมด');
@@ -217,6 +225,43 @@ test.describe('หน้าเรียน', () => {
     await page.reload(); await page.locator('[data-k=simsel]').selectOption('projectile');
     expect(await page.locator('.sim-log tbody').innerText()).toBe(text); // ค่าที่วัดไว้แล้วไม่สุ่มใหม่
     expect(errors).toEqual([]);
+  });
+  test('แล็บ 3 มิติ: เปิดโมเดล ปรับค่าแล้วภาพเปลี่ยน แยกชิ้นได้ สลับแบบจำลองแล้วเริ่มใหม่', async ({ page }) => {
+    test.setTimeout(90000);
+    const { errors } = await open(page, { hash: LAB });
+    await expect(page.locator('[data-do=v3]')).toHaveCount(0); // แบบจำลองที่ยังไม่มีโมเดลไม่มีปุ่ม
+    const set = (k, x) => page.locator(`.sim-in [data-k=${k}]`).evaluate((n, y) => { n.value = y; n.dispatchEvent(new Event('input', { bubbles: true })); }, x);
+    const C = page.locator('.sim-3d canvas');
+    for (const [id, k, a, b] of [['tensile', 'F', 20, 50], ['rlc', 'f', 50, 200]]) {
+      await page.locator('[data-k=simsel]').selectOption(id);
+      await expect(page.locator('.sim-2d svg')).toBeVisible(); await expect(C).toHaveCount(0);
+      await page.locator('[data-do=v3]').click();
+      await expect(page.locator('[data-do=apart]')).toBeVisible({ timeout: 30000 });
+      await expect(page.locator('.sim-2d')).toBeHidden();
+      const shot = async () => (await C.screenshot()).toString('base64');
+      await set(k, a); const one = await shot();
+      await set(k, b); await expect.poll(shot).not.toBe(one);
+      const two = await shot();
+      await page.locator('[data-do=apart]').click(); await expect.poll(shot).not.toBe(two);
+      await page.locator('[data-do=v2]').click(); await expect(C).toBeHidden(); await expect(page.locator('.sim-2d svg')).toBeVisible();
+    }
+    expect(errors.filter((e) => !/WebGL|GPU stall|GL Driver/i.test(e))).toEqual([]);
+  });
+  test('แล็บ 3 มิติ: เครื่องที่ไม่มี WebGL หรือไฟล์โหลดไม่ได้ กลับไปแบบเขียน แล้วกดใหม่ได้', async ({ page }) => {
+    await open(page, { hash: LAB });
+    await page.locator('[data-k=simsel]').selectOption('tensile');
+    await page.route('**/lab-tensile.glb', (r) => r.abort());
+    await page.locator('[data-do=v3]').click();
+    await expect(page.locator('.sim-view [role=status]')).toHaveText('เปิดภาพ 3 มิติไม่ได้');
+    await expect(page.locator('.sim-2d svg')).toBeVisible();
+    await page.unroute('**/lab-tensile.glb');
+    await page.evaluate(() => { const g = HTMLCanvasElement.prototype.getContext; window.__gl = () => { HTMLCanvasElement.prototype.getContext = g; }; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; });
+    await page.locator('[data-do=v3]').click();
+    await expect(page.locator('.sim-view [role=status]')).toHaveText('เปิดภาพ 3 มิติไม่ได้');
+    await page.evaluate(() => window.__gl());
+    await page.locator('[data-do=v3]').click();
+    await expect(page.locator('.sim-3d canvas')).toBeVisible({ timeout: 30000 });
+    await expect(page.locator('.sim-view [role=status]')).toHaveText('');
   });
   test('แล็บ: หาของเสีย — ตรวจทีละจุด เลือกสาเหตุ แล้วเฉลยพร้อมหลักฐาน', async ({ page }) => {
     const { errors } = await open(page, { hash: LAB });

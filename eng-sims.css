@@ -8,6 +8,9 @@
 .eng-fig .s{fill:var(--ss)}.eng-fig .o{fill:var(--sp)}.eng-fig .f{fill:var(--si)}.eng-fig .hs{fill:var(--so)}.eng-fig .hf{fill:var(--s1);stroke:var(--s1)}.eng-fig .n{stroke:none}
 .eng-fig text,.eng-fig text.h{font-size:13.5px;fill:var(--si);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--sp);stroke-width:3px;stroke-linejoin:round}
 .eng-fig text.m{text-anchor:middle}.eng-fig text.e{text-anchor:end}.eng-fig text.h{fill:var(--s1);stroke:var(--sp)}.eng-fig text.b{font-weight:600}.eng-fig text.sm{font-size:12px}
+/* 3 มิติ */
+.sim-3d{display:grid;place-items:center;width:100%;aspect-ratio:17/10;max-height:min(440px,62vh);overflow:hidden;background:var(--sp)}.sim-3d[hidden]{display:none}.sim-3d canvas{display:block;cursor:grab}.sim-3d canvas:active{cursor:grabbing}
+.sim-view{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.sim-view button{min-height:44px;font-size:16px}.sim-view .segmented > button{border-radius:0}.sim-view [role=status]{font-size:15px;color:var(--s2)}
 /* กราฟ */
 .sim-fig{margin:0}.sim-fig figcaption{font-size:15px;color:var(--s2)}
 .sim-fig svg{display:block;width:100%;height:auto;max-height:min(360px,56vh)}
@@ -58,7 +61,7 @@
 .sim-more summary{min-height:44px;font-size:16px;font-weight:500}.sim-more .disclosure-body{font-size:16px}
 .sim-more p{margin:0 0 8px}.sim-more code{display:inline-block;max-width:100%;font:inherit;overflow-wrap:anywhere}
 /* มือถือ: ภาพค้างบนจอขณะเลื่อนลงไปปรับค่า */
-@media (max-width:900px){.sim-draw{position:sticky;top:var(--ome-nav-h,0px);z-index:1;background:var(--sp);padding-block:4px}.eng-fig{max-height:42vh}.sim-in input,.sim-acts [data-do]{scroll-margin-top:calc(42vh + var(--ome-nav-h,0px) + 40px)}}
+@media (max-width:900px){.sim-draw{position:sticky;top:var(--ome-nav-h,0px);z-index:1;background:var(--sp);padding-block:4px}.eng-fig{max-height:42vh}.sim-3d{aspect-ratio:1;max-height:36vh}.sim-in input,.sim-acts [data-do]{scroll-margin-top:calc(42vh + var(--ome-nav-h,0px) + 40px)}}
 @media (min-width:901px){
   .sim.lab{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.sim.lab > *{grid-column:1/-1}
   .sim.lab .sim-top{display:grid;grid-template-columns:subgrid;grid-template-rows:auto 1fr;gap:20px 32px}

@@ -15,7 +15,7 @@ const PACKS = {
   'electrical-eng': {
     v: 1, id: 'electrical-eng', topics: [topic('electrical-eng', 'วิศวกรรมไฟฟ้า'),
       topic('ee-circuit', 'วงจรตัวอย่าง', {
-        prereqs: ['f-phys1'], sims: ['riemann', 'projectile', 'pump-system'],
+        prereqs: ['f-phys1'], sims: ['riemann', 'projectile', 'pump-system', 'tensile', 'rlc'],
         labs: [{ title: 'วัดแรงดันถ่าน', where: 'home', todo: 'วัดแล้วจดค่า', gear: 'มัลติมิเตอร์', safety: 'ใช้ถ่าน 1.5 V เท่านั้น' }, { title: 'หาค่า g จากลูกตุ้ม', where: 'home', todo: 'จับเวลาแล้ววาดกราฟ', gear: 'เชือก', safety: 'ผูกให้แน่น' }],
         links: [{ title: 'ชุดทดลองวงจร', url: 'https://example.org/sim' }, { title: 'ลิงก์อันตราย', url: 'javascript:alert(1)' }],
       }), topic('ee-power', 'ระบบกำลังตัวอย่าง', { prereqs: ['ee-circuit'] })],
