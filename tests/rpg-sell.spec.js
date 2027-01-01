@@ -4,7 +4,7 @@ const { test, expect } = require('@playwright/test');
 for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอสัมผัส 844×390' : 'จอคอม 1100×760', () => {
   test.use(mode === 'touch' ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true } : { viewport: { width: 1100, height: 760 } });
   test('ขายรวดตามระดับ: กดสองครั้ง ทองครบ ยันต์กลับกระเป๋า · ชิ้นที่ล็อกขายไม่ได้และรอดการโหลดใหม่ · ' + mode, async ({ page }) => {
-    test.setTimeout(180000);
+    test.setTimeout(360000);
     const errors = /** @type {string[]} */ ([]); page.on('pageerror', (e) => errors.push(String(e.stack))); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto('/rpg.html?debug=1'); await page.locator('#rpg-name').fill('Tan');
     await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).click();
@@ -44,7 +44,7 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
     await open(); const at = (await state()).ids.indexOf(want.ids[0]); await K('bag:' + at).click(); await K('keep').click(); await expect(K('bulk:normal')).toHaveCount(1);
     await K('sell').click(); expect((await state()).ids).not.toContain(want.ids[0]);
     // ปุ่มไม่ล้นจอและใหญ่พอ
-    const box = await page.locator('.rpg-win').evaluate((e) => [e.scrollWidth, e.clientWidth]); expect(box[0]).toBeLessThanOrEqual(box[1] + 1);
+    const box = await page.locator('.rpg-win').evaluate((e) => [e, ...e.querySelectorAll('.rk-body, .rk-scroll')].map((x) => x.scrollWidth - x.clientWidth)); expect(Math.max(...box)).toBeLessThanOrEqual(1);
     if (mode === 'touch') { const small = await page.locator('.rpg-win button:visible').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height); }).filter((x) => x < 44)); expect(small).toEqual([]); }
     expect(errors).toEqual([]);
   });

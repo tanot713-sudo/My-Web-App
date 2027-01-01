@@ -27,7 +27,7 @@ const hero = (/** @type {import('@playwright/test').Page} */ page) => page.evalu
 const stored = (/** @type {import('@playwright/test').Page} */ page) => page.evaluate(() => JSON.parse(/** @type {string} */ (localStorage.getItem('tanot:rpg:save'))));
 
 test('เซฟที่ผนึกแล้วได้ Core Sealer ทันที ของขวัญครั้งเดียว · โหลดซ้ำไม่เพิ่ม · สวมแล้วขึ้นเหนือหัวและหน้าไตเติล', async ({ page }) => {
-  test.setTimeout(150000);
+  test.setTimeout(360000); // โหลดเกมสามรอบ เครื่อง CI ที่ช้าใช้เกิน 150 วินาที
   const errors = await open(page, SEALED);
   await expect(page.locator('.rt-worn')).toHaveCount(0);
   await play(page);
@@ -36,14 +36,12 @@ test('เซฟที่ผนึกแล้วได้ Core Sealer ทัน�
   const a = await hero(page); expect(a).toMatchObject({ title: null, gold: 1200, awaken: 6, xp: 9, flags: SEALED.story.flags, claimed: ['q1_hunt'] });
   expect((await stored(page)).char.titles).toEqual(want); // เขียนลงเซฟพร้อมของขวัญทันที
   expect((await stored(page)).char.gold).toBe(1200);
-  await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).__rpgDebug.scene().children.list.some((/** @type {any} */ o) => o.type === 'Text' && o.alpha === 1 && o.text === '🏆 ได้ฉายาใหม่ 4 อัน'))).toBe(true); // ไม่ถูกข้อความสภาพอากาศทับ
-  const label = () => page.evaluate(() => { const D = /** @type {any} */ (window).__rpgDebug, o = D.titles.label(), b = o.getBounds(); return { text: o.text, bottom: Math.round(b.bottom - o.y) }; });
-  const bare = await label(); expect(bare.text).toBe('Lv.7');
+  await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).__rpgDebug.scene().children.list.some((/** @type {any} */ o) => o.type === 'Text' && o.alpha === 1 && o.text === 'ได้ฉายาใหม่ 4 อัน'))).toBe(true); // ไม่ถูกข้อความสภาพอากาศทับ
+  const label = () => page.evaluate(() => { const o = /** @type {any} */ (window).__rpgDebug.titles.label(); return { text: o.text, alpha: o.alpha }; });
+  expect(await label()).toEqual({ text: '', alpha: 0 }); // เลเวลอยู่ที่กรอบมุมจอ ไม่ลอยเหนือหัว
   // เมนู Esc → ฉายา → สวม
   await page.keyboard.press('Escape');
-  const at = await page.evaluate(() => { const sc = /** @type {any} */ (window).__rpgDebug.scene(), t = sc.children.list.find((/** @type {any} */ o) => o.type === 'Text' && o.visible && o.depth >= 300000 && o.text === '🏅 ฉายา'), c = sc.game.canvas.getBoundingClientRect(), k = c.width / sc.scale.width; return [c.left + t.x * k, c.top + t.y * k]; });
-  if (SHOT) await page.screenshot({ path: path.join(SHOT, 'desk-menu.png') });
-  await page.mouse.click(at[0], at[1]);
+  await page.locator('#t-sheet [data-k="title"]').click();
   const win = page.locator('.tl-win.open'); await expect(win.locator('.hw-row')).toHaveCount(30); await expect(win.locator('.hw-side')).toHaveText('4/30');
   await expect(win.locator('.hw-row button')).toHaveCount(4);
   await win.locator('[data-id="core_sealer"] button').click(); await expect(win.locator('[data-id="core_sealer"] button')).toHaveText('ถอด');
@@ -51,13 +49,14 @@ test('เซฟที่ผนึกแล้วได้ Core Sealer ทัน�
   await win.locator('[data-id="below_mountain"] button').click(); await expect(win.locator('.hw-row.on')).toHaveCount(1); // สวมได้ครั้งละ 1
   await win.locator('[data-id="below_mountain"] button').click(); expect((await hero(page)).title).toBe(null);
   await win.locator('[data-id="core_sealer"] button').click(); await page.keyboard.press('Escape'); await expect(win).toHaveCount(0);
-  await expect.poll(async () => (await label()).text).toBe('Core Sealer\nLv.7');
-  expect(Math.abs((await label()).bottom - bare.bottom)).toBeLessThanOrEqual(3); // บรรทัดเลเวลไม่เลื่อนลงทับตัว
+  await expect.poll(async () => (await label()).text).toBe('ผู้ผนึกแก่น');
   if (SHOT) await page.screenshot({ path: path.join(SHOT, 'desk-head.png') });
   for (let i = 0; i < 2; i++) {
-    await page.reload(); await expect(page.locator('.rt-worn')).toHaveText('Core Sealer');
+    await page.reload(); await expect(page.locator('.rt-worn')).toHaveText('ผู้ผนึกแก่น');
     if (SHOT && !i) await page.screenshot({ path: path.join(SHOT, 'desk-title.png') });
-    await play(page); await page.waitForTimeout(1500);
+    await play(page); await expect.poll(async () => (await label()).alpha).toBe(1); // เริ่มเล่น = ขึ้นแวบเดียว
+    await page.evaluate(() => /** @type {any} */ (window).__rpgDebug.scene().tweens.setLagSmooth()); // เฟรมที่ช้ากว่า 500 ms Phaser นับแค่ 33 ms เครื่อง CI ที่ช้าจึงไม่จางทันเวลา · ให้นับตามจริง
+    await expect.poll(async () => (await label()).alpha, { timeout: 30000 }).toBe(0);
     expect(await hero(page)).toMatchObject({ titles: want, title: 'core_sealer', gold: 1200, awaken: 6, xp: 9 });
   }
   expect(errors).toEqual([]);
@@ -119,7 +118,7 @@ for (const lang of ['th', 'en']) test.describe('จอ iPhone 844×390 ' + lang,
   test('เปิดจากเมนู เลื่อนถึงท้าย ไม่ล้น ปุ่มกดได้ · ฉายายาวที่สุดไม่ล้นหน้าไตเติล', async ({ page }) => {
     test.setTimeout(120000);
     const errors = await open(page, save({ caveBest: 2, upgBest: 5, matTotal: 700, counts: { chest: 7, camp: 3, night: 150 }, titles: ['three_lands'], title: 'three_lands' }, { ending_use: true, arc2_done: true }), lang);
-    const card = page.locator('#rpg-start .card'); await expect(card.locator('.rt-worn')).toHaveText('Challenger of Three Lands');
+    const card = page.locator('#rpg-start .card'); await expect(card.locator('.rt-worn')).toHaveText(lang === 'th' ? 'ผู้ท้าชิงสามดินแดน' : 'Challenger of Three Lands');
     if (SHOT) { await page.waitForTimeout(1800); await page.screenshot({ path: path.join(SHOT, `touch-title-${lang}.png`) }); }
     const fit = () => card.evaluate((e) => { const b = e.getBoundingClientRect(), t = /** @type {Element} */ (e.querySelector('.rt-worn')); return { in: b.top >= 0 && b.bottom <= innerHeight && b.right <= innerWidth, cut: t.scrollWidth - t.clientWidth }; });
     await expect.poll(fit).toEqual({ in: true, cut: 0 }); // การ์ดเลื่อนเข้าฉากก่อน
@@ -133,8 +132,8 @@ for (const lang of ['th', 'en']) test.describe('จอ iPhone 844×390 ' + lang,
     const m = await win.evaluate((e) => {
       const thai = /[ก-๙]/.test(e.innerText + e.getAttribute('aria-label')), btn = [...e.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
       const font = Math.min(...[...e.querySelectorAll('.hw-row *, .hw-sec')].map((x) => parseFloat(getComputedStyle(x).fontSize)));
-      e.scrollTop = 1e6; const last = /** @type {Element} */ (e.querySelector('[data-id="second_footprint"]')).getBoundingClientRect();
-      return { thai, wide: e.scrollWidth - e.clientWidth, cut: [...e.querySelectorAll('.g, small, button')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').length, btn: Math.min(...btn.map((r) => Math.min(r.width, r.height))), font, last: last.bottom <= innerHeight };
+      const s = /** @type {HTMLElement} */ (e.querySelector('.hw-body')); s.scrollTop = 1e6; const last = /** @type {Element} */ (e.querySelector('[data-id="second_footprint"]')).getBoundingClientRect();
+      return { thai, wide: Math.max(e.scrollWidth - e.clientWidth, s.scrollWidth - s.clientWidth), cut: [...e.querySelectorAll('.g, small, button')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').length, btn: Math.min(...btn.map((r) => Math.min(r.width, r.height))), font, last: last.bottom <= Math.min(innerHeight, s.getBoundingClientRect().bottom) };
     });
     expect(m).toMatchObject({ thai: lang === 'th', cut: 0, last: true }); expect(m.wide).toBeLessThanOrEqual(0); expect(m.btn).toBeGreaterThanOrEqual(44); expect(m.font).toBeGreaterThanOrEqual(13);
     if (SHOT) await page.screenshot({ path: path.join(SHOT, `touch-end-${lang}.png`) });

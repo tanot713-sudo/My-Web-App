@@ -1078,7 +1078,48 @@
       .filter(function (r) { return /[0-9A-Za-z฀-๿]/.test(r.text); });
   }
 
+  // เลขหน้าสารบัญ: ทุกชื่อขึ้นต้นด้วยเลข ("บทที่ 1 ชื่อ", "2. ชื่อ") = แยกเลขออก · ไม่มีเลขเลยสักชื่อ = เลขลำดับ · ปนกันหรือไม่มีชื่อตามหลัง = null (แสดงชื่อเต็ม)
+  function tocNums(titles) {
+    var hit = titles.map(function (t) { return /^(?:(?:บทที่|ครั้งที่|หัวข้อที่)\s*)?([0-9๐-๙]+(?:\.[0-9๐-๙]+)*)(?:\s*[:.)–—-]\s*|\s+)(\S.*)$/.exec(t); });
+    if (titles.length && hit.every(Boolean)) return hit.map(function (m) { return { no: m[1], t: m[2] }; });
+    if (titles.some(function (t) { return /^[^:]*[0-9๐-๙][^:]*:|^\S*\s*[0-9๐-๙]/.test(t); })) return null;
+    return titles.map(function (t, i) { return { no: String(i + 1), t: t }; });
+  }
+
+  // สารบัญของชุดตัวบท: เส้นทางหัวข้อ "บรรพ › ลักษณะ › หมวด" ที่เรียงตามมาตรา → แถว {t, lv, a, z} (a/z = ลำดับมาตราแรก/สุดท้ายใน p.s, รวมหัวข้อย่อย)
+  // มาตราที่ไม่มีหัวข้อ (ก่อนหมวดแรก) = แถว t ว่าง · ชื่อหัวข้อไม่ย่อ
+  function packToc(p) {
+    var out = [], open = [], last = null;
+    (p && p.s || []).forEach(function (sec, i) {
+      var b = sec.b || '';
+      if (b !== last) {
+        var path = b ? b.split(' › ') : [''], k = 0;
+        while (last && b && k < open.length && k < path.length - 1 && open[k].t === path[k]) k++;
+        open.length = k;
+        for (; k < path.length; k++) { var row = { t: path[k], lv: k, a: i, z: i }; open.push(row); out.push(row); }
+        last = b;
+      }
+      open.forEach(function (r) { r.z = i; });
+    });
+    return out;
+  }
+
+  // หน้าแรกของตัวบท: ส่วนชั้นบนสุดของชุด (บรรพ/ภาค/หมวด) + ส่วนท้ายชุด (x = ลำดับใน p.x)
+  // kind = คำนำหน้าที่ทุกส่วนใช้ตรงกัน ('' = ปนกัน หรือไม่มีเลข) — ตรงกันเท่านั้นจึงแยกเลขไปไว้ในแผ่นสีได้
+  function packTops(p) {
+    var kinds = [], rows = packToc(p).filter(function (r) { return !r.lv; }).map(function (r) {
+      var m = /^(บรรพ|ภาค|ลักษณะ|หมวด|ส่วนที่|ส่วน)\s*([๐-๙]+)(?![๐-๙]|\s*และ\s)\s*(.*)$/.exec(r.t);
+      if (m && kinds.indexOf(m[1]) < 0) kinds.push(m[1]);
+      return { t: r.t, no: m ? m[2] : '', name: m && m[3] || r.t, a: r.a, z: r.z };
+    });
+    var kind = kinds.length === 1 ? kinds[0] : '';
+    if (!kind) rows.forEach(function (r) { r.no = ''; r.name = r.t; });
+    (p && p.x || []).forEach(function (e, i) { rows.push({ t: e.h, no: '', name: e.h, x: i }); });
+    return { kind: kind, rows: rows };
+  }
+
   return {
+    tocNums: tocNums, packToc: packToc, packTops: packTops,
     speechRuns: speechRuns, hash53: hash53,
     PAGE_W: PAGE_W, PAGE_H: PAGE_H, packStroke: packStroke, unpackStroke: unpackStroke, pageStrokes: pageStrokes, mergePage: mergePage, inkPageOf: inkPageOf, strokeHit: strokeHit,
     inkId: inkId, cleanInk: cleanInk, cleanInks: cleanInks, inkSimplify: inkSimplify, inkFlow: inkFlow, inkPos: inkPos, inkFrag: inkFrag,

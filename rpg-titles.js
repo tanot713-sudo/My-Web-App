@@ -1,6 +1,6 @@
 // rpg-titles.js — ฉายา 30 อัน (docs/rpg-story.md หัวข้อ 5): เงื่อนไข ของขวัญ และหน้าต่างเลือกสวม (โครงหน้าต่างอยู่ใน rpg-window.js)
-// เซฟ: char.titles = รหัสที่ได้แล้ว · char.title = ที่สวม · char.counts = { chest, camp, night } · ชื่อและเงื่อนไขเป็นข้อความอยู่ใน rpg-content.js (title)
-// รหัส ชื่อ และของขวัญห้ามเปลี่ยน (อยู่ในเซฟของผู้เล่นแล้ว) · ฉายาไม่มีผลกับค่าพลัง
+// เซฟ: char.titles = รหัสที่ได้แล้ว · char.title = ที่สวม · char.counts = { chest, camp, night, echo } · ชื่อและเงื่อนไขเป็นข้อความอยู่ใน rpg-content.js (title)
+// รหัสและของขวัญห้ามเปลี่ยน (อยู่ในเซฟของผู้เล่นแล้ว) · ชื่อเป็น { th, en } เปลี่ยนได้ · ฉายาไม่มีผลกับค่าพลัง
 (function (root) {
   "use strict";
   const node = typeof require === "function";
@@ -11,7 +11,7 @@
   const relic = (c) => { const g = obj(c.gear); return [...Object.values(obj(g.eq)), ...(Array.isArray(g.inv) ? g.inv : [])].filter((it) => it && it.rarity === "unique").length; };
   const WARDENS = ["pret", "kumbhan", "hera", "swamp", "badlands", "volcano", "frost", "wastes", "abyss"];
   const WAYMARKS = ["wp_swamp", "wp_badlands", "wp_volcano", "wp_frost", "wp_wastes", "wp_abyss", "wp_deep", "wp_dune", "wp_fen"]; // ต้องตรงกับ WAYPOINTS ใน rpg-main.js (เทสต์ตรวจ)
-  const later = null; // เกมยังนับไม่ได้ (องก์ 2–3 และบอสประจำสัปดาห์)
+  const later = null; // เกมยังนับไม่ได้ (องก์ 2–3)
   const gold = (g) => ({ gold: g }), stone = (id, k) => ({ stone: id, n: k });
   // [รหัส, กลุ่ม, ต้องครบ, ตัวนับ, ของขวัญ] เรียงตามเอกสาร
   const LIST = [
@@ -29,7 +29,7 @@
     ["emberproof", "warden", 10, boss("volcano"), gold(200)],
     ["wardens_rest", "warden", 9, (c) => WARDENS.filter((k) => boss(k)(c) >= 1).length, stone("fill", 2)],
     ["throne_visitor", "warden", 10, num("questBossKills"), gold(300)],
-    ["echo_listener", "warden", 4, later, stone("strip", 1)],
+    ["echo_listener", "warden", 4, tally("echo"), stone("strip", 1)],
     ["waymark_runner", "explore", 9, (c) => WAYMARKS.filter((k) => obj(c.waypoints)[k]).length, gold(200)],
     ["below_mountain", "explore", 1, yes((c) => n(c.caveBest) >= 2), null],
     ["lid_lifter", "explore", 30, tally("chest"), gold(200)],
@@ -50,7 +50,7 @@
 
   const owned = (c) => (Array.isArray(c.titles) ? c.titles : []); // รหัสที่โค้ดรุ่นนี้ไม่รู้จักต้องคงไว้ (เซฟจากรุ่นใหม่กว่า)
   const worn = (c) => (owned(c).includes(c.title) && known(c.title) ? c.title : null);
-  const name = (id) => (id ? C.DATA.title[id].name : "");
+  const name = (id) => (id ? C.label(C.DATA.title[id].name) : "");
   // แจกฉายาที่ทำถึงแล้ว · give(gift) → false = ให้ของไม่สำเร็จ ฉายานั้นยังไม่ถูกบันทึก ลองใหม่รอบหน้า
   function award(c, give) {
     const got = LIST.filter((t) => !owned(c).includes(t.id) && t.done(c) && (!t.gift || give(t.gift) !== false)).map((t) => t.id);
@@ -60,20 +60,20 @@
   const bump = (c, k) => ({ ...obj(c.counts), [k]: tally(k)(c) + 1 });
 
   // ----- หน้าต่างฉายา · host: { char(), wear(id|null), onToggle(open) } -----
-  function giftText(g) { return !g ? "" : g.gold ? root.RpgText.T("tl.gold", { n: g.gold }) : `${C.DATA.stone[g.stone].name} ×${g.n}`; }
+  function giftText(g) { return !g ? "" : g.gold ? root.RpgText.T("tl.gold", { n: g.gold }) : `${C.label(C.DATA.stone[g.stone].name)} ×${g.n}`; }
   function create(host) {
     const RT = root.RpgText.T, W = root.RpgWin, el = W.el;
     document.head.appendChild(Object.assign(document.createElement("style"), { textContent: `
-    .tl-win .hw-sec{margin:14px 0 6px;font-size:14px}.tl-win .hw-sec:first-child{margin-top:0}
-    .tl-win .hw-row .g{font-size:15px;font-weight:600}.tl-win .hw-row small{font-size:13px}
-    .tl-win .off .g{color:#b79a68}.tl-win .on{border-color:#e8c874}.tl-win .on .g{color:#ffe9a8}` }));
+    .tl-win .hw-sec{margin:12px 0 6px}.tl-win .hw-sec:first-child{margin-top:0}
+    .tl-win .hw-row .g{font-size:15px}.tl-win .hw-row small{font-size:13px}
+    .tl-win .off{opacity:.62}.tl-win .off>.i{color:#7d6a55}.tl-win .on .g{color:#ffd98a}` }));
     function draw(body, side) {
       const c = host.char(), have = owned(c), at = worn(c); let group = null, box = null;
       side.textContent = `${LIST.filter((t) => have.includes(t.id)).length}/${LIST.length}`;
       LIST.forEach((t) => {
         if (t.group !== group) { group = t.group; box = el("div", "hw-list"); body.append(el("h2", "hw-sec", RT("tl." + group)), box); }
         const got = have.includes(t.id), on = at === t.id, sub = [C.label(C.DATA.title[t.id].how), giftText(t.gift)].filter(Boolean).join(" · ");
-        const r = W.row("div", null, name(t.id), sub, !got && t.open && t.need > 1 ? `${t.progress(c)}/${t.need}` : null);
+        const r = W.row("div", root.RpgSkin.svg("medal"), name(t.id), sub, !got && t.open && t.need > 1 ? `${t.progress(c)}/${t.need}` : null);
         r.dataset.id = t.id; r.classList.add(got ? "got" : "off"); r.classList.toggle("on", on);
         if (got) r.append(W.btn(RT(on ? "tl.off" : "tl.wear"), () => { host.wear(on ? null : t.id); ui.render(); }, { k: "t:" + t.id }));
         box.append(r);

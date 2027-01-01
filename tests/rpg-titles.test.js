@@ -14,7 +14,7 @@ const claim = (c, give) => { const r = T.award(c, give || giver(c)); if (r.got.l
 const CASES = {
   1: [flags("ending_use"), flags("ending_seal")], 2: [flags("ending_seal"), flags("ending_use")], 3: null, 4: null, 5: [flags("x_frost", "x_wastes", "x_abyss"), flags("arc2_done")], 6: null, 7: null, 8: null,
   9: [kills("kumbhan", 9), kills("kumbhan", 10)], 10: [kills("swamp", 9), kills("swamp", 10)], 11: [kills("badlands", 9), kills("badlands", 10)], 12: [kills("volcano", 9), kills("volcano", 10)],
-  13: [nine("abyss"), nine()], 14: [{ questBossKills: 9 }, { questBossKills: 10 }], 15: null, 16: [ways(8), ways(9)], 17: [{ caveBest: 1 }, { caveBest: 2 }],
+  13: [nine("abyss"), nine()], 14: [{ questBossKills: 9 }, { questBossKills: 10 }], 15: [{ counts: { echo: 3 } }, { counts: { echo: 4 } }], 16: [ways(8), ways(9)], 17: [{ caveBest: 1 }, { caveBest: 2 }],
   18: [{ counts: { chest: 29 } }, { counts: { chest: 30 } }], 19: [{ counts: { camp: 11 } }, { counts: { camp: 12 } }], 20: [{ counts: { night: 199 } }, { counts: { night: 200 } }],
   21: [{ crystalTotal: 99 }, { crystalTotal: 100 }], 22: [{ soulTotal: 59 }, { soulTotal: 60 }], 23: [{ matTotal: 499 }, { matTotal: 500 }], 24: [{ upgBest: 4 }, { upgBest: 5 }],
   25: [gear({ inv: [{ rarity: "rare" }] }), gear({ inv: [{ rarity: "unique" }] })], 26: [{ rangeBest: 139 }, { rangeBest: 140 }],
@@ -23,10 +23,10 @@ const CASES = {
 
 test("30 อัน ลำดับ ชื่อ และของขวัญตรงกับตารางใน docs/rpg-story.md หัวข้อ 5", () => {
   const md = fs.readFileSync(path.join(__dirname, "../docs/rpg-story.md"), "utf8"), part = md.slice(md.indexOf("## 5. ฉายา"), md.indexOf("## 6. "));
-  const rows = [...part.matchAll(/^\| (\d+) \| (.+?) \| (.+?) \| (.+?) \|/gm)].map((m) => [+m[1], m[2], m[4]]);
+  const rows = [...part.matchAll(/^\| (\d+) \| (.+?) \| (.+?) \| (.+?) \| (.+?) \|/gm)].map((m) => [+m[1], m[2], m[3], m[5]]);
   const STONE = { awaken: "Awakening Stone", fill: "Infusion Stone", strip: "Severing Stone", embed: "Binding Stone" };
   assert.equal(rows.length, 30);
-  assert.deepStrictEqual(T.LIST.map((t, i) => [i + 1, T.name(t.id), !t.gift ? "—" : t.gift.gold ? `${t.gift.gold} ทอง` : `${STONE[t.gift.stone]} ${t.gift.n}`]), rows);
+  assert.deepStrictEqual(T.LIST.map((t, i) => [i + 1, C.DATA.title[t.id].name.en, T.name(t.id), !t.gift ? "—" : t.gift.gold ? `${t.gift.gold} ทอง` : `${STONE[t.gift.stone]} ${t.gift.n}`]), rows);
   T.LIST.forEach((t) => { if (t.gift && t.gift.stone) assert.ok(P.STONES[t.gift.stone], t.id); const h = C.DATA.title[t.id].how; assert.ok(h.th && h.en && !/[ก-๙]/.test(h.en), t.id); });
   assert.equal(new Set(T.LIST.map((t) => t.id)).size, 30); assert.equal(Object.keys(C.DATA.title).length, 30);
 });
@@ -77,7 +77,7 @@ test("Waymark Runner: นับศิลาทุกแห่งที่มี�
 test("ค่าเพี้ยนไม่พัง · รหัสจากรุ่นใหม่กว่าไม่ถูกทิ้ง · สวมได้เฉพาะที่มี", () => {
   for (const bad of [null, "x", 3, []]) { const c = { titles: bad, counts: bad, gear: bad, story: bad, zoneBossKills: bad, waypoints: bad }; assert.deepStrictEqual(T.award(c, () => true), { got: [], titles: Array.isArray(bad) ? bad : [] }); assert.equal(T.worn(c), null); }
   const c = hero({ titles: ["future_one"], title: "future_one", caveBest: 2 }); assert.equal(T.worn(c), null); claim(c); assert.deepStrictEqual(c.titles, ["future_one", "below_mountain"]);
-  c.title = "core_sealer"; assert.equal(T.worn(c), null); c.title = "below_mountain"; assert.equal(T.worn(c), "below_mountain"); assert.equal(T.name(T.worn(c)), "Below the Mountain");
+  c.title = "core_sealer"; assert.equal(T.worn(c), null); c.title = "below_mountain"; assert.equal(T.worn(c), "below_mountain"); assert.equal(T.name(T.worn(c)), "ใต้ขุนเขา");
 });
 test("ใหม่ → เก่า → ใหม่: ฉายา ที่สวม และตัวนับไม่หาย ทอง XP ธง และเควสต์ที่รับแล้วเท่าเดิม", () => {
   // โค้ดเก่า: แปะเซฟลงบนค่าเริ่มต้นที่ไม่มีฟิลด์ฉายา แล้วเขียนกลับด้วย rpg-save.js ตัวเดิม

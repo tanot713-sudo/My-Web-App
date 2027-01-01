@@ -34,7 +34,7 @@
       lrBack: 'กลับ', lrToc: 'สารบัญ', lrFind: 'ค้นในวิชานี้', lrAa: 'ตัวอักษรและเสียงอ่าน', lrAaTitle: 'การแสดงผล', lrLh: 'ระยะบรรทัด', lrTight: 'ชิด', lrMid: 'ปกติ', lrLoose: 'ห่าง',
       lrW: 'ความกว้าง', lrNarrow: 'แคบ', lrWide: 'กว้าง', lrFull: 'เต็มจอ', lrLeft: 'อีก {n} นาทีในหัวข้อนี้', lrLeftLt: 'ไม่ถึง 1 นาทีในหัวข้อนี้', lrStart: 'เริ่มอ่าน', lrContinue: 'อ่านต่อ', close: 'ปิด',
       lrBm: 'คั่นหน้า', lrBmAdd: 'คั่นหน้าแล้ว', lrBmDel: 'เอาคั่นหน้าออกแล้ว', lrProgSw: 'สลับการแสดงความคืบหน้า', lrLeftAll: 'อีก {t} ในวิชานี้', lrLeftAllLt: 'ไม่ถึง 1 นาทีในวิชานี้',
-      lrHm: '{h} ชม. {m} นาที', lrM: '{m} นาที', lrPos: 'หัวข้อ {i}/{n} · {p}%', lrPosPg: 'หัวข้อ {i}/{n} · หน้า {a}/{b}', lrPctPg: '{p}% · หน้า {a}/{b}',
+      lrHm: '{h} ชม. {m} นาที', lrM: '{m} นาที', lrPos: 'หัวข้อ {i}/{n} · {p}%', lrPosPg: 'หัวข้อ {i}/{n} · หน้า {a}/{b}', lrTp: 'หัวข้อ {i}/{n}', lrPg: 'หน้า {a}/{b}',
       lrFlow: 'การอ่าน', lrPaper: 'รูปแบบ', lrPp0: 'ขาว', lrPp1: 'ครีม', lrPp2: 'เทา', lrPp3: 'ดำ', lrScrollMode: 'เลื่อนลง', lrPageMode: 'พลิกหน้า', lrPen: 'ปากกา', lrTool: 'เครื่องมือ', lrInkMk: 'ปากกาไฮไลต์', lrInkEr: 'ยางลบ',
       lrInkColor: 'สี', lrPc0: 'สีเข้ม', lrPc1: 'แดง', lrPc2: 'น้ำเงิน', lrDone: 'เสร็จ', lrInkClear: 'ล้างลายมือหน้านี้', lrInkClearAsk: 'ลบลายมือ {n} เส้นในหัวข้อนี้? (กดเลิกทำได้)', lrInkClearOk: 'ล้าง', inkClearAll: 'ล้างลายมือทั้งวิชา', inkClearAllAsk: 'ลบลายมือทั้งหมด {n} เส้นของวิชา {s}? กู้คืนไม่ได้', lrPdfTopic: 'หัวข้อนี้', lrPdfFile: 'ทั้งไฟล์', lrPdfSubj: 'ทั้งวิชา', lrRet: 'กลับไปจุดเดิม', lrSelBar: 'ข้อความที่เลือก', lrFix: 'แก้คำ', fixFrom: 'คำเดิม', fixTo: 'คำที่ถูก', fixScope: 'แก้ที่', fixPart: 'หัวข้อนี้', fixAll: 'ทั้งวิชา', fixSave: 'บันทึก', fixList: 'คำที่แก้ในวิชานี้', fixEmpty: 'ยังไม่มีคำที่แก้', fixNone: 'หาคำนี้ในต้นฉบับไม่เจอ — ลองเลือกให้สั้นลง', fixDone: 'แก้คำแล้ว {n} ที่', fixUndo: 'เลิกแก้', fixUndone: 'เลิกแก้แล้ว', fixGone: '(ลบ)', fixAllTag: 'ทั้งวิชา',
       lrHl: 'ไฮไลต์', lrCopy: 'คัดลอก', lrCopied: 'คัดลอกแล้ว', lrMarks: 'คั่นหน้า·ไฮไลต์', lrFindMk: 'ค้นไฮไลต์และโน้ต', lrColor: 'หมวด', lrC0: 'สำคัญ', lrC1: 'หลักกฎหมาย', lrC2: 'ตัวอย่าง',
@@ -43,8 +43,8 @@
       lrMkNone: 'ยังไม่มีคั่นหน้าหรือไฮไลต์', lrMkCount: '{n} รายการ', lrExport: 'ส่งออก .md', lrLost: 'หาตำแหน่งไม่พบ', lrMdTitle: 'ไฮไลต์และโน้ต — เรียนกฎหมาย', lrMdBm: 'คั่นหน้า',
       navLessons: 'บทเรียน', lsTopic: 'หัวข้อ', lsCont: '{t} (ต่อ)', lsPreface: 'ส่วนนำ', lsPrev: 'หัวข้อก่อนหน้า', lsNext: 'หัวข้อถัดไป',
       lsSource: 'ดูต้นฉบับ หน้า {n}', lsNone: 'ยังไม่มีบทเรียนในพื้นที่ส่วนตัว', lsError: 'เปิดบทเรียนนี้ไม่สำเร็จ', lsTopics: '{n} หัวข้อ',
-      navStatutes: 'ตัวบท', stMemo: 'ท่องมาตรา', stReview: 'ทบทวน {n} ใบ', stStars: 'ติดดาว', stCards: 'การ์ด', stDue: 'ถึงกำหนด',
-      stTitle: 'ตัวบท', stPack: 'ชุดตัวบท', stSearch: 'ค้นเลขมาตราหรือคำ', stSearchPh: 'เช่น 52', stStarOnly: 'เฉพาะที่ติดดาว',
+      navStatutes: 'ตัวบท', stReview: 'ทบทวน {n} ใบ', stStars: 'ติดดาว', stCards: 'การ์ด',
+      stPack: 'เปลี่ยนกฎหมาย', stAll_book: 'ทุกบรรพ', stAll_part: 'ทุกภาค', stAll_ch: 'ทุกหมวด', stSearch: 'ค้นเลขมาตราหรือคำ', stStarOnly: 'เฉพาะที่ติดดาว',
       stPlayStars: 'ฟังที่ติดดาว', stMeta: '{n} มาตรา · ฉบับ {d}', stMetaNoDate: '{n} มาตรา', stLoading: 'กำลังโหลดตัวบท…',
       stLoadFail: 'โหลดชุดตัวบทไม่ได้ — ตรวจอินเทอร์เน็ตแล้วลองใหม่', stNoGzip: 'เบราว์เซอร์นี้เปิดไฟล์ชุดตัวบทไม่ได้ — อัปเดตเบราว์เซอร์แล้วลองใหม่',
       stRetry: 'ลองใหม่', stNoPack: 'ยังไม่มีชุดตัวบท', stNoHit: 'ไม่พบ “{q}”', stNoStar: 'ยังไม่ได้ติดดาวมาตราในชุดนี้',
@@ -53,7 +53,7 @@
       stStarred: 'ติดดาวแล้ว — เพิ่มการ์ด {n} ใบ', stUnstarred: 'เอาดาวออกแล้ว',
       figPick: 'เลือกรูป', figText: 'ตาราง/แผนภูมิ', figChange: 'เปลี่ยนรูป', figRemove: 'เอารูปออก', figTitle: 'เลือกรูปจากคลังสร้างภาพ', figNone: 'ยังไม่มีรูปในคลังสร้างภาพ',
       lcLoading: 'กำลังโหลดเนื้อหา…', lcOff: 'เนื้อหาวิชานี้เปิดได้บนเว็บหลังเข้าสู่ระบบ', lcNone: 'ยังไม่มีเนื้อหาวิชานี้ในพื้นที่ส่วนตัว',
-      lcError: 'โหลดเนื้อหาไม่สำเร็จ', lcRetry: 'ลองใหม่', lcSummary: 'สรุปทบทวน',
+      lcError: 'โหลดเนื้อหาไม่สำเร็จ', lcRetry: 'ลองใหม่', 
       noLesson: 'ยังไม่มีเนื้อหาสรุปสำหรับวิชานี้ครับ — จะทยอยเพิ่มทีละวิชาในเวอร์ชันถัดๆ ไป ระหว่างนี้ใช้สมุดโน้ตด้านล่างจดสรุปเองไปพลางก่อนได้',
       readProg: 'อ่านแล้ว {r}/{n} หัวข้อ ({p}%)',
       playAll: 'เล่นทั้งวิชาต่อเนื่อง',
@@ -79,7 +79,7 @@
       allTopics: 'ทุกหัวข้อ',
       qNo: 'ข้อ {n}. ',
       listenQ: 'ฟังโจทย์',
-      seeAnswer: 'ดูแนวคำตอบ',
+      seeAnswer: 'ดูแนวคำตอบ', hideAnswer: 'ซ่อนแนวคำตอบ', nQs: '{n} ข้อ', mxOn: 'ทำค้าง', exFind: 'ค้นข้อสอบ',
       exEmpty: 'ไม่พบข้อสอบที่ตรงกับคำค้นครับ ลองคำอื่นหรือล้างตัวกรองดู',
       examLabel: 'ข้อสอบ ข้อ {n}',
       mockQ: 'ข้อที่ {i}/{n}',
@@ -90,7 +90,7 @@
       reveal: 'ดูเฉลย',
       wrong: 'ตอบผิด',
       right: 'ตอบถูก',
-      drillSoFar: 'ทำไปแล้ว {n} ข้อ',
+      
       drillRight: 'ถูก {c}/{t}',
       min2: 'พิมพ์อย่างน้อย 2 ตัวอักษรครับ',
       noResult: 'ไม่พบผลลัพธ์สำหรับ', noHits: 'ไม่พบผลลัพธ์',
@@ -98,22 +98,18 @@
       kindExam: 'ข้อสอบ',
       kindLesson: 'บทเรียน',
       goSee: 'ไปดู', stFound: 'พบ {n} มาตรา', lrPgPrev: 'หน้าก่อนหน้า', lrPgNext: 'หน้าถัดไป',
-      wrAgainAsk: 'เริ่มจับเวลาใหม่แล้วล้างคำตอบที่เขียนไว้?', wrAgainOk: 'เริ่มใหม่', wrMine: 'คำตอบของคุณ', wrOpen: 'เปิดคำตอบ {t}', wrSaveFail: 'บันทึกไม่สำเร็จ คำตอบยังอยู่ในช่อง',
+      wrAgainAsk: 'เริ่มจับเวลาใหม่แล้วล้างคำตอบที่เขียนไว้?', wrAgainOk: 'เริ่มใหม่', wrMine: 'คำตอบของคุณ', wrSaveFail: 'บันทึกไม่สำเร็จ คำตอบยังอยู่ในช่อง',
       moreHits: 'พบทั้งหมด {n} จุด แสดง 40 จุดแรก — ลองพิมพ์คำที่เจาะจงขึ้นเพื่อกรองผลลัพธ์ให้แคบลง',
       confirm: 'ยืนยัน',
       ok: 'ตกลง',
-      noExamDate: 'ยังไม่กรอกวันสอบ',
       inDays: 'อีก {n} วัน', inDay1: 'อีก 1 วัน',
       today: 'วันนี้!',
       daysAgo: 'ผ่านไปแล้ว {n} วัน',
-      applyOpen: 'เปิดรับสมัคร:',
-      to: 'ถึง',
-      examDay: 'วันสอบ:',
       applyStart: 'เปิดรับสมัคร',
       applyEnd: 'ปิดรับสมัคร',
       examDate: 'วันสอบ',
-      prepSum: 'สิ่งที่ต้องเตรียม / ของต้องห้ามในห้องสอบ (แนวทางทั่วไป — เช็กประกาศจริงเสมอ)',
-      officialLink: 'ดูประกาศทางการล่าสุด',
+      prepSum: 'ของที่เตรียม / ต้องห้าม (แนวทางทั่วไป)',
+      officialLink: 'ประกาศทางการ',
       cNetiBase: 'เนติบัณฑิตแล้ว (คุณสมบัติพื้นฐานสนามใหญ่)',
       cJudgeNoNeti: 'ยังไม่จบเนติบัณฑิต (จำเป็นสำหรับสนามใหญ่)',
       cJudgeExp: 'มีประสบการณ์ทำงานกฎหมาย {n} ปี (เข้าเกณฑ์ขั้นต่ำทั่วไปของสนามใหญ่)',
@@ -128,28 +124,22 @@
       cLawyerNeti: 'เนติบัณฑิตแล้ว — สมัครอบรมวิชาว่าความ (ตั๋วรุ่น) กับสภาทนายความได้',
       cLawyerNoNeti: 'ยังไม่จบเนติบัณฑิต — ไม่กระทบเส้นทางทนายความ ใช้ปริญญาตรีนิติศาสตร์และเป็นสมาชิกเนติบัณฑิตยสภา',
       cLawyerNoLicense: 'ยังไม่มีตั๋วทนายความ — ตั๋วรุ่น: อบรมภาคทฤษฎีไม่น้อยกว่า 90 ชั่วโมงและภาคปฏิบัติไม่น้อยกว่า 6 เดือน · ตั๋วปี: ฝึกหัดงานในสำนักงานทนายความไม่น้อยกว่า 1 ปี',
-      judge: 'ผู้พิพากษา',
-      prosecutor: 'อัยการ',
-      lawyerFirm: 'ทนายความ (Law Firm)',
       pickSubject: 'เลือกวิชาก่อนครับ (กดจากเมนูหัวเรื่อง)',
       noHighlights: 'ไม่พบคำศัพท์หรือคำที่ขีดเน้น (==...==) ในบทเรียนวิชานี้',
       madeCards: 'สร้างการ์ดใหม่ {a} ใบจาก {n} คำทั้งหมด (ข้ามที่มีอยู่แล้ว)',
       noNewTerms: 'ไม่มีคำใหม่ — สร้างการ์ดจากคำทั้งหมดไปแล้วก่อนหน้านี้',
       saveEdit: 'บันทึกการแก้ไข', needQ: 'ใส่คำถามก่อนบันทึก',
-      saveNote: 'บันทึกโน้ต/การ์ด',
       noStorageInfo: 'เบราว์เซอร์นี้ไม่รองรับการแสดงพื้นที่จัดเก็บ',
       storageUsed: 'พื้นที่จัดเก็บที่ใช้ในเว็บนี้ (ทุกเครื่องมือรวมกัน): {u} MB จากโควตาที่เบราว์เซอร์ให้ ~{q} MB',
-      noNotes: 'ยังไม่มีโน้ต — เพิ่มด้านบนได้เลย',
+      exSeg: 'แบบฝึก', exWrite: 'ฝึกเขียน', wrHist: 'ที่เขียนไว้', wrNoQ: 'ไม่ได้ใส่โจทย์', wrNew: 'ตั้งโจทย์เอง', dueLbl: 'ถึงกำหนดวันนี้', noteAdd: 'เพิ่มโน้ต', noteSave: 'บันทึก', noteDrop: 'ทิ้งสิ่งที่แก้ไว้ไหม', noteDropOk: 'ทิ้งที่แก้', noteEditBtn: 'แก้ไข', dueNow: 'วันนี้', ocrTextLbl: 'ข้อความที่แปลงได้',
+      noNotes: 'ยังไม่มีโน้ต',
       noSubj: 'ไม่ระบุวิชา',
       nNotes: '{n} โน้ต',
       delAllSubj: 'ลบทั้งหมดในวิชานี้',
       editNote: 'แก้ไขโน้ต',
-      delNote: 'ลบโน้ต',
       nextReview: 'ทบทวนรอบถัดไป: ',
       confirmDelAll: 'ลบโน้ตทั้งหมด {n} รายการในวิชา "{s}" ใช่หรือไม่? กู้คืนไม่ได้',
       delWhole: 'ลบทั้งวิชา',
-      noneDue: 'วันนี้ไม่มีการ์ดค้างทบทวน',
-      noCardsDue: 'ไม่มีการ์ดที่ถึงกำหนดทบทวนวันนี้',
       allReviewed: 'ทบทวนครบทุกการ์ดของวันนี้แล้ว',
       fsAgain: 'ลืม', fsHard: 'ยาก', fsGood: 'ดี', fsEasy: 'ง่าย',
       noExtra: '(ไม่มีเนื้อหาเพิ่มเติม)',
@@ -186,16 +176,8 @@
       tabStatutes: 'ตัวบท',
       tabExam: 'ข้อสอบ',
       tabNotes: 'โน้ต',
-      dueToday: 'ถึงกำหนดทบทวนวันนี้ {n} ใบ',
-      dueNone: 'ไม่มีการ์ดถึงกำหนดวันนี้',
-      exCount: 'นับถอยหลังสอบ',
-      exSet: 'ตั้งวันสอบ',
+      exSet: 'ตั้งวันสอบ', exApply: 'รับสมัคร {d}', exApplyFrom: 'รับสมัครตั้งแต่ {d}', exApplyTo: 'รับสมัครถึง {d}', exDays: 'วัน', exDay1: 'วัน', exMore: 'รายละเอียด', qMet: 'มี', qMiss: 'ขาด', qNeti: 'เนติบัณฑิต', qExp: 'งาน ~2 ปี',
       exn_neti1: 'เนติบัณฑิต ภาค 1',
-      exf_neti1: 'เนติบัณฑิต ภาค 1',
-      exf_neti2: 'เนติบัณฑิต ภาค 2',
-      exf_judge: 'ผู้ช่วยผู้พิพากษา (ก.ต.)',
-      exf_prosecutor: 'อัยการผู้ช่วย (ก.อ.)',
-      exf_lawyer: 'ตั๋วทนายความ (สภาทนายความ)',
       pxExamCard: 'บัตรประจำตัวสอบ',
       pxIdCard: 'บัตรประชาชน',
       pxPen: 'ปากกา/ดินสอตามที่ระเบียบกำหนด',
@@ -209,9 +191,13 @@
       exn_prosecutor: 'อัยการผู้ช่วย',
       exn_lawyer: 'ตั๋วทนายความ',
       planTitle: 'วันนี้ทำอะไร',
-      planDue: 'ทบทวนการ์ด {n} จาก {t} ใบที่ถึงกำหนด',
+      noContentN: 'ยังไม่มีเนื้อหา ({n})',
+      reviewOf: 'ทบทวน {n} จาก {t} ใบ',
+      reviewN: 'ทบทวน {n} ใบ',
+      
+      more: 'เพิ่มเติม',
       planWeak: 'มาตราที่ยังอ่อน',
-      planLearn: 'มาตราสำคัญที่ยังไม่ได้ท่อง',
+      planLearn: 'มาตราสำคัญ', dayReview: 'ทบทวน',
       planOf: '{n} จาก {t} มาตรา',
       planParts: 'วันนี้อ่าน {n} หัวข้อ (เหลือ {t})', planPartsAll: 'เหลือ {n} หัวข้อ',
       mxRun: 'ข้อสอบที่ทำค้าง: {t}',
@@ -265,32 +251,24 @@
       fbRated: 'ตรวจแล้ว {n} ข้อ (ใช้ได้ {a} · ผิด {b})',
       mxView: 'ดู',
       mxDel: 'ลบ {t}',
-      reviewGo: 'ทบทวน',
       readCont: 'อ่านต่อ',
       readStart: 'เริ่มอ่าน',
       grpOther: 'วิชาอื่น',
-      lastAt: 'ล่าสุด: {t}',
       lsFull: 'บทเรียนเต็ม',
       home: 'หน้าหลัก',
-      goals3: 'เป้าหมาย 3 สายอาชีพ',
-      judgeSub: 'สอบผู้ช่วยผู้พิพากษา (ก.ต.)',
-      prosecutorSub: 'สอบอัยการผู้ช่วย (ก.อ.)',
-      lawyer: 'ทนายความ (Law Firm)',
-      lawyerSub: 'ตั๋วทนายความ (สภาทนายความ)',
-      examField: 'สนามสอบ & นับถอยหลัง',
-      career3: 'เช็กเส้นทาง 3 สายอาชีพ',
-      netiQ: 'จบเนติบัณฑิตแล้วหรือยัง',
+      examField: 'สนามสอบ',
+      career3: 'คุณสมบัติของฉัน',
+      netiQ: 'เนติบัณฑิต',
       netiNo: 'ยังไม่จบ',
       netiYes: 'จบแล้ว',
-      expQ: 'ประสบการณ์ทำงานด้านกฎหมาย (ปี)',
-      masterQ: 'วุฒิปริญญาโท/เอกกฎหมาย',
+      expQ: 'งานกฎหมาย (ปี)',
+      masterQ: 'ปริญญาโท/เอก',
       masterNo: 'ไม่มี',
       masterTh: 'มี (ในประเทศ)',
       masterIntl: 'มี (ต่างประเทศ)',
-      lawyerQ: 'มีตั๋วทนายความแล้วหรือยัง',
+      lawyerQ: 'ตั๋วทนายความ',
       lawyerNo: 'ยังไม่มี',
       lawyerYes: 'มีแล้ว',
-      careerBtn: 'ประเมินเส้นทาง',
       refSearch: 'ค้นหามาตรา/ฎีกา (ทุกวิชา)',
       refPh: 'ค้นมาตรา/ฎีกา เช่น ม.150',
       lessonSum: 'บทเรียน',
@@ -299,9 +277,9 @@
       mockTitle: 'ข้อสอบจำลอง',
       qCount: 'จำนวนข้อ',
       mockStart: 'เริ่มทำข้อสอบจำลอง',
-      drillTitle: 'ฝึกจำเลขมาตรา (Drill)',
-      drillStart: 'เริ่ม Drill',
-      writeTitle: 'ฝึกสอบเขียน',
+      drillTitle: 'ท่องเลขมาตรา',
+      
+      
       writePick: 'โจทย์',
       writePts: '{n} คะแนน',
       writeDraft: 'คำตอบของคุณ',
@@ -311,40 +289,29 @@
       writeForm: 'แบบฟอร์มเปล่า',
       writePrintBlank: 'สั่งพิมพ์แบบฟอร์ม',
       writePopup: 'เบราว์เซอร์บล็อกหน้าต่างใหม่ — อนุญาตป๊อปอัปแล้วลองอีกครั้ง',
-      notebook: 'สมุดโน้ต + Flashcard (ทบทวนแบบเว้นระยะ)',
       subjCat: 'วิชา/หมวด',
       subjPh: 'เช่น ป.พ.พ. บรรพ 1',
-      cardQ: 'คำถาม (ด้านหน้าการ์ด)',
+      cardQ: 'คำถาม',
       cardQPh: 'เช่น มาตรา 420 ว่าด้วยเรื่องอะไร',
-      cardA: 'คำตอบ/เนื้อหา (ด้านหลังการ์ด)',
-      cardAPh: 'สรุปหลักกฎหมาย/เนื้อหาโน้ต',
+      cardA: 'คำตอบ',
       cancelEdit: 'ยกเลิกการแก้ไข',
-      autoFlash: 'สร้าง flashcard จากคำศัพท์/คำที่ขีดเน้นในบทเรียน (วิชานี้)',
-      startReview: 'เริ่มทบทวนวันนี้',
-      wrTitle: 'ฝึกเขียนตอบจับเวลา',
+      autoFlash: 'จากคำที่เน้นในบทเรียน',
       subject: 'วิชา',
       wrSubjPh: 'เช่น อาญา',
       timeMin: 'เวลา (นาที)',
-      wrPrompt: 'โจทย์ (พิมพ์เอง หรือวางจากที่เตรียมไว้)',
-      wrPromptPh: 'วางโจทย์ข้อสอบที่จะฝึกตอบ',
       wrStart: 'เริ่มจับเวลา',
       wrAnswerPh: 'เขียนคำตอบที่นี่…',
       wrSave: 'บันทึกผลฝึก',
-      thDate: 'วันที่',
-      thTime: 'เวลาที่ใช้',
       thChk: 'เช็กลิสต์ผ่าน',
       noWrHist2: 'ยังไม่มีประวัติการฝึกเขียนตอบ',
-      importTitle: 'นำเข้าข้อความ → ตรวจทาน → บันทึกโน้ต',
-      ocrDrop: 'แตะเพื่อถ่ายรูป/เลือกรูปหน้าเอกสาร',
+      ocrDrop: 'จากรูปเอกสาร',
       ocrPreview: 'ตัวอย่างรูปที่เลือก',
-      ocrSubj: 'วิชา/หมวด (สำหรับบันทึกเป็นโน้ต)',
       ocrSubjPh: 'เช่น เนติภาค 1 ปี 2568',
-      ocrTextPh: 'ข้อความที่แปลงได้จะขึ้นตรงนี้ — แก้ไข/ตรวจทานก่อนบันทึก',
       ocrSave: 'บันทึกเป็นโน้ตเดียว',
       splitMatra: 'แบ่งเป็นรายมาตรา',
       matraSave: 'บันทึกมาตราที่เลือกเป็นโน้ตแยก',
-      cleanTitle: 'ล้างข้อมูลเก่า',
-      cleanBtn: 'ล้างคำที่ไม่ต้องการออกจากโน้ตที่มีอยู่แล้ว'
+      cleanTitle: 'คำที่ไม่ต้องการในโน้ต',
+      cleanBtn: 'ล้าง'
     },
     en: {
       navDocs: 'Study files', ldSubj: 'Subject', ldFile: 'File', ldPickFile: 'Choose a file', ldRoot: 'General', ldPages: '{n} pages', ldPage: 'Page {n}',
@@ -355,7 +322,7 @@
       lrBack: 'Back', lrToc: 'Contents', lrFind: 'Search this subject', lrAa: 'Text and voice', lrAaTitle: 'Display', lrLh: 'Line spacing', lrTight: 'Tight', lrMid: 'Normal', lrLoose: 'Loose',
       lrW: 'Width', lrNarrow: 'Narrow', lrWide: 'Wide', lrFull: 'Full', lrLeft: '{n} min left in topic', lrLeftLt: 'Under 1 min left in topic', lrStart: 'Start reading', lrContinue: 'Continue', close: 'Close',
       lrBm: 'Bookmark', lrBmAdd: 'Bookmarked', lrBmDel: 'Bookmark removed', lrProgSw: 'Switch progress display', lrLeftAll: '{t} left in subject', lrLeftAllLt: 'Under 1 min left in subject',
-      lrHm: '{h} h {m} min', lrM: '{m} min', lrPos: 'Topic {i}/{n} · {p}%', lrPosPg: 'Topic {i}/{n} · page {a}/{b}', lrPctPg: '{p}% · page {a}/{b}',
+      lrHm: '{h} h {m} min', lrM: '{m} min', lrPos: 'Topic {i}/{n} · {p}%', lrPosPg: 'Topic {i}/{n} · page {a}/{b}', lrTp: 'Topic {i}/{n}', lrPg: 'Page {a}/{b}',
       lrFlow: 'Reading', lrPaper: 'Paper', lrPp0: 'White', lrPp1: 'Cream', lrPp2: 'Grey', lrPp3: 'Black', lrScrollMode: 'Scroll', lrPageMode: 'Pages', lrPen: 'Pen', lrTool: 'Tool', lrInkMk: 'Highlighter', lrInkEr: 'Eraser',
       lrInkColor: 'Colour', lrPc0: 'Dark', lrPc1: 'Red', lrPc2: 'Blue', lrDone: 'Done', lrInkClear: 'Clear handwriting on this page', lrInkClearAsk: 'Delete {n} handwriting strokes in this topic? (Undo works)', lrInkClearOk: 'Clear', inkClearAll: 'Clear handwriting in this subject', inkClearAllAsk: 'Delete all {n} handwriting strokes in {s}? This cannot be undone.', lrPdfTopic: 'This topic', lrPdfFile: 'Whole file', lrPdfSubj: 'Whole subject', lrRet: 'Back to where you were', lrSelBar: 'Selected text', lrFix: 'Fix text', fixFrom: 'Original', fixTo: 'Correct text', fixScope: 'Apply to', fixPart: 'This topic', fixAll: 'Whole subject', fixSave: 'Save', fixList: 'Fixes in this subject', fixEmpty: 'No fixes yet', fixNone: 'This text is not in the source — try a shorter selection', fixDone: 'Fixed {n} places', fixUndo: 'Undo fix', fixUndone: 'Fix removed', fixGone: '(removed)', fixAllTag: 'Whole subject',
       lrHl: 'Highlight', lrCopy: 'Copy', lrCopied: 'Copied', lrMarks: 'Bookmarks & highlights', lrFindMk: 'Find highlights and notes', lrColor: 'Category', lrC0: 'Key point', lrC1: 'Legal rule', lrC2: 'Example',
@@ -364,8 +331,8 @@
       lrMkNone: 'No bookmarks or highlights yet', lrMkCount: '{n} items', lrExport: 'Export .md', lrLost: 'Position not found', lrMdTitle: 'Highlights and notes — Law study', lrMdBm: 'Bookmark',
       navLessons: 'Lessons', lsTopic: 'Topic', lsCont: '{t} (cont.)', lsPreface: 'Opening', lsPrev: 'Previous topic', lsNext: 'Next topic',
       lsSource: 'Source, page {n}', lsNone: 'No lessons in private storage yet', lsError: 'Could not open this lesson', lsTopics: '{n} topics',
-      navStatutes: 'Statutes', stMemo: 'Memorise sections', stReview: 'Review {n} cards', stStars: 'Starred', stCards: 'Cards', stDue: 'Due',
-      stTitle: 'Statutes', stPack: 'Statute', stSearch: 'Search a section number or word', stSearchPh: 'e.g. 52', stStarOnly: 'Starred only',
+      navStatutes: 'Statutes', stReview: 'Review {n} cards', stStars: 'Starred', stCards: 'Cards',
+      stPack: 'Change statute', stAll_book: 'All books', stAll_part: 'All parts', stAll_ch: 'All chapters', stSearch: 'Search a section number or word', stStarOnly: 'Starred only',
       stPlayStars: 'Listen to starred', stMeta: '{n} sections · as of {d}', stMetaNoDate: '{n} sections', stLoading: 'Loading statutes…',
       stLoadFail: "Couldn't load the statutes — check your connection and try again", stNoGzip: "This browser can't open the statute file — update it and try again",
       stRetry: 'Try again', stNoPack: 'No statutes yet', stNoHit: 'No match for “{q}”', stNoStar: 'No starred sections in this statute',
@@ -374,7 +341,7 @@
       stStarred: 'Starred — added {n} cards', stUnstarred: 'Unstarred',
       figPick: 'Choose image', figText: 'Table / diagram', figChange: 'Change image', figRemove: 'Remove image', figTitle: 'Choose an image from the image library', figNone: 'No images in the library yet',
       lcLoading: 'Loading content…', lcOff: 'Content for this subject opens on the signed-in site', lcNone: 'No content for this subject in private storage yet',
-      lcError: 'Could not load the content', lcRetry: 'Try again', lcSummary: 'Review summary',
+      lcError: 'Could not load the content', lcRetry: 'Try again', 
       noLesson: 'No summary content for this subject yet — more will be added over time. Meanwhile, use the notebook below to write your own summary.',
       readProg: 'Read {r}/{n} topics ({p}%)',
       playAll: 'Play whole subject',
@@ -400,7 +367,7 @@
       allTopics: 'All topics',
       qNo: 'Q{n}. ',
       listenQ: 'Listen to question',
-      seeAnswer: 'Show model answer',
+      seeAnswer: 'Show model answer', hideAnswer: 'Hide model answer', nQs: '{n} questions', mxOn: 'In progress', exFind: 'Find a question',
       exEmpty: 'No questions match your search — try other words or clear the filter',
       examLabel: 'Exam question {n}',
       mockQ: 'Question {i}/{n}',
@@ -411,7 +378,7 @@
       reveal: 'Show answer',
       wrong: 'Wrong',
       right: 'Correct',
-      drillSoFar: 'Answered {n} so far',
+      
       drillRight: 'Correct {c}/{t}',
       min2: 'Type at least 2 characters',
       noResult: 'No results for', noHits: 'No results',
@@ -419,22 +386,18 @@
       kindExam: 'exam',
       kindLesson: 'lesson',
       goSee: 'Go', stFound: '{n} sections found', lrPgPrev: 'Previous page', lrPgNext: 'Next page',
-      wrAgainAsk: 'Restart the timer and clear the answer you wrote?', wrAgainOk: 'Restart', wrMine: 'Your answer', wrOpen: 'Open answer {t}', wrSaveFail: 'Could not save. Your answer is still in the box',
+      wrAgainAsk: 'Restart the timer and clear the answer you wrote?', wrAgainOk: 'Restart', wrMine: 'Your answer', wrSaveFail: 'Could not save. Your answer is still in the box',
       moreHits: '{n} matches in total, showing the first 40 — try a more specific term',
       confirm: 'Confirm',
       ok: 'OK',
-      noExamDate: 'Exam date not set',
       inDays: '{n} days left', inDay1: '1 day left',
       today: 'Today!',
       daysAgo: '{n} days ago',
-      applyOpen: 'Applications open:',
-      to: 'to',
-      examDay: 'Exam date:',
       applyStart: 'Applications open',
       applyEnd: 'Applications close',
       examDate: 'Exam date',
-      prepSum: 'What to bring / prohibited items in the exam room (general guide — always check the official announcement)',
-      officialLink: 'Latest official announcement',
+      prepSum: 'Bring / prohibited (general guide)',
+      officialLink: 'Official notice',
       cNetiBase: 'Passed the Thai Bar (baseline for the main exam round)',
       cJudgeNoNeti: 'Thai Bar not completed yet (required for the main round)',
       cJudgeExp: '{n} years of legal work experience (meets the usual minimum for the main round)',
@@ -449,28 +412,22 @@
       cLawyerNeti: 'Passed the Thai Bar — you can apply for the Lawyers Council training course (cohort licence)',
       cLawyerNoNeti: 'Thai Bar not completed yet — this does not affect the lawyer route, which needs a bachelor of laws and membership of the Thai Bar Association',
       cLawyerNoLicense: 'No lawyer’s licence yet — cohort licence: at least 90 hours of theory and at least 6 months of practice training · annual licence: at least 1 year of internship at a law office',
-      judge: 'Judge',
-      prosecutor: 'Public prosecutor',
-      lawyerFirm: 'Lawyer (law firm)',
       pickSubject: 'Pick a subject first (from the menu)',
       noHighlights: 'No vocabulary or highlighted terms (==...==) found in this subject’s lessons',
       madeCards: 'Created {a} new cards from {n} terms (existing ones skipped)',
       noNewTerms: 'No new terms — cards for all terms were already created',
       saveEdit: 'Save changes', needQ: 'Enter a question first',
-      saveNote: 'Save note / card',
       noStorageInfo: 'This browser cannot show storage usage',
       storageUsed: 'Storage used by this site (all tools combined): {u} MB of the ~{q} MB the browser allows',
-      noNotes: 'No notes yet — add one above',
+      exSeg: 'Practice type', exWrite: 'Writing', wrHist: 'My written answers', wrNoQ: 'No question given', wrNew: 'Own question', dueLbl: 'Due today', noteAdd: 'Add note', noteSave: 'Save', noteDrop: 'Discard your changes?', noteDropOk: 'Discard', noteEditBtn: 'Edit', dueNow: 'Today', ocrTextLbl: 'Converted text',
+      noNotes: 'No notes yet',
       noSubj: 'No subject',
       nNotes: '{n} notes',
       delAllSubj: 'Delete all in this subject',
       editNote: 'Edit note',
-      delNote: 'Delete note',
       nextReview: 'Next review: ',
       confirmDelAll: 'Delete all {n} notes in "{s}"? This cannot be undone.',
       delWhole: 'Delete whole subject',
-      noneDue: 'No cards due for review today',
-      noCardsDue: 'No cards due for review today',
       allReviewed: 'All of today’s cards are reviewed',
       fsAgain: 'Again', fsHard: 'Hard', fsGood: 'Good', fsEasy: 'Easy',
       noExtra: '(no additional content)',
@@ -507,16 +464,8 @@
       tabStatutes: 'Statutes',
       tabExam: 'Exams',
       tabNotes: 'Notes',
-      dueToday: '{n} cards due for review today',
-      dueNone: 'No cards due today',
-      exCount: 'Exam countdown',
-      exSet: 'Set exam dates',
+      exSet: 'Set exam date', exApply: 'Apply {d}', exApplyFrom: 'Apply from {d}', exApplyTo: 'Apply by {d}', exDays: 'days', exDay1: 'day', exMore: 'Details', qMet: 'Have', qMiss: 'Missing', qNeti: 'Thai Bar', qExp: '~2 yrs work',
       exn_neti1: 'Thai Bar, term 1',
-      exf_neti1: 'Thai Bar, term 1',
-      exf_neti2: 'Thai Bar, term 2',
-      exf_judge: 'Assistant judge (Judicial Commission)',
-      exf_prosecutor: 'Assistant prosecutor (Public Prosecutor Commission)',
-      exf_lawyer: 'Lawyer licence (Lawyers Council)',
       pxExamCard: 'Exam admission card',
       pxIdCard: 'National ID card',
       pxPen: 'Pens or pencils allowed by the rules',
@@ -530,9 +479,13 @@
       exn_prosecutor: 'Assistant prosecutor',
       exn_lawyer: 'Lawyer licence',
       planTitle: 'What to do today',
-      planDue: 'Review {n} of {t} due cards',
+      noContentN: 'No content yet ({n})',
+      reviewOf: 'Review {n} of {t} cards',
+      reviewN: 'Review {n} cards',
+      
+      more: 'More',
       planWeak: 'Weak sections',
-      planLearn: 'Key sections to learn',
+      planLearn: 'Key sections', dayReview: 'Review',
       planOf: '{n} of {t} sections',
       planParts: 'Read {n} today ({t} left)', planPartsAll: '{n} left',
       mxRun: 'Exam in progress: {t}',
@@ -586,32 +539,24 @@
       fbRated: '{n} checked ({a} useful · {b} wrong)',
       mxView: 'View',
       mxDel: 'Delete {t}',
-      reviewGo: 'Review',
       readCont: 'Continue reading',
       readStart: 'Start reading',
       grpOther: 'Other subjects',
-      lastAt: 'Last: {t}',
       lsFull: 'Full lessons',
       home: 'Home',
-      goals3: 'Goals for 3 career paths',
-      judgeSub: 'Assistant judge exam (Judicial Commission)',
-      prosecutorSub: 'Assistant prosecutor exam (Public Prosecutors Commission)',
-      lawyer: 'Lawyer (law firm)',
-      lawyerSub: 'Lawyer licence (Lawyers Council)',
-      examField: 'Exam dates & countdown',
-      career3: 'Career path check',
-      netiQ: 'Passed the Thai Bar yet?',
+      examField: 'Exam dates',
+      career3: 'My qualifications',
+      netiQ: 'Thai Bar',
       netiNo: 'Not yet',
       netiYes: 'Passed',
-      expQ: 'Legal work experience (years)',
-      masterQ: 'Master’s/doctoral law degree',
+      expQ: 'Legal work (years)',
+      masterQ: 'Postgraduate law',
       masterNo: 'None',
       masterTh: 'Yes (domestic)',
       masterIntl: 'Yes (foreign)',
-      lawyerQ: 'Hold a lawyer’s licence yet?',
+      lawyerQ: 'Lawyer licence',
       lawyerNo: 'Not yet',
       lawyerYes: 'Yes',
-      careerBtn: 'Check my path',
       refSearch: 'Search sections / rulings (all subjects)',
       refPh: 'Search sections, e.g. s.150',
       lessonSum: 'Lessons',
@@ -621,8 +566,8 @@
       qCount: 'Number of questions',
       mockStart: 'Start mock exam',
       drillTitle: 'Section number drill',
-      drillStart: 'Start drill',
-      writeTitle: 'Written exam practice',
+      
+      
       writePick: 'Exercise',
       writePts: '{n} points',
       writeDraft: 'Your answer',
@@ -632,40 +577,29 @@
       writeForm: 'Blank form',
       writePrintBlank: 'Print form',
       writePopup: 'The browser blocked the new window — allow pop-ups and try again',
-      notebook: 'Notebook + flashcards (spaced review)',
       subjCat: 'Subject / category',
       subjPh: 'e.g. Civil Code, Book 1',
-      cardQ: 'Question (card front)',
+      cardQ: 'Question',
       cardQPh: 'e.g. What does Section 420 cover?',
-      cardA: 'Answer / content (card back)',
-      cardAPh: 'Summary of the legal principle / note content',
+      cardA: 'Answer',
       cancelEdit: 'Cancel editing',
-      autoFlash: 'Create flashcards from vocabulary/highlighted terms in the lesson (this subject)',
-      startReview: 'Start today’s review',
-      wrTitle: 'Timed written practice',
+      autoFlash: 'From highlighted lesson terms',
       subject: 'Subject',
       wrSubjPh: 'e.g. Criminal',
       timeMin: 'Time (minutes)',
-      wrPrompt: 'Question (type it or paste your prepared one)',
-      wrPromptPh: 'Paste the exam question to practise',
       wrStart: 'Start timer',
       wrAnswerPh: 'Write your answer here…',
       wrSave: 'Save practice result',
-      thDate: 'Date',
-      thTime: 'Time used',
       thChk: 'Checklist passed',
       noWrHist2: 'No written practice history yet',
-      importTitle: 'Import text → review → save as notes',
-      ocrDrop: 'Tap to take / choose a photo of the document page',
+      ocrDrop: 'From a document photo',
       ocrPreview: 'Preview of the selected image',
-      ocrSubj: 'Subject / category (for the saved notes)',
       ocrSubjPh: 'e.g. Thai Bar Part 1, 2025',
-      ocrTextPh: 'Converted text appears here — edit / review before saving',
       ocrSave: 'Save as a single note',
       splitMatra: 'Split by section',
       matraSave: 'Save selected sections as separate notes',
-      cleanTitle: 'Clean up old data',
-      cleanBtn: 'Remove unwanted text from existing notes'
+      cleanTitle: 'Unwanted text in notes',
+      cleanBtn: 'Clean up'
     }
   });
   window.OME_PAGE_LIVE_LANG = true;
@@ -931,7 +865,7 @@
         renderLessonContent(cur);
         renderExamQuestions(cur);
         renderMockCard(cur);
-        if (!drillState) renderDrillCard(cur);
+        renderDrillCard(cur);
         renderWriteCard(cur);
         renderScope(cur);
       }
@@ -998,40 +932,50 @@
     if (text && text.trim()) { all[subjectId][partTitle] = text; } else { delete all[subjectId][partTitle]; }
     try { localStorage.setItem(LESSON_NOTE_KEY, JSON.stringify(all)); } catch (e) {}
   }
+  // ขีดความคืบหน้า: ไม่เกิน 24 ขีด = หนึ่งขีดต่อข้อ · มากกว่านั้น = แถบเดียว (on = จริง/เท็จต่อข้อ)
+  function ticksHtml(on) {
+    var n = on.filter(Boolean).length;
+    return '<span class="ticks" aria-hidden="true">' + (on.length > 24 ? '<i class="bar"><b style="width:' + (n / on.length * 100) + '%"></b></i>' : on.map(function (x) { return '<i' + (x ? ' class="on"' : '') + '></i>'; }).join('')) + '</span>';
+  }
+  function ticksTo(i, n) { for (var a = [], k = 0; k < n; k++) a.push(k <= i); return ticksHtml(a); }
+  // แถวนำ: ป้ายเล็ก + ชื่อใหญ่ + ปุ่มเล่นกลม (ทั้งแถว = ปุ่มเดียว)
+  function leadHtml(attr, label, title) {
+    return '<button type="button" class="list-row lt-go" ' + attr + '><span class="grow"><small>' + esc(label) + '</small><b data-i18n-skip>' + esc(title) + '</b></span><span class="go">' + icon('play') + '</span></button>';
+  }
   // การ์ดสรุปเนื้อหา: ความคืบหน้า + อ่านต่อ + สารบัญชื่อหัวข้อจริง (จัดกลุ่มตามภาค) → แตะ = เปิดโหมดอ่านเต็มจอ (crsOpen)
   function renderLessonContent(subject) {
     var card = $('clLessonCard'), body = $('clLessonBody');
     if (!card || !body) return;
     if ($('clExportPdfStatus')) liveStatus($('clExportPdfStatus'), null, '');
     if (!subject) { card.style.display = 'none'; return; }
-    var entry = LESSON_CONTENT[subject.id];
+    var entry = LESSON_CONTENT[subject.id], full = lsNewer(subject); // อ่านบทเรียนเต็มค้างไว้ใหม่กว่า = อ่านต่อที่นั่น
+    var fullHtml = full ? leadHtml('data-lcont', T('lrContinue'), full.label || full.part) : '';
     card.style.display = '';
-    if ($('clLessonKind')) $('clLessonKind').hidden = !(entry && entry.kind === 'summary');
     if (!entry || !entry.parts || !entry.parts.length) {
-      body.innerHTML = courseStatusHtml(subject) || '<p class="mini">' + esc(T('noLesson')) + '</p>';
+      body.innerHTML = '<div class="card">' + (courseStatusHtml(subject) || '<p class="mini">' + esc(T('noLesson')) + '</p>') + (full ? fullHtml : '') + '</div>';
       return;
     }
     var parts = entry.parts, readMap = getLessonReadMap(subject.id), readCount = 0;
     parts.forEach(function (p) { if (readMap[p.title]) readCount++; });
-    var pct = Math.round(readCount / parts.length * 100);
     var last = crsLast(subject.id), firstUnread = -1;
     parts.forEach(function (p, i) { if (firstUnread < 0 && !readMap[p.title]) firstUnread = i; });
     var resume = last >= 0 && last < parts.length ? last : Math.max(0, firstUnread);
-    var progHtml = '<div class="lprog"><div class="lprog-bar"><div class="lprog-fill" style="width:' + pct + '%"></div></div>' +
-      '<span class="lprog-txt">' + esc(T('readProg', { r: readCount, n: parts.length, p: pct })) + '</span></div>';
-    var resumeHtml = '<div class="lt-resume"><button type="button" class="btn primary" data-lopen="' + resume + '">' + icon('book-open') + ' ' +
-      esc(T(last >= 0 || readCount ? 'lrContinue' : 'lrStart')) + '</button><span class="mini" data-i18n-skip>' + esc(parts[resume].title) + '</span></div>';
-    var row = function (p, i) {
-      return '<button type="button" class="list-row' + (i === last ? ' on' : '') + '" data-lopen="' + i + '"><span class="lt-t" data-i18n-skip>' + esc(p.title) + '</span>' + lrTick(readMap[p.title]) + '</button>';
-    };
+    var lead = full ? fullHtml : leadHtml('data-lopen="' + resume + '"', T(last >= 0 || readCount ? 'lrContinue' : 'lrStart'), parts[resume].title);
+    var prog = '<div class="lt-prog" role="img" aria-label="' + esc(T('readProg', { r: readCount, n: parts.length, p: Math.round(readCount / parts.length * 100) })) + '">' +
+      ticksHtml(parts.map(function (p) { return !!readMap[p.title]; })) + '</div>';
     var groups = entry.groups && entry.groups.length ? entry.groups : [{ label: '', count: parts.length }], at = 0;
     var tocHtml = groups.map(function (g) {
-      var h = (g.label ? '<div class="lgroup-hd" data-i18n-skip>' + esc(g.label) + '</div>' : '') +
-        '<div class="list lt-list">' + parts.slice(at, at + g.count).map(function (p, j) { return row(p, at + j); }).join('') + '</div>';
+      var from = at, list = parts.slice(at, at + g.count), nums = LCALC.tocNums(list.map(function (p) { return p.title; }));
       at += g.count;
-      return h;
+      return (g.label ? '<h2 class="lgroup-hd" data-i18n-skip>' + esc(g.label) + '</h2>' : '') +
+        '<div class="list plain lt-list' + (nums ? ' num' : '') + '">' + list.map(function (p, k) {
+          var i = from + k, read = readMap[p.title];
+          // แผ่นเลขบอกสถานะ: ทึบ = อ่านค้าง · สีอ่อน = อ่านแล้ว · เทา = ยังไม่อ่าน
+          return '<button type="button" class="list-row' + (i === last ? ' on' : '') + '" data-lopen="' + i + '"' + (i === last ? ' aria-current="true"' : '') + '>' + (nums ? '<span class="no' + (read ? ' done' : '') + '" data-i18n-skip>' + esc(nums[k].no) + '</span>' : '') +
+            '<span class="lt-t" data-i18n-skip>' + esc(nums ? nums[k].t : p.title) + '</span>' + (nums ? (read ? '<span class="sr-only">' + esc(T('readDone')) + '</span>' : '') : lrTick(read)) + '</button>';
+        }).join('') + '</div>';
     }).join('');
-    body.innerHTML = progHtml + resumeHtml + tocHtml;
+    body.innerHTML = '<div class="card lt-lead">' + lead + prog + '</div><div class="card lt-toc">' + tocHtml + '</div>';
     renderTtsBar();
   }
 
@@ -1281,85 +1225,70 @@
       body.innerHTML = courseStatusHtml(subject) || '<p class="mini">' + esc(T('noSample')) + '</p>';
       return;
     }
-    var hasTopics = list.some(function (it) { return !!it.topic; });
-
-    /* ตัวเลือกหัวข้อสำหรับ dropdown กรอง — เอาเฉพาะหัวข้อที่มีข้อสอบจริง เรียงตามลำดับหัวข้อ */
-    var topicSet = [];
-    if (hasTopics) {
-      list.forEach(function (it) {
-        if (it.topic && topicSet.indexOf(it.topic) === -1) topicSet.push(it.topic);
-      });
-      topicSet.sort(function (a, b) { return a - b; });
-    }
-
-    var searchHtml = '<div class="exsearch">' +
-      '<input type="text" class="input" id="exqSearch" aria-label="' + esc(T('exSearchPh')) + '" placeholder="' + esc(T('exSearchPh')) + '">' +
-      (hasTopics ? '<select class="select" id="exqTopicFilter" aria-label="' + esc(T('allTopics')) + '"><option value="">' + esc(T('allTopics')) + '</option>' +
-        topicSet.map(function (t) { return '<option value="' + t + '" data-i18n-skip>' + esc(examTopicLabel(subject.id, t)) + '</option>'; }).join('') +
-        '</select>' : '') +
-      '</div>';
-
-    function renderItem(item, i) {
-      return '<details class="lesson examq disclosure" id="exq-' + i + '"><summary><span class="lsum-txt">' + esc(T('qNo', { n: i + 1 })) + '<span data-i18n-skip>' + esc(cutText(item.q, 60)) + '</span></span>' +
-        (window.speechSynthesis ? '<button type="button" class="btn sm tts-playbtn" data-ttsexam="' + i + '">' + esc(T('listenQ')) + '</button>' : '') +
-        '</summary>' +
-        '<div class="disclosure-body"><div data-i18n-skip>' + mdToHtml('**โจทย์**\n\n' + item.q) + '</div>' +
-        '<details class="disclosure" style="margin-top:8px"><summary>' + esc(T('seeAnswer')) + '</summary>' +
-        '<div class="disclosure-body prose" data-i18n-skip>' + mdToHtml(item.a) + '</div></details>' +
-        '</div></details>';
-    }
-
-    var listHtml;
-    if (hasTopics) {
-      listHtml = topicSet.map(function (t) {
-        var idxs = [];
-        list.forEach(function (it, i) { if (it.topic === t) idxs.push(i); });
-        return '<div class="exgroup-hd" data-i18n-skip data-exgrp="' + t + '">' + esc(examTopicLabel(subject.id, t)) + '</div>' +
-          idxs.map(function (i) { return renderItem(list[i], i); }).join('');
-      }).join('');
-    } else {
-      listHtml = list.map(renderItem).join('');
-    }
-
-    body.innerHTML = searchHtml +
-      '<p class="exempty" id="exqEmpty" style="display:none">' + esc(T('exEmpty')) + '</p>' +
-      '<div id="exqList">' + listHtml + '</div>';
-
-    Array.prototype.forEach.call(body.querySelectorAll('[data-ttsexam]'), function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var i = +btn.getAttribute('data-ttsexam');
-        speakRaw(T('examLabel', { n: i + 1 }), list[i].q, 1);
-      });
+    if (exAt[subject.id] == null && isPlainObj(lawUi().exat)) exAt[subject.id] = lawUi().exat[subject.id];
+    var at = Math.max(0, Math.min(list.length - 1, exAt[subject.id] | 0)), it = list[at];
+    body.innerHTML = '<div class="fx-q"><div class="fx-hd"><span class="no">' + (at + 1) + '</span>' + (it.topic ? '<span class="sub" data-i18n-skip>' + esc(examTopicLabel(subject.id, it.topic)) + '</span>' : '') +
+      (window.speechSynthesis ? '<button type="button" class="btn ghost icon tts-playbtn" data-ttsexam="' + at + '" aria-label="' + esc(T('listenQ')) + '">' + icon('headphones') + '</button>' : '') + '</div>' +
+      '<div class="prose" data-i18n-skip>' + mdToHtml(it.q) + '</div>' +
+      '<div class="prose fx-a" id="exqAns" data-i18n-skip hidden>' + mdToHtml(it.a) + '</div></div>' +
+      '<div class="fx-bot">' + ticksTo(at, list.length) + '<div class="fx-row">' + fxStep('data-exstep="-1"', 'mxPrev', 'chevron-left', !at) +
+      '<button type="button" class="btn primary" id="exqShow" aria-expanded="false" aria-controls="exqAns">' + esc(T('seeAnswer')) + '</button>' + fxStep('data-exstep="1"', 'mockNext', 'chevron-right', at === list.length - 1) + '</div></div>';
+    exFindFill(subject, list);
+  }
+  var exAt = {}; // sid → ข้อที่เปิดอยู่ (จำต่อเครื่องใน tanot:law:ui.exat)
+  function fxStep(attr, key, ic, off) { return '<button type="button" class="btn icon" ' + attr + ' aria-label="' + esc(T(key)) + '"' + (off ? ' disabled' : '') + '>' + icon(ic) + '</button>'; }
+  function exStep(i) {
+    var s = currentSubjectFilter; if (!s) return;
+    stopTts();
+    exAt[s.id] = i; saveLawUi({ exat: exAt });
+    renderExamQuestions(s);
+    $('viewNotes').scrollTop = 0;
+  }
+  // กล่องค้นข้อสอบ: คำ/เลขมาตรา (โจทย์ + แนวคำตอบ) + หัวข้อ → แตะ = ไปข้อนั้น
+  function exFindFill(subject, list) {
+    var topics = [];
+    list.forEach(function (it) { if (it.topic && topics.indexOf(it.topic) < 0) topics.push(it.topic); });
+    topics.sort(function (a, b) { return a - b; });
+    var sel = $('exqTopicFilter'), was = $('exqList').getAttribute('data-sid') === subject.id ? sel.value : '';
+    $('exqList').setAttribute('data-sid', subject.id);
+    sel.hidden = !topics.length;
+    sel.innerHTML = '<option value="">' + esc(T('allTopics')) + '</option>' + topics.map(function (t) { return '<option value="' + esc(t) + '" data-i18n-skip>' + esc(examTopicLabel(subject.id, t)) + '</option>'; }).join('');
+    sel.value = was;
+    var row = function (i) { return '<button type="button" class="list-row examq" id="exq-' + i + '" data-exq="' + i + '"><span class="no">' + (i + 1) + '</span><span class="lsum-txt" data-i18n-skip>' + esc(cutText(list[i].q, 60)) + '</span></button>'; };
+    var idx = list.map(function (it, i) { return i; });
+    $('exqList').innerHTML = topics.length ? topics.map(function (t) {
+      return '<h3 class="exgroup-hd" data-i18n-skip data-exgrp="' + esc(t) + '">' + esc(examTopicLabel(subject.id, t)) + '</h3>' + idx.filter(function (i) { return list[i].topic === t; }).map(row).join('');
+    }).join('') + idx.filter(function (i) { return !list[i].topic; }).map(row).join('') : idx.map(row).join('');
+    exFindRun();
+  }
+  function exFindRun() {
+    var s = currentSubjectFilter, list = s && EXAM_QUESTIONS[s.id] || [], q = $('exqSearch').value.trim().toLowerCase(), t = $('exqTopicFilter').value, seen = {}, any = false;
+    list.forEach(function (it, i) {
+      var el = $('exq-' + i), show = (!q || (it.q + ' ' + it.a).toLowerCase().indexOf(q) >= 0) && (!t || String(it.topic) === t);
+      if (!el) return;
+      el.hidden = !show;
+      if (show) { any = true; seen[it.topic] = 1; }
     });
-
-    var haystacks = list.map(function (it) { return (it.q + ' ' + it.a).toLowerCase(); });
-
-    function applyExamFilter() {
-      var q = ($('exqSearch').value || '').trim().toLowerCase();
-      var topicFilterEl = hasTopics ? $('exqTopicFilter') : null;
-      var topicSel = topicFilterEl ? topicFilterEl.value : '';
-      var anyVisible = false;
-      list.forEach(function (it, i) {
-        var el = $('exq-' + i);
-        if (!el) return;
-        var show = (!q || haystacks[i].indexOf(q) !== -1) && (!topicSel || String(it.topic) === topicSel);
-        el.style.display = show ? '' : 'none';
-        if (show) anyVisible = true;
-      });
-      if (hasTopics) {
-        Array.prototype.forEach.call(body.querySelectorAll('[data-exgrp]'), function (hd) {
-          var t = hd.getAttribute('data-exgrp');
-          var groupHasVisible = list.some(function (it, i) {
-            return String(it.topic) === t && $('exq-' + i).style.display !== 'none';
-          });
-          hd.style.display = groupHasVisible ? '' : 'none';
-        });
+    Array.prototype.forEach.call($('exqList').querySelectorAll('[data-exgrp]'), function (hd) { hd.hidden = !seen[hd.getAttribute('data-exgrp')]; });
+    $('exqEmpty').hidden = any;
+  }
+  function bindExam() {
+    $('clExamBody').addEventListener('click', function (e) {
+      var b = e.target.closest('button'), s = currentSubjectFilter; if (!b || !s) return;
+      if (b.hasAttribute('data-exstep')) exStep((exAt[s.id] | 0) + +b.getAttribute('data-exstep'));
+      else if (b.hasAttribute('data-ttsexam')) {
+        if (ttsState) { stopTts(); return; } // แตะซ้ำ = หยุดฟัง
+        var i = +b.getAttribute('data-ttsexam');
+        speakRaw(T('examLabel', { n: i + 1 }), EXAM_QUESTIONS[s.id][i].q, 1);
+      } else if (b.id === 'exqShow') {
+        var a = $('exqAns'), open = a.hidden;
+        a.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = T(open ? 'hideAnswer' : 'seeAnswer');
+        if (open) a.scrollIntoView({ block: 'nearest' });
       }
-      $('exqEmpty').style.display = anyVisible ? 'none' : '';
-    }
-    $('exqSearch').addEventListener('input', applyExamFilter);
-    if (hasTopics && $('exqTopicFilter')) $('exqTopicFilter').addEventListener('change', applyExamFilter);
+    });
+    $('exqSearch').addEventListener('input', exFindRun);
+    $('exqTopicFilter').addEventListener('change', exFindRun);
+    $('exqList').addEventListener('click', function (e) { var b = e.target.closest('[data-exq]'); if (b) { $('clExFind').close(); exStep(+b.getAttribute('data-exq')); } });
   }
 
   /* ══════════════════ ข้อสอบจำลอง (Mock Exam) — สุ่มจากธนาคาร EXAM_QUESTIONS ของวิชาที่เลือก จับเวลาเอง ══════════════════
@@ -1489,6 +1418,7 @@
     var card = $('clMockCard');
     mockFlush(); penFlush(); mockStop(); mock.run = null;
     $('viewNotes').removeAttribute('data-mock');
+    if ($('clMockMenu').open) $('clMockMenu').close();
     if (!subject) { card.style.display = 'none'; return; }
     mockSettle();
     var sid = subject.id, a = mockActive(sid), done = mockRows().filter(function (r) { return r.sid === sid && r.doneAt != null; });
@@ -1499,6 +1429,7 @@
     $('clMockArea').innerHTML = a ? mockRunHtml(a) : view ? mockResultHtml(view) : '';
     penMount($('clMockArea'));
     $('clMockHist').innerHTML = a || view || !done.length ? '' : mockHistHtml(done);
+    exSync();
     if (a) {
       $('viewNotes').setAttribute('data-mock', '1');
       if (a.runAt != null && !LX.expired(a, Date.now())) { mock.run = a; mockTick(); if (mock.run) mock.ticker = setInterval(mockTick, 1000); }
@@ -1513,22 +1444,22 @@
     if (!it) return '<p class="mini">' + esc(T(courseState[sid] === 'ok' ? 'mxGone' : 'lcLoading')) + '</p>';
     return it.facts != null
       ? '<div class="wr-facts" data-i18n-skip>' + esc(it.facts) + '</div><h3><span data-i18n-skip>' + esc(it.q) + '</span>' + (it.points ? ' <span class="badge">' + esc(T('writePts', { n: it.points })) + '</span>' : '') + '</h3>'
-      : '<div class="mock-q" data-i18n-skip>' + mdToHtml('**โจทย์**\n\n' + it.q) + '</div>';
+      : '<div class="mock-q" data-i18n-skip>' + mdToHtml(it.q) + '</div>';
   }
   function mockRunHtml(a) {
     var btn = function (act, key, cls, id) { return '<button class="btn' + (cls || '') + '" type="button" data-mx="' + act + '"' + (id ? ' id="' + id + '"' : '') + '>' + esc(T(key)) + '</button>'; };
     if (a.runAt == null) {
       return '<p role="status">' + esc(T('mxPaused', { t: LX.clock(LX.left(a, Date.now()), true) })) + '</p><div class="mock-act">' +
-        btn('resume', 'mxGo', ' primary', 'clMockResume') + btn('drop', 'cancel', ' ghost', 'clMockAbort') + '</div>';
+        btn('resume', 'mxGo', ' primary', 'clMockResume') + btn('drop', 'cancel', ' ghost', 'clMockDrop') + '</div>';
     }
     if (LX.expired(a, Date.now())) return '<p role="status">' + esc(T('mxClosing')) + '</p>'; // รอซิงก์ (mockNeedSync)
     var last = a.idx === a.q.length - 1, key = a.q[a.idx];
-    return '<div class="mock-top"><div class="mock-hd"><span class="mock-timer" id="clMockTimer" role="timer"></span>' +
-      '<span class="mock-progress">' + esc(T('mockQ', { i: a.idx + 1, n: a.q.length })) + '</span>' + btn('pause', 'mxPause', ' sm', 'clMockPause') + '</div>' + ansBarHtml() + '</div>' +
-      mockQHtml(a.sid, key) +
-      ansBoxHtml('m|' + a.id + '|' + key, a.ans[key] || '', '<textarea class="textarea mock-ans" id="clMockAns" data-id="' + esc(a.id) + '" data-key="' + esc(key) + '" aria-label="' + esc(T('mxAns')) + '" placeholder="' + esc(T('mxAns')) + '" data-i18n-skip>' + esc(a.ans[key] || '') + '</textarea>') +
-      '<div class="mock-act">' + (a.idx ? btn('prev', 'mxPrev', '', 'clMockPrev') : '') + (last ? '' : btn('next', 'mockNext', ' primary', 'clMockNext')) +
-      btn('submit', 'mxSubmit', last ? ' primary' : '', 'clMockFinish') + btn('drop', 'cancel', ' ghost', 'clMockAbort') + '</div>';
+    return '<div class="mock-top"><div class="fx-top"><button type="button" class="btn ghost icon" data-fxback aria-label="' + esc(T('lrBack')) + '">' + icon('x') + '</button>' +
+      '<span class="mock-timer" id="clMockTimer" role="timer"></span><button type="button" class="btn ghost icon" id="clMockMore" aria-haspopup="dialog" aria-label="' + esc(T('more')) + '">' + icon('ellipsis') + '</button></div>' + ansBarHtml() + '</div>' +
+      '<div class="fx-q"><div class="fx-hd"><span class="no">' + (a.idx + 1) + '</span><span class="sr-only mock-progress">' + esc(T('mockQ', { i: a.idx + 1, n: a.q.length })) + '</span></div>' + mockQHtml(a.sid, key) +
+      ansBoxHtml('m|' + a.id + '|' + key, a.ans[key] || '', '<textarea class="textarea mock-ans" id="clMockAns" data-id="' + esc(a.id) + '" data-key="' + esc(key) + '" aria-label="' + esc(T('mxAns')) + '" placeholder="' + esc(T('mxAns')) + '" data-i18n-skip>' + esc(a.ans[key] || '') + '</textarea>') + '</div>' +
+      '<div class="fx-bot">' + ticksTo(a.idx, a.q.length) + '<div class="fx-row">' + (a.idx ? fxStep('data-mx="prev" id="clMockPrev"', 'mxPrev', 'chevron-left') : '') +
+      (last ? btn('submit', 'mxSubmit', ' primary', 'clMockDone') : btn('next', 'mockNext', ' primary', 'clMockNext')) + '</div></div>';
   }
   function mockResultHtml(a) {
     var n = a.q.length, v = { a: n - LX.unanswered(a), n: n, t: LX.clock(a.used) };
@@ -1579,7 +1510,7 @@
     else if (act === 'resume') patch(function (r) { return LX.resume(r, now); });
     else if (act === 'prev' || act === 'next') {
       patch(function (r) { r.idx = Math.max(0, Math.min(r.q.length - 1, r.idx + (act === 'next' ? 1 : -1))); return r; });
-      if ($('clMockCard').getBoundingClientRect().top < 0) $('clMockCard').scrollIntoView();
+      $('viewNotes').scrollTop = 0;
     }
     else if (act === 'drop') tanotConfirm(T('mxDrop'), { danger: true, okLabel: T('mxDropOk') }).then(function (ok) {
       if (!ok) return;
@@ -1599,6 +1530,11 @@
     $('clMockCard').addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-mx]');
       if (b) mockAct(b.getAttribute('data-mx'), b.getAttribute('data-id'));
+      else if (e.target.closest && e.target.closest('#clMockMore')) $('clMockMenu').showModal();
+    });
+    $('clMockMenu').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mx]'); if (!b) return;
+      this.close(); mockAct(b.getAttribute('data-mx'));
     });
     $('clMockArea').addEventListener('input', function (e) {
       if (e.target.id !== 'clMockAns') return;
@@ -2072,7 +2008,7 @@
     if (pen.late) { pen.late = false; Promise.resolve().then(pen.redraw); }
   }
   function bindPen() {
-    ['clMockCard', 'clWriteCard'].forEach(function (cid) {
+    ['clMockCard', 'clWriteCard', 'clWrCard'].forEach(function (cid) {
       var card = $(cid);
       card.addEventListener('click', function (e) {
         var b = e.target.closest && e.target.closest('[data-ansm],[data-pent],[data-penundo]');
@@ -2080,7 +2016,7 @@
         if (b.hasAttribute('data-ansm')) {
           mockFlush(); writeFlush(); penFlush();
           saveLawUi({ ansMode: b.getAttribute('data-ansm') });
-          renderMockCard(currentSubjectFilter); renderWriteCard(currentSubjectFilter);
+          renderMockCard(currentSubjectFilter); renderWriteCard(currentSubjectFilter); wrAns();
           var n = card.querySelector('[data-ansm][aria-pressed="true"]');
           if (n) n.focus({ preventScroll: true });
         } else if (b.hasAttribute('data-pent')) {
@@ -2105,17 +2041,18 @@
       card.addEventListener('touchstart', hold, { passive: false });
       card.addEventListener('touchmove', hold, { passive: false });
     });
-    window.addEventListener('pagehide', function () { writeFlush(); penFlush(); });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { writeFlush(); penFlush(); } });
+    window.addEventListener('pagehide', function () { writeFlush(); penFlush(); wrKeep(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { writeFlush(); penFlush(); wrKeep(); } });
     var redraw = pen.redraw = function () {
       if (pen.st) { pen.late = true; return; }
       var s = currentSubjectFilter;
       if (route.view === 'home') { renderHome(); return; }
+      if (route.view === 'notes') penMount($('bpWrInk'));
       if (!s || route.view !== 'notes') return;
       if (mockActive(s.id) && !LX.expired(mockActive(s.id), Date.now())) penMount($('clMockArea')); else renderMockCard(s);
       penMount($('clWriteArea'));
     };
-    penLoadKeys().then(redraw);
+    penLoadKeys().then(function () { wrRestore(); redraw(); });
     TanotData.onChange(function (keys) { if (keys.indexOf('idb:' + INK_DB + '/pages') >= 0) penLoadKeys().then(redraw); });
   }
 
@@ -2128,17 +2065,15 @@
     var bank = subject && DRILL_QUESTIONS[subject.id];
     if (!subject || !bank || !bank.length) { card.style.display = 'none'; return; }
     card.style.display = '';
-    $('clDrillArea').innerHTML = '';
+    if (!drillState) $('clDrillArea').innerHTML = '';
   }
   function stopDrill() {
     var d = drillState;
     drillState = null;
-    var area = $('clDrillArea');
-    if (!area) return;
-    area.innerHTML = (d && d.total)
-      ? '<div class="callout ' + (d.correct / d.total >= 0.7 ? 'ok' : 'warn') + '">' + esc(T('drillDone', { t: d.total, c: d.correct, p: Math.round(d.correct / d.total * 100) })) + '</div>'
-      : '';
-    if (d && d.total) logActivity('drill');
+    $('clDrillArea').innerHTML = '';
+    if (!d || !d.total) return;
+    logActivity('drill');
+    if (window.tanotToast) tanotToast(T('drillDone', { t: d.total, c: d.correct, p: Math.round(d.correct / d.total * 100) }), 'ok');
   }
   function startDrill(subject) {
     var bank = DRILL_QUESTIONS[subject.id] || [];
@@ -2152,27 +2087,21 @@
       drillState.queue = drillState.queue.concat(shuffleIndexes(drillState.bank.length)); // วนซ้ำไม่รู้จบ ทำได้หลายรอบต่อวัน
     }
     var item = drillState.bank[drillState.queue[drillState.idx]];
+    $('clFxR').textContent = drillState.total ? drillState.correct + '/' + drillState.total : '';
+    $('clFxR').setAttribute('aria-label', T('drillRight', { c: drillState.correct, t: drillState.total }));
     area.innerHTML =
-      '<div class="drill-card" id="clDrillCardBox">' +
-      '<div class="drill-scenario" data-i18n-skip>' + esc(item.scenario) + '</div>' +
-      '<div class="drill-ans" data-i18n-skip>' + esc(item.answer) + '</div>' +
-      '<div class="drill-why" data-i18n-skip>' + esc(item.why) + '</div>' +
-      '</div>' +
-      '<div class="frow" style="margin-top:10px;justify-content:center" id="clDrillPreAnswer">' +
-      '<button class="btn primary sm" id="clDrillReveal" type="button">' + esc(T('reveal')) + '</button></div>' +
-      '<div class="frow" style="margin-top:10px;justify-content:center;display:none" id="clDrillPostAnswer">' +
-      '<button class="btn sm fsrs-again" id="clDrillWrong" type="button">' + esc(T('wrong')) + '</button>' +
-      '<button class="btn sm fsrs-easy" id="clDrillRight" type="button">' + esc(T('right')) + '</button></div>' +
-      '<div class="drill-progress">' + esc(T('drillSoFar', { n: drillState.total })) + ' · <span class="drill-score">' + esc(T('drillRight', { c: drillState.correct, t: drillState.total })) + '</span>' +
-      ' &nbsp;<button class="btn sm" id="clDrillStop" type="button">' + esc(T('stop')) + '</button></div>';
+      '<div class="drill-card fx-card" id="clDrillCardBox"><div class="drill-scenario" data-i18n-skip>' + esc(item.scenario) + '</div>' +
+      '<div class="drill-ans" data-i18n-skip>' + esc(item.answer) + '</div><div class="drill-why" data-i18n-skip>' + esc(item.why) + '</div></div>' +
+      '<div class="fx-bot"><div class="fx-row" id="clDrillPreAnswer"><button class="btn primary" id="clDrillReveal" type="button">' + esc(T('reveal')) + '</button></div>' +
+      '<div class="fx-row even" id="clDrillPostAnswer" hidden><button class="btn" id="clDrillWrong" type="button">' + esc(T('wrong')) + '</button>' +
+      '<button class="btn primary" id="clDrillRight" type="button">' + esc(T('right')) + '</button></div></div>';
     $('clDrillReveal').addEventListener('click', function () {
       $('clDrillCardBox').classList.add('show');
-      $('clDrillPreAnswer').style.display = 'none';
-      $('clDrillPostAnswer').style.display = '';
+      $('clDrillPreAnswer').hidden = true;
+      $('clDrillPostAnswer').hidden = false;
     });
     $('clDrillWrong').addEventListener('click', function () { answerDrill(false); });
     $('clDrillRight').addEventListener('click', function () { answerDrill(true); });
-    $('clDrillStop').addEventListener('click', stopDrill);
   }
   function answerDrill(correct) {
     drillState.total++;
@@ -2249,9 +2178,8 @@
     if (r.kind === 'lesson') { crsOpen(subject, r.jumpIdx); return; }
     var el = $('exq-' + r.jumpIdx);
     if (!el) return;
-    el.open = true;
-    el.scrollIntoView({ block: 'start' });
-    el.querySelector('summary').focus({ preventScroll: true });
+    fxOpen('ex');
+    exStep(r.jumpIdx);
   }
   // ข้อความรอบจุดที่เจอ (~55 ตัวอักษรสองข้าง) + ทำเครื่องหมายคำที่ค้น
   function snipHtml(text, m) {
@@ -2335,7 +2263,7 @@
   }
 
   /* ══════════════════ สนามสอบ & นับถอยหลัง ══════════════════ */
-  // ชื่อ = exf_<key> · prep/banned = คีย์ i18n
+  // ชื่อ = exn_<key> · prep/banned = คีย์ i18n
   var EXAM_TYPES = [
     { key: 'neti1', url: 'https://www.thethaibar.or.th/thaibarweb/', prep: ['pxExamCard', 'pxIdCard', 'pxPen'], banned: ['pxBooks', 'pxPhone', 'pxCalc'] },
     { key: 'neti2', url: 'https://www.thethaibar.or.th/thaibarweb/', prep: ['pxExamCard', 'pxIdCard', 'pxPen'], banned: ['pxBooks', 'pxPhone', 'pxCalc'] },
@@ -2353,43 +2281,82 @@
     try { localStorage.setItem(EXAM_KEY, JSON.stringify(d)); } catch (e) {}
   }
   function daysUntil(dateStr) { return window.LawExam.daysLeft(dateStr, Date.now()); }
-  function examDay(v) { return v ? dateStr(v + 'T00:00:00') || v : '—'; }
-  // หัวการ์ด (ชื่อ + นับถอยหลัง) และบรรทัดวันที่ — วาดแยกจากช่องกรอก ช่องวันที่จึงไม่หลุดโฟกัสระหว่างพิมพ์
-  function examInfoHtml(key, d) {
-    var days = daysUntil(d.examDate), cdCls = 'exam-cd unset', cdTxt = T('noExamDate');
-    if (days !== null) {
-      if (days > 0) { cdTxt = T(days === 1 ? 'inDay1' : 'inDays', { n: days }); cdCls = 'exam-cd'; }
-      else if (days === 0) { cdTxt = T('today'); cdCls = 'exam-cd'; }
-      else { cdTxt = T('daysAgo', { n: -days }); cdCls = 'exam-cd past'; }
-    }
-    return '<div class="exam-hd"><span class="name">' + esc(T('exf_' + key)) + '</span><span class="' + cdCls + '">' + cdTxt + '</span></div>' +
-      '<div class="exam-dates"><span>' + esc(T('applyOpen')) + ' <b>' + esc(examDay(d.applyStart)) + '</b> ' + esc(T('to')) + ' <b>' + esc(examDay(d.applyEnd)) + '</b></span>' +
-      '<span>' + esc(T('examDay')) + ' <b>' + esc(examDay(d.examDate)) + '</b></span></div>';
+  function examDay(v) { return v ? dateStr(v + 'T00:00:00') || v : ''; }
+  function examCountText(days) { // หน้าแรก
+    if (days == null) return T('exSet');
+    var n = OME_I18N.number(Math.abs(days));
+    return days > 0 ? T(days === 1 ? 'inDay1' : 'inDays', { n: n }) : days === 0 ? T('today') : T('daysAgo', { n: n });
   }
-  function renderExams() {
+  // ช่วงรับสมัคร — ขึ้นเฉพาะตอนที่ต้องลงมือ: ใกล้เปิด (≤ 30 วัน) = ช่วงวัน · เปิดอยู่ = ถึงวันไหน · นอกนั้นไม่แสดง
+  function examApplyText(d) {
+    var a = daysUntil(d.applyStart), z = daysUntil(d.applyEnd), SOON = 30, S = { day: 'numeric', month: 'short' };
+    var f = function (v, o) { return dateStr(v + 'T00:00:00', o || S); };
+    if (a == null && z == null || z != null && z < 0 || a > SOON) return '';
+    if (z == null) return T('exApplyFrom', { d: f(d.applyStart) });
+    if (a == null || a <= 0) return T('exApplyTo', { d: f(d.applyEnd) });
+    return T('exApply', { d: (d.applyStart.slice(0, 7) === d.applyEnd.slice(0, 7) ? f(d.applyStart, { day: 'numeric' }) : f(d.applyStart)) + '–' + f(d.applyEnd) });
+  }
+  // คุณสมบัติหลักของสนามใหญ่แบบสั้น (ข้อความเต็มอยู่ใน "รายละเอียด")
+  function examNeedHtml(key, o) {
+    if (!o || key !== 'judge' && key !== 'prosecutor') return '';
+    return [[o.neti === 'yes', 'qNeti'], [o.exp >= 2, 'qExp']].map(function (x) {
+      return '<span class="' + (x[0] ? 'met' : 'miss') + '">' + icon(x[0] ? 'circle-check' : 'circle-x') + '<span class="sr-only">' + esc(T(x[0] ? 'qMet' : 'qMiss')) + ' </span>' + esc(T(x[1])) + '</span>';
+    }).join('');
+  }
+  // หัวแถว — วาดแยกจากช่องกรอก ช่องวันที่จึงไม่หลุดโฟกัสระหว่างพิมพ์
+  function examInfoHtml(key, d) {
+    var days = daysUntil(d.examDate), at = d.examDate + 'T00:00:00', ap = days != null && days < 0 ? '' : examApplyText(d);
+    return (days == null ? '<span class="exam-leaf none">' + icon('plus') + '<span class="sr-only">' + esc(T('exSet')) + '</span></span>' :
+      '<span class="exam-leaf" aria-hidden="true"><i>' + esc(dateStr(at, { month: 'short' })) + '</i><b>' + esc(dateStr(at, { day: 'numeric' })) + '</b></span>') +
+      '<span class="exam-hd"><span class="name">' + esc(T('exn_' + key)) + '</span>' + (days == null ? '' : '<span class="sr-only">' + esc(examDay(d.examDate)) + '</span>') +
+      (ap ? '<span class="sub">' + esc(ap) + '</span>' : '') + '</span>' +
+      (days == null ? '' : '<span class="exam-cd">' + (days > 0 ? '<b>' + esc(OME_I18N.number(days)) + '</b> ' + esc(T(days === 1 ? 'exDay1' : 'exDays')) : esc(examCountText(days))) + '</span>');
+  }
+  function examQualHtml(key, career) {
+    var r = career && evalCareer(career)[key];
+    if (!r) return '';
+    return [['met', 'circle-check'], ['missing', 'circle-alert'], ['note', 'info']].map(function (k) {
+      return (r[k[0]] || []).map(function (m) { return '<li class="' + (k[0] === 'missing' ? 'miss' : k[0]) + '">' + icon(k[1]) + '<span>' + esc(m) + '</span></li>'; }).join('');
+    }).join('');
+  }
+  // หัวแถว + ผลคุณสมบัติของทุกสนาม (เรียกตอนวันที่หรือคุณสมบัติเปลี่ยน — ไม่แตะช่องกรอก ไม่สลับลำดับ)
+  function examSync() {
+    var dates = loadExamDates(), career = localStorage.getItem(CAREER_KEY) ? readCareer() : null, near = LX.nearest(LX.countdown(dates, EXAM_TYPES.map(function (e) { return e.key; }), [], Date.now()));
+    Array.prototype.forEach.call($('bpExamList').children, function (card) {
+      var key = card.dataset.key, sum = card.querySelector('[data-exinfo]');
+      sum.innerHTML = examInfoHtml(key, dates[key] || {});
+      sum.classList.toggle('near', !!near && near.key === key);
+      card.querySelector('.exam-need').innerHTML = examNeedHtml(key, career);
+      card.querySelector('.exam-q').innerHTML = examQualHtml(key, career);
+    });
+  }
+  var exGo = ''; // สนามที่กดมาจากหน้าแรก = เปิดแถวนั้นให้เลย
+  // ลำดับ: สนามที่ตั้งวันแล้วใกล้สุดก่อน → ยังไม่ตั้ง → สอบไปแล้ว
+  function renderExams(openKey) {
     var dates = loadExamDates(), wrap = $('bpExamList');
+    var opened = Array.prototype.map.call(wrap.querySelectorAll('.exam-card[open]'), function (c) { return c.dataset.key; }).concat(openKey || []);
     var li = function (cls) { return function (k) { return '<li' + cls + '>' + esc(T(k)) + '</li>'; }; };
-    wrap.innerHTML = EXAM_TYPES.map(function (ex) {
+    var rank = function (k) { var n = daysUntil((dates[k] || {}).examDate); return n == null ? 1e6 : n < 0 ? 1e7 - n : n; };
+    wrap.innerHTML = EXAM_TYPES.slice().sort(function (a, b) { return rank(a.key) - rank(b.key); }).map(function (ex) {
       var d = dates[ex.key] || {};
       var inp = function (f) { return '<div class="field"><label for="ex-' + ex.key + '-' + f + '">' + esc(T(f)) + '</label><input type="date" id="ex-' + ex.key + '-' + f + '" data-f="' + f + '" value="' + esc(d[f] || '') + '"></div>'; };
-      return '<div class="exam-card" data-key="' + ex.key + '"><div data-exinfo>' + examInfoHtml(ex.key, d) + '</div>' +
-        '<div class="exam-edit">' + inp('applyStart') + inp('applyEnd') + inp('examDate') + '</div>' +
-        '<details class="exam-prep disclosure"><summary>' + esc(T('prepSum')) + '</summary>' +
-          '<ul>' + ex.prep.map(li('')).join('') + ex.banned.map(li(' class="ban"')).join('') + '</ul></details>' +
-        '<div style="margin-top:8px"><a class="exam-link" href="' + ex.url + '" target="_blank" rel="noopener">' + esc(T('officialLink')) + '</a></div>' +
-      '</div>';
+      return '<details class="exam-card" data-key="' + ex.key + '"' + (opened.indexOf(ex.key) >= 0 ? ' open' : '') + '><summary class="list-row" data-exinfo></summary>' +
+        '<div class="exam-body"><div class="exam-edit">' + inp('examDate') + inp('applyStart') + inp('applyEnd') + '</div><p class="exam-need"></p>' +
+        '<details class="exam-prep disclosure"><summary>' + esc(T('exMore')) + '</summary><ul class="exam-q"></ul>' +
+          '<p class="sub-head">' + esc(T('prepSum')) + '</p><ul>' + ex.prep.map(li('')).join('') + ex.banned.map(li(' class="ban"')).join('') + '</ul></details>' +
+        '<a class="btn sm exam-link" href="' + ex.url + '" target="_blank" rel="noopener">' + icon('external-link') + ' ' + esc(T('officialLink')) + '</a></div>' +
+      '</details>';
     }).join('');
-    Array.prototype.forEach.call(wrap.querySelectorAll('.exam-card'), function (card) {
-      card.addEventListener('change', function (e) {
-        var f = e.target.getAttribute('data-f'), key = card.dataset.key;
-        if (!f) return;
-        var dates = loadExamDates();
-        dates[key] = dates[key] || {};
-        dates[key][f] = e.target.value;
-        saveExamDates(dates);
-        card.querySelector('[data-exinfo]').innerHTML = examInfoHtml(key, dates[key]);
-      });
-    });
+    examSync();
+  }
+  function examChange(e) {
+    var f = e.target.getAttribute('data-f'), card = e.target.closest('.exam-card');
+    if (!f || !card) return;
+    var dates = loadExamDates(), key = card.dataset.key;
+    dates[key] = dates[key] || {};
+    dates[key][f] = e.target.value;
+    saveExamDates(dates);
+    examSync();
   }
 
   /* ══════════════════ เช็กเส้นทาง 3 สายอาชีพ ══════════════════ */
@@ -2429,13 +2396,8 @@
     out.judge = judge; out.prosecutor = prosecutor; out.lawyer = lawyer;
     return out;
   }
-  function careerBoxHtml(title, icon, r) {
-    var cls = r.verdict === 'go' ? 'ok' : r.verdict === 'warn' ? 'warn' : 'err';
-    var items = r.met.concat(r.missing, r.note || []).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
-    return '<div class="career-box callout ' + cls + '">' +
-      '<div class="ttl">' + icon + ' ' + title + '</div><ul>' + items + '</ul></div>';
-  }
-  function doCareerEval() {
+  // คุณสมบัติเปลี่ยน = เก็บและแสดงผลที่สนามสอบทันที
+  function careerChange() {
     var o = {
       neti: $('bpNeti').value,
       exp: parseFloat($('bpExp').value) || 0,
@@ -2443,14 +2405,10 @@
       lawyer: $('bpLawyer').value
     };
     try { localStorage.setItem(CAREER_KEY, JSON.stringify(o)); } catch (e) {}
-    renderCareerResult(o);
+    careerVals(); examSync();
   }
-  function renderCareerResult(o) {
-    var r = evalCareer(o);
-    $('bpCareerResult').innerHTML =
-      careerBoxHtml(T('judge'), icon('scale'), r.judge) +
-      careerBoxHtml(T('prosecutor'), icon('landmark'), r.prosecutor) +
-      careerBoxHtml(T('lawyerFirm'), icon('briefcase'), r.lawyer);
+  function careerVals() {
+    Array.prototype.forEach.call(document.querySelectorAll('#clProfile [data-v]'), function (v) { var s = $(v.getAttribute('data-v')); v.textContent = s.options[s.selectedIndex].text; });
   }
   function readCareer() { var o = {}; try { o = JSON.parse(localStorage.getItem(CAREER_KEY)) || {}; } catch (e) {} return o; }
   function loadCareerIntoForm() {
@@ -2459,6 +2417,7 @@
     if (o.exp != null) $('bpExp').value = o.exp;
     if (o.master) $('bpMaster').value = o.master;
     if (o.lawyer) $('bpLawyer').value = o.lawyer;
+    careerVals();
   }
 
   /* ══════════════════ สมุดโน้ต + Flashcard (spaced repetition ขั้นบันได) ══════════════════
@@ -2546,6 +2505,28 @@
     if (editingNoteId) { updateNote(editingNoteId, subj, q, a); return; }
     addNote(subj, q, a);
     $('bpNoteQ').value = ''; $('bpNoteA').value = '';
+    $('clNoteDlg').close();
+  }
+  /* กล่องเพิ่ม/แก้โน้ต — ปิดระหว่างเพิ่ม = ข้อความที่พิมพ์ค้างยังอยู่ · ปิดระหว่างแก้ = ถามก่อนทิ้งสิ่งที่แก้ */
+  function noteOpen() {
+    var s = currentSubjectFilter;
+    if (!editingNoteId) { if (s) $('bpNoteSubj').value = s.label; noteLabels(); }
+    if (!$('clNoteDlg').open) $('clNoteDlg').showModal();
+  }
+  function noteLabels() {
+    $('clNoteDlgHd').textContent = T(editingNoteId ? 'editNote' : 'noteAdd');
+    $('bpNoteAdd').textContent = T(editingNoteId ? 'saveEdit' : 'noteSave');
+    $('bpNoteCancelEdit').style.display = editingNoteId ? '' : 'none';
+    $('clNoteSrc').hidden = !!editingNoteId;
+  }
+  function noteDirty() {
+    var n = editingNoteId && loadNotes().filter(function (x) { return x.id === editingNoteId; })[0];
+    return !!n && ($('bpNoteSubj').value !== (n.subj || '') || $('bpNoteQ').value !== (n.q || '') || $('bpNoteA').value !== (n.a || ''));
+  }
+  function noteClose() {
+    var done = function () { if (editingNoteId) cancelEditNote(); $('clNoteDlg').close(); };
+    if (!noteDirty()) { done(); return; }
+    tanotConfirm(T('noteDrop'), { danger: true, okLabel: T('noteDropOk') }).then(function (ok) { if (ok) done(); });
   }
   function addNote(subj, q, a) {
     if (!q || !q.trim()) return;
@@ -2637,16 +2618,16 @@
     $('bpNoteSubj').value = n.subj || '';
     $('bpNoteQ').value = n.q || '';
     $('bpNoteA').value = n.a || '';
-    $('bpNoteAdd').textContent = T('saveEdit');
-    $('bpNoteCancelEdit').style.display = '';
-    $('bpNoteSubj').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    noteLabels();
+    ocrShow(false);
+    noteOpen();
   }
   function cancelEditNote() {
     editingNoteId = null;
     noteMsg('');
     $('bpNoteQ').value = ''; $('bpNoteA').value = '';
-    $('bpNoteAdd').innerHTML = icon('plus') + ' <span>' + esc(T('saveNote')) + '</span>';
-    $('bpNoteCancelEdit').style.display = 'none';
+    if (currentSubjectFilter) $('bpNoteSubj').value = currentSubjectFilter.label; // วิชาของโน้ตที่เพิ่งแก้ไม่ค้างไปโน้ตใหม่
+    noteLabels();
   }
   function updateNote(id, subj, q, a) {
     if (!q || !q.trim()) return;
@@ -2656,6 +2637,7 @@
     n.subj = subj || ''; n.q = q; n.a = a || '';
     saveNotes(notes);
     cancelEditNote();
+    $('clNoteDlg').close();
     renderNoteList();
     renderReviewCount();
   }
@@ -2673,6 +2655,8 @@
       el.textContent = T('storageUsed', { u: fmtMB(est.usage || 0), q: fmtMB(est.quota || 0) });
     }).catch(function () { el.textContent = ''; });
   }
+  // ปีเดียวกับวันนี้ = ไม่แสดงปี
+  function shortDate(t) { return dateStr(t, { day: 'numeric', month: 'short', year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : '2-digit' }); }
   function renderNoteList() {
     var notes = loadNotes();
     if (currentSubjectFilter) notes = notes.filter(function (n) { return noteMatchesSubject(n, currentSubjectFilter); });
@@ -2699,32 +2683,48 @@
       });
       g.items = decorated.map(function (d) { return d.n; });
     });
+    var now = Date.now(), only = groups.length === 1 && currentSubjectFilter && groups[0].subj === currentSubjectFilter.label;
+    noteOrder = [];
+    // จุดหน้าแถว = ถึงกำหนดทบทวน · แตะ = เปิดโน้ตเต็มหน้า (วันทบทวนและปุ่มลบอยู่ในนั้น)
     el.innerHTML = groups.map(function (g) {
-      return '<li class="note-group-hd">' +
-        '<span class="tag"' + (g.subj ? ' data-i18n-skip' : '') + '>' + (g.subj ? esc(g.subj) : esc(T('noSubj'))) + '</span>' +
-        '<span class="mini">' + esc(T('nNotes', { n: g.items.length })) + '</span>' +
-        '<button class="btn sm" data-delsubj="' + esc(g.subj) + '">' + esc(T('delAllSubj')) + '</button>' +
-      '</li>' +
+      return (only ? '' : '<li class="note-group-hd"><h3' + (g.subj ? ' data-i18n-skip' : '') + '>' + esc(g.subj || T('noSubj')) + '</h3><span class="mini">' + esc(T('nNotes', { n: g.items.length })) + '</span></li>') +
       g.items.map(function (n) {
-        return '<li class="note-item" data-id="' + n.id + '">' +
-          '<div class="hd"><span></span>' +
-          '<span class="note-actions"><button class="btn sm ghost icon note-edit" data-edit="' + n.id + '" aria-label="' + esc(T('editNote')) + '">' + icon('pencil') + '</button>' +
-          '<button class="btn sm ghost icon note-del" data-del="' + n.id + '" aria-label="' + esc(T('delNote')) + '">' + icon('trash-2') + '</button></span></div>' +
-          '<div class="txt" data-i18n-skip><b>' + esc(n.q) + '</b>' + (n.a ? '<br>' + esc(n.a) : '') + '</div>' +
-          '<div class="meta">' + esc(T('nextReview')) + dateStr(n.dueAt, { year: 'numeric', month: 'numeric', day: 'numeric' }) + '</div>' +
-        '</li>';
+        noteOrder.push(n.id);
+        var due = n.dueAt <= now;
+        return '<li class="note-item" data-id="' + n.id + '"><button type="button" class="list-row note-open" data-nopen="' + n.id + '"><i class="due' + (due ? ' on' : '') + '" aria-hidden="true"></i><span class="q" data-i18n-skip>' + esc(n.q) + '</span>' +
+          (due ? '<span class="sr-only">' + esc(T('dueLbl')) + '</span>' : '') + '</button></li>';
       }).join('');
     }).join('');
-    Array.prototype.forEach.call(el.querySelectorAll('[data-del]'), function (b) {
-      b.addEventListener('click', function () { deleteNote(b.dataset.del); });
-    });
-    Array.prototype.forEach.call(el.querySelectorAll('[data-edit]'), function (b) {
-      b.addEventListener('click', function () { startEditNote(b.dataset.edit); });
-    });
-    Array.prototype.forEach.call(el.querySelectorAll('[data-delsubj]'), function (b) {
-      b.addEventListener('click', function () { deleteNotesBySubject(b.dataset.delsubj); });
-    });
     renderStorageInfo();
+    if (fx.mode === 'note') renderNoteView();
+  }
+  var noteOrder = [], noteAt = ''; // ลำดับโน้ตตามรายการ · id ที่เปิดอยู่
+  function renderNoteView() {
+    var n = loadNotes().filter(function (x) { return x.id === noteAt; })[0], i = noteOrder.indexOf(noteAt);
+    if (!n || i < 0) { fxClose(true); return; }
+    $('clNoteBody').innerHTML = '<div class="fx-q"><h2 class="note-h" data-i18n-skip>' + esc(n.q) + '</h2>' + (n.a ? '<div class="txt" data-i18n-skip>' + esc(n.a) + '</div>' : '') +
+      '<p class="sub">' + esc(n.dueAt <= Date.now() ? T('dueLbl') : T('nextReview') + shortDate(n.dueAt)) + '</p></div>' +
+      '<div class="fx-bot"><div class="fx-row">' + fxStep('data-nstep="-1"', 'prev', 'chevron-left', !i) + '<button type="button" class="btn note-edit" data-edit="' + n.id + '">' + esc(T('noteEditBtn')) + '</button>' +
+      fxStep('data-nstep="1"', 'next', 'chevron-right', i === noteOrder.length - 1) + '</div></div>';
+    $('clNoteDelAll').hidden = loadNotes().filter(function (x) { return (x.subj || '') === (n.subj || ''); }).length < 2;
+  }
+  function bindNotes() {
+    $('bpNoteList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-nopen]'); if (!b) return;
+      noteAt = b.getAttribute('data-nopen'); fxOpen('note');
+    });
+    $('clNoteBody').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-edit')) startEditNote(b.getAttribute('data-edit'));
+      else { noteAt = noteOrder[noteOrder.indexOf(noteAt) + +b.getAttribute('data-nstep')]; renderNoteView(); $('viewNotes').scrollTop = 0; }
+    });
+    $('clNoteMenu').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-nact]'); if (!b) return;
+      this.close();
+      if (b.getAttribute('data-nact') === 'del') { deleteNote(noteAt); return; }
+      var n = loadNotes().filter(function (x) { return x.id === noteAt; })[0];
+      if (n) deleteNotesBySubject(n.subj || '');
+    });
   }
   function deleteNotesBySubject(subj) {
     var notes = loadNotes();
@@ -2746,8 +2746,10 @@
     return notes.filter(function (n) { return n.dueAt <= now; });
   }
   function renderReviewCount() {
-    var n = dueNotes().length;
-    $('bpReviewCount').textContent = n ? T('dueToday', { n: n }) : T('noneDue');
+    var n = dueNotes().length, card = $('clRevCard');
+    $('bpReviewBtn').innerHTML = n ? '<b data-i18n-skip>' + esc(dueNotes()[0].q) + '</b><span class="rv-row"><small>' + esc(T('reviewN', { n: OME_I18N.number(n) })) + '</small><span class="go">' + icon('play') + '</span></span>' : '';
+    card.toggleAttribute('data-more', n > 1);
+    card.hidden = !n && fx.mode !== 'review'; // ไม่มีการ์ดถึงกำหนด = ไม่มีกล่อง
   }
   /* ══════════════════ ตารางทบทวน — โมเดล FSRS ══════════════════
      ตัวคำนวณอยู่ใน fsrs.js (ไฟล์กลาง ใช้ร่วมกับหน้าภาษาและหน้าทบทวนวันนี้) — ชื่อฟังก์ชันเดิมคงไว้ให้โค้ดส่วนอื่นเรียกได้เหมือนเดิม */
@@ -2756,27 +2758,36 @@
   function startReview() {
     reviewQueue = dueNotes();
     reviewIdx = 0;
-    if (!reviewQueue.length) { $('bpReviewArea').innerHTML = '<p class="note-empty">' + esc(T('noCardsDue')) + '</p>'; return; }
+    if (!reviewQueue.length) { renderReviewCount(); return; } // ทบทวนไปแล้วจากหน้าอื่น
+    fxOpen('review');
     renderReviewCard();
+    renderReviewCount();
+    if ($('bpFlashCard')) $('bpFlashCard').focus({ preventScroll: true });
   }
   function renderReviewCard() {
     var area = $('bpReviewArea');
     if (reviewIdx >= reviewQueue.length) {
-      area.innerHTML = '<p class="note-empty">' + esc(T('allReviewed')) + '</p>';
+      area.innerHTML = '<div class="fx-card rv-done" role="status">' + icon('circle-check') + '<b>' + esc(T('allReviewed')) + '</b></div>';
+      $('clFxT').innerHTML = $('clFxR').textContent = '';
+      reviewQueue = []; reviewIdx = 0;
       renderReviewCount(); renderNoteList();
       return;
     }
     var n = reviewQueue[reviewIdx];
     // ปุ่มให้คะแนนขึ้นหลังเปิดคำตอบ (CSS .flash-card.show + .flash-btns) · ค่า 1–4 = FSRS เดิม
+    $('clFxT').innerHTML = ticksTo(reviewIdx, reviewQueue.length);
+    $('clFxR').textContent = (reviewIdx + 1) + '/' + reviewQueue.length;
+    $('clFxR').setAttribute('aria-label', T('cardNo', { i: reviewIdx + 1, n: reviewQueue.length }));
     area.innerHTML =
-      '<div class="stat-card flash-card" id="bpFlashCard" role="button" tabindex="0" aria-expanded="false" data-i18n-skip><div class="q">' + esc(n.q) + '</div>' +
+      '<div class="stat-card flash-card fx-card" id="bpFlashCard" role="button" tabindex="0" aria-expanded="false" data-i18n-skip><div class="q">' + esc(n.q) + '</div>' +
       '<div class="a">' + esc(n.a || T('noExtra')) + '</div></div>' +
-      '<div class="flash-btns">' + ['Again', 'Hard', 'Good', 'Easy'].map(function (k) {
-        return '<button class="btn sm fsrs-' + k.toLowerCase() + '" id="bpFlash' + k + '" type="button">' + esc(T('fs' + k)) + '</button>';
-      }).join('') + '</div>' +
-      '<div class="flash-progress">' + esc(T('cardNo', { i: reviewIdx + 1, n: reviewQueue.length })) + '</div>';
+      '<div class="fx-bot"><div class="fx-row"><button class="btn primary" id="bpFlashShow" type="button">' + esc(T('reveal')) + '</button></div>' +
+      '<div class="fx-row even flash-btns">' + ['Again', 'Hard', 'Good', 'Easy'].map(function (k) {
+        return '<button class="btn' + (k === 'Good' ? ' primary' : '') + '" id="bpFlash' + k + '" type="button">' + esc(T('fs' + k)) + '</button>';
+      }).join('') + '</div></div>';
     var card = $('bpFlashCard'), flip = function () { card.setAttribute('aria-expanded', String(card.classList.toggle('show'))); };
     card.addEventListener('click', flip);
+    $('bpFlashShow').addEventListener('click', function () { flip(); card.focus({ preventScroll: true }); });
     card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) flip(); } });
     ['Again', 'Hard', 'Good', 'Easy'].forEach(function (k, i) { $('bpFlash' + k).addEventListener('click', function () { answerCard(n, i + 1); }); });
   }
@@ -2820,29 +2831,66 @@
     return s.slice(0, at).trim() + '…';
   }
   function subjCell(subj) { return subj && subj !== '(ไม่ระบุวิชา)' ? '<span data-i18n-skip>' + esc(subj) + '</span>' : esc(T('noSubj')); }
-  var wrTimer = null, wrTotalSec = 0, wrRemainSec = 0, wrStartTs = 0, wrStopTs = 0; // wrStopTs 0 = ยังจับเวลาอยู่
+  var wrTimer = null, wrTotalSec = 0, wrRemainSec = 0, wrStartTs = 0, wrStopTs = 0, wrId = ''; // wrId = คีย์ลายมือของรอบนี้ 'w|<id>' และ id ของแถวประวัติ · wrStopTs 0 = ยังจับเวลาอยู่
   function fmtClock(sec) {
     var neg = sec < 0; sec = Math.abs(sec);
     var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
     return (neg ? '+' : '') + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
   function wrElapsed() { return Math.max(0, Math.round(((wrStopTs || Date.now()) - wrStartTs) / 1000)); }
+  function wrForm(open) { $('bpWrForm').hidden = !open; $('bpWrNew').setAttribute('aria-expanded', String(open)); }
   function startWriting() {
-    if (!$('bpWrAnswer').value.trim()) { beginWriting(); return; }
+    if (!$('bpWrAnswer').value.trim() && !(wrId && hasInk('w|' + wrId))) { beginWriting(); return; }
     tanotConfirm(T('wrAgainAsk'), { danger: true, okLabel: T('wrAgainOk') }).then(function (ok) { if (ok) beginWriting(); });
   }
   function beginWriting() {
     var mins = parseFloat($('bpWrMin').value) || 15;
+    penEnd();
+    if (wrId && hasInk('w|' + wrId)) penDrop('w|' + wrId); // ยืนยันล้างแล้วใน startWriting
     wrTotalSec = mins * 60; wrRemainSec = wrTotalSec; wrStartTs = Date.now(); wrStopTs = 0;
-    $('bpWrTimerBox').style.display = '';
+    wrId = 'w' + wrStartTs;
     $('bpWrAnswer').value = '';
+    wrOpenBox();
+    wrKeep();
+    $('bpWrStart').disabled = true; $('bpWrStop').disabled = false;
+    tickWriting();
+    wrTimer = setInterval(tickWriting, 1000);
+  }
+  // รอบที่ยังไม่บันทึกอยู่ใน tanot:law:ui.wr (ต่อเครื่อง) — ปิดหน้าไปแล้วคำตอบกับลายมือยังกลับมาบันทึกได้
+  function wrKeep() {
+    if (!wrId) return;
+    saveLawUi({ wr: { id: wrId, at: wrStartTs, stop: wrStopTs || Date.now(), min: wrTotalSec / 60, subj: $('bpWrSubj').value, q: $('bpWrPrompt').value, a: $('bpWrAnswer').value } });
+  }
+  function wrRestore() {
+    var w = lawUi().wr;
+    if (wrId || !w || typeof w !== 'object' || !/^w\d+$/.test(w.id) || !(w.at > 0)) return;
+    if (!String(w.a || '').trim() && !hasInk('w|' + w.id)) { saveLawUi({ wr: null }); return; }
+    wrId = w.id; wrStartTs = w.at; wrStopTs = Math.max(w.at, +w.stop || 0); wrTotalSec = (+w.min || 15) * 60;
+    $('bpWrMin').value = wrTotalSec / 60; $('bpWrPrompt').value = w.q || ''; $('bpWrAnswer').value = w.a || '';
+    $('bpWrSubj').value = w.subj || '';
+    wrOpenBox(); wrForm(true); tickWriting(); wrSubjSync();
+  }
+  function wrSubjSync() {
+    var s = currentSubjectFilter;
+    if (!wrId) $('bpWrSubj').value = s ? s.label : '';
+    $('bpWrSubjF').hidden = !!s && $('bpWrSubj').value === s.label;
+  }
+  // ช่องตอบ: เขียนมือ/แป้นพิมพ์ ใช้กระดาษและเครื่องมือชุดเดียวกับข้อสอบ
+  function wrAns() {
+    if (!wrId) return;
+    var ink = ansMode() === 'ink', key = 'w|' + wrId, typed = $('bpWrAnswer').value;
+    $('bpWrBar').innerHTML = ansBarHtml();
+    $('bpWrAnswer').hidden = ink;
+    $('bpWrInk').innerHTML = ansBoxHtml(key, typed.trim() ? typed : '', '');
+    penMount($('bpWrInk'));
+  }
+  function wrOpenBox() {
+    $('bpWrTimerBox').style.display = '';
+    wrAns();
     $('bpWrChecklist').innerHTML =
       '<li><label><input type="checkbox" id="bpChkMatra"> ' + esc(T('chkMatra')) + '</label></li>' +
       '<li><label><input type="checkbox" id="bpChkDika"> ' + esc(T('chkDika')) + '</label></li>' +
       '<li><label><input type="checkbox" id="bpChkComplete"> ' + esc(T('chkComplete')) + '</label></li>';
-    $('bpWrStart').disabled = true; $('bpWrStop').disabled = false;
-    tickWriting();
-    wrTimer = setInterval(tickWriting, 1000);
   }
   function tickWriting() {
     wrRemainSec = wrTotalSec - wrElapsed();
@@ -2851,27 +2899,29 @@
     el.className = 'timer-num' + (wrRemainSec < 0 ? ' over' : wrRemainSec < wrTotalSec * 0.2 ? ' warn' : '');
   }
   function stopWriting() {
-    if (wrTimer) { clearInterval(wrTimer); wrStopTs = Date.now(); }
-    wrTimer = null;
+    if (wrTimer) { clearInterval(wrTimer); wrStopTs = Date.now(); wrTimer = null; wrKeep(); }
     $('bpWrStart').disabled = false; $('bpWrStop').disabled = true;
   }
   function saveWritingResult() {
     stopWriting();
+    penFlush();
     var checklist = {
       matra: !!($('bpChkMatra') && $('bpChkMatra').checked),
       dika: !!($('bpChkDika') && $('bpChkDika').checked),
       complete: !!($('bpChkComplete') && $('bpChkComplete').checked)
     };
     var rec = {
-      id: 'w' + Date.now(), subj: $('bpWrSubj').value || '(ไม่ระบุวิชา)', prompt: $('bpWrPrompt').value,
+      id: wrId || 'w' + Date.now(), subj: $('bpWrSubj').value || '(ไม่ระบุวิชา)', prompt: $('bpWrPrompt').value,
       answer: $('bpWrAnswer').value, minutes: parseFloat($('bpWrMin').value) || 15,
       elapsedSec: wrElapsed(), checklist: checklist, ts: Date.now()
     };
     var all = loadWriting(); all.unshift(rec);
     if (!saveWriting(all)) { tanotToast(T('wrSaveFail'), 'err'); return; } // เก็บไม่ได้ = คำตอบยังอยู่ในช่อง
     logActivity('writing');
-    $('bpWrAnswer').value = '';
+    wrId = ''; saveLawUi({ wr: null }); wrSubjSync();
+    $('bpWrAnswer').value = ''; $('bpWrInk').innerHTML = '';
     $('bpWrTimerBox').style.display = 'none';
+    wrForm(false);
     renderWritingHistory();
   }
   function wrName(w) { return cutText(w.prompt, 60) || (w.subj && w.subj !== '(ไม่ระบุวิชา)' ? w.subj + ' · ' : '') + dateStr(w.ts); }
@@ -2880,38 +2930,29 @@
     if (w) tanotConfirmDelete(wrName(w)).then(function (ok) {
       if (!ok) return;
       saveWriting(loadWriting().filter(function (x) { return x.id !== id; }));
+      penDrop('w|' + id);
       renderWritingHistory();
     });
   }
-  // โจทย์ + คำตอบเดิมจากประวัติ
-  function viewWriting(id) {
-    var w = loadWriting().filter(function (x) { return x.id === id; })[0];
+  function wrTime(w) { return fmtClock(w.elapsedSec).replace('+', '') + ' / ' + T('nMin', { n: w.minutes }); }
+  // เนื้อในแถวประวัติ: โจทย์ + คำตอบที่พิมพ์ + ลายมือ (วาดตอนเปิดแถว)
+  function wrFill(row) {
+    var id = row.getAttribute('data-wview'), w = loadWriting().filter(function (x) { return x.id === id; })[0], c = w && w.checklist || {}, ink = hasInk('w|' + id);
     if (!w) return;
-    var dlg = document.createElement('dialog');
-    dlg.className = 'dialog wr-view';
-    dlg.setAttribute('aria-label', wrName(w));
-    dlg.innerHTML = '<div class="dialog-body"><p class="mini">' + subjCell(w.subj) + ' · ' + esc(dateStr(w.ts)) + '</p>' +
-      '<h3 class="sub-head">' + esc(T('writePick')) + '</h3><p class="wr-txt" data-i18n-skip>' + esc(w.prompt || '—') + '</p>' +
-      '<h3 class="sub-head">' + esc(T('wrMine')) + '</h3><p class="wr-txt" data-i18n-skip>' + esc(w.answer || '—') + '</p></div>' +
-      '<div class="dialog-foot"><button type="button" class="btn" data-x>' + esc(T('close')) + '</button></div>';
-    document.body.appendChild(dlg);
-    dlg.addEventListener('close', function () { dlg.remove(); });
-    dlg.addEventListener('click', function (e) { if (e.target === dlg || (e.target.closest && e.target.closest('[data-x]'))) dlg.close(); });
-    dlg.showModal();
+    var body = row.querySelector('.disclosure-body');
+    body.innerHTML = '<p class="mini">' + (currentSubjectFilter ? '' : subjCell(w.subj) + ' · ') + esc(wrTime(w) + ' · ' + T('thChk') + ' ' + [c.matra, c.dika, c.complete].filter(Boolean).length + '/3') + '</p>' +
+      (w.prompt ? '<h3 class="sub-head">' + esc(T('writePick')) + '</h3><p class="wr-txt" data-i18n-skip>' + esc(w.prompt) + '</p>' : '') +
+      '<h3 class="sub-head">' + esc(T('wrMine')) + '</h3>' + (w.answer || !ink ? '<p class="wr-txt" data-i18n-skip>' + esc(w.answer || '—') + '</p>' : '') + (ink ? inkHtml('w|' + id, true) : '') +
+      '<div class="note-actions"><button type="button" class="btn sm ghost note-del" data-wdel="' + esc(id) + '">' + icon('trash-2') + ' ' + esc(T('del')) + '</button></div>';
+    penMount(body);
   }
   function renderWritingHistory() {
     var all = loadWriting();
     if (currentSubjectFilter) all = all.filter(function (w) { return (w.subj || '').indexOf(currentSubjectFilter.label) !== -1; });
-    var table = $('bpWrTable'), empty = $('bpWrEmpty'), tbody = $('bpWrTbody');
-    if (!all.length) { table.style.display = 'none'; empty.style.display = ''; return; }
-    table.style.display = ''; empty.style.display = 'none';
-    tbody.innerHTML = all.map(function (w) {
-      var passed = [w.checklist.matra, w.checklist.dika, w.checklist.complete].filter(Boolean).length;
-      return '<tr data-wview="' + esc(w.id) + '"><td><button type="button" class="btn sm ghost" aria-label="' + esc(T('wrOpen', { t: wrName(w) })) + '">' + dateStr(w.ts, { year: 'numeric', month: 'numeric', day: 'numeric' }) + '</button></td>' +
-        '<td>' + subjCell(w.subj) + '</td>' +
-        '<td>' + fmtClock(w.elapsedSec).replace('+', '') + ' / ' + esc(T('nMin', { n: w.minutes })) + '</td>' +
-        '<td>' + passed + '/3</td>' +
-        '<td><button class="btn sm ghost icon note-del" data-wdel="' + w.id + '" aria-label="' + esc(T('del')) + '">' + icon('trash-2') + '</button></td></tr>';
+    $('bpWrEmpty').hidden = !!all.length;
+    $('bpWrList').innerHTML = all.map(function (w) {
+      return '<details class="note-row disclosure" data-wview="' + esc(w.id) + '"><summary><span class="q"' + (w.prompt ? ' data-i18n-skip' : '') + '>' + esc(cutText(w.prompt, 60) || T('wrNoQ')) + '</span>' +
+        '<span class="due">' + esc(shortDate(w.ts)) + '</span></summary><div class="disclosure-body"></div></details>';
     }).join('');
   }
 
@@ -2950,17 +2991,20 @@
     var status = $('bpCleanNotesStatus');
     liveStatus(status, function () { return changed ? T('cleaned', { n: changed }) : T('nothingToClean'); });
   }
+  function ocrShow(on) {
+    $('clOcrForm').hidden = !on; $('clNoteForm').hidden = on;
+    if (on) return;
+    liveStatus($('bpOcrStatus'), null, '');
+    $('bpOcrPreview').style.display = 'none';
+  }
   function showTextForReview(text, subjHint, statusMsg) {
     text = stripBoilerplate(text);
     liveStatus($('bpOcrStatus'), function () { return statusMsg || T('ocrDone'); }, 'status ok');
     if (subjHint && !$('bpOcrSubj').value) $('bpOcrSubj').value = subjHint;
     $('bpOcrText').value = text || '';
-    $('bpOcrText').style.display = '';
-    $('bpOcrEditWrap').style.display = '';
-    $('bpOcrSave').style.display = '';
-    $('bpMatraSplitBtn').style.display = '';
     $('bpMatraSplitWrap').style.display = 'none';
-    $('bpOcrText').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    ocrShow(true);
+    if (route.view === 'notes') noteOpen(); // อ่านเสร็จหลังปิดกล่อง = เปิดให้ตรวจทาน
   }
 
   /* ══════════════════ แบ่งข้อความยาว (เช่น ทั้งประมวลกฎหมาย) ออกเป็นรายมาตรา ══════════════════
@@ -3013,6 +3057,8 @@
     $('bpMatraSplitWrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   function bindOcr() {
+    $('bpOcrDrop').addEventListener('click', function () { $('bpOcrFile').click(); });
+    $('bpOcrCancel').addEventListener('click', function () { resetOcrUi(null); });
     $('bpOcrFile').addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0];
       if (!f) return;
@@ -3076,13 +3122,13 @@
     });
   }
   function resetOcrUi(msg) { // msg = ฟังก์ชันคืนข้อความตามภาษาปัจจุบัน
-    $('bpOcrText').value = ''; $('bpOcrText').style.display = 'none';
-    $('bpOcrSave').style.display = 'none';
-    $('bpMatraSplitBtn').style.display = 'none';
+    $('bpOcrText').value = '';
     $('bpMatraSplitWrap').style.display = 'none';
-    liveStatus($('bpOcrStatus'), msg, 'status ok');
-    $('bpOcrPreview').style.display = 'none';
     $('bpOcrFile').value = '';
+    ocrShow(false);
+    if (!msg) return;
+    $('clNoteDlg').close();
+    tanotToast(msg(), 'ok');
   }
 
   /* ต่อข้อความจาก PDF ทีละบรรทัดจริงตามที่ pdf.js รายงาน (แต่ละชิ้นข้อความมี hasEOL บอกว่า
@@ -3149,7 +3195,7 @@
      เขียนด้วย TanotData.update (อ่านสด → แก้ → เขียน, ไม่ถือคีย์) · ข้อมูลที่ซิงก์มาผ่าน LawCalc.clean* ทุกครั้ง */
   var LCALC = window.LawCalc, LPACKS = window.TanotLawPacks;
   var STARS_KEY = 'tanot:law:stars', LAW_CARDS_KEY = 'tanot:law:cards', LAW_UI_KEY = 'tanot:law:ui', ST_PAGE = 100;
-  var st = { packs: null, code: '', pack: null, err: null, q: '', starOnly: false, impOnly: false, go: null, shown: ST_PAGE, started: false };
+  var st = { packs: null, code: '', pack: null, err: null, q: '', starOnly: false, impOnly: false, go: null, root: '', shown: ST_PAGE, started: false, top: null, tops: null };
   function isPlainObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function readStars() { return LCALC.cleanStars(TanotData.read(STARS_KEY, {})); }
   function readStCards() {
@@ -3162,15 +3208,16 @@
   function renderMemo() {
     var stars = readStars(), cards = readStCards(), now = Date.now();
     var due = cards.filter(function (c) { return c.dueAt <= now; }).length;
-    function cell(k, v) { return '<div class="strip-cell"><span class="k">' + esc(k) + '</span><span class="v">' + esc(OME_I18N.number(v)) + '</span></div>'; }
-    $('stMemoStrip').innerHTML = cell(T('stStars'), Object.keys(stars).length) + cell(T('stCards'), cards.length) + cell(T('stDue'), due);
-    $('stReviewLbl').textContent = T('stReview', { n: OME_I18N.number(due) });
-    $('stReviewBtn').classList.toggle('primary', due > 0);
+    $('stMemo').hidden = !Object.keys(stars).length && !cards.length;
+    $('stMemo').textContent = T('stStars') + ' ' + OME_I18N.number(Object.keys(stars).length) + ' · ' + T('stCards') + ' ' + OME_I18N.number(cards.length);
+    $('stReviewLbl').textContent = OME_I18N.number(due);
+    $('stReviewBtn').setAttribute('aria-label', T('stReview', { n: OME_I18N.number(due) }));
+    $('stReviewBtn').hidden = !due;
   }
 
   function stLoadingMsg(on) { liveStatus($('stStatus'), on ? function () { return T('stLoading'); } : function () { return ''; }); }
   function stStart() {
-    if (st.started) { stRender(); return; }
+    if (st.started) { var jump = !!st.go; stRender(); if (st.pack && !jump) stToHead(); return; }
     st.started = true; st.err = null;
     stLoadingMsg(true);
     LPACKS.index().then(function (list) {
@@ -3186,8 +3233,20 @@
       stLoad();
     }, function () { st.started = false; st.err = 'net'; stLoadingMsg(false); stRender(); });
   }
+  // บรรพที่เปิดอยู่ (st.top, null = หน้าบรรพ) จำใน history.state — ปุ่มย้อนกลับ/ปัดกลับ = หน้าบรรพ · โหลดหน้าใหม่ = บรรพเดิม
+  function stFromHistory() {
+    var h = history.state && history.state.st;
+    st.top = h && h.code === st.code && h.top != null ? h.top : null;
+  }
+  function stSetTop(i, push) {
+    st.top = i; st.shown = ST_PAGE;
+    var was = history.state && history.state.st, s = i == null ? null : { st: { code: st.code, top: i, back: push || !!(was && was.back) } };
+    try { history[push ? 'pushState' : 'replaceState'](s, ''); } catch (e) {}
+  }
+  function stFiltering() { return !!(st.q.trim() || st.starOnly || st.impOnly); }
   function stLoad() {
-    st.pack = null; st.err = null; st.shown = ST_PAGE;
+    stFromHistory();
+    st.pack = null; st.err = null; st.shown = ST_PAGE; st.tops = null;
     stLoadingMsg(true);
     stRender();
     var code = st.code;
@@ -3214,9 +3273,55 @@
       (sec.f || []).map(function (f) { return '<p class="st-f">' + esc(f) + '</p>'; }).join('') +
       '</article>';
   }
+  function stTopColor(r) { return r && r.c ? '--c:var(--ome-chart-' + r.c + ')' : ''; }
+  // ส่วนของชุดที่เปิดอยู่ + ลำดับสี (เฉพาะส่วนที่มีเลข)
+  function stTops() {
+    if (!st.tops) {
+      st.tops = LCALC.packTops(st.pack);
+      var c = 0;
+      st.tops.rows.forEach(function (r) { if (r.no) r.c = c++ % 8 + 1; });
+      st.tops.tabs = c >= 3 && c <= 8;
+    }
+    return st.tops;
+  }
+  function stRange(r) { var s = st.pack.s, a = s[r.a].n, z = s[r.z].n; return a === z ? a : a + '–' + z; }
+  // หัว (ชื่อกฎหมาย) · ปุ่มกลับหน้าบรรพ · แท็บริมจอ — วาดทุกครั้งที่ stRender
+  function stChrome(tops, home) {
+    var pk = (st.packs || []).filter(function (p) { return p.code === st.code; })[0], name = pk ? pk.name : '', one = !tops || tops.rows.length < 2;
+    $('stName').innerHTML = stTitleHtml(name);
+    $('stName').classList.toggle('long', name.length > 36);
+    st.root = one || home ? '' : 'stAll_' + ({ 'บรรพ': 'book', 'ภาค': 'part' }[tops.kind] || 'ch'); // ไม่ว่าง = อ่านอยู่ ย้อนกลับไปหน้าบรรพได้
+    stBackLabel();
+    $('viewStatutes').toggleAttribute('data-tabs', !!(tops && tops.tabs));
+    var box = $('stIdx');
+    box.hidden = !tops || !tops.tabs || home || stFiltering();
+    box.innerHTML = box.hidden ? '' : tops.rows.map(function (r, i) {
+      return r.no ? '<button type="button" class="btn" data-top="' + i + '" style="' + stTopColor(r) + '" aria-label="' + esc(r.t) + '" title="' + esc(r.t) + '"' + (i === st.top ? ' aria-current="true"' : '') + '>' + esc(r.no) + '</button>' : '';
+    }).join('');
+  }
+  function stTitleHtml(s) { return esc(s).replace(/ล้มละลาย/g, '<span class="st-nb">$&</span>'); } // เบราว์เซอร์ตัดบรรทัดกลางคำนี้
+  function stBackLabel() { $('clSubjBack').setAttribute('aria-label', T(route.tab === 'statutes' && st.root || 'navHome')); }
+  // ลูกศรหน้าชื่อวิชา / แตะแท็บตัวบทซ้ำ ระหว่างอ่าน = กลับหน้าบรรพ (true = จัดการแล้ว)
+  function stToRoot() {
+    if (route.tab !== 'statutes' || !st.root) return false;
+    if (stFiltering()) { st.q = ''; $('stSearch').value = ''; st.starOnly = st.impOnly = false; }
+    if (st.top != null && history.state && history.state.st && history.state.st.back) { history.back(); return true; } // popstate วาดต่อ
+    stSetTop(null); stRender(); stToHead();
+    return true;
+  }
+  function stBooksHtml(tops) {
+    return '<ul class="st-books' + (tops.kind ? ' nums' : '') + '">' + tops.rows.map(function (r, i) {
+      var rg = r.x == null ? stRange(r) : '';
+      return '<li><button type="button" class="btn" data-top="' + i + '" style="' + stTopColor(r) + '">' + (tops.kind ? '<i aria-hidden="true">' + (r.no ? esc(r.no) : icon('file-text')) + '</i>' : '') +
+        '<b>' + (r.no ? '<span class="sr-only">' + esc(tops.kind + ' ' + r.no) + ' </span>' : '') + stTitleHtml(r.name || LCALC.secLabel(st.code, rg, true)) + '</b><span>' + (r.name ? esc(rg) : '') + '</span></button></li>';
+    }).join('') + '</ul>';
+  }
   function stRender() {
     var list = $('stList'), meta = $('stMeta');
+    stChrome(null, true);
     $('stStarOnly').setAttribute('aria-pressed', String(st.starOnly));
+    $('stTocBtn').disabled = !st.pack;
+    if (st.err || !st.pack) { $('stPlayStars').hidden = true; $('stImpOnly').hidden = true; }
     if (st.err) {
       meta.textContent = '';
       list.innerHTML = '<div class="callout err"><span>' + esc(T(st.err === 'gzip' ? 'stNoGzip' : 'stLoadFail')) + '</span> ' +
@@ -3226,38 +3331,100 @@
     if (st.packs && !st.packs.length) { meta.textContent = ''; list.innerHTML = '<p class="empty compact">' + esc(T('stNoPack')) + '</p>'; return; }
     if (!st.pack) { meta.textContent = ''; list.innerHTML = ''; return; }
     var p = st.pack;
-    meta.textContent = p.asOf ? T('stMeta', { n: OME_I18N.number(p.s.length), d: dateStr(new Date(p.asOf + 'T00:00:00')) }) : T('stMetaNoDate', { n: OME_I18N.number(p.s.length) });
+    if (p.asOf) meta.innerHTML = T('stMeta', { n: OME_I18N.number(p.s.length), d: dateStr(new Date(p.asOf + 'T00:00:00')) }).split(' · ').map(function (x) { return '<span class="st-nb">' + esc(x) + '</span>'; }).join(' · ');
+    else meta.textContent = T('stMetaNoDate', { n: OME_I18N.number(p.s.length) });
     var stars = readStars(), q = st.q.trim(), rows, imp = impMap(), pre = st.code + ':';
     var hasImp = Object.keys(imp).some(function (k) { return k.indexOf(pre) === 0; });
     $('stImpOnly').hidden = !hasImp;
     if (!hasImp) st.impOnly = false;
+    $('stPlayStars').hidden = !window.speechSynthesis || !st.starOnly || !p.s.some(function (sec) { return stars[pre + sec.n]; });
     $('stImpOnly').setAttribute('aria-pressed', String(st.impOnly));
     var go = st.go && st.go.code === st.code ? st.go : null;
+    var tops = stTops();
     if (go) { st.q = ''; q = ''; $('stSearch').value = ''; st.starOnly = false; st.impOnly = false; $('stStarOnly').setAttribute('aria-pressed', 'false'); $('stImpOnly').setAttribute('aria-pressed', 'false');
-      var gi = p.s.map(function (x) { return x.n; }).indexOf(go.n); if (gi >= st.shown) st.shown = gi + ST_PAGE; }
+      var gi = go.x != null ? -1 : p.s.map(function (x) { return x.n; }).indexOf(go.n), ti = tops.rows.findIndex(function (r) { return go.x != null ? r.x === go.x : r.x == null && gi >= r.a && gi <= r.z; });
+      if (ti >= 0) { stSetTop(ti, !!go.toc && st.top == null); if (gi - tops.rows[ti].a >= st.shown) st.shown = gi - tops.rows[ti].a + ST_PAGE; } }
+    var filtering = stFiltering(), one = tops.rows.length < 2, top = one ? null : tops.rows[st.top] || null, home = !one && !top && !filtering;
+    if (!top) st.top = null;
+    stChrome(tops, home);
+    if (home) { list.innerHTML = stBooksHtml(tops); return; }
     if (q) rows = LCALC.searchPack(p, q, { limit: Infinity }).map(function (r) { return { sec: LCALC.findSection(p, r.n), r: r }; });
-    else rows = p.s.map(function (sec) { return { sec: sec, r: null }; });
+    else rows = (filtering || one ? p.s : top.x != null ? [] : p.s.slice(top.a, top.z + 1)).map(function (sec) { return { sec: sec, r: null }; });
     if (st.starOnly) rows = rows.filter(function (x) { return stars[st.code + ':' + x.sec.n]; });
     if (st.impOnly) rows = rows.filter(function (x) { return imp[pre + x.sec.n]; });
     if (q || st.starOnly || st.impOnly) meta.textContent = T('stFound', { n: OME_I18N.number(rows.length) });
-    if (!rows.length) {
+    if (!rows.length && filtering) {
       list.innerHTML = '<p class="empty compact">' + esc(q ? T('stNoHit', { q: q }) : T('stNoStar')) + '</p>';
       return;
     }
     var more = rows.length > st.shown ? rows.length - st.shown : 0, lastB = null, html = '';
+    function tabColor(b) { var r = tops.rows.filter(function (x) { return x.c && (b === x.t || b.indexOf(x.t + ' › ') === 0); })[0]; return r ? ' style="' + stTopColor(r) + '"' : ''; }
     rows.slice(0, more ? st.shown : rows.length).forEach(function (x) {
-      if (x.sec.b && x.sec.b !== lastB) html += '<h3 class="sub-head">' + esc(x.sec.b) + '</h3>';
+      if (x.sec.b && x.sec.b !== lastB) html += '<h3 class="sub-head"' + tabColor(x.sec.b) + '>' + esc(x.sec.b) + '</h3>';
       lastB = x.sec.b;
       html += stSecHtml(x.sec, x.r, !!stars[st.code + ':' + x.sec.n], imp[pre + x.sec.n]);
     });
     if (more) html += '<button class="btn sm st-more" type="button" data-stmore>' + esc(T('stMore', { n: OME_I18N.number(more) })) + '</button>';
-    else if (!q && !st.starOnly) (p.x || []).forEach(function (e) { html += '<h3 class="sub-head">' + esc(e.h) + '</h3><p class="st-t">' + esc(e.t) + '</p>'; });
+    else if (!filtering) (p.x || []).forEach(function (e, i) { if (one || top.x === i) html += '<h3 class="sub-head" data-x="' + i + '">' + esc(e.h) + '</h3><p class="st-t">' + esc(e.t) + '</p>'; });
+    var next = !more && top && !filtering ? tops.rows[st.top + 1] : null;
+    if (next) html += '<button class="btn st-next" type="button" data-top="' + (st.top + 1) + '">' + esc(next.t || stRange(next)) + ' ' + icon('chevron-right') + '</button>';
     list.innerHTML = html;
     if (go) {
       st.go = null;
       var el = [].filter.call(list.querySelectorAll('.st-sec'), function (a) { return a.getAttribute('data-n') === go.n; })[0];
-      if (el) { el.classList.add('hit'); el.scrollIntoView({ block: 'start' }); }
+      // มาจากสารบัญ = เลื่อนไปที่หัวข้อเหนือมาตราแรก ไม่ต้องเน้นมาตรา
+      if (go.toc) {
+        if (go.x != null || top && gi === top.a) { stToHead(); return; } // ต้นบรรพ = เห็นหัว (ชื่อกฎหมาย) ด้วย
+        if (el && el.previousElementSibling && el.previousElementSibling.classList.contains('sub-head')) el = el.previousElementSibling;
+      } else if (el) el.classList.add('hit');
+      if (el) stLand(el);
     }
+  }
+  // ไปที่มาตรา/หัวข้อ แล้วไปซ้ำเมื่อฟอนต์โหลดเสร็จ — ความสูงของพันมาตราข้างบนเปลี่ยนตอนสลับฟอนต์ จุดหมายหลุดจอไปหลายหมื่น px
+  // ผู้ใช้เลื่อน/กดเองระหว่างรอ = ไม่ดึงกลับ
+  function stLand(el) {
+    el.scrollIntoView({ block: 'start' });
+    if (!document.fonts || document.fonts.status !== 'loading') return;
+    var evs = ['wheel', 'touchstart', 'pointerdown', 'keydown'], moved = false;
+    function stop() { moved = true; evs.forEach(function (n) { window.removeEventListener(n, stop, true); }); }
+    evs.forEach(function (n) { window.addEventListener(n, stop, { capture: true, passive: true }); });
+    document.fonts.ready.then(function () {
+      if (!moved && el.isConnected) el.scrollIntoView({ block: 'start' });
+      stop();
+    });
+  }
+  // หัวของตัวบทหลุดขึ้นไปใต้แถบค้นแล้ว = เลื่อนกลับมาให้เห็น (ยังเห็นอยู่ = ไม่ขยับหน้า)
+  function stToHead() {
+    if ($('stCard').getBoundingClientRect().top < $('stBar').getBoundingClientRect().bottom - 1) $('stCard').scrollIntoView({ block: 'start' });
+  }
+  // ค้น/กรองจากกลางตัวบท (แถบติดขอบบน) = กลับไปเริ่มที่ผลแรก
+  function stFilter() { st.shown = ST_PAGE; stRender(); stToHead(); }
+  // เปิดบรรพ: จากหน้าบรรพ = เพิ่มประวัติ (ย้อนกลับได้) · สลับบรรพระหว่างอ่าน = แทนที่
+  function stOpenTop(i) { stSetTop(i, st.top == null); stRender(); stToHead(); }
+  // ลำดับ (ใน p.s) ของมาตราบนสุดที่มองเห็นใต้แถบค้น (แถวปัจจุบันของสารบัญ)
+  function stTopIndex() {
+    var a = $('stList').getElementsByClassName('st-sec'), top = $('stBar').getBoundingClientRect().bottom + 20, lo = 0, hi = a.length;
+    while (lo < hi) { var m = (lo + hi) >> 1; if (a[m].getBoundingClientRect().bottom > top) hi = m; else lo = m + 1; }
+    if (!a[lo]) return -1;
+    var n = a[lo].getAttribute('data-n');
+    return st.pack.s.findIndex(function (x) { return x.n === n; });
+  }
+  function stGo(b) { // ปุ่มในสารบัญ: data-a = มาตราแรกของหัวข้อ · data-x = ส่วนท้ายชุด
+    st.go = b.hasAttribute('data-x') ? { code: st.code, x: +b.getAttribute('data-x'), toc: true } : { code: st.code, n: st.pack.s[+b.getAttribute('data-a')].n, toc: true };
+    stRender();
+  }
+  function stOpenToc() {
+    if (!st.pack) return;
+    var p = st.pack, rows = LCALC.packToc(p), cur = -1, ai = stTopIndex();
+    rows.forEach(function (r, i) { if (ai >= r.a && ai <= r.z) cur = i; }); // แถวลึกสุดที่ครอบมาตราที่กำลังอ่าน
+    $('stTocList').innerHTML = '<div class="st-toc">' + rows.map(function (r, i) {
+      var a = p.s[r.a].n, z = p.s[r.z].n, up = rows[i + 1] && rows[i + 1].lv > r.lv, rg = a === z ? a : a + '–' + z;
+      return '<button type="button" class="btn' + (up ? ' up' : '') + '" data-a="' + r.a + '" style="--lv:' + r.lv + '"' + (i === cur ? ' aria-current="true"' : '') + '><span>' +
+        esc(r.t || LCALC.secLabel(st.code, a, true) + (a === z ? '' : '–' + z)) + '</span>' + (r.t ? '<span class="rg">' + esc(rg) + '</span>' : '') + '</button>';
+    }).join('') + (p.x || []).map(function (e, i) { return '<button type="button" class="btn" data-x="' + i + '"><span>' + esc(e.h) + '</span></button>'; }).join('') + '</div>';
+    $('stTocDlg').showModal();
+    var c = $('stTocList').querySelector('[aria-current]');
+    if (c) c.scrollIntoView({ block: 'center' }); else $('stTocList').scrollTop = 0;
   }
   function stToggleStar(n) {
     var sec = st.pack && LCALC.findSection(st.pack, n);
@@ -3307,18 +3474,40 @@
   }
   function bindStatutes() {
     var searchTimer = 0;
+    $('clStTtsRate').addEventListener('change', function () {
+      var r = stRate();
+      $('stRateLbl').textContent = this.options[this.selectedIndex].text;
+      $('stRateBox').style.setProperty('--a', Math.round((r - 1) * 200) + 'deg');
+      if (ttsState) ttsState.rate = r; // กำลังฟังอยู่ = ใช้ตั้งแต่ประโยคถัดไป
+    });
+    $('clSubjBack').addEventListener('click', function (e) { if (stToRoot()) e.preventDefault(); });
+    $('clSubjTabs').addEventListener('click', function (e) { if (e.target.closest('[data-tab="statutes"]') && stToRoot()) e.preventDefault(); });
+    window.addEventListener('popstate', function () {
+      if (!st.pack || route.tab !== 'statutes' || location.hash !== '#' + navHash) return; // ไปหน้าอื่น = navigate() จัดการ
+      stFromHistory(); st.shown = ST_PAGE; stRender(); stToHead();
+    });
     $('stPack').addEventListener('change', function () {
       st.code = this.value; st.q = ''; $('stSearch').value = '';
       saveLawUi({ pack: st.code });
-      stLoad();
+      stSetTop(null);
+      stLoad(); stToHead();
     });
     $('stSearch').addEventListener('input', function () {
       var v = this.value;
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(function () { st.q = v; st.shown = ST_PAGE; stRender(); }, 200);
+      searchTimer = setTimeout(function () { st.q = v; stFilter(); }, 200);
     });
-    $('stStarOnly').addEventListener('click', function () { st.starOnly = !st.starOnly; st.shown = ST_PAGE; stRender(); });
-    $('stImpOnly').addEventListener('click', function () { st.impOnly = !st.impOnly; st.shown = ST_PAGE; stRender(); });
+    $('stStarOnly').addEventListener('click', function () { st.starOnly = !st.starOnly; stFilter(); });
+    $('stTocBtn').addEventListener('click', stOpenToc);
+    $('stTocX').addEventListener('click', function () { $('stTocDlg').close(); });
+    $('stTocList').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b || !st.pack) return;
+      $('stTocDlg').close();
+      stGo(b);
+    });
+    $('stIdx').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && st.pack) stOpenTop(+b.getAttribute('data-top')); });
+    $('stImpOnly').addEventListener('click', function () { st.impOnly = !st.impOnly; stFilter(); });
     if (window.speechSynthesis) {
       $('stPlayStars').addEventListener('click', stPlayStars);
       $('clStTtsPauseBtn').addEventListener('click', toggleTtsPause);
@@ -3326,12 +3515,14 @@
       $('clStTtsPrev').addEventListener('click', function () { ttsSkip(-1); });
       $('clStTtsNext').addEventListener('click', function () { ttsSkip(1); });
     } else {
-      $('stPlayStars').hidden = true; $('clStTtsRate').hidden = true;
+      $('stPlayStars').hidden = true; $('stRateBox').hidden = true;
     }
     $('stList').addEventListener('click', function (e) {
+      if (e.target.classList.contains('st-no')) { stToggleStar(e.target.closest('.st-sec').getAttribute('data-n')); return; }
       var b = e.target.closest('button');
       if (!b) return;
       if (b.hasAttribute('data-star')) stToggleStar(b.getAttribute('data-star'));
+      else if (b.hasAttribute('data-top')) stOpenTop(+b.getAttribute('data-top'));
       else if (b.hasAttribute('data-stplay')) stPlay(b.getAttribute('data-stplay'));
       else if (b.hasAttribute('data-stmore')) { st.shown += ST_PAGE; stRender(); }
       else if (b.hasAttribute('data-stretry')) { if (st.packs && st.packs.length) stLoad(); else stStart(); }
@@ -3592,6 +3783,7 @@
     var v = $('viewLessons');
     lr.mode = mode;
     v.setAttribute('data-mode', mode);
+    lrNo(null);
     v.style.display = '';
     v.classList.remove('lr-hide');
     document.documentElement.classList.add('lr-on');
@@ -3604,7 +3796,7 @@
   function lrHide() {
     if (lr.posTimer) lrSavePos();
     lrStopOwnTts();
-    ['lrTocDlg', 'lrAaDlg', 'lrMkDlg', 'lrFixDlg'].forEach(function (id) { if ($(id).open) $(id).close(); });
+    ['lrMoreDlg', 'lrTocDlg', 'lrAaDlg', 'lrMkDlg', 'lrFixDlg'].forEach(function (id) { if ($(id).open) $(id).close(); });
     lrSelHide(); lrHideRet(); lr.ret = null;
     lrInkSet(false);
     document.documentElement.classList.remove('lr-on');
@@ -3626,8 +3818,8 @@
     $('lrNote').value = note;
     $('lrNote').hidden = !note;
   }
-  // ความคืบหน้า: % ของทั้งวิชา (หัวข้อที่ผ่านมา + ส่วนที่เห็นแล้วของหัวข้อนี้) · เวลาที่เหลือ = ตัวอักษรที่ยังไม่ถึง ÷ LR_CPM
-  // แตะแถบความคืบหน้า = สลับ % / เวลาที่เหลือในหัวข้อ / เวลาที่เหลือทั้งวิชา (tanot:law:ui.read.pm) · ซ่อนแถบ = บรรทัดตำแหน่งเล็ก (#lrPos)
+  // ความคืบหน้า: แถบ/% = ส่วนที่เห็นแล้วของหัวข้อนี้ · ข้อความ = หัวข้อที่เท่าไรของวิชา (พลิกหน้า = หน้าที่เท่าไรของหัวข้อ) · เวลาที่เหลือ = ตัวอักษรที่ยังไม่ถึง ÷ LR_CPM
+  // แตะแถบความคืบหน้า = สลับ หัวข้อ i/n / เวลาที่เหลือในหัวข้อ / เวลาที่เหลือทั้งวิชา (tanot:law:ui.read.pm) · ซ่อนแถบ = บรรทัดตำแหน่งเล็ก (#lrPos)
   function lrProgress() {
     lr.raf = 0;
     var at = -1, n = 0, chars = 0, after = 0;
@@ -3656,19 +3848,32 @@
     if (seen >= 0.99) lr.endKey = lrReadKey() + '|' + lrPartKey(); // เห็นถึงท้ายหัวข้อนี้แล้ว
     // ชื่อหัวข้อบนแถบขึ้นเมื่อชื่อในหน้าเลื่อนพ้นแล้ว (ไม่ซ้ำสองที่ในจอเดียว)
     $('viewLessons').classList.toggle('lr-attop', pg ? !lr.pg : $('lsTitle').getBoundingClientRect().bottom > sc.getBoundingClientRect().top + 56);
-    var pct = Math.round((at + seen) / n * 100), min = Math.ceil(chars * (1 - seen) / LR_CPM), all = Math.ceil((chars * (1 - seen) + after) / LR_CPM);
+    var pct = Math.round(seen * 100), min = Math.ceil(chars * (1 - seen) / LR_CPM), all = Math.ceil((chars * (1 - seen) + after) / LR_CPM);
     var pm = rdPick(rdUi().pm, [0, 1, 2], 0);
     $('lrBar').style.width = pct + '%';
+    if (lr.tk !== at + '/' + n) lrTicks(at, n);
     liveStatus($('lrPct'), function () {
       if (pm === 1) return min < 1 ? T('lrLeftLt') : T('lrLeft', { n: min });
       if (pm === 2) return all < 1 ? T('lrLeftAllLt') : T('lrLeftAll', { t: all >= 60 ? T('lrHm', { h: Math.floor(all / 60), m: all % 60 }) : T('lrM', { m: all }) });
-      return pg ? T('lrPctPg', { p: pct, a: lr.pg + 1, b: pg.n }) : pct + '%';
+      return pg ? T('lrPg', { a: lr.pg + 1, b: pg.n }) : T('lrTp', { i: at + 1, n: n });
     });
     liveStatus($('lrPos'), function () { return pg ? T('lrPosPg', { i: at + 1, n: n, a: lr.pg + 1, b: pg.n }) : T('lrPos', { i: at + 1, n: n, p: pct }); });
     lrMarkBtn();
     lrNavSync();
     if (!$('lrSel').hidden) lrSelPlace();
     lrQueuePos();
+  }
+  // ขีดบนแถบล่าง: หนึ่งขีดต่อหัวข้อ ขีดปัจจุบันเติมตามที่อ่าน (#lrBar) · เกิน 24 หัวข้อ = แถบเดียวของหัวข้อนี้
+  function lrTicks(at, n) {
+    var box = $('lrTicks'), bar = $('lrBar'), one = n > 24;
+    lr.tk = at + '/' + n;
+    box.textContent = '';
+    for (var k = 0; k < (one ? 1 : n); k++) {
+      var i = document.createElement('i');
+      if (!one && k < at) i.className = 'on';
+      if (one || k === at) i.appendChild(bar);
+      box.appendChild(i);
+    }
   }
   function lsFileChars() {
     var s = ls.idx && ls.idx.subjects.filter(function (x) { return x.name === ls.subj; })[0], out = {};
@@ -4706,6 +4911,7 @@
     $('lsBody').hidden = false;
     $('lsCrumb').textContent = c.subject.label + (crsGroupOf(c.entry, c.idx) ? ' · ' + crsGroupOf(c.entry, c.idx) : '');
     $('lrName').textContent = $('lsTitle').textContent = p.title;
+    lrNo(c.entry, c.idx);
     $('lsSource').hidden = true;
     $('lsFig').innerHTML = '';
     $('lsText').innerHTML = '<div class="prose" data-i18n-skip>' + figuresHtml(sid, p.md, LCALC.fixesFor(readFixes(), sid, p.title)) + '</div>';
@@ -4717,6 +4923,15 @@
     lrRenderToc();
     lrAfterRender();
     lrQueue();
+  }
+  // แผ่นเลขบทบนแถบบน (นอก .lr-page — ชื่อในหน้าต้องตัดบรรทัดเหมือนเดิม ลายมือเก่าผูกอยู่)
+  function lrNo(entry, idx) {
+    var at = 0, no = '';
+    (entry && entry.groups && entry.groups.length ? entry.groups : entry ? [{ count: entry.parts.length }] : []).forEach(function (g) {
+      if (idx >= at && idx < at + g.count) { var t = LCALC.tocNums(entry.parts.slice(at, at + g.count).map(function (p) { return p.title; })); no = t ? t[idx - at].no : ''; }
+      at += g.count;
+    });
+    $('lrNo').textContent = no; $('lrNo').hidden = !no;
   }
   function crsGo(i, keepTts) {
     var c = lr.course;
@@ -5009,6 +5224,15 @@
     $('lrBack').addEventListener('click', function () {
       if (lr.mode === 'course') crsClose(true); else location.hash = '#' + (lr.backHash || 'home');
     });
+    // มือถือ: ปุ่มบนแถบบนรวมอยู่ในเมนู ⋯ (แถว = กดปุ่มตัวจริง)
+    $('lrMore').addEventListener('click', function () {
+      var d = $('lrMoreDlg'), go = function (id) { return d.querySelector('[data-lrgo="' + id + '"]'); };
+      go('lrMark').setAttribute('aria-pressed', $('lrMark').getAttribute('aria-pressed'));
+      go('lrPen').hidden = isPhone();
+      go('lrNoteBtn').hidden = $('lrNoteBtn').hidden;
+      d.showModal();
+    });
+    $('lrMoreDlg').addEventListener('click', function (e) { var b = e.target.closest('[data-lrgo]'); if (b) { this.close(); $(b.getAttribute('data-lrgo')).click(); } });
     $('lrToc').addEventListener('click', function () { lrOpenToc(false); });
     $('lrFind').addEventListener('click', function () { lrOpenToc(true); });
     $('lrAa').addEventListener('click', function () { lrApplyAa(); lrPdfLabel(); $('lrAaDlg').showModal(); });
@@ -5061,7 +5285,7 @@
       var dx = t.clientX - st.x, dy = t.clientY - st.y;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - st.at < 800) { lr.swiped = Date.now(); lrTurn(dx < 0 ? 1 : -1); }
     });
-    ['lrTocDlg', 'lrAaDlg', 'lrMkDlg'].forEach(function (id) {
+    ['lrMoreDlg', 'lrTocDlg', 'lrAaDlg', 'lrMkDlg'].forEach(function (id) {
       $(id).addEventListener('click', function (e) {
         if (e.target === this || (e.target.closest && e.target.closest('[data-lrx]'))) this.close();
       });
@@ -5336,10 +5560,90 @@
   var homeCont = '';
   function subjLsName(s) { return String(s.full || '').replace(/\s*\([^)]*\)\s*$/, ''); }
   function subjBase(s) { return (isCourse(s) ? 'course-' : 'subject-') + s.id; }
-  function hasExam(s) {
-    var id = s.id;
-    if (mockActive(id)) return true; // ทำข้อสอบค้างอยู่ — กลับมาทำต่อได้แม้เนื้อหายังโหลดไม่เสร็จ/ออฟไลน์
-    return courseState[id] === 'ok' && !!((EXAM_QUESTIONS[id] || []).length || (DRILL_QUESTIONS[id] || []).length || (WRITE_TASKS[id] || []).length);
+  // แบบในแท็บข้อสอบที่วิชานี้มี — "ฝึกเขียน" มีเสมอ (ตั้งโจทย์เอง + ที่เขียนไว้) จึงมีแท็บข้อสอบทุกวิชา
+  function exModes(s) {
+    var id = s.id, m = [];
+    if ((EXAM_QUESTIONS[id] || []).length || /^(loading|error)$/.test(courseState[id] || '')) m.push('ex');
+    if ($('clMockCard').style.display !== 'none') m.push('mock');
+    m.push('write');
+    if ((DRILL_QUESTIONS[id] || []).length) m.push('drill');
+    return m;
+  }
+  // หน้ารวมของแท็บข้อสอบ: หนึ่งแถวต่อแบบ แตะ = เปิดเต็มจอ (fxOpen)
+  function exSync() {
+    var s = currentSubjectFilter, hub = $('clExSeg');
+    hub.hidden = !s;
+    if (!s) return;
+    var ms = exModes(s), run = mockActive(s.id), n = { ex: (EXAM_QUESTIONS[s.id] || []).length, write: (WRITE_TASKS[s.id] || []).length, drill: (DRILL_QUESTIONS[s.id] || []).length };
+    Array.prototype.forEach.call(hub.children, function (b) {
+      var m = b.getAttribute('data-exm');
+      b.hidden = ms.indexOf(m) < 0;
+      b.querySelector('.n').textContent = m === 'mock' ? T(run ? 'mxOn' : 'lrM', { m: (lawUi().mockMin || {}).e || 240 }) : m === 'write' && wrId && $('bpWrSubj').value === s.label ? T('mxOn') : n[m] ? T('nQs', { n: OME_I18N.number(n[m]) }) : '';
+    });
+  }
+
+  /* ── หน้าข้างใน (โครงเดียวทุกแบบ): ชั้นเต็มจอทับแท็บ — แถบบน กลับ/ชื่อ/เมนู · เนื้อหา · แถบล่าง .fx-bot
+     ex ข้อสอบตัวอย่าง · mock ข้อสอบจำลอง · write ฝึกเขียน · drill ท่องเลขมาตรา · review ทบทวนโน้ต · note เปิดโน้ต
+     เปิด = pushState {fx} (ปุ่มย้อนกลับปิดชั้นนี้ ไม่ออกจากวิชา) · โหลดหน้าใหม่ = เปิดแบบเดิมต่อ */
+  var fx = { mode: '', from: null, y: 0 };
+  var FX_T = { ex: 'sampleExam', mock: 'mockTitle', write: 'exWrite', drill: 'drillTitle', note: 'tabNotes' };
+  function fxHead() {
+    var m = fx.mode;
+    $('clFxT').textContent = FX_T[m] ? T(FX_T[m]) : '';
+    $('clFxR').textContent = '';
+    $('clFxFind').hidden = m !== 'ex' || !(EXAM_QUESTIONS[currentSubjectFilter.id] || []).length;
+    $('clFxMore').hidden = m !== 'note';
+    $('clFxBack').innerHTML = icon(/^(mock|drill|review)$/.test(m) ? 'x' : 'arrow-left');
+  }
+  function fxShow(mode) {
+    fx.mode = mode;
+    $('viewNotes').setAttribute('data-fx', mode);
+    document.documentElement.classList.add('fx-on');
+    $('viewNotes').scrollTop = 0;
+    fxHead();
+    if (mode === 'drill') startDrill(currentSubjectFilter);
+    else if (mode === 'note') renderNoteView();
+  }
+  function fxOpen(mode) {
+    if (fx.mode === mode) return;
+    if (!fx.mode) { fx.from = document.activeElement; fx.y = window.scrollY; }
+    try { history[fx.mode ? 'replaceState' : 'pushState']({ fx: mode }, ''); } catch (e) {}
+    fxShow(mode);
+    $('clFxBack').focus({ preventScroll: true });
+  }
+  function fxClose(viaUi, leaving) {
+    if (!fx.mode) return;
+    if (viaUi && history.state && history.state.fx) { history.back(); return; } // popstate ปิดต่อ
+    var m = fx.mode, from = fx.from;
+    fx.mode = ''; fx.from = null;
+    $('viewNotes').removeAttribute('data-fx');
+    document.documentElement.classList.remove('fx-on');
+    stopTts();
+    if (m === 'drill') stopDrill();
+    if (m === 'mock' && mock.view) { mock.view = ''; renderMockCard(currentSubjectFilter); } // ดูผลแล้ว ครั้งหน้าเริ่มที่หน้าตั้งชุด
+    if (m === 'review') { reviewQueue = []; reviewIdx = 0; $('bpReviewArea').innerHTML = ''; renderReviewCount(); }
+    if (leaving) return; // ไปหน้าอื่นแล้ว
+    exSync();
+    window.scrollTo(0, fx.y);
+    if (from && from.isConnected && from.getClientRects().length) from.focus({ preventScroll: true });
+  }
+  // เข้าหน้าวิชา: โหลดหน้าใหม่ = เปิดแบบเดิมต่อ · มีชุดจับเวลาค้าง/เพิ่งหมดเวลา = เปิดชุดนั้นเลย
+  function fxEnter(s) {
+    var was = history.state && history.state.fx;
+    if (route.want === 'exam' && s && (mockActive(s.id) || mockById(mock.view) && mockById(mock.view).sid === s.id)) { if (was) fxShow('mock'); else fxOpen('mock'); }
+    else if (was === 'mock' || was === 'write' || was === 'ex') fxShow(was);
+    else if (was) { try { history.replaceState(null, ''); } catch (e) {} }
+  }
+  function bindFx() {
+    $('clExSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-exm]'); if (b) fxOpen(b.getAttribute('data-exm')); });
+    $('viewNotes').addEventListener('click', function (e) { if (e.target.closest('[data-fxback]')) fxClose(true); });
+    ['clExFind', 'clMockMenu', 'clNoteMenu'].forEach(function (id) {
+      $(id).addEventListener('click', function (e) { if (e.target === this || e.target.closest('[data-moreclose]')) this.close(); });
+    });
+    $('clFxFind').addEventListener('click', function () { $('clExFind').showModal(); });
+    $('clFxMore').addEventListener('click', function () { $('clNoteMenu').showModal(); });
+    window.addEventListener('popstate', function () { if (fx.mode && !lr.mode && !(history.state && history.state.fx)) fxClose(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fx.mode && !lr.mode && !document.querySelector('dialog[open]')) fxClose(true); });
   }
   // ชุดวิชาที่โหลดแล้วไม่มีหัวข้อบทเรียน (ว่าความ) = ไม่มีแท็บบทเรียน เปิดที่แท็บแรกที่มี (ข้อสอบ)
   function noLesson(s) { var e = LESSON_CONTENT[s.id]; return courseState[s.id] === 'ok' && !!e && !(e.parts || []).length; }
@@ -5348,7 +5652,7 @@
     if (isCourse(s) && !noLesson(s)) t.push('lesson');
     if (courseState[s.id] === 'ok' && scopeOf(s.id)) t.push('scope');
     if (SUBJ_PACKS[s.id]) t.push('statutes');
-    if (hasExam(s)) t.push('exam');
+    t.push('exam');
     t.push('notes');
     return t;
   }
@@ -5359,8 +5663,8 @@
     head.hidden = !s;
     if (!s) return;
     $('clSubjTitle').textContent = s.label;
-    $('clSubjFull').textContent = s.full;
-    $('clSubjFull').hidden = !s.full;
+    $('clMoreBtn').hidden = route.tab !== 'lesson';
+    stBackLabel();
     $('clSubjTabs').innerHTML = subjTabs(s).map(function (t) {
       var on = t === route.tab;
       return '<a class="tab' + (on ? ' on' : '') + '" href="' + tabHref(s, t) + '" data-tab="' + t + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(T(TAB_KEYS[t])) + '</a>';
@@ -5376,7 +5680,7 @@
     $('viewNotes').setAttribute('data-tab', t);
     $('viewNotes').style.display = t === 'statutes' ? 'none' : '';
     $('viewStatutes').style.display = t === 'statutes' ? '' : 'none';
-    if (t === 'statutes' && was !== 'statutes') { stForSubject(s); renderMemo(); stStart(); }
+    if (t === 'statutes' && was !== 'statutes') { stForSubject(s); if (st.pack) stFromHistory(); renderMemo(); stStart(); }
     if (t === 'lesson' && was !== 'lesson') lsFullBtn(s);
     if (t === 'scope') renderScope(s);
     inkClearAllSync();
@@ -5442,9 +5746,11 @@
   function renderCountdown() {
     var rows = LX.countdown(TanotData.read(EXAM_KEY, {}), EXAM_TYPES.map(function (e) { return e.key; }), EXAM_ALWAYS, Date.now()), near = LX.nearest(rows);
     $('clExamRows').innerHTML = rows.map(function (r) {
-      var d = r.days == null ? T('noExamDate') : r.days > 0 ? T(r.days === 1 ? 'inDay1' : 'inDays', { n: OME_I18N.number(r.days) }) : r.days === 0 ? T('today') : T('daysAgo', { n: OME_I18N.number(-r.days) });
-      return '<div class="list-row' + (r === near ? ' near' : r.days == null || r.days < 0 ? ' none' : '') + '" data-exam="' + r.key + '"><div class="grow"><div class="title">' + esc(T('exn_' + r.key)) + '</div>' +
-        (r.date ? '<div class="meta">' + esc(OME_I18N.date(new Date(r.date + 'T00:00:00'))) + '</div>' : '') + '</div><div class="end"><span class="d">' + esc(d) + '</span></div></div>';
+      var at = r.date + 'T00:00:00';
+      return '<div class="cl-cd' + (r === near ? ' near' : r.days == null || r.days < 0 ? ' none' : '') + '" data-exam="' + r.key + '"><a href="#settings">' +
+        (r.date ? '<span class="exam-leaf" aria-hidden="true"><i>' + esc(dateStr(at, { month: 'short' })) + '</i><b>' + esc(dateStr(at, { day: 'numeric' })) + '</b></span>' : '<span class="exam-leaf none">' + icon('plus') + '</span>') +
+        '<span class="cd"><span class="title">' + esc(T('exn_' + r.key).replace(/ (?=\d)/, '\u00a0')) + '</span><span class="' + (r.date ? 'd' : 'sr-only') + '">' + esc(examCountText(r.days)) + '</span>' +
+        (r.date ? '<span class="sr-only">' + esc(OME_I18N.date(new Date(at))) + '</span>' : '') + '</span></a></div>';
     }).join('');
     return rows;
   }
@@ -5459,42 +5765,81 @@
       return { sid: s.id, label: p.label || p.part, at: p.at, left: e.parts.filter(function (x) { return !rm[x.title]; }).length };
     }).filter(Boolean);
   }
+  // วิชาที่อ่านล่าสุดและเปิดอ่านได้ (ยังไม่เคยอ่าน = วิชาแรกที่มีเนื้อหา) · ไม่มี = null
+  function nowSubject() {
+    var P = readPos(), best = null, at = -1;
+    COURSE_SUBJECTS.forEach(function (s) {
+      var e = LESSON_CONTENT[s.id], pl = lsNewer(s), p = pl || P[s.id];
+      if (!pl && !(e && e.parts && e.parts.length)) return;
+      if ((p ? p.at : 0) > at) { at = p ? p.at : 0; best = s; }
+    });
+    return best;
+  }
+  // หัวกล่องวันนี้ = แถวนำแบบเดียวกับแท็บบทเรียน · read = แถวอ่านค้างของวิชานี้จากแผน (โควตาวันนี้อยู่ใน aria-label)
+  function quotaTxt(r) { var N = OME_I18N.number; return r && r.n ? ' · ' + T(r.total > r.n ? 'planParts' : 'planPartsAll', { n: N(r.n), t: N(r.total) }) : ''; }
+  function readOf(s) { // หัวข้อที่อ่านแล้ว/ยังไม่อ่านของวิชา ตามลำดับบท
+    var e = LESSON_CONTENT[s.id], rm = (TanotData.read(LESSON_READ_KEY, {}) || {})[s.id] || {};
+    return (e && e.parts || []).map(function (x) { return !!rm[x.title]; });
+  }
+  function renderNow(s, read) {
+    $('clNow').innerHTML = '';
+    if (!s) return;
+    var pl = lsNewer(s), e = LESSON_CONTENT[s.id], i = pl ? -1 : contIdx(s), p = readPos()[s.id], on = pl ? [] : readOf(s);
+    var started = !!pl || crsLast(s.id) >= 0 || on.some(Boolean);
+    var title = pl ? pl.label || pl.part : p && p.part === e.parts[i].title && p.label ? p.label : e.parts[i].title;
+    $('clNow').innerHTML = leadHtml('data-cont="' + esc(s.id) + '" title="' + esc(title) + '" aria-label="' + esc(T(started ? 'readCont' : 'readStart') + ' · ' + s.label + ' · ' + title + quotaTxt(read)) + '"', s.label, title).replace('<small>', '<small data-i18n-skip>') + (on.length ? ticksHtml(on) : '');
+  }
+  // แถวงานในกล่องวันนี้: ไอคอน · เรื่อง · จำนวน (ทั้งแถว = ปุ่ม/ลิงก์เดียว) · t = HTML ที่ escape แล้ว
+  function dayRow(tag, attr, ic, t, v, label) {
+    return '<' + tag + (tag === 'button' ? ' type="button"' : '') + ' class="list-row" ' + attr + ' aria-label="' + esc(label) + '">' + icon(ic) + '<span class="grow">' + t + '</span>' +
+      (v ? '<span class="v">' + esc(v) + '</span>' : '') + icon('chevron-right') + '</' + tag + '>';
+  }
+  var planRefs = {}; // มาตราของแถว weak/learn → กล่องเลือกมาตรา
   function renderPlan(days) {
     var now = Date.now(), day0 = LX.dayStart(now), all = TanotData.read(LAW_CARDS_KEY, []);
     var imp = LX.mergeImp(TanotData.read(IMP_KEY, {}));
     Object.keys(imp).forEach(function (k) { if (!codeInfo(k.split(':')[0])) delete imp[k]; }); // ไม่มีชุดตัวบท = เปิดไม่ได้
-    var rows = LX.plan({ now: now, days: days, due: lawDueToday(),
+    var due = lawDueToday();
+    var rows = LX.plan({ now: now, days: days, due: due,
       reviewedToday: loadNotes().concat(Array.isArray(all) ? all : []).filter(function (c) { return c && c.lastReview >= day0; }).length,
       cards: readStCards(), stars: readStars(), imp: imp, newPerDay: LCALC.cleanTrack(TanotData.read('tanot:law:track', {})).newPerDay, reading: readingRows() });
-    var N = OME_I18N.number, rv = rows.filter(function (r) { return r.t === 'review'; })[0], due = lawDueToday();
-    $('clDue').toggleAttribute('data-due', !!due);
-    $('clDue').innerHTML = '<span>' + esc(!due ? T('dueNone') : !rv || rv.n === due ? T('dueToday', { n: N(due) }) : T('planDue', { n: N(rv.n), t: N(due) })) + '</span>' +
-      (due ? '<a class="btn sm" href="review.html#law">' + esc(T('reviewGo')) + '</a>' : '');
-    $('clPlan').innerHTML = rows.map(function (r) {
-      if (r.t === 'review') return '';
+    var N = OME_I18N.number, rv = rows.filter(function (r) { return r.t === 'review'; })[0];
+    var now0 = nowSubject(), nowRead = now0 && rows.filter(function (r) { return r.t === 'read' && r.sid === now0.id; })[0];
+    renderNow(now0, nowRead);
+    planRefs = {};
+    $('clPlan').innerHTML = (due ? dayRow('a', 'data-due href="review.html#law"', 'layers', esc(T('dayReview')), N(rv ? rv.n : due),
+      rv && rv.n < due ? T('reviewOf', { n: N(rv.n), t: N(due) }) : T('reviewN', { n: N(due) })) : '') + rows.map(function (r) {
+      if (r.t === 'review' || r === nowRead) return ''; // ขึ้นแล้วข้างบน
       if (r.t === 'read') {
-        return '<div class="list-row" data-plan="read"><div class="grow"><div class="title" data-i18n-skip>' + esc(courseSubjectById(r.sid).label) + '</div>' +
-          '<div class="meta sub"><span class="one" data-i18n-skip title="' + esc(r.label) + '">' + esc(r.label) + '</span>' + (r.n ? '<span>' + esc(T(r.total > r.n ? 'planParts' : 'planPartsAll', { n: N(r.n), t: N(r.total) })) + '</span>' : '') + '</div></div>' +
-          '<div class="end"><button type="button" class="btn sm" data-cont="' + esc(r.sid) + '">' + esc(T('readCont')) + '</button></div></div>';
+        var s = courseSubjectById(r.sid), on = r.total == null ? [] : readOf(s);
+        return dayRow('button', 'data-plan="read" data-cont="' + esc(r.sid) + '"', 'book-open', '<span data-i18n-skip>' + esc(s.label) + '</span>', on.length ? on.filter(Boolean).length + '/' + on.length : '',
+          T('readCont') + ' · ' + s.label + ' · ' + r.label + quotaTxt(r));
       }
-      // ชื่อกฎหมายครั้งเดียวต่อกลุ่ม (ลำดับกฎหมายตามมาตราที่ควรทำก่อน) ชิปเหลือเลขมาตรา · ชื่อเต็มอยู่ใน aria-label
-      var laws = [];
-      r.refs.forEach(function (k) { var c = k.split(':')[0]; if (laws.indexOf(c) < 0) laws.push(c); });
-      return '<div class="list-row" data-plan="' + r.t + '"><div class="grow"><div class="hd"><span class="title">' + esc(T(r.t === 'weak' ? 'planWeak' : 'planLearn')) + '</span>' +
-        (r.total > r.refs.length ? '<span class="meta">' + esc(T('planOf', { n: N(r.refs.length), t: N(r.total) })) + '</span>' : '') + '</div>' + laws.map(function (c) {
-          return '<div class="refs" data-i18n-skip><span class="law">' + esc(codeInfo(c).short) + '</span>' + r.refs.filter(function (k) { return k.split(':')[0] === c; }).map(function (k) {
-            var n = k.split(':')[1];
-            return '<button type="button" class="chip" data-ref="' + esc(k) + '" aria-label="' + esc(LCALC.secLabel(c, n)) + '">' + esc(LCALC.secLabel(c, n, true).replace(/^มาตรา /, 'ม.')) + '</button>';
-          }).join('') + '</div>';
-        }).join('') + '</div></div>';
+      planRefs[r.t] = r;
+      var t = T(r.t === 'weak' ? 'planWeak' : 'planLearn');
+      return dayRow('button', 'data-plan="' + r.t + '" aria-haspopup="dialog"', r.t === 'weak' ? 'circle-alert' : 'scale', esc(t), N(r.refs.length), t + ' · ' + T('planOf', { n: N(r.refs.length), t: N(r.total) }));
     }).join('');
+  }
+  // กล่องเลือกมาตรา: ชื่อกฎหมายครั้งเดียวต่อกลุ่ม (ลำดับกฎหมายตามมาตราที่ควรทำก่อน) ชิปเหลือเลขมาตรา · ชื่อเต็มใน aria-label
+  function planOpen(t) {
+    var r = planRefs[t], laws = [], N = OME_I18N.number;
+    if (!r) return;
+    r.refs.forEach(function (k) { var c = k.split(':')[0]; if (laws.indexOf(c) < 0) laws.push(c); });
+    $('clSecHd').textContent = T(t === 'weak' ? 'planWeak' : 'planLearn');
+    $('clSecBody').innerHTML = (r.total > r.refs.length ? '<p class="meta">' + esc(T('planOf', { n: N(r.refs.length), t: N(r.total) })) + '</p>' : '') + laws.map(function (c) {
+      return '<div class="refs" data-i18n-skip><span class="law">' + esc(codeInfo(c).short) + '</span>' + r.refs.filter(function (k) { return k.split(':')[0] === c; }).map(function (k) {
+        var n = k.split(':')[1];
+        return '<button type="button" class="chip" data-ref="' + esc(k) + '" aria-label="' + esc(LCALC.secLabel(c, n)) + '">' + esc(LCALC.secLabel(c, n, true).replace(/^มาตรา /, 'ม.')) + '</button>';
+      }).join('') + '</div>';
+    }).join('');
+    $('clSecDlg').showModal();
   }
   function renderMockRows() {
     mockSettle();
     $('clMockRows').innerHTML = mockRows().filter(function (a) { return a.doneAt == null && courseSubjectById(a.sid); }).map(function (a) {
-      return '<div class="list-row"><div class="grow"><div class="title">' + esc(T('mxRun', { t: '' })) + '<span data-i18n-skip>' + esc(a.title) + '</span></div>' +
-        '<div class="meta">' + esc(T(a.runAt == null ? 'mxPaused' : 'mxLeft', { t: LX.clock(LX.left(a, Date.now()), true) })) + '</div></div>' +
-        '<div class="end"><a class="btn sm" href="#course-' + esc(a.sid) + '/exam">' + esc(T('mxGo')) + '</a></div></div>';
+      var left = LX.clock(LX.left(a, Date.now()), true);
+      return dayRow('a', 'href="#course-' + esc(a.sid) + '/exam"', a.runAt == null ? 'pause' : 'clock', '<span data-i18n-skip>' + esc(a.title) + '</span>', left,
+        T('mxRun', { t: a.title }) + ' · ' + T(a.runAt == null ? 'mxPaused' : 'mxLeft', { t: left }));
     }).join('');
   }
   // มาตราจากแผนวันนี้ → แท็บตัวบทของวิชาที่มีชุดนั้น (ชุดหลักของวิชาก่อน)
@@ -5508,11 +5853,7 @@
     var exams = renderCountdown(), near = LX.nearest(exams);
     renderMockRows();
     renderPlan(near ? near.days : null);
-    var P = readPos(), newest = '', newestAt = -1, readAll = TanotData.read(LESSON_READ_KEY, {}) || {}; // อ่านอย่างเดียว ไม่ถือคีย์
-    COURSE_SUBJECTS.forEach(function (s) {
-      [P[s.id], P['ls:' + subjLsName(s)]].forEach(function (p) { if (p && p.at > newestAt) { newestAt = p.at; newest = s.id; } });
-    });
-    if (!newest) newest = COURSE_SUBJECTS[0].id;
+    var readAll = TanotData.read(LESSON_READ_KEY, {}) || {}; // อ่านอย่างเดียว ไม่ถือคีย์
     // กลุ่มตามสนามสอบ เรียงเหมือนกล่องนับถอยหลัง (ใกล้สุดก่อน) · วิชาที่ไม่มี exam = กลุ่มท้าย
     var groups = exams.map(function (r) { return { t: T('exn_' + r.key), s: COURSE_SUBJECTS.filter(function (s) { return s.exam === r.key; }) }; });
     groups.push({ t: T('grpOther'), s: COURSE_SUBJECTS.filter(function (s) { return !exams.some(function (r) { return r.key === s.exam; }); }) });
@@ -5521,32 +5862,23 @@
     var same = st0 !== 'ok' && COURSE_SUBJECTS.every(function (s) { return stOf(s) === st0 && !LESSON_CONTENT[s.id]; });
     var stTxt = function (v) { return '<p class="meta" role="status">' + esc(T({ off: 'lcOff', none: 'lcNone', error: 'lcError' }[v] || 'lcLoading')) + '</p>'; };
     var retryBtn = function (sid, label) { return '<button type="button" class="btn sm" data-homeretry="' + esc(sid) + '"' + (label ? ' aria-label="' + esc(T('lcRetry') + ' ' + label) + '"' : '') + '>' + esc(T('lcRetry')) + '</button>'; };
-    $('clSubjGrid').innerHTML = (same ? stTxt(st0) + (st0 === 'error' ? retryBtn('') : '') : '') + groups.filter(function (g) { return g.s.length; }).map(function (g) {
-      return '<section class="cl-grp"><h2>' + esc(g.t) + '</h2><div class="list plain">' + g.s.map(subjRow).join('') + '</div></section>';
-    }).join('');
-    // ทั้งแถว = ลิงก์เข้าวิชา (a::after คลุมแถว) · ปุ่มอ่านต่อลอยเหนือลิงก์
+    // ยังไม่มีเนื้อหาในที่เก็บ = พับรวมท้ายกล่อง (ตัวบท/โน้ตของวิชายังเปิดได้)
+    var empty = same ? [] : COURSE_SUBJECTS.filter(function (s) { return /^(none|off)$/.test(stOf(s)) && !lsNewer(s); });
+    var wasOpen = !!document.querySelector('#clSubjGrid details[open]');
+    $('clSubjGrid').innerHTML = (same ? stTxt(st0) + (st0 === 'error' ? retryBtn('') : '') : '') + groups.map(function (g) {
+      var l = g.s.filter(function (s) { return empty.indexOf(s) < 0; });
+      return l.length ? '<section class="cl-grp"><h2>' + esc(g.t) + '</h2><div class="list plain">' + l.map(subjRow).join('') + '</div></section>' : '';
+    }).join('') + (empty.length ? '<details class="disclosure"' + (wasOpen ? ' open' : '') + '><summary>' + esc(T('noContentN', { n: OME_I18N.number(empty.length) })) + '</summary><div class="list plain">' + empty.map(subjRow).join('') + '</div></details>' : '');
+    // ทั้งแถว = ลิงก์เข้าวิชา (a::after คลุมแถว)
     function subjRow(s) {
-      var e = LESSON_CONTENT[s.id], stt = stOf(s), body = '', pl = lsNewer(s), last = pl || P[s.id], started = !!last;
-      var hasParts = !!(e && e.parts && e.parts.length);
-      // ตำแหน่งที่ซิงก์ชี้หัวข้อที่ไม่มีแล้ว (เนื้อหาเปลี่ยนชุด) = ไม่นับเป็นอ่านค้าง (เหมือน crsLast)
-      if (hasParts && last && last === P[s.id] && !e.parts.some(function (p) { return p.title === last.part; })) { last = null; started = false; }
-      var lt = last && (hasParts || pl) ? last.label || last.part : '';
-      if (lt) lt = '<span class="last" title="' + esc(lt) + '" data-i18n-skip>' + esc(T('lastAt', { t: lt })) + '</span>';
-      if (hasParts) {
-        var rm = readAll[s.id] || {}, n = e.parts.filter(function (p) { return rm[p.title]; }).length, pct = Math.round(n / e.parts.length * 100);
-        if (n) started = true;
-        body = '<div class="meter-row">' + lt + '<div class="meter" role="progressbar" aria-label="' + esc(s.label + ' ' + pct + '%') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
-          '<span class="v">' + n + '/' + e.parts.length + ' · ' + pct + '%</span></div>';
-      } else if (stt !== 'ok' && !same) {
-        body = stTxt(stt);
-      }
-      if (lt && !hasParts) body += '<div class="meter-row">' + lt + '</div>';
-      var go = T(started ? 'readCont' : 'readStart');
-      return '<div class="list-row cl-subj" data-sid="' + esc(s.id) + '"><div class="grow"><h3 class="title"><a href="#' + subjBase(s) + '" data-i18n-skip>' + esc(s.label) + '</a></h3>' + body + '</div>' +
-        '<div class="end">' + (hasParts || pl ? '<button type="button" class="btn' + (newest === s.id ? ' primary' : '') + '" data-cont="' + esc(s.id) + '" aria-label="' + esc(go + ' ' + s.label) + '">' + esc(go) + '</button>' : stt === 'error' && !same ? retryBtn(s.id, s.label) : '') + icon('chevron-right') + '</div></div>';
+      var e = LESSON_CONTENT[s.id], n = e && e.parts ? e.parts.length : 0, rm = readAll[s.id] || {}, fail = stOf(s) === 'error' && !same;
+      var v = n ? e.parts.filter(function (p) { return rm[p.title]; }).length : 0;
+      return '<div class="list-row cl-subj" data-sid="' + esc(s.id) + '"><div class="grow"><h3 class="title"><a href="#' + subjBase(s) + '" data-i18n-skip>' + esc(s.label) + '</a></h3>' + (fail ? stTxt('error') : '') + '</div>' +
+        '<div class="end">' + (n ? '<span class="v" aria-label="' + esc(T('readProg', { r: v, n: n, p: Math.round(v / n * 100) })) + '" role="img">' + v + '/' + n + '</span>' : fail ? retryBtn(s.id, s.label) : '') + icon('chevron-right') + '</div></div>';
     }
   }
   var notesFor = null; // วิชาที่หน้าโน้ตแสดงอยู่ ('' = โน้ตทั้งหมด)
+  var navHash = null;
   function navigate(hash) {
     hash = String(hash || '').replace(/^#/, '') || 'home';
     // ตัวบทเดิม (#statutes) = แท็บตัวบทของวิชาที่ใช้ชุดล่าสุด
@@ -5566,7 +5898,14 @@
     currentSubjectFilter = subject;
     route.view = viewName; route.subject = subject; route.tab = '';
     route.want = m && m[3] || (subject ? defTab(subject) : '');
-    if (editingNoteId) cancelEditNote();
+    var fresh = false;
+    if (navHash !== hash) { // วาดหน้าเดิมซ้ำ (เนื้อหาโหลดเสร็จ) ไม่ปิดกล่องที่กำลังพิมพ์
+      navHash = hash;
+      if (editingNoteId) cancelEditNote();
+      if ($('clNoteDlg').open) $('clNoteDlg').close();
+      fresh = true;
+      fxClose(false, true);
+    }
 
     Object.keys(VIEW_IDS).forEach(function (v) {
       var el = $(VIEW_IDS[v]);
@@ -5585,6 +5924,7 @@
 
     if (viewName === 'notes') {
       $('viewNotes').setAttribute('data-tab', 'notes');
+      $('viewNotes').toggleAttribute('data-all', !subject);
       $('clAllNotes').hidden = !subject;
       if (notesFor !== (subject ? subject.id : '')) { // เปลี่ยนวิชา = การ์ดทบทวน/สถานะสร้างการ์ดของวิชาเดิมไม่ค้าง
         notesFor = subject ? subject.id : '';
@@ -5593,7 +5933,9 @@
       }
       $('bpAutoFlashWrap').hidden = !subject;
       ['bpNoteSubj', 'bpWrSubj', 'bpOcrSubj'].forEach(function (id) {
-        if (subject) $(id).value = subject.label;
+        if (id === 'bpWrSubj' && wrId) { wrSubjSync(); return; } // รอบที่ยังไม่บันทึกเป็นของวิชาเดิม
+        $(id).closest('.field').hidden = !!subject; // ในหน้าวิชา = วิชานั้นเสมอ
+        if (subject) { if (id !== 'bpNoteSubj' || !editingNoteId) $(id).value = subject.label; }
         else if ($(id).readOnly) $(id).value = ''; // ชื่อที่ใส่ให้จากวิชาก่อนหน้า
         $(id).readOnly = !!subject;
       });
@@ -5601,18 +5943,22 @@
       renderLessonContent(subject);
       renderExamQuestions(subject);
       renderMockCard(subject);
-      stopDrill();
       renderDrillCard(subject);
       renderWriteCard(subject);
       renderNoteList();
       renderReviewCount();
       renderWritingHistory();
+      exSync();
       applySubjTab();
+      if (fresh) fxEnter(subject);
+      else if (fx.mode) fxHead();
     } else if (viewName === 'home') {
       COURSE_SUBJECTS.forEach(ensureCourse);
       renderHome();
     } else if (viewName === 'settings') {
       renderFbCard();
+      renderExams(exGo);
+      if (exGo) { document.querySelector('.exam-card[data-key="' + exGo + '"]').scrollIntoView({ block: 'center' }); exGo = ''; }
     } else if (viewName === 'docs') {
       ldStart();
     } else if (viewName === 'lessons') {
@@ -5627,23 +5973,33 @@
   /* ══════════════════ init ══════════════════ */
   function init() {
     $('lrPen').classList.toggle('no-phone', isPhone());
+    // จอมือถือ (ไม่มีปุ่มปากกา) = แถบบน/ขอบ/ย่อหน้าตัวบทแบบแคบ — จอที่เขียนลายมือได้ห้ามได้คลาสนี้ บรรทัดจะตัดคนละที่กับเส้นที่เขียนไว้
+    var ph = [window.matchMedia('(max-width:420px)'), window.matchMedia('(max-width:500px)')];
+    var phSync = function () { $('viewLessons').classList.toggle('lr-ph', ph[0].matches || (isPhone() && ph[1].matches)); };
+    phSync(); ph.forEach(function (m) { m.addEventListener('change', phSync); });
     renderExams();
     loadCareerIntoForm();
-    $('bpCareerBtn').addEventListener('click', doCareerEval);
-    if (localStorage.getItem(CAREER_KEY)) doCareerEval();
+    ['change', 'input'].forEach(function (t) { $('clProfile').addEventListener(t, careerChange); });
+    $('bpExamList').addEventListener('change', examChange);
 
     $('bpNoteAdd').addEventListener('click', saveNoteForm);
     $('bpNoteQ').addEventListener('input', function () { if (this.value.trim()) noteMsg(''); });
-    $('bpNoteCancelEdit').addEventListener('click', cancelEditNote);
+    $('bpNoteCancelEdit').addEventListener('click', noteClose);
+    $('clNoteX').addEventListener('click', noteClose);
+    $('clNoteDlg').addEventListener('cancel', function (e) { if (e.target === this) { e.preventDefault(); noteClose(); } });
+    $('clNoteNew').addEventListener('click', noteOpen);
+    $('bpWrNew').addEventListener('click', function () { wrForm($('bpWrForm').hidden); });
+    bindFx(); bindExam(); bindNotes();
+    noteLabels();
     $('bpAutoFlash').addEventListener('click', function () { autoFlashFromHighlights(currentSubjectFilter); });
     $('bpReviewBtn').addEventListener('click', startReview);
     $('clExportPdf').addEventListener('click', function () { if (currentSubjectFilter) exportSubjectPdf(currentSubjectFilter); });
-    $('clDrillStart').addEventListener('click', function () { if (currentSubjectFilter) startDrill(currentSubjectFilter); });
     var refSearchTimer = null;
     $('clLessonBody').addEventListener('click', retryCourse);
     $('clLessonBody').addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-lopen]');
       if (b && currentSubjectFilter) crsOpen(currentSubjectFilter, +b.getAttribute('data-lopen'));
+      if (e.target.closest('[data-lcont]') && currentSubjectFilter) contRead(currentSubjectFilter);
     });
     $('clExamBody').addEventListener('click', retryCourse);
     $('clScopeBody').addEventListener('click', function (e) {
@@ -5653,21 +6009,28 @@
       var v = b.getAttribute('data-scst').split('|');
       stGoto(v[0], v[1]);
     });
-    $('clPlan').addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('[data-cont],[data-ref]');
+    // เมนู "…" ของแท็บบทเรียน: กดรายการแล้วปิดเมนูก่อน (ตัวกดจริงทำงานใน listener ของปุ่ม)
+    $('clMoreBtn').addEventListener('click', function () { $('clMore').showModal(); });
+    $('clMore').addEventListener('click', function (e) { if (e.target === this || e.target.closest('button')) this.close(); }, true);
+    $('clToday').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-cont],[data-plan],[data-exam] a');
       if (!b) return;
-      if (b.hasAttribute('data-ref')) planGoto(b.getAttribute('data-ref'));
+      if (b.tagName === 'A') { examSet(b.parentNode.getAttribute('data-exam')); return; }
+      if (!b.hasAttribute('data-cont')) planOpen(b.getAttribute('data-plan'));
       else contRead(courseSubjectById(b.getAttribute('data-cont')));
     });
-    $('clExamSet').addEventListener('click', function () {
+    $('clSecDlg').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ref]');
+      if (b || e.target === this || e.target.closest('[data-moreclose]')) this.close();
+      if (b) planGoto(b.getAttribute('data-ref'));
+    });
+    function examSet(key) {
       location.hash = '#settings';
-      setTimeout(function () { $('bpExamList').closest('.card').scrollIntoView(); }, 0); // หลัง hashchange วาดหน้าตั้งค่า
-    });
+      setTimeout(function () { var c = document.querySelector('.exam-card[data-key="' + key + '"]'); if (c) c.scrollIntoView({ block: 'center' }); }, 0); // หลัง hashchange วาดหน้าตั้งค่า
+    }
     $('clSubjGrid').addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('[data-cont],[data-homeretry]');
-      if (!b) return;
-      if (b.hasAttribute('data-homeretry')) retryHome(b.getAttribute('data-homeretry'));
-      else contRead(courseSubjectById(b.getAttribute('data-cont')));
+      var b = e.target.closest && e.target.closest('[data-homeretry]');
+      if (b) retryHome(b.getAttribute('data-homeretry'));
     });
     $('clLsFull').addEventListener('click', function () { if (currentSubjectFilter) openLessonsFor(subjLsName(currentSubjectFilter)); });
     // ตำแหน่งอ่านค้าง/อ่านแล้ว/การ์ดจากเครื่องอื่น → วาดหน้าวิชาของฉันใหม่
@@ -5688,10 +6051,11 @@
     $('bpWrStart').addEventListener('click', startWriting);
     $('bpWrStop').addEventListener('click', stopWriting);
     $('bpWrSave').addEventListener('click', saveWritingResult);
-    $('bpWrTbody').addEventListener('click', function (e) {
-      var d = e.target.closest('[data-wdel]'), v = e.target.closest('[data-wview]');
-      if (d) deleteWriting(d.getAttribute('data-wdel')); else if (v) viewWriting(v.getAttribute('data-wview'));
+    $('bpWrList').addEventListener('click', function (e) {
+      var d = e.target.closest('[data-wdel]');
+      if (d) deleteWriting(d.getAttribute('data-wdel'));
     });
+    $('bpWrList').addEventListener('toggle', function (e) { if (e.target.open) wrFill(e.target); }, true);
 
     bindOcr();
     bindStatutes();
@@ -5706,12 +6070,13 @@
     OME_LANG.onChange(function () {
       document.title = T('pageTitle');
       renderExams();
-      if (localStorage.getItem(CAREER_KEY)) renderCareerResult(readCareer());
+      careerVals();
       renderLessonContent(currentSubjectFilter);
       renderExamQuestions(currentSubjectFilter);
       renderMockCard(currentSubjectFilter);
       if (drillState) renderDrillQuestion();
       renderWriteCard(currentSubjectFilter);
+      noteLabels();
       renderNoteList();
       renderReviewCount();
       if (reviewQueue.length && reviewIdx < reviewQueue.length) renderReviewCard();
@@ -5729,6 +6094,7 @@
       if ($('clHbPanel').classList.contains('open')) closeHamburger(); else openHamburger();
     });
     $('clHbBackdrop').addEventListener('click', closeHamburger);
+    $('clExamRows').addEventListener('click', function (e) { if (e.target.closest('a')) exGo = e.target.closest('[data-exam]').getAttribute('data-exam'); });
     window.addEventListener('hashchange', function () { navigate(location.hash); });
     navigate(location.hash);
     /* มุมมองที่พึ่งพาสมุดโน้ต (แดชบอร์ด/โน้ตทั้งหมด/รายวิชา) ต้องรอ notesReady ก่อน

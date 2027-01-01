@@ -1,6 +1,7 @@
 // ความเห็น AI ต่อคำตอบข้อเขียน (ห้องเรียนกฎหมาย แผน B7): law-feedback-calc.js + หน้าเว็บผ่าน /api/ai/summarize ตัวจริงกับ AI จำลอง (พอร์ต 8157)
 // โจทย์/แนวคำตอบ/คำตอบแต่งขึ้นสำหรับเทสต์ · ไม่ได้เรียกโมเดลจริง จึงไม่บอกคุณภาพของความเห็น
 const { test, expect } = require('@playwright/test');
+const { exm, mx } = require('./law-ui.js');
 const F = require('../law-feedback-calc.js');
 const L = require('../law-calc.js');
 
@@ -122,6 +123,7 @@ test.describe('หน้าเว็บ', () => {
     }, [Object.assign({ 'ome:lang': 'th', 'tanot:law:ui': { ansMode: 'type', aiFb: 1 }, 'tanot:law:writedraft': { [KEY]: ANS } }, o.seed), !!o.sync, o.cloud !== false]);
     await page.goto('/classroom-law.html' + (o.hash || '#course-nitikam/exam'));
     await page.waitForFunction(() => window.__barprep && document.querySelector('#clWriteArea .wr-task'));
+    if (!o.hash) await exm(page, 'write');
     return errors;
   }
   const box = (page, k) => page.locator('[data-fb="' + (k || D) + '"]');
@@ -135,6 +137,7 @@ test.describe('หน้าเว็บ', () => {
     await expect(page.locator('#clFbOn')).not.toBeChecked();
     await page.locator('#clFbOn').check();
     await page.evaluate(() => { location.hash = '#course-nitikam/exam'; });
+    await exm(page, 'write');
     await expect(box(page).locator('.fb-pair')).toBeVisible();
     expect((await store(page, 'tanot:law:ui')).ansMode).toBe('type');
     expect(await log(page)).toEqual([]); // ไม่เรียกเอง
@@ -179,6 +182,7 @@ test.describe('หน้าเว็บ', () => {
     await page.evaluate(() => { location.hash = '#settings'; });
     await expect(page.locator('#clFbSum summary')).toHaveText('ตรวจแล้ว 1 ข้อ (ใช้ได้ 1 · ผิด 0)');
     await page.evaluate(() => { location.hash = '#course-nitikam/exam'; });
+    await exm(page, 'write');
     await box(page).locator('[data-fbrate="ok"]').click(); // กดซ้ำ = ยกเลิก
     expect(await store(page, 'tanot:law:airates')).toEqual([]);
     // แก้คำตอบ = บอกว่าความเห็นเก่าแล้ว
@@ -263,6 +267,7 @@ test.describe('หน้าเว็บ', () => {
   test('ข้อสอบจับเวลา: ระหว่างทำไม่มีปุ่ม ปิดรอบแล้วขอได้ ลบครั้งที่ทำ = ลบความเห็น แต่ผลประเมินอยู่', async ({ page }) => {
     const errors = await open(page);
     await ai(page, { text: out(iss()) });
+    await exm(page, 'mock');
     await page.locator('#clMockSel').selectOption('w|ex-one');
     await page.locator('#clMockStart').click();
     await page.locator('#clMockAns').fill(ANS);
@@ -271,7 +276,7 @@ test.describe('หน้าเว็บ', () => {
     // แม้ปุ่มที่วาดไว้ก่อนเริ่มจับเวลาถูกกด ก็ไม่ส่ง
     await page.evaluate(() => { const b = document.querySelector('#clWriteArea [data-fbgo]'); b.disabled = false; b.click(); });
     await page.locator('#clMockNext').click();
-    await page.locator('#clMockFinish').click();
+    await mx(page, 'clMockFinish');
     await page.locator('dialog[open] .primary, dialog[open] [data-ok]').first().click();
     expect(await log(page)).toEqual([]);
     const row = page.locator('#clMockArea details.lesson');

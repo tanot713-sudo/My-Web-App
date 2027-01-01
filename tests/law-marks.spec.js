@@ -3,6 +3,7 @@
 // known-answer ของ LawCalc (marks/pos/การ์ดไฮไลต์) + หน้า classroom-law (บทเรียน/บทสรุป) + review.html + ซิงก์ 2 เครื่อง (พอร์ต 8152)
 // ข้อความทั้งหมดในเทสต์นี้แต่งขึ้นเอง ไม่ใช่เนื้อหาจริง
 const { test, expect } = require('@playwright/test');
+const { tool } = require('./law-ui.js');
 const path = require('path');
 const fs = require('fs');
 
@@ -255,7 +256,7 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     await expect(page.locator('mark.lr-hl')).toHaveCount(2);
     await expect(page.locator('#lsText .ls-p').first()).toHaveText(P1);
     await expect(page.locator('mark.lr-hl[data-mk="mk-lost0001"]')).toHaveCount(0);
-    await page.click('#lrToc');
+    await tool(page, 'lrToc');
     await page.click('#lrTabMk');
     await expect(page.locator('#lrQ')).toHaveAttribute('placeholder', 'ค้นไฮไลต์และโน้ต');
     await expect(page.locator('[data-mkgo="mk-lost0001"] .badge')).toHaveText('หาตำแหน่งไม่พบ');
@@ -284,23 +285,23 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     await page.setViewportSize({ width: 390, height: 844 });
     const { errors } = await open(page);
     await expect(page.locator('#lrMark')).toHaveAttribute('aria-pressed', 'false');
-    await page.click('#lrMark');
+    await tool(page, 'lrMark');
     await expect(page.locator('#lrMark')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#lsText .lr-bmi')).toHaveCount(1);
     await expect(page.locator('#lsText .ls-p').first()).toHaveText(P1); // ไอคอนไม่ปนในข้อความ
     await waitMarks(page, (a) => a.length === 1 && a[0].type === 'bm' && a[0].quote === P1.slice(0, 41) + '\n' + P2.slice(0, 18) || (a.length === 1 && a[0].type === 'bm'));
     // กดอีกครั้ง = เอาออก แล้วคั่นใหม่
-    await page.click('#lrMark');
+    await tool(page, 'lrMark');
     await expect(page.locator('#lsText .lr-bmi')).toHaveCount(0);
     await waitMarks(page, (a) => a.length === 0);
-    await page.click('#lrMark');
+    await tool(page, 'lrMark');
     await select(page, 1, 0, 6);
     await page.click('[data-lrsel="hl"]');
     // ไปไฟล์ 2
     await page.click('#lsNext'); await page.click('#lsNext');
     await expect(page.locator('#lsTitle')).toHaveText('การฟ้อง');
     await expect(page.locator('#lrMark')).toHaveAttribute('aria-pressed', 'false');
-    await page.click('#lrToc');
+    await tool(page, 'lrToc');
     await page.click('#lrTabMk');
     await expect(page.locator('#lrMkList .list-row')).toHaveCount(2);
     await expect(page.locator('#lrMkList .lr-mk-head .mini')).toHaveText('2 รายการ');
@@ -326,7 +327,7 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     await expect(page.locator('#lsTitle')).toHaveText('การฟ้อง');
     await expect(page.locator('#lrRet')).toBeHidden();
     // สารบัญ → กลับไปจุดเดิม
-    await page.click('#lrToc');
+    await tool(page, 'lrToc');
     await expect(page.locator('#lrTabToc')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#lrQ')).toHaveAttribute('placeholder', 'ค้นในวิชานี้');
     const det = page.locator('details.ls-file[data-lsfile="lesson0001"]');
@@ -336,15 +337,15 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     await expect(page.locator('#lrRet')).toBeVisible();
     await page.click('#lsPrev');
     await expect(page.locator('#lrRet')).toBeHidden();
-    // แตะความคืบหน้า = สลับ % → เวลาในหัวข้อ → เวลาทั้งวิชา → % (จำไว้)
-    await expect(page.locator('#lrPct')).toHaveText(/^\d+%$/);
+    // แตะความคืบหน้า = สลับ หัวข้อ i/n → เวลาในหัวข้อ → เวลาทั้งวิชา → หัวข้อ i/n (จำไว้)
+    await expect(page.locator('#lrPct')).toHaveText('หัวข้อ 1/3');
     await page.click('#lrProg');
     await expect(page.locator('#lrPct')).toHaveText(/ในหัวข้อนี้$/);
     await page.click('#lrProg');
     await expect(page.locator('#lrPct')).toHaveText(/ในวิชานี้$/);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:ui')).read.pm)).toBe(2);
     await page.click('#lrProg');
-    await expect(page.locator('#lrPct')).toHaveText(/^\d+%$/);
+    await expect(page.locator('#lrPct')).toHaveText('หัวข้อ 1/3');
     // ซ่อนแถบ → บรรทัดตำแหน่งเล็ก
     await page.locator('#lsText .ls-p').nth(2).click();
     await expect(page.locator('#viewLessons')).toHaveClass(/lr-hide/);
@@ -366,7 +367,7 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     await expect(page.locator('#lrMkCardLbl')).toHaveText('Make a review card');
     await expect(page.locator('#lrMkDel')).toContainText('Delete highlight');
     await page.keyboard.press('Escape');
-    await page.click('#lrToc');
+    await tool(page, 'lrToc');
     await page.click('#lrTabMk');
     await expect(page.locator('#lrTabMk')).toHaveText('Bookmarks & highlights');
     await expect(page.locator('#lrQ')).toHaveAttribute('placeholder', 'Find highlights and notes');
@@ -428,7 +429,7 @@ test.describe('หน้า: ไฮไลต์ในบทสรุปวิช
     await page.click('#lrBack');
     await page.goto('/classroom-law.html#lessons');
     await expect(page.locator('#lsTitle')).toHaveText('1.1 การเกิดสัญญา');
-    await page.click('#lrToc');
+    await tool(page, 'lrToc');
     await page.click('#lrTabMk');
     await page.click(`[data-mkgo="${id}"]`);
     await expect(page).toHaveURL(/#course-nitikam$/);
@@ -468,7 +469,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8152)', 
 
     await select(A.page, 0, 0, 5);
     await A.page.click('[data-lrsel="hl"]');
-    await A.page.click('#lrMark');
+    await tool(A.page, 'lrMark');
     await A.page.click('#lsNext'); await A.page.click('#lsNext');
     await expect(A.page.locator('#lsTitle')).toHaveText('การฟ้อง');
     await expect.poll(() => A.page.evaluate(() => (JSON.parse(localStorage.getItem('tanot:law:pos') || '{}')['ls:วิชาข'] || {}).part)).toBe('fedcba9876543210|a1');
@@ -481,7 +482,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8152)', 
     await A.page.click('#lsPrev'); await A.page.click('#lsPrev');
     await expect(A.page.locator('#lsTitle')).toHaveText('1.1 การเกิดสัญญา');
     await A.page.setViewportSize({ width: 820, height: 1180 }); // มือถือ ≤ 420px ไม่มีปุ่มปากกา
-    await A.page.click('#lrPen');
+    await tool(A.page, 'lrPen');
     const pb = await A.page.locator('#lsp-0').boundingBox();
     await drag(A.page, pb.x + 10, pb.y + pb.height - 2, pb.x + 150, pb.y + pb.height - 2);
     await A.page.click('#lrInkDone');
@@ -558,7 +559,7 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
   test('iPad แนวนอน: พลิกหน้า — เปิดจาก Aa · แตะขอบ/กลาง · ลูกศร · ปัดนิ้ว · สุดหัวข้อไปหัวข้อถัดไป ย้อนกลับลงหน้าสุดท้าย · กลับเป็นเลื่อนลง', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 768 });
     const { errors } = await open(page, { bodies: { lesson0001: LONG } });
-    await page.click('#lrAa');
+    await tool(page, 'lrAa');
     await page.click('[data-lrpg="1"]');
     await expect(page.locator('[data-lrpg="1"]')).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.press('Escape');
@@ -597,7 +598,7 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
     await swipe(900, 700);
     await goPage(page, n);
     // กลับเป็นเลื่อนลง
-    await page.click('#lrAa'); await page.click('[data-lrpg="0"]'); await page.keyboard.press('Escape');
+    await tool(page, 'lrAa'); await page.click('[data-lrpg="0"]'); await page.keyboard.press('Escape');
     await expect(page.locator('#viewLessons')).not.toHaveAttribute('data-pg', '');
     expect(await page.evaluate(() => document.getElementById('lsBody').style.transform)).toBe('');
     expect(errors).toEqual([]);
@@ -611,7 +612,7 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
     expect(n).toBeGreaterThan(2);
     await page.keyboard.press('ArrowRight');
     await goPage(page, 2);
-    await page.click('#lrMark');
+    await tool(page, 'lrMark');
     await waitMarks(page, (a) => a.length === 1 && a[0].type === 'bm');
     expect((await marks(page))[0].quote.startsWith(P1.slice(0, 10))).toBe(false);
     await expect(page.locator('#lrMark')).toHaveAttribute('aria-pressed', 'true');
@@ -620,7 +621,7 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
     await expect(page.locator('#lrMark')).toHaveAttribute('aria-pressed', 'false');
     await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
     await goPage(page, 3);
-    await page.click('#lrAa'); await page.click('[data-lsfs="1"]'); await page.keyboard.press('Escape');
+    await tool(page, 'lrAa'); await page.click('[data-lsfs="1"]'); await page.keyboard.press('Escape');
     const [a2, n2] = await settledNo(page);
     expect(n2).toBeGreaterThanOrEqual(n);
     expect(a2).toBeGreaterThan(1);
@@ -637,7 +638,7 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
     await settledNo(page);
     await page.keyboard.press('ArrowRight');
     await goPage(page, 2);
-    await page.click('#lrPen');
+    await tool(page, 'lrPen');
     await drag(page, 300, 380, 420, 384);
     await expect.poll(async () => (await inks(page)).length).toBe(1);
     const at = async () => (await page.locator('#lrInk path').boundingBox());
@@ -655,7 +656,7 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
   test('ปากกา: เขียนด้วยเมาส์/ปากกา = เส้นที่เก็บ + วาดใหม่หลังโหลด/ขยายตัวอักษร · นิ้วไม่เขียน · ปากกาไฮไลต์ = ไฮไลต์จริง · ยางลบ · เลิกทำ', async ({ page }) => {
     await page.setViewportSize({ width: 820, height: 1180 });
     const { errors, hits } = await open(page);
-    await page.click('#lrPen');
+    await tool(page, 'lrPen');
     await expect(page.locator('#lrInkBar')).toBeVisible();
     await expect(page.locator('#lrPen')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#lrInkBar [data-ink="pen"]')).toHaveAttribute('aria-pressed', 'true');
@@ -680,7 +681,7 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
     };
     expect(await near()).toBe(true);
     // ขยายตัวอักษร → เส้นตามย่อหน้า
-    await page.click('#lrAa'); await page.click('[data-lsfs="1"]'); await page.click('[data-lsfs="1"]'); await page.keyboard.press('Escape');
+    await tool(page, 'lrAa'); await page.click('[data-lsfs="1"]'); await page.click('[data-lsfs="1"]'); await page.keyboard.press('Escape');
     expect(await near()).toBe(true);
     await expect(page.locator('#lrInkUndo')).toBeEnabled();
     await page.click('#lrInkUndo');
@@ -698,7 +699,7 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
     await expect(page.locator('#lrInk path')).toHaveAttribute('data-c', '1');
     expect(await near()).toBe(true);
     // ปากกาไฮไลต์: ลากทับต้นย่อหน้าที่สอง → ไฮไลต์เต็มคำ ใช้สีหมวดของไฮไลต์
-    await page.click('#lrPen');
+    await tool(page, 'lrPen');
     await page.click('#lrInkBar [data-ink="mk"]');
     await expect(page.locator('#lrInkBar [data-inkc="0"]')).toHaveAttribute('aria-label', 'สำคัญ');
     const b2 = await page.locator('#lsp-1').boundingBox();
@@ -753,7 +754,7 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
         theme: document.documentElement.getAttribute('data-theme'), cls: document.documentElement.classList.contains('lr-printing'), btn: box.querySelectorAll('button:not([hidden])').length });
     }; });
     const title0 = await page.title();
-    await page.click('#lrAa');
+    await tool(page, 'lrAa');
     await expect(page.locator('#lrPdfAllLbl')).toHaveText('ทั้งไฟล์');
     await page.click('#lrPdfTopic');
     let pr = (await page.evaluate(() => window.__pr))[0];
@@ -773,7 +774,7 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
     expect(await page.title()).toBe(title0);
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark');
     // ทั้งไฟล์ = ทุกหัวข้อของไฟล์ แยกส่วน
-    await page.click('#lrAa');
+    await tool(page, 'lrAa');
     await page.click('#lrPdfAll');
     pr = (await page.evaluate(() => window.__pr))[1];
     expect(pr.secs).toBe(2);
@@ -783,7 +784,7 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
     expect(pr.text).toContain('ตัวอย่างสมมุติ นายเอเสนอขายรถให้นายบี');
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     // PDF จริงจาก Chromium (หน้าพิมพ์) ได้ไฟล์ไม่ว่าง
-    await page.click('#lrAa');
+    await tool(page, 'lrAa');
     await page.evaluate(() => { window.print = () => {}; });
     await page.click('#lrPdfTopic');
     const pdf = await page.pdf({ format: 'A4' });
@@ -796,7 +797,7 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
     const { errors } = await open(page);
     const st = () => page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), paper: document.getElementById('viewLessons').getAttribute('data-paper'),
       bg: getComputedStyle(document.getElementById('viewLessons')).backgroundColor, ink: getComputedStyle(document.getElementById('lsp-0')).color, nav: getComputedStyle(document.body).backgroundColor }));
-    await page.click('#lrAa');
+    await tool(page, 'lrAa');
     await expect(page.locator('[data-lrpp="0"]')).toHaveAttribute('aria-pressed', 'true');
     const white = await st();
     await page.click('[data-lrpp="1"]');
@@ -826,12 +827,12 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
     const { errors } = await open(page, { lang: 'en' });
     await expect(page.locator('#lrPen')).toBeHidden(); // มือถือ: ไม่มีปุ่มปากกา
     await page.setViewportSize({ width: 820, height: 1180 });
-    await page.click('#lrPen');
+    await tool(page, 'lrPen');
     await expect(page.locator('#lrInkBar [data-ink="mk"]')).toHaveAttribute('aria-label', 'Highlighter');
     await expect(page.locator('#lrInkBar [data-inkc="1"]')).toHaveAttribute('aria-label', 'Red');
     await expect(page.locator('#lrInkDone')).toContainText('Done');
     await page.click('#lrInkDone');
-    await page.click('#lrAa');
+    await tool(page, 'lrAa');
     await expect(page.locator('[data-lrpg="1"]')).toHaveText('Pages');
     await expect(page.locator('#lrPdfAllLbl')).toHaveText('Whole file');
     await expect(page.locator('#lrPdfTopic')).toContainText('This topic');
