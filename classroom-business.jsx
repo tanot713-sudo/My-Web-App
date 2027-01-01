@@ -1,21 +1,22 @@
-// ห้องเรียนธุรกิจ — แผนที่สาขา → หน้าสาขา (เส้นทางสามระดับ) → อ่าน → คำถาม · เนื้อหาและลำดับอยู่ที่ biz-content.js (TanotBiz)
-// หน้าจออยู่ใน hash: '' แผนที่ · f/<สาขา> · u/<หน่วย> อ่าน · q/<หน่วย> คำถามท้ายบท · t/<สาขา>/<0-2> ทดสอบท้ายระดับ · review · exam · notes
+// ห้องเรียนธุรกิจ — แผนที่สาย → สาขา → บทสั้นๆ (ทดลอง / อ่าน / คำถาม) ในจอเรียนเต็มหน้า · เนื้อหาและลำดับบท: biz-content.js · การทดลอง: biz-labs.js
+// หน้าจออยู่ใน hash: '' แผนที่ · f/<สาขา> · l/<บททดลอง> · u/<หน่วย>[@<ลำดับตอน>] อ่าน · q/<หน่วย> คำถามท้ายบท · t/<สาขา>/<0-2> ทดสอบท้ายระดับ · review · exam · notes
 // หน่วย (unit) = '<สาขา>' (บทสรุปทั้งสาขา) หรือ '<สาขา>/<บท>'
 const { useState, useEffect, useRef, useMemo } = React;
-const B = window.TanotBiz;
+const B = window.TanotBiz, LAB = window.TanotBizLabs;
 const BUILTIN = JSON.parse(document.getElementById('course-data').textContent).business;
 
 const T = OME_I18N.scope('lbe-business', {
     th: {
         title: 'ธุรกิจ', docTitle: 'ห้องเรียนธุรกิจ', views: 'มุมมอง',
-        tabMap: 'สาขา', tabReview: 'ทบทวน', tabExam: 'สอบรวม', tabNotes: 'โน้ต',
+        tabMap: 'เส้นทาง', lines: 'สาย', hasLab: 'มีการทดลอง', allLessons: 'ทุกบท', lessons: 'บทเรียน', course: 'หัวข้อในหลักสูตร', fieldQuiz: 'คำถามท้ายสาขา', close: 'ปิด', progress: 'ความคืบหน้า', prev: 'ย้อน', fwd: 'ต่อไป', check: 'ตรวจคำตอบ', tryAgain: 'ลองใหม่', guess: 'ทายก่อน', mission: 'ภารกิจ {i} จาก {n}', lastQ: 'คำถามท้ายบท', recap: 'สรุป', hint: 'คำใบ้', skip: 'ข้าม', solved: 'สำเร็จ', correct: 'ถูกต้อง', notYet: 'ยังไม่ใช่', lessonDone: 'จบบท {t}', nextLesson: 'บทต่อไป', learned: 'เรียนแล้ว', nextDue: 'รอบถัดไป {d}',
+        tabReview: 'ทบทวน', tabExam: 'สอบรวม', tabNotes: 'โน้ต',
         start: 'เริ่มเรียน', resume: 'เรียนต่อ', read: 'อ่าน', practice: 'ทำคำถาม {n} ข้อ',
-        doneOf: 'เรียนแล้ว {d} จาก {n}', search: 'ค้นสาขาหรือบทเรียน', noMatch: 'ไม่พบ "{q}"',
+        doneOf: 'เรียนแล้ว {d} จาก {n} บท', search: 'ค้นสาขาหรือบทเรียน', noMatch: 'ไม่พบ "{q}"',
         nQ: '{n} ข้อ', nTopics: '{n} หัวข้อ', nUnits: '{d}/{n} บท',
         lv0: 'พื้นฐาน', lv1: 'กลาง', lv2: 'สูง',
         m0: 'ยังไม่เริ่ม', m1: 'กำลังฝึก', m2: 'คล่อง', m3: 'แม่น',
         summary: 'บทสรุปทั้งสาขา', levelTest: 'ทดสอบท้ายระดับ', levelTestOf: 'ทดสอบท้ายระดับ{l}', passed: 'ผ่าน',
-        keys: 'ใจความหลัก', note: 'โน้ต', notePh: 'จดสิ่งที่อยากจำ', notePreview: 'ดูตัวอย่าง', noteEdit: 'แก้ไข', toc: 'ในบทนี้',
+        keys: 'ใจความหลัก', note: 'โน้ต', notePh: 'จดสิ่งที่อยากจำ', notePreview: 'ดูตัวอย่าง', noteEdit: 'แก้ไข',
         qOf: 'ข้อ {i} จาก {n}', typeMode: 'พิมพ์ตอบเอง', pickMode: 'เลือกตอบ', typed: 'คำตอบของคุณ', show: 'ดูเฉลย', answer: 'เฉลย',
         gotIt: 'ตอบถูก', missed: 'ยังไม่ถูก', right: 'ถูก', wrong: 'ผิด', next: 'ข้อต่อไป', finish: 'ดูผล',
         score: '{s} จาก {n}', retryWrong: 'ทำเฉพาะข้อที่ผิด ({n})', again: 'ทำอีกครั้ง', back: 'กลับ', yours: 'ตอบ: {a}', correctIs: 'เฉลย: {a}',
@@ -29,14 +30,15 @@ const T = OME_I18N.scope('lbe-business', {
     },
     en: {
         title: 'Business', docTitle: 'Business classroom', views: 'Views',
-        tabMap: 'Subjects', tabReview: 'Review', tabExam: 'Exam', tabNotes: 'Notes',
+        tabMap: 'Path', lines: 'Lines', hasLab: 'Interactive', allLessons: 'All lessons', lessons: 'Lessons', course: 'Course topics', fieldQuiz: 'Subject questions', close: 'Close', progress: 'Progress', prev: 'Back', fwd: 'Next', check: 'Check answer', tryAgain: 'Try again', guess: 'Make a guess', mission: 'Mission {i} of {n}', lastQ: 'Final question', recap: 'Recap', hint: 'Hint', skip: 'Skip', solved: 'Solved', correct: 'Correct', notYet: 'Not quite', lessonDone: 'Finished {t}', nextLesson: 'Next lesson', learned: 'done', nextDue: 'Next round {d}',
+        tabReview: 'Review', tabExam: 'Exam', tabNotes: 'Notes',
         start: 'Start', resume: 'Continue', read: 'Read', practice: 'Answer {n} questions',
-        doneOf: '{d} of {n} studied', search: 'Search subjects or lessons', noMatch: 'Nothing matches "{q}"',
+        doneOf: '{d} of {n} lessons done', search: 'Search subjects or lessons', noMatch: 'Nothing matches "{q}"',
         nQ: '{n} questions', nTopics: '{n} topics', nUnits: '{d}/{n} lessons',
         lv0: 'Basic', lv1: 'Intermediate', lv2: 'Advanced',
         m0: 'Not started', m1: 'Practising', m2: 'Fluent', m3: 'Mastered',
         summary: 'Subject summary', levelTest: 'Level test', levelTestOf: '{l} level test', passed: 'passed',
-        keys: 'Key points', note: 'Notes', notePh: 'Write what you want to remember', notePreview: 'Preview', noteEdit: 'Edit', toc: 'In this lesson',
+        keys: 'Key points', note: 'Notes', notePh: 'Write what you want to remember', notePreview: 'Preview', noteEdit: 'Edit',
         qOf: 'Question {i} of {n}', typeMode: 'Type my answer', pickMode: 'Choose an answer', typed: 'Your answer', show: 'Show answer', answer: 'Answer',
         gotIt: 'Got it', missed: 'Not yet', right: 'Correct', wrong: 'Wrong', next: 'Next question', finish: 'See results',
         score: '{s} of {n}', retryWrong: 'Redo wrong answers ({n})', again: 'Try again', back: 'Back', yours: 'You: {a}', correctIs: 'Answer: {a}',
@@ -104,9 +106,176 @@ function go(to) {
     location.hash = to;
 }
 
+/* ── จอเรียนเต็มหน้า: แถบความคืบหน้า + เนื้อหา + แถบล่าง · ทับเมนูของเว็บ จึงปิดส่วนอื่นด้วย inert ── */
+function Player({ group, n, i, onClose, closeKey, tone, msg, foot, wide, children }) {
+    const box = useRef(null), first = useRef(true);
+    useEffect(() => {
+        const root = document.getElementById('root'), off = [...document.body.children].filter(e => e !== root && !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName));
+        off.forEach(e => { e.inert = true; });
+        document.documentElement.classList.add('bz-lock');
+        return () => { off.forEach(e => { e.inert = false; }); document.documentElement.classList.remove('bz-lock'); };
+    }, []);
+    useEffect(() => {
+        const esc = (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) onClose(); };
+        window.addEventListener('keydown', esc);
+        return () => window.removeEventListener('keydown', esc);
+    });
+    // ขึ้นจอใหม่ = บนสุด และโปรแกรมอ่านจอเริ่มที่หัวข้อ
+    useEffect(() => {
+        box.current.scrollTop = 0;
+        const h = box.current.querySelector('h1');
+        if (h && !first.current) h.focus({ preventScroll: true });
+        first.current = false;
+    }, [i]);
+    return (
+        <section className="bz-pl bz-c" data-bz={group} ref={box} data-k="player">
+            <header className="bz-ph"><div>
+                <button className="btn ghost icon" data-k={closeKey || 'close'} aria-label={T('close')} onClick={onClose}><Icon n="x" /></button>
+                <div className="bz-pg" role="progressbar" aria-label={T('progress')} aria-valuemin="1" aria-valuemax={n} aria-valuenow={Math.min(i + 1, n)}>
+                    {n > 12 ? <b><i style={{ width: (i / n * 100) + '%' }} /></b>
+                        : Array.from({ length: n }, (_, k) => <React.Fragment key={k}>{k > 0 && <u className={k <= i ? 'on' : ''} />}<i className={k < i ? 'on' : k === i ? 'cu' : ''} /></React.Fragment>)}
+                </div>
+            </div></header>
+            <div className={'bz-pm' + (wide ? ' wide' : '')}>{children}</div>
+            <footer className={'bz-pf ' + (tone || '')}><div>
+                <div className="msg" role="status">{msg}</div>
+                <div className="act">{foot}</div>
+            </div></footer>
+        </section>
+    );
+}
+
+/* ── บททดลอง: ดูไดอะแกรม → ทายก่อนเห็นผล → ลองปรับค่า → ภารกิจ → คำถาม → แผนผังสรุป ── */
+function Lab({ id, group, record, finish, onClose, next }) {
+    const lab = LAB.get(id), sim = lab.sim;
+    const steps = useMemo(() => LAB.flow(id), [id]);
+    const q = B.labQuestion(id);
+    const [st, setSt] = useState(0);
+    const [x, setX] = useState(steps[0].v);       // ค่าจริงที่ผู้เรียนตั้ง
+    const [view, setView] = useState(steps[0].v); // ค่าที่วาด (ค่อยๆ ไล่ตาม x)
+    const [pick, setPick] = useState(null);
+    const [checked, setChecked] = useState(false);
+    const [hint, setHint] = useState(false);
+    const [won, setWon] = useState(false);
+    const [node, setNode] = useState(2);
+    const raf = useRef(0), tried = useRef(false);
+    const w = steps[st];
+    const list = w.k === 'ask' ? w.op : q.options, answer = w.k === 'ask' ? 0 : q.answer;
+    const order = useMemo(() => shuffled(list.map((_, i) => i)), [st]);
+
+    const slide = (to) => {
+        cancelAnimationFrame(raf.current);
+        setX(to);
+        const from = view, t0 = performance.now(), keys = ['p', 's', 'q', 'b', 'c', 'd'].filter(k => to[k] != null && from[k] !== to[k]);
+        if (!keys.length || matchMedia('(prefers-reduced-motion: reduce)').matches) { setView(to); return; }
+        const tick = (now) => {
+            const u = Math.min(1, Math.max(0, now - t0) / 380), e = 1 - Math.pow(1 - u, 3), y = { ...to };
+            if (u < 1) { keys.forEach(k => { y[k] = from[k] + (to[k] - from[k]) * e; }); raf.current = requestAnimationFrame(tick); }
+            setView(y);
+        };
+        raf.current = requestAnimationFrame(tick);
+    };
+    useEffect(() => () => cancelAnimationFrame(raf.current), []);
+    // ภารกิจสำเร็จเมื่อหยุดที่ค่าถูก ไม่ใช่แค่ลากผ่าน
+    useEffect(() => {
+        if (w.k !== 'mission' || won || !w.ok(x)) return;
+        const t = setTimeout(() => setWon(true), 250);
+        return () => clearTimeout(t);
+    }, [x, st, won]);
+    const move = (d) => {
+        const to = steps[st + d];
+        setSt(st + d); setPick(null); setChecked(false); setHint(false); setWon(false); setNode(2);
+        if (to.v) slide(to.v);
+        if (to.k === 'end') finish(tried.current === 'ok');
+    };
+    const check = () => {
+        const ok = pick === answer;
+        setChecked(true);
+        if (w.k === 'ask') { if (ok) slide(w.after); } else if (!tried.current) { tried.current = ok ? 'ok' : 'no'; record(q, ok); } // นับเฉพาะครั้งแรก
+    };
+    const set = (k, v) => { cancelAnimationFrame(raf.current); const y = { ...x, [k]: v }; setX(y); setView(y); };
+
+    const ask = w.k === 'ask' || w.k === 'quiz', right = ask && checked && pick === answer, done = right || (w.k === 'mission' && won);
+    const nd = lab.nodes[node];
+    const picture = <div className="bz-dia" data-i18n-skip="" dangerouslySetInnerHTML={{ __html: sim.svg(view) }} />;
+    const controls = (keys) => keys && (
+        <>
+            <dl className="bz-ro" data-i18n-skip="">{sim.ro(x).map((r, i) => <div key={i} className={r[2] || ''}><dt>{r[0]}</dt><dd>{r[1]}</dd></div>)}</dl>
+            {sim.ct.filter(c => keys.includes(c[1])).map(c => c[0] === 'r'
+                ? <label key={c[1]} className="bz-range" data-i18n-skip="">{c[2]}<b>{x[c[1]].toLocaleString('en-US')} {c[6]}</b>
+                    <input type="range" data-k={'r-' + c[1]} min={c[3]} max={c[4]} step={c[5]} value={x[c[1]]} style={{ '--f': (x[c[1]] - c[3]) / (c[4] - c[3]) * 100 + '%' }} onChange={e => set(c[1], +e.target.value)} /></label>
+                : <button key={c[1]} className="btn bz-opt sq" data-k={'t-' + c[1]} aria-pressed={!!x[c[1]]} data-i18n-skip="" onClick={() => slide({ ...x, [c[1]]: x[c[1]] ? 0 : 1 })}><i className="dot" />{c[2]}</button>)}
+        </>
+    );
+    const kind = { ask: T('guess'), mission: T('mission', { i: w.i, n: w.of }), quiz: T('lastQ'), end: T('recap') }[w.k];
+    const fwd = <button className="btn primary" data-k="fwd" onClick={() => move(1)}>{T('fwd')}</button>;
+    const prev = st > 0 && <button className="btn" data-k="prev" onClick={() => move(-1)}>{T('prev')}</button>;
+    let msg = null, foot;
+    if (done) {
+        msg = <><b>{T(ask ? 'correct' : 'solved')}</b><C>{w.why || q.why}</C></>; foot = fwd;
+    } else if (ask && checked) {
+        msg = <><b>{T('notYet')}</b><C>{w.hint || q.hint}</C></>;
+        foot = <button className="btn primary" data-k="again" onClick={() => { setPick(null); setChecked(false); }}>{T('tryAgain')}</button>;
+    } else if (ask) foot = <>{prev}<button className="btn primary" data-k="check" disabled={pick == null} onClick={check}>{T('check')}</button></>;
+    else if (w.k === 'mission') {
+        msg = hint && <><b>{T('hint')}</b><C>{w.hint}</C></>;
+        foot = <>{prev}{!hint && <button className="btn" data-k="hint" onClick={() => setHint(true)}>{T('hint')}</button>}<button className="btn" data-k="skip" onClick={() => move(1)}>{T('skip')}</button></>;
+    } else if (w.k === 'end') {
+        msg = <b>{T('lessonDone', { t: '' })}<C>{B.LABS[id].title}</C></b>;
+        foot = <><button className="btn" data-k="done" onClick={onClose}>{T('allLessons')}</button>{next && <button className="btn primary" data-k="next-lesson" onClick={() => go(next.to)}>{T('nextLesson')}</button>}</>;
+    } else foot = <>{prev}{fwd}</>;
+
+    return (
+        <Player group={group} n={steps.length} i={st} onClose={onClose} tone={done ? 'ok' : ask && checked ? 'no' : ''} msg={msg} foot={foot} wide={w.k !== 'quiz'}>
+            <div className="t">
+                {kind && <p className="kd">{kind}</p>}
+                <h1 tabIndex="-1" data-i18n-skip="">{w.k === 'quiz' ? q.q : w.k === 'end' ? nd[0] : w.h}</h1>
+                {(w.p || w.k === 'end') && <p className="bz-p" data-i18n-skip="">{w.k === 'end' ? nd[3] : w.p}</p>}
+            </div>
+            {w.k !== 'quiz' && picture}
+            <div className="c">
+                {ask && <div className="bz-opts">{order.map(o => (
+                    <button key={o} className={'btn bz-opt' + (checked && o === pick ? (o === answer ? ' ok' : ' no') : '')} data-k="opt" data-o={o} aria-pressed={o === pick} aria-disabled={right} data-i18n-skip="" onClick={() => { if (!right) { setPick(o); setChecked(false); } }}><i className="dot" />{list[o]}</button>
+                ))}</div>}
+                {controls(w.c)}
+                {w.k === 'end' && <div className="bz-cm" data-i18n-skip="">
+                    <svg viewBox="0 0 360 236" aria-hidden="true">{lab.edges.map(([a, b]) => {
+                        const A = [lab.nodes[a][1] * 3.6, lab.nodes[a][2] * 2.36], Z = [lab.nodes[b][1] * 3.6, lab.nodes[b][2] * 2.36], m = (A[1] + Z[1]) / 2;
+                        return <path key={a + '-' + b} d={`M${A}C${A[0]},${m} ${Z[0]},${m} ${Z}`} />;
+                    })}</svg>
+                    {lab.nodes.map((z, i) => <button key={z[0]} className="btn" data-k="node" style={{ left: z[1] + '%', top: z[2] + '%' }} aria-pressed={i === node} onClick={() => { setNode(i); slide(lab.full(z[4])); }}>{z[0]}</button>)}
+                </div>}
+            </div>
+        </Player>
+    );
+}
+
+/* ── อ่านทีละหัวข้อ: กดต่อไป = เรียนหัวข้อนั้นแล้ว ── */
+function Reader({ unit, start, c, group, mark, onClose, note }) {
+    const parts = useMemo(() => B.parts(c), [c]);
+    const [i, setI] = useState(Math.min(start, parts.length - 1));
+    const p = parts[i], last = i + 1 >= parts.length, n = c.quiz.length;
+    const on = () => { mark(unit + '@' + p.h, last && !n); if (!last) setI(i + 1); else if (n) go('q/' + unit); else onClose(); };
+    return (
+        <Player group={group} n={parts.length + (n ? 1 : 0)} i={i} onClose={onClose} foot={<>
+            {i > 0 && <button className="btn" data-k="prev" onClick={() => setI(i - 1)}>{T('prev')}</button>}
+            <button className="btn primary" data-k={last ? 'quiz' : 'fwd'} onClick={on}>{last ? (n ? T('practice', { n }) : T('back')) : T('fwd')}</button>
+        </>}>
+            <p className="kd"><C>{B.unitTitle(unit)}</C></p>
+            <h1 tabIndex="-1">{p.h ? <C>{p.h}</C> : T('summary')}</h1>
+            <div className="bz-read" data-i18n-skip="">
+                {i === 0 && c.overview && <p>{c.overview}</p>}
+                <div dangerouslySetInnerHTML={{ __html: mdToHtml(p.md) }} />
+                {last && c.keyConcepts && c.keyConcepts.length > 0 && <ul>{c.keyConcepts.map((k, j) => <li key={j}>{k}</li>)}</ul>}
+            </div>
+            {note}
+        </Player>
+    );
+}
+
 /* ── คำถาม: reveal = เฉลยทันที (ท้ายบท/ทบทวน) ไม่งั้นเฉลยตอนจบ (ทดสอบท้ายระดับ/สอบรวม) ──
    record(ข้อ, ถูกไหม) ต่อข้อ · onDone(answers) ครั้งเดียวตอนจบ · รอบ "ทำเฉพาะข้อที่ผิด" ไม่บันทึกอะไร */
-function Run({ items, title, reveal, record, onDone, onExit, saveTyped }) {
+function Run({ items, title, group, reveal, record, onDone, onExit, saveTyped }) {
     const [round, setRound] = useState({ items, practice: false });
     const [i, setI] = useState(0);
     const [answers, setAnswers] = useState([]);
@@ -114,10 +283,9 @@ function Run({ items, title, reveal, record, onDone, onExit, saveTyped }) {
     const [picked, setPicked] = useState(null); // ตัวเลือกที่แตะ (ลำดับเดิมในข้อมูล)
     const [text, setText] = useState('');
     const [shown, setShown] = useState(false);
-    const head = useRef(null), nextBtn = useRef(null), moved = useRef(false);
+    const nextBtn = useRef(null);
     const q = round.items[i], last = i + 1 >= round.items.length;
     const order = useMemo(() => shuffled([0, 1, 2, 3]), [round, i]); // เฉลยเดิมอยู่ตัวแรกบ่อย จึงสลับทุกครั้ง
-    useEffect(() => { if (moved.current && head.current) { window.scrollTo(0, 0); head.current.focus({ preventScroll: true }); } moved.current = true; }, [i, round]);
     useEffect(() => { if (shown && !typing && nextBtn.current) nextBtn.current.focus(); }, [shown]);
 
     const mark = (ok, given) => {
@@ -130,93 +298,82 @@ function Run({ items, title, reveal, record, onDone, onExit, saveTyped }) {
         if (last && !round.practice) onDone(all);
         setPicked(null); setText(''); setShown(false); setI(i + 1);
     };
-    const pick = (o) => {
-        if (shown) return;
-        setPicked(o);
-        if (reveal) { setShown(true); mark(o === q.answer, q.options[o]); }
-    };
+    const check = () => { setShown(true); mark(picked === q.answer, q.options[picked]); };
     const selfMark = (ok) => { if (saveTyped) saveTyped(q, text.trim()); advance(mark(ok, text.trim())); };
     const restart = (list, practice) => { setRound({ items: list, practice }); setAnswers([]); setPicked(null); setText(''); setShown(false); setI(0); };
 
     if (!q) {
         const ok = answers.filter(a => a.ok).length, wrong = answers.filter(a => !a.ok).map(a => a.q);
         return (
-            <section className="bz-run" data-k="result">
-                <h1 ref={head} tabIndex="-1">{title}</h1>
-                <p className="bz-score" role="status">{T('score', { s: ok, n: answers.length })}</p>
-                <div className="bz-foot">
-                    <button className="btn primary" data-k="exit" onClick={onExit}>{T('back')}</button>
-                    {wrong.length > 0
-                        ? <button className="btn" data-k="retry-wrong" onClick={() => restart(wrong, true)}>{T('retryWrong', { n: wrong.length })}</button>
-                        : <button className="btn" data-k="retry" onClick={() => restart(items, false)}>{T('again')}</button>}
+            <Player group={group} n={round.items.length} i={round.items.length} onClose={onExit} foot={<>
+                {wrong.length > 0
+                    ? <button className="btn" data-k="retry-wrong" onClick={() => restart(wrong, true)}>{T('retryWrong', { n: wrong.length })}</button>
+                    : <button className="btn" data-k="retry" onClick={() => restart(items, false)}>{T('again')}</button>}
+                <button className="btn primary" data-k="exit" onClick={onExit}>{T('back')}</button>
+            </>}>
+                <div data-k="result">
+                    <p className="kd">{title}</p>
+                    <h1 className="bz-score" tabIndex="-1">{T('score', { s: ok, n: answers.length })}</h1>
+                    <ol className="bz-res" data-i18n-skip="">
+                        {answers.map((a, n) => (
+                            <li key={n}>
+                                <h3>{a.q.q}</h3>
+                                <p className={a.ok ? 'ok' : 'no'}>{T('yours', { a: a.given })}</p>
+                                {(!a.ok || a.given !== a.q.options[a.q.answer]) && <p>{T('correctIs', { a: a.q.options[a.q.answer] })}</p>}
+                                {a.q.why && <p className="bz-sub">{a.q.why}</p>}
+                            </li>
+                        ))}
+                    </ol>
                 </div>
-                <ol className="bz-res" data-i18n-skip="">
-                    {answers.map((a, n) => (
-                        <li key={n}>
-                            <h3>{a.q.q}</h3>
-                            <p className={a.ok ? 'ok' : 'no'}>{T('yours', { a: a.given })}</p>
-                            {(!a.ok || a.given !== a.q.options[a.q.answer]) && <p>{T('correctIs', { a: a.q.options[a.q.answer] })}</p>}
-                            {a.q.why && <p className="bz-sub">{a.q.why}</p>}
-                        </li>
-                    ))}
-                </ol>
-            </section>
+            </Player>
         );
     }
+    const good = picked === q.answer, fact = <C><strong>{q.options[q.answer]}</strong>{q.why ? ' ' + q.why : ''}</C>;
+    let msg = null, foot;
+    if (typing) {
+        msg = shown && <><b>{T('answer')}</b>{fact}</>;
+        foot = shown
+            ? <><button className="btn" data-k="missed" onClick={() => selfMark(false)}>{T('missed')}</button><button className="btn primary" data-k="gotit" onClick={() => selfMark(true)}>{T('gotIt')}</button></>
+            : <><button className="btn" data-k="mode" onClick={() => setTyping(false)}>{T('pickMode')}</button><button className="btn primary" data-k="show" disabled={!text.trim()} onClick={() => setShown(true)}>{T('show')}</button></>;
+    } else {
+        msg = shown && <><b>{T(good ? 'correct' : 'notYet')}</b>{good ? <C>{q.why}</C> : fact}</>;
+        foot = <>
+            {!shown && <button className="btn" data-k="mode" onClick={() => { setPicked(null); setTyping(true); }}>{T('typeMode')}</button>}
+            {reveal && !shown
+                ? <button className="btn primary" data-k="check" disabled={picked == null} onClick={check}>{T('check')}</button>
+                : <button className="btn primary" ref={nextBtn} data-k="next" disabled={picked == null} onClick={() => advance(reveal ? answers : mark(good, q.options[picked]))}>{T(last ? 'finish' : 'next')}</button>}
+        </>;
+    }
     return (
-        <section className="bz-run" data-k="run">
-            <div>
-                <button className="bz-back btn ghost sm" data-k="leave" onClick={onExit}><Icon n="chevron-left" />{T('back')}</button>
-                <p className="bz-sub">{title} · {T('qOf', { i: i + 1, n: round.items.length })}</p>
-                <div className="meter sm" style={{ marginTop: 'var(--ome-sp-2)' }}><i style={{ width: (i / round.items.length * 100) + '%' }} /></div>
+        <Player group={group} n={round.items.length} i={i} onClose={onExit} closeKey="leave" tone={shown && !typing ? (good ? 'ok' : 'no') : ''} msg={msg} foot={foot}>
+            <div data-k="run">
+                <p className="kd">{title} · {T('qOf', { i: i + 1, n: round.items.length })}</p>
+                <h1 tabIndex="-1" data-i18n-skip="">{q.q}</h1>
             </div>
-            <h1 ref={head} tabIndex="-1" style={{ fontSize: 'var(--ome-fs-xl)' }} data-i18n-skip="">{q.q}</h1>
-            {typing ? (
-                <>
-                    <textarea className="textarea" rows="4" data-k="typed" aria-label={T('typed')} placeholder={T('typed')} value={text} readOnly={shown} onChange={e => setText(e.target.value)} />
-                    {shown && <div className="callout" role="status"><p className="bz-sub">{T('answer')}</p><p data-i18n-skip=""><strong>{q.options[q.answer]}</strong></p>{q.why && <p data-i18n-skip="">{q.why}</p>}</div>}
-                    <div className="bz-foot">
-                        {shown
-                            ? <><button className="btn" data-k="missed" onClick={() => selfMark(false)}>{T('missed')}</button><button className="btn primary" data-k="gotit" onClick={() => selfMark(true)}>{T('gotIt')}</button></>
-                            : <><button className="btn primary" data-k="show" disabled={!text.trim()} onClick={() => setShown(true)}>{T('show')}</button><button className="btn ghost" data-k="mode" onClick={() => setTyping(false)}>{T('pickMode')}</button></>}
-                    </div>
-                </>
-            ) : (
-                <>
-                    <div className="bz-opts">
-                        {order.map((o, n) => {
-                            const ok = shown && o === q.answer, no = shown && o === picked && o !== q.answer;
-                            return (
-                                <button key={o} className={'btn bz-opt' + (ok ? ' ok' : no ? ' no' : '')} data-k="opt" data-o={o} aria-pressed={picked === o} aria-disabled={shown} onClick={() => pick(o)}>
-                                    <span className="abc" data-i18n-skip="">{'กขคง'[n]}</span><C>{q.options[o]}</C>
-                                    {(ok || no) && <span className="st">{T(ok ? 'right' : 'wrong')}</span>}
-                                </button>
-                            );
-                        })}
-                    </div>
-                    {shown && q.why && <p className="callout" role="status" data-k="why" data-i18n-skip="">{q.why}</p>}
-                    <div className="bz-foot">
-                        {(shown || !reveal) && <button className="btn primary" ref={nextBtn} data-k="next" disabled={picked == null} onClick={() => advance(reveal ? answers : mark(picked === q.answer, q.options[picked]))}>{T(last ? 'finish' : 'next')}</button>}
-                        {!shown && <button className="btn ghost" data-k="mode" onClick={() => { setPicked(null); setTyping(true); }}>{T('typeMode')}</button>}
-                    </div>
-                </>
-            )}
-        </section>
+            {typing
+                ? <textarea className="textarea" rows="4" data-k="typed" aria-label={T('typed')} placeholder={T('typed')} value={text} readOnly={shown} onChange={e => setText(e.target.value)} />
+                : <div className="bz-opts">{order.map(o => (
+                    <button key={o} className={'btn bz-opt' + (shown && o === q.answer ? ' ok' : shown && o === picked ? ' no' : '')} data-k="opt" data-o={o} aria-pressed={picked === o} aria-disabled={shown} data-i18n-skip="" onClick={() => { if (!shown) setPicked(o); }}>
+                        <i className="dot" />{q.options[o]}
+                    </button>
+                ))}</div>}
+        </Player>
     );
 }
 
 function Note({ value, onChange }) {
     const [view, setView] = useState(false);
+    const [open] = useState(!!value);
     return (
-        <section className="bz-stack" style={{ gap: 'var(--ome-sp-2)' }}>
-            <div className="bz-head" style={{ marginBottom: 0 }}>
-                <h2 id="bz-note">{T('note')}</h2>
-                {value && <button className="btn ghost sm" data-k="note-view" onClick={() => setView(!view)}>{T(view ? 'noteEdit' : 'notePreview')}</button>}
+        <details className="disclosure" open={open} data-k="note-box">
+            <summary>{T('note')}</summary>
+            <div className="bz-stack">
+                {view && value
+                    ? <div className="bz-read" data-i18n-skip="" dangerouslySetInnerHTML={{ __html: mdToHtml(value) }} />
+                    : <textarea className="textarea" rows="4" data-k="note" aria-label={T('note')} placeholder={T('notePh')} value={value} onChange={e => onChange(e.target.value)} />}
+                {value && <div><button className="btn sm" data-k="note-view" onClick={() => setView(!view)}>{T(view ? 'noteEdit' : 'notePreview')}</button></div>}
             </div>
-            {view && value
-                ? <div className="bz-read" data-i18n-skip="" dangerouslySetInnerHTML={{ __html: mdToHtml(value) }} />
-                : <textarea className="textarea" rows="4" data-k="note" aria-labelledby="bz-note" placeholder={T('notePh')} value={value} onChange={e => onChange(e.target.value)} />}
-        </section>
+        </details>
     );
 }
 
@@ -228,6 +385,7 @@ function App() {
     const [S, setS] = useState(() => Object.fromEntries(Object.keys(DEF).map(k => [k, read(k)])));
     const [query, setQuery] = useState('');
     const [noteQ, setNoteQ] = useState('');
+    const [sel, setSel] = useState(null); // สาขาที่กางอยู่ในแผนที่
     const [exam, setExam] = useState(null);
     const [busy, setBusy] = useState(false);
     const [visit, setVisit] = useState(0); // เปิดหน้าคำถามใหม่ทุกครั้ง = รอบใหม่
@@ -256,15 +414,23 @@ function App() {
 
     const units = useMemo(() => B.units(course), [course]);
     const bank = useMemo(() => B.bank(course), [course]);
-    const due = bank.filter(q => S.srs[q.key] && S.srs[q.key].due <= Date.now());
-    const doneN = units.filter(u => lvOf(u) > 0).length;
+    const cards = useMemo(() => B.cards(course), [course]);
+    const due = cards.filter(q => S.srs[q.key] && S.srs[q.key].due <= Date.now());
+    const isDone = (l) => B.isDone(l, S.mastery, lvOf);
+    const lessonsOf = useMemo(() => Object.fromEntries(B.FIELDS.map(f => [f.id, B.lessons(course, f.id)])), [course]);
+    const all = Object.values(lessonsOf).flat(), doneN = all.filter(isDone).length;
+    const nextIn = (fid) => lessonsOf[fid].find(l => !isDone(l)) || null;
+    const fieldDone = (fid) => lessonsOf[fid].length > 0 && !nextIn(fid);
 
     const [page, ...rest] = route.split('/');
-    const unit = rest.join('/');
-    const fieldId = rest[0];
-    const title = { f: B.unitTitle(unit), u: B.unitTitle(unit), q: B.unitTitle(unit) }[page];
+    const [unit, part] = rest.join('/').split('@');
+    const fieldId = unit.split('/')[0], lab = page === 'l' && B.LABS[unit];
+    const title = lab ? lab.title : { f: B.unitTitle(unit), u: B.unitTitle(unit), q: B.unitTitle(unit) }[page];
     useEffect(() => { document.title = (title ? title + ' | ' : '') + T('docTitle') + ' | Tanot'; });
-    useEffect(() => { if (page === 'u' && units.includes(unit)) update('last', () => ({ u: unit, at: Date.now() })); }, [route, units]);
+    useEffect(() => {
+        const u = lab ? 'lab:' + unit : page === 'u' && units.includes(unit) && unit;
+        if (u) update('last', () => ({ u, at: Date.now() }));
+    }, [route, units]);
 
     const grade = (xp) => (q, ok) => {
         update('srs', s => ({ ...s, [q.key]: LearnCore.lbeNext(s[q.key], ok, Date.now()) }));
@@ -319,120 +485,131 @@ function App() {
     const wait = <div className="empty" role="status"><span className="spinner" aria-hidden="true" /><p>{T('loading')}</p></div>;
     const pending = net === 'loading' && !ready.current;
 
-    /* ── แผนที่สาขา ── */
+    /* ── แผนที่: สาย (กลุ่มวิชา) → สถานี (สาขา) · สถานีที่เลือกกางรายละเอียด ── */
+    const en = OME_I18N.lang() === 'en';
+    const lastField = S.last && (/^lab:/.test(S.last.u) ? (B.LABS[S.last.u.slice(4)] || {}).field : S.last.u.split('/')[0]);
+    const suggest = () => {
+        const at = Math.max(0, B.FIELDS.findIndex(f => f.id === lastField));
+        return (B.FIELDS.slice(at).concat(B.FIELDS.slice(0, at)).find(f => nextIn(f.id)) || B.FIELDS[at]).id;
+    };
+    const netBox = (net === 'none' || net === 'offline' || net === 'bad') && (
+        <div className={'callout bz-net' + (net === 'none' ? ' info' : ' warn')} role="status" data-k="net">
+            <p>{T({ none: 'none', offline: 'offline', bad: 'badRemote' }[net], { n: units.length })}</p>
+            {net === 'offline' ? <button className="btn sm" data-k="reload" onClick={refresh}>{T('retry')}</button> : importBtn('sm')}
+        </div>
+    );
+    const searchView = (q) => {
+        const rows = B.FIELDS.map(f => {
+            const hits = f.levels.flat().filter(t => t.title.toLowerCase().includes(q));
+            return hits.length || f.title.toLowerCase().includes(q) ? { f, hits } : null;
+        }).filter(Boolean);
+        return rows.length ? <div className="list plain">{rows.map(({ f, hits }) => (
+            <button key={f.id} className="list-row" data-k="field" data-id={f.id} onClick={() => go('f/' + f.id)}>
+                <span className="grow"><C>{f.title}</C>{hits.length > 0 && <small data-i18n-skip="">{hits.map(t => t.title).join(' · ')}</small>}</span>
+            </button>
+        ))}</div> : <div className="empty"><p>{T('noMatch', { q: query.trim() })}</p></div>;
+    };
     const mapView = () => {
-        const saved = S.last && units.includes(S.last.u) ? S.last.u : null;
-        const at = saved ? units.indexOf(saved) : 0;
-        const next = saved && lvOf(saved) < 2 ? saved : units.slice(at).concat(units.slice(0, at)).find(u => !lvOf(u)) || units[0];
-        const q = query.trim().toLowerCase();
-        const rowOf = (f) => {
-            const c = course[f.id], mine = units.filter(u => u.split('/')[0] === f.id), d = mine.filter(u => lvOf(u)).length, all = f.levels.flat();
-            const hits = q ? all.filter(t => t.title.toLowerCase().includes(q)) : [];
-            if (q && !hits.length && !f.title.toLowerCase().includes(q)) return null;
-            return (
-                <button key={f.id} className="list-row" data-k="field" data-id={f.id} onClick={() => go('f/' + f.id)}>
-                    <span className="grow"><C>{f.title}</C>{hits.length > 0 && <small data-i18n-skip="">{hits.map(t => t.title).join(' · ')}</small>}</span>
-                    {!c ? <span className="end">{T('nTopics', { n: all.length })}</span>
-                        : mine.length > 1 ? <span className="end">{T('nUnits', { d, n: mine.length })}</span>
-                            : d ? <Lvl n={lvOf(f.id)} /> : <span className="end">{T('nQ', { n: c.quiz.length })}</span>}
-                </button>
-            );
-        };
-        const groups = B.GROUPS.map(g => ({ g, rows: B.FIELDS.filter(f => f.group === g[0]).map(rowOf).filter(Boolean) })).filter(x => x.rows.length);
+        const cur = B.field(sel || suggest()), q = query.trim().toLowerCase();
+        const g = B.GROUPS.find(x => x[0] === cur.group), mine = B.FIELDS.filter(f => f.group === g[0]);
         return (
             <>
-                {(net === 'none' || net === 'offline' || net === 'bad') && (
-                    <div className={'callout bz-next' + (net === 'none' ? ' info' : ' warn')} role="status" data-k="net">
-                        <p>{T({ none: 'none', offline: 'offline', bad: 'badRemote' }[net], { n: units.length })}</p>
-                        {net === 'offline' ? <button className="btn sm" data-k="reload" onClick={refresh}>{T('retry')}</button> : importBtn('sm')}
-                    </div>
-                )}
-                <section className="card bz-next">
-                    <div>
-                        <h2 data-i18n-skip="">{B.unitTitle(next)}</h2>
-                        <p className="bz-sub">{T('doneOf', { d: doneN, n: units.length })}</p>
-                        <div className="meter sm"><i style={{ width: (doneN / units.length * 100) + '%' }} /></div>
-                    </div>
-                    <button className="btn primary" data-k="continue" onClick={() => go('u/' + next)}>{T(doneN || saved ? 'resume' : 'start')}</button>
-                </section>
-                <input className="input" type="search" data-k="search" style={{ width: '100%' }} aria-label={T('search')} placeholder={T('search')} value={query} onChange={e => setQuery(e.target.value)} />
-                {groups.length ? <div className="bz-groups">{groups.map(x => (
-                    <section className="bz-group" key={x.g[0]}><h2>{x.g[OME_I18N.lang() === 'en' ? 2 : 1]}</h2><div className="list plain">{x.rows}</div></section>
-                ))}</div> : <div className="empty"><p>{T('noMatch', { q: query.trim() })}</p></div>}
+                {netBox}
+                <input className="input bz-search" type="search" data-k="search" aria-label={T('search')} placeholder={T('search')} value={query} onChange={e => setQuery(e.target.value)} />
+                {q ? searchView(q) : <div className="bz-map">
+                    <nav className="bz-lines" aria-label={T('lines')}>{B.GROUPS.map(x => {
+                        const fs = B.FIELDS.filter(f => f.group === x[0]), on = x[0] === g[0];
+                        return <button key={x[0]} className={'btn bz-c' + (on ? ' primary' : '')} data-bz={x[0]} data-k="line" aria-pressed={on}
+                            onClick={e => { setSel((fs.find(f => nextIn(f.id)) || fs[0]).id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' }); }}>
+                            <i className="dot" />{x[en ? 2 : 1]}<small>{fs.filter(f => fieldDone(f.id)).length}/{fs.length}</small></button>;
+                    })}</nav>
+                    <section className="bz-c" data-bz={g[0]}>
+                        <h2 className="bz-line">{g[en ? 2 : 1]}</h2>
+                        <div className="bz-path">{mine.map(f => {
+                            const c = course[f.id], ls = lessonsOf[f.id], open = f.id === cur.id, d = ls.filter(isDone).length, nx = nextIn(f.id) || ls[0];
+                            const labId = ls[0] && ls[0].kind === 'lab' && ls[0].id.slice(4), sim = labId && LAB.get(labId);
+                            return (
+                                <section key={f.id} className={'bz-st' + (fieldDone(f.id) ? ' full' : d ? ' half' : '')}>
+                                    <button className="btn ghost" data-k="station" data-id={f.id} aria-expanded={open} onClick={() => setSel(f.id)}><C>{f.title}</C>
+                                        <small>{open ? '' : d ? T('nUnits', { d, n: ls.length }) : labId ? T('hasLab') : ''}</small></button>
+                                    {open && <div className={'bz-pan' + (labId ? ' two' : '')}>
+                                        <div className="tx">
+                                            <h3>{nx ? titleOf(nx) : <C>{f.levels[0][0].title}</C>}</h3>
+                                            {c && c.overview && <p data-i18n-skip="">{c.overview}</p>}
+                                            {ls.length > 0 && <p className="bz-sub">{T('doneOf', { d, n: ls.length })}</p>}
+                                            <div className="bz-act">
+                                                {nx && <button className="btn primary" data-k="continue" onClick={() => go(nx.to)}>{T(d ? 'resume' : 'start')}</button>}
+                                                <button className="btn" data-k="open-field" onClick={() => go('f/' + f.id)}>{T('allLessons')}</button>
+                                            </div>
+                                        </div>
+                                        {labId && <div className="pv" aria-hidden="true" data-i18n-skip="" dangerouslySetInnerHTML={{ __html: sim.sim.svg(sim.full(sim.nodes[2][4])) }} />}
+                                    </div>}
+                                </section>
+                            );
+                        })}</div>
+                    </section>
+                </div>}
             </>
         );
     };
+    const titleOf = (l) => l.kind === 'quiz' ? T('fieldQuiz') : l.title ? <C>{l.title}</C> : T('summary');
 
-    /* ── หน้าสาขา ── */
+    /* ── หน้าสาขา: บทตามลำดับ + หัวข้อทั้งหลักสูตร ── */
     const fieldView = (f) => {
-        const c = course[f.id];
-        const mine = units.filter(u => u.split('/')[0] === f.id);
-        const next = mine.find(u => lvOf(u) < 2) || mine[0];
+        const c = course[f.id], ls = lessonsOf[f.id].filter(l => l.kind !== 'topic'), next = nextIn(f.id), any = units.some(u => u.startsWith(f.id + '/'));
         return (
-            <>
+            <div className="bz-c bz-field" data-bz={f.group}>
                 {back('', T('title'))}
-                <div className="bz-head"><h1 data-i18n-skip="">{f.title}</h1></div>
-                <div className="bz-two">
-                    {c && <aside className="bz-stack">
-                        <section className="card bz-stack" style={{ gap: 'var(--ome-sp-3)' }}>
-                            <h2>{next === f.id ? T('summary') : <C>{B.unitTitle(next)}</C>}</h2>
-                            {next === f.id && <p data-i18n-skip="">{c.overview}</p>}
-                            <button className="btn primary" data-k="field-start" onClick={() => go('u/' + next)}>{T(lvOf(next) ? 'resume' : 'start')}</button>
-                            {next === f.id && c.quiz.length > 0 && <button className="btn" data-k="field-quiz" onClick={() => go('q/' + f.id)}>{T('practice', { n: c.quiz.length })}</button>}
+                <h1 data-i18n-skip="">{f.title}</h1>
+                {c && c.overview && <p data-i18n-skip="">{c.overview}</p>}
+                {next && <div><button className="btn primary" data-k="field-start" onClick={() => go(next.to)}>{T(lessonsOf[f.id].some(isDone) ? 'resume' : 'start')}</button></div>}
+                {ls.length > 0 && <section>
+                    <h2>{T('lessons')}</h2>
+                    <div className="bz-path">{ls.map(l => (
+                        <section key={l.id} className={'bz-st' + (isDone(l) ? ' full' : '')}>
+                            <button className="btn ghost" data-k="lesson" data-id={l.id} onClick={() => go(l.to)}><span>{titleOf(l)}{isDone(l) && <span className="sr-only"> {T('learned')}</span>}</span>
+                                {l.kind === 'quiz' ? (lvOf(f.id) ? <Lvl n={lvOf(f.id)} /> : <small>{T('nQ', { n: l.n })}</small>) : l.kind === 'lab' ? <small>{T('hasLab')}</small> : null}</button>
                         </section>
-                         {next !== f.id && <button className="btn" data-k="summary" onClick={() => go('u/' + f.id)}>{T('summary')}<Lvl n={lvOf(f.id)} /></button>}
-                    </aside>}
-                    <div>{f.levels.map((topics, k) => {
+                    ))}</div>
+                </section>}
+                <details className="disclosure" open={any || !ls.length}>
+                    <summary>{T('course')}</summary>
+                    {f.levels.map((topics, k) => {
                         const ids = topics.map(t => f.id + '/' + t.id).filter(u => units.includes(u));
                         const pool = ids.reduce((n, u) => n + B.questions(course, u).length, 0), best = S.mastery[f.id + '#' + k];
                         const pass = best && best.ok / best.n >= B.PASS;
                         return (
-                            <section key={k} className={'bz-lv' + (pass ? ' full' : '')}>
-                                <h2>{T('lv' + k)}</h2>
+                            <section key={k} className="bz-lv">
+                                <h3>{T('lv' + k)}</h3>
                                 <div className="list plain">
-                                {topics.map(t => {
-                                    const u = f.id + '/' + t.id;
-                                    // ยังไม่มีเนื้อหา = บรรทัดหัวข้อเฉยๆ ไม่ใช่ปุ่ม
-                                    return ids.includes(u)
-                                        ? <button key={u} className="list-row" data-k="lesson" data-id={u} onClick={() => go('u/' + u)}><span className="grow"><C>{t.title}</C></span><Lvl n={lvOf(u)} /></button>
-                                        : <div key={u} className="list-row" data-i18n-skip=""><span className="grow">{t.title}</span></div>;
-                                })}
-                                {pool >= 8 && <button className="list-row" data-k="leveltest" onClick={() => go(`t/${f.id}/${k}`)}><span className="grow"><strong>{T('levelTest')}</strong></span><span className="end">{best ? `${best.ok}/${best.n}${pass ? ' ' + T('passed') : ''}` : T('nQ', { n: Math.min(10, pool) })}</span></button>}
+                                    {topics.map(t => {
+                                        const u = f.id + '/' + t.id;
+                                        // ยังไม่มีเนื้อหา = บรรทัดหัวข้อเฉยๆ ไม่ใช่ปุ่ม
+                                        return ids.includes(u)
+                                            ? <button key={u} className="list-row" data-k="topic" data-id={u} onClick={() => go('u/' + u)}><span className="grow"><C>{t.title}</C></span><Lvl n={lvOf(u)} /></button>
+                                            : <div key={u} className="list-row" data-i18n-skip=""><span className="grow">{t.title}</span></div>;
+                                    })}
+                                    {pool >= 8 && <button className="list-row" data-k="leveltest" onClick={() => go(`t/${f.id}/${k}`)}><span className="grow"><strong>{T('levelTest')}</strong></span><span className="end">{best ? `${best.ok}/${best.n}${pass ? ' ' + T('passed') : ''}` : T('nQ', { n: Math.min(10, pool) })}</span></button>}
                                 </div>
                             </section>
                         );
-                    })}</div>
-                </div>
-            </>
+                    })}
+                </details>
+            </div>
         );
     };
 
-    /* ── อ่าน ── */
     const readView = () => {
-        const p = unit.split('/'), c = p[1] ? course[p[0]].lessons[p[1]] : course[p[0]], toc = headings(c.lesson);
-        const noteKey = 'business:' + unit, n = c.quiz.length;
-        const quizBtn = (k) => n > 0 && <button className="btn primary" data-k={k} onClick={() => go('q/' + unit)}>{T('practice', { n })}</button>;
-        return (
-            <>
-                {back('f/' + p[0], <C>{B.unitTitle(p[0])}</C>)}
-                <div className="bz-head"><h1>{p[1] ? <C>{B.unitTitle(unit)}</C> : T('summary')}</h1></div>
-                <div className="bz-two">
-                    <article className="bz-stack" style={{ gap: 'var(--ome-sp-5)' }}>
-                        <div className="bz-read" data-i18n-skip="">
-                            {c.overview && <p>{c.overview}</p>}
-                            <div dangerouslySetInnerHTML={{ __html: mdToHtml(c.lesson, 'bz-h') }} />
-                        </div>
-                        {c.keyConcepts && c.keyConcepts.length > 0 && <section><h2>{T('keys')}</h2><div className="bz-read" data-i18n-skip=""><ul>{c.keyConcepts.map((k, i) => <li key={i}>{k}</li>)}</ul></div></section>}
-                        <div>{quizBtn('quiz')}</div>
-                        <Note key={unit} value={(S.notes[noteKey] && S.notes[noteKey].text) || ''} onChange={text => update('notes', m => ({ ...m, [noteKey]: { text, updatedAt: Date.now() } }))} />
-                    </article>
-                    {toc.length > 0 && <aside className="bz-toc" aria-label={T('toc')}>
-                        <h3 style={{ paddingBottom: 'var(--ome-sp-2)' }}>{T('toc')}</h3>
-                        <div className="list plain">{toc.map((h, i) => <button key={i} className="list-row" data-i18n-skip="" onClick={() => document.getElementById('bz-h' + i).scrollIntoView()}>{h}</button>)}</div>
-                    </aside>}
-                </div>
-            </>
-        );
+        const p = unit.split('/'), c = p[1] ? course[p[0]].lessons[p[1]] : course[p[0]], noteKey = 'business:' + unit;
+        const parts = B.parts(c), from = part != null ? +part || 0 : Math.max(0, parts.findIndex(x => !S.mastery[unit + '@' + x.h]));
+        return <Reader key={route} unit={unit} start={from} c={c} group={B.field(p[0]).group} onClose={() => go('f/' + p[0])}
+            mark={(id, end) => setMastery({ [id]: {}, ...(end ? { [unit]: { lv: Math.max(1, lvOf(unit)) } } : {}) })}
+            note={<Note value={(S.notes[noteKey] && S.notes[noteKey].text) || ''} onChange={text => update('notes', m => ({ ...m, [noteKey]: { text, updatedAt: Date.now() } }))} />} />;
+    };
+    const labView = () => {
+        const f = lab.field, lid = 'lab:' + unit;
+        return <Lab key={route} id={unit} group={B.field(f).group} record={grade(100)} onClose={() => go('f/' + f)}
+            finish={ok => setMastery({ [lid]: { lv: Math.max(lvOf(lid), ok ? 2 : 1) } })} next={lessonsOf[f].find(l => l.id !== lid && !isDone(l))} />;
     };
 
     const notesView = () => {
@@ -469,20 +646,22 @@ function App() {
         </div>
     );
 
+    const soon = cards.reduce((m, q) => { const d = S.srs[q.key] && S.srs[q.key].due; return d && (!m || d < m) ? d : m; }, 0);
     const body = () => {
         const f = B.field(fieldId);
         if (page === '') return mapView();
         if (page === 'notes') return notesView();
         if (page === 'f' && f) return fieldView(f);
+        if (lab) return labView();
         if (pending) return wait; // ชุดจาก Cloudflare ยังไม่มา — ไม่เริ่มคำถามด้วยชุดเก่า
         if (page === 'u' && units.includes(unit)) return readView();
-        if (page === 'q' && units.includes(unit)) return <Run key={visit} title={<C>{B.unitTitle(unit)}</C>} items={B.questions(course, unit)} reveal record={grade(100)} saveTyped={saveTyped} onDone={finishUnit(unit)} onExit={() => go('f/' + fieldId)} />;
+        if (page === 'q' && units.includes(unit)) return <Run key={visit} group={f.group} title={<C>{B.unitTitle(unit)}</C>} items={B.questions(course, unit)} reveal record={grade(100)} saveTyped={saveTyped} onDone={finishUnit(unit)} onExit={() => go('f/' + fieldId)} />;
         if (page === 't' && f && f.levels[rest[1]]) {
             const ids = f.levels[rest[1]].map(t => f.id + '/' + t.id).filter(u => units.includes(u));
             const pool = ids.flatMap(u => B.questions(course, u));
-            if (pool.length >= 8) return <Run key={visit} title={T('levelTestOf', { l: T('lv' + rest[1]) })} items={shuffled(pool).slice(0, 10)} record={grade(20)} onDone={finishTest(f.id, rest[1], ids)} onExit={() => go('f/' + f.id)} />;
+            if (pool.length >= 8) return <Run key={visit} group={f.group} title={T('levelTestOf', { l: T('lv' + rest[1]) })} items={shuffled(pool).slice(0, 10)} record={grade(20)} onDone={finishTest(f.id, rest[1], ids)} onExit={() => go('f/' + f.id)} />;
         }
-        if (page === 'review') return <Review key={visit} due={due} record={grade(30)} onExit={() => go('')} />;
+        if (page === 'review') return <Review key={visit} due={due} soon={soon} record={grade(30)} onExit={() => go('')} />;
         if (page === 'exam') return exam ? <Run title={T('tabExam')} items={exam.items} record={grade(20)} onDone={finishExam(exam.t0)} onExit={() => setExam(null)} /> : examView();
         return <div className="empty"><p>{T('notFound')}</p><button className="btn" onClick={() => go('')}>{T('tabMap')}</button></div>;
     };
@@ -490,7 +669,7 @@ function App() {
     return (
         <main className="page bz">
             {top && <>
-                <div className="bz-head"><h1>{T('title')}</h1>{net === 'ok' && route === '' && importBtn('ghost sm')}</div>
+                <div className="bz-head"><h1>{T('title')}</h1>{route === '' && <span className="bz-sub" data-k="total">{T('doneOf', { d: doneN, n: all.length })}</span>}</div>
                 <nav className="tabs" aria-label={T('views')}>
                     {tab('', 'tabMap')}
                     {tab('review', 'tabReview', due.length > 0 && <span className="badge accent" style={{ marginInlineStart: 'var(--ome-sp-2)' }}>{due.length}</span>)}
@@ -499,16 +678,17 @@ function App() {
                 </nav>
             </>}
             {body()}
+            {net === 'ok' && route === '' && <div className="bz-import">{importBtn('ghost sm')}</div>}
             <input ref={file} type="file" accept=".json,application/json" hidden data-k="import-file" onChange={importFile} />
         </main>
     );
 }
 // จำกองตอนเปิด — ตอบแล้วข้อหายจาก due แต่กองของรอบนี้ต้องคงเดิม
-function Review({ due, record, onExit }) {
+function Review({ due, soon, record, onExit }) {
     const [items] = useState(() => shuffled(due));
     return items.length
         ? <Run title={T('tabReview')} items={items} reveal record={record} onDone={() => {}} onExit={onExit} />
-        : <div className="empty"><Icon n="check" /><p>{T('noDue')}</p></div>;
+        : <div className="empty"><Icon n="check" /><p>{T('noDue')}</p>{soon > 0 && <p className="bz-sub" data-k="next-due">{T('nextDue', { d: OME_I18N.date(soon) })}</p>}</div>;
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App />);

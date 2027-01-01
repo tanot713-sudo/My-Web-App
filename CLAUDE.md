@@ -34,7 +34,7 @@ CLAUDE.md นี้เป็นแกนกลาง ส่วนที่เห
 | `invest*.html/js`, `invest-calc.js`, `invest-core.js` | `docs/rules/invest.md` |
 | `functions/api/ai/*`, `ai-client.js`, `ai-chat-widget.js`, `sem-*.js`, ค้นความหมาย | `docs/rules/cloud-ai.md` |
 | `tanot-push.js`, `notifications.html`, `functions/api/push/*`, `workers/scheduler/`, `*reminders*` | `docs/rules/push-reminders.md` |
-| `learn-core.js`, `fsrs.js`, `review.html/js`, `classroom-business.*`, `biz-content.js` | `docs/rules/learning.md` |
+| `learn-core.js`, `fsrs.js`, `review.html/js`, `classroom-business.*`, `biz-content.js`, `biz-labs.js`, `biz-theme.css` | `docs/rules/learning.md` |
 | `coding.*`, `py-runner-worker.js` | `docs/rules/coding.md` |
 | `classroom-law.*`, `law-*.js`, `law-packs/` | `docs/rules/law.md` |
 | `maintenance.*`, `mnt-*.js` | `docs/rules/maintenance.md` |

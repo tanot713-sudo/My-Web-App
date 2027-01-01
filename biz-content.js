@@ -2,7 +2,7 @@
    ใช้โดย classroom-business, review.js, index.js · window.TanotBiz (ส่วนที่ไม่แตะ DOM/เครือข่าย require() ได้ในเทสต์)
    ชุดเนื้อหา = gzip ของ { business: { <สาขา>: { title, overview, keyConcepts[], lesson (markdown), quiz: [{q, options[4], answer, why?}],
      lessons?: { <รหัสบท b1…/m1…/h1… ตามตำแหน่งในแผนที่>: { overview?, keyConcepts?, lesson, quiz: [{id, q, options, answer, why?}] } } } } }
-   คีย์การ์ดทบทวน: บทสรุป business:<สาขา>:<ลำดับ> (ของเดิม ห้ามสลับลำดับ) · บทย่อย business:<สาขา>:<บท>-<id>
+   คีย์การ์ดทบทวน: บทสรุป business:<สาขา>:<ลำดับ> (ของเดิม ห้ามสลับลำดับ) · บทย่อย business:<สาขา>:<บท>-<id> · บททดลอง business:<สาขา>:lab-<รหัส>
    12 สาขาเดิมยังอยู่ใน <script id="course-data"> ของหน้า = ใช้ได้ก่อนนำเข้าและนอก pages.dev · ชุดจาก R2 ทับรายสาขา
    ชุดล่าสุดเก็บใน Cache Storage 'tanot-business-v1' ไว้เปิดออฟไลน์ */
 (function (root, factory) {
@@ -157,8 +157,49 @@
     });
     return out;
   }
+  /* ── บทเรียนแบบทดลอง (ไดอะแกรม/ภารกิจอยู่ใน biz-labs.js) · คำถามอยู่ที่นี่เพราะ review.js ต้องใช้หน้าการ์ด · รหัสเป็นส่วนของคีย์ ห้ามเปลี่ยน ── */
+  var LABS = {
+    price: { field: 'business-economics', topic: 'b1', title: 'ราคามาจากไหน', quiz: { q: 'อุปสงค์ Q = 600 − 4P และอุปทาน Q = 120 + 4P ราคาดุลยภาพเท่าไร?', options: ['60 บาท', '90 บาท', '45 บาท', '120 บาท'], answer: 0,
+      why: '600 − 4P = 120 + 4P ได้ 480 = 8P ดังนั้น P = 60 บาท', hint: 'ตั้งสองสมการให้เท่ากัน แล้วย้าย P ไปอยู่ฝั่งเดียว' } },
+    equation: { field: 'financial-accounting', topic: 'b1', title: 'เงินของร้านมาจากไหน', quiz: { q: 'ร้านซื้อตู้เย็น 50,000 บาท จ่ายสด 20,000 บาท ที่เหลือค้างไว้ สินทรัพย์รวมเปลี่ยนเท่าไร?', options: ['เพิ่ม 30,000 บาท', 'เพิ่ม 50,000 บาท', 'ลด 20,000 บาท', 'ไม่เปลี่ยน'], answer: 0,
+      why: 'ได้ตู้เย็น 50,000 แต่เงินสดออกไป 20,000 จึงเพิ่มสุทธิ 30,000 เท่ากับหนี้ที่เพิ่ม', hint: 'ได้ของมา แต่เงินสดก็ออกไปด้วย ลองหักกันดู' } },
+    breakeven: { field: 'entrepreneurship', topic: 'b3', title: 'ขายกี่แก้วถึงคุ้มทุน', quiz: { q: 'ต้นทุนคงที่ 30,000 บาท ขายแก้วละ 80 บาท ต้นทุนแก้วละ 30 บาท อยากได้กำไร 10,000 บาท ต้องขายกี่แก้ว?', options: ['800 แก้ว', '600 แก้ว', '500 แก้ว', '1,000 แก้ว'], answer: 0,
+      why: '(30,000 + 10,000) ÷ (80 − 30) = 800 แก้ว', hint: 'เอากำไรที่อยากได้บวกกับต้นทุนคงที่ก่อน แล้วหารด้วยกำไรต่อแก้ว' } }
+  };
+  function labQuestion(id) {
+    var l = LABS[id];
+    return Object.assign({ key: 'business:' + l.field + ':lab-' + id, unit: 'lab:' + id, topic: l.title }, l.quiz);
+  }
+  /** ตัดบทสรุปเป็นบทย่อยตามหัวข้อ ## · ไม่มีหัวข้อ = บทเดียว (h ว่าง) */
+  function parts(u) {
+    var out = [], cur = { h: '', md: '' };
+    str(u.lesson).split('\n').forEach(function (l) {
+      var m = /^#{1,2}\s+(.*)/.exec(l);
+      if (!m) { cur.md += l + '\n'; return; }
+      if (cur.h || cur.md.trim()) out.push(cur);
+      cur = { h: m[1].trim(), md: '' };
+    });
+    if (cur.h || cur.md.trim() || !out.length) out.push(cur);
+    return out;
+  }
+  /** บทเรียนทั้งหมดของสาขาตามลำดับเรียน: ทดลอง → บทสรุปทีละหัวข้อ → คำถามท้ายสาขา → บทย่อยที่นำเข้า
+      id = คีย์ใน lbe:business:mastery · to = hash ของหน้า */
+  function lessons(course, fid) {
+    var c = course[fid], f = BY_ID[fid], out = [];
+    Object.keys(LABS).forEach(function (k) { if (LABS[k].field === fid) out.push({ id: 'lab:' + k, kind: 'lab', title: LABS[k].title, to: 'l/' + k }); });
+    if (!c) return out;
+    parts(c).forEach(function (p, i) { out.push({ id: fid + '@' + p.h, kind: 'read', title: p.h, to: 'u/' + fid + '@' + i }); });
+    if (c.quiz.length) out.push({ id: fid, kind: 'quiz', title: '', n: c.quiz.length, to: 'q/' + fid });
+    f.levels.forEach(function (l) { l.forEach(function (t) { if (c.lessons && c.lessons[t.id]) out.push({ id: fid + '/' + t.id, kind: 'topic', title: t.title, to: 'u/' + fid + '/' + t.id }); }); });
+    return out;
+  }
+  /** เรียนแล้วหรือยัง: lvOf(id) = ระดับความชำนาญ · ผ่านคำถามท้ายสาขาแล้ว (รวมข้อมูลเก่า) = บทสรุปของสาขานั้นนับว่าเรียนแล้ว */
+  function isDone(l, mastery, lvOf) { return l.kind === 'read' ? !!mastery[l.id] || lvOf(l.id.split('@')[0]) > 0 : lvOf(l.id) > 0; }
+  /** บททั้งหมดที่ทำเป็นการ์ดทบทวนได้ = คำถามทุกหน่วย + คำถามของบททดลอง */
+  function cards(course) { return bank(course).concat(Object.keys(LABS).map(labQuestion)); }
   function bank(course) { return units(course).reduce(function (a, u) { return a.concat(questions(course, u)); }, []); }
   function unitTitle(unit) {
+    if (unit.slice(0, 4) === 'lab:' && LABS[unit.slice(4)]) return LABS[unit.slice(4)].title;
     var p = unit.split('/'), f = BY_ID[p[0]], t = '';
     if (!f) return unit;
     if (!p[1]) return f.title;
@@ -254,6 +295,6 @@
     }).then(function (j) { return keep(j.id, course); });
   }
 
-  return { GROUPS: GROUPS, FIELDS: FIELDS, field: function (id) { return BY_ID[id] || null; }, clean: clean, merge: merge, questions: questions, units: units, bank: bank,
+  return { GROUPS: GROUPS, FIELDS: FIELDS, field: function (id) { return BY_ID[id] || null; }, clean: clean, merge: merge, questions: questions, units: units, bank: bank, cards: cards, LABS: LABS, labQuestion: labQuestion, parts: parts, lessons: lessons, isDone: isDone,
     unitTitle: unitTitle, PASS: PASS, afterUnit: afterUnit, afterTest: afterTest, enabled: enabled, cached: cached, load: load, prepare: prepare, upload: upload };
 });

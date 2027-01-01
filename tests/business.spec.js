@@ -5,6 +5,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const B = require('../biz-content.js');
+const LAB = require('../biz-labs.js');
 const { prepare } = require('./helpers');
 
 const SRV = 'http://localhost:8172';
@@ -37,6 +38,39 @@ test.describe('A. biz-content.js', () => {
     expect(B.questions(c, 'management')[0].q).toBe('หน้าที่การจัดการ 4 ด้านตามแนวคิดคลาสสิกคืออะไร?');
     expect(B.questions(c, 'financial-accounting/b1')[0].key).toBe('business:financial-accounting:b1-q1');
     expect(new Set(B.bank(c).map((q) => q.key)).size).toBe(48 + 1 + 5 + 10);
+  });
+  test('บทเรียนของสาขา: ทดลอง → บทสรุปทีละหัวข้อ → คำถามท้ายสาขา → บทย่อย · จบคำถามท้ายสาขา (ข้อมูลเก่า) = บทสรุปนับว่าเรียนแล้ว', () => {
+    const p = pack(); p.business['financial-accounting'].lesson = 'นำ\n## หนึ่ง\nก\n### ย่อย\nข\n## สอง\nค';
+    const c = B.clean(p), ls = B.lessons(c, 'financial-accounting');
+    expect(ls.map((l) => l.id)).toEqual(['lab:equation', 'financial-accounting@', 'financial-accounting@หนึ่ง', 'financial-accounting@สอง', 'financial-accounting', 'financial-accounting/b1', 'financial-accounting/b2']);
+    expect(B.parts(c['financial-accounting'])[1].md).toContain('### ย่อย');
+    expect(B.lessons(c, 'hrm').map((l) => l.id)).toEqual(['hrm@', 'hrm']); // ไม่มีบทอ่าน = บทสรุปบทเดียว
+    expect(B.lessons(c, 'real-estate')).toEqual([]);
+    const done = (m, lv) => ls.filter((l) => B.isDone(l, m, (u) => lv[u] || 0)).length;
+    expect([done({}, {}), done({ 'financial-accounting@หนึ่ง': { at: 1 } }, {}), done({}, { 'financial-accounting': 1 })]).toEqual([0, 1, 4]);
+  });
+  test('บททดลอง: ทุกบทมีจอครบ · ค่าเริ่มภารกิจยังไม่ผ่านและมีค่าที่ผ่านได้ · การ์ดทบทวนใช้คีย์ lab-', () => {
+    expect(LAB.ids).toEqual(Object.keys(B.LABS));
+    for (const id of LAB.ids) {
+      const l = B.LABS[id], lab = LAB.get(id), flow = LAB.flow(id);
+      expect(B.field(l.field).levels.flat().some((t) => t.id === l.topic)).toBe(true);
+      expect(flow.map((s) => s.k).slice(-2)).toEqual(['quiz', 'end']);
+      for (const s of flow) if (s.v) expect(lab.sim.svg(s.v)).not.toMatch(/NaN|undefined/);
+      for (const s of flow.filter((x) => x.k === 'mission')) {
+        expect(!!s.ok(s.v)).toBe(false);
+        let all = [s.v];
+        for (const c of lab.sim.ct.filter((x) => s.c.includes(x[1]))) {
+          const vals = c[0] === 't' ? [0, 1] : Array.from({ length: Math.floor((c[4] - c[3]) / c[5]) + 1 }, (_, i) => c[3] + i * c[5]);
+          all = all.flatMap((v) => vals.map((x) => ({ ...v, [c[1]]: x })));
+        }
+        expect(all.some((v) => s.ok(v)), id + ' ' + s.h).toBe(true);
+      }
+      expect(new Set(l.quiz.options).size).toBe(4);
+    }
+    const mk = LAB.get('price').sim, be = LAB.get('breakeven').sim, ac = LAB.get('equation').sim;
+    expect([mk.calc({ p: 50, s: 0 }).gap, mk.calc({ p: 40, s: 0 }).gap, be.calc({ p: 60, q: 1000 }).pf, be.calc({ p: 60, q: 1500 }).pf]).toEqual([0, 80, 0, 18000]);
+    for (const x of [{ b: 0, c: 0, d: 0 }, { b: 1, c: 0, d: 1 }, { b: 1, c: 1, d: 1 }]) { const r = ac.calc(x); expect(r.t).toBe(r.li + r.ow); }
+    expect(B.cards(B.clean(pack())).slice(-3).map((q) => q.key)).toEqual(['business:business-economics:lab-price', 'business:financial-accounting:lab-equation', 'business:entrepreneurship:lab-breakeven']);
   });
   test('ไฟล์ผิดรูปแบบไม่ผ่าน', () => {
     const bad = (fn) => { const p = pack(); fn(p.business); return codeOf(() => B.clean(p)); };
@@ -87,6 +121,7 @@ async function answerAll(page, answers, wrongAt = []) {
   for (let i = 0; i < answers.length; i++) {
     const a = answers[i];
     await page.locator(`[data-k="opt"][data-o="${wrongAt.includes(i) ? (a + 1) % 4 : a}"]`).click();
+    if (await page.locator('[data-k="check"]').count()) await page.locator('[data-k="check"]').click();
     await page.locator('[data-k="next"]').click();
   }
   await expect(page.locator('[data-k="result"]')).toBeVisible();
@@ -95,17 +130,19 @@ async function answerAll(page, answers, wrongAt = []) {
 test.describe('B. หน้าเรียน', () => {
   test('ค้นหา → สาขา → อ่าน → คำถาม → ความชำนาญเปลี่ยน · ข้อมูลเก่าครบ', async ({ page }) => {
     const errors = await open(page, '/classroom-business.html');
-    await expect(page.locator('[data-k="field"]')).toHaveCount(35);
+    await expect(page.locator('[data-k="line"]')).toHaveCount(10);
+    await expect(page.locator('[data-k="station"]')).toHaveCount(4);
     await page.fill('[data-k="search"]', 'มอบอำนาจ'); // ชื่อบท ไม่ใช่ชื่อสาขา
     await expect(page.locator('[data-k="field"]')).toHaveCount(1);
     await page.locator('[data-k="field"]').click();
     await page.locator('[data-k="field-start"]').click();
-    await page.locator('[data-k="quiz"]').click();
+    await page.locator('[data-k="quiz"]').click(); // ไม่มีชุดจาก Cloudflare = บทสรุปตอนเดียว
     await answerAll(page, BUILTIN.management.quiz.map((q) => q.answer));
     await page.locator('[data-k="exit"]').click();
     await expect(page).toHaveURL(/#f\/management$/);
     const s = await ls(page);
     expect(s['lbe:business:mastery'].management.lv).toBe(2);
+    await expect(page.locator('.bz-st.full [data-k="lesson"]')).toHaveCount(2);
     expect(s['lbe:business:completed']).toEqual({ 'business:hrm': true, 'business:management': true });
     expect(s['lbe:business:srs']['business:hrm:0']).toEqual(OLD['lbe:business:srs']['business:hrm:0']);
     expect(s['lbe:business:srs']['business:management:3'].interval).toBe(1);
@@ -146,6 +183,35 @@ test.describe('B. หน้าเรียน', () => {
   });
 });
 
+test('D. บททดลอง: เรียนจบหนึ่งบท · ตอบผิดครั้งแรก = การ์ดทบทวนพรุ่งนี้ · แก้แล้วไม่ทับผล · เมนูเว็บกดไม่ได้ระหว่างเรียน', async ({ page }) => {
+  const errors = await open(page, '/classroom-business.html');
+  await page.locator('[data-k="station"][data-id="business-economics"]').click();
+  await page.locator('[data-k="continue"]').click();
+  await expect(page).toHaveURL(/#l\/price$/);
+  await expect(page.locator('.ome-nav[inert], [inert] .ome-nav')).toHaveCount(1);
+  const fwd = page.locator('[data-k="fwd"]'), opt = (o) => page.locator(`[data-k="opt"][data-o="${o}"]`), check = page.locator('[data-k="check"]');
+  for (let i = 0; i < 3; i++) await fwd.click();
+  await opt(1).click(); await check.click();
+  await expect(fwd).toHaveCount(0); // ทายผิด = ลองใหม่ก่อน
+  await page.locator('[data-k="again"]').click(); await opt(0).click(); await check.click(); await fwd.click();
+  await page.locator('[data-k="r-p"]').fill('60');
+  await expect(page.locator('.bz-ro dd').nth(2)).toHaveText('80');
+  await fwd.click(); await fwd.click();
+  for (const p of [50, 40, 60]) { await expect(fwd).toHaveCount(0); await page.locator('[data-k="r-p"]').fill(String(p)); await fwd.click(); }
+  await opt(2).click(); await check.click();
+  await page.locator('[data-k="again"]').click(); await opt(0).click(); await check.click(); await fwd.click();
+  await expect(page.locator('[data-k="node"]')).toHaveCount(6);
+  const s = await ls(page), card = s['lbe:business:srs']['business:business-economics:lab-price'];
+  expect(card.interval).toBe(1);
+  expect(Math.round((card.due - Date.now()) / 864e5)).toBe(1);
+  expect(s['lbe:business:mastery']['lab:price'].lv).toBe(1);
+  expect(s['lbe:business:xp']).toBe(1550); // ผิดครั้งแรกไม่ได้ XP
+  await page.locator('[data-k="done"]').click();
+  await expect(page.locator('.bz-st.full [data-id="lab:price"]')).toBeVisible();
+  expect(await page.evaluate(() => document.querySelectorAll('[inert]').length)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
 test('C. นำเข้าขึ้น R2 → โหลดกลับ → ทดสอบท้ายระดับ → ออฟไลน์ → การ์ดขึ้นหน้าทบทวน', async ({ page, request }) => {
   await request.post(SRV + '/__reset');
   await open(page, SRV + '/classroom-business.html', true);
@@ -167,6 +233,7 @@ test('C. นำเข้าขึ้น R2 → โหลดกลับ → ท�
   await page.evaluate(() => caches.delete('tanot-business-v1'));
   await page.goto(SRV + '/classroom-business.html#u/taxation'); await page.reload();
   await expect(page.locator('.bz-read strong')).toHaveText('สำคัญ');
+  await page.locator('[data-k="close"]').click();
   // บทย่อย 2 บทคล่อง แล้วทดสอบท้ายระดับเต็ม → แม่น
   for (const b of ['b1', 'b2']) { await page.evaluate((h) => { location.hash = h; }, 'q/financial-accounting/' + b); await answerAll(page, [0, 0, 0, 0, 0]); }
   await page.locator('[data-k="exit"]').click();
@@ -178,7 +245,9 @@ test('C. นำเข้าขึ้น R2 → โหลดกลับ → ท�
   await page.route('**/api/files**', (r) => r.abort());
   await page.goto(SRV + '/classroom-business.html#'); await page.reload();
   await expect(page.locator('[data-k="net"]')).toContainText('ติดต่อ Cloudflare ไม่ได้');
-  await page.locator('[data-k="field"][data-id="taxation"]').click();
+  await page.locator('[data-k="line"][data-bz="acct"]').click();
+  await page.locator('[data-k="station"][data-id="taxation"]').click();
+  await page.locator('[data-k="open-field"]').click();
   await expect(page.locator('[data-k="field-start"]')).toBeVisible();
   // การ์ดของเนื้อหาใหม่และของเดิมมีหน้าการ์ดใน review.html
   await page.evaluate(() => localStorage.setItem('lbe:business:srs', JSON.stringify({ 'business:taxation:0': { interval: 1, due: 1 }, 'business:financial-accounting:b1-q2': { interval: 1, due: 2 }, 'business:management:0': { interval: 1, due: 3 } })));

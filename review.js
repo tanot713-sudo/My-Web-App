@@ -78,7 +78,7 @@
       var course = m ? JSON.parse(m[1]) : {}, out = {};
       if (src === 'biz' && window.TanotBiz) { // 12 สาขาในหน้า + ชุดจาก R2 (รวมบทย่อย)
         return TanotBiz.load(course.business).then(function (r) {
-          TanotBiz.bank(r.course).forEach(function (q) { out[q.key] = { q: q.q, a: q.options[q.answer], topic: q.topic }; });
+          TanotBiz.cards(r.course).forEach(function (q) { out[q.key] = { q: q.q, a: q.options[q.answer], topic: q.topic }; });
           return out;
         });
       }
