@@ -11,7 +11,12 @@ module.exports = async function play([sport, level, limit]) {
       else if (G.ph === 'loose') { G.stick.x = G.ball.position.x - G.me.x; G.stick.y = G.ball.position.z - G.me.z; } else if (G.ph === 'ft' && G.off === G.me) { if (G.fp == null) G.press('shoot', true); else if (G.t - G.fp > .6) G.press('shoot', false); }
     },
     volleyball() { if (G.ph === 'serve' && G.r.server === 0 && !G.sv.goal) { if (!G.tossT) G.tap(); else if (G.t - G.tossT > .7) { G.ts = G.t; G.swipe(R() * .4 - .2, -.3); } } const f = G.f; if (G.ph === 'play' && f && f.to === 0 && !f.sw && !f.used && f.cp && G.t > f.ct - .03 && !(f.out && G.n === 0)) { G.ts = G.t; G.swipe(R() * .5 - .25, -.32); } },
-    rally() { if (G.duel && G.full(0) && !G.duel.arm) G.press('power', true); if (G.ph === 'serve' && G.srv === G.me && !G.me.goal) { if (sport === 'tennis') { if (!G.tossT) G.tap(); else if (G.t - G.tossT > .71) { G.ts = G.t; G.swipe(0, -.28); } } else { G.ts = G.t; G.swipe(0, -.33); } } const s = G.sh; if (G.ph === 'play' && s && s.by === G.ai && s.c && !s.sw && !s.out && G.t > s.c.t - .04) { G.ts = G.t; G.swipe((R() - .5) * .45, R() < .15 ? .3 : -.33); } },
+    tennis() { // กดค้างเล็งห่างคู่แข่ง · สลับลูกทั้งสามแบบ
+      if (G.ph === 'serve' && G.srv === G.me && !G.toss && !G.go && !G.me.goal) { if (!G.hold) G.press('T', true); else if (G.t - G.ht > .7) G.press(G.hold, false); return; }
+      if (!G.coming()) { G.stick.x = Math.max(-1, Math.min(1, -G.me.x * .4)); G.stick.y = Math.max(-1, Math.min(1, 12 - G.me.z)); return; } const c = G.meet(G.sh); if (!c) return; const dx = c.x - G.me.x, dz = c.z - G.me.z, d = Math.hypot(dx, dz);
+      if (!G.hold) { G.stick.x = dx / Math.max(1, d); G.stick.y = dz / Math.max(1, d); if (d < 1.2) G.press(G.hits % 7 === 5 ? 'O' : G.hits % 5 === 3 ? 'S' : 'T', true); } else if (G.held()) { G.stick.x = G.ai.x > 0 ? -.62 : .62; G.stick.y = -.1; }
+    },
+    rally() { if (G.duel && G.full(0) && !G.duel.arm) G.press('power', true); if (G.ph === 'serve' && G.srv === G.me && !G.me.goal) { G.ts = G.t; G.swipe(0, -.33); } const s = G.sh; if (G.ph === 'play' && s && s.by === G.ai && s.c && !s.sw && !s.out && G.t > s.c.t - .04) { G.ts = G.t; G.swipe((R() - .5) * .45, R() < .15 ? .3 : -.33); } },
     strike() { if (G.ph === 'count' && G.cn === G.me && R() < .12) G.press('x', true); if (G.ph === 'fight') { G.press('guard', !!G.tl); G.press('fw', G.gap() > 1.05); if (G.duel && G.full(0) && !G.tl && R() < .1) G.press('power', true); if (!G.tl && R() < .03) G.press(G.mv[Math.floor(R() * G.mv.length)][0], true); } },
     swimming() { const s = G.me; if (s.ph === 'set' && G.ph === 'race' && G.time > .28) G.press('go', true); else if (s.ph === 'under' && s.d > 12) G.press('up', true); else if (s.ph === 'swim' && G.bt > .9) G.press(G.side ? 'R' : 'L', true); },
     athletics() { if (G.ph === 'ready') G.press('go', true); else if (G.ph === 'run') { if (G.me.z < .32 + G.v * .02 + (R() < .1 ? -.3 : 0)) G.press('jump', true); else if (G.bt > .9) G.press(G.side ? 'R' : 'L', true); } else if (G.ph === 'hold' && G.t - G.tk > .33) G.press('jump', false); },
@@ -26,5 +31,5 @@ module.exports = async function play([sport, level, limit]) {
   };
   const bot = bots[sport] || ({ boxing: 1, 'muay-thai': 1, taekwondo: 1 }[sport] ? bots.strike : { judo: 1, bjj: 1, wrestling: 1 }[sport] ? bots.grapple : bots.rally);
   for (let i = 0; i < limit * 60 && !ended; i++) { G.frame(1 / 60); if (!G.done) bot(); if (![G.stage.pos.x, G.stage.pos.y, G.stage.pos.z].every(Number.isFinite) || G.men.some((m) => !Number.isFinite(m.x + m.z + m.yaw + m.air))) throw new Error('NaN at ' + G.t); }
-  stage.draw(); const out = { ended, t: Math.round(G.t), log, score: document.querySelector('.pl-score').innerText }; G.dispose(); return out;
+  stage.draw(); const out = { ended, t: Math.round(G.t), log, stat: G.stat, score: document.querySelector('.pl-score').innerText }; G.dispose(); return out;
 };

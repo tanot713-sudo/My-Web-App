@@ -1,5 +1,5 @@
 /* sport-play.js — แกนของเกมกีฬา (จอคะแนน เสียงกรรมการ การแตะ/ปัด/คีย์บอร์ด) + ดวลจุดโทษ + บาสตัวต่อตัว
-   ตีโต้ข้ามเน็ตอยู่ที่ sport-play-rally.js · ยืนชก/จับทุ่มอยู่ที่ sport-play-fight.js (มวยสากล: sport-play-box.js) · แต้มทุกแต้มนับด้วย sport-rules.js · กฎ: docs/rules/sports.md */
+   ตีโต้ข้ามเน็ตอยู่ที่ sport-play-rally.js (เทนนิส: sport-play-tennis.js) · ยืนชก/จับทุ่มอยู่ที่ sport-play-fight.js (มวยสากล: sport-play-box.js) · แต้มทุกแต้มนับด้วย sport-rules.js · กฎ: docs/rules/sports.md */
 import { faceReady } from './sport-face.js';
 import { T, Athlete, makeBall, COURTS, kitOf, whoOf, REF, ring3d, label3d, lerp, clamp } from './sport-3d.js';
 const SR = window.SportRules;
@@ -10,7 +10,7 @@ export const rnd = (a, b) => a + Math.random() * (b - a);
 export const LV = (lv, a, b, c) => [a, b, c][lv];
 
 /* มุมมองบนมือถือ (ดู Stage.draw): [ความกว้างที่ต้องเห็นบนจอแนวตั้ง, เลื่อนฉากขึ้น, เลื่อนซ้ายบนจอแนวนอน] */
-const VIEW = { football: [.9, .05], basketball: [.74, .06], volleyball: [1.4, .08], tennis: [1.12, .08], badminton: [1.12, .06], 'table-tennis': [1.24, .1], boxing: [1.02, .08, .05], 'muay-thai': [1.02, .08, .05], taekwondo: [1.02, .08, .05], judo: [.78, .06], bjj: [.82, .06], wrestling: [.78, .06], swimming: [.95, .05], athletics: [.9, .06], cycling: [.8, .06], golf: [.85, .08], shooting: [1.055, .04], weightlifting: [.86, .08], gymnastics: [1.055, .06], dance: [.85, .06], baseball: [1.055, .06] };
+const VIEW = { football: [.9, .05], basketball: [.74, .06], volleyball: [1.4, .08], tennis: [.92, .09], badminton: [1.12, .06], 'table-tennis': [1.24, .1], boxing: [1.02, .08, .05], 'muay-thai': [1.02, .08, .05], taekwondo: [1.02, .08, .05], judo: [.78, .06], bjj: [.82, .06], wrestling: [.78, .06], swimming: [.95, .05], athletics: [.9, .06], cycling: [.8, .06], golf: [.85, .08], shooting: [1.055, .04], weightlifting: [.86, .08], gymnastics: [1.055, .06], dance: [.85, .06], baseball: [1.055, .06] };
 /* จังหวะเป๊ะ + เกจพลัง + ท่าไม้ตาย: เปิดเฉพาะกีฬาในตารางนี้ (ธงเดียว) กีฬาอื่น this.duel = null และเดินทางเดิมทุกอย่าง
    ท่าไม้ตาย [ไทย, อังกฤษ] */
 const DUEL = { badminton: ['ไม้ตาย', 'Power'], boxing: ['หมัดเด็ด', 'Finisher'] };
@@ -253,6 +253,6 @@ class Hoops extends Game {
 
 const KIND = { football: Penalty, basketball: Hoops }, MORE = 'swimming athletics cycling golf shooting weightlifting wrestling gymnastics dance baseball'.split(' ');
 export async function createGame(stage, root, sport, o) {
-  if (!KIND[sport]) { const m = MORE.includes(sport) ? await import('./sport-play-more.js') : COURTS[sport].ball ? await import('./sport-play-rally.js') : await import(sport === 'boxing' ? './sport-play-box.js' : './sport-play-fight.js'); Object.assign(KIND, m.GAMES); }
+  if (!KIND[sport]) { const m = MORE.includes(sport) ? await import('./sport-play-more.js') : sport === 'tennis' ? await import('./sport-play-tennis.js') : COURTS[sport].ball ? await import('./sport-play-rally.js') : await import(sport === 'boxing' ? './sport-play-box.js' : './sport-play-fight.js'); Object.assign(KIND, m.GAMES); }
   if (sport === 'boxing' && whoOf(sport) === 'f') await faceReady('f'); const g = new KIND[sport](stage, root, sport, o); g.padRest(); return g;
 }
