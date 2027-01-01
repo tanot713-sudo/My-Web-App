@@ -401,5 +401,72 @@
         0.0
       ]
     }
+  },
+  "differential": {
+    "teeth": {
+      "pinion": 13,
+      "ring": 41,
+      "side": 16,
+      "spider": 10
+    },
+    "final_ratio": 3.1538,
+    "motion": {
+      "c": "มุมโครงหมุน องศา ทวนเข็มเมื่อมองจาก +Z; d = ล้อซ้ายหมุนเกินโครงไปกี่องศา",
+      "ring, carrier": "rotation.z = c",
+      "side_l, axle_l": "rotation.z = c+d",
+      "side_r, axle_r": "rotation.z = c-d",
+      "pinion": "rotation.x = -c*ring/pinion",
+      "spider_1": "quaternion = Rz(c) * Ry(-d*side/spider)",
+      "spider_2": "quaternion = Rz(c) * Ry(+d*side/spider)",
+      "rule": "ล้อซ้าย + ล้อขวา = 2 x โครง เสมอ",
+      "forward": "รถหันหน้าไป -X ล้อซ้าย = +Z เดินหน้าเมื่อ c เพิ่มขึ้น"
+    },
+    "explode": {
+      "carrier": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ring": [
+        0.0,
+        0.0,
+        -0.40625
+      ],
+      "pinion": [
+        -0.70313,
+        0.0,
+        0.0
+      ],
+      "spider_1": [
+        0.0,
+        0.46875,
+        0.0
+      ],
+      "spider_2": [
+        0.0,
+        -0.46875,
+        0.0
+      ],
+      "side_l": [
+        0.0,
+        0.0,
+        0.58594
+      ],
+      "side_r": [
+        0.0,
+        0.0,
+        -0.74219
+      ],
+      "axle_l": [
+        0.0,
+        0.0,
+        0.89844
+      ],
+      "axle_r": [
+        0.0,
+        0.0,
+        -1.05469
+      ]
+    }
   }
 }
