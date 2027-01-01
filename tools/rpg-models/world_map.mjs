@@ -2,7 +2,7 @@
 // รันใหม่ทุกครั้งที่ภาพหรือผังของแมพเปลี่ยน:  node tools/rpg-models/world_map.mjs   (ต้องมี tests/node_modules + chromium)
 import { createRequire } from "module"; import http from "http"; import fs from "fs"; import path from "path"; import { fileURLToPath } from "url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), { chromium } = createRequire(path.join(ROOT, "tests/package.json"))("@playwright/test");
-const OUT = process.argv[2] || path.join(ROOT, "assets/rpg/ui/world.webp"), WIDTH = 2048, SS = 2; // SS = ถ่ายใหญ่แล้วย่อ
+const OUT = process.argv[2] || path.join(ROOT, "assets/rpg/ui/world.webp"), WIDTH = 2816, SS = 2; // SS = ถ่ายใหญ่แล้วย่อ
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 const srv = http.createServer((q, w) => { const f = decodeURIComponent(q.url.split("?")[0]); fs.readFile(path.join(ROOT, f), (e, b) => { w.writeHead(e ? 404 : 200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }); w.end(b); }); });
 await new Promise((r) => srv.listen(0, r));
