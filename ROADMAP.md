@@ -22,6 +22,8 @@
 
 โมเดลปัจจุบัน: Haiku 5.5 (ค้นไฟล์/งานซ้ำ) · Sonnet 5.5 (ค่าเริ่มต้น) · Opus 5.5 (ออกแบบ/สูตร/ความปลอดภัย) · Fable 5.2 (รีวิวงานเสี่ยงสูง ครั้งเดียวต่อ PR) — ตารางเก่าด้านล่างใช้ชื่อรุ่นก่อน (Sonnet 5 → Sonnet 5.5, Haiku 4.5 → Haiku 5.5, Fable 5.1 → Fable 5.2) หลักการเดิมยังใช้
 
+`tanot-design` ในคอลัมน์ skill ของทุกแถว = ตัวเสริมที่ใช้ตรวจตอนท้าย ไม่ใช่จุดเริ่ม (เจ้าของสั่ง 2027-01-01, `docs/rules/skills.md`)
+
 skill ที่ทุก session ใช้เสมอ (ไม่เขียนซ้ำในตาราง): `tanot-session`, `ponytail`, `verification-before-completion`, `tanot-pr-review`
 
 | # | งาน | สถานะ | โมเดล | effort | skill เพิ่ม | แหล่งข้อมูล |
