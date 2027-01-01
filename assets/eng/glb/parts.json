@@ -521,5 +521,63 @@
         0.0
       ]
     }
+  },
+  "turbofan": {
+    "fan_radius": 0.545912,
+    "stages": {
+      "compressor": 6,
+      "turbine_hp": 1,
+      "turbine_lp": 3
+    },
+    "spool_ratio": 2.5,
+    "motion": {
+      "a": "มุมแกนช้า องศา ทวนเข็มเมื่อมองจาก +Z (ด้านลมเข้า)",
+      "fan, shaft, turbine_lp": "rotation.z = a",
+      "compressor, turbine_hp": "rotation.z = a*spool_ratio (ตัวอย่าง ปรับได้)",
+      "bypass": "ลมนอกแกน: ผ่าน fan แล้วไหลระหว่างเสื้อนอกกับเสื้อแกน",
+      "core": "ลมแกน: fan, compressor, combustor, turbine_hp, turbine_lp, nozzle"
+    },
+    "explode": {
+      "housing": [
+        -1.19497,
+        0.0,
+        0.0
+      ],
+      "fan": [
+        0.0,
+        0.0,
+        0.56604
+      ],
+      "compressor": [
+        0.0,
+        0.0,
+        0.06289
+      ],
+      "combustor": [
+        0.0,
+        0.0,
+        -0.81761
+      ],
+      "turbine_hp": [
+        0.0,
+        0.0,
+        -1.03774
+      ],
+      "turbine_lp": [
+        0.0,
+        0.0,
+        -1.25786
+      ],
+      "nozzle": [
+        0.0,
+        0.0,
+        -1.50943
+      ],
+      "shaft": [
+        0.0,
+        -0.75472,
+        0.0
+      ]
+    }
   }
 }
