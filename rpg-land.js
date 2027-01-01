@@ -30,17 +30,18 @@
     return x < 38 + j(y, 15, 8) ? "plain" : x < 88 + j(y, 17, 8) ? "coast" : x < 153 + j(y, 19, 8) ? "lavafield" : "crag";
   }
 
-  // ---- จุดเมือง ถ้ำ ปราสาท (เมือง 18×17 ช่อง) · gate = จุดหน้าทางเข้า ----
+  // ---- จุดเมือง ถ้ำ ปราสาท (เมือง 18×17 ช่อง · เมืองบาดาลใหญ่กว่าตามที่เจ้าของสั่ง) · gate = จุดหน้าทางเข้า ----
+  const UN = 24; // จุดต่อช่องของตารางขอบ (หน้าผา Sila กับเมืองบาดาล)
   const CITY_W = 18, CITY_H = 17;
   const CITIES = [
     { id: "dinthong", zone: "plain", city: [18, 146], cave: [3, 134], castle: [33, 132] },
-    { id: "samutwari", zone: "coast", city: [62, 146], cave: [45, 140], castle: [78, 160] },
+    { id: "samutwari", zone: "coast", city: [65, 149], size: [27, 25], cave: [45, 140], castle: [85, 157] },
     { id: "akkhi", zone: "lavafield", city: [118, 146], cave: [103, 134], castle: [133, 158] },
     { id: "sila", zone: "crag", city: [192, 92], cave: [209, 110], castle: [179, 79] },
     { id: "rangsi", zone: "dawn", city: [192, 28], cave: [177, 16], castle: [207, 40] },
   ];
   const boxDist = (x, y, b) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]));
-  CITIES.forEach((c) => { c.box = [c.city[0] - CITY_W / 2, c.city[1] - CITY_H / 2, c.city[0] + CITY_W / 2, c.city[1] + CITY_H / 2]; });
+  CITIES.forEach((c) => { const [w, h] = c.size || [CITY_W, CITY_H]; c.box = [c.city[0] - w / 2, c.city[1] - h / 2, c.city[0] + w / 2, c.city[1] + h / 2]; });
   // ระยะถึงกรอบเมือง/ถ้ำ/ปราสาทที่ใกล้สุด (0 = อยู่ข้างใน) ใช้กันแอ่ง ก้อนหินยักษ์ และภูเขา
   function keepDist(x, y) {
     let d = 99;
@@ -62,7 +63,7 @@
   // ---- ทางเดินกับสันเขาของที่ดินใหม่ (ต่อท้ายชุดเดิม ใช้กับช่องใหม่เท่านั้น) ----
   const TRAILS = [
     [[20, 125], [18, 131], [18, 138]], [[18, 133.5], [10, 134], [4, 134.3]], [[18, 131], [26, 131], [33, 132.6]],
-    [[33, 132.6], [42, 128], [62, 127], [62, 131]], [[62, 127], [60, 122]], [[50, 127.6], [47, 135], [45.4, 139]],
+    [[33, 132.6], [42, 128], [62, 127], [65, 131]], [[62, 127], [60, 122]], [[50, 127.6], [47, 135], [45.4, 139]],
     [[62, 127], [84, 127], [103, 132.6], [118, 133], [118, 138]], [[118, 133], [117, 123]], [[127, 149], [131, 154], [133, 157]],
     [[118, 133], [140, 130], [158, 123.5], [176, 118], [196, 113], [206, 106]],
     [[209.4, 109.4], [206, 106], [205.6, 101], [200, 95.4], [192, 92], [185, 85], [179.4, 79.6]],
@@ -74,10 +75,9 @@
     [[179, 99], [179, 89], [171, 84], [170.5, 77], [174, 71], [182, 70.5], [188, 77], [196, 79], [204, 78.5]],
   ];
 
-  // ---- ทะเลใต้: เส้นชายฝั่ง y ตาม x (ใต้เส้น = น้ำ) สะพาน แท่นเมืองบนเสา และเกาะปราสาท ----
-  const COAST = [[-5, 165], [30, 165], [34, 159], [40, 149], [45, 143.5], [50, 138], [57, 133.5], [62, 132.5], [74, 133], [80, 138], [87, 143], [91, 153], [97, 161], [102, 165], [225, 165]];
-  const DECKS = [[60.7, 130.6, 63.3, 137.6], [53, 137.5, 71, 154.5], [70.9, 148.7, 79.3, 151.3], [76.7, 151.2, 79.3, 158.2]];
-  const ISLE = { x: 78, y: 160, r: 3.3 }, BEACH = 2.3;
+  // ---- ทะเลใต้: เส้นชายฝั่ง y ตาม x (ใต้เส้น = น้ำ) ท่าไม้ และเมืองบาดาล ----
+  const COAST = [[-5, 165], [30, 165], [34, 159], [40, 149], [45, 143.5], [49, 137], [55, 133], [62, 132], [74, 132], [82, 135.5], [88, 141], [92, 152], [97, 161], [102, 165], [225, 165]];
+  const DECKS = [[63.4, 130, 66.6, 137]], BEACH = 2.3;
   function shoreY(x) {
     let i = 0; while (i + 2 < COAST.length && COAST[i + 1][0] < x) i++;
     const [ax, ay] = COAST[i], [bx, by] = COAST[i + 1], t = (x - ax) / (bx - ax);
@@ -86,19 +86,47 @@
   // ระยะจากแนวน้ำ: บวก = ในทะเล ลบ = บนบก (ไม่นับสะพาน)
   function shoreDist(x, y) {
     if (y < 124) return -99;
-    const s = shoreY(x), d = (y - s.y) / Math.sqrt(1 + s.k * s.k);
-    return Math.min(d, Math.hypot(x - ISLE.x, y - ISLE.y) - ISLE.r - (wave(Math.atan2(y - ISLE.y, x - ISLE.x) * 1.6 + 9, 23) - 0.5) * 0.7);
+    const s = shoreY(x); return (y - s.y) / Math.sqrt(1 + s.k * s.k);
   }
-  const deckAt = (x, y) => y > 130 && y < 159 && DECKS.some((b) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]);
+  const deckAt = (x, y) => y >= 130 && y <= 137 && DECKS.some((b) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]);
   // ใต้ขอบสะพานด้านหน้ากี่ช่อง (0 = ไม่ใช่) · p = ตำแหน่งตามขอบ ใช้ปักเสา
   const under = { s: 0, p: 0, east: false };
   function deckDrop(x, y) {
-    under.s = 0; if (y < 130 || y > 162 || x < 50 || x > 82 || deckAt(x, y)) return under;
+    under.s = 0; if (y < 130 || y > 140 || x < 60 || x > 70 || deckAt(x, y) || pitDist(x, y) < 0) return under;
     let best = 9;
     for (const b of DECKS) { const e = x - b[2], f = y - b[3], s = Math.max(e, f, 0); if (s > 0 && s < best && x - s >= b[0] && y - s >= b[1]) { best = s; under.s = s; under.east = e > f; under.p = e > f ? y - s : x - s; } }
     return under;
   }
-  const seaAt = (x, y) => shoreDist(x, y) > 0 && !deckAt(x, y);
+  // เมืองบาดาล: พื้นทะเลที่น้ำแหวกออก มีกำแพงน้ำสูง WATER ช่องที่ขอบหลัง (วิธีเดียวกับหน้าผาของ Sila แต่ต่ำกว่าผิวน้ำ)
+  // ลบ = อยู่ในหลุม · โถงเมืองมุมมนขอบคดเล็กน้อย + ทางเชื่อม + โถงปราสาท
+  const WATER = 4, PIT_BOX = [49, 134, 92, 165], STEPS = [-73.2, -69.8]; // บันไดลงจากท่าไม้: ช่วง x − y บนขอบเหนือ
+  function pitDist(x, y) {
+    if (x < PIT_BOX[0] || x > PIT_BOX[2] || y < PIT_BOX[1] || y > PIT_BOX[3]) return 9;
+    const qx = Math.abs(x - 65) - 7.5, qy = Math.abs(y - 149) - 6.5, hall = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - 6 + sstep(141, 148, y) * (Math.sin(Math.atan2(y - 149, x - 65) * 3 + 1) * 0.5 + Math.sin(Math.atan2(y - 149, x - 65) * 7) * 0.25);
+    const way = boxDist(x, y, [76, 154.5, 84, 158.5]) - 0.6, keep = Math.hypot(x - 85, y - 157) - 5.4;
+    return Math.min(hall, way, keep);
+  }
+  const PU0 = -116; let pits = null; // ตารางจุดที่เส้นทแยงเข้าหลุม ต่อค่า x − y
+  function pitTable() {
+    pits = [];
+    for (let i = 0; i <= 76 * UN; i++) {
+      const u = PU0 + i / UN, row = []; let was = false;
+      for (let w = PIT_BOX[0] + PIT_BOX[1]; w < PIT_BOX[2] + PIT_BOX[3]; w += 0.1) { const on = pitDist((w + u) / 2, (w - u) / 2) < 0; if (on && !was) row.push(w - 0.05); was = on; }
+      pits.push(row);
+    }
+    return pits;
+  }
+  // ในหลุม: ห่างจากขอบหลังกี่ช่องตามแนวดิ่งของจอ (0 = ไม่ได้อยู่ในหลุม)
+  function pitDrop(x, y) {
+    if (pitDist(x, y) >= 0) return 0;
+    const row = (pits || pitTable())[Math.round((x - y - PU0) * UN)], w = x + y; if (!row) return 0;
+    for (let i = row.length - 1; i >= 0; i--) if (w >= row[i]) return Math.max(0.001, (w - row[i]) / 2);
+    return 0.001;
+  }
+  const inSteps = (x, y) => x - y > STEPS[0] && x - y < STEPS[1] && y < 142;
+  const waterWall = (x, y) => { const s = pitDrop(x, y); return s > 0 && s < WATER && !inSteps(x, y); };
+  const seabedAt = (x, y) => pitDrop(x, y) >= WATER;
+  const seaAt = (x, y) => shoreDist(x, y) > 0 && !deckAt(x, y) && pitDist(x, y) >= 0;
   const beachAt = (x, y) => { const d = shoreDist(x, y); return d <= 0 && d > -BEACH; };
 
   // ---- ลานเขา Sila: พื้นเกมแบน จึงทำให้ดูสูงด้วยหน้าผาใต้ขอบด้านหน้า (สูง CLIFF ช่องตามแนวดิ่งของจอ = ทิศ +x +y) ----
@@ -111,7 +139,7 @@
   const inSila = (x, y) => x > SILA[0] && x < SILA[2] && y > SILA[1] && y < SILA[3];
   // ลึกจากขอบลานกี่ช่อง (0 = ไม่ใช่หน้าผา) · max = มองเลยตีนผาลงไปได้ (ใช้ลงเงา)
   // ขอบลานต่อแนว x − y: ตารางจุดที่เส้นทแยงออกจากลาน (คิดครั้งเดียวตอนถูกถามครั้งแรก เพราะพื้นถามทุกจุดภาพ)
-  const U0 = 60, UN = 24; let edges = null;
+  const U0 = 60; let edges = null;
   function edgeTable() {
     edges = [];
     for (let i = 0; i <= 90 * UN; i++) {
@@ -137,7 +165,7 @@
   const rimAt = (x, y) => { if (!inSila(x, y)) return false; const d = platDist(x, y); return d > 0.35 && d < 1.5 && dropAt(x, y) === 0 && !inStair(x, y); }; // ขอบหลัง/ข้างของลาน
 
   // เดินเข้าไม่ได้: ทะเล หน้าผา ขอบลาน
-  const wallAt = (x, y) => isNew(x, y) && x < W && y < H && (seaAt(x, y) || cliffAt(x, y) || rimAt(x, y));
+  const wallAt = (x, y) => isNew(x, y) && x < W && y < H && (seaAt(x, y) || waterWall(x, y) || cliffAt(x, y) || rimAt(x, y));
   // ห้ามขึ้นต้นไม้/หิน/ของประดับ
   const bareAt = (x, y) => isNew(x, y) && (shoreDist(x, y) > -BEACH - 0.4 || dropAt(x, y, CLIFF + 0.5) > 0 || rimAt(x, y));
   // จุดเกิดของมอนที่ดินใหม่: ห่างน้ำ หน้าผา กรอบเมือง ศิลา รัง และมุมตะวันออกเฉียงใต้ที่เว้นไว้
@@ -155,5 +183,5 @@
     return e * sstep(4, 8, -shoreDist(x, y));
   }
 
-  return { W, H, OLD_W, OLD_H, isNew, ZONES, PER_ZONE, zoneAt, spawnOk, CITIES, keepDist, inCity, WAYPOINTS, NESTS, TRAILS, RANGES, DECKS, ISLE, BEACH, shoreY, shoreDist, deckAt, seaAt, beachAt, CLIFF, STAIR, SILA, platDist, inSila, dropAt, faceAt, deckDrop, ROCKS, stairAt, cliffAt, rimAt, wallAt, bareAt, flatten };
+  return { W, H, OLD_W, OLD_H, isNew, ZONES, PER_ZONE, zoneAt, spawnOk, CITIES, keepDist, inCity, WAYPOINTS, NESTS, TRAILS, RANGES, DECKS, WATER, STEPS, pitDist, pitDrop, inSteps, waterWall, seabedAt, PIT_BOX, BEACH, shoreY, shoreDist, deckAt, seaAt, beachAt, CLIFF, STAIR, SILA, platDist, inSila, dropAt, faceAt, deckDrop, ROCKS, stairAt, cliffAt, rimAt, wallAt, bareAt, flatten };
 });

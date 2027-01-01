@@ -1155,7 +1155,7 @@
   const GROUND_SETS = { start: RpgSprites.ENV.start, snow: { grass: RpgSprites.ENV.snow.base, dirt: RpgSprites.ENV.start.dirt }, desert: { grass: RpgSprites.ENV.desert.base, dirt: RpgSprites.ENV.start.dirt },
     swamp: { grass: RpgSprites.ENV.swamp.base, dirt: RpgSprites.ENV.start.dirt }, badlands: { grass: RpgSprites.ENV.badlands.base, dirt: RpgSprites.ENV.start.dirt }, volcano: { grass: RpgSprites.ENV.volcano.base, dirt: RpgSprites.ENV.start.dirt },
     bog: { grass: RpgSprites.ENV.swamp.water, dirt: RpgSprites.ENV.start.dirt }, lava: { grass: RpgSprites.ENV.volcano.lava, dirt: RpgSprites.ENV.start.dirt } }; // bog/lava = แอ่งของหนองกับภูเขาไฟ (poolAt) ปูทับสุดท้าย
-  for (const k of ["water", "foam", "deck", "cliff"]) GROUND_SETS["sea_" + k] = { grass: RpgSprites.ENV.sea[k], dirt: RpgSprites.ENV.start.dirt }; // ทะเล สะพาน หน้าผาของที่ดินใหม่ ปูทับทุกอย่าง
+  for (const k of ["floor", "water", "foam", "deck", "cliff"]) GROUND_SETS["sea_" + k] = { grass: RpgSprites.ENV.sea[k], dirt: RpgSprites.ENV.start.dirt }; // ทะเล สะพาน หน้าผาของที่ดินใหม่ ปูทับทุกอย่าง
   const _bw = {};
   function biomeWeight(key, list) { // น้ำหนักของไบโอมใน list ต่อช่อง เบลอขอบให้ไล่เข้าหาไบโอมข้างเคียง
     if (_bw[key]) return _bw[key]; const raw = new Float32Array(GRID_W * GRID_H), bw = _bw[key] = new Float32Array(GRID_W * GRID_H);
@@ -1168,10 +1168,10 @@
     return bw;
   }
   // ผิวของที่ดินใหม่ ณ จุดหนึ่ง: น้ำหนักทะเล ฟอง สะพาน หน้าผา ทราย + ตัวคูณสี (r g b) ใช้ร่วมกันทั้งพื้นละเอียดและพื้นสี
-  const _ls = { any: false, water: 0, foam: 0, deck: 0, cliff: 0, sand: 0, r: 1, g: 1, b: 1 };
+  const _ls = { any: false, water: 0, foam: 0, deck: 0, cliff: 0, floor: 0, sand: 0, r: 1, g: 1, b: 1 };
   function landSurf(gx, gy) {
     const q = _ls; q.any = false; if (!L.isNew(gx, gy)) return q;
-    q.water = q.foam = q.deck = q.cliff = q.sand = 0; q.r = q.g = q.b = 1;
+    q.water = q.foam = q.deck = q.cliff = q.floor = q.sand = 0; q.r = q.g = q.b = 1;
     const mul = (k) => { q.r *= k; q.g *= k; q.b *= k; };
     const d = L.shoreDist(gx, gy);
     if (d > -L.BEACH - 1) {
@@ -1179,7 +1179,17 @@
       q.sand = sstep(-L.BEACH - 0.5, -L.BEACH + 0.3, d + (n - 0.5) * 1.1); q.water = sstep(-0.1, 0.12, w);
       if (d > -1) { const t = sstep(0.1, 10, d), wet = sstep(-0.9, -0.1, w) * (1 - q.water); q.r = (1 - wet * 0.26) * (1 - t * 0.68); q.g = (1 - wet * 0.24) * (1 - t * 0.42); q.b = (1 - wet * 0.2) * (1 - t * 0.3); if (d > 1) mul(0.9 + vnoise(gx * 0.35, gy * 0.35, 72) * 0.16); }
       q.foam = sstep(-0.22, 0.02, w) * (1 - sstep(0.18, 0.55 + n * 0.5, w));
-      if (L.deckAt(gx, gy)) { q.deck = 1; q.r = q.g = q.b = 0.92 + (vnoise(gx * 0.5, gy * 0.5, 73) - 0.5) * 0.14; }
+      const pd = L.pitDist(gx, gy);
+      if (pd < 0) { // เมืองบาดาล: กำแพงน้ำที่ขอบหลัง แล้วเป็นลานหินใต้แสงน้ำ ขอบลานเป็นทราย
+        const s = L.pitDrop(gx, gy); q.foam = 0;
+        if (s < L.WATER && L.inSteps(gx, gy)) { const c = (s / L.WATER) * 7, k = (c - Math.floor(c) < 0.6 ? 1 : 0.52) * (1 - 0.2 * (s / L.WATER)); q.floor = 1; q.water = 0; q.r = k * 0.9; q.g = k; q.b = k; }
+        else if (s < L.WATER) { const v = s / L.WATER, k = (1.12 - 0.72 * v) * (0.9 + 0.2 * vnoise((gx - gy) * 3.2, 5, 74)); q.water = 1; q.sand = 0; q.foam = 1 - sstep(0.05, 0.34, s); q.r = k * (0.62 - 0.3 * v); q.g = k * 0.9; q.b = k; }
+        else { // แสงส่องลงกลางเมือง รอบนอกมืดลึก
+          const e = Math.min(-pd, s - L.WATER + 1) + (n - 0.5) * 1.6 + (vnoise(gx * 0.6, gy * 0.6, 76) - 0.5) * 1.6, lit = (0.5 + 0.5 * sstep(0.2, 7.5, -pd)) * (0.72 + 0.28 * sstep(L.WATER, L.WATER + 1.6, s)) * (0.86 + 0.28 * vnoise(gx * 0.3, gy * 0.3, 75));
+          q.floor = sstep(2.1, 2.7, e); q.sand = 1; q.water = 0.2 + 0.16 * (1 - q.floor); q.r = lit * (0.46 + 0.2 * q.floor); q.g = lit * (0.78 + 0.06 * q.floor); q.b = lit * 0.94;
+        }
+      } else if (pd < 0.5) { q.foam = Math.max(q.foam, 1 - sstep(0.12, 0.5, pd)); }
+      if (pd < 0) { /* ทำแล้ว */ } else if (L.deckAt(gx, gy)) { q.deck = 1; q.r = q.g = q.b = 0.92 + (vnoise(gx * 0.5, gy * 0.5, 73) - 0.5) * 0.14; }
       else { // ใต้ขอบสะพาน: สันไม้ เสา แล้วเป็นเงาบนน้ำ
         const u = L.deckDrop(gx, gy); if (u.s > 0) { const post = (((u.p % 2) + 2) % 2) < 0.34 && u.s < 1.25; if (u.s < 0.34 || post) { q.deck = 1; q.r = q.g = q.b = (u.east ? 0.44 : 0.6) * (u.s < 0.34 ? 1 : 0.72); } else if (u.s < 2) mul(0.62 + 0.38 * sstep(0.9, 2, u.s)); }
       }
@@ -1197,9 +1207,9 @@
   }
   function groundSample(wx, wy, o) {
     const D = groundPixelData(), X = (wx - ISO_OX) / (TILE_W / 2), Y = (wy - ISO_OY) / (TILE_H / 2), gx = (X + Y) / 2, gy = (Y - X) / 2;
-    o.w.start = o.w.snow = o.w.desert = o.w.swamp = o.w.bog = o.w.badlands = o.w.volcano = o.w.lava = o.w.sea_water = o.w.sea_foam = o.w.sea_deck = o.w.sea_cliff = 0; o.dirt = 0; o.r = o.g = o.b = 1;
+    o.w.start = o.w.snow = o.w.desert = o.w.swamp = o.w.bog = o.w.badlands = o.w.volcano = o.w.lava = o.w.sea_water = o.w.sea_foam = o.w.sea_deck = o.w.sea_cliff = o.w.sea_floor = 0; o.dirt = 0; o.r = o.g = o.b = 1;
     if (gx < -0.5 || gy < -0.5 || gx > GRID_W - 0.5 || gy > GRID_H - 0.5) { // นอกแผนที่ฝั่งทะเล: น้ำจางหายไปในความมืด ไม่ตัดเป็นเส้นตรง
-      const q = gy > L.H - 8 && landSurf(gx, gy); if (q && q.any) { o.w.sea_water = q.water * (1 - sstep(0, 14, Math.max(gy - GRID_H, -gx, gx - GRID_W))); o.r = q.r; o.g = q.g; o.b = q.b; }
+      const q = gy > L.H - 8 && landSurf(gx, gy); if (q && q.any) { const far = Math.max(gy - GRID_H, -gx, gx - GRID_W), k = 1 - 0.8 * sstep(0, 13, far); if (far < 15) o.w.sea_water = q.water; o.r = q.r * k; o.g = q.g * k; o.b = q.b * k; } // มืดลงด้วยสี ไม่ใช่ความโปร่ง: รอยต่อชิ้นจึงไม่ขึ้นเส้น
       return;
     }
     const at = (A, W, H, x, y) => { x = Math.max(0, Math.min(W - 1.001, x)); y = Math.max(0, Math.min(H - 1.001, y)); const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * W + x0; return A[i] * (1 - fx) * (1 - fy) + A[i + 1] * fx * (1 - fy) + A[i + W] * (1 - fx) * fy + A[i + W + 1] * fx * fy; };
@@ -1218,8 +1228,8 @@
     const tr = o.dirt * o.w.badlands, ta = o.dirt * o.w.volcano; // ทางเดินใช้ดินผืนเดียว ย้อมให้เข้าถิ่น: ผาแดงอมส้ม ลานเถ้าหม่นเย็น
     o.r = (1 - ta * 0.5) * Math.max(0, Math.min(1, k * (1 + (n3 - 0.5) * 0.3 * gr) * (1 - sd * 0.5))); o.g = (1 - tr * 0.17) * (1 - ta * 0.42) * Math.max(0, Math.min(1, k * (1 - sd * 0.45))); o.b = (1 - tr * 0.2) * (1 - ta * 0.16) * Math.max(0, Math.min(1, k * (1 - (n3 - 0.5) * 0.25 * gr) * (1 - sd * 0.3)));
     if (!q.any) return;
-    const top = Math.max(q.water, q.deck, q.cliff); // ทับด้วยทะเล/สะพาน/ผา: สีของมันเอง ไม่เอาเงาและรอยด่างของดินมาคูณ
-    const bare = 1 - q.sand; o.w.snow *= bare; o.w.swamp *= bare; o.w.badlands *= bare; o.w.volcano *= bare; o.w.desert = Math.max(o.w.desert, q.sand); o.w.sea_water = q.water; o.w.sea_foam = q.foam * (1 - q.deck); o.w.sea_deck = q.deck; o.w.sea_cliff = q.cliff; o.dirt *= (1 - top) * (1 - q.sand * 0.7);
+    const top = L.seabedAt(gx, gy) ? 1 : Math.max(q.water, q.deck, q.cliff, q.floor); // ทับด้วยทะเล/สะพาน/ผา: สีของมันเอง ไม่เอาเงาและรอยด่างของดินมาคูณ
+    const bare = 1 - q.sand; o.w.snow *= bare; o.w.swamp *= bare; o.w.badlands *= bare; o.w.volcano *= bare; o.w.desert = Math.max(o.w.desert, q.sand); o.w.sea_floor = q.floor; o.w.sea_water = q.water; o.w.sea_foam = q.foam * (1 - q.deck); o.w.sea_deck = q.deck; o.w.sea_cliff = q.cliff; o.dirt *= (1 - top) * (1 - q.sand * 0.7);
     o.r = (o.r * (1 - top) + top) * q.r; o.g = (o.g * (1 - top) + top) * q.g; o.b = (o.b * (1 - top) + top) * q.b;
   }
   // ของประดับไม่มีระยะชน (เดินผ่านได้ จึงใช้ชิ้นเตี้ย): จุดเดิมของหญ้า/หิน/ดอกไม้ + พุ่มไม้และหินก้อนใหญ่ชิดหลังโคนต้นที่ชนอยู่แล้ว
@@ -1352,7 +1362,7 @@
           if (e > 0) { const tk = 0.88 + n3 * 0.24; r = r * (1 - e) + bil(D.TR, D.TW, D.TH, gx * 2, gy * 2) * tk * e; g = g * (1 - e) + bil(D.TG, D.TW, D.TH, gx * 2, gy * 2) * tk * e; b = b * (1 - e) + bil(D.TB, D.TW, D.TH, gx * 2, gy * 2) * tk * e; }
         }
         const q = landSurf(gx, gy);
-        if (q.any) { const c = q.cliff ? 0x8a5236 : q.deck ? 0x7d5c3c : q.water > 0.5 ? 0x3f9fb0 : q.sand > 0.5 ? 0xd2bd85 : -1; if (c >= 0) { kk = 1; sr = sg = sb = 1; r = (c >> 16) & 255; g = (c >> 8) & 255; b = c & 255; } r *= q.r; g *= q.g; b *= q.b; }
+        if (q.any) { const c = q.cliff ? 0x8a5236 : q.deck ? 0x7d5c3c : q.floor ? 0x6fa9ab : q.water > 0.5 ? 0x3f9fb0 : q.sand > 0.5 ? 0xd2bd85 : -1; if (c >= 0) { kk = 1; sr = sg = sb = 1; r = (c >> 16) & 255; g = (c >> 8) & 255; b = c & 255; } r *= q.r; g *= q.g; b *= q.b; }
         d[o] = Math.max(0, Math.min(255, r * kk * sr)); d[o + 1] = Math.max(0, Math.min(255, g * kk * sg)); d[o + 2] = Math.max(0, Math.min(255, b * kk * sb)); d[o + 3] = 255;
       }
     }
@@ -1708,6 +1718,17 @@
   let monsters = [];
   let fireflies = [];
   let waterSparkles = [];
+  const seaBubbles = [];
+  function stepBubbles(dt) {
+    const B = L.PIT_BOX, near = currentArea.id === "world" && myX > B[0] - 14 && myX < B[2] + 14 && myY > B[1] - 14;
+    for (const s of seaBubbles) {
+      if (!near) { if (s.b.visible) s.b.setVisible(false); continue; }
+      s.t += dt * s.v;
+      if (s.t >= 1 || !s.x) { s.t %= 1; const x = myX + (Math.random() - 0.5) * 22, y = myY + (Math.random() - 0.5) * 22; s.x = L.seabedAt(x, y) ? x : 0; s.y = y; if (s.x) s.b.setDepth(isoDepth(x, y)); }
+      s.b.setVisible(!!s.x); if (!s.x) continue;
+      const p = toIso(s.x, s.y); s.b.setPosition(p.x + Math.sin(s.t * 9 + s.v * 60) * 5, p.y - s.t * 130).setAlpha(Math.min(1, s.t * 6, (1 - s.t) * 3)).setScale(0.7 + s.t * 0.7);
+    }
+  }
   let dustMotes = [];
   let mistBlobs = [];
   let fallingLeaves = [];
@@ -2575,6 +2596,7 @@
   function slotHash(n) { const q = Math.sin(n * 127.1 + 311.7) * 43758.5453; return q - Math.floor(q); }
   function desiredWeather() {
     if (currentArea.id !== "world") return { kind: "none", i: 0 };
+    if (L.pitDist(myX, myY) < 0) return { kind: "none", i: 0 }; // ใต้ทะเลไม่มีฝน
     if (isSnow(myX, myY)) return { kind: "snow", i: 1 };
     const slot = Math.floor(Date.now() / 150000); // เปลี่ยนทุก 2.5 นาที
     if (isDesert(myX, myY)) return { kind: "dust", i: slotHash(slot + 7) < 0.25 ? 1 : 0.35 };
@@ -3541,12 +3563,15 @@
     }
     monsters.forEach((m) => spawnMonsterGfx(this, m));
 
-    for (let i = 0; i < 50; i++) {
-      const gx = 1 + Math.random() * (GRID_W - 2), gy = 1 + Math.random() * (GRID_H - 2);
+    for (let i = 0; i < 80; i++) { // 50 ตัวแรกอยู่ในแผนที่เดิม (ความหนาแน่นเท่าเดิม)
+      const gx = 1 + Math.random() * ((i < 50 ? EXT_W : GRID_W) - 2), gy = 1 + Math.random() * ((i < 50 ? EXT_H : GRID_H) - 2);
       const p = toIso(gx, gy);
       const dot = this.add.circle(p.x, p.y - 40, 2, 0xfde68a, 0.8).setDepth(99998);
       fireflies.push({ dot, baseX: p.x, baseY: p.y - 40, phase: Math.random() * Math.PI * 2 });
     }
+
+    // ฟองอากาศของเมืองบาดาล (ชุดเดียวเวียนใช้ ขยับเฉพาะตอนอยู่ใกล้)
+    if (!lowFx) for (let i = 0; i < 22; i++) { const b = this.add.circle(0, 0, 1.6 + (i % 4) * 0.9, 0xd9fbff, 0.16).setStrokeStyle(1, 0xffffff, 0.75).setVisible(false); b.__keep = true; seaBubbles.push({ b, t: Math.random(), v: 0.16 + Math.random() * 0.14 }); }
 
     // ระยิบระยับผิวน้ำในบ่อ
     for (let i = 0; i < 10; i++) {
@@ -4806,7 +4831,7 @@
     if (currentArea.interior) return "wood";
     if (currentArea.id !== "world") return "stone";
     if (gx >= POND.x0 && gx < POND.x0 + POND.w && gy >= POND.y0 && gy < POND.y0 + POND.h) return "water";
-    if (L.isNew(gx, gy)) { if (L.deckAt(gx, gy)) return "wood"; if (L.stairAt(gx, gy)) return "stone"; if (L.beachAt(gx, gy)) return "sand"; if (L.zoneAt(gx, gy) === "coast" && !poolAt(Math.round(gx), Math.round(gy))) return "grass"; }
+    if (L.isNew(gx, gy)) { if (L.deckAt(gx, gy)) return "wood"; if (L.stairAt(gx, gy) || L.pitDist(gx, gy) < 0) return "stone"; if (L.beachAt(gx, gy)) return "sand"; if (L.zoneAt(gx, gy) === "coast" && !poolAt(Math.round(gx), Math.round(gy))) return "grass"; }
     const bioS = biomeAt(gx, gy);
     if (bioS === "desert" || bioS === "badlands") return "sand";
     if (bioS === "swamp") return "water";
@@ -5138,6 +5163,7 @@
     updateMusic();
     if (!playerLight) playerLight = scene.add.circle(0, 0, 120, 0xffe9b0, 0).setBlendMode(Phaser.BlendModes.ADD).setDepth(99050);
     { const ip = myIsoPos(); playerLight.setPosition(ip.x, ip.y - 20).setAlpha(0.28 * nightK); }
+    stepBubbles(Math.min(0.05, (scene.game.loop.delta || 16) / 1000));
     fireflies.forEach((f) => {
       f.dot.x = f.baseX + Math.sin(t * 0.5 + f.phase) * 14;
       f.dot.y = f.baseY + Math.cos(t * 0.7 + f.phase) * 10;
@@ -5271,7 +5297,7 @@
         if (gx >= POND.x0 && gx < POND.x0 + POND.w && gy >= POND.y0 && gy < POND.y0 + POND.h) col = 0x3b82f6;
         if (gx === 0 || gy === 0 || gx === GRID_W - 1 || gy === GRID_H - 1) col = 0x4a3a2a;
         { const ev = elevAt(gx, gy); if (ev > 0.3) col = ev > 0.62 ? 0xe8eef4 : 0x6d665c; }
-        if (gx < GRID_W && L.isNew(gx, gy)) col = L.seaAt(gx, gy) ? 0x2f8fa3 : L.deckAt(gx, gy) ? 0x8a6238 : L.cliffAt(gx, gy) ? 0x6d3a24 : L.beachAt(gx, gy) ? 0xd8c48c : col;
+        if (gx < GRID_W && L.isNew(gx, gy)) col = L.seaAt(gx, gy) ? 0x2f8fa3 : L.deckAt(gx, gy) ? 0x8a6238 : L.pitDist(gx, gy) < 0 ? (L.seabedAt(gx, gy) ? 0x9fd0c8 : 0x1f6f86) : L.cliffAt(gx, gy) ? 0x6d3a24 : L.beachAt(gx, gy) ? 0xd8c48c : col;
         if (gx === GRID_W) col = -2;
         if (col !== was) { if (was >= 0) { g.fillStyle(was, 1); g.fillRect(run * c, gy * c, (gx - run) * c, c); } run = gx; was = col; }
       }

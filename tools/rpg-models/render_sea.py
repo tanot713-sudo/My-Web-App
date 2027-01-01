@@ -1,4 +1,4 @@
-"""ลายพื้นของที่ดินใหม่ (ทะเล ฟองคลื่น ไม้สะพาน หน้าผา) → assets/rpg/env/sea_*.webp
+"""ลายพื้นของที่ดินใหม่ (ทะเล ฟองคลื่น ไม้สะพาน หน้าผา ลานเมืองบาดาล) → assets/rpg/env/sea_*.webp
 
 ภาพ 512×512 ต่อกันได้ทุกด้าน ในระนาบจอของเกม (1.5 พิกเซลต่อหน่วยโลก: หนึ่งช่องกว้าง 96 สูง 48)
 คำนวณด้วย numpy ล้วน ไม่ใช้ Blender · สีวาดไว้สว่างสุด เกมคูณให้เข้มเอง (landSurf ใน rpg-main.js)
@@ -135,12 +135,43 @@ def cliff(rng):
     return rgb + lip[..., None] * 20, None
 
 
+def floor(rng):
+    """ลานหินเมืองบาดาล: แผ่นหินสี่เหลี่ยมตามกริด คั่นด้วยร่องทราย ลายเกล็ดนาคสลับแผ่น"""
+    gx, gy = (X / 48 + Y / 24) / 2, (Y / 24 - X / 48) / 2
+    k = 6 / (512 / 96)
+    # 6 แผ่นต่อหนึ่งรอบของภาพ: เลื่อนภาพหนึ่งรอบ = เลื่อนเลขแผ่นครบจำนวนเต็ม จึงต่อกันได้
+    u, v = gx * k, gy * k
+    i, j = np.floor(u).astype(int), np.floor(v).astype(int)
+    fu, fv = u - i, v - j
+    # เลขแผ่นจริงต้องซ้ำทุก (6, 6) และ (6, −6) ในกริด
+    a = (i + j) % 12
+    b = (i - j) % 12
+    tone = rng.random((12, 12))[a, b]
+    edge = np.minimum(np.minimum(fu, 1 - fu), np.minimum(fv, 1 - fv))
+    gap = smooth(0.02, 0.06, edge + (noise(rng, 24, 48, 2) - 0.5) * 0.05)
+    grain = noise(rng, 10, 20, 5)
+    rgb = ramp(
+        0.2 + tone * 0.35 + (grain - 0.5) * 0.9,
+        (112, 158, 156),
+        (152, 196, 188),
+        (200, 226, 210),
+    )
+    ring = np.hypot(fu - 0.5, fv - 0.5)
+    scale = np.abs(np.sin(ring * 42)) * (ring < 0.4) * ((i + j) % 2 == 0)
+    rgb = rgb * (1 - 0.2 * smooth(0.75, 1.0, scale))[..., None]
+    rgb += ((1 - smooth(0.06, 0.12, edge)) * smooth(0.03, 0.07, edge))[..., None] * 16
+    sand = np.array((150, 150, 122)) * (0.7 + 0.3 * grain)[..., None]
+    rgb = rgb * gap[..., None] + sand * (1 - gap)[..., None]
+    moss = smooth(0.6, 0.78, noise(rng, 7, 14))[..., None] * 0.5
+    return rgb * (1 - moss) + np.array((70, 128, 110)) * moss, None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default="assets/rpg/env")
     ap.add_argument("--quality", type=int, default=84)
     a = ap.parse_args()
-    for k, draw in enumerate((water, foam, deck, cliff)):
+    for k, draw in enumerate((water, foam, deck, cliff, floor)):
         rgb, alpha = draw(np.random.default_rng(2027 + k))
         px = np.clip(rgb, 0, 255).astype(np.uint8)
         im = (
