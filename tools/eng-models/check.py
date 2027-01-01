@@ -40,6 +40,7 @@ NAMES = {
     "lab-jar": "frame beaker paddle",
     "lab-lathe": "bed chuck workpiece tool carriage cross_slide tailstock",
     "lab-titration": "stand burette tap flask ph_meter",
+    "lab-motor": "base motor coupling brake torque_arm power_meter tachometer",
 }
 FLUID = {"water", "oil", "floc"}  # ของไหลทะลุชิ้นอื่นได้
 

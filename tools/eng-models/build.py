@@ -33,6 +33,7 @@ MODELS = [
     "lab-jar",
     "lab-lathe",
     "lab-titration",
+    "lab-motor",
 ]
 
 
