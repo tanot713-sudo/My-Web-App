@@ -45,6 +45,11 @@
       licence: "\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E27\u0E34\u0E0A\u0E32\u0E0A\u0E35\u0E1E",
       council: "\u0E2D\u0E07\u0E04\u0E4C\u0E04\u0E27\u0E32\u0E21\u0E23\u0E39\u0E49\u0E15\u0E32\u0E21\u0E2A\u0E20\u0E32\u0E27\u0E34\u0E28\u0E27\u0E01\u0E23",
       before: "\u0E40\u0E23\u0E35\u0E22\u0E19\u0E01\u0E48\u0E2D\u0E19",
+      afterNo: "\u0E15\u0E48\u0E2D\u0E08\u0E32\u0E01\u0E40\u0E25\u0E02",
+      stamp: "\u0E40\u0E23\u0E35\u0E22\u0E19\u0E04\u0E23\u0E1A",
+      combo: "\u0E15\u0E34\u0E14\u0E01\u0E31\u0E19 {n} \u0E02\u0E49\u0E2D",
+      play: "\u0E40\u0E25\u0E48\u0E19{t}",
+      pause: "\u0E2B\u0E22\u0E38\u0E14{t}",
       lesson: "\u0E1A\u0E17\u0E40\u0E23\u0E35\u0E22\u0E19",
       lab: "\u0E17\u0E14\u0E25\u0E2D\u0E07",
       key: "\u0E1B\u0E23\u0E30\u0E40\u0E14\u0E47\u0E19\u0E2A\u0E33\u0E04\u0E31\u0E0D",
@@ -118,14 +123,14 @@
       missed: "\u0E02\u0E49\u0E2D\u0E17\u0E35\u0E48\u0E1E\u0E25\u0E32\u0E14\u0E08\u0E30\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E43\u0E19\u0E17\u0E1A\u0E17\u0E27\u0E19\u0E1E\u0E23\u0E38\u0E48\u0E07\u0E19\u0E35\u0E49",
       back: "\u0E01\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E1A\u0E17\u0E40\u0E23\u0E35\u0E22\u0E19",
       again: "\u0E17\u0E33\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07",
-      noDue: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E04\u0E23\u0E1A\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49",
+      noDue: "\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E43\u0E2B\u0E49\u0E17\u0E1A\u0E17\u0E27\u0E19",
       goLearn: "\u0E44\u0E1B\u0E40\u0E23\u0E35\u0E22\u0E19",
       left: "\u0E40\u0E2B\u0E25\u0E37\u0E2D {n} \u0E02\u0E49\u0E2D",
       reveal: "\u0E14\u0E39\u0E04\u0E33\u0E15\u0E2D\u0E1A",
-      notYet: "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49",
+      notYet: "\u0E08\u0E33\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49",
       recalled: "\u0E08\u0E33\u0E44\u0E14\u0E49",
       reviewed: "\u0E17\u0E1A\u0E17\u0E27\u0E19\u0E04\u0E23\u0E1A {n} \u0E02\u0E49\u0E2D\u0E41\u0E25\u0E49\u0E27",
-      scope: "\u0E02\u0E2D\u0E1A\u0E40\u0E02\u0E15",
+      scope: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E08\u0E32\u0E01",
       scopeDone: "\u0E1A\u0E17\u0E17\u0E35\u0E48\u0E40\u0E23\u0E35\u0E22\u0E19\u0E04\u0E23\u0E1A\u0E41\u0E25\u0E49\u0E27",
       examN: "\u0E2A\u0E2D\u0E1A {n} \u0E02\u0E49\u0E2D",
       quit: "\u0E40\u0E25\u0E34\u0E01\u0E2A\u0E2D\u0E1A",
@@ -178,6 +183,11 @@
       licence: "Professional status",
       council: "Council of Engineers knowledge areas",
       before: "Learn first",
+      afterNo: "After no.",
+      stamp: "Complete",
+      combo: "{n} in a row",
+      play: "Play{t}",
+      pause: "Pause{t}",
       lesson: "Lesson",
       lab: "Try it",
       key: "Key points",
@@ -258,7 +268,7 @@
       notYet: "Not yet",
       recalled: "Got it",
       reviewed: "Reviewed all {n} questions",
-      scope: "Scope",
+      scope: "Questions from",
       scopeDone: "Lessons I have finished",
       examN: "{n} questions",
       quit: "Quit exam",
@@ -396,8 +406,14 @@
   }
   const Icon = ({ name, label }) => /* @__PURE__ */ React.createElement("svg", { className: "ome-icon", "aria-hidden": label ? void 0 : "true", role: label ? "img" : void 0, "aria-label": label }, /* @__PURE__ */ React.createElement("use", { href: `icons.svg#i-${name}` }));
   const C = ({ children }) => /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, children);
-  const Meter = ({ value, max }) => /* @__PURE__ */ React.createElement("div", { className: "meter sm", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("i", { style: { width: `${max ? value / max * 100 : 0}%` } }));
-  const Back = ({ to, children }) => /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("a", { className: "btn ghost eng-act", style: { marginLeft: -14 }, "data-k": "back", href: to }, /* @__PURE__ */ React.createElement(Icon, { name: "arrow-left" }), children));
+  const Ticks = ({ res, i, n }) => /* @__PURE__ */ React.createElement("div", { className: "eng-ticks", "aria-hidden": "true" }, Array.from({ length: n }, (_, k) => /* @__PURE__ */ React.createElement("i", { key: k, className: res[k] === true ? "ok" : res[k] === false ? "no" : k === i ? "at" : void 0 })));
+  const streakOf = (res) => {
+    let n = 0;
+    while (n < res.length && res[res.length - 1 - n]) n++;
+    return n;
+  };
+  const Stamp = ({ fresh }) => /* @__PURE__ */ React.createElement("span", { className: "eng-stamp" + (fresh ? " fresh" : ""), "data-k": "stamp" }, T("stamp"));
+  const Back = ({ to, children }) => /* @__PURE__ */ React.createElement("div", { className: "eng-back" }, /* @__PURE__ */ React.createElement("a", { className: "btn ghost eng-act", "data-k": "back", href: to }, /* @__PURE__ */ React.createElement(Icon, { name: "arrow-left" }), children));
   const isDone = (d, idx, id) => !!d.completed[TE.keyOf(idx, id)];
   const branchStat = (d, idx, b) => {
     const L = TE.listOf(idx, b);
@@ -511,8 +527,8 @@
     const label = (n) => T(b.unit, { n });
     const nos = useMemo(() => planNos(b), [b]);
     return /* @__PURE__ */ React.createElement("div", { className: "eng-stack wide" }, /* @__PURE__ */ React.createElement(Back, { to: "#" }, T("allBranches")), /* @__PURE__ */ React.createElement("section", { className: "eng-tb eng-bt" }, /* @__PURE__ */ React.createElement(Cell, { label: T("branch"), cls: "wide" }, /* @__PURE__ */ React.createElement("h1", { "data-i18n-skip": true }, b.th)), /* @__PURE__ */ React.createElement(Cell, { label: T("sheet") }, /* @__PURE__ */ React.createElement("b", { className: "eng-num" }, codeOf(idx, b.id))), /* @__PURE__ */ React.createElement(Cell, { label: T("learned") }, /* @__PURE__ */ React.createElement("b", { className: "eng-num" }, s.done, "/", s.list.length)), idx.topics[b.id] && s.next !== b.id && /* @__PURE__ */ React.createElement("a", { className: "btn eng-act", "data-k": "overview", href: href(b.id, b.id) }, T("overview")), /* @__PURE__ */ React.createElement("a", { className: "btn primary eng-act", "data-k": "next", href: href(b.id, s.next) }, T(s.done ? "resume" : "start"))), b.unit && /* @__PURE__ */ React.createElement("div", { className: "segmented eng-years", role: "group", "aria-label": T(b.unit + "Aria") }, ys.map((n) => /* @__PURE__ */ React.createElement("button", { key: n, "data-k": "year", "aria-pressed": n === y, onClick: () => setY(n) }, label(n)))), /* @__PURE__ */ React.createElement("div", { className: "eng-board" + (b.unit ? "" : " flat") }, ys.map((n) => {
-      const L = b.items.filter((i) => i.y === n), les = L.filter((i) => i.lesson);
-      return /* @__PURE__ */ React.createElement("section", { key: n, className: n === y ? "on" : void 0, "aria-label": b.unit ? label(n) : void 0 }, b.unit && /* @__PURE__ */ React.createElement("div", { className: "eng-yhead" }, /* @__PURE__ */ React.createElement("h2", null, label(n)), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, T("before")), /* @__PURE__ */ React.createElement("span", { className: "eng-num" }, les.filter((i) => isDone(d, idx, i.lesson)).length, "/", les.length)), /* @__PURE__ */ React.createElement("div", { className: "eng-plan" }, /* @__PURE__ */ React.createElement("ul", null, L.map((i) => /* @__PURE__ */ React.createElement("li", { key: i.id }, /* @__PURE__ */ React.createElement(PlanItem, { i, no: nos[i.id], nos, idx, d, b, hot, setHot }))))));
+      const L = b.items.filter((i) => i.y === n), les = L.filter((i) => i.lesson), got = les.filter((i) => isDone(d, idx, i.lesson)).length;
+      return /* @__PURE__ */ React.createElement("section", { key: n, className: n === y ? "on" : void 0, "aria-label": b.unit ? label(n) : void 0 }, b.unit && /* @__PURE__ */ React.createElement("div", { className: "eng-yhead" }, /* @__PURE__ */ React.createElement("h2", null, label(n)), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, L.some((i) => i.p.some((p) => nos[p])) && T("afterNo")), /* @__PURE__ */ React.createElement("span", { className: "eng-num" }, les.length > 0 && `${got}/${les.length}`), /* @__PURE__ */ React.createElement("i", { className: "eng-bar", "aria-hidden": "true", style: { width: `${les.length ? got / les.length * 100 : 0}%` } })), /* @__PURE__ */ React.createElement("div", { className: "eng-plan" }, /* @__PURE__ */ React.createElement("ul", null, L.map((i) => /* @__PURE__ */ React.createElement("li", { key: i.id }, /* @__PURE__ */ React.createElement(PlanItem, { i, no: nos[i.id], nos, idx, d, b, hot, setHot }))))));
     })), b.ref && /* @__PURE__ */ React.createElement("details", { className: "disclosure eng-ref" }, /* @__PURE__ */ React.createElement("summary", null, T("ref")), /* @__PURE__ */ React.createElement("div", { className: "disclosure-body" }, /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("a", { href: b.ref.url, target: "_blank", rel: "noopener", "data-i18n-skip": true }, b.ref.program), /* @__PURE__ */ React.createElement("br", null), T("refYear", { y: b.ref.year, c: b.ref.credits }), /* @__PURE__ */ React.createElement("br", null), /* @__PURE__ */ React.createElement(C, null, b.ref.status)), /* @__PURE__ */ React.createElement("dl", null, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("dt", null, T("licence")), /* @__PURE__ */ React.createElement("dd", { "data-i18n-skip": true }, b.status)), b.groups.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("dt", null, T("council")), b.groups.map((g) => /* @__PURE__ */ React.createElement("dd", { key: g.th, "data-i18n-skip": true }, g.th, ": ", g.items.join(" \xB7 "))))))));
   }
   let simsP = null;
@@ -531,7 +547,7 @@
     const [s] = useLoad(loadSims, []);
     const E = s.st === "ok" ? s.v : null, id = E && ids.find((x) => E.byId[x]), box = useRef(null), lang = OME_I18N.lang();
     useEffect(() => {
-      if (id) E.mount(box.current, id, { reset: T("simReset") }, { fig: window.ENG_FIGS, compact: true });
+      if (id) return E.mount(box.current, id, { play: T("play"), pause: T("pause"), reset: T("simReset") }, { fig: window.ENG_FIGS, compact: true });
     }, [id, lang]);
     if (s.st === "load") return /* @__PURE__ */ React.createElement("section", { className: "card eng-figbox" }, /* @__PURE__ */ React.createElement("div", { className: "empty", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "spinner", "aria-hidden": "true" })));
     if (!id) return null;
@@ -549,7 +565,7 @@
       return E.mount(
         box.current,
         id,
-        { v2: T("v2d"), v3: T("v3d"), apart: T("apart"), fail3: T("fail3"), view: T("view"), reset: T("simReset"), more: T("simMore"), goal: T("goal"), make: T("make"), now: T("nowAt"), hit: T("hit"), again: T("newGoal"), guess: T("guess"), ask: T("ask"), up: T("up"), down: T("down"), same: T("same"), yes: T("yes"), no: T("no"), avg: T("avg"), calc: T("byCalc"), measure: T("measure"), record: T("record"), log: T("log"), clear: T("clear") },
+        { play: T("play"), pause: T("pause"), v2: T("v2d"), v3: T("v3d"), apart: T("apart"), fail3: T("fail3"), view: T("view"), reset: T("simReset"), more: T("simMore"), goal: T("goal"), make: T("make"), now: T("nowAt"), hit: T("hit"), again: T("newGoal"), guess: T("guess"), ask: T("ask"), up: T("up"), down: T("down"), same: T("same"), yes: T("yes"), no: T("no"), avg: T("avg"), calc: T("byCalc"), measure: T("measure"), record: T("record"), log: T("log"), clear: T("clear") },
         { fig: window.ENG_FIGS, rows: () => readMap("lab")[id], save: (rows) => update("lab", (m) => {
           const o = { ...isMap(m) ? m : {} };
           if (rows.length) o[id] = rows;
@@ -618,9 +634,9 @@
     const home = (id) => L.includes(id) ? b.id : idx.topics[id].k;
     const acts = /* @__PURE__ */ React.createElement("div", { className: "eng-acts" }, n > 0 && /* @__PURE__ */ React.createElement("a", { className: "btn primary eng-act", "data-k": "tab-quiz", href: href(b.id, t.id, "quiz") }, T("practice", { n })), nx && /* @__PURE__ */ React.createElement("a", { className: "btn eng-act", "data-k": "nextTopic", href: href(b.id, nx) }, T("nextL", { t: "" }), /* @__PURE__ */ React.createElement(C, null, idx.topics[nx].t)));
     const note = /* @__PURE__ */ React.createElement(Note, { key: t.id, noteKey: TE.keyOf(idx, t.id), d });
-    return /* @__PURE__ */ React.createElement("div", { className: "eng-stack" }, /* @__PURE__ */ React.createElement(Back, { to: href(b.id) }, /* @__PURE__ */ React.createElement(C, null, b.th)), /* @__PURE__ */ React.createElement("header", { className: "eng-tb eng-tt" }, /* @__PURE__ */ React.createElement("div", { className: "wide" }, /* @__PURE__ */ React.createElement("h1", { "data-i18n-skip": true }, t.title)), /* @__PURE__ */ React.createElement(Cell, { label: T("sheet") }, /* @__PURE__ */ React.createElement("b", { className: "eng-num" }, sheetOf(idx, b.id, t.id))), pre.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "eng-pre" }, /* @__PURE__ */ React.createElement("small", null, T("before")), pre.map((p) => /* @__PURE__ */ React.createElement("button", { key: p, className: "chip", "data-k": "prereq", onClick: () => go(home(p), p), "data-i18n-skip": true }, idx.topics[p].t)))), hasLab ? /* @__PURE__ */ React.createElement("div", { className: "tabs", role: "tablist", style: { marginBottom: 0 } }, /* @__PURE__ */ React.createElement("button", { role: "tab", className: "tab", "data-k": "tab-lesson", "aria-selected": !lab, onClick: () => go(b.id, t.id) }, T("lesson")), /* @__PURE__ */ React.createElement("button", { role: "tab", className: "tab", "data-k": "tab-lab", "aria-selected": !!lab, onClick: () => go(b.id, t.id, "lab") }, T("lab"))) : null, lab ? /* @__PURE__ */ React.createElement("div", { className: "eng-stack wide" }, t.sims.length > 0 && /* @__PURE__ */ React.createElement(Sims, { key: t.id, ids: t.sims }), /* @__PURE__ */ React.createElement(Bench, { key: "b" + t.id, t }), t.links.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "eng-stack" }, /* @__PURE__ */ React.createElement("h2", null, T("otherSim")), /* @__PURE__ */ React.createElement("ul", { className: "eng-dots" }, t.links.map((l) => /* @__PURE__ */ React.createElement("li", { key: l.url }, /* @__PURE__ */ React.createElement("a", { href: l.url, target: "_blank", rel: "noopener", "data-i18n-skip": true }, l.title))))), note, acts) : /* @__PURE__ */ React.createElement("div", { className: "eng-les" }, t.sims.length > 0 && /* @__PURE__ */ React.createElement(LessonFig, { key: t.id, ids: t.sims, to: href(b.id, t.id, "lab") }), /* @__PURE__ */ React.createElement("article", { className: "eng-stack wide" }, /* @__PURE__ */ React.createElement("div", { className: "eng-md", "data-i18n-skip": true }, /* @__PURE__ */ React.createElement("p", { className: "lead" }, t.overview), /* @__PURE__ */ React.createElement("div", { dangerouslySetInnerHTML: { __html: mdToHtml(t.lesson) } })), acts), /* @__PURE__ */ React.createElement("aside", { className: "eng-stack wide" }, t.keyConcepts.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 12 } }, T("key")), /* @__PURE__ */ React.createElement("ol", { className: "eng-key", "data-i18n-skip": true }, t.keyConcepts.map((k, i) => /* @__PURE__ */ React.createElement("li", { key: i }, k)))), note, t.sources.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 12 } }, T("sources")), /* @__PURE__ */ React.createElement("ul", { className: "eng-dots", "data-i18n-skip": true }, t.sources.map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("a", { href: s.url, target: "_blank", rel: "noopener" }, s.title), (s.license || s.note) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("br", null), /* @__PURE__ */ React.createElement("small", null, [s.license, s.note].filter(Boolean).join(" \xB7 "))))))))));
+    return /* @__PURE__ */ React.createElement("div", { className: "eng-stack" }, /* @__PURE__ */ React.createElement(Back, { to: href(b.id) }, /* @__PURE__ */ React.createElement(C, null, b.th)), /* @__PURE__ */ React.createElement("header", { className: "eng-tb eng-tt" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h1", { "data-i18n-skip": true }, t.title), isDone(d, idx, t.id) && /* @__PURE__ */ React.createElement(Stamp, null)), /* @__PURE__ */ React.createElement(Cell, { label: T("sheet") }, /* @__PURE__ */ React.createElement("b", { className: "eng-num" }, sheetOf(idx, b.id, t.id))), pre.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "eng-pre" }, /* @__PURE__ */ React.createElement("small", null, T("before")), pre.map((p) => /* @__PURE__ */ React.createElement("button", { key: p, className: "chip", "data-k": "prereq", onClick: () => go(home(p), p), "data-i18n-skip": true }, idx.topics[p].t)))), hasLab ? /* @__PURE__ */ React.createElement("div", { className: "tabs", role: "tablist", style: { marginBottom: 0 } }, /* @__PURE__ */ React.createElement("button", { role: "tab", className: "tab", "data-k": "tab-lesson", "aria-selected": !lab, onClick: () => go(b.id, t.id) }, T("lesson")), /* @__PURE__ */ React.createElement("button", { role: "tab", className: "tab", "data-k": "tab-lab", "aria-selected": !!lab, onClick: () => go(b.id, t.id, "lab") }, T("lab"))) : null, lab ? /* @__PURE__ */ React.createElement("div", { className: "eng-stack wide" }, t.sims.length > 0 && /* @__PURE__ */ React.createElement(Sims, { key: t.id, ids: t.sims }), /* @__PURE__ */ React.createElement(Bench, { key: "b" + t.id, t }), t.links.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "eng-stack" }, /* @__PURE__ */ React.createElement("h2", null, T("otherSim")), /* @__PURE__ */ React.createElement("ul", { className: "eng-dots" }, t.links.map((l) => /* @__PURE__ */ React.createElement("li", { key: l.url }, /* @__PURE__ */ React.createElement("a", { href: l.url, target: "_blank", rel: "noopener", "data-i18n-skip": true }, l.title))))), note, acts) : /* @__PURE__ */ React.createElement("div", { className: "eng-les" }, /* @__PURE__ */ React.createElement("div", { className: "eng-md eng-lead", "data-i18n-skip": true }, /* @__PURE__ */ React.createElement("p", { className: "lead" }, t.overview)), t.sims.length > 0 && /* @__PURE__ */ React.createElement(LessonFig, { key: t.id, ids: t.sims, to: href(b.id, t.id, "lab") }), /* @__PURE__ */ React.createElement("article", { className: "eng-stack wide" }, /* @__PURE__ */ React.createElement("div", { className: "eng-md", "data-i18n-skip": true, dangerouslySetInnerHTML: { __html: mdToHtml(t.lesson) } }), acts), /* @__PURE__ */ React.createElement("aside", { className: "eng-stack wide" }, t.keyConcepts.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 12 } }, T("key")), /* @__PURE__ */ React.createElement("ol", { className: "eng-key", "data-i18n-skip": true }, t.keyConcepts.map((k, i) => /* @__PURE__ */ React.createElement("li", { key: i }, k)))), note, t.sources.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 12 } }, T("sources")), /* @__PURE__ */ React.createElement("ul", { className: "eng-dots", "data-i18n-skip": true }, t.sources.map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("a", { href: s.url, target: "_blank", rel: "noopener" }, s.title), (s.license || s.note) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("br", null), /* @__PURE__ */ React.createElement("small", null, [s.license, s.note].filter(Boolean).join(" \xB7 "))))))))));
   }
-  function Choice({ q, i, n, last, onAnswer, onNext, meta }) {
+  function Choice({ q, i, n, last, res, onAnswer, onNext, meta }) {
     const [a, setA] = useState(null);
     const nextRef = useRef(null);
     useEffect(() => {
@@ -630,18 +646,26 @@
       setA(j);
       onAnswer(j === q.answer);
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "eng-stack" }, /* @__PURE__ */ React.createElement("p", { className: "eng-mut" }, T("qOf", { i: i + 1, n }), meta && /* @__PURE__ */ React.createElement(React.Fragment, null, " \xB7 ", /* @__PURE__ */ React.createElement(C, null, meta))), /* @__PURE__ */ React.createElement(Meter, { value: i + 1, max: n }), /* @__PURE__ */ React.createElement("h2", { className: "eng-q", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement("div", { className: "eng-ans", "data-i18n-skip": true }, q.options.map((o, j) => /* @__PURE__ */ React.createElement("button", { key: j, "data-k": "opt", "data-right": j === q.answer ? "1" : void 0, disabled: a != null, className: "btn eng-opt" + (a == null ? "" : j === q.answer ? " ok" : j === a ? " no" : ""), onClick: () => pick(j) }, /* @__PURE__ */ React.createElement("span", null, o), a != null && j === q.answer ? /* @__PURE__ */ React.createElement(Icon, { name: "check", label: T("rightMark") }) : j === a ? /* @__PURE__ */ React.createElement(Icon, { name: "x", label: T("wrongMark") }) : null))), /* @__PURE__ */ React.createElement("p", { role: "status", className: "eng-fb " + (a === q.answer ? "ok" : "no") }, a == null ? "" : a === q.answer ? T("right") : /* @__PURE__ */ React.createElement(React.Fragment, null, T("wrong", { a: "" }), /* @__PURE__ */ React.createElement(C, null, q.options[q.answer]))), a != null && /* @__PURE__ */ React.createElement("button", { ref: nextRef, className: "btn primary eng-act", "data-k": "qnext", onClick: onNext }, T(last ? "result" : "next")));
+    useEffect(() => {
+      if (a != null) return;
+      const f = (e) => {
+        const j = +e.key - 1;
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest("input, textarea, select, dialog") && q.options[j] != null) pick(j);
+      };
+      window.addEventListener("keydown", f);
+      return () => window.removeEventListener("keydown", f);
+    });
+    const combo = streakOf(res);
+    return /* @__PURE__ */ React.createElement("div", { className: "eng-stack" }, /* @__PURE__ */ React.createElement("p", { className: "eng-mut" }, T("qOf", { i: i + 1, n }), meta && /* @__PURE__ */ React.createElement(React.Fragment, null, " \xB7 ", /* @__PURE__ */ React.createElement(C, null, meta))), /* @__PURE__ */ React.createElement(Ticks, { res, i, n }), /* @__PURE__ */ React.createElement("h2", { className: "eng-q", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement("div", { className: "eng-ans", "data-i18n-skip": true }, q.options.map((o, j) => /* @__PURE__ */ React.createElement("button", { key: j, "data-k": "opt", "data-right": j === q.answer ? "1" : void 0, disabled: a != null, className: "btn eng-opt" + (a == null ? "" : j === q.answer ? " ok" : j === a ? " no" : ""), onClick: () => pick(j) }, /* @__PURE__ */ React.createElement("span", null, o), a != null && j === q.answer ? /* @__PURE__ */ React.createElement(Icon, { name: "check", label: T("rightMark") }) : j === a ? /* @__PURE__ */ React.createElement(Icon, { name: "x", label: T("wrongMark") }) : null))), /* @__PURE__ */ React.createElement("p", { role: "status", className: "eng-fb " + (a === q.answer ? "ok" : "no") }, a == null ? "" : a === q.answer ? /* @__PURE__ */ React.createElement(React.Fragment, null, T("right"), combo > 1 && /* @__PURE__ */ React.createElement("b", { className: "eng-combo" }, T("combo", { n: combo }))) : /* @__PURE__ */ React.createElement(React.Fragment, null, T("wrong", { a: "" }), /* @__PURE__ */ React.createElement(C, null, q.options[q.answer]))), a != null && /* @__PURE__ */ React.createElement("button", { ref: nextRef, className: "btn primary eng-act", "data-k": "qnext", onClick: onNext }, T(last ? "result" : "next")));
   }
   function Quiz({ idx, b, t }) {
     const qs = useMemo(() => t.quiz.map((q, i2) => ({ q, i: i2 })).filter((x) => x.q), [t]);
-    const [i, setI] = useState(0), [score, setScore] = useState(0), [round, setRound] = useState(0);
+    const [i, setI] = useState(0), [res, setRes] = useState([]), score = res.filter(Boolean).length, [round, setRound] = useState(0);
     const key = TE.keyOf(idx, t.id);
     const answer = (ok) => {
       answerCard(key + ":" + qs[i].i, ok);
-      if (ok) {
-        setScore((s) => s + 1);
-        addXp(100);
-      }
+      setRes((r) => [...r, ok]);
+      if (ok) addXp(100);
     };
     const next = () => {
       if (i + 1 >= qs.length) update("completed", (m) => ({ ...isMap(m) ? m : {}, [key]: true }));
@@ -649,11 +673,46 @@
       window.scrollTo(0, 0);
     };
     const L = TE.listOf(idx, b.id), nx = L[L.indexOf(t.id) + 1];
-    return /* @__PURE__ */ React.createElement("div", { className: "eng-stack eng-narrow" }, /* @__PURE__ */ React.createElement(Back, { to: href(b.id, t.id) }, /* @__PURE__ */ React.createElement(C, null, t.title)), i < qs.length ? /* @__PURE__ */ React.createElement(Choice, { key: round + ":" + i, q: qs[i].q, i, n: qs.length, last: i + 1 >= qs.length, onAnswer: answer, onNext: next }) : /* @__PURE__ */ React.createElement("section", { className: "card eng-stack" }, /* @__PURE__ */ React.createElement("p", { className: "eng-score" }, score, "/", qs.length), /* @__PURE__ */ React.createElement("h2", null, T(score === qs.length ? "allRight" : "missed")), /* @__PURE__ */ React.createElement("div", { className: "eng-acts" }, nx && /* @__PURE__ */ React.createElement("a", { className: "btn primary eng-act", "data-k": "nextTopic", href: href(b.id, nx) }, T("nextL", { t: "" }), /* @__PURE__ */ React.createElement(C, null, idx.topics[nx].t)), /* @__PURE__ */ React.createElement("button", { className: nx ? "btn eng-act" : "btn primary eng-act", "data-k": "retry", onClick: () => {
+    return /* @__PURE__ */ React.createElement("div", { className: "eng-stack eng-narrow" }, /* @__PURE__ */ React.createElement(Back, { to: href(b.id, t.id) }, /* @__PURE__ */ React.createElement(C, null, t.title)), i < qs.length ? /* @__PURE__ */ React.createElement(Choice, { key: round + ":" + i, q: qs[i].q, i, n: qs.length, last: i + 1 >= qs.length, res, onAnswer: answer, onNext: next }) : /* @__PURE__ */ React.createElement("section", { className: "card eng-stack" }, /* @__PURE__ */ React.createElement("div", { className: "eng-end" }, /* @__PURE__ */ React.createElement("p", { className: "eng-score" }, score, "/", qs.length), /* @__PURE__ */ React.createElement(Stamp, { fresh: true })), /* @__PURE__ */ React.createElement(Ticks, { res, n: qs.length }), /* @__PURE__ */ React.createElement("h2", null, T(score === qs.length ? "allRight" : "missed")), /* @__PURE__ */ React.createElement("div", { className: "eng-acts" }, nx && /* @__PURE__ */ React.createElement("a", { className: "btn primary eng-act", "data-k": "nextTopic", href: href(b.id, nx) }, T("nextL", { t: "" }), /* @__PURE__ */ React.createElement(C, null, idx.topics[nx].t)), /* @__PURE__ */ React.createElement("button", { className: nx ? "btn eng-act" : "btn primary eng-act", "data-k": "retry", onClick: () => {
       setI(0);
-      setScore(0);
+      setRes([]);
       setRound(round + 1);
     } }, T("again")), /* @__PURE__ */ React.createElement("a", { className: "btn eng-act", href: href(b.id, t.id) }, T("back")))));
+  }
+  const SWIPE = 90;
+  function SwipeCard({ onMark, onSide, children }) {
+    const [x, setX] = useState(0), from = useRef(null);
+    const end = (e) => {
+      if (from.current == null) return;
+      const dx = e.type === "pointercancel" ? 0 : e.clientX - from.current;
+      from.current = null;
+      setX(0);
+      onSide(0);
+      if (Math.abs(dx) >= SWIPE) onMark(dx > 0);
+    };
+    return /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        className: "card eng-swipe" + (x >= SWIPE ? " yes" : x <= -SWIPE ? " not" : ""),
+        "data-k": "answer",
+        "data-i18n-skip": true,
+        style: x ? { transform: `translateX(${x}px) rotate(${x / 40}deg)`, transition: "none" } : void 0,
+        onPointerDown: (e) => {
+          if (e.pointerType === "mouse" && e.button) return;
+          from.current = e.clientX;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        },
+        onPointerMove: (e) => {
+          if (from.current == null) return;
+          const dx = e.clientX - from.current;
+          setX(dx);
+          onSide(Math.abs(dx) >= SWIPE ? Math.sign(dx) : 0);
+        },
+        onPointerUp: end,
+        onPointerCancel: end
+      },
+      children
+    );
   }
   function Review({ idx }) {
     const [keys] = useState(() => dueKeys(readMap("srs"), idx));
@@ -661,7 +720,7 @@
       if (keys.length && !Object.keys(m).length) throw Object.assign(new Error(), { code: "offline" });
       return keys.filter((k) => m[k]).map((k) => ({ k, ...m[k] }));
     }), []);
-    const [i, setI] = useState(0), [open, setOpen] = useState(false);
+    const [i, setI] = useState(0), [open, setOpen] = useState(false), [side, setSide] = useState(0);
     const mark = (ok) => {
       answerCard(s.v[i].k, ok);
       if (ok) addXp(30);
@@ -671,7 +730,7 @@
     return /* @__PURE__ */ React.createElement(Gate, { s, retry }, (deck) => {
       if (i >= deck.length) return /* @__PURE__ */ React.createElement("div", { className: "empty" }, /* @__PURE__ */ React.createElement(Icon, { name: "circle-check" }), /* @__PURE__ */ React.createElement("p", { className: "empty-title" }, deck.length ? T("reviewed", { n: deck.length }) : T("noDue")), /* @__PURE__ */ React.createElement("a", { className: "btn eng-act", href: "#" }, T("goLearn")));
       const c = deck[i];
-      return /* @__PURE__ */ React.createElement("div", { className: "eng-stack eng-narrow" }, /* @__PURE__ */ React.createElement("p", { className: "eng-mut" }, T("left", { n: deck.length - i }), " \xB7 ", /* @__PURE__ */ React.createElement(C, null, c.topic)), /* @__PURE__ */ React.createElement("h2", { className: "eng-q", "data-i18n-skip": true }, c.q), open ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "card", "data-i18n-skip": true }, c.a), /* @__PURE__ */ React.createElement("div", { className: "eng-acts" }, /* @__PURE__ */ React.createElement("button", { className: "btn eng-act", "data-k": "notyet", onClick: () => mark(false) }, T("notYet")), /* @__PURE__ */ React.createElement("button", { className: "btn primary eng-act", "data-k": "recalled", onClick: () => mark(true) }, T("recalled")))) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { className: "btn primary eng-act", "data-k": "reveal", onClick: () => setOpen(true) }, T("reveal"))));
+      return /* @__PURE__ */ React.createElement("div", { className: "eng-stack eng-narrow" }, /* @__PURE__ */ React.createElement("p", { className: "eng-mut" }, T("left", { n: deck.length - i }), " \xB7 ", /* @__PURE__ */ React.createElement(C, null, c.topic)), /* @__PURE__ */ React.createElement("h2", { className: "eng-q", "data-i18n-skip": true }, c.q), open ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(SwipeCard, { key: c.k, onMark: mark, onSide: setSide }, c.a), /* @__PURE__ */ React.createElement("div", { className: "eng-acts eng-two" }, /* @__PURE__ */ React.createElement("button", { className: "btn eng-act" + (side < 0 ? " on" : ""), "data-k": "notyet", onClick: () => mark(false) }, T("notYet")), /* @__PURE__ */ React.createElement("button", { className: "btn primary eng-act" + (side > 0 ? " lit" : ""), "data-k": "recalled", onClick: () => mark(true) }, T("recalled")))) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { className: "btn primary eng-act", "data-k": "reveal", onClick: () => setOpen(true) }, T("reveal"))));
     });
   }
   function Exam({ idx, d }) {
@@ -684,17 +743,15 @@
       setRun("load");
       try {
         const m = await TE.questions(keys), qs = keys.filter((k) => m[k]).map((k) => ({ k, ...m[k] }));
-        setRun(qs.length ? { qs, i: 0, score: 0, at: Date.now() } : "err");
+        setRun(qs.length ? { qs, i: 0, score: 0, res: [], at: Date.now() } : "err");
       } catch (e) {
         setRun("err");
       }
     };
     const answer = (ok) => {
       answerCard(run.qs[run.i].k, ok);
-      if (ok) {
-        addXp(20);
-        setRun((r) => ({ ...r, score: r.score + 1 }));
-      }
+      if (ok) addXp(20);
+      setRun((r) => ({ ...r, score: r.score + (ok ? 1 : 0), res: [...r.res, ok] }));
     };
     const next = () => {
       if (run.i + 1 >= run.qs.length) update("exams", (a) => [{ date: (/* @__PURE__ */ new Date()).toISOString(), score: run.score, total: run.qs.length, sec: Math.round((Date.now() - run.at) / 1e3) }, ...Array.isArray(a) ? a : []].slice(0, 50));
@@ -703,7 +760,7 @@
     };
     if (run && run.qs) {
       const end = run.i >= run.qs.length;
-      return /* @__PURE__ */ React.createElement("div", { className: "eng-stack eng-narrow" }, end ? /* @__PURE__ */ React.createElement("section", { className: "card eng-stack" }, /* @__PURE__ */ React.createElement("p", { className: "eng-score" }, run.score, "/", run.qs.length), /* @__PURE__ */ React.createElement("h2", null, T(run.score === run.qs.length ? "allRight" : "missed")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { className: "btn primary eng-act", "data-k": "examAgain", onClick: () => setRun(null) }, T("examAgain")))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Choice, { key: run.i, q: run.qs[run.i], i: run.i, n: run.qs.length, last: run.i + 1 >= run.qs.length, onAnswer: answer, onNext: next, meta: run.qs[run.i].topic }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { className: "btn ghost eng-act", style: { marginLeft: -14 }, "data-k": "quit", onClick: () => setRun(null) }, T("quit")))));
+      return /* @__PURE__ */ React.createElement("div", { className: "eng-stack eng-narrow" }, end ? /* @__PURE__ */ React.createElement("section", { className: "card eng-stack" }, /* @__PURE__ */ React.createElement("p", { className: "eng-score" }, run.score, "/", run.qs.length), /* @__PURE__ */ React.createElement(Ticks, { res: run.res, n: run.qs.length }), /* @__PURE__ */ React.createElement("h2", null, T(run.score === run.qs.length ? "allRight" : "missed")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { className: "btn primary eng-act", "data-k": "examAgain", onClick: () => setRun(null) }, T("examAgain")))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Choice, { key: run.i, q: run.qs[run.i], i: run.i, n: run.qs.length, last: run.i + 1 >= run.qs.length, res: run.res, onAnswer: answer, onNext: next, meta: run.qs[run.i].topic }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { className: "btn ghost eng-act", style: { marginLeft: -14 }, "data-k": "quit", onClick: () => setRun(null) }, T("quit")))));
     }
     return /* @__PURE__ */ React.createElement("div", { className: "eng-stack wide eng-narrow" }, /* @__PURE__ */ React.createElement("section", { className: "card eng-stack" }, /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "engScope" }, T("scope")), /* @__PURE__ */ React.createElement("select", { id: "engScope", className: "select", value: scope, onChange: (e) => setScope(e.target.value) }, doneIds.length > 0 && /* @__PURE__ */ React.createElement("option", { value: "*" }, T("scopeDone")), idx.groups.map((g) => /* @__PURE__ */ React.createElement("optgroup", { key: g.th, label: g.th }, g.ids.map((id) => /* @__PURE__ */ React.createElement("option", { key: id, value: id }, TE.branch(idx, id).th)))))), /* @__PURE__ */ React.createElement("div", { className: "eng-acts" }, /* @__PURE__ */ React.createElement("button", { className: "btn primary eng-act", "data-k": "start10", disabled: run === "load", onClick: () => start(10) }, T("examN", { n: 10 })), /* @__PURE__ */ React.createElement("button", { className: "btn eng-act", "data-k": "start20", disabled: run === "load", onClick: () => start(20) }, T("examN", { n: 20 }))), run === "err" && /* @__PURE__ */ React.createElement("p", { className: "eng-fb no", role: "alert" }, T("offline"))), d.exams.length > 0 && /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 8 } }, T("recent")), /* @__PURE__ */ React.createElement("div", { className: "card eng-list" }, d.exams.slice(0, 5).map((e) => /* @__PURE__ */ React.createElement("div", { key: e.date, className: "list-row" }, /* @__PURE__ */ React.createElement("span", { className: "grow" }, OME_I18N.date(e.date, { dateStyle: "medium" })), /* @__PURE__ */ React.createElement("span", { className: "end eng-num" }, T("mins", { m: Math.max(1, Math.round((e.sec || 0) / 60)) })), /* @__PURE__ */ React.createElement("b", { className: "eng-num" }, e.score, "/", e.total))))));
   }

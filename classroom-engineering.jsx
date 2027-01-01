@@ -13,13 +13,13 @@
                 allBranches: 'ทุกสาขา', overview: 'ภาพรวมสาขา', year: 'ปี {n}', step: 'ขั้น {n}', yearAria: 'เลือกปี', stepAria: 'เลือกขั้น',
                 k_lab: 'แล็บ', k_project: 'โครงงาน', k_elective: 'วิชาเลือก', k_none: 'ยังไม่มีบทเรียน', partIn: 'อ่านบางส่วนในวิชา {t}', done: 'เรียนครบแล้ว',
                 ref: 'หลักสูตรอ้างอิง', refYear: 'ปี {y} · {c} หน่วยกิต', licence: 'สถานะวิชาชีพ', council: 'องค์ความรู้ตามสภาวิศวกร',
-                before: 'เรียนก่อน', lesson: 'บทเรียน', lab: 'ทดลอง', key: 'ประเด็นสำคัญ', sources: 'แหล่งอ้างอิง', myNote: 'โน้ตของฉัน', preview: 'ดูตัวอย่าง', edit: 'แก้ไข',
+                before: 'เรียนก่อน', afterNo: 'ต่อจากเลข', stamp: 'เรียนครบ', combo: 'ติดกัน {n} ข้อ', play: 'เล่น{t}', pause: 'หยุด{t}', lesson: 'บทเรียน', lab: 'ทดลอง', key: 'ประเด็นสำคัญ', sources: 'แหล่งอ้างอิง', myNote: 'โน้ตของฉัน', preview: 'ดูตัวอย่าง', edit: 'แก้ไข',
                 now: 'กำลังเรียน', branch: 'สาขา', sheet: 'แผ่นที่', learned: 'เรียนแล้ว', tryIt: 'เปิดหน้าทดลอง', v2d: 'แบบเขียน', v3d: '3 มิติ', apart: 'แยกชิ้น', fail3: 'เปิดภาพ 3 มิติไม่ได้', view: 'มุมมอง', goal: 'โจทย์', make: 'ทำให้{t}ได้ {x}', nowAt: 'ตอนนี้ {x}', hit: 'ได้แล้ว', newGoal: 'โจทย์ใหม่', guess: 'ทายก่อนลอง', ask: '{i}เปลี่ยนจาก {a} เป็น {b} แล้ว{o}จะเป็นอย่างไร', up: 'เพิ่มขึ้น', down: 'ลดลง', same: 'เท่าเดิม', yes: 'ทายถูก', no: 'ยังไม่ใช่', avg: 'เฉลี่ย {n} ครั้ง', byCalc: 'ตามสูตร', measure: 'วัดค่า', fault: 'หาของเสีย', pickFault: 'เลือกอาการ', check: 'จุดที่ตรวจ', normal: 'ค่าปกติ', found: 'ที่วัดได้', cause: 'สาเหตุคืออะไร', isWrong: 'ยังไม่ใช่ สาเหตุคือ{x}', used: 'ตรวจไป {n} จุด', newFault: 'เคสใหม่', fill: 'กรอกผล', hide: 'ซ่อนตาราง', addRow: 'เพิ่มแถว', homeQ: 'ผลที่กรอกของการทดลองนี้', record: 'บันทึกผล', log: 'ผลที่บันทึก', clear: 'ล้างตาราง', clearQ: 'ผลที่บันทึกของแบบจำลองนี้', rightMark: 'คำตอบที่ถูก', wrongMark: 'ที่เลือก',
                 practice: 'ฝึก {n} ข้อ', nextL: 'ถัดไป {t}', sims: 'แบบจำลอง', pickSim: 'เลือกแบบจำลอง', simReset: 'คืนค่าเริ่ม', simMore: 'สูตรและขอบเขต', realLab: 'การทดลองจริง', otherSim: 'แบบจำลองจากเว็บอื่น',
                 w_home: 'ทำเองได้', w_lab: 'ห้องปฏิบัติการ มีผู้ดูแล', w_site: 'หน้างานจริง ต้องได้รับอนุญาต', gear: 'อุปกรณ์', safety: 'ความปลอดภัย',
                 qOf: 'ข้อ {i} จาก {n}', right: 'ถูกต้อง', wrong: 'คำตอบคือ {a}', next: 'ข้อถัดไป', result: 'ดูผล', allRight: 'ตอบถูกทุกข้อ', missed: 'ข้อที่พลาดจะกลับมาในทบทวนพรุ่งนี้', back: 'กลับไปบทเรียน', again: 'ทำอีกครั้ง',
-                noDue: 'ไม่มีข้อครบกำหนดวันนี้', goLearn: 'ไปเรียน', left: 'เหลือ {n} ข้อ', reveal: 'ดูคำตอบ', notYet: 'ยังไม่ได้', recalled: 'จำได้', reviewed: 'ทบทวนครบ {n} ข้อแล้ว',
-                scope: 'ขอบเขต', scopeDone: 'บทที่เรียนครบแล้ว', examN: 'สอบ {n} ข้อ', quit: 'เลิกสอบ', recent: 'ผลสอบล่าสุด', examAgain: 'สอบอีกครั้ง', mins: '{m} นาที',
+                noDue: 'วันนี้ไม่มีข้อให้ทบทวน', goLearn: 'ไปเรียน', left: 'เหลือ {n} ข้อ', reveal: 'ดูคำตอบ', notYet: 'จำไม่ได้', recalled: 'จำได้', reviewed: 'ทบทวนครบ {n} ข้อแล้ว',
+                scope: 'ข้อสอบจาก', scopeDone: 'บทที่เรียนครบแล้ว', examN: 'สอบ {n} ข้อ', quit: 'เลิกสอบ', recent: 'ผลสอบล่าสุด', examAgain: 'สอบอีกครั้ง', mins: '{m} นาที',
                 noNotes: 'ยังไม่มีโน้ต', searchNotes: 'ค้นหาในโน้ต', noMatch: 'ไม่พบโน้ตที่ตรงกับคำค้น'
             },
             en: {
@@ -31,13 +31,13 @@
                 allBranches: 'All branches', overview: 'Branch overview', year: 'Year {n}', step: 'Step {n}', yearAria: 'Choose year', stepAria: 'Choose step',
                 k_lab: 'Lab', k_project: 'Project', k_elective: 'Elective', k_none: 'No lesson yet', partIn: 'Partly covered in {t}', done: 'Done',
                 ref: 'Reference curriculum', refYear: 'Year {y} · {c} credits', licence: 'Professional status', council: 'Council of Engineers knowledge areas',
-                before: 'Learn first', lesson: 'Lesson', lab: 'Try it', key: 'Key points', sources: 'Sources', myNote: 'My note', preview: 'Preview', edit: 'Edit',
+                before: 'Learn first', afterNo: 'After no.', stamp: 'Complete', combo: '{n} in a row', play: 'Play{t}', pause: 'Pause{t}', lesson: 'Lesson', lab: 'Try it', key: 'Key points', sources: 'Sources', myNote: 'My note', preview: 'Preview', edit: 'Edit',
                 now: 'Studying', branch: 'Branch', sheet: 'Sheet', learned: 'Done', tryIt: 'Open the lab', v2d: 'Drawing', v3d: '3D', apart: 'Take apart', fail3: 'Could not open the 3D view', view: 'View', goal: 'Challenge', make: 'Make{t}equal {x}', nowAt: 'Now {x}', hit: 'Reached', newGoal: 'New challenge', guess: 'Predict first', ask: 'If {i}changes from {a} to {b}, what happens to{o}?', up: 'Increases', down: 'Decreases', same: 'No change', yes: 'Correct', no: 'Not quite', avg: 'Mean of {n}', byCalc: 'By formula', measure: 'Measure', fault: 'Find the fault', pickFault: 'Choose a symptom', check: 'Check', normal: 'Normal', found: 'Reading', cause: 'What is the cause?', isWrong: 'Not quite. The cause is {x}', used: '{n} checks used', newFault: 'New case', fill: 'Enter results', hide: 'Hide table', addRow: 'Add row', homeQ: 'the results you entered for this experiment', record: 'Record result', log: 'Recorded results', clear: 'Clear table', clearQ: 'the recorded results of this simulation', rightMark: 'Correct answer', wrongMark: 'Your choice',
                 practice: 'Practise {n} questions', nextL: 'Next {t}', sims: 'Simulation', pickSim: 'Choose a simulation', simReset: 'Reset', simMore: 'Formulas and limits', realLab: 'Real experiments', otherSim: 'Simulations on other sites',
                 w_home: 'Do it yourself', w_lab: 'Supervised laboratory', w_site: 'Real site, permission needed', gear: 'Equipment', safety: 'Safety',
                 qOf: 'Question {i} of {n}', right: 'Correct', wrong: 'The answer is {a}', next: 'Next question', result: 'See result', allRight: 'All correct', missed: 'Missed questions come back in Review tomorrow', back: 'Back to the lesson', again: 'Do it again',
                 noDue: 'Nothing due today', goLearn: 'Go to lessons', left: '{n} left', reveal: 'Show answer', notYet: 'Not yet', recalled: 'Got it', reviewed: 'Reviewed all {n} questions',
-                scope: 'Scope', scopeDone: 'Lessons I have finished', examN: '{n} questions', quit: 'Quit exam', recent: 'Latest exams', examAgain: 'Take another', mins: '{m} min',
+                scope: 'Questions from', scopeDone: 'Lessons I have finished', examN: '{n} questions', quit: 'Quit exam', recent: 'Latest exams', examAgain: 'Take another', mins: '{m} min',
                 noNotes: 'No notes yet', searchNotes: 'Search notes', noMatch: 'No notes match'
             },
         });
@@ -131,8 +131,11 @@
         // ── ชิ้นส่วนร่วม ──
         const Icon = ({ name, label }) => <svg className="ome-icon" aria-hidden={label ? undefined : 'true'} role={label ? 'img' : undefined} aria-label={label}><use href={`icons.svg#i-${name}`} /></svg>;
         const C = ({ children }) => <span data-i18n-skip>{children}</span>;
-        const Meter = ({ value, max }) => <div className="meter sm" aria-hidden="true"><i style={{ width: `${max ? value / max * 100 : 0}%` }}></i></div>;
-        const Back = ({ to, children }) => <div><a className="btn ghost eng-act" style={{ marginLeft: -14 }} data-k="back" href={to}><Icon name="arrow-left" />{children}</a></div>;
+        // แถบรายข้อ: ถูก/ผิด/ข้อปัจจุบัน
+        const Ticks = ({ res, i, n }) => <div className="eng-ticks" aria-hidden="true">{Array.from({ length: n }, (_, k) => <i key={k} className={res[k] === true ? 'ok' : res[k] === false ? 'no' : k === i ? 'at' : undefined}></i>)}</div>;
+        const streakOf = res => { let n = 0; while (n < res.length && res[res.length - 1 - n]) n++; return n; };
+        const Stamp = ({ fresh }) => <span className={'eng-stamp' + (fresh ? ' fresh' : '')} data-k="stamp">{T('stamp')}</span>;
+        const Back = ({ to, children }) => <div className="eng-back"><a className="btn ghost eng-act" data-k="back" href={to}><Icon name="arrow-left" />{children}</a></div>;
         const isDone = (d, idx, id) => !!d.completed[TE.keyOf(idx, id)];
         const branchStat = (d, idx, b) => { const L = TE.listOf(idx, b); return { list: L, done: L.filter(id => isDone(d, idx, id)).length, next: L.find(id => !isDone(d, idx, id)) || L[0] }; };
 
@@ -294,10 +297,10 @@
                     )}
                     <div className={'eng-board' + (b.unit ? '' : ' flat')}>
                         {ys.map(n => {
-                            const L = b.items.filter(i => i.y === n), les = L.filter(i => i.lesson);
+                            const L = b.items.filter(i => i.y === n), les = L.filter(i => i.lesson), got = les.filter(i => isDone(d, idx, i.lesson)).length;
                             return (
                                 <section key={n} className={n === y ? 'on' : undefined} aria-label={b.unit ? label(n) : undefined}>
-                                    {b.unit && <div className="eng-yhead"><h2>{label(n)}</h2><span aria-hidden="true">{T('before')}</span><span className="eng-num">{les.filter(i => isDone(d, idx, i.lesson)).length}/{les.length}</span></div>}
+                                    {b.unit && <div className="eng-yhead"><h2>{label(n)}</h2><span aria-hidden="true">{L.some(i => i.p.some(p => nos[p])) && T('afterNo')}</span><span className="eng-num">{les.length > 0 && `${got}/${les.length}`}</span><i className="eng-bar" aria-hidden="true" style={{ width: `${les.length ? got / les.length * 100 : 0}%` }}></i></div>}
                                     <div className="eng-plan"><ul>{L.map(i => <li key={i.id}><PlanItem i={i} no={nos[i.id]} nos={nos} idx={idx} d={d} b={b} hot={hot} setHot={setHot} /></li>)}</ul></div>
                                 </section>
                             );
@@ -327,7 +330,7 @@
         function LessonFig({ ids, to }) {
             const [s] = useLoad(loadSims, []);
             const E = s.st === 'ok' ? s.v : null, id = E && ids.find(x => E.byId[x]), box = useRef(null), lang = OME_I18N.lang();
-            useEffect(() => { if (id) E.mount(box.current, id, { reset: T('simReset') }, { fig: window.ENG_FIGS, compact: true }); }, [id, lang]);
+            useEffect(() => { if (id) return E.mount(box.current, id, { play: T('play'), pause: T('pause'), reset: T('simReset') }, { fig: window.ENG_FIGS, compact: true }); }, [id, lang]);
             if (s.st === 'load') return <section className="card eng-figbox"><div className="empty" role="status"><span className="spinner" aria-hidden="true"></span></div></section>;
             if (!id) return null;
             return (
@@ -347,7 +350,7 @@
             const box = useRef(null), lang = OME_I18N.lang();
             useEffect(() => {
                 if (!id) return;
-                return E.mount(box.current, id, { v2: T('v2d'), v3: T('v3d'), apart: T('apart'), fail3: T('fail3'), view: T('view'), reset: T('simReset'), more: T('simMore'), goal: T('goal'), make: T('make'), now: T('nowAt'), hit: T('hit'), again: T('newGoal'), guess: T('guess'), ask: T('ask'), up: T('up'), down: T('down'), same: T('same'), yes: T('yes'), no: T('no'), avg: T('avg'), calc: T('byCalc'), measure: T('measure'), record: T('record'), log: T('log'), clear: T('clear') },
+                return E.mount(box.current, id, { play: T('play'), pause: T('pause'), v2: T('v2d'), v3: T('v3d'), apart: T('apart'), fail3: T('fail3'), view: T('view'), reset: T('simReset'), more: T('simMore'), goal: T('goal'), make: T('make'), now: T('nowAt'), hit: T('hit'), again: T('newGoal'), guess: T('guess'), ask: T('ask'), up: T('up'), down: T('down'), same: T('same'), yes: T('yes'), no: T('no'), avg: T('avg'), calc: T('byCalc'), measure: T('measure'), record: T('record'), log: T('log'), clear: T('clear') },
                     { fig: window.ENG_FIGS, rows: () => readMap('lab')[id], save: rows => update('lab', m => { const o = { ...(isMap(m) ? m : {}) }; if (rows.length) o[id] = rows; else delete o[id]; return o; }), confirm: () => tanotConfirmDelete(T('clearQ')) });
             }, [id, lang]);
             if (!id) return null;
@@ -437,7 +440,7 @@
                 <div className="eng-stack">
                     <Back to={href(b.id)}><C>{b.th}</C></Back>
                     <header className="eng-tb eng-tt">
-                        <div className="wide"><h1 data-i18n-skip>{t.title}</h1></div>
+                        <div><h1 data-i18n-skip>{t.title}</h1>{isDone(d, idx, t.id) && <Stamp />}</div>
                         <Cell label={T('sheet')}><b className="eng-num">{sheetOf(idx, b.id, t.id)}</b></Cell>
                         {pre.length > 0 && <div className="eng-pre"><small>{T('before')}</small>{pre.map(p => <button key={p} className="chip" data-k="prereq" onClick={() => go(home(p), p)} data-i18n-skip>{idx.topics[p].t}</button>)}</div>}
                     </header>
@@ -455,12 +458,10 @@
                         </div>
                     ) : (
                         <div className="eng-les">
+                            <div className="eng-md eng-lead" data-i18n-skip><p className="lead">{t.overview}</p></div>
                             {t.sims.length > 0 && <LessonFig key={t.id} ids={t.sims} to={href(b.id, t.id, 'lab')} />}
                             <article className="eng-stack wide">
-                                <div className="eng-md" data-i18n-skip>
-                                    <p className="lead">{t.overview}</p>
-                                    <div dangerouslySetInnerHTML={{ __html: mdToHtml(t.lesson) }} />
-                                </div>
+                                <div className="eng-md" data-i18n-skip dangerouslySetInnerHTML={{ __html: mdToHtml(t.lesson) }} />
                                 {acts}
                             </article>
                             <aside className="eng-stack wide">
@@ -475,41 +476,50 @@
         }
 
         // ── ข้อสอบเลือกตอบ (ฝึกของบท + สอบ) ──
-        function Choice({ q, i, n, last, onAnswer, onNext, meta }) {
+        function Choice({ q, i, n, last, res, onAnswer, onNext, meta }) {
             const [a, setA] = useState(null);
             const nextRef = useRef(null);
             useEffect(() => { if (a != null && nextRef.current) nextRef.current.focus({ preventScroll: true }); }, [a]);
             const pick = j => { setA(j); onAnswer(j === q.answer); };
+            // แป้น 1–4 เลือกคำตอบ
+            useEffect(() => {
+                if (a != null) return;
+                const f = e => { const j = +e.key - 1; if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input, textarea, select, dialog') && q.options[j] != null) pick(j); };
+                window.addEventListener('keydown', f);
+                return () => window.removeEventListener('keydown', f);
+            });
+            const combo = streakOf(res);
             return (
                 <div className="eng-stack">
                     <p className="eng-mut">{T('qOf', { i: i + 1, n })}{meta && <> · <C>{meta}</C></>}</p>
-                    <Meter value={i + 1} max={n} />
+                    <Ticks res={res} i={i} n={n} />
                     <h2 className="eng-q" data-i18n-skip>{q.q}</h2>
                     <div className="eng-ans" data-i18n-skip>
                         {q.options.map((o, j) => <button key={j} data-k="opt" data-right={j === q.answer ? '1' : undefined} disabled={a != null} className={'btn eng-opt' + (a == null ? '' : j === q.answer ? ' ok' : j === a ? ' no' : '')} onClick={() => pick(j)}><span>{o}</span>{a != null && j === q.answer ? <Icon name="check" label={T('rightMark')} /> : j === a ? <Icon name="x" label={T('wrongMark')} /> : null}</button>)}
                     </div>
-                    <p role="status" className={'eng-fb ' + (a === q.answer ? 'ok' : 'no')}>{a == null ? '' : a === q.answer ? T('right') : <>{T('wrong', { a: '' })}<C>{q.options[q.answer]}</C></>}</p>
+                    <p role="status" className={'eng-fb ' + (a === q.answer ? 'ok' : 'no')}>{a == null ? '' : a === q.answer ? <>{T('right')}{combo > 1 && <b className="eng-combo">{T('combo', { n: combo })}</b>}</> : <>{T('wrong', { a: '' })}<C>{q.options[q.answer]}</C></>}</p>
                     {a != null && <button ref={nextRef} className="btn primary eng-act" data-k="qnext" onClick={onNext}>{T(last ? 'result' : 'next')}</button>}
                 </div>
             );
         }
         function Quiz({ idx, b, t }) {
             const qs = useMemo(() => t.quiz.map((q, i) => ({ q, i })).filter(x => x.q), [t]);
-            const [i, setI] = useState(0), [score, setScore] = useState(0), [round, setRound] = useState(0);
+            const [i, setI] = useState(0), [res, setRes] = useState([]), score = res.filter(Boolean).length, [round, setRound] = useState(0);
             const key = TE.keyOf(idx, t.id);
-            const answer = ok => { answerCard(key + ':' + qs[i].i, ok); if (ok) { setScore(s => s + 1); addXp(100); } };
+            const answer = ok => { answerCard(key + ':' + qs[i].i, ok); setRes(r => [...r, ok]); if (ok) addXp(100); };
             const next = () => { if (i + 1 >= qs.length) update('completed', m => ({ ...(isMap(m) ? m : {}), [key]: true })); setI(i + 1); window.scrollTo(0, 0); };
             const L = TE.listOf(idx, b.id), nx = L[L.indexOf(t.id) + 1];
             return (
                 <div className="eng-stack eng-narrow">
                     <Back to={href(b.id, t.id)}><C>{t.title}</C></Back>
-                    {i < qs.length ? <Choice key={round + ':' + i} q={qs[i].q} i={i} n={qs.length} last={i + 1 >= qs.length} onAnswer={answer} onNext={next} /> : (
+                    {i < qs.length ? <Choice key={round + ':' + i} q={qs[i].q} i={i} n={qs.length} last={i + 1 >= qs.length} res={res} onAnswer={answer} onNext={next} /> : (
                         <section className="card eng-stack">
-                            <p className="eng-score">{score}/{qs.length}</p>
+                            <div className="eng-end"><p className="eng-score">{score}/{qs.length}</p><Stamp fresh /></div>
+                            <Ticks res={res} n={qs.length} />
                             <h2>{T(score === qs.length ? 'allRight' : 'missed')}</h2>
                             <div className="eng-acts">
                                 {nx && <a className="btn primary eng-act" data-k="nextTopic" href={href(b.id, nx)}>{T('nextL', { t: '' })}<C>{idx.topics[nx].t}</C></a>}
-                                <button className={nx ? 'btn eng-act' : 'btn primary eng-act'} data-k="retry" onClick={() => { setI(0); setScore(0); setRound(round + 1); }}>{T('again')}</button>
+                                <button className={nx ? 'btn eng-act' : 'btn primary eng-act'} data-k="retry" onClick={() => { setI(0); setRes([]); setRound(round + 1); }}>{T('again')}</button>
                                 <a className="btn eng-act" href={href(b.id, t.id)}>{T('back')}</a>
                             </div>
                         </section>
@@ -518,11 +528,21 @@
             );
         }
 
+        // การ์ดคำตอบ: ปัดขวา = จำได้ ปัดซ้าย = จำไม่ได้ (ปุ่มด้านล่างทำงานเดียวกัน)
+        const SWIPE = 90;
+        function SwipeCard({ onMark, onSide, children }) {
+            const [x, setX] = useState(0), from = useRef(null);
+            const end = e => { if (from.current == null) return; const dx = e.type === 'pointercancel' ? 0 : e.clientX - from.current; from.current = null; setX(0); onSide(0); if (Math.abs(dx) >= SWIPE) onMark(dx > 0); };
+            return <div className={'card eng-swipe' + (x >= SWIPE ? ' yes' : x <= -SWIPE ? ' not' : '')} data-k="answer" data-i18n-skip style={x ? { transform: `translateX(${x}px) rotate(${x / 40}deg)`, transition: 'none' } : undefined}
+                onPointerDown={e => { if (e.pointerType === 'mouse' && e.button) return; from.current = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); }}
+                onPointerMove={e => { if (from.current == null) return; const dx = e.clientX - from.current; setX(dx); onSide(Math.abs(dx) >= SWIPE ? Math.sign(dx) : 0); }} onPointerUp={end} onPointerCancel={end}>{children}</div>;
+        }
+
         // ── ทบทวน: กองที่ครบกำหนดตอนเปิดหน้า ──
         function Review({ idx }) {
             const [keys] = useState(() => dueKeys(readMap('srs'), idx));
             const [s, retry] = useLoad(() => TE.questions(keys).then(m => { if (keys.length && !Object.keys(m).length) throw Object.assign(new Error(), { code: 'offline' }); return keys.filter(k => m[k]).map(k => ({ k, ...m[k] })); }), []);
-            const [i, setI] = useState(0), [open, setOpen] = useState(false);
+            const [i, setI] = useState(0), [open, setOpen] = useState(false), [side, setSide] = useState(0);
             const mark = ok => { answerCard(s.v[i].k, ok); if (ok) addXp(30); setOpen(false); setI(i + 1); };
             return <Gate s={s} retry={retry}>{deck => {
                 if (i >= deck.length) return <div className="empty"><Icon name="circle-check" /><p className="empty-title">{deck.length ? T('reviewed', { n: deck.length }) : T('noDue')}</p><a className="btn eng-act" href="#">{T('goLearn')}</a></div>;
@@ -531,7 +551,7 @@
                     <div className="eng-stack eng-narrow">
                         <p className="eng-mut">{T('left', { n: deck.length - i })} · <C>{c.topic}</C></p>
                         <h2 className="eng-q" data-i18n-skip>{c.q}</h2>
-                        {open ? <><div className="card" data-i18n-skip>{c.a}</div><div className="eng-acts"><button className="btn eng-act" data-k="notyet" onClick={() => mark(false)}>{T('notYet')}</button><button className="btn primary eng-act" data-k="recalled" onClick={() => mark(true)}>{T('recalled')}</button></div></>
+                        {open ? <><SwipeCard key={c.k} onMark={mark} onSide={setSide}>{c.a}</SwipeCard><div className="eng-acts eng-two"><button className={'btn eng-act' + (side < 0 ? ' on' : '')} data-k="notyet" onClick={() => mark(false)}>{T('notYet')}</button><button className={'btn primary eng-act' + (side > 0 ? ' lit' : '')} data-k="recalled" onClick={() => mark(true)}>{T('recalled')}</button></div></>
                             : <div><button className="btn primary eng-act" data-k="reveal" onClick={() => setOpen(true)}>{T('reveal')}</button></div>}
                     </div>
                 );
@@ -542,17 +562,17 @@
         function Exam({ idx, d }) {
             const doneIds = Object.keys(idx.topics).filter(id => isDone(d, idx, id));
             const [scope, setScope] = useState(() => (TE.branch(idx, d.last.b) ? d.last.b : idx.branches[1] ? idx.branches[1].id : idx.branches[0].id));
-            const [run, setRun] = useState(null); // {qs, i, score, at} | 'load' | 'err'
+            const [run, setRun] = useState(null); // {qs, i, score, res, at} | 'load' | 'err'
             const start = async n => {
                 const ids = scope === '*' ? doneIds : TE.listOf(idx, scope);
                 const keys = shuffled(ids.flatMap(id => Array.from({ length: idx.topics[id].q }, (_, i) => TE.keyOf(idx, id) + ':' + i))).slice(0, n);
                 setRun('load');
                 try {
                     const m = await TE.questions(keys), qs = keys.filter(k => m[k]).map(k => ({ k, ...m[k] }));
-                    setRun(qs.length ? { qs, i: 0, score: 0, at: Date.now() } : 'err');
+                    setRun(qs.length ? { qs, i: 0, score: 0, res: [], at: Date.now() } : 'err');
                 } catch (e) { setRun('err'); }
             };
-            const answer = ok => { answerCard(run.qs[run.i].k, ok); if (ok) { addXp(20); setRun(r => ({ ...r, score: r.score + 1 })); } };
+            const answer = ok => { answerCard(run.qs[run.i].k, ok); if (ok) addXp(20); setRun(r => ({ ...r, score: r.score + (ok ? 1 : 0), res: [...r.res, ok] })); };
             const next = () => {
                 if (run.i + 1 >= run.qs.length) update('exams', a => [{ date: new Date().toISOString(), score: run.score, total: run.qs.length, sec: Math.round((Date.now() - run.at) / 1000) }, ...(Array.isArray(a) ? a : [])].slice(0, 50));
                 setRun({ ...run, i: run.i + 1 }); window.scrollTo(0, 0);
@@ -561,8 +581,8 @@
                 const end = run.i >= run.qs.length;
                 return (
                     <div className="eng-stack eng-narrow">
-                        {end ? <section className="card eng-stack"><p className="eng-score">{run.score}/{run.qs.length}</p><h2>{T(run.score === run.qs.length ? 'allRight' : 'missed')}</h2><div><button className="btn primary eng-act" data-k="examAgain" onClick={() => setRun(null)}>{T('examAgain')}</button></div></section>
-                            : <><Choice key={run.i} q={run.qs[run.i]} i={run.i} n={run.qs.length} last={run.i + 1 >= run.qs.length} onAnswer={answer} onNext={next} meta={run.qs[run.i].topic} /><div><button className="btn ghost eng-act" style={{ marginLeft: -14 }} data-k="quit" onClick={() => setRun(null)}>{T('quit')}</button></div></>}
+                        {end ? <section className="card eng-stack"><p className="eng-score">{run.score}/{run.qs.length}</p><Ticks res={run.res} n={run.qs.length} /><h2>{T(run.score === run.qs.length ? 'allRight' : 'missed')}</h2><div><button className="btn primary eng-act" data-k="examAgain" onClick={() => setRun(null)}>{T('examAgain')}</button></div></section>
+                            : <><Choice key={run.i} q={run.qs[run.i]} i={run.i} n={run.qs.length} last={run.i + 1 >= run.qs.length} res={run.res} onAnswer={answer} onNext={next} meta={run.qs[run.i].topic} /><div><button className="btn ghost eng-act" style={{ marginLeft: -14 }} data-k="quit" onClick={() => setRun(null)}>{T('quit')}</button></div></>}
                     </div>
                 );
             }

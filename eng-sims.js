@@ -670,11 +670,11 @@ const cleanRows = (s, a) => (Array.isArray(a) ? a : []).filter(r => r && typeof 
 /* คืนฟังก์ชันปิด (ทิ้งภาพ 3 มิติ) · opt.fig = eng-figs.js · opt.compact = ไดอะแกรม + ตัวปรับ (ในหน้าบทเรียน) · opt.rows()/opt.save(rows)/opt.confirm() = ตารางบันทึกผล */
 function mount(el, id, label = {}, opt = {}) {
   const s = byId[id]; if (!s) return; let v = start(s), g = null, a = null, load = () => cleanRows(s, opt.rows ? opt.rows() : []), rows = load();
-  const L = { reset: 'คืนค่าเริ่ม', more: 'สูตรและขอบเขต', goal: 'โจทย์', make: 'ทำให้{t}ได้ {x}', now: 'ตอนนี้ {x}', hit: 'ได้แล้ว', again: 'โจทย์ใหม่', guess: 'ทายก่อนลอง', ask: '{i}เปลี่ยนจาก {a} เป็น {b} แล้ว{o}จะเป็นอย่างไร', up: 'เพิ่มขึ้น', down: 'ลดลง', same: 'เท่าเดิม', yes: 'ทายถูก', no: 'ยังไม่ใช่', avg: 'เฉลี่ย {n} ครั้ง', calc: 'ตามสูตร', measure: 'วัดค่า', record: 'บันทึกผล', log: 'ผลที่บันทึก', clear: 'ล้างตาราง', v2: 'แบบเขียน', v3: '3 มิติ', apart: 'แยกชิ้น', fail3: 'เปิดภาพ 3 มิติไม่ได้', view: 'มุมมอง', ...label }, lab = !opt.compact, d3 = lab && D3[id];
+  const L = { reset: 'คืนค่าเริ่ม', more: 'สูตรและขอบเขต', goal: 'โจทย์', make: 'ทำให้{t}ได้ {x}', now: 'ตอนนี้ {x}', hit: 'ได้แล้ว', again: 'โจทย์ใหม่', guess: 'ทายก่อนลอง', ask: '{i}เปลี่ยนจาก {a} เป็น {b} แล้ว{o}จะเป็นอย่างไร', up: 'เพิ่มขึ้น', down: 'ลดลง', same: 'เท่าเดิม', yes: 'ทายถูก', no: 'ยังไม่ใช่', avg: 'เฉลี่ย {n} ครั้ง', calc: 'ตามสูตร', measure: 'วัดค่า', record: 'บันทึกผล', log: 'ผลที่บันทึก', clear: 'ล้างตาราง', v2: 'แบบเขียน', v3: '3 มิติ', apart: 'แยกชิ้น', fail3: 'เปิดภาพ 3 มิติไม่ได้', view: 'มุมมอง', play: 'เล่น{t}', pause: 'หยุด{t}', ...label }, lab = !opt.compact, d3 = lab && D3[id];
   let big = null, want = false, dead = false; // big = ภาพ 3 มิติที่เปิดอยู่
   const tx = ([k, , u, d], o) => fmt(o[k], d) + (u && typeof o[k] == 'number' ? ' ' + u : ''), b = (k, t, c = '') => `<button type="button" class="btn${c}" data-do="${k}"><span>${t}</span></button>`;
   el.innerHTML = `<div class="sim${lab ? ' lab' : ''}"><div class="sim-top">${lab ? '<div class="sim-goal"></div>' : ''}<div class="sim-draw"><div class="sim-2d"></div>${d3 ? `<div class="sim-3d" hidden></div><div class="sim-view"><div class="segmented" role="group" aria-label="${L.view}"><button type="button" data-do="v2" aria-pressed="true">${L.v2}</button><button type="button" data-do="v3" aria-pressed="false">${L.v3}</button></div><button type="button" class="btn" data-do="apart" aria-pressed="false" hidden>${L.apart}</button><span role="status"></span></div>` : ''}</div>
-<div class="sim-in">${s.in.map((i, n) => `<label for="sim-${id}-${n}"><span>${i[1]}</span><output></output><input id="sim-${id}-${n}" type="range" data-k="${i[0]}" min="${i[3]}" max="${i[4]}" step="${i[5]}"></label>`).join('')}<div class="sim-acts">${b('reset', L.reset)}${lab && opt.save ? b('record', real(s) ? L.measure : L.record, ' primary') : ''}</div></div></div>
+<div class="sim-in">${s.in.map((i, n) => `<div class="sim-row"><label for="sim-${id}-${n}"><span>${i[1]}</span><output></output><input id="sim-${id}-${n}" type="range" data-k="${i[0]}" min="${i[3]}" max="${i[4]}" step="${i[5]}"></label><button type="button" class="btn icon" data-do="play" data-n="${n}"></button></div>`).join('')}<div class="sim-acts">${b('reset', L.reset)}${lab && opt.save ? b('record', real(s) ? L.measure : L.record, ' primary') : ''}</div></div></div>
 ${lab ? `<dl class="sim-out"></dl><div class="sim-plot"></div><div class="sim-log"></div>
 <details class="sim-more disclosure"><summary>${L.more}</summary><div class="disclosure-body"><div>${s.formula.map(f => `<p><code>${f}</code></p>`).join('')}<p>${s.valid}</p></div></div></details>` : ''}</div>`;
   const q = c => el.querySelector(c), ins = [...el.querySelectorAll('input')];
@@ -710,21 +710,35 @@ ${lab ? `<dl class="sim-out"></dl><div class="sim-plot"></div><div class="sim-lo
     try { const M = await import('./eng-3d.js'), x = await M.open(box, id, d3, s.title); if (dead || big) { x.dispose(); return; } big = x; big.draw(v, s.f(v)); show(want); }
     catch (e) { if (!dead) { console.warn('eng-3d', e); box.innerHTML = ''; show(false, L.fail3); } }
   };
+  // เล่น: เลื่อนค่าเดียวจากค่าปัจจุบัน → สูงสุด → ต่ำสุด → กลับที่เดิม (ราว 7 วินาที) ภาพกับกราฟขยับตาม · แตะแถบหรือกดซ้ำ = หยุด
+  let run = null;
+  const playIcons = () => el.querySelectorAll('[data-do=play]').forEach(n => { const on = !!run && run.n == n.dataset.n, t = (on ? L.pause : L.play).replace('{t}', ' ' + s.in[n.dataset.n][1]); n.innerHTML = `<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-${on ? 'pause' : 'play'}"/></svg>`; n.setAttribute('aria-label', t); n.title = t; });
+  const stop = () => { if (!run) return; cancelAnimationFrame(run.raf); run = null; playIcons(); };
+  const play = n => {
+    const [k, , , lo, hi, st] = s.in[n], from = v[k], len = 2 * (hi - lo); let t0 = null; run = { n, raf: 0 };
+    const step = t => { if (t0 == null) t0 = t; const d = Math.min(1, (t - t0) / 7000) * len, up = hi - from; let x = d <= up ? from + d : d <= up + hi - lo ? hi - (d - up) : lo + (d - up - (hi - lo));
+      if (d >= len) { v[k] = from; draw(); stop(); return; }
+      x = Math.min(hi, +(lo + Math.round((x - lo) / st) * st).toFixed(8)); if (x != v[k]) { v[k] = x; draw(); } run.raf = requestAnimationFrame(step); };
+    run.raf = requestAnimationFrame(step); playIcons();
+  };
   const act = {
+    play: n => { const same = run && run.n == n.dataset.n; stop(); if (!same) play(n.dataset.n); },
     v2: () => show(false), v3: open3,
     apart: n => { const on = n.getAttribute('aria-pressed') != 'true'; n.setAttribute('aria-pressed', on); big.explode(on); },
-    reset: () => { v = start(s); draw(); },
+    reset: () => { stop(); v = start(s); draw(); },
     // สลับ ทาย ↔ โจทย์ตั้งค่า
-    goal: () => { const was = a; a = was ? null : ask(s); g = a ? null : goal(s); q('.sim-goal').innerHTML = ''; q('.sim-goal').classList.remove('ok'); v = start(s); draw(); if (a) drawAsk(); const n = q(a ? '[data-do=pick]' : '[data-do=goal]'); if (n) n.focus(); },
-    pick: n => { a.pick = +n.dataset.n; v = { ...start(s), [a.i]: a.to }; draw(); drawAsk(); q('[data-do=goal]').focus(); },
+    goal: () => { stop(); const was = a; a = was ? null : ask(s); g = a ? null : goal(s); q('.sim-goal').innerHTML = ''; q('.sim-goal').classList.remove('ok'); v = start(s); draw(); if (a) drawAsk(); const n = q(a ? '[data-do=pick]' : '[data-do=goal]'); if (n) n.focus(); },
+    pick: n => { stop(); a.pick = +n.dataset.n; v = { ...start(s), [a.i]: a.to }; draw(); drawAsk(); q('[data-do=goal]').focus(); },
     record: () => { rows = load().concat(real(s) ? { ...v, m: measure(s, v) } : { ...v }).slice(-ROWS); opt.save(rows); drawLog(); draw(); },
     clear: async () => { if (opt.confirm && !(await opt.confirm())) return; rows = []; opt.save(rows); drawLog(); draw(); const n = q('[data-do=record]'); if (n) n.focus(); },
   };
-  el.oninput = e => { const k = e.target.dataset.k; if (k) { v[k] = +e.target.value; draw(); } };
+  el.oninput = e => { const k = e.target.dataset.k; if (k) { stop(); v[k] = +e.target.value; draw(); } };
   el.onclick = e => { const n = e.target.closest('[data-do]'); if (n) act[n.dataset.do](n); };
   if (lab) { a = ask(s); if (!a) g = goal(s); }
-  drawLog(); draw(); if (a) drawAsk();
-  return () => { dead = true; if (big) big.dispose(); big = null; };
+  playIcons(); drawLog(); draw(); if (a) drawAsk();
+  // ครั้งแรกที่เปิด เส้นของไดอะแกรมวาดตัวเอง (CSS .draw-in; draw() ครั้งถัดไปสร้าง SVG ใหม่จึงหยุดเอง)
+  const ink = q('.sim-2d svg'); if (ink) { ink.classList.add('draw-in'); ink.querySelectorAll('path:not(.z):not(.n),line:not(.z),polyline,rect:not(.n),circle:not(.n)').forEach(n => n.setAttribute('pathLength', 1)); ink.addEventListener('animationend', () => ink.classList.remove('draw-in'), { once: true }); }
+  return () => { dead = true; stop(); if (big) big.dispose(); big = null; };
 }
 // หัวข้อเดิม 12 หัวข้อในหมวดบำรุงรักษาไฟฟ้าที่มีแบบจำลองใช้ร่วม
 const MAINT = { transformer: ['short-circuit'], switchgear: ['short-circuit'], 'protection-relay': ['idmt', 'short-circuit'], grounding: ['earth-rod'], 'insulation-test': ['insulation-ir'], cable: ['voltage-drop'], 'power-quality': ['power-factor', 'rlc'], 'ups-battery-genset': ['battery'], thermography: ['thermo-load'], 'maintenance-strategy': ['availability', 'eoq'] };

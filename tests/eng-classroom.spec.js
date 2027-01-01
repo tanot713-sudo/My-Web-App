@@ -324,6 +324,54 @@ test.describe('หน้าเรียน', () => {
     expect(errors).toEqual([]);
   });
 
+  test('เล่นแถบปรับ: ค่าเลื่อนเอง กดซ้ำหรือแตะแถบแล้วหยุด ออกจากหน้าไม่มี error', async ({ page }) => {
+    const { errors } = await open(page, { hash: LAB });
+    const play = page.locator('.sim-row [data-do=play]').first(), input = page.locator('.sim-row input').first();
+    const v0 = await input.inputValue();
+    await play.click(); await expect(play).toHaveAttribute('aria-label', /^หยุด/);
+    await expect.poll(() => input.inputValue()).not.toBe(v0);
+    await play.click(); await expect(play).toHaveAttribute('aria-label', /^เล่น/);
+    const v1 = await input.inputValue(); await page.evaluate(() => new Promise((r) => { let n = 20; const f = () => (--n ? requestAnimationFrame(f) : r()); f(); }));
+    expect(await input.inputValue()).toBe(v1);
+    await play.click(); await input.focus(); await page.keyboard.press('End');
+    await expect(play).toHaveAttribute('aria-label', /^เล่น/); expect(await input.inputValue()).toBe(await input.getAttribute('max'));
+    await play.click(); await page.locator('[data-k=tab-lesson]').click(); await expect(page.locator('[data-k=fig]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('ฝึก: แป้นเลขเลือกคำตอบ แถบรายข้อ นับถูกติดกัน ตราเรียนครบขึ้นเมื่อทำครบ', async ({ page }) => {
+    const { errors } = await open(page, { hash: 'b=elec-maint&t=grounding' });
+    await expect(page.locator('[data-k=stamp]')).toHaveCount(0);
+    await page.locator('[data-k=tab-quiz]').click();
+    const qs = F.quiz('grounding'), combo = page.locator('.eng-combo');
+    for (let i = 0; i < qs.length; i++) {
+      await expect(page.locator('.eng-q')).toHaveText(qs[i].q);
+      await page.keyboard.press(String((i === 2 ? (qs[i].answer + 1) % 4 : qs[i].answer) + 1));
+      await expect(page.locator('[data-k=opt]').first()).toBeDisabled();
+      if (i === 1 || i === 4) await expect(combo).toHaveText('ติดกัน 2 ข้อ'); else await expect(combo).toHaveCount(0);
+      await page.keyboard.press('Enter');
+    }
+    await expect(page.locator('.eng-ticks i')).toHaveCount(5); await expect(page.locator('.eng-ticks .no')).toHaveCount(1);
+    await expect(page.locator('[data-k=stamp]')).toHaveText('เรียนครบ');
+    await page.goto(PAGE + '#b=elec-maint&t=grounding');
+    await expect(page.locator('.eng-tt [data-k=stamp]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('ทบทวน: ปัดการ์ดไม่ถึงระยะ = ไม่นับ ปัดขวา = จำได้ ปัดซ้าย = จำไม่ได้', async ({ page }) => {
+    const t0 = NOW.getTime(), k = (n) => 'elec-maint:grounding:' + n;
+    const { errors } = await open(page, { hash: 'v=review', seed: { srs: { [k(0)]: { interval: 3, due: t0 - 2 }, [k(1)]: { interval: 3, due: t0 - 1 } } } });
+    const swipe = async (dx) => { const b = await page.locator('[data-k=answer]').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y, { steps: 5 }); await page.mouse.up(); };
+    await page.locator('[data-k=reveal]').click(); await swipe(50);
+    expect((await read(page, 'srs'))[k(0)].interval).toBe(3);
+    await swipe(140); await expect(page.locator('.eng-q')).toHaveText(F.quiz('grounding')[1].q);
+    await page.locator('[data-k=reveal]').click(); await swipe(-140);
+    await expect(page.locator('.empty')).toContainText('ทบทวนครบ 2 ข้อแล้ว');
+    const srs = await read(page, 'srs');
+    expect(srs[k(0)]).toEqual(LC.lbeNext({ interval: 3 }, true, t0)); expect(srs[k(1)]).toEqual(LC.lbeNext({ interval: 3 }, false, t0));
+    expect(errors).toEqual([]);
+  });
+
   test('ทบทวน: เฉพาะการ์ดถึงกำหนดที่มีในเนื้อหา · จำได้ขยับขั้น · การ์ดที่ไม่มีเนื้อหาไม่ถูกลบ', async ({ page }) => {
     const t0 = NOW.getTime();
     const srs = { 'engineering:civil-eng:0': { interval: 3, due: t0 - 2 }, 'engineering:gone:0': { interval: 7, due: t0 - 1 }, 'eng-foundation:f-calc1:0': { interval: 1, due: t0 + DAY } };

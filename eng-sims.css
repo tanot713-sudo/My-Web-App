@@ -8,6 +8,9 @@
 .eng-fig .s{fill:var(--ss)}.eng-fig .o{fill:var(--sp)}.eng-fig .f{fill:var(--si)}.eng-fig .hs{fill:var(--so)}.eng-fig .hf{fill:var(--s1);stroke:var(--s1)}.eng-fig .n{stroke:none}
 .eng-fig text,.eng-fig text.h{font-size:13.5px;fill:var(--si);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--sp);stroke-width:3px;stroke-linejoin:round}
 .eng-fig text.m{text-anchor:middle}.eng-fig text.e{text-anchor:end}.eng-fig text.h{fill:var(--s1);stroke:var(--sp)}.eng-fig text.b{font-weight:600}.eng-fig text.sm{font-size:12px}
+@media (prefers-reduced-motion:no-preference){.eng-fig.draw-in [pathLength]{stroke-dasharray:1;animation:eng-ink .9s ease-in-out}.eng-fig.draw-in text{animation:eng-fade .9s ease-in}}
+@keyframes eng-ink{from{stroke-dashoffset:1;fill-opacity:0}to{stroke-dashoffset:0}}
+@keyframes eng-fade{0%,60%{opacity:0}}
 /* 3 มิติ */
 .sim-3d{display:grid;place-items:center;width:100%;aspect-ratio:17/10;max-height:min(440px,62vh);overflow:hidden;background:var(--sp)}.sim-3d[hidden]{display:none}.sim-3d canvas{display:block;cursor:grab}.sim-3d canvas:active{cursor:grabbing}
 .sim-view{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.sim-view button{min-height:44px;font-size:16px}.sim-view .segmented > button{border-radius:0}.sim-view [role=status]{font-size:15px;color:var(--s2)}
@@ -31,6 +34,7 @@
 .sim-in label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;font-size:16px;line-height:1.4}
 .sim-in output{font-variant-numeric:tabular-nums;font-weight:600;text-align:end}
 .sim-in input{grid-column:1/-1;width:100%;height:40px;margin:0;accent-color:var(--s1);touch-action:pan-y}
+.sim-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 12px;align-items:end}.sim-row [data-do=play]{width:44px;height:44px;padding:0}
 .sim-acts{display:flex;flex-wrap:wrap;gap:12px}
 .sim-goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:14px 16px;border:1.5px solid var(--si);background:var(--sp)}
 .sim-goal:empty,.sim-log:empty{display:none}
