@@ -34,6 +34,8 @@ NAMES = {
     "lab-electronics": "scope generator board resistor inductor capacitor"
     " probe_1 probe_2 knob_f",
     "lab-survey": "tripod base alidade telescope bubble prism pole",
+    "lab-heat": "furnace furnace_door tongs tank_water tank_oil specimen"
+    " hardness_tester indenter",
 }
 FLUID = {"water", "oil", "floc"}  # ของไหลทะลุชิ้นอื่นได้
 

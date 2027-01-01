@@ -28,6 +28,7 @@ MODELS = [
     "lab-hydraulic",
     "lab-electronics",
     "lab-survey",
+    "lab-heat",
 ]
 
 
