@@ -24,6 +24,7 @@ MODELS = [
     "bogie",
     "turbofan",
     "lab-tensile",
+    "lab-press",
 ]
 
 

@@ -29,6 +29,7 @@ NAMES = {
     "bogie": "frame wheelset_1 wheelset_2 spring_1 spring_2 rail_l rail_r",
     "turbofan": "housing fan compressor combustor turbine_hp turbine_lp shaft nozzle",
     "lab-tensile": "frame crosshead grip_top grip_bottom specimen neck",
+    "lab-press": "frame platen_top platen_bottom cube cracks",
 }
 FLUID = {"water", "oil", "floc"}  # ของไหลทะลุชิ้นอื่นได้
 
