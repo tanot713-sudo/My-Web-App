@@ -31,6 +31,7 @@ MODELS = [
     "lab-heat",
     "lab-shear",
     "lab-jar",
+    "lab-lathe",
 ]
 
 
