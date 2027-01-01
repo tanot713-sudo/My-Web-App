@@ -31,6 +31,8 @@ NAMES = {
     "lab-tensile": "frame crosshead grip_top grip_bottom specimen neck",
     "lab-press": "frame platen_top platen_bottom cube cracks",
     "lab-hydraulic": "tank pump valve pipe_small pipe_large gauge_1 gauge_2 flowmeter",
+    "lab-electronics": "scope generator board resistor inductor capacitor"
+    " probe_1 probe_2 knob_f",
 }
 FLUID = {"water", "oil", "floc"}  # ของไหลทะลุชิ้นอื่นได้
 

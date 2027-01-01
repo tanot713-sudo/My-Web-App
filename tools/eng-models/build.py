@@ -26,6 +26,7 @@ MODELS = [
     "lab-tensile",
     "lab-press",
     "lab-hydraulic",
+    "lab-electronics",
 ]
 
 
