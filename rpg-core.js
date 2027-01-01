@@ -581,6 +581,7 @@
     projectile: ["dmg", "spell", "projectile"], ice: ["dmg", "spell", "projectile"], heal: ["buff"], meteor: ["dmg", "spell", "area"],
     multishot: ["dmg", "attack", "projectile", "multi"], power: ["dmg", "attack", "projectile"], rain: ["dmg", "attack", "projectile", "area"], focus: ["buff"],
     dash: ["dmg", "attack", "melee", "dash"], execute: ["dmg", "attack", "melee", "dash"], poison: ["dmg", "attack", "melee"], smoke: ["dmg", "area"],
+    pull: ["dmg", "spell", "area"], wave: ["dmg", "spell", "area"],
   };
   const YANT_SKILL = {
     ys_brutal:  { name: CT.yantSkill.ys_brutal.name,       icon: "💪", w: 30, need: ["dmg"], dmg: 1.3, mp: 1.25 },
@@ -935,9 +936,11 @@
     ATK_CD: { knight: 460, mage: 460, archer: 460, rogue: 340 },
     ATK_HIT: { knight: 60, mage: 65, archer: 60, rogue: 40 },   // กด → ดาเมจ
     ATK_RANGE: { knight: 1.3, mage: 2.4, archer: 2.6, rogue: 1.3 },
-    SKILL_HIT: { cleave: 100, bash: 80, slam: 100, projectile: 100, ice: 90, meteor: 520, multishot: 80, power: 100, rain: 180, dash: 100, execute: 100, poison: 70, warcry: 60, heal: 60, focus: 60, smoke: 60 },
+    SKILL_HIT: { cleave: 100, bash: 80, slam: 100, projectile: 100, ice: 90, meteor: 520, multishot: 80, power: 100, rain: 180, dash: 100, execute: 100, poison: 70, warcry: 60, heal: 60, focus: 60, smoke: 60, pull: 100, wave: 100 },
     BIG: ["meteor", "rain"],    // ท่าใหญ่ ดาเมจช้ากว่า 120 ms ได้ แต่เอฟเฟกต์เริ่มทันที
     ANIM: { start: 3, hit: 5, count: 8, tail: 50 }, // เริ่มที่เฟรมง้างสุด → เฟรมปะทะตรงเวลาดาเมจ → ท่าเก็บเฟรมละ tail
+    PULL: { range: 3.2, r: 2.3, ms: 180, stop: 0.45 }, // ธรณีสูบ: ระยะหาเป้า · รัศมีวง · เวลาที่ลากเข้า · หยุดห่างกลางวง
+    WAVE: { range: 3.4, len: 4.2, half: 1.15, n: 3, gap: 200 }, // แผ่นดินพิโรธ: แถบยาว len กว้างข้างละ half หน้าตัว โดน n ระลอกห่างกัน gap
     DASH: { ms: 80, back: 380, backMs: 220, air: 1.6 }, // สกิลพุ่งแทง: ถึงเป้าใน ms → อีก back ถอยกลับ (ขยับเองก่อน = ไม่ถอย)
     LUNGE: { range: 0.9, stop: 1.0, ms: 50 },       // เป้าเกินระยะไม่เกิน range → พุ่งไปหยุดห่างเป้า stop
     AIR: { dist: 2.2, r: 0.9 },                     // ยิง/ร่ายไม่มีเป้า: ไปข้างหน้า dist โดนตัวที่อยู่ในรัศมี r ของปลายทาง

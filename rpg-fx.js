@@ -9,7 +9,7 @@
   for (const k of ["naga", "kumbhan", "pret", "kochasi", "hera"]) for (let d = 0; d < 8; d++) FRAMES[k + "_t" + d] = 4;
   FRAMES.naga_u = 6;
   const BOSSES = ["snow", "north", "desert", "swamp", "badlands", "volcano", "frost", "wastes", "abyss"].map((k) => "boss_" + k);
-  const SETS = ["hit", "foe", "mob", ...BOSSES, "knight", "mage", "archer", "rogue"], BY_CLASS = { knight: "knight", mage: "mage", archer: "archer", rogue: "rogue" };
+  const SETS = ["hit", "foe", "mob", ...BOSSES, "knight", "mage", "archer", "rogue", "earth"], BY_CLASS = { knight: "knight", mage: "mage", archer: "archer", rogue: "rogue" };
   const DIR = [[1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]]; // เหมือน DIR_VEC ของ rpg-main.js
   const GROUND = -18850, FLASH = 99100.5, FALL = 99000, UNIT = 0.5; // บนพื้น ใต้เงาตัวละคร (-18800) และใต้ของทุกชิ้น
   // ภาพบวกแสงบนพื้นอยู่ชั้น GROUND+1…+6 ติดกันทั้งหมด: สลับกับภาพปกติทุกครั้ง = ส่งงานวาดเพิ่มหนึ่งก้อน
@@ -105,7 +105,7 @@
       }), x, y, ms);
     }
     // ---------- ฝ่ายศัตรู: แดงเข้มขอบดำ ----------
-    const RED = 0xff3a26, squash = (im, x, y, a, d) => sc.add.container(x, y, [im.setPosition(0, 0).setRotation(a)]).setScale(1, 0.5).setDepth(d); // ภาพมองจากบนที่หมุนในระนาบพื้น
+    const CLAY = 0xe0a860, RED = 0xff3a26, squash = (im, x, y, a, d) => sc.add.container(x, y, [im.setPosition(0, 0).setRotation(a)]).setScale(1, 0.5).setDepth(d); // ภาพมองจากบนที่หมุนในระนาบพื้น
     const soot = (g, x, y, k, d) => play("hit", "dust", x, y - 6, 80, k).setTint(g.soil).setDepth(d);
     // ถ่านแดงรวมที่อาวุธระหว่างง้าง สะเก็ดลอยเข้าหา · who() = บอสตอนนี้ {x, y, d, dir, sx, sy: ยืด/ยุบของตัวตอนง้าง}
     function gather(set, who, ms) {
@@ -730,6 +730,38 @@
           fling(Array.from({ length: 7 }, (_, i) => ({ o: pic("hit", "rock_" + (i % 6), x, y, 0.75).setDepth(q.d + 2), a: (i / 7) * Math.PI * 2 + Math.random() * 0.4, r: (46 + Math.random() * 40) * k, h: 24 + Math.random() * 26, spin: (Math.random() - 0.5) * 9 })), x, y, 620);
           chips(x, y, 5, 66 * k, 26, 640, q.d + 2);
         });
+        return true;
+      },
+      // ธรณีสูบ: วังวนดินลายกนกหดเข้ากลาง แท่งดินผุดล้อมวงเอนเข้าหาหลุม ฝุ่นไหลเข้า · R = รัศมีที่โดนเป็นช่อง
+      maw(to, hit, R) {
+        if (!has(sc, "earth")) return false;
+        const p = at(), rim = R * TILE, k = rim / 79, g = { soil: p.soil };
+        dust(p.x, p.y + 2, 0.9, p.d - 1, true);
+        const o = pic("earth", "maw_1", to.x, to.y, k * 1.35).setDepth(GROUND + 0.1).setAlpha(0); sc.tweens.add({ targets: o, alpha: 0.9, scale: UNIT * k, duration: hit, ease: "Quad.easeIn", onComplete: () => o.destroy() });
+        around(lite() ? 3 : 6, 0.3, (a) => { const q = spot(to, a, rim), d = pic("hit", "dust_1", q.x, q.y, 0.8).setTint(g.soil).setDepth(q.d); sc.tweens.add({ targets: d, x: to.x, y: to.y, alpha: 0.2, duration: hit + 150, ease: "Quad.easeIn", onComplete: () => d.destroy() }); });
+        wait(hit, () => {
+          inlaid(["earth", "maw"], to.x, to.y, k, 620, 620); glow(to.x, to.y, 1.5 * k, 0.4, 480, 80, CLAY);
+          erupt("earth", "clod", around(lite() ? 5 : 9, 0.2, (a, i) => { const q = spot(to, a, rim * 0.86); return { ...q, flip: Math.cos(a) > 0, k: q.k * 0.8, i: Math.sin(a) > 0.3 ? 3 : i % 3, at: 10 * (i % 4) }; }), 420, 0.5);
+          dust(to.x, to.y + 4, 1.3, to.d + 1, true); chips(to.x, to.y, 5, 40, 34, 560, to.d + 2); boulders(to.x, to.y, to.d + 2, 4, rim * 0.6, 34, 560, CLAY);
+        });
+        return true;
+      },
+      // แผ่นดินพิโรธ: กำแพงดินผุดไล่จากหน้าเท้าออกไปเป็นระลอก ระลอกหลังสูงกว่าระลอกหน้า · (cx, cy) = ทิศบนพื้น len, half = ความยาวกับครึ่งความกว้างของแถบที่โดนเป็นช่อง
+      surge(cx, cy, len, half, hit, n, gap) {
+        if (!has(sc, "earth")) return false;
+        const p = at(), steps = lite() ? 3 : 4, wide = half * TILE * 0.72;
+        const on = (s, side) => { const r = (0.85 + (len - 1.25) * s / (steps - 1)) * TILE, x = p.x + cx * r - cy * side * wide, dy = (cy * r + cx * side * wide) * 0.5; return { x, y: p.y + dy, d: p.d + dy }; };
+        dust(p.x, p.y + 2, 1, p.d - 1, true);
+        for (let w = 0; w < n; w++) {
+          const list = [], last = w === n - 1, t0 = Math.max(0, hit + w * gap - 30);
+          for (let s = 0; s < steps; s++) for (const side of w % 2 ? [-0.5, 0.5] : [-1, 0, 1]) list.push({ ...on(s, side), k: 0.62 + 0.2 * w, i: (s + w + (side > 0 ? 1 : 0)) % (last ? 2 : 4), flip: cx < 0, at: s * 42 });
+          wait(t0, () => erupt("earth", "clod", list, last ? 420 : 90, 0.5));
+          for (let s = 0; s < steps; s++) wait(t0 + s * 42, () => {
+            const q = on(s, 0); if (w !== 1) inlaid(["earth", "crest"], q.x, q.y, (half * TILE * 0.8) / 46, last ? 560 : 60, last ? 620 : 260);
+            dust(q.x, q.y + 4, 1 + 0.15 * w, q.d + 2, s === 0); if (last) { chips(q.x, q.y, 3, 50, 30, 560, q.d + 2, Math.atan2(cy, cx), 2); boulders(q.x, q.y, q.d + 2, 2, 46, 40, 580, CLAY); }
+          });
+          wait(t0 + 30, () => { const q = on(1, 0); glow(q.x, q.y, 1.7, 0.3, 360, 40, CLAY); });
+        }
         return true;
       },
       // วงเตือนของศัตรู: ขอบ = ระยะโดนจริง (0.9 ของ R ช่อง) เนื้อแดงแผ่จนเต็มพอดีจังหวะฟาด · ขอบจางอีกชั้นอยู่บนสุดให้อ่านออกแม้มีของบัง

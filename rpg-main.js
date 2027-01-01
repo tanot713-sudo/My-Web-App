@@ -133,7 +133,30 @@
       { id: "r_kill", name: C.skill.r_kill.name, icon: "💀", kind: "execute", req: 8, cd: 12000, mult: 5.0, perLv: 0.8, desc: C.skill.r_kill.desc },
     ],
   };
-  function skillList() { return SKILL_TREE[myChar.classId] || SKILL_TREE.knight; }
+  // สกิลเมืองกับกติกาช่องอยู่ใน rpg-skills.js · skillList = ท่าของปุ่ม 1–4 ตอนนี้ (เซฟที่ไม่มี slots/learn = สกิลอาชีพเรียงเดิม)
+  const K = window.RpgSkills;
+  const classSkills = () => SKILL_TREE[myChar.classId] || SKILL_TREE.knight, classIds = () => classSkills().map((d) => d.id);
+  const skillDef = (id) => K.city(id) || classSkills().find((d) => d.id === id);
+  const allSkills = () => classSkills().concat(["skill", "ult"].flatMap((t) => K.learned(myChar, t)).map(K.city)); // ท่าที่อัปเลเวลได้
+  let listMemo = [];
+  function skillList() {
+    const { slots, learn } = myChar, own = classSkills(); if (!slots) return own;
+    if (listMemo[0] !== slots || listMemo[1] !== learn || listMemo[2] !== own) { const v = K.view(myChar, classIds()); listMemo = [slots, learn, own, [...v.s, v.ult].map(skillDef)]; }
+    return listMemo[3];
+  }
+  // เปลี่ยนช่องได้เฉพาะในเมืองและไม่ได้สู้อยู่ → "" หรือเหตุผล
+  const swapLock = () => (!playerSafe() ? "town" : Date.now() - lastCombatAt < 5000 ? "fight" : "");
+  function equipSkill(type, i, id) {
+    if (swapLock() || (id && type !== "passive" && !(skillDef(id) && skillLevel(skillDef(id)) > 0))) return false;
+    const slots = K.equip(myChar, classIds(), type, i, id); if (!slots) return false;
+    saveChar({ slots }); skillsChanged(); return true;
+  }
+  // เควสต์ของเมืองเรียก (T3c) → true เมื่อได้สกิลใหม่ · รหัสไม่รู้จัก/เรียนแล้ว = false ไม่แตะเซฟ
+  function learnCitySkill(id) {
+    const got = K.learn(myChar, classIds(), id); if (!got) return false;
+    saveChar(got.slots ? got : { learn: got.learn }); skillsChanged(); sfx.levelUp(); toast(RT("m.skills.got", { t: K.city(id).name })); return true;
+  }
+  function skillsChanged() { recalcGear(); if (myBody && myBody.isReal) syncSkillArt(); }
   function skillLevel(def) { const st = (myChar.skillLv || {})[def.id] || 0; return def.req === 1 ? Math.max(1, st) : st; }
   function skillMult(def, lv) { return def.mult + def.perLv * (lv - 1); }
   // ---- มานา: กลุ่มพลังแตกต่างตามอาชีพ, ค่าใช้ต่อสกิลเพิ่มตามเลเวลสกิล (+10%/เลเวล) และคูณตามอาชีพ ----
@@ -147,7 +170,7 @@
     a_multi: 14, a_power: 16, a_rain: 28, a_focus: 22, r_dash: 12, r_poison: 12, r_smoke: 22, r_kill: 32 };
   function manaCfg() { return CLASS_MANA[myChar.classId] || CLASS_MANA.knight; }
   function effMaxMp() { const c = manaCfg(); return c.base + c.per * (myChar.level - 1) + gearStats.mana; }
-  function skillMp(def, lv) { return Math.max(1, Math.round((SKILL_MP[def.id] || 15) * (1 + 0.1 * (lv - 1)) * manaCfg().mul)); }
+  function skillMp(def, lv) { return Math.max(1, Math.round((def.mp || SKILL_MP[def.id] || 15) * (1 + 0.1 * (lv - 1)) * manaCfg().mul)); }
   function gainMp(n) { const cap = effMaxMp(); if (myChar.mp < cap) saveChar({ mp: Math.min(cap, myChar.mp + n) }); }
   function skillCd(def, lv) { return Math.round(def.cd * (1 - 0.05 * (lv - 1)) * (1 - gearStats.cdr / 100)); }
   const skillCdMap = {};
@@ -338,6 +361,7 @@
   let wornYants = []; // ยันต์วิชาที่สวมอยู่ (มีผลกับทุกสกิลที่แท็กตรง)
   function recalcGear() {
     const g = myChar.gear; gearStats = P.sumStats(g.eq); wornYants = P.equippedSkillYants(g.eq);
+    K.mods(myChar, classIds()).forEach((m) => { for (const k in m) gearStats[k] += m[k]; }); // สกิลติดตั้ง ก่อน applyPaths ที่คูณเปอร์เซ็นต์
     P.applySchool(gearStats, g.school, myChar.classId); P.applyPaths(gearStats, g.paths, myChar.classId);
     if (esNow > gearStats.es) esNow = gearStats.es;
   }
@@ -608,12 +632,13 @@
     m_fire: { elem: "fire" }, m_ice: { elem: "cold" }, m_meteor: { elem: "fire" },
   };
   const ELEM_CSS = { fire: "#fb923c", cold: "#7dd3fc", lightning: "#fde047", phys: "#fbbf24" };
-  let curElem = null, curBleed = null, curDot = false, curHitColor = null, curAdv = 0, curAilBonus = 0, curCritBonus = 0;
+  let curSkillElem = null, curElem = null, curBleed = null, curDot = false, curHitColor = null, curAdv = 0, curAilBonus = 0, curCritBonus = 0;
   function safeApplyBase(t, d, l, q) { return safeApply(t, d, l, q); }
   function monAilActive(m, k, now) { const a = m.ail && m.ail[k]; return a && now < (a.until || 0) ? a : null; }
   function chillMul(m, now) { const c = monAilActive(m, "chill", now); return c ? 1 - c.slow : 1; }
   function monThreshold(m) { return Math.max(1, m.maxHp * (m.boss ? 0.5 : 1)); }
   function monFreezeRes(m) { return m.boss ? 3 : m.rar && m.rar.rarity === "rare" ? 2 : m.rar && m.rar.rarity === "magic" ? 1.3 : 1; }
+  // curSkillElem = ธาตุของสกิลเมือง มาก่อนธาตุอาวุธ (สกิลอาชีพไม่มีธาตุ ใช้ของอาวุธ) · curElem = ช่องทางดาเมจเดิม คนละเรื่องกัน
   // คำนวณดาเมจจริงของฮิต: แยกกายภาพ/ธาตุ, ต้านทานธาตุของมอนสเตอร์, ช็อตเพิ่มดาเมจ แล้วสุ่มสถานะผิดปกติ
   function gearHit(m, dmg) {
     const now = Date.now(), parts = { phys: 0, fire: 0, cold: 0, lightning: 0 };
@@ -621,7 +646,7 @@
     if (!curDot) { parts.fire += gearStats.addFire; parts.cold += gearStats.addCold; parts.lightning += gearStats.addLight; }
     const own = monsterDType(m); // มอนสเตอร์ต้านทานธาตุของตัวเองครึ่งหนึ่ง
     const halved = own === "fire" || own === "cold" || own === "lightning"; if (halved) parts[own] = Math.round(parts[own] * 0.5);
-    const el = curDot ? 1 : P.elemMul(gearElem("weapon"), m.elem); curAdv = Math.sign(el - 1); // ไหม้/เลือดออกคิดจากฮิตที่คูณธาตุแล้ว
+    const el = curDot ? 1 : P.elemMul(curSkillElem || gearElem("weapon"), m.elem); curAdv = Math.sign(el - 1); // ไหม้/เลือดออกคิดจากฮิตที่คูณธาตุแล้ว
     const sh = monAilActive(m, "shock", now);
     const mul = sh ? 1 + sh.mag : 1;
     let total = 0, top = "phys", topV = -1;
@@ -708,7 +733,7 @@
     return dmg;
   }
 
-  window.__rpgDebug = { village: () => ({ ...VILLAGE, gates: GATES }), inVillage: (x, y, pad) => inVillage(x, y, pad), worldSpots: () => interactables.filter((i) => i.area === "world").map((i) => ({ x: i.x, y: i.y, r: i.r })), iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), pocketAt: (x, y) => pocketAt(x, y), nests: () => nests, decor: () => decorTiles.filter((t) => t.img).length, waypoints: () => WAYPOINTS, grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, titles: { check: () => checkTitles(), open: (v) => titlesUi.toggle(v !== false), label: () => myLabel }, hour: (h) => { gameHourNow = h; }, panels: { menu: () => openMenuUI(), quest: (p) => openQuestUI(p), smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), cook: () => openCookNpc(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
+  window.__rpgDebug = { village: () => ({ ...VILLAGE, gates: GATES }), inVillage: (x, y, pad) => inVillage(x, y, pad), worldSpots: () => interactables.filter((i) => i.area === "world").map((i) => ({ x: i.x, y: i.y, r: i.r })), iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), pocketAt: (x, y) => pocketAt(x, y), nests: () => nests, decor: () => decorTiles.filter((t) => t.img).length, waypoints: () => WAYPOINTS, grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, titles: { check: () => checkTitles(), open: (v) => titlesUi.toggle(v !== false), label: () => myLabel }, hour: (h) => { gameHourNow = h; }, panels: { menu: () => openMenuUI(), quest: (p) => openQuestUI(p), smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), cook: () => openCookNpc(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), allSkills, learnSkill: learnCitySkill, equipSkill, swapLock, openSkills: (t) => openSkillsUI(t), cdMap: skillCdMap, gearStats: () => gearStats, fight: (ago) => { lastCombatAt = Date.now() - ago; }, gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
   window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.solid = (x, y) => collidesWithTree(x, y); window.__rpgDebug.goArea = (id, x, y) => enterArea(id, x, y); window.__rpgDebug.core = { sync: () => syncCore(), art: () => coreArt }; window.__rpgDebug.die = () => playerDie(); window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   Object.assign(window.__rpgDebug, { respawn: (m) => respawnMonster(m), echo: () => syncEcho(), monRaw: (m) => monRawDmg(m) }); window.__rpgDebug.panels.bounty = () => openBountyUI(); Object.assign(window.__rpgDebug, { vaults: () => VAULTS, vault: (id) => vaultUi.open(id) });
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
@@ -1575,14 +1600,14 @@
   // ท่าสกิล + เอฟเฟกต์ประจำอาชีพ โหลดตามหลังชุดที่สวม · ระหว่างรอ/โหลดไม่ขึ้น = ท่าโจมตีธรรมดากับเส้นแสงชั่วคราว
   const skillTried = {};
   function syncSkillArt() {
-    const cls = myChar.classId, sheet = RpgSprites.skillSheet(cls, myBody.look), set = RpgFx.BY_CLASS[cls], T = scene.textures, need = [];
+    const cls = myChar.classId, sheet = RpgSprites.skillSheet(cls, myBody.look), sets = new Set([RpgFx.BY_CLASS[cls], ...skillList().map((d) => d.elem)].filter((k) => RpgFx.SETS.includes(k))), T = scene.textures, need = [];
     for (const id of RpgSprites.skillPoses(cls)) for (let d = 0; d < 8; d++) {
       const key = `${cls}_atk_${id}_${d}`, ms = RpgSprites.SKILL_POSE[id][0];
       if (scene.anims.exists(key)) scene.anims.remove(key);
       if (sheet && T.exists(sheet)) scene.anims.create({ key, frameRate: 1000, frames: ms.map((t, i) => ({ key: sheet, frame: `${sheet}_${id}_${d}_${i}`, duration: t - 1 })) }); // Phaser บวก 1 ms ของ frameRate ให้ทุกเฟรม
     }
     if (sheet && !T.exists(sheet)) need.push([sheet, () => RpgSprites.loadHero(scene, sheet)]);
-    if (set && !T.exists("fx_" + set)) need.push(["fx_" + set, () => RpgFx.load(scene, set)]);
+    for (const set of sets) if (!T.exists("fx_" + set)) need.push(["fx_" + set, () => RpgFx.load(scene, set)]);
     const shk = myBody.isReal && RpgSprites.heroShade(myBody.look);
     if (shk && !RpgSprites.hasShade(scene, shk)) need.push(["shd_" + shk, () => RpgSprites.loadShade(scene, shk)]);
     if (myBody.shd) { myBody.shd.destroy(); myBody.shd = null; }
@@ -3638,7 +3663,7 @@
   // ขวดเติม (ชาร์จครบหนึ่งครั้งเท่านั้น) + ยาในกระเป๋า = จำนวนครั้งที่กดได้จริง ตามลำดับใน usePotion/useManaPotion
   const potionUses = (kind, carried) => { const f = myChar.gear && myChar.gear.flasks; return (f ? Math.floor(f[kind].ch / P.FLASK_DEFS[kind].cost) : 0) + (carried || 0); };
   // แต้มสกิลที่ค้าง: นับเฉพาะเมื่อมีท่าให้เรียน/อัปได้ตอนนี้
-  const pointsToSpend = () => (skillList().some((d) => myChar.level >= d.req && skillLevel(d) < MAX_SKILL_LV) ? myChar.skillPoints || 0 : 0);
+  const pointsToSpend = () => (allSkills().some((d) => myChar.level >= d.req && skillLevel(d) < MAX_SKILL_LV) ? myChar.skillPoints || 0 : 0);
   function touchStep(nowMs) {
     if (!touchUi || !uiReady || nowMs - lastTouchUi < 80) return;
     lastTouchUi = nowMs;
@@ -3728,16 +3753,22 @@
     if (!monsterBlockedAt(m, m.x + vx, m.y + vy)) { m.x += vx; m.y += vy; return; }
     if (!monsterBlockedAt(m, m.x + vx, m.y)) m.x += vx; else if (!monsterBlockedAt(m, m.x, m.y + vy)) m.y += vy;
   }
+  // ดูดเข้าหาจุด (gx, gy) หยุดห่าง stop · บอสไม่ขยับ ปลายทางที่ยืนไม่ได้ = ไม่ขยับ
+  function drawIn(m, gx, gy) {
+    const F = FEEL.PULL, d = Math.hypot(m.x - gx, m.y - gy); if (m.boss || d <= F.stop) return;
+    const x = gx + ((m.x - gx) / d) * F.stop, y = gy + ((m.y - gy) / d) * F.stop; if (!monsterBlockedAt(m, x, y)) slideMonster(m, x, y, F.ms);
+  }
   function knockbackMonster(m, dist) {
     let dx = m.x - myX, dy = m.y - myY;
     const d = Math.hypot(dx, dy) || 1;
     dx /= d; dy /= d;
-    const startX = m.x, startY = m.y;
     const kb = areaBounds(m.area || "world");
-    const endX = Phaser.Math.Clamp(startX + dx * dist, kb.x0, kb.x1), endY = Phaser.Math.Clamp(startY + dy * dist, kb.y0, kb.y1);
-    const proxy = { t: 0 };
+    slideMonster(m, Phaser.Math.Clamp(m.x + dx * dist, kb.x0, kb.x1), Phaser.Math.Clamp(m.y + dy * dist, kb.y0, kb.y1), 140);
+  }
+  function slideMonster(m, endX, endY, ms) {
+    const startX = m.x, startY = m.y, proxy = { t: 0 };
     scene.tweens.add({
-      targets: proxy, t: 1, duration: 140, ease: "Quad.easeOut", delay: Math.max(0, (m.holdUntil || 0) - Date.now()), // ค้างก่อนแล้วค่อยกระเด็น
+      targets: proxy, t: 1, duration: ms, ease: "Quad.easeOut", delay: Math.max(0, (m.holdUntil || 0) - Date.now()), // ค้างก่อนแล้วค่อยกระเด็น
       onUpdate: () => {
         if (!m.alive || !m.gfx || !m.gfx.scene) return;
         m.x = startX + (endX - startX) * proxy.t; m.y = startY + (endY - startY) * proxy.t;
@@ -4382,9 +4413,11 @@
 
   // quiet = คีย์บอร์ดส่งซ้ำตอนกดค้าง (ไม่จำ ไม่เตือน)
   const floor = (a) => { const p = toIso(a.gp.x, a.gp.y); return { x: p.x, y: p.y, d: isoDepth(a.gp.x, a.gp.y) }; }; // จุดบนพื้นใต้เป้า (ให้ fx)
+  // idx = ช่อง 0–3 · เสียงสะท้อน (echo) ส่งตัวท่ามาเอง ไม่อ่านช่องซ้ำ
+  const CITY_POSE = { pull: { knight: "k_cleave", mage: "m_fire", archer: "a_multi", rogue: "r_poison" }, wave: { knight: "k_slam", mage: "m_ice", archer: "a_power", rogue: "r_kill" } }; // สกิลเมืองยืมท่าร่างของอาชีพ
   function castSkill(idx, echo, quiet) {
     if (!echo && uiLocked()) return;
-    const def = skillList()[idx];
+    const def = echo ? idx : skillList()[idx];
     if (!def) return;
     const lv = skillLevel(def);
     const deny = (msg) => { if (!quiet) { toast(msg, true); sfx.deny(); } };
@@ -4401,15 +4434,16 @@
     const dmgOf = (k) => Math.round(baseDmg * mult * yantSkill.dmg * wAff * (echo ? yantSkill.echo : 1) * (k || 1));
     const label = `${def.icon} ${def.name}!`;
     const from = chestPos();
-    const startCd = () => { if (echo) return; if (yantSkill.heal && !playerDead) healPlayer(Math.max(1, Math.round(effMaxHp() * yantSkill.heal))); if (yantSkill.echo) scene.time.delayedCall(450, () => { if (!playerDead) castSkill(idx, true); }); skillCdMap[def.id] = Date.now() + Math.round(skillCd(def, lv) * yantSkill.cd); saveChar({ mp: Math.max(0, myChar.mp - mpCost) }); lastCombatAt = Date.now(); sfx.skill(def.id); callMove(def.name); };
+    const startCd = () => { if (echo) return; if (yantSkill.heal && !playerDead) healPlayer(Math.max(1, Math.round(effMaxHp() * yantSkill.heal))); if (yantSkill.echo) scene.time.delayedCall(450, () => { if (!playerDead) castSkill(def, true); }); skillCdMap[def.id] = Date.now() + Math.round(skillCd(def, lv) * yantSkill.cd); saveChar({ mp: Math.max(0, myChar.mp - mpCost) }); lastCombatAt = Date.now(); sfx.skill(def.id); callMove(def.name); };
     const mp = myIsoPos(), ms = FEEL.SKILL_HIT[def.kind]; // กด → ดาเมจ · ไม่มีเป้า = ออกท่าไปข้างหน้า (ยกเว้น echo)
     // สกิลนี้มีธาตุ/โอกาสเลือดออก: ครอบ safeApply ให้ทุกฮิตของสกิลพกบริบทไปด้วย
     const sctx = SKILL_CTX[def.id] || {};
     let inChain = false;
     const safeApply = (t, d, l, q) => {
-      const pe = curElem, pb = curBleed, pa = curAilBonus, pc = curCritBonus;
+      const pe = curElem, pb = curBleed, pa = curAilBonus, pc = curCritBonus, ps = curSkillElem;
+      curSkillElem = def.elem || null;
       curElem = yantSkill.elem || sctx.elem || null; curBleed = (sctx.bleed || 0) + yantSkill.bleed; curAilBonus = yantSkill.ail; curCritBonus = yantSkill.crit;
-      try { safeApplyBase(t, d, l, q); } finally { curElem = pe; curBleed = pb; curAilBonus = pa; curCritBonus = pc; }
+      try { safeApplyBase(t, d, l, q); } finally { curElem = pe; curBleed = pb; curAilBonus = pa; curCritBonus = pc; curSkillElem = ps; }
       if (yantSkill.leech && d > 1 && !playerDead) healPlayer(Math.min(Math.round(effMaxHp() * 0.08), Math.max(1, Math.round(d * yantSkill.leech))));
       if (yantSkill.stun && t.type === "monster" && t.ref.alive) stunTarget(t, yantSkill.stun);
       if (yantSkill.chain && !inChain && d > 1) {
@@ -4587,6 +4621,35 @@
             const tp = targetIsoPos(h); if (!real || !fx.venom(tp.x, tp.y)) trailDot(tp.x, tp.y, 0x4ade80, 6);
             safeApply(h, tick, "☠️", true);
           });
+        });
+        break;
+      }
+      case "pull": {
+        const F = FEEL.PULL, R = F.r * yantSkill.area, t = acquire(F.range), gp = aim(t).gp;
+        if (!t && echo) return;
+        startCd(); playAttackAnim(ms, CITY_POSE.pull[myChar.classId]);
+        if (!fx.maw(floor({ gp }), ms, R)) { const to = toIso(gp.x, gp.y); ringEffect(mp.x, mp.y, 0xd9a05b); scene.time.delayedCall(ms, () => ringEffect(to.x, to.y, 0xd9a05b)); }
+        scene.time.delayedCall(ms, () => {
+          shakeCam(180, 0.008);
+          targetsWithin(gp.x, gp.y, R).forEach((h) => { safeApply(h, dmgOf(), label); stunTarget(h, 900 + 150 * lv); if (h.type === "monster" && h.ref.alive) drawIn(h.ref, gp.x, gp.y); });
+        });
+        break;
+      }
+      case "wave": {
+        const W = FEEL.WAVE, half = W.half * yantSkill.area, t = acquire(W.range), x0 = myX, y0 = myY;
+        if (!t && echo) return;
+        let gp = aim(t).gp; if (Math.hypot(gp.x - x0, gp.y - y0) < 0.05) gp = aim(null).gp;
+        const l = Math.hypot(gp.x - x0, gp.y - y0), ux = (gp.x - x0) / l, uy = (gp.y - y0) / l;
+        startCd(); playAttackAnim(ms, CITY_POSE.wave[myChar.classId]);
+        if (!fx.surge((ux - uy) * Math.SQRT1_2, (ux + uy) * Math.SQRT1_2, W.len, half, ms, W.n, W.gap)) ringEffect(mp.x, mp.y, 0xd9a05b);
+        // แถบหน้าตัวตั้งแต่เท้าถึงปลายคลื่น ทุกระลอกกวาดทั้งแถบ
+        const inPath = () => targetsWithin(x0 + ux * W.len / 2, y0 + uy * W.len / 2, W.len).filter((h) => {
+          const q = targetGridPos(h), a = (q.x - x0) * ux + (q.y - y0) * uy, b = Math.abs((q.x - x0) * uy - (q.y - y0) * ux), wide = h.type === "nest" ? NEST.reach : 0;
+          return a > -0.4 - wide && a < W.len + wide && b < half + wide;
+        });
+        for (let v = 0; v < W.n; v++) scene.time.delayedCall(ms + v * W.gap, () => {
+          const last = v === W.n - 1; shakeCam(last ? 260 : 110, last ? 0.012 : 0.006);
+          inPath().forEach((h) => { safeApply(h, dmgOf(1 / W.n), label, !last); if (last) stunTarget(h, 600 + 100 * lv); });
         });
         break;
       }
@@ -5563,18 +5626,39 @@
     ]);
   }
 
-  function openSkillsUI() {
-    const pts = myChar.skillPoints || 0;
-    panelUi.open(RT("m.skills.title") + classOf(myChar.classId).name, skillList().map((def, i) => {
-      const lv = skillLevel(def), maxed = lv >= MAX_SKILL_LV, locked = myChar.level < def.req, can = !maxed && !locked && pts > 0;
-      return RpgPanel.row({ art: RpgArt.skill(def.id), name: `${i + 1}. ${def.name}`, pips: "●".repeat(lv) + "○".repeat(MAX_SKILL_LV - lv), sub: def.desc, cls: lv > 0 ? "" : "dim",
-        stat: lv > 0 ? RT("m.skills.stat", { p1: skillMult(def, lv).toFixed(1), p2: (skillCd(def, lv) / 1000).toFixed(1), p3: skillMp(def, lv), p4: P.affinityWeapons(def.kind).join("/") }) : RT("m.skills.req", { p1: def.req, p2: skillMp(def, 1) }),
-        btn: { label: maxed ? RT("m.max") : locked ? lvText(def.req) : lv === 0 ? RT("m.skills.learn") : RT("m.skills.up"), pri: can, off: !can, run: () => {
+  let skillSlot = { type: "skill", i: 0 }; // ช่องที่เลือกอยู่ในหน้าจัดช่อง
+  function skillStat(def, lv) {
+    const fit = P.affinityWeapons(def.kind).join("/"), v = { p1: skillMult(def, lv).toFixed(1), p2: (skillCd(def, lv) / 1000).toFixed(1), p3: skillMp(def, lv), p4: fit };
+    return RT(fit ? "m.skills.stat" : "m.skills.statAny", v);
+  }
+  function openSkillsUI(tab) {
+    const pts = myChar.skillPoints || 0, list = skillList(), any = K.TYPES.some((t) => K.learned(myChar, t).length), title = RT("m.skills.title") + classOf(myChar.classId).name;
+    const head = any ? RpgPanel.tabs([["up", "m.skills.tabUp"], ["slot", "m.skills.tabSlot"]].map(([id, k]) => ({ label: RT(k), on: (tab === "slot") === (id === "slot"), run: () => openSkillsUI(id) }))) : null;
+    if (any && tab === "slot") { openSlotsUI(title, head); return; }
+    panelUi.open(title, [head, ...allSkills().map((def) => {
+      const lv = skillLevel(def), maxed = lv >= MAX_SKILL_LV, locked = myChar.level < def.req, can = !maxed && !locked && pts > 0, at = list.indexOf(def);
+      return RpgPanel.row({ art: RpgArt.skill(def.id), name: (at < 0 ? "" : `${at + 1}. `) + def.name, pips: "●".repeat(lv) + "○".repeat(MAX_SKILL_LV - lv), sub: def.desc, cls: lv > 0 ? "" : "dim",
+        stat: lv > 0 ? skillStat(def, lv) : RT("m.skills.req", { p1: def.req, p2: skillMp(def, 1) }),
+        btn: { label: maxed ? RT("m.max") : locked ? lvText(def.req) : lv === 0 ? RT("m.skills.learn") : RT("m.skills.up"), pri: can, off: !can, k: "up:" + def.id, run: () => {
           if (!can || skillLevel(def) !== lv || (myChar.skillPoints || 0) < 1) return;
           saveChar({ skillPoints: (myChar.skillPoints || 0) - 1, skillLv: { ...(myChar.skillLv || {}), [def.id]: lv + 1 } });
           sfx.levelUp(); toast(RT("m.lvUp", { t: def.name, n: lv + 1 })); openSkillsUI();
         } } });
-    }), { side: RT("m.skills.points", { pts }) });
+    })], { side: RT("m.skills.points", { pts }) });
+  }
+  // จัดช่อง: แถวช่องด้านบน เลือกช่องแล้วรายการของที่ใส่ช่องนั้นได้อยู่ข้างล่าง
+  function openSlotsUI(title, head) {
+    const ids = classIds(), v = K.view(myChar, ids), lock = swapLock(), sel = skillSlot, again = () => openSkillsUI("slot");
+    const cur = (type, i) => (type === "ult" ? v.ult : type === "skill" ? v.s[i] : v.passive[i]);
+    const cell = (type, i, label) => { const id = cur(type, i), d = id && skillDef(id); return { art: d ? RpgArt.skill(id) : null, label, name: d ? d.name : "", k: type + ":" + i, on: sel.type === type && sel.i === i, run: () => { skillSlot = { type, i }; again(); } }; };
+    const now = cur(sel.type, sel.i);
+    const rows = K.options(myChar, ids, sel.type).map((id) => {
+      const def = skillDef(id), lv = def.kind ? skillLevel(def) : 1, on = id === now, off = !!lock || lv < 1 || (on && sel.type !== "passive"), to = on ? null : id;
+      return RpgPanel.row({ art: RpgArt.skill(id), name: def.name, pips: def.kind ? "●".repeat(lv) + "○".repeat(MAX_SKILL_LV - lv) : "", sub: def.desc, stat: def.kind && lv > 0 ? skillStat(def, lv) : "", cls: lv > 0 ? "" : "dim",
+        btn: { label: RT(!on ? "m.skills.put" : sel.type === "passive" ? "m.skills.off" : "m.skills.on"), pri: !off && !on, off, k: "put:" + id, run: () => { if (equipSkill(sel.type, sel.i, to)) { sfx.open(); again(); } } } });
+    });
+    panelUi.open(title, [head, RpgPanel.slots([...v.s.map((_, i) => cell("skill", i, RT("m.skills.slot", { n: i + 1 }))), cell("ult", 0, RT("m.skills.slotUlt")), ...v.passive.map((_, i) => cell("passive", i, RT("m.skills.slotPas", { n: i + 1 })))]), ...rows],
+      { side: lock ? RT("m.skills." + lock) : "" });
   }
 
   function openAppearanceUI() {

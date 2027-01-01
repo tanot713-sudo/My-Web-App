@@ -24,6 +24,8 @@
   button.t-line:not(:disabled):active{transform:translateY(1px)}
   @media(hover:hover) and (pointer:fine){button.t-line:not(:disabled):hover{background:linear-gradient(#2b1b11,#1a100a)}}
   .t-tabs{display:flex;flex-wrap:wrap;gap:8px}.t-tabs button{min-height:44px}
+  .t-slots{display:flex;gap:8px}.t-slots button{position:relative;flex:1 1 0;min-width:0;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border:0;border-radius:3px;background:linear-gradient(#1f130c,#120b07);box-shadow:0 0 0 1px var(--rk-line);color:var(--rk-dim);font:600 12px/16px var(--rk-font);cursor:pointer;touch-action:manipulation}
+  .t-slots button[aria-pressed=true]{box-shadow:0 0 0 2px var(--rk-gold),inset 0 0 14px #c98f4555;color:#fff3cf}.t-slots .ic{display:grid;place-items:center;width:44px;height:44px}.t-slots .none{box-sizing:border-box;border:2px dashed var(--rk-dim);border-radius:50%;opacity:.55}
   .t-mid{display:flex;justify-content:center;gap:10px;padding-top:3px}.t-mid button{min-height:44px;min-width:150px}
   .t-ask[hidden]{display:none}
   .t-q{text-align:center;color:var(--rk-dim)}
@@ -76,6 +78,9 @@
   }
   const grid = (kids) => el("div", "t-grid", kids), sec = (t) => el("h3", "t-sec", plain(t)), mid = (kids) => el("div", "t-mid", kids), quote = (t) => el("div", "t-q", rich(t));
   const tabs = (list) => el("div", "t-tabs", list.map((t) => button(t.label, t.run, { on: t.on })));
+
+  // แถวช่องสกิล: list = [{art: ภาพ|null ช่องว่าง, label, name, on, k, run}]
+  const slots = (list) => el("div", "t-slots", list.map((t) => { const i = t.art ? pic(t.art) : el("span", "ic none"), b = el("button", "", [i, el("span", "", t.label)]); b.type = "button"; b.dataset.k = t.k; b.setAttribute("aria-pressed", String(!!t.on)); b.setAttribute("aria-label", t.name ? t.label + " " + t.name : t.label); b.addEventListener("click", t.run); return b; }));
 
   // o: {close: ป้ายปุ่มปิด, next: ป้ายปุ่มไปต่อ, menu: ชื่อเมนู, onClose()}
   function create(o) {
@@ -132,5 +137,5 @@
       note(msg) { if (P.win.hidden) return; P.note.replaceChildren(rich(msg)); clearTimeout(timer); timer = setTimeout(() => { P.note.textContent = ""; }, 3200); },
     };
   }
-  root.RpgPanel = { create, row, service, grid, sec, mid, quote, tabs, button };
+  root.RpgPanel = { create, row, service, grid, sec, mid, quote, tabs, slots, button };
 })(window);
