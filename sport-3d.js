@@ -9,10 +9,12 @@ export { crowd, boards, crownGeo } from './sport-arena.js';
 import { buildHuman, buildShell, bodyMat, bodyReady as oldReady, glove, shoe, hat, pony, crop, HALF, A36, SX, HX } from './sport-human.js';
 import { hasFace, faceGeo, faceMat, Face } from './sport-face.js';
 import { BoxFace } from './sport-boxface.js';
-import { glbReady, hasGlb, buildGlb, puff, Twist, ownGlove } from './sport-glb.js';
+import { glbReady, hasGlb as setGlb, buildGlb, puff, Twist, ownGlove } from './sport-glb.js';
+import { TOON, SIZE, SOLE, Toon, toonReady, toonOk, toonBones, toonRacket } from './sport-toon.js';
 /** โหลดร่างเดิม + โมเดล Blender ของชุดที่ใช้ (โหลดโมเดลไม่ได้ = ใช้ร่างเดิม) */
-const OLD = { 'boxer-m': 'boxing-m' }; // ชุดที่มีแต่โมเดล Blender → ชุดเดิมที่ใช้แทนเมื่อโหลดโมเดลไม่ได้
-export const bodyReady = (wear) => Promise.all([oldReady(wear && wear.map((w) => OLD[w] || w)), glbReady(wear || []).catch((e) => { console.warn('sport-glb', e); })]);
+const OLD = { 'boxer-m': 'boxing-m', [TOON]: 'tennis-m' }; // ชุดที่มีแต่โมเดล Blender → ชุดเดิมที่ใช้แทนเมื่อโหลดโมเดลไม่ได้
+export const bodyReady = (wear) => Promise.all([oldReady(wear && wear.map((w) => OLD[w] || w)), glbReady(wear || []).catch((e) => { console.warn('sport-glb', e); }), wear && wear.includes(TOON) && toonReady().catch((e) => { console.warn('sport-toon', e); })]);
+const hasGlb = (o) => (o.wear === TOON ? toonOk() : setGlb(o));
 
 const R = Math.PI / 180;
 export const lerp = (a, b, k) => a + (b - a) * k;
@@ -238,29 +240,30 @@ export class Athlete {
     if (o.kit && o.wear) o = Object.assign({}, o, { main: o.kit, base: o.shorts || o.trim || o.base }); // ผู้รักษาประตู/ลิเบอโร/ตัวเซ็ต = ย้อมชุดเดิม
     o = Object.assign({ wear: o.f ? 'golf' : 'golf-m', skin: SKINS[0], hair: HAIRS[0], size: o.f ? .95 : 1 }, o);
     if (OLD[o.wear] && !hasGlb(o)) o.wear = OLD[o.wear];
+    const toon = this.toon = o.wear === TOON; if (toon) o.size = SIZE;
     this.o = o; this.root = new T.Group(); this.tilt = new T.Group(); this.root.add(this.tilt); this.root.scale.setScalar(o.size);
     const bones = [], B = (p, x, y, z, order) => { const g = new T.Group(); g.position.set(x, y, z); if (order) g.rotation.order = order; p.add(g); bones.push(g); return g; };
     const M = (g, m, p) => { const x = new T.Mesh(g, m); x.castShadow = true; p.add(x); return x; };
-    const sx = SX[o.f ? 1 : 0], hx = HX[o.f ? 1 : 0];
-    this.pel = B(this.tilt, 0, 0, 0); this.spine = B(this.pel, 0, .09, 0); this.neck = B(this.spine, 0, .47, 0); this.head = B(this.neck, 0, .17, 0);
+    const sx = SX[o.f ? 1 : 0], hx = HX[o.f ? 1 : 0], D = toon ? toonBones() : { spine: [0, .09, 0], neck: [0, .47, 0], head: [0, .17, 0], up: [sx, .385, 0], el: [0, -.28, 0], hand: [0, -.27, 0], th: [hx, -.05, 0], kn: [0, -.42, 0], ft: [0, -.41, 0] }, J = (p, d, s, order) => B(p, d[0] * s, d[1], d[2], order);
+    this.pel = B(this.tilt, 0, 0, 0); this.spine = J(this.pel, D.spine, 1); this.neck = J(this.spine, D.neck, 1); this.head = J(this.neck, D.head, 1);
     this.arm = {}; this.leg = {};
-    [['L', 1], ['R', -1]].forEach(([k, s]) => { const up = B(this.spine, s * sx, .385, 0, 'XZY'), el = B(up, 0, -.28, 0), hand = B(el, 0, -.27, 0); this.arm[k] = { up, el, hand }; });
-    [['l', 1], ['r', -1]].forEach(([k, s]) => { const th = B(this.pel, s * hx, -.05, 0, 'XZY'), kn = B(th, 0, -.42, 0), ft = B(kn, 0, -.41, 0); this.leg[k] = { th, kn, ft }; });
+    [['L', 1], ['R', -1]].forEach(([k, s]) => { const up = J(this.spine, D.up, s, 'XZY'), el = J(up, D.el, s), hand = J(el, D.hand, s); this.arm[k] = { up, el, hand }; });
+    [['l', 1], ['r', -1]].forEach(([k, s]) => { const th = J(this.pel, D.th, s, 'XZY'), kn = J(th, D.kn, s), ft = J(kn, D.ft, s); this.leg[k] = { th, kn, ft }; });
     this.half = HALF.map(([a, c]) => { const q = bones[c]; return [B(bones[a], q.position.x, q.position.y, q.position.z), q]; });
     const key = ['f', 'skin', 'hair', 'shoe', 'gloves', 'tool', 'fist', 'wear', 'main', 'base'].map((q) => o[q] || '').join();
     // ร่างพักของตาข่าย: แขนกาง A36 ขาตรง (ดู tools/sports/human.py)
     const rest = bones.map((b, i) => { const m = new T.Matrix4(), l = i >= 4 && i < 7 || i === 16 || i === 18 ? 1 : i >= 7 && i < 10 || i === 17 || i === 19 ? -1 : 0, d = [0, .28, .55], P = (n) => m.makeRotationZ(l * A36 * (i === 16 || i === 17 ? .5 : 1)).setPosition(l * (sx + Math.sin(A36) * d[n]), .475 - Math.cos(A36) * d[n], 0); if (l) return (i < 10 ? P((i - 4) % 3) : P(i < 18 ? 0 : 1)).invert(); const v = new T.Vector3(); for (let q = b; q !== this.tilt; q = q.parent) v.add(q.position); return m.makeTranslation(-v.x, -v.y, -v.z); });
     let sk = null; const skinned = (g, m) => { const x = new T.SkinnedMesh(g.hi || g, m); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; if (g.hi) x.userData.lod = g; this.tilt.add(x); x.bind(sk || (sk = new T.Skeleton(bones, rest)), new T.Matrix4()); return x; };
-    if (hasGlb(o)) { this.glb = new Twist(this, bones, rest); const G = buildGlb(o).map((q) => { const m = skinned(q.g, q.m); if (q.face) this.face = new BoxFace(m, o.face); return [q.arm, m]; }); this.arms = G.filter((q) => q[0]).map((q) => q[1]); if (o.gloves && !ownGlove(o)) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } } else {
+    if (toon) this.glb = new Toon(this); else if (hasGlb(o)) { this.glb = new Twist(this, bones, rest); const G = buildGlb(o).map((q) => { const m = skinned(q.g, q.m); if (q.face) this.face = new BoxFace(m, o.face); return [q.arm, m]; }); this.arms = G.filter((q) => q[0]).map((q) => q[1]); if (o.gloves && !ownGlove(o)) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } } else {
     if (o.face && hasFace(o.f)) this.face = new Face(skinned(geo('face' + key, () => faceGeo(buildHuman(o), o.f)), faceMat(o.f, o.face)), o.face); else skinned(geo('body' + key, () => buildHuman(o)), bodyMat(o.f)); const sh = geo('wear' + key, () => buildShell(o)); skinned(sh, bodyMat(o.wear)).castShadow = false; if (sh.skirt) skinned(sh.skirt, bodyMat(o.wear));
     if (o.gloves) { glove(this.arm.L.hand, 1, o.gloves); glove(this.arm.R.hand, -1, o.gloves); } if (o.shoe) { shoe(this.leg.l.ft, 1, o.shoe, o); shoe(this.leg.r.ft, -1, o.shoe, o); } if (o.hem) hem(this, sh.hi || sh, o.hem);
     if (o.f && o.helmet !== 'full') pony(this.head, o.hair, !o.helmet && !o.cap); if (!o.f && !o.helmet && !o.cap) crop(this.head, o.hair, !!o.band); if (o.helmet) hat(this.head, 'guard', o.helmet, o.f); if (o.cap) hat(this.head, o.capKind || 'cap', o.cap, o.f, o.brim);
     if (o.band) hat(this.head, o.band === '#f2b705' ? 'mongkhon' : 'band', o.band, o.f);
     }
-    this.cock = this.glb && o.tool ? .42 : 0; if (o.tool) { const h = this.arm.R.hand; const t = racket(o.tool); h.add(t); this.tool = t; if (this.glb) { const c = o.tool === 'tt' ? .025 : .035; t.rotation.x = -GRIP[3]; t.position.set(GRIP[0], GRIP[1] + Math.cos(GRIP[3]) * c, GRIP[2] - Math.sin(GRIP[3]) * c); } } // ด้ามอยู่ในกำมือ ข้อมือหักชดเชยให้แนวไม้เท่าเดิม
+    this.cock = this.glb && o.tool ? .42 : 0; if (o.tool) { const h = this.arm.R.hand; const t = toon ? toonRacket() : racket(o.tool); h.add(t); this.tool = t; if (this.glb && !toon) { const c = o.tool === 'tt' ? .025 : .035; t.rotation.x = -GRIP[3]; t.position.set(GRIP[0], GRIP[1] + Math.cos(GRIP[3]) * c, GRIP[2] - Math.sin(GRIP[3]) * c); } } // ด้ามอยู่ในกำมือ ข้อมือหักชดเชยให้แนวไม้เท่าเดิม
     this.cur = POSES.idle.slice(); this.q = []; this.x = 0; this.z = 0; this.yaw = 0; this.air = 0; this.cycle = 0; this.pose = 'idle';
     this._a = new Array(N); this._v = new T.Vector3();
-    if (this.glb) puff(this, this.arms);
+    if (this.glb && !toon) puff(this, this.arms);
   }
   /** ใส่ค่าท่า (อาร์เรย์มุม) + วางให้แตะพื้น · ตั้ง this.hip = ความสูงเชิงกราน (ม.) เมื่อตัวไม่ได้ยืนบนพื้น (จักรยาน บาร์ ตีลังกา) */
   set(a, x, z, yaw, air, chest, head) { // chest, head = อก/หัวหันนำกี่องศา (อกจากสะโพก, หัวจากอก)
@@ -277,10 +280,10 @@ export class Athlete {
     this.leg.l.ft.rotation.x = a[23] * R; this.leg.r.ft.rotation.x = a[24] * R;
     if (this.onSet) this.onSet(a);
     this.half.forEach(([h, c]) => h.quaternion.identity().slerp(c.quaternion, .5));
-    if (this.glb) this.glb.pose();
+    if (this.glb) this.glb.pose(a);
     this.tilt.position.y = 0; this.root.updateMatrixWorld(true);
     let m = 9; const v = this._v, s = this.o.size, low = (g, r, oy, oz) => { v.set(0, oy || 0, oz || 0).applyMatrix4(g.matrixWorld); m = Math.min(m, v.y / s - r); };
-    low(this.leg.l.ft, .035, -.02, .13); low(this.leg.r.ft, .035, -.02, .13); low(this.leg.l.ft, .035, -.02, -.04); low(this.leg.r.ft, .035, -.02, -.04);
+    const [sr, sy, s0, s1] = this.toon ? [0, ...SOLE] : [.035, -.02, .13, -.04]; low(this.leg.l.ft, sr, sy, s0); low(this.leg.r.ft, sr, sy, s0); low(this.leg.l.ft, sr, sy, s1); low(this.leg.r.ft, sr, sy, s1);
     low(this.leg.l.kn, .055); low(this.leg.r.kn, .055); low(this.pel, .12); low(this.pel, .12, 0, -.03); low(this.spine, .13, .33); low(this.head, .11);
     this.tilt.position.y = this.hip == null ? -m + (air || 0) / s : this.hip / s; this.root.updateMatrixWorld(true);
   }
@@ -321,7 +324,7 @@ export class Athlete {
   /** กลางนวม */
   knuckle(k, v) { return this.arm[k].hand.localToWorld(v.set(...KNUCKLE)); }
   toolHead(v) { return (v || new T.Vector3()).set(0, this.tool ? this.tool.userData.head : -.06, 0).applyMatrix4(this.tool ? this.tool.matrixWorld : this.arm.R.hand.matrixWorld); }
-  headTop(v) { return (v || new T.Vector3()).set(0, .13, 0).applyMatrix4(this.head.matrixWorld); }
+  headTop(v) { return (v || new T.Vector3()).set(0, this.toon ? .5 : .13, 0).applyMatrix4(this.head.matrixWorld); }
   foot(k, v) { return (v || new T.Vector3()).set(0, 0, .1).applyMatrix4(this.leg[k || 'r'].ft.matrixWorld); }
 }
 /* ก้าวเดิน/วิ่งทับลงบนท่าเดิม · dir 1 = เดินหน้า -1 = ถอย 0 = สไลด์ข้าง */
@@ -530,7 +533,7 @@ export class Stage {
 
 /* เครื่องแต่งกายตามกีฬา: a = เรา/แดง, b = คู่แข่ง/น้ำเงิน */
 /** ชุดปกติของแต่ละกีฬา (ปกใช้ชุดเดียวกัน) · ผู้ใช้เลือก ชาย/หญิง ได้ด้วย setWho */
-export const WHO = { football: 'm', basketball: 'f', volleyball: 'f', badminton: 'm', tennis: 'f', 'table-tennis': 'm', 'muay-thai': 'm', taekwondo: 'f', boxing: 'm', judo: 'm', bjj: 'f',
+export const WHO = { football: 'm', basketball: 'f', volleyball: 'f', badminton: 'm', tennis: 'm', 'table-tennis': 'm', 'muay-thai': 'm', taekwondo: 'f', boxing: 'm', judo: 'm', bjj: 'f',
   swimming: 'm', athletics: 'f', cycling: 'm', golf: 'f', shooting: 'f', weightlifting: 'm', wrestling: 'm', gymnastics: 'f', dance: 'f', baseball: 'm' };
 let who = '';
 export const setWho = (g) => { who = g === 'm' || g === 'f' ? g : ''; }, whoOf = (sport) => who || WHO[sport];
@@ -542,7 +545,7 @@ export function kitOf(sport, side, i, g) { // g = บังคับเพศ (�
     basketball: w('basketball', red ? '#e5383b' : '#ffd21f', red ? W : N, { shoe: red ? '#e5383b' : W }),
     volleyball: w('table-tennis', red ? '#e5383b' : '#ffd21f', red ? W : N, { shoe: W }),
     badminton: w('badminton', red ? '#e5383b' : U, W, { shoe: W, tool: 'badminton' }),
-    tennis: w('tennis', red ? '#e5383b' : W, red ? W : '#f0562b', { shoe: W, tool: 'tennis', band: f ? (red ? '#e5383b' : '#ffffff') : 0 }),
+    tennis: w('tennis', red ? '#e5383b' : W, red ? W : '#f0562b', f ? { shoe: W, tool: 'tennis', band: red ? '#e5383b' : '#ffffff' } : { shoe: W, tool: 'tennis', wear: TOON, look: red ? 'a' : 'b' }),
     'table-tennis': w('table-tennis', red ? '#e5383b' : '#1f8a5c', red ? W : '#20262f', { shoe: W, tool: 'tt' }),
     'muay-thai': w('muay-thai', red ? R : U, W, { gloves: red ? R : U, band: '#f2b705' }),
     boxing: w('boxing', red ? R : U, W, Object.assign({ gloves: red ? R : U, shoe: '#16181f' }, !f && { wear: 'boxer-m' })),

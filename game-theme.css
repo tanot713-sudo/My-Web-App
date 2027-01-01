@@ -131,8 +131,8 @@ body.game.sport{
   --game-ink:#f4f6fb; --game-dim:#b9c5dd; --game-faint:#8d9cbd;
   --game-gold:#ffd21f; --game-gold-hi:#ffe275; --game-gold-lo:#ffd21f; --game-on-gold:#171300; --game-gold-top:#fff0b0;
   --game-jade:#4be08d; --game-jade-soft:#143a2b; --game-shade:rgba(6,12,24,.74); --game-clear:rgba(11,20,36,0);
-  --pl-bg:#0b1424; --pl-ink:#ffffff; --pl-dim:#c9d3e8; --pl-shade:rgba(6,12,24,.76); --pl-btn:rgba(20,33,59,.88); --pl-line:rgba(255,255,255,.34); --pl-red:#d5202f; --pl-blue:#1c55c4; --pl-ok:#4be08d; --pl-ok-ink:#04240f; --pl-hot:#ffd21f; --pl-err:#ff5a5a;
-  --pl-glass:color-mix(in srgb,var(--pl-bg) 78%,transparent); --pl-red-lo:color-mix(in srgb,var(--pl-red) 62%,var(--pl-bg)); --pl-blue-lo:color-mix(in srgb,var(--pl-blue) 62%,var(--pl-bg)); --pl-ok-lo:color-mix(in srgb,var(--pl-ok) 72%,var(--pl-bg));
+  --pl-bg:#0b1424; --pl-ink:#ffffff; --pl-dim:#c9d3e8; --pl-shade:rgba(6,12,24,.76); --pl-btn:rgba(20,33,59,.88); --pl-line:rgba(255,255,255,.34); --pl-red:#d5202f; --pl-blue:#1c55c4; --pl-ok:#4be08d; --pl-ok-ink:#04240f; --pl-hot:#ffd21f; --pl-err:#ff5a5a; --pl-org:#b8400f; --pl-blue-tn:#1c55c4;
+  --pl-glass:color-mix(in srgb,var(--pl-bg) 78%,transparent); --pl-red-lo:color-mix(in srgb,var(--pl-red) 62%,var(--pl-bg)); --pl-blue-lo:color-mix(in srgb,var(--pl-blue) 62%,var(--pl-bg)); --pl-ok-lo:color-mix(in srgb,var(--pl-ok) 72%,var(--pl-bg)); --pl-org-lo:color-mix(in srgb,var(--pl-org) 62%,var(--pl-bg)); --pl-blue-tn-lo:color-mix(in srgb,var(--pl-blue-tn) 62%,var(--pl-bg));
 }
 html[data-theme="light"]:has(> body.game.sport){background:#eef2f8;color-scheme:light}
 [data-theme="light"] body.game.sport{
@@ -157,6 +157,7 @@ html[data-theme="light"]:has(> body.game.sport){background:#eef2f8;color-scheme:
 .sport .sp-game :is(.sp-pause,.sp-say){background:var(--pl-glass)}
 .sport .pl-btns .btn{direction:ltr;pointer-events:auto;width:78px;height:78px;padding:0 4px;border:2px solid var(--pl-line);border-radius:50%;background:radial-gradient(circle at 50% 28%,var(--pl-btn),var(--pl-glass) 72%);font-size:16px;font-weight:700;line-height:1.25;white-space:normal;touch-action:none;box-shadow:0 5px 16px var(--pl-shade);transition:transform .08s,border-color .08s}
 .sport .pl-btns .btn.primary{border-color:var(--game-gold-top);background:radial-gradient(circle at 50% 22%,var(--game-gold-top),var(--game-gold) 62%);color:var(--game-on-gold)}
+.sport .pl-btns .btn[aria-pressed="true"]{box-shadow:0 0 0 4px var(--pl-bg),0 0 0 8px var(--pl-ink)}
 .sport .pl-btns .btn:active{transform:scale(.92);border-color:var(--pl-hot)}
 .sport .pl-btns:has(> :only-child) .btn{width:108px;height:108px;font-size:19px}
 /* ปุ่มไม้ตาย: ยังไม่เต็ม = ขอบประ จาง · เต็ม = ทองขอบขาวหนา · เตรียมแล้ว = วงขาวซ้อน */

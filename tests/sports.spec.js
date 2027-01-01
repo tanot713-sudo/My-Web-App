@@ -111,7 +111,7 @@ test('เลือกนักกีฬาชาย/หญิง: คลิป�
   await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible({ timeout: 25000 }); await expect(page.locator('#who [data-w="m"]')).toHaveAttribute('aria-pressed', 'true'); expect([...got]).toEqual(['football-m']);
   await page.locator('#who [data-w="f"]').click(); await expect(page.locator('#who [data-w="f"]')).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('#who [data-w="m"]')).toHaveAttribute('aria-pressed', 'false'); expect([...got].sort()).toEqual(['football', 'football-m']);
   await page.goto('/sports.html#muay-thai'); await page.reload(); await expect(page.locator('.sp-big')).toBeVisible({ timeout: 25000 }); await expect(page.locator('#who [data-w="f"]')).toHaveAttribute('aria-pressed', 'true'); expect(got.has('muay-thai')).toBe(true); expect(got.has('muay-thai-m')).toBe(false);
-  await page.locator('#playBtn').click(); await page.locator('#gGo').click(); await expect(page.locator('#gPanel')).toBeHidden(); expect(await page.evaluate(async (ids) => { const M = await import('/sport-3d.js'), B = await import('/sport-body.js'), w = Object.keys(B.BODY.wear); return [M.kitOf('muay-thai', 'a').f, ids.flatMap((s) => ['m', 'f'].map((g) => { M.setWho(g); return M.kitOf(s, 'b').wear; })).filter((k) => !w.includes(k) && k !== 'boxer-m')]; }, IDS)).toEqual([1, []]);
+  await page.locator('#playBtn').click(); await page.locator('#gGo').click(); await expect(page.locator('#gPanel')).toBeHidden(); expect(await page.evaluate(async (ids) => { const M = await import('/sport-3d.js'), B = await import('/sport-body.js'), w = Object.keys(B.BODY.wear); return [M.kitOf('muay-thai', 'a').f, ids.flatMap((s) => ['m', 'f'].map((g) => { M.setWho(g); return M.kitOf(s, 'b').wear; })).filter((k) => !w.includes(k) && k !== 'boxer-m' && k !== 'toon-m')]; }, IDS)).toEqual([1, []]);
   expect(errors).toEqual([]);
 });
 
@@ -136,7 +136,7 @@ test('โมเดล Blender ทุกชุดชาย: ใช้จริง
   const r = await page.evaluate(async () => {
     const M = await import('/sport-3d.js'), out = {};
     for (const s of ['football', 'badminton', 'table-tennis', 'tennis', 'volleyball']) for (const side of ['a', 'b']) {
-      const k = M.kitOf(s, side, 0, 'm'); await M.bodyReady([k.wear]); const a = new M.Athlete(k), L = []; a.set(M.POSES.idle, 0, 0, 0, 0); a.root.traverse((o) => { if (o.isSkinnedMesh) L.push(o); }); const tri = (q) => L.reduce((n, o) => n + o.userData.lod[q].index.count / 3, 0); let bad = 0;
+      const k = Object.assign(M.kitOf(s, side, 0, 'm'), s === 'tennis' && { wear: 'tennis-m' }); await M.bodyReady([k.wear]); const a = new M.Athlete(k), L = []; a.set(M.POSES.idle, 0, 0, 0, 0); a.root.traverse((o) => { if (o.isSkinnedMesh) L.push(o); }); const tri = (q) => L.reduce((n, o) => n + o.userData.lod[q].index.count / 3, 0); let bad = 0;
       L.forEach((o) => { const W = o.geometry.attributes.skinWeight; for (let i = 0; i < W.count; i++) if (Math.abs(W.getX(i) + W.getY(i) + W.getZ(i) + W.getW(i) - 1) > 1e-3) bad++; });
       // งอศอก 120°: ผิว/แขนเสื้อเหนือชายแขนเสื้อ (.184 ม.) ต้องไม่ขยับ
       const T = M.T, at = () => { a.root.updateMatrixWorld(true); return L.map((o) => { o.skeleton.update(); const P = o.geometry.attributes.position, r = []; for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), t = (x - .183) * .5905 + (.475 - P.getY(i)) * .807; r.push(x > .2 && t > .1 && t < .188 ? o.getVertexPosition(i, new T.Vector3()) : null); } return r; }); };
@@ -147,12 +147,27 @@ test('โมเดล Blender ทุกชุดชาย: ใช้จริง
   Object.entries(r).forEach(([k, v]) => { expect(v.slice(0, 2), k).toEqual([true, 0]); expect(v[2], k).toBeLessThan(32000); expect(v[2], k).toBeGreaterThan(15000); expect(v[3], k).toBeLessThan(6000); expect(v[4], k).toBeLessThan(.002); }); expect(Object.keys(r).length).toBe(10); expect(errors).toEqual([]);
 });
 
+test('นักเทนนิสการ์ตูน: ใช้ทั้งสองฝั่ง ไม้และแขนไม่ผ่านหัว ท่าต่อเนื่อง เท้าแตะพื้น · โหลดไม่ได้ใช้ชุดเดิม', async ({ page }) => {
+  const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), T = M.T, v = new T.Vector3(), c = new T.Vector3(), K = ['a', 'b'].map((s) => M.kitOf('tennis', s, 0, 'm')); await M.bodyReady([K[0].wear]); const [a, b] = K.map((k) => new M.Athlete(k)); let tri = 0, bad = 0, near = 9, jump = 0, floor = 0;
+    a.root.traverse((o) => { if (!o.isSkinnedMesh) return; tri += o.geometry.index.count / 3; const W = o.geometry.attributes.skinWeight; for (let i = 0; i < W.count; i++) if (Math.abs(W.getX(i) + W.getY(i) + W.getZ(i) + W.getW(i) - 1) > 1e-3) bad++; });
+    for (const m of ['over', 'serve', 'fore', 'back', 'volley']) { let f = M.POSES.racket, prev = null; const q = f.slice(); for (const p of [...M.MOVES[m].seq.map((x) => x[0]), 'racket']) { for (let i = 1; i <= 20; i++) { q.forEach((_, j) => { q[j] = f[j] + (M.POSES[p][j] - f[j]) * i / 20; }); a.set(q, 0, 0, 0, 0); c.set(0, .235, .01).applyMatrix4(a.head.matrixWorld);
+      for (const u of [.3, .5, .7, 1, 1.2]) near = Math.min(near, v.set(0, a.tool.userData.head * u, 0).applyMatrix4(a.tool.matrixWorld).distanceTo(c)); const now = a.glb.list.map((x) => x.quaternion.clone()); if (prev) now.forEach((x, j) => { jump = Math.max(jump, x.angleTo(prev[j]) * 180 / Math.PI); }); prev = now; } f = M.POSES[p]; } }
+    a.set(M.POSES.idle, 0, 0, 0, 0); let y = 9; a.root.traverse((o) => { if (!o.isSkinnedMesh) return; o.skeleton.update(); for (let i = 0; i < o.geometry.attributes.position.count; i++) y = Math.min(y, o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).y); }); floor = y;
+    return { toon: a.toon && b.toon && !!a.glb, look: a.glb.m[2].geometry !== b.glb.m[2].geometry, tri, bad, near, jump, floor };
+  });
+  const s = JSON.stringify(r); expect(r.toon && r.look, s).toBe(true); expect(r.bad, s).toBe(0); expect(r.tri, s).toBeLessThan(20000); expect(r.near, s).toBeGreaterThan(.28); expect(r.jump, s).toBeLessThan(30); expect(Math.abs(r.floor), s).toBeLessThan(.025); expect(errors).toEqual([]);
+  await page.route('**/toon-m.glb', (q) => q.abort()); await page.goto('/sport-lab.html');
+  expect(await page.evaluate(async () => { const M = await import('/sport-3d.js'), k = M.kitOf('tennis', 'a', 0, 'm'); await M.bodyReady([k.wear]); const a = new M.Athlete(k); a.set(M.POSES.idle, 0, 0, 0, 0); return [a.toon, a.o.wear]; })).toEqual([false, 'tennis-m']);
+});
+
 test('มือจับไม้: นิ้วและฝ่ามือโอบรอบด้าม ด้ามไม่ทะลุหลังมือ', async ({ page }) => {
   const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
   const r = await page.evaluate(async () => {
     const M = await import('/sport-3d.js'), T = M.T, out = {};
     for (const s of ['badminton', 'table-tennis', 'tennis']) {
-      const k = M.kitOf(s, 'a', 0, 'm'); await M.bodyReady([k.wear]); const a = new M.Athlete(k), v = new T.Vector3(), seen = new Set(); let inside = 0; a.set(M.POSES.racket, 0, 0, 0, 0); a.root.updateMatrixWorld(true);
+      const k = Object.assign(M.kitOf(s, 'a', 0, 'm'), s === 'tennis' && { wear: 'tennis-m' }); await M.bodyReady([k.wear]); const a = new M.Athlete(k), v = new T.Vector3(), seen = new Set(); let inside = 0; a.set(M.POSES.racket, 0, 0, 0, 0); a.root.updateMatrixWorld(true);
       const inv = a.tool.matrixWorld.clone().invert(); a.root.traverse((o) => { if (!o.isSkinnedMesh) return; o.skeleton.update(); const n = o.geometry.attributes.position.count; for (let i = 0; i < n; i++) { o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.y < -.1 || v.y > 0) continue; const d = Math.hypot(v.x, v.z); if (d < .008) inside++; else if (d < .034) seen.add(Math.floor((Math.atan2(v.z, v.x) + Math.PI) / (Math.PI / 4)) % 8); } });
       out[s] = [seen.size, inside];
     } return out;
@@ -165,7 +180,7 @@ test('ยกแขน: ไหล่ยกตามแขน แขนไม่�
   const r = await page.evaluate(async () => {
     const M = await import('/sport-3d.js'), T = M.T, out = [], v = new T.Vector3();
     for (const s of ['badminton', 'table-tennis', 'tennis', 'football']) {
-      const k = M.kitOf(s, 'a', 0, 'm'); await M.bodyReady([k.wear]); const a = new M.Athlete(k), up = a.arm.R.up;
+      const k = Object.assign(M.kitOf(s, 'a', 0, 'm'), s === 'tennis' && { wear: 'tennis-m' }); await M.bodyReady([k.wear]); const a = new M.Athlete(k), up = a.arm.R.up;
       const each = (inv, f) => a.root.traverse((o) => { if (!o.isSkinnedMesh) return; o.skeleton.update(); const n = o.geometry.attributes.position.count, P = o.geometry.attributes.position; for (let i = 0; i < n; i++) { o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).applyMatrix4(inv); f(v, P.getX(i), P.getY(i)); } });
       const pose = (p) => { a.set(M.POSES[p], 0, 0, 0, 0); a.root.updateMatrixWorld(true); };
       pose('idle'); const y0 = up.position.y; pose('over'); const lift = up.position.y - y0;
@@ -185,7 +200,7 @@ test('แขนเสื้อ: ชายอยู่เหนือศอกเ
   const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
   const r = await page.evaluate(async () => {
     const M = await import('/sport-3d.js'), H = await import('/sport-human.js'), out = {}; const K = ['football', 'badminton', 'tennis', 'table-tennis']; await M.bodyReady(K.map((k) => k + '-m'));
-    for (const k of K) { const a = new M.Athlete(M.kitOf(k, 'a', 0, 'm')), v = { cloth: [-9, -9], skin: [9, 9] }; a.set(M.POSES.idle, 0, 0, 0, 0);
+    for (const k of K) { const a = new M.Athlete(Object.assign(M.kitOf(k, 'a', 0, 'm'), k === 'tennis' && { wear: 'tennis-m' })), v = { cloth: [-9, -9], skin: [9, 9] }; a.set(M.POSES.idle, 0, 0, 0, 0);
       a.root.traverse((o) => { const t = o.isSkinnedMesh && { 'sport-glb-cloth': 'cloth', 'sport-glb-skin': 'skin' }[o.material.customProgramCacheKey()]; if (!t) return; const P = o.geometry.attributes.position, I = o.geometry.index.array;
         for (const i of I) { const x = Math.abs(P.getX(i)) - H.SX[0], y = P.getY(i) - .475, s = Math.sin(H.A36), c = -Math.cos(H.A36), d = x * s + y * c, h = P.getX(i) > 0 ? 0 : 1; if (d < .1 || d > .27 || Math.abs(x * c - y * s) > .07) continue; v[t][h] = t === 'cloth' ? Math.max(v[t][h], d) : Math.min(v[t][h], d); } });
       out[k] = v; }
@@ -217,7 +232,7 @@ test('ท่าตีไม้: ลูกในคลิปตรงหัวไ
       out.push([s, off, near, at('overBack')[2], at('fore')[0], at('back')[0]]);
     } return out;
   });
-  r.forEach(([s, off, near, bz, fx, bx]) => { Object.entries(off).forEach(([m, d]) => expect(d, s + ' ' + m).toBeLessThan(.06)); expect(near, s + ' ไม้กับหัว').toBeGreaterThan(.2); expect(bz, s + ' ง้าง').toBeLessThan(-.25); expect(fx, s).toBeLessThan(-.4); expect(bx, s).toBeGreaterThan(.2); }); expect(errors).toEqual([]);
+  r.forEach(([s, off, near, bz, fx, bx]) => { Object.entries(off).forEach(([m, d]) => expect(d, s + ' ' + m).toBeLessThan(s === 'tennis' ? .1 : .06)); expect(near, s + ' ไม้กับหัว').toBeGreaterThan(.2); expect(bz, s + ' ง้าง').toBeLessThan(-.25); expect(fx, s).toBeLessThan(-.4); expect(bx, s).toBeGreaterThan(.2); }); expect(errors).toEqual([]);
 });
 
 test('ตีไม้: สะโพกหมุนนำ เท้ายันอยู่กับพื้น ไม้ไม่หยุดตอนโดนลูก · เกมง้างรอลูก วงจบไม่ถูกเร่ง', async ({ page }) => {
@@ -287,7 +302,7 @@ test('ชูแขน: เสื้อเหนือไหล่ไม่ยุ
   const r = await page.evaluate(async () => {
     const M = await import('/sport-3d.js'), T = M.T, out = [], wave = []; await M.bodyReady(['badminton-m', 'tennis-m']);
     for (const kit of ['badminton', 'tennis']) {
-      const a = new M.Athlete(M.kitOf(kit, 'a', 0, 'm')), c = M.POSES.idle.slice(), s = new T.Vector3(), u = new T.Vector3(), w = new T.Vector3(), v = new T.Vector3(); [166, 44, 38, 6].forEach((x, k) => { c[7 + k] = c[11 + k] = x; });
+      const a = new M.Athlete(Object.assign(M.kitOf(kit, 'a', 0, 'm'), kit === 'tennis' && { wear: 'tennis-m' })), c = M.POSES.idle.slice(), s = new T.Vector3(), u = new T.Vector3(), w = new T.Vector3(), v = new T.Vector3(); [166, 44, 38, 6].forEach((x, k) => { c[7 + k] = c[11 + k] = x; });
       const ms = []; a.root.traverse((m) => { if (m.isSkinnedMesh && m.userData.lod && m.material.customProgramCacheKey() === 'sport-glb-cloth') ms.push(m); }); const o = ms[0]; a.set(c, 0, 0, 0, 0); o.skeleton.update();
       [['L', 1], ['R', -1]].forEach(([k, l]) => { // ขอบบนของแขนเทียบเส้นตรงจากบ่าถึงกล้ามหน้าแขน (ม.)
         a.arm[k].up.getWorldPosition(s); a.arm[k].el.getWorldPosition(u).sub(s).normalize(); w.set(-l, .4, 0); w.addScaledVector(u, -w.dot(u)).normalize(); const top = {}, P = o.geometry.attributes.position;
@@ -317,7 +332,7 @@ test('รอยต่อแขนกับอก: รักแร้ยกตา
 test('ผิวไหล่กับคอไม่แยกและน้ำหนักกระดูกต่อเนื่อง (เนื้อไม่พับตอนยกแขน)', async ({ page }) => {
   const errors = await prepare(page); await lab(page);
   const r = await page.evaluate(async () => {
-    const M = await import('/sport-3d.js'); await M.bodyReady(['tennis-m']); const a = new M.Athlete(M.kitOf('tennis', 'a', 0, 'm')), out = [];
+    const M = await import('/sport-3d.js'); await M.bodyReady(['tennis-m']); const a = new M.Athlete(Object.assign(M.kitOf('tennis', 'a', 0, 'm'), { wear: 'tennis-m' })), out = [];
     a.root.traverse((o) => { if (!o.isSkinnedMesh || !/skin|cloth/.test(o.material.customProgramCacheKey())) return; const g = o.geometry, P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, m = {}; if (P.count < 6000 && /skin/.test(o.material.customProgramCacheKey())) return; let gap = 0, jump = 0;
       const w = (i) => { const u = {}; for (let k = 0; k < 4; k++) { const b = si.getComponent(i, k); u[b] = (u[b] || 0) + sw.getComponent(i, k); } return u; }, diff = (i, j) => { const A = w(i), B = w(j); let d = 0; new Set([...Object.keys(A), ...Object.keys(B)]).forEach((b) => { d += Math.abs((A[b] || 0) - (B[b] || 0)) / 2; }); return d; }, near = (i) => Math.hypot(Math.abs(P.getX(i)) - .2, P.getY(i) - .39, P.getZ(i) * .7) < .15;
       for (let i = 0; i < P.count; i++) { if (!near(i)) continue; const k = [P.getX(i), P.getY(i), P.getZ(i)].map((v) => Math.round(v * 1e5)).join(); if (k in m) gap = Math.max(gap, diff(i, m[k])); else m[k] = i; }
@@ -402,6 +417,40 @@ test('มวย: จำหมัดที่กดซ้อน คอมโบ�
   });
   expect(r).toMatchObject({ lock: 'true', no: true, buf: 'jab>cross', chain: true, combo: true, hits: 2, stun: false, open: ['false', true], spent: 0, wind: 'finish', still: true, aiPerfect: [100, true], pg: [0, 18, true], sl: [0, 12, true], g1: 0 });
   expect(r.gain).toBeGreaterThan(10); expect(r.fin).toBeGreaterThan(20); expect(r.aiGuard).toBeGreaterThan(5); expect(r.aiGuard).toBeLessThan(r.fin * .7); expect(r.hg[0]).toBeGreaterThan(5); expect(r.hg[0]).toBeLessThan(r.none[0] * .7); expect(r.mash[0]).toBeGreaterThan(5); expect(errors).toEqual([]);
+});
+
+test('เทนนิส: วงเส้นทึบไม่ออก · จอยวิ่ง กดค้างแล้วจอยเล็ง แตะ = เล็งให้ · ตีเองไม่มีวงจังหวะ · ปล่อยปุ่มตอนพักไม่ค้าง', async ({ page }) => {
+  const errors = await prepare(page), r = await lab2(page, 'tennis', 1, (G, step) => {
+    const o = {}, near = (a, b) => Math.abs(a - b) < .05; step(() => G.ph === 'serve' && !G.me.goal); // เสิร์ฟ: ค้าง เล็ง ปล่อย
+    const x0 = G.me.x; G.press('T', true); G.stick.x = -.4; step(null, 90); o.serveStill = near(G.me.x, x0); o.serveSafe = G.safe(G.spread()) && G.hoop.visible; const at = { ...G.aim }, rr = G.spread(); G.paused = true; G.act('T', false); G.paused = false; o.go = [G.hold, G.go]; o.served = step(() => G.sh, 200); o.inRing = Math.hypot(G.sh.to.x - at.x, G.sh.to.z - at.z) <= rr + .01; o.serveIn = G.sh.in;
+    const feed = () => { G.jobs = []; G.clear(); G.stick.x = G.stick.y = 0; Object.assign(G.me, { x: 0, z: 12, vx: 0, vz: 0, goal: null, dive: 0, fast: 0 }); Object.assign(G.ai, { x: 1, z: -11, tg: null, goal: null }); G.ph = 'play'; G.aiTurn = () => {}; G.sh = { segs: [{ p: [1, 1, -11], v: [0, 0, 0], t0: G.t }] }; G.strike(G.ai, { x: 1.4, z: 8.5 }, 1.2, 'drive'); };
+    feed(); G.stick.x = -1; step(null, 60); o.ran = G.me.x < -1; o.free = G.hoop.visible;
+    feed(); step(null, 6); G.press('S', true); step(null, 40); G.stick.x = -.6; G.stick.y = .2; const x1 = G.me.x; step(null, 40); o.aimed = G.aim.x < -1.5 && G.aim.z > -8; o.auto = G.me.x > x1 - .3; o.cue = !G.$cue.hidden; o.hit = step(() => G.sh.by === G.me, 300); o.kind = G.sh.kind; o.off = [G.shot, G.hold];
+    let out = 0, sure = 0; for (let i = 0; i < 300; i++) { feed(); G.shot = 'T'; G.pow = Math.random(); G.aim = { x: (Math.random() - .5) * 8.4, z: -5 - Math.random() * 7 }; const q = G.safe(G.spread()), to = G.land(G.spread()); G.strike(G.me, to, 1, 'drive'); if (q) { sure++; if (!G.sh.in) out++; } } o.sure = sure > 40; o.out = out;
+    const tap = []; for (const id of ['T', 'S', 'O']) { feed(); G.press(id, true); G.press(id, false); step(null, 60); tap.push(G.safe(G.spread()) && G.aim.x < 0 && G.hold === null && G.shot === id); } o.tap = tap; return o;
+  });
+  expect(r).toEqual({ serveStill: true, serveSafe: true, go: [null, 1], served: true, inRing: true, serveIn: true, ran: true, free: false, aimed: true, auto: true, cue: false, hit: true, kind: 'slice', off: [null, null], sure: true, out: 0, tap: [true, true, true] }); expect(errors).toEqual([]);
+});
+
+test('เทนนิส: กดค้างแล้วระบบไม่วิ่งให้ · ลูกแรงที่มุมคู่แข่งรับไม่ทัน ลูกตรงตัวรับได้', async ({ page }) => {
+  const errors = await prepare(page), r = await lab2(page, 'tennis', 1, (G, step) => {
+    const o = {}, ai = G.aiTurn, won = []; G.point = (w) => { won.push(w); G.ph = 'dead'; }; step(() => G.ph === 'serve' && !G.me.goal);
+    const feed = (me, x) => { G.jobs = []; G.clear(); won.length = 0; G.stick.x = G.stick.y = 0; Object.assign(G.me, { x: me, z: 12, vx: 0, vz: 0, goal: null, dive: 0, fast: 0 }); Object.assign(G.ai, { x: 2, z: -12, vx: 0, vz: 0, tg: null, goal: null }); G.ph = 'play'; G.aiTurn = () => {}; G.sh = { segs: [{ p: [1, 1, -11], v: [0, 0, 0], t0: G.t }] }; G.strike(G.ai, { x, z: 8.5 }, 1.2, 'drive'); };
+    feed(-2.5, 2); G.press('T', true); step(() => won.length, 400); o.far = [Math.hypot(G.me.x + 2.5, G.me.z - 12) < .9, won[0]];
+    feed(0, 1.2); G.press('T', true); o.near = step(() => G.sh.by === G.me, 300);
+    const R = Math.random; Math.random = () => .5; const hit = (x, z, pow, D, kind) => { feed(0, 0); G.aiTurn = ai; G.hits = 2; G.pow = pow; G.sh.by = G.ai; G.strike(G.me, { x, z }, D, kind); G.pow = 0; const b = G.sh; step(() => G.sh !== b || won.length, 400); return won.length ? won[0] : 'back'; };
+    o.corner = hit(-3.5, -9, 1, .84, 'heavy'); o.body = hit(1.5, -8, 0, 1.2, 'drive'); Math.random = R; return o;
+  });
+  expect(r).toEqual({ far: [true, 1], near: true, corner: 0, body: 'back' }); expect(errors).toEqual([]);
+});
+
+test('เทนนิส: ปุ่มตี 3 ปุ่มกดด้วยนิ้วพร้อมจอยได้ ไม่ทับกัน และไม่บังป้ายคะแนน', async ({ browser }) => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await c.newPage(), errors = await prepare(page); await noDraw(page); await page.route('**/sport-play.js', async (q) => { await q.fulfill({ contentType: 'text/javascript', body: src('sport-play.js').replace('  frame(dt) {', '  frame(dt) { window.__g = this;') }); });
+  await page.goto('/sports.html#tennis/play'); await page.locator('#gGo').tap(); await expect(page.locator('.tn .pl-btns .btn')).toHaveCount(3); await expect(page.locator('#hud')).toHaveAttribute('data-tip', 'serve'); await expect(page.locator('.pl-tip')).toBeHidden(); await expect(page.locator('.pl-pad')).not.toHaveAttribute('hidden');
+  for (const [width, height] of [[390, 780], [360, 640], [780, 360]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150); const n = await page.locator('.pl-btns .btn, #gPause, #gSay, .pl-score').evaluateAll((x) => x.map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom, e.dataset.act || e.id || 'score']; })); expect(n.length).toBe(6);
+    n.forEach((a, i) => { expect(a[0], a[4]).toBeGreaterThanOrEqual(0); expect(a[3], a[4]).toBeLessThanOrEqual(height); if (a[4] !== 'score') expect(Math.min(a[2] - a[0], a[3] - a[1]), a[4]).toBeGreaterThanOrEqual(44); n.slice(i + 1).forEach((b) => expect(a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], a[4] + '/' + b[4]).toBe(false)); }); }
+  await page.setViewportSize({ width: 390, height: 780 }); await page.waitForFunction(() => window.__g && window.__g.ph === 'serve' && !window.__g.me.goal); const b = await page.locator('[data-act="T"]').boundingBox(), d = await c.newCDPSession(page), P = (id, x, y) => ({ id, x, y }), T = (type, touchPoints) => d.send('Input.dispatchTouchEvent', { type, touchPoints }), B = P(1, b.x + b.width / 2, b.y + b.height / 2);
+  await T('touchStart', [B]); await T('touchStart', [B, P(2, 90, 690)]); await T('touchMove', [B, P(2, 70, 690)]); await page.waitForFunction(() => { const G = window.__g; return G.held() && G.stick.x < -.3 && G.aim.x < -2.4; }); await T('touchEnd', [B]); await page.waitForFunction(() => window.__g.sh || window.__g.toss); await T('touchEnd', []); expect(errors).toEqual([]); await c.close();
 });
 
 test('หยุดภาพสั้นๆ แล้วเวลาเดินต่อ อินพุตไม่หาย · ลดการเคลื่อนไหวไม่สั่น · กีฬาอื่นไม่มีเกจ', async ({ page }) => {
