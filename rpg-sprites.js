@@ -75,7 +75,7 @@
   const SHADOW = 0.4;
   function loadEnv(scene, set) {
     const p = api.base + "env/" + set;
-    if (set !== "sea") scene.load.atlas("env_" + set, p + ".webp", p + ".json"); // ทะเลมีแต่ลายพื้น
+    scene.load.atlas("env_" + set, p + ".webp", p + ".json");
     Object.entries(ENV[set]).forEach(([k, key]) => scene.load.image(key, p + "_" + k + ".webp"));
   }
   const hasProp = (scene, set, name) => scene.textures.exists("env_" + set) && scene.textures.get("env_" + set).has(name);

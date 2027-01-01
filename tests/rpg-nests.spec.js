@@ -1,5 +1,5 @@
 // @ts-check
-// รังมอน 22 แห่ง: ที่ตั้ง ตื่นทั้งฝูง เกิดใหม่ทีละตัว พังรัง หีบ รังกลับมา — Phaser จริง เดินเฟรมเองด้วย fixtures/rpg-driver.js
+// รังมอน 33 แห่ง: ที่ตั้ง ตื่นทั้งฝูง เกิดใหม่ทีละตัว พังรัง หีบ รังกลับมา — Phaser จริง เดินเฟรมเองด้วย fixtures/rpg-driver.js
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 
@@ -30,7 +30,7 @@ test('รังทุกแห่งเดินถึง อยู่นอก�
       art: ns.every((/** @type {any} */ n) => n.img.frame.name === 'nest_' + n.kind),
     };
   });
-  expect(r).toEqual({ n: 22, bad: [], chests: true, pack: true, art: true });
+  expect(r).toEqual({ n: 33, bad: [], chests: true, pack: true, art: true });
   expect(errors).toEqual([]);
 });
 

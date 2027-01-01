@@ -304,7 +304,7 @@ t("ธาตุของไอเทม: ดรอปราว 35% เฉพา�
 });
 t("ตารางเขต: เขตแรกไม่มีธาตุ · ตัวคูณของแดนไกลเท่าเดิม", () => {
   const Z = P.BALANCE.zones, mul = {}, elem = {}; for (const k in Z) { if (Z[k].mul) mul[k] = Z[k].mul; if (Z[k].elem) elem[k] = Z[k].elem; assert.ok(Z[k].lv[0] < Z[k].lv[1] && Z[k].tier[0] <= Z[k].tier[1] && Z[k].tier[1] <= 5, k); }
-  assert.deepEqual(mul, { fen: 1.5, dune: 1.5, frost: 1.25, abyss: 1.6, wastes: 1.35, deep: 1.5 });
-  assert.deepEqual(elem, { swamp: "water", fen: "water", volcano: "fire", badlands: "rock", dune: "wind", frost: "lightning", abyss: "dark", wastes: "machine", deep: "wood" });
+  assert.deepEqual(mul, { fen: 1.5, dune: 1.5, frost: 1.25, abyss: 1.6, wastes: 1.35, deep: 1.5, plain: 1, coast: 1.15, lavafield: 1.3, crag: 1.45, dawn: 1.6 });
+  assert.deepEqual(elem, { swamp: "water", fen: "water", volcano: "fire", badlands: "rock", dune: "wind", frost: "lightning", abyss: "dark", wastes: "machine", deep: "wood", plain: "earth", coast: "water", lavafield: "fire", crag: "rock", dawn: "light" });
 });
 console.log(n + " tests passed");

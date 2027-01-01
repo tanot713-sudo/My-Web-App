@@ -1186,7 +1186,8 @@
         else if (s < L.WATER) { const v = s / L.WATER, k = (1.12 - 0.72 * v) * (0.9 + 0.2 * vnoise((gx - gy) * 3.2, 5, 74)); q.water = 1; q.sand = 0; q.foam = 1 - sstep(0.05, 0.34, s); q.r = k * (0.62 - 0.3 * v); q.g = k * 0.9; q.b = k; }
         else { // แสงส่องลงกลางเมือง รอบนอกมืดลึก
           const e = Math.min(-pd, s - L.WATER + 1) + (n - 0.5) * 1.6 + (vnoise(gx * 0.6, gy * 0.6, 76) - 0.5) * 1.6, lit = (0.5 + 0.5 * sstep(0.2, 7.5, -pd)) * (0.72 + 0.28 * sstep(L.WATER, L.WATER + 1.6, s)) * (0.86 + 0.28 * vnoise(gx * 0.3, gy * 0.3, 75));
-          q.floor = sstep(2.1, 2.7, e); q.sand = 1; q.water = 0.2 + 0.16 * (1 - q.floor); q.r = lit * (0.46 + 0.2 * q.floor); q.g = lit * (0.78 + 0.06 * q.floor); q.b = lit * 0.94;
+          q.floor = sstep(2.1, 2.7, e) * sstep(-0.3, 0.5, 12.6 - Math.abs(gx - 65) + (n - 0.5) * 1.4); // ปูหินเฉพาะตัวเมือง นอกนั้นพื้นทราย
+           q.sand = 1; q.water = 0.2 + 0.16 * (1 - q.floor); q.r = lit * (0.46 + 0.2 * q.floor); q.g = lit * (0.78 + 0.06 * q.floor); q.b = lit * 0.94;
         }
       } else if (pd < 0.5) { q.foam = Math.max(q.foam, 1 - sstep(0.12, 0.5, pd)); }
       if (pd < 0) { /* ทำแล้ว */ } else if (L.deckAt(gx, gy)) { q.deck = 1; q.r = q.g = q.b = 0.92 + (vnoise(gx * 0.5, gy * 0.5, 73) - 0.5) * 0.14; }
@@ -1264,6 +1265,11 @@
       else if (rnd < 0.32) put("rock_b", x, y, k * 0.85, flip, true);
       else if (rnd < 0.41) { const f = "flower_" + "abc"[Math.floor(h2(gx >> 2, gy >> 2, 85) * 3)]; put(f, x, y, k, flip); put(f, x + 0.32, y - 0.2 + q * 0.3, k * 0.85, !flip); } // ดอกชนิดเดียวกันขึ้นเป็นหย่อม
       else if (rnd < 0.45) put("fern", x, y, k, flip);
+    }
+    for (const [name, x, y, k, flip] of L.reefPlan()) { // ใต้ทะเล: ของสูงจางเมื่อบังตัว
+      const p = toIso(x, y), o = RpgSprites.prop(sc, "sea", name, p.x, p.y, k, flip); if (!o) continue;
+      o.setDepth(isoDepth(x, y)); if (name !== "kelp_b") RpgSprites.propShadow(sc, "sea", name, p.x, p.y, k);
+      if (L.REEF_TALL[name]) treeFade.push({ img: o, x, y, a: 1 });
     }
     for (const t of treePlan()) {
       if (t.bio !== "start") continue;
@@ -1810,6 +1816,7 @@
   }
 
   function spawnMonster(far, at) { // far: false = แดนใน · true = ถิ่นไกลเดิม · "out" = ส่วนต่อขยาย 160×120 · ชื่อเขต = ที่ดินใหม่ (L.ZONES)
+    if (far === "deep") { const B = L.PIT_BOX; do { at = { x: B[0] + rnd() * (B[2] - B[0]), y: B[1] + rnd() * (B[3] - B[1]) }; } while (!L.deepOk(at.x, at.y)); far = "coast"; } // ใต้ทะเลของ Samut Wari
     const land = L.ZONES[far];
     let x, y;
     const startBias = !far && !at && rnd() < 0.34; // เกิดในดินแดนเริ่มต้นราว 1/3 เพื่อให้ผู้เล่นใหม่ไม่เจอแต่ของแรง
@@ -1846,6 +1853,9 @@
   for (let i = 0; i < 175; i++) { rnd = seededRng(8800 + i * 31); const m = spawnMonster(i >= 90); m.sid = i; m.rc = 0; monsters.push(m); }
   for (let i = 175; i < 235; i++) { rnd = seededRng(8800 + i * 31); const m = spawnMonster("out"); m.sid = i; m.rc = 0; monsters.push(m); }
   Object.keys(L.ZONES).forEach((id, z) => { for (let i = 235 + z * L.PER_ZONE; i < 235 + (z + 1) * L.PER_ZONE; i++) { rnd = seededRng(8800 + i * 31); const m = spawnMonster(id); m.sid = i; m.rc = 0; monsters.push(m); } }); // ต่อท้าย sid เดิมเท่านั้น
+  for (let k = 0, i = 235 + Object.keys(L.ZONES).length * L.PER_ZONE; k < L.DEEP_MONS; k++, i++) { // มอนใต้ทะเล
+    rnd = seededRng(8800 + i * 31); const m = spawnMonster("deep"); m.deep = true; m.sid = i; m.rc = 0; monsters.push(m);
+  }
   rnd = Math.random;
 
   // บอสประจำโซน: เอามอนสเตอร์ของโซนนั้นมาขยายใหญ่ขึ้น เลือดเยอะ รางวัลสูง
@@ -2044,7 +2054,7 @@
     } else {
       if (m.sid != null) { m.rc = (m.rc || 0) + 1; rnd = seededRng(m.sid * 7919 + m.rc * 104729 + 99); }
       if (m.tier0 == null) m.tier0 = m.tier; // เกิดใหม่ในขั้นเดิม ไม่งั้นมอนง่ายหมดโลกเมื่อเลเวลขึ้นช้า
-      let fresh = spawnMonster(m.far); for (let i = 0; i < 60 && fresh.tier !== m.tier0; i++) fresh = spawnMonster(m.far);
+      const where = m.deep ? "deep" : m.far; let fresh = spawnMonster(where); for (let i = 0; i < 60 && fresh.tier !== m.tier0; i++) fresh = spawnMonster(where);
       rnd = Math.random;
       m.x = fresh.x; m.y = fresh.y; m.homeX = fresh.x; m.homeY = fresh.y; m.hp = fresh.maxHp; m.maxHp = fresh.maxHp; m.tier = fresh.tier;
       m.kind = fresh.kind; m.variant = fresh.variant; m.mapDmg = fresh.mapDmg; m.elem = fresh.elem; m.alive = true;
@@ -3248,6 +3258,7 @@
   // ลานเขา Sila: หินปิดปลายหน้าผา + แนวหินรอบหลังลาน (ตรงกับ L.rimAt ที่เดินไม่ได้)
   function buildSilaRocks(sc) {
     const put = (gx, gy, k, i) => { const p = toIso(gx, gy); addMountain(sc, p, gx, gy, i, k).setDepth(isoDepth(gx, gy)); };
+    L.reefPlan().forEach(([n, x, y, k]) => { if (L.REEF_SOLID[n]) treePositions.push({ x, y, r: L.REEF_SOLID[n] * k }); });
     L.ROCKS.forEach(([x, y, k], i) => { put(x, y, k, i * 3); treePositions.push({ x, y, r: k }); });
     let last = [];
     for (let y = L.SILA[1]; y < L.SILA[3]; y += 0.5) for (let x = L.SILA[0]; x < L.SILA[2]; x += 0.5) {

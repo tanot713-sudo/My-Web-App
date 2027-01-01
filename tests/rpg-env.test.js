@@ -27,6 +27,7 @@ test("ชื่อชิ้นที่เกมเรียกมีอยู�
   assert.ok(placed.length + village.length >= 16);
   const near = { snow: ["pine_a", "pine_b", "snow_rock", "snow_grass", "mtn_snow"], desert: ["cactus_a", "cactus_b", "cactus_c", "sand_rock", "dry_grass"], swamp: ["reed_a", "reed_b", "lily", "swamp_log"],
     badlands: ["hoodoo", "adenium_a", "adenium_b", "thorn", "red_rock", "red_grass", "mtn_red_a", "mtn_red_b"], volcano: ["basalt_a", "ember_rock", "burnt_tree", "ash_rock", "fire_lily", "mtn_fire_a", "mtn_fire_b"],
+    sea: ["coral_branch", "coral_fan", "coral_brain", "coral_tube", "kelp_a", "kelp_b", "reef_rock", "clam", "pillar"],
     way: ["torch", "torch_s", "flame", ...["start", "desert", "snow", "badlands", "swamp", "volcano", "wastes", "abyss"].map((b) => "crystal_" + b)],
     town: ["shop_stall", "quest_board", "map_shrine", "cave_mouth", "war_banner", "spirit_house", "lantern", "jars", "chest", "chest_open",
       "sala", "house2", "granary", "well", "chedi", "garden", "cart", "workshop", "kiln", "plot", "pier", "drying_rack", "fence_x", "fence_y", "gate_x", "gate_y"].flatMap((n) => [n, n + "_s"]) };
