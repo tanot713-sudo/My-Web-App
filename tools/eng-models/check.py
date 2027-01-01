@@ -30,6 +30,7 @@ NAMES = {
     "turbofan": "housing fan compressor combustor turbine_hp turbine_lp shaft nozzle",
     "lab-tensile": "frame crosshead grip_top grip_bottom specimen neck",
     "lab-press": "frame platen_top platen_bottom cube cracks",
+    "lab-hydraulic": "tank pump valve pipe_small pipe_large gauge_1 gauge_2 flowmeter",
 }
 FLUID = {"water", "oil", "floc"}  # ของไหลทะลุชิ้นอื่นได้
 

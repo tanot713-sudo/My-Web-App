@@ -25,6 +25,7 @@ MODELS = [
     "turbofan",
     "lab-tensile",
     "lab-press",
+    "lab-hydraulic",
 ]
 
 
