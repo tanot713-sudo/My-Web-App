@@ -1,7 +1,8 @@
 """เอฟเฟกต์และไอคอนของสกิลธาตุดิน (ธรณีสูบ แผ่นดินพิโรธ เกราะธรณี)
 
 แผ่นเอฟเฟกต์:  python tools/rpg-models/render_fx.py --only earth
-ไอคอน:        python tools/rpg-models/fx_earth.py --icons <โฟลเดอร์ของ relics.py --only earth> [--out assets/rpg/ui]
+ไอคอน:        python tools/rpg-models/fx_earth.py --icons <โฟลเดอร์ของ relics.py --only earth> --out <โฟลเดอร์ทดลอง>
+ไอคอนที่เกมใช้ตอนนี้เป็นภาพของเจ้าของ อย่าเขียนทับ assets/rpg/ui
 """
 
 import argparse
@@ -74,7 +75,7 @@ def icon(path, glow, deep):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--icons", required=True)
-    ap.add_argument("--out", default="assets/rpg/ui")
+    ap.add_argument("--out", required=True)
     a = ap.parse_args()
     for name, glow, deep in (("guard", (214, 150, 60), (96, 62, 24)), ("pull", (255, 176, 70), (120, 66, 20)), ("wave", (226, 140, 54), (110, 58, 22))):
         icon(Path(a.icons) / f"ico_{name}.png", glow, deep).save(Path(a.out) / f"i-earth_{name}.webp", quality=88, method=6)

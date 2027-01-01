@@ -42,6 +42,7 @@ test.describe('จอคอม', () => {
       out.lockTown = D.swapLock(); D.fight(0); out.lockFight = [D.swapLock(), D.equipSkill('ult', 0, 'earth_wave')]; D.fight(6000);
       out.eq = [D.equipSkill('skill', 1, 'earth_pull'), D.equipSkill('ult', 0, 'earth_wave'), ids()];
       D.tp(18, 13); out.out = [D.swapLock(), D.equipSkill('ult', 0, 'k_slam')];
+      T.home = [18, 13]; // เป้าต้องอยู่นอกหมู่บ้าน ในหมู่บ้านเกมดันมอนออกไปไกล
       T.run(600); // ให้แผ่นภาพดินโหลด
       const hit = (/** @type {number} */ slot, /** @type {any} */ foe, /** @type {any} */ arms) => { T.reset(); const m = T.target(0.8, 0); m.elem = foe; c.gear.eq.weapon.elem = arms; c.skillLv = {}; c.level = 10; D.recalc(); T.run(50); D.cast(slot); T.run(1500); const d = 1e6 - m.hp; m.elem = undefined; return d; };
       out.pull = [hit(1, undefined, undefined), hit(1, 'wind', 'wind'), hit(1, 'earth', 'wind')]; out.wave = [hit(3, undefined, undefined), hit(3, 'wind', 'wind'), hit(3, 'earth', 'fire')];
@@ -65,13 +66,14 @@ test.describe('จอคอม', () => {
   test('ทุกอาชีพ: ท่า เสียง เอฟเฟกต์ในเฟรมถัดไป ดาเมจ ≤ 120 ms · ไม่มีเป้าก็ออกท่าได้ · ไม่แรงกว่าไม้ตายอาชีพเกิน 10%', async ({ page }) => {
     test.setTimeout(240000);
     await open(page, save('fresh', { learn: ALL, slots: { s: ['earth_pull', 'k_bash', 'k_cry'], ult: 'earth_wave', passive: [] } }));
+    await page.evaluate(() => { /** @type {any} */ (window).T.home = [18, 13]; }); // นอกหมู่บ้าน
     const table = [];
     for (const cls of ['knight', 'mage', 'archer', 'rogue']) {
       const r = await page.evaluate((cls) => {
         const w = /** @type {any} */ (window), T = w.T, D = T.D, c = D.chars(), out = /** @type {any} */ ({ feel: [] }), city = c.slots, own = { s: [], ult: null, passive: [] };
         for (const [slot, key] of [[0, 'ONE'], [3, 'FOUR']]) {
           T.reset(cls); const m = T.target(0.8, 0), s = T.sounds(), seen = new Set(T.scene.children.list.concat(D.parked())); T.tap(key); const snd = T.sounds() - s; T.step();
-          const fx = T.scene.children.list.filter((/** @type {any} */ o) => !seen.has(o)).length, anim = T.attacking(), hit = T.FRAME + (m.hp < 1e6 ? 0 : T.until(() => m.hp < 1e6, 2000)); T.run(2000);
+          const fx = T.scene.children.list.concat(D.parked()).filter((/** @type {any} */ o) => !seen.has(o)).length, anim = T.attacking(), hit = T.FRAME + (m.hp < 1e6 ? 0 : T.until(() => m.hp < 1e6, 2000)); T.run(2000);
           const dmg = 1e6 - m.hp; T.reset(cls); const mp = c.mp; T.tap(key); T.step(); out.feel.push({ id: D.skills()[slot].id, snd, fx, anim, hit, dmg, air: T.attacking() && c.mp < mp });
         }
         // สู้ตัวเดียว 60 วิ: กดทุกปุ่มทันทีที่พร้อม แทรกตีปกติ เทียบเฉพาะปุ่มไม้ตาย (ปุ่ม 1–3 เป็นของอาชีพทั้งคู่)
