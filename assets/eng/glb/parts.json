@@ -468,5 +468,58 @@
         -1.05469
       ]
     }
+  },
+  "bogie": {
+    "wheel_radius": 0.247059,
+    "wheelbase": 1.294118,
+    "half_contact": 0.314706,
+    "conicity": 0.1,
+    "conicity_note": "ชันกว่าของจริง (1:20 ถึง 1:40) เพื่อให้เห็นการส่าย",
+    "flange_clearance": 0.004706,
+    "hunting_wavelength": 5.54029,
+    "motion": {
+      "x": "ระยะทางที่วิ่งไปทาง -X (หน่วยใน .glb) ชุดล้อ 1 อยู่หน้า",
+      "y": "A*sin(2*pi*x/hunting_wavelength) โดย A ไม่เกิน flange_clearance ชุดล้อ 2 ใช้ x - wheelbase",
+      "wheelset.position.z": "ตำแหน่งเดิม + y (spring ของชุดล้อนั้นเลื่อน ส่ายหัว และเอียงตาม แต่ไม่กลิ้ง)",
+      "wheelset.rotation": "ส่ายหัว rotation.y = dy/dx, เอียง rotation.x = -conicity*y/half_contact, กลิ้ง rotation.z = x/wheel_radius",
+      "klingel": "hunting_wavelength = 2*pi*sqrt(wheel_radius*half_contact/conicity)"
+    },
+    "explode": {
+      "rail_l": [
+        0.0,
+        -0.26471,
+        0.0
+      ],
+      "rail_r": [
+        0.0,
+        -0.26471,
+        0.0
+      ],
+      "wheelset_1": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "wheelset_2": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "spring_1": [
+        0.0,
+        0.36471,
+        0.0
+      ],
+      "spring_2": [
+        0.0,
+        0.36471,
+        0.0
+      ],
+      "frame": [
+        0.0,
+        0.76471,
+        0.0
+      ]
+    }
   }
 }
