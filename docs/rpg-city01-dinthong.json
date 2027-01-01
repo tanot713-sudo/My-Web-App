@@ -1,0 +1,146 @@
+{
+"who": {"mek":["เมฆ · คนดูแลม้า","Mek · Stable Hand"],"boon":["บุญ · ผู้เฒ่ายุ้งข้าว","Boon · Granary Elder"],"ploy":["พลอย · คนเลี้ยงควาย","Ploy · Buffalo Herder"],"phan":["พัน · ครูดิน","Phan · Earth Teacher"],"krok":["ครก · ช่างเตา","Krok · Kiln Smith"],"field":["นาเก่า","The Old Field"],"warren":["โพรงตุ่น","Mole Warren"],"hall":["โถงยุ้งข้าว","Granary Hall"],"end":["ดินทอง · เมืองดิน","Dinthong · Town of Earth"]},
+"quests": {
+ "c1_1":[["ควายที่ยืนรอ","The Buffalo That Waits"],["ไปถึงเมืองดินทอง แล้วช่วยควายขึ้นจากหล่ม","Reach Dinthong and help the buffalo out of the mud"],250,150],
+ "c1_2":[["เปลือกข้าวเปล่า","Empty Husks"],["ไล่ตุ่นดิน 8 ตัว","Drive off 8 Din Moles"],300,200],
+ "c1_3":[["สามที่ในนา","Three Places in the Field"],["สำรวจคันนาเก่า หุ่นไล่กา และหม้อดิน","Search the old dyke, the scarecrow and the clay pot"],350,200],
+ "c1_4":[["ที่ที่ข้าวยังมีชีวิต","Where the Rice Still Lives"],["ลงโพรงตุ่น ปลดปล่อยตุ่นเฒ่า","Enter the Mole Warren and free the Mole Elder"],500,300],
+ "c1_5":[["สัตย์เกี่ยวข้าว","Harvest Oath"],["นำแก่นดินให้ช่างครก","Bring the Earth Core to Krok"],350,0],
+ "c1_6":[["ผู้เฝ้าน้ำ","The One Who Kept the Water"],["ปลดปล่อยปูนายักษ์","Free the Great Field Crab"],600,400],
+ "c1_7":[["ข้าวปีที่ดีที่สุด","The Best Year"],["ฝ่าโถงยุ้งข้าว ชั้น 1","Clear the first floor of Granary Hall"],400,300],
+ "c1_8":[["ประตูที่เปิดอยู่","An Open Door"],["ปลดปล่อยผู้เฝ้าฤดูเกี่ยว แล้วกลับไปหาเฒ่าบุญ","Free the Harvest Warden, then return to Boon"],800,600],
+ "c1_k":[["ท่าที่สอง","The Second Stance"],["บททดสอบของครูพัน: ดึงศัตรูเข้ากลางวง 3 ครั้ง","Phan's trial: pull enemies into the ring 3 times"],0,0],
+ "c1_u":[["น้ำหนักของหัวใจ","The Weight of the Heart"],["ล้มเงาผู้เฝ้าฤดูเกี่ยวใน 90 วินาที","Defeat the Harvest Warden's shadow in 90 seconds"],0,0],
+ "c1_a":[["ดินสำหรับเตาเผา","Clay for the Kiln"],["เก็บดินเหนียว 6 ก้อน","Gather 6 lumps of clay"],300,250],
+ "c1_b":[["ด้ายแดง","The Red Thread"],["หาใบลาน 5 ใบ","Find 5 palm leaves"],300,150]
+},
+"bossSay": {
+ "mole_elder":{"name":["ตุ่นเฒ่า","Mole Elder"],"start":["อย่าเหยียบ... มันกำลังงอก","Don't step there. It's sprouting."],"end":["เอาไปเถอะ... แต่ต้องปลูกนะ","Take it, then. But plant it."]},
+ "field_crab":{"name":["ปูนายักษ์","Great Field Crab"],"start":["ยังไม่ถึงเวลาปล่อยน้ำ","It isn't time to let the water go."],"end":["ดินพร้อมแล้ว... พร้อมมานานแล้ว","The soil is ready. It has been for years."]},
+ "harvest_warden":{"name":["ผู้เฝ้าฤดูเกี่ยว","Harvest Warden"],"start":["ห้ามหยิบ ห้ามนับ ห้ามเปิด","Do not take. Do not count. Do not open."],"end":["นายบอกให้เฝ้า... ไม่ได้บอกว่าถึงเมื่อไร","I was told to guard. I was never told how long."]}
+},
+"nodes": {
+ "m_go":{"who":"mek","text":[["ม้าข้าไม่ยอมเดินลงใต้ มันว่าดินทางนั้นไม่มีกลิ่น","My horse won't go south. It says the soil there has no smell."],["เมืองดินทองเคยส่งข้าวให้ทั้งป่า ไปดูด้วยกันหน่อยไหม","Dinthong once fed the whole forest. Want to come and see?"]],"choices":[{"t":["ไปกันเลย","Let's go"],"to":null,"set":["c1_open"],"travel":"dinthong"},{"t":["ทำไมต้องเป็นข้า","Why me?"],"to":"m_why"},{"t":["ไว้ก่อน","Maybe later"],"to":null}]},
+ "m_why":{"who":"mek","text":[["หมู่บ้านเราไม่มีธาตุติดตัวสักคน ธาตุไหนก็รั้งเจ้าไว้ไม่ได้","Nobody here carries an element, so none can hold on to you."],["อีกอย่าง คนอื่นเขามีงานทำ","Besides, everyone else has work to do."]],"choices":[{"t":["ไปก็ไป","Fine, let's go"],"to":null,"set":["c1_open"],"travel":"dinthong"},{"t":["ขอเตรียมตัวก่อน","Let me get ready first"],"to":null}]},
+
+ "b_hello":{"who":"boon","text":[["เดินดีๆ อย่าเหยียบคันนา นานี้ยังไม่พร้อม","Mind your step. Stay off the dykes. This field isn't ready."],["มาซื้อข้าวหรือ ยุ้งข้าปิด ปีหน้าค่อยมาใหม่","Here for rice? My granary is shut. Come back next year."]],"choices":[{"t":["นาโล่งทั้งทุ่งเลยนะ","The whole field is bare"],"to":"b_next"},{"t":["ข้ามาช่วย","I came to help"],"to":"b_help"}]},
+ "b_next":{"who":"boon","text":[["ข้าวปีนั้นรวงยาวเท่าแขน ข้าเก็บไว้เต็มยุ้ง","That year the ears grew long as my arm. I filled the granary."],["จะเอามาทำพันธุ์ก็เสียดาย ไว้ปีหน้าเถอะ","Using it for seed feels like a waste. Next year, maybe."]],"choices":[{"t":["แล้วตอนนี้มีอะไรให้ช่วย","Then what can I do now?"],"to":"b_help"}]},
+ "b_help":{"who":"boon","text":[["ว่างนักก็ไปช่วยพลอย ควายติดหล่มอยู่หน้าเมืองตั้งแต่เช้า","If you're idle, help Ploy. A buffalo's been stuck since dawn."]],"choices":[{"t":["ข้าจะไปดู","I'll take a look"],"to":null,"set":["c1_hello"]}]},
+ "b_wait":{"who":"boon","text":[["นายังไม่พร้อม ปีหน้าค่อยว่ากัน","The field isn't ready. We'll talk next year."]],"choices":[{"t":["เข้าใจแล้ว","I see"],"to":null}]},
+
+ "p_buff":{"who":"ploy","text":[["ขึ้นมาแล้ว! จริงๆ มันไม่ได้ติดหรอก มันไม่ยอมออกจากนา","It's out! It wasn't stuck, really. It won't leave the field."],["มันยืนรอคนมาไถทุกเช้า รอมาสามปีแล้ว","It waits here every morning for the plough. Three years now."]],"choices":[{"t":["ไม่มีใครไถนาเลยหรือ","Nobody ploughs at all?"],"to":"p_phan","claim":"c1_1","set":["c1_s1"]},{"t":["มันอดทนกว่าคนอีก","More patient than people"],"to":"p_phan","claim":"c1_1","set":["c1_s1"]}]},
+ "p_phan":{"who":"ploy","text":[["ไม่มีเมล็ดจะไถไปทำไม เฒ่าบุญไม่ยอมแบ่งให้ใคร","Why plough with no seed? Boon won't share any."],["ไปหาครูพันสิ ครูชอบคนที่เปื้อนโคลนมาก่อน","Go and see Phan. Phan likes people who arrive muddy."]],"choices":[{"t":["ได้เลย","I will"],"to":null}]},
+ "f_sealed":{"who":"phan","text":[["เจ้าเคยปิดอะไรไว้แน่นมาก มือเจ้ายังเกร็งอยู่เลย","You shut something very tightly once. Your hands still show it."]],"choices":[{"t":["มองออกด้วยหรือ","You can tell?"],"to":"f_first"}]},
+ "f_used":{"who":"phan","text":[["มีคนอื่นเดินมากับเจ้าด้วย ดินได้ยินฝีเท้าเกินสองข้าง","Others walk with you. The ground hears more than two feet."]],"choices":[{"t":["มองออกด้วยหรือ","You can tell?"],"to":"f_first"}]},
+ "f_first":{"who":"phan","text":[["ยืนเฉยๆ ทิ้งน้ำหนักลงไปให้ถึงดินข้างใต้","Stand still. Let your weight sink to the soil below."],["คนล้มเพราะฝืนยืน ต้นไม้ไม่ล้มเพราะมันยอมหยั่งราก","People fall from forcing it. Trees stand because they take root."]],"choices":[{"t":["รู้สึกได้แล้ว","I can feel it"],"to":"f_wind","learn":"passive","set":["c1_passive"]}]},
+ "f_wind":{"who":"phan","text":[["ดินกับลมทำกันเจ็บทั้งคู่ เลือกของให้ดีก่อนไปเจอลม","Earth and wind hurt each other. Choose your gear before you meet."],["ส่วนดินกับดิน ตีกันไม่ค่อยเข้า ลองดูกับตุ่นในนาได้","Earth barely scratches earth. Try it on the moles out there."]],"choices":[{"t":["ขอบคุณ","Thank you"],"to":null}]},
+ "f_wait":{"who":"phan","text":[["ดินไม่รีบ เจ้าก็ไม่ต้องรีบ","The earth isn't in a hurry. You needn't be either."]],"choices":[{"t":["เข้าใจแล้ว","I see"],"to":null}]},
+
+ "p_mole":{"who":"ploy","text":[["ตุ่นดินขุดนาพรุนทุกคืน เหมือนมันหาอะไรอยู่","Din Moles dig up the field nightly, like they're searching."],["ไล่ให้สักแปดตัวได้ไหม ควายข้าจะขาหักเอา","Chase off eight for me? My buffalo will break a leg."]],"choices":[{"t":["ได้ ข้าไปเอง","I'll see to it"],"to":null,"set":["c1_mole"]},{"t":["ขอพักก่อน","Let me rest first"],"to":null}]},
+ "p_mole_done":{"who":"ploy","text":[["ดูในอุ้งเท้ามันสิ มีแต่เปลือกข้าวเปล่าๆ","Look at their paws. Nothing but empty husks."],["มันก็หิวเหมือนพวกเรานั่นแหละ","They're hungry, same as us."]],"choices":[{"t":["แล้วเปลือกมาจากไหน","Where did the husks come from?"],"to":"p_three","claim":"c1_2","set":["c1_s2"]}]},
+ "p_three":{"who":"ploy","text":[["ไม่รู้สิ แต่มีสามที่ในนาที่เฒ่าบุญห้ามข้าเข้าใกล้","No idea. But there are three spots Boon keeps me away from."],["คันนาเก่า หุ่นไล่กา แล้วก็หม้อดินใต้ต้นตาล","The old dyke, the scarecrow, and a clay pot under the palm."]],"choices":[{"t":["ข้าจะไปดูทั้งสามที่","I'll look at all three"],"to":null,"set":["c1_look"]}]},
+ "p_wait":{"who":"ploy","text":[["ควายข้าชอบเจ้านะ ปกติมันไม่มองหน้าใคร","My buffalo likes you. It usually ignores everyone."]],"choices":[{"t":["ข้าก็ชอบมัน","I like it too"],"to":null}]},
+
+ "s_dyke":{"who":"field","text":[["ดินใต้หญ้ายังชุ่มเย็น เหมือนมีใครคอยปล่อยน้ำเข้ามา","Under the grass the soil is cool and wet, as if someone waters it."]],"choices":[{"t":["จำไว้","Remember this"],"to":null,"set":["c1_dyke"]}]},
+ "s_crow":{"who":"field","text":[["หุ่นไล่กาสวมงอบใบเล็ก ขอบงอบปักชื่อ “นิ่ม” ด้วยด้ายแดง","The scarecrow wears a small hat. Red thread spells Nim on the brim."]],"choices":[{"t":["จำไว้","Remember this"],"to":null,"set":["c1_crow"]}]},
+ "s_pot":{"who":"field","text":[["หม้อดินแตก ก้นหม้อเป็นรูตุ่น เมล็ดข้าวข้างในหายหมด","The pot is broken, a mole hole in its base. The seed is all gone."]],"choices":[{"t":["จำไว้","Remember this"],"to":null,"set":["c1_pot"]}]},
+ "b_nim":{"who":"boon","text":[["นิ่มลูกข้าเอง ข้าวปีนั้นนิ่มปลูกเองทั้งทุ่ง","Nim was my child. Nim planted that whole field alone."],["พอข้าวออกรวง คนปลูกก็ไม่ได้อยู่เกี่ยวแล้ว","When the rice came in, the one who sowed it was gone."]],"choices":[{"t":["ข้าวในยุ้งคือข้าวของนิ่ม","The rice in there is Nim's"],"to":"b_last","claim":"c1_3","set":["c1_s3"]},{"t":["เสียใจด้วย","I'm sorry"],"to":"b_last","claim":"c1_3","set":["c1_s3"]}]},
+ "b_last":{"who":"boon","text":[["ปลูกแล้วมันก็หมดไป เก็บไว้อย่างนี้ ข้ายังมีของลูกเหลืออยู่","Planted, it's gone. Kept, I still have something of Nim's."],["อยากได้เมล็ดก็ไปทวงกับตุ่นในรูเอาเอง ข้าไม่ให้","Want seed? Ask the moles down their hole. You'll get none here."]],"choices":[{"t":["ข้าจะลงไปดู","I'll go down there"],"to":null,"set":["c1_warren"]}]},
+
+ "w_nest":{"who":"warren","text":[["หลังตุ่นเฒ่ามีห้องเล็กๆ ดินอุ่น ข้าวกองหนึ่งงอกรากแล้ว","Behind the old mole, a small warm room. A pile of rice has rooted."],["มันไม่ได้ขโมยไปกิน มันเก็บไว้ในที่ที่ข้าวยังมีชีวิต","It didn't steal to eat. It kept the rice where it could live."]],"choices":[{"t":["หยิบแก่นดินกับเมล็ดหนึ่งกำ","Take the Earth Core and one handful"],"to":null,"claim":"c1_4","set":["c1_s4","c1_seed"]},{"t":["หยิบแก่นดิน ไม่แตะเมล็ด","Take the Earth Core, leave the seed"],"to":null,"claim":"c1_4","set":["c1_s4"]}]},
+
+ "f_half":{"who":"phan","text":[["ลงไปใต้ดินแล้วกลับขึ้นมาได้ งั้นเจ้าพร้อมเรียนท่าที่สอง","You went under and came back. You're ready for the second stance."],["ดินไม่วิ่งไล่ใคร มันแค่ดึงทุกอย่างกลับมาหา","Earth chases no one. It only draws everything back to itself."]],"choices":[{"t":["สอนข้าที","Teach me"],"to":null,"start":"c1_k"},{"t":["ไว้ก่อน","Maybe later"],"to":null}]},
+ "f_fail":{"who":"phan","text":[["ลุกขึ้นมา ดินไม่นับหรอกว่าเจ้าล้มกี่ครั้ง","Get up. The earth doesn't count how often you fall."]],"choices":[{"t":["เอาใหม่","Again"],"to":null},{"t":["ขอพักก่อน","Let me rest first"],"to":null}]},
+ "f_half_done":{"who":"phan","text":[["ดี เจ้าดึงมันเข้ามาได้โดยไม่ต้องก้าวเท้าเลย","Good. You drew them in without taking a step."],["แต่ถ้าดึงแล้วไม่ยอมปล่อย ดินก็เป็นได้แค่หลุมศพ","But if you draw in and never let go, earth is only a grave."]],"choices":[{"t":["เหมือนเฒ่าบุญหรือเปล่า","Like Boon?"],"to":"f_boon","claim":"c1_k","learn":"skill","set":["c1_skill"]},{"t":["ข้าจะจำไว้","I'll remember"],"to":null,"claim":"c1_k","learn":"skill","set":["c1_skill"]}]},
+ "f_boon":{"who":"phan","text":[["บุญเคยเรียนกับข้า ครึ่งแรกเก่งกว่าเจ้าด้วยซ้ำ","Boon studied with me. Better than you at the first half."]],"choices":[{"t":["แล้วครึ่งหลังล่ะ","And the second half?"],"to":null}]},
+
+ "k_wait":{"who":"krok","text":[["ไม่มีแก่นดินก็ไม่มีงาน ข้าเลยปั้นหม้อรอ","No Earth Core, no work. So I'm making pots."]],"choices":[{"t":["หม้อสวยดี","Nice pots"],"to":null}]},
+ "k_core":{"who":"krok","text":[["แก่นดินก้อนนี้ยังอุ่น เหมือนเพิ่งยกออกจากเตาใครสักคน","This Earth Core is still warm, like it just left someone's stove."],["เหล็กข้ามีพร้อม ขอรู้แค่ว่าเจ้าจะเอาไปทำอะไร","I have the iron. I only ask what you mean to do with it."]],"choices":[{"t":["เปิดยุ้งข้าว","Open the granary"],"to":"k_make","claim":"c1_5","give":"harvest_oath","set":["c1_s5"]},{"t":["ดูแลนา","Look after the field"],"to":"k_make","claim":"c1_5","give":"harvest_oath","set":["c1_s5"]}]},
+ "k_make":{"who":"krok","text":[["เล่มนี้ชื่อสัตย์เกี่ยวข้าว คนเก่าให้คำสัตย์กันตอนเกี่ยวข้าว","It's called Harvest Oath, after what the old folk swore at harvest."],["เกี่ยวเท่าที่กิน เหลือเท่าที่ปลูก นึกถึงมันก่อนฟันใคร","Reap what you eat, leave what you'll sow. Think on it, then swing."]],"choices":[{"t":["ข้าให้สัตย์","I swear it"],"to":null}]},
+ "k_full":{"who":"krok","text":[["กระเป๋าเจ้าเต็ม ข้าวางไว้บนทั่งให้ ว่างเมื่อไรค่อยมาเอา","Your bag is full. It's on the anvil. Fetch it when you have room."]],"choices":[{"t":["เดี๋ยวกลับมา","I'll be back"],"to":null}]},
+
+ "p_crab":{"who":"ploy","text":[["น้ำทั้งทุ่งกั้นไว้ที่คันใหญ่ มีปูตัวเท่าเรือนนั่งทับอยู่","The water's held at the big dyke. A crab big as a house sits on it."],["ไม่มีใครกล้าขยับมันมาสามปีแล้ว","Nobody's dared to move it in three years."]],"choices":[{"t":["ข้าจะไปคุยกับมัน","I'll have a word with it"],"to":null,"set":["c1_crab"]},{"t":["ตัวเท่าเรือนเลยหรือ","Big as a house?"],"to":null}]},
+ "p_crab_done":{"who":"ploy","text":[["มันไม่ได้หวงน้ำ มันค่อยๆ ปล่อยทีละนิดให้ดินชุ่ม","It wasn't hoarding the water. It let out a little at a time."],["สามปีมานี้ มันดูแลนาแทนพวกเราทั้งเมือง","For three years it kept the field for all of us."]],"choices":[{"t":["ทีนี้ก็เหลือแค่เมล็ด","Now all we need is seed"],"to":null,"claim":"c1_6","set":["c1_s6"]},{"t":["น่าจะขอบคุณมัน","We should have thanked it"],"to":null,"claim":"c1_6","set":["c1_s6"]}]},
+
+ "b_door":{"who":"boon","text":[["ข้าได้ยินเรื่องปูแล้ว... เอากุญแจไป ข้าไม่เข้าไปด้วย","I heard about the crab. Take the key. I won't go in with you."],["ตั้งแต่วันที่ปิดยุ้ง ข้าไม่เคยเปิดดูเลย","I haven't looked inside since the day I shut it."]],"choices":[{"t":["ทำไมถึงไม่ดู","Why not?"],"to":"b_fear"},{"t":["ข้าจะเข้าไป","I'll go in"],"to":null,"set":["c1_key"]}]},
+ "b_fear":{"who":"boon","text":[["ถ้ายังไม่เปิด มันก็ยังเป็นข้าวปีที่ดีที่สุดอยู่","As long as it's shut, it's still the best year we ever had."]],"choices":[{"t":["ข้าจะเข้าไป","I'll go in"],"to":null,"set":["c1_key"]}]},
+ "h_rot":{"who":"hall","text":[["กระสอบแรกแตกออก ข้าวข้างในดำเป็นผง","The first sack splits. The rice inside is black dust."],["กระสอบถัดไปก็เหมือนกัน ทุกกระสอบเหมือนกันหมด","The next is the same. Every sack is the same."]],"choices":[{"t":["ขึ้นไปข้างบน","Go upstairs"],"to":null,"claim":"c1_7","set":["c1_s7"]}]},
+ "h_heart":{"who":"hall","text":[["ในอกมันมีหัวใจสีดิน เต้นช้าและหนักเหมือนเสียงตำข้าว","In its chest, an earthen heart beats slow and heavy as a pestle."],["พอยกออก ลมก็เข้ามาในยุ้งเป็นครั้งแรกในรอบสามปี","Lift it out, and wind enters the granary for the first time in years."]],"choices":[{"t":["เอาไปให้เฒ่าบุญดู","Take it to Boon"],"to":null,"set":["c1_heart"]}]},
+ "b_open":{"who":"boon","text":[["เน่าหมดเลยสินะ... ข้ารู้ ข้ารู้ตั้งแต่ปีแรกแล้ว","All rotten, isn't it. I knew. I've known since the first year."],["ข้าแค่ไม่อยากเป็นคนบอกนิ่ม","I just didn't want to be the one to tell Nim."]],"choices":[{"t":["เมล็ดของนิ่มยังมีชีวิตอยู่","Nim's seed is still alive"],"to":"b_hand","if":{"flag":["c1_seed"]},"claim":"c1_8","set":["c1_s8"]},{"t":["ตุ่นเก็บเมล็ดของนิ่มไว้ให้","The moles kept Nim's seed"],"to":"b_hole","if":{"noflag":["c1_seed"]},"claim":"c1_8","set":["c1_s8"]}]},
+ "b_hand":{"who":"boon","text":[["กำเดียวเองหรือ... กำเดียวก็ปลูกได้ทั้งทุ่ง ถ้าให้เวลามัน","Just a handful? A handful can fill the field, given time."]],"choices":[{"t":["ดินรออยู่แล้ว","The soil is waiting"],"to":"b_ask"}]},
+ "b_hole":{"who":"boon","text":[["งอกรากอยู่ในรูนั่นหรือ... งั้นข้าจะไปขอมันดีๆ สักกำ","Rooted, down in that hole? Then I'll go and ask them nicely."]],"choices":[{"t":["มันน่าจะยอม","I think they'll agree"],"to":"b_ask"}]},
+ "b_ask":{"who":"boon","text":[["เจ้าว่าข้าควรปลูกให้หมด หรือเก็บไว้ดูสักเมล็ด","Should I plant it all, or keep one grain to look at?"]],"choices":[{"t":["ปลูกให้หมด","Plant it all"],"to":"b_man","set":["c1_plant"]},{"t":["เก็บไว้หนึ่งเมล็ด","Keep one grain"],"to":"b_man","set":["c1_keep"]}]},
+ "b_man":{"who":"boon","text":[["หัวใจดวงนั้น คนสวมเกราะดำเอามาฝากหลังนิ่มตายไม่นาน","That heart came from someone in black armor, soon after Nim died."],["ท่าทางเหนื่อยมาก พูดสุภาพ บอกว่าเก็บไว้ จะได้ไม่มีอะไรหาย","So tired, so polite. Keep it, they said, and nothing will be lost."]],"choices":[{"t":["คนนั้นชื่ออะไร","What was their name?"],"to":"b_name"}]},
+ "b_name":{"who":"boon","text":[["ข้าถามแล้ว ได้คำตอบว่าไม่มีคนเหลือให้เรียกชื่อนั้นแล้ว","I asked. The answer was that no one is left to call it."]],"choices":[{"t":["ข้าจะจำไว้","I'll remember that"],"to":"d_end"}]},
+ "d_end":{"who":"end","text":[["เช้าวันถัดมา ทั้งเมืองลงนา ควายของพลอยเดินนำหน้า","Next morning the whole town goes to the field, the buffalo in front."],["ประตูยุ้งเปิดทิ้งไว้ ข้างในว่าง และไม่มีใครต้องเฝ้า","The granary stands open and empty. No one has to guard it."]],"choices":[{"t":["จบเรื่องของดินทอง","End of Dinthong"],"to":null,"set":["c1_done"]}]},
+
+ "f_ult":{"who":"phan","text":[["เจ้ายกหัวใจออกมาได้ แต่ยังไม่รู้ว่ามันหนักแค่ไหน","You lifted the heart out, but you don't yet know its weight."],["เงาของผู้เฝ้าฤดูเกี่ยวยังอยู่ ล้มมันให้ได้ก่อนธูปหมดดอก","The Warden's shadow remains. Fell it before this incense burns out."]],"choices":[{"t":["เริ่มเลย","Begin"],"to":null,"start":"c1_u"},{"t":["ไว้ก่อน","Maybe later"],"to":null}]},
+ "f_ult_done":{"who":"phan","text":[["ได้ยินไหม แผ่นดินขานรับเจ้าแล้ว","Hear that? The land is answering you."],["ใช้เมื่อจำเป็น แล้ววางลง อย่าเก็บไว้กับตัว","Use it when you must, then set it down. Don't hold on to it."]],"choices":[{"t":["ข้าจะวางลง","I'll set it down"],"to":null,"claim":"c1_u","learn":"ult","set":["c1_ult"]}]},
+
+ "k_clay":{"who":"krok","text":[["หม้อเก็บเมล็ดของนิ่มแตก ข้าอยากปั้นใบใหม่ให้เหมือนเดิม","Nim's seed pot is broken. I want to make one just like it."],["ขอดินเหนียวจากรูตุ่นสักหกก้อน ดินแถวนั้นเนื้อดีที่สุด","Bring me six lumps of clay from the mole holes. Best there is."]],"choices":[{"t":["ข้าจะหามาให้","I'll get it"],"to":null,"set":["c1_clay"]},{"t":["ไว้ก่อน","Maybe later"],"to":null}]},
+ "k_clay_done":{"who":"krok","text":[["ดูก้นหม้อสิ ข้าเจาะรูเล็กๆ ไว้ เผื่อตุ่นมันจะแวะมาอีก","See the base? I left a small hole, in case the moles drop by."]],"choices":[{"t":["ใบนี้สวยที่สุดเลย","This one's your best"],"to":null,"claim":"c1_a"}]},
+ "p_hat":{"who":"ploy","text":[["งอบของนิ่มขาดหมดแล้ว ข้าเย็บเป็นนะ นิ่มเป็นคนสอน","Nim's hat is in tatters. I can sew. Nim taught me."],["ช่วยหาใบลานริมนามาให้ข้าสักห้าใบได้ไหม","Could you find me five palm leaves by the field?"]],"choices":[{"t":["ได้เลย","Of course"],"to":null,"set":["c1_hat"]},{"t":["ไว้ก่อน","Maybe later"],"to":null}]},
+ "p_hat_done":{"who":"ploy","text":[["เสร็จแล้ว ด้ายแดงเส้นเดิมเลย ข้าควรเอาไปให้ใครดี","Done, with the same red thread. Who should have it?"]],"choices":[{"t":["คืนให้หุ่นไล่กา","Give it back to the scarecrow"],"to":"p_hat_crow","claim":"c1_b"},{"t":["เอาไปให้เฒ่าบุญ","Take it to Boon"],"to":"p_hat_boon","claim":"c1_b"}]},
+ "p_hat_crow":{"who":"ploy","text":[["งั้นหุ่นจะได้เฝ้านาต่อ แบบที่นิ่มเคยทำ","Then it can go on watching the field, the way Nim did."]],"choices":[{"t":["ดีแล้ว","Good"],"to":null}]},
+ "p_hat_boon":{"who":"ploy","text":[["เฒ่าบุญรับไปแล้วไม่พูดอะไรสักคำ แต่ใส่อยู่ทั้งวันเลย","Boon took it without a word, then wore it all day."]],"choices":[{"t":["ดีแล้ว","Good"],"to":null}]},
+
+ "b_after_plant":{"who":"boon","text":[["ต้นกล้าขึ้นแล้ว ข้าลงไปนับทุกเช้า ปีนี้ข้าจะนับออกเสียง","The seedlings are up. I count them every morning, out loud now."]],"choices":[{"t":["นิ่มคงดีใจ","Nim would be glad"],"to":null}]},
+ "b_after_keep":{"who":"boon","text":[["ข้าเก็บไว้หนึ่งเมล็ดจริงๆ แต่วางไว้ริมหน้าต่างที่เปิดอยู่","I did keep one grain. It sits by a window I leave open."]],"choices":[{"t":["นิ่มคงดีใจ","Nim would be glad"],"to":null}]},
+ "p_after":{"who":"ploy","text":[["ควายข้าไม่มายืนรอแล้ว ตอนเช้ามันนอนตื่นสายเป็นด้วย","My buffalo doesn't wait here now. It even sleeps in."]],"choices":[{"t":["มันสมควรได้พัก","It's earned a rest"],"to":null}]},
+ "f_after":{"who":"phan","text":[["ธาตุอื่นจะสอนให้เจ้าไป ดินสอนให้รู้ว่าเคยยืนตรงไหน","Other elements teach you to go. Earth recalls where you stood."]],"choices":[{"t":["ข้าจะกลับมา","I'll come back"],"to":null}]},
+ "k_after":{"who":"krok","text":[["คนสั่งเคียวเต็มมือเลย ข้าไม่ได้ปั้นหม้อมาสามวันแล้ว","Everyone wants sickles. I haven't made a pot in three days."]],"choices":[{"t":["งานดีสิ","Good business"],"to":null}]},
+ "m_next":{"who":"mek","text":[["ม้าข้าได้กลิ่นเกลือแล้ว เมืองต่อไปอยู่บนน้ำ ข้าไม่ชอบเลย","My horse smells salt. The next town stands on water. I hate it."],["เขาว่าที่สมุทรวารี เรือออกไปแล้วไม่มีลำไหนกลับเข้าฝั่ง","They say no boat that leaves Samut Wari ever comes home."]],"choices":[{"t":["ไปกันเลย","Let's go"],"to":null,"set":["c2_open"],"travel":"samut_wari"},{"t":["ขออยู่ที่นี่ก่อน","I'll stay a while"],"to":null}]}
+},
+"entries": {
+ "npc_stable":[{"node":"m_next","if":{"flag":["c1_done"],"noflag":["c2_open"]}},{"node":"m_go","if":{"flag":["a1_end"],"noflag":["c1_open"]}}],
+ "npc_boon":[
+  {"node":"b_after_plant","if":{"flag":["c1_done","c1_plant"]}},{"node":"b_after_keep","if":{"flag":["c1_done","c1_keep"]}},
+  {"node":"b_ask","if":{"flag":["c1_s8"],"noflag":["c1_plant","c1_keep"]}},
+  {"node":"b_man","if":{"flag":["c1_s8"],"noflag":["c1_done"]}},
+  {"node":"b_open","if":{"flag":["c1_heart"]}},
+  {"node":"b_wait","if":{"flag":["c1_key"]}},
+  {"node":"b_door","if":{"flag":["c1_s6"]}},
+  {"node":"b_nim","if":{"done":["c1_3"],"noflag":["c1_s3"]}},
+  {"node":"b_last","if":{"flag":["c1_s3"],"noflag":["c1_warren"]}},
+  {"node":"b_wait","if":{"flag":["c1_hello"]}},{"node":"b_hello"}],
+ "npc_ploy":[
+  {"node":"p_buff","if":{"done":["c1_1"],"noflag":["c1_s1"]}},
+  {"node":"p_mole_done","if":{"done":["c1_2"],"flag":["c1_mole"],"noflag":["c1_s2"]}},
+  {"node":"p_three","if":{"flag":["c1_s2"],"noflag":["c1_look"]}},
+  {"node":"p_crab_done","if":{"done":["c1_6"],"flag":["c1_s5"],"noflag":["c1_s6"]}},
+  {"node":"p_hat_done","if":{"done":["c1_b"],"unclaimed":["c1_b"],"flag":["c1_hat"]}},
+  {"node":"p_crab","if":{"flag":["c1_s5"],"noflag":["c1_crab"]}},
+  {"node":"p_mole","if":{"flag":["c1_passive"],"noflag":["c1_mole"]}},
+  {"node":"p_hat","if":{"flag":["c1_s3"],"noflag":["c1_hat"]}},
+  {"node":"p_phan","if":{"flag":["c1_s1"],"noflag":["c1_passive"]}},
+  {"node":"p_after","if":{"flag":["c1_done"]}},{"node":"p_wait"}],
+ "npc_phan":[
+  {"node":"f_half_done","if":{"done":["c1_k"],"noflag":["c1_skill"]}},
+  {"node":"f_ult_done","if":{"done":["c1_u"],"noflag":["c1_ult"]}},
+  {"node":"f_sealed","if":{"flag":["c1_s1","ending_seal"],"noflag":["c1_passive"]}},
+  {"node":"f_used","if":{"flag":["c1_s1","ending_use"],"noflag":["c1_passive"]}},
+  {"node":"f_half","if":{"flag":["c1_s4"],"noflag":["c1_skill"]}},
+  {"node":"f_ult","if":{"flag":["c1_done"],"noflag":["c1_ult"]}},
+  {"node":"f_after","if":{"flag":["c1_ult"]}},{"node":"f_wait"}],
+ "npc_krok":[
+  {"node":"k_core","if":{"flag":["c1_s4"],"noflag":["c1_s5"]}},
+  {"node":"k_clay_done","if":{"done":["c1_a"],"unclaimed":["c1_a"],"flag":["c1_clay"]}},
+  {"node":"k_clay","if":{"flag":["c1_s5"],"noflag":["c1_clay"]}},
+  {"node":"k_after","if":{"flag":["c1_done"]}},{"node":"k_wait"}],
+ "spot_c1_dyke":[{"node":"s_dyke","if":{"flag":["c1_look"],"noflag":["c1_dyke"]}}],
+ "spot_c1_crow":[{"node":"s_crow","if":{"flag":["c1_look"],"noflag":["c1_crow"]}}],
+ "spot_c1_pot":[{"node":"s_pot","if":{"flag":["c1_look"],"noflag":["c1_pot"]}}],
+ "end_c1_cave":[{"node":"w_nest","if":{"flag":["c1_warren"],"noflag":["c1_s4"]}}],
+ "end_c1_hall1":[{"node":"h_rot","if":{"flag":["c1_key"],"noflag":["c1_s7"]}}],
+ "end_c1_hall2":[{"node":"h_heart","if":{"flag":["c1_s7"],"noflag":["c1_heart"]}}]
+},
+"event": {"f_fail":"แพ้หรือหมดเวลาในบททดสอบ c1_k หรือ c1_u","k_full":"กระเป๋าเต็มตอนรับอาวุธประจำเมือง (ขึ้นแทน k_make และของรออยู่ที่ช่างครก)"},
+"flow": [
+ ["npc_stable","m_go",0],["npc_boon","b_hello",0,0,0],["npc_ploy","p_wait",0],["!","c1_1"],["npc_ploy","p_buff",0,0],["npc_boon","b_wait",0],
+ ["npc_phan","f_sealed",0,0,0],["npc_ploy","p_mole",0],["!","c1_2"],["npc_ploy","p_mole_done",0,0],["spot_c1_dyke","s_dyke",0],["spot_c1_crow","s_crow",0],["spot_c1_pot","s_pot",0],
+ ["!","c1_3"],["npc_boon","b_nim",0,0],["end_c1_cave","w_nest",0],["npc_phan","f_half",0],["!","c1_k"],["npc_phan","f_half_done",0,0],["npc_krok","k_core",0,0],
+ ["npc_ploy","p_crab",0],["!","c1_6"],["npc_ploy","p_crab_done",0],["npc_boon","b_door",0,0],["end_c1_hall1","h_rot",0],["end_c1_hall2","h_heart",0],
+ ["npc_boon","b_open",0,0,0,0,0,0],["npc_phan","f_ult",0],["!","c1_u"],["npc_phan","f_ult_done",0],["npc_boon","b_after_plant",0],["npc_phan","f_after",0],
+ ["npc_ploy","p_hat",0],["!","c1_b"],["npc_ploy","p_hat_done",0,0],["npc_ploy","p_after",0],["npc_krok","k_clay",0],["!","c1_a"],["npc_krok","k_clay_done",0],["npc_krok","k_after",0],["npc_stable","m_next",0]
+]
+}

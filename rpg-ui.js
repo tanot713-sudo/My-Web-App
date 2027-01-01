@@ -42,7 +42,7 @@
   .rpg-detail .nm{font-size:14.5px;line-height:19px;text-wrap:balance}.rpg-head .hw-dim{font-size:12px;line-height:16px;font-weight:500}
   .hw button.rpg-keep{flex:none;width:44px;height:44px;margin:-6px 0 0 -14px;align-self:flex-start;padding:0;background:none;border:0;font-size:20px;color:#7d5a35;display:grid;place-items:center}
   .hw button.rpg-keep[aria-pressed=true]{color:#ffd45e;filter:drop-shadow(0 0 4px #ffb84a88)}
-  .rpg-detail .mods{font-size:13.5px;line-height:21px}
+  .rpg-detail .mods{font-size:13.5px;line-height:21px}.rpg-detail .mods>.elem{display:flex;align-items:center;gap:6px}.rpg-detail .mods>.elem svg{width:15px;height:15px;flex:none}
   .rpg-detail .imp{color:#a9d6ff}.rpg-detail .aff{color:#b9c2ff}.rpg-detail .bad,.rpg-detail .cor{color:var(--rk-bad)}.rpg-detail .unique{color:#ffb070}.rpg-detail .yantElem{color:#9fe3ff}.rpg-detail .yantslot{color:var(--rk-dim)}
   .rpg-detail .tier{color:var(--rk-dim);font-size:12px;margin-left:8px}
   .rpg-pick{margin:0 1px 10px}.rpg-pick .hw-row{min-height:44px}
@@ -136,7 +136,7 @@
       const nm = el("div", "nm", P.itemName(it)), name = el("div"), head = S.el("div", "rpg-head", [pic, name]); nm.style.color = col;
       name.append(nm, el("div", "hw-dim", `${P.RARITY[it.rarity].name} · ${P.BASE_BY_ID[it.base].name} · ${RT("u.ilvl", { n: it.ilvl })}`));
       const keep = btn(S.svg("star"), () => { if (it.keep) delete it.keep; else it.keep = true; host.changed(); ui.render(); }, { cls: "rpg-keep", k: "keep", on: !!it.keep }); keep.title = S.plain(RT(it.keep ? "u.unkeep" : "u.keep")); keep.setAttribute("aria-label", keep.title); head.appendChild(keep);
-      const mods = el("div", "mods"); P.describe(it).forEach((l) => { const d = el("div", l.bad ? "bad" : l.k); d.append(S.rich(l.t, it.yant && { [P.yantIcon(it.yant).replace(/\uFE0F/g, "")]: ART.yantName(it.yant) })); if (l.tier) d.appendChild(el("span", "tier", l.tier)); mods.appendChild(d); });
+      const mods = el("div", "mods"); P.describe(it).forEach((l) => { const d = el("div", l.bad ? "bad" : l.k); d.append(S.rich(l.t, it.yant && { [P.yantIcon(it.yant).replace(/\uFE0F/g, "")]: ART.yantName(it.yant) })); if (l.elem) d.prepend(S.elem(l.elem)); if (l.tier) d.appendChild(el("span", "tier", l.tier)); mods.appendChild(d); });
       if (p) scroll.appendChild(p); scroll.append(head, S.el("div", "rk-rule"), mods);
       if (sel.from === "bag") scroll.appendChild(compare(it));
       const acts = el("div", "rpg-do" + (p ? " tight" : ""));

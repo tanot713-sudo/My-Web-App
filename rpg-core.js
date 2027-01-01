@@ -95,7 +95,7 @@
 
   // ---------- ของวิเศษ (ทำมือ) ----------
   const UNIQUES = [
-    { id: "u_inferno", base: "sword", name: CT.unique.u_inferno, minIlvl: 12, mods: [["atk", 18, 24], ["pctDmg", 25, 35], ["addFire", 8, 12], ["resFire", 20, 30], ["resCold", -20, -20]] },
+    { id: "u_inferno", base: "sword", name: CT.unique.u_inferno, minIlvl: 12, elem: "fire", mods: [["atk", 18, 24], ["pctDmg", 25, 35], ["addFire", 8, 12], ["resFire", 20, 30], ["resCold", -20, -20]] },
     { id: "u_frost", base: "helm_es", name: CT.unique.u_frost, minIlvl: 12, mods: [["es", 40, 55], ["resCold", 30, 40], ["mana", 25, 35], ["resFire", -15, -15]] },
     { id: "u_bulwark", base: "body_ar", name: CT.unique.u_bulwark, minIlvl: 16, mods: [["armour", 90, 120], ["life", 50, 70], ["allRes", 8, 12], ["moveSpeed", -8, -8]] },
     { id: "u_gale", base: "boots_ev", name: CT.unique.u_gale, minIlvl: 14, mods: [["moveSpeed", 20, 28], ["evasion", 60, 80], ["resLightning", 25, 35]] },
@@ -192,9 +192,14 @@
   function makeUnique(def, ilvl) {
     const base = BASE_BY_ID[def.base];
     const it = makeItem(def.base, Math.max(ilvl, def.minIlvl), "normal");
-    it.rarity = "unique"; it.name = def.name; it.uniqueId = def.id;
+    it.rarity = "unique"; it.name = def.name; it.uniqueId = def.id; if (def.elem) it.elem = def.elem;
     it.aff = def.mods.map(([stat, lo, hi]) => ({ id: "u:" + stat, stat, tier: 4, v: ri(lo, hi), unique: true }));
     if (base.slot === "weapon") { const i = it.aff.findIndex((a) => a.stat === "atk"); if (i >= 0) { it.atk += it.aff[i].v; it.aff.splice(i, 1); } }
+    return it;
+  }
+  // ของที่ดรอปในเขตธาตุ: อาวุธกับเกราะตัวมีโอกาสได้ธาตุของเขต · ชิ้นที่มีธาตุประจำตัวคงเดิม
+  function rollElem(it, elem) {
+    if (elemName(elem) && !it.elem && ELEM_SLOTS.includes(it.slot) && rng() < BALANCE.elem.drop) it.elem = elem;
     return it;
   }
   // สุ่มดรอปจากมอนสเตอร์ ; mrar = 'normal'|'magic'|'rare'|boss → ปรับโอกาส
@@ -346,6 +351,17 @@
   function effRes(stats, type) {
     const v = stats["res" + type[0].toUpperCase() + type.slice(1)] || 0;
     return Math.max(-100, Math.min(RES_CAP, v));
+  }
+
+  // ---------- ธาตุ (docs/rpg-ten-cities.md หัวข้อ 5): คูณหลังดาเมจ 5 ช่องทางเดิม ----------
+  // ค่า = ธาตุตรงข้าม · โจมตีใช้ธาตุของอาวุธ รับใช้ธาตุของเกราะตัว · ไม่มีธาตุหรือไม่รู้จัก = ×1
+  const ELEMENTS = { earth: "wind", water: "fire", wind: "earth", fire: "water", lightning: "rock", rock: "lightning", dark: "light", light: "dark", machine: "wood", wood: "machine" };
+  const ELEM_ORDER = Object.keys(ELEMENTS), ELEM_SLOTS = ["weapon", "body"];
+  const elemOpp = (e) => (ELEM_ORDER.includes(e) ? ELEMENTS[e] : null);
+  const elemName = (e) => (ELEM_ORDER.includes(e) ? CT.elem[e] : "");
+  function elemMul(atk, def) {
+    if (!elemOpp(atk) || !elemOpp(def)) return 1;
+    return atk === def ? BALANCE.elem.same : elemOpp(atk) === def ? BALANCE.elem.opp : 1;
   }
 
   // ---------- สูตรรับดาเมจ ----------
@@ -506,6 +522,7 @@
     if (it.def.armour) lines.push({ t: RT("c.lineArmour", { p1: upVal(it.def.armour, it) }), k: "base" });
     if (it.def.evasion) lines.push({ t: RT("c.lineEvasion", { p1: upVal(it.def.evasion, it) }), k: "base" });
     if (it.def.es) lines.push({ t: RT("c.lineEs", { p1: upVal(it.def.es, it) }), k: "base" });
+    if (elemName(it.elem)) lines.push({ t: RT("c.lineElem", { p1: elemName(it.elem) }), k: "elem", elem: it.elem });
     if (it.imp) lines.push({ t: fmtMod(it.imp.stat, it.imp.v), k: "imp" });
     it.aff.forEach((a) => lines.push({ t: fmtMod(a.stat, a.v), k: a.unique ? "unique" : "aff", tier: a.unique ? "" : tierLabel(a.tier), bad: a.v < 0 }));
     if (it.locked) lines.push({ t: RT("c.lineLocked"), k: "cor" });
@@ -741,6 +758,14 @@
   // ---------- สมดุล: ตัวเลขที่ปรับบ่อยรวมไว้ที่เดียว เหตุผลอยู่ใน docs/rpg-design.md 3.8 ----------
   const BALANCE = {
     xp: { k: 30, p: 1.9 },
+    elem: { opp: 1.25, same: 0.75, drop: 0.35 },
+    // เขตโลกนอก: tier = ช่วงขั้นมอน (ขั้นจริงมาจากระยะห่างจากจุดเกิด แล้วบีบให้อยู่ในช่วง) · mul = ตัวคูณเลือดและดาเมจ · elem = ธาตุของมอน · lv = เลเวลผู้เล่นที่ตั้งใจไว้ ใช้จำลองเท่านั้น
+    zones: {
+      start: { lv: [1, 10], tier: [0, 3] }, snow: { lv: [1, 10], tier: [0, 1] }, desert: { lv: [1, 10], tier: [0, 2] },
+      swamp: { lv: [13, 16], tier: [1, 5], elem: "water" }, volcano: { lv: [19, 22], tier: [2, 5], elem: "fire" }, badlands: { lv: [25, 28], tier: [1, 5], elem: "rock" },
+      fen: { lv: [13, 16], tier: [5, 5], mul: 1.5, elem: "water" }, dune: { lv: [16, 19], tier: [5, 5], mul: 1.5, elem: "wind" }, frost: { lv: [22, 25], tier: [5, 5], mul: 1.25, elem: "lightning" },
+      abyss: { lv: [28, 31], tier: [5, 5], mul: 1.6, elem: "dark" }, wastes: { lv: [34, 37], tier: [4, 5], mul: 1.35, elem: "machine" }, deep: { lv: [37, 41], tier: [5, 5], mul: 1.5, elem: "wood" },
+    },
     potion: { cd: 8000, life: [5, 5], mana: [7, 5] }, // ราคา = [ฐาน, ต่อเลเวล]
     // every = รอบโจมตีช่วงแรก/ครึ่งหลัง (ms) · dmg = [ฐาน, ต่อเลเวล] · r = ระยะโดนจริง (ช่อง)
     tyrant: { hp: 15000, every: [3000, 2600], dmg: [40, 4], xp: 385, gold: 305, moves: {
@@ -931,6 +956,7 @@
     RES_CAP, BAG_SIZE, TIER_ILVL, ES_DELAY_MS, STUN_MS, CRUSH_MULT,
     setRng, makeItem, makeUnique, rollAffixes, addAffix, rollDrop, applyStone, stoneCheck, embedCheck, takeOffer, candidateAffixes, AFF_MAX, SHARD_MAX, shardParse, shardName, shardPrice, refreshName, itemName,
     UPG_MAX, upgradeCost, canUpgrade, upVal, NAMED, makeNamed, SHOP_BASES, basePrice,
+    ELEMENTS, ELEM_ORDER, elemOpp, elemName, elemMul, rollElem,
     DEATH, deathLoss, sumStats, effRes, physReduction, evadeChance, mitigate, takeHit, esRecharge, emptyStats,
     newFlasks, flaskGain, flaskUse, rollMonsterRarity, monsterDamageType, stunBuildUp,
     AIL, rollAilments, freezeStep,
