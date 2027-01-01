@@ -30,6 +30,7 @@ MODELS = [
     "lab-survey",
     "lab-heat",
     "lab-shear",
+    "lab-jar",
 ]
 
 
