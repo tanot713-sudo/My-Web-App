@@ -439,7 +439,7 @@ function paddleRun(source, info, opts) {
           'ms load=' + (ms.load || 0) + ' orient=' + (ms.orient || 0) + ' unwarp=' + (ms.unwarp || 0) + ' det=' + (ms.detect || 0) + ' rec=' + (ms.recognize || 0) + ' total=' + (ms.total || 0) +
           ' size=' + (res.size || []).join('x') + ' boxes=' + (res.boxes || 0) + ' unwarped=' + (res.unwarped ? 1 : 0) + ' angle=' + (res.angle || 0) + ' src=' + (info.source || ''));
       }
-      return { text: fixThaiOcr(res.text || ''), items: res.items, unwarped: res.unwarped, angle: res.angle, device: res.device, ms: ms };
+      return { text: fixThaiOcr(res.text || ''), items: res.items, unwarped: res.unwarped, angle: res.angle, device: res.device, ms: ms, size: res.size };
     });
   }).catch(function (e) {
     var err = e && e.paddle ? e : paddleError('other', e, 'load');
