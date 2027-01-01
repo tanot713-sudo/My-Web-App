@@ -107,7 +107,7 @@ test.describe('จอคอม', () => {
 });
 
 for (const [view, use] of /** @type {[string, any][]} */ ([['มือถือแนวนอน', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }], ['จอคอม หน้าต่าง', { viewport: { width: 1100, height: 760 } }]])) test.describe(view, () => {
-  test.use(use);
+  test.use(use); test.setTimeout(240000); // เครื่อง CI วาดเกมไม่ถึง 2 fps กดทีละปุ่มจึงนาน
   for (const lang of ['th', 'en']) test(lang + ': เซฟเดิมหน้าต่างไม่มีแท็บ · เรียนแล้วเลือกช่อง ใส่ ถอด · นอกเมืองปุ่มปิด · ไม่ล้น ไม่ทับ ไม่มีภาษาปน', async ({ page }) => {
     const tag = `${lang}-${use.isMobile ? 'phone' : 'desk'}`, go = (/** @type {import('@playwright/test').Locator} */ l) => (use.isMobile ? l.tap() : l.click());
     await open(page, save('all'), lang, true);
