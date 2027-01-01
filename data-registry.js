@@ -195,7 +195,8 @@
     { key: 'lang-practice:ttsvoice', kind: 'local' }, // L6 lang-tts.js: เสียงโมเดลที่เลือกต่อภาษา — เสียงที่เครื่องมีต่างกันทุกเครื่อง จึงไม่ซิงก์
     { key: 'tanot:eng:content', kind: 'cache' }, // {v, id, at} — id ดัชนีบทเรียนวิศวกรรมใน R2 ns eng ล่าสุด (eng-content.js; ใช้ตอนออฟไลน์)
     { key: 'lbe:engineering:last', kind: 'sync' }, // {b: สาขา, t: หัวข้อ, at} บทที่เปิดล่าสุดของห้องเรียนวิศวกรรม — เรียนต่อข้ามเครื่อง
-    { key: 'lbe:engineering:lab', kind: 'sync', mode: 'map' }, // ผลทดลองที่บันทึก: 1 แบบจำลอง = 1 doc [ค่าที่ปรับ] ≤ 30 แถว · eng-sims.js cleanRows เป็นตัวล้าง
+    { key: 'lbe:engineering:lab', kind: 'sync', mode: 'map' }, // ผลทดลองที่บันทึก: 1 แบบจำลอง = 1 doc [ค่าที่ปรับ + m: ค่าที่วัดได้] ≤ 30 แถว · eng-sims.js cleanRows เป็นตัวล้าง
+    { key: 'lbe:engineering:homelab', kind: 'sync', mode: 'map' }, // ผลทดลองที่บ้านที่กรอกเอง: 1 การทดลอง = 1 doc {p: ค่าคงที่, r: [[x, y…]]} ≤ 40 แถว · eng-bench.js cleanHome เป็นตัวล้าง
     { prefix: 'lbe:', suffixes: [':srs', ':notes', ':written', ':completed'], kind: 'sync', mode: 'map' },
     { prefix: 'lbe:', suffix: ':exams', kind: 'sync', mode: 'list', idField: 'date' },
     { key: 'legal:drafts', kind: 'sync', mode: 'map' },

@@ -15,6 +15,8 @@
 .sim-fig line.g{stroke:var(--sl)}.sim-fig line.a{stroke:var(--s2)}.sim-fig line.v{stroke:var(--s2);stroke-dasharray:4 4}
 .sim-fig polyline{fill:none;stroke-width:2;stroke:var(--s1);stroke-linejoin:round}.sim-fig .l1{stroke:var(--s2);stroke-dasharray:6 4}
 .sim-fig .m{fill:var(--s1);stroke:var(--sp);stroke-width:2}.sim-fig .d{fill:var(--sp);stroke:var(--si);stroke-width:1.5}
+.sim-fig .l2{stroke:var(--s2);stroke-dasharray:2 4}.sim-fig .d1{fill:var(--si)}.sim-fig .d2{fill:var(--s2);stroke:var(--s2)}
+.sim-key .k2::before{border-top:2px dotted var(--s2)}
 .sim-key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--s2)}
 .sim-key span::before{content:"";display:inline-block;width:18px;border-top:2px solid var(--s1);vertical-align:middle;margin-inline-end:6px}.sim-key .k1::before{border-top:2px dashed var(--s2)}
 /* ค่าที่ได้ + ตัวปรับ */
@@ -32,6 +34,25 @@
 .sim-goal p{margin:0;grid-column:1}.sim-goal h3{color:var(--s1)}.sim-goal [data-do]{grid-column:2;grid-row:1/span 3}
 .sim-goal h3 + p{font-size:17px;font-weight:600}.sim-now{color:var(--s2);font-variant-numeric:tabular-nums}
 .sim-goal.ok{background:var(--so)}.sim-goal.ok .sim-now{color:var(--s1);font-weight:600}.sim-goal.ok .sim-now::before{content:"✓ "}
+.sim-goal .sim-guess{grid-column:1/-1}.sim-guess,.fault-c{display:flex;flex-wrap:wrap;gap:8px}.sim-guess{margin-block:6px}
+.sim-opt{min-height:44px;font-size:16px;white-space:normal;text-align:start}.sim-opt:disabled{opacity:1}
+.sim-opt.right{border-color:var(--ome-ok);color:var(--ome-ok-ink);background:var(--ome-ok-soft)}.sim-opt.right::after{content:"✓"}
+.sim-opt.wrong{border-color:var(--ome-err);color:var(--ome-err-ink);background:var(--ome-err-soft)}.sim-opt.wrong::after{content:"✕"}
+.sim-goal:has(.sim-guess) > p{grid-column:1/-1}.sim-goal:has(.sim-guess) > [data-do=goal]{grid-column:1/-1;grid-row:auto;justify-self:start;margin-top:6px}
+.sim-log tfoot :is(th,td){border-top:1px solid var(--sl);font-weight:600;color:var(--si);font-size:16px}.sim-log tfoot th{text-align:start}
+/* หาของเสีย */
+.fault{display:grid;gap:16px}.fault h3{margin:0;font-size:18px;font-weight:600;line-height:1.5}
+.fault-tb [role=row]{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr);gap:4px 16px;align-items:center;min-height:56px;padding-block:6px;border-bottom:1px solid var(--en-rule,var(--ome-border));font-size:16px;line-height:1.45}
+.fault-tb .fault-h{min-height:0;font-size:14px;color:var(--ome-text-2)}.fault-tb b{font-weight:600}
+.fault-tb [role=cell]:nth-child(2){color:var(--ome-text-2)}.fault-tb [data-do]{min-height:44px}
+.fault-r p{margin:0}.fault-r:empty{display:none}.fault > [data-do]{justify-self:start}
+.fault-c .sim-opt{flex:0 1 auto}
+/* ผลทดลองที่บ้าน */
+.home-lab{gap:20px 32px}.home-in{display:grid;gap:16px;align-content:start}.home-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;align-items:end}
+.home-p label{display:grid;gap:4px;font-size:15px;line-height:1.4;color:var(--ome-text-2)}.home-lab .input{width:100%;min-width:72px;min-height:44px;font-size:16px;font-variant-numeric:tabular-nums}
+.home-lab .table td{padding:4px}.home-lab .table th{white-space:normal;font-size:14px;vertical-align:bottom}.home-res{display:grid;gap:16px;align-content:start}.home-res:empty{display:none}
+.home-f{margin:0;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;color:var(--ome-text-2)}.home-f code{font:inherit;overflow-wrap:anywhere}
+@media (min-width:901px){.home-lab:has(.home-res:not(:empty)){grid-template-columns:repeat(2,minmax(0,1fr))}.home-f{grid-column:1/-1}}
 .sim-loghead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 .sim-log .table{font-size:16px;font-variant-numeric:tabular-nums}.sim-log th{white-space:normal;min-width:84px;vertical-align:bottom;font-size:14px}.sim-log th:first-child{min-width:0}.sim-log th small{display:block;font-weight:400}
 .sim-more summary{min-height:44px;font-size:16px;font-weight:500}.sim-more .disclosure-body{font-size:16px}

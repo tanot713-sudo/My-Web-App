@@ -62,6 +62,29 @@
       nowAt: "\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49 {x}",
       hit: "\u0E44\u0E14\u0E49\u0E41\u0E25\u0E49\u0E27",
       newGoal: "\u0E42\u0E08\u0E17\u0E22\u0E4C\u0E43\u0E2B\u0E21\u0E48",
+      guess: "\u0E17\u0E32\u0E22\u0E01\u0E48\u0E2D\u0E19\u0E25\u0E2D\u0E07",
+      ask: "{i}\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E08\u0E32\u0E01 {a} \u0E40\u0E1B\u0E47\u0E19 {b} \u0E41\u0E25\u0E49\u0E27{o}\u0E08\u0E30\u0E40\u0E1B\u0E47\u0E19\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E44\u0E23",
+      up: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E02\u0E36\u0E49\u0E19",
+      down: "\u0E25\u0E14\u0E25\u0E07",
+      same: "\u0E40\u0E17\u0E48\u0E32\u0E40\u0E14\u0E34\u0E21",
+      yes: "\u0E17\u0E32\u0E22\u0E16\u0E39\u0E01",
+      no: "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48",
+      avg: "\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22 {n} \u0E04\u0E23\u0E31\u0E49\u0E07",
+      byCalc: "\u0E15\u0E32\u0E21\u0E2A\u0E39\u0E15\u0E23",
+      measure: "\u0E27\u0E31\u0E14\u0E04\u0E48\u0E32",
+      fault: "\u0E2B\u0E32\u0E02\u0E2D\u0E07\u0E40\u0E2A\u0E35\u0E22",
+      pickFault: "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E2D\u0E32\u0E01\u0E32\u0E23",
+      check: "\u0E08\u0E38\u0E14\u0E17\u0E35\u0E48\u0E15\u0E23\u0E27\u0E08",
+      normal: "\u0E04\u0E48\u0E32\u0E1B\u0E01\u0E15\u0E34",
+      found: "\u0E17\u0E35\u0E48\u0E27\u0E31\u0E14\u0E44\u0E14\u0E49",
+      cause: "\u0E2A\u0E32\u0E40\u0E2B\u0E15\u0E38\u0E04\u0E37\u0E2D\u0E2D\u0E30\u0E44\u0E23",
+      isWrong: "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48 \u0E2A\u0E32\u0E40\u0E2B\u0E15\u0E38\u0E04\u0E37\u0E2D{x}",
+      used: "\u0E15\u0E23\u0E27\u0E08\u0E44\u0E1B {n} \u0E08\u0E38\u0E14",
+      newFault: "\u0E40\u0E04\u0E2A\u0E43\u0E2B\u0E21\u0E48",
+      fill: "\u0E01\u0E23\u0E2D\u0E01\u0E1C\u0E25",
+      hide: "\u0E0B\u0E48\u0E2D\u0E19\u0E15\u0E32\u0E23\u0E32\u0E07",
+      addRow: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E41\u0E16\u0E27",
+      homeQ: "\u0E1C\u0E25\u0E17\u0E35\u0E48\u0E01\u0E23\u0E2D\u0E01\u0E02\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E19\u0E35\u0E49",
       record: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E1C\u0E25",
       log: "\u0E1C\u0E25\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01",
       clear: "\u0E25\u0E49\u0E32\u0E07\u0E15\u0E32\u0E23\u0E32\u0E07",
@@ -167,6 +190,29 @@
       nowAt: "Now {x}",
       hit: "Reached",
       newGoal: "New challenge",
+      guess: "Predict first",
+      ask: "If {i}changes from {a} to {b}, what happens to{o}?",
+      up: "Increases",
+      down: "Decreases",
+      same: "No change",
+      yes: "Correct",
+      no: "Not quite",
+      avg: "Mean of {n}",
+      byCalc: "By formula",
+      measure: "Measure",
+      fault: "Find the fault",
+      pickFault: "Choose a symptom",
+      check: "Check",
+      normal: "Normal",
+      found: "Reading",
+      cause: "What is the cause?",
+      isWrong: "Not quite. The cause is {x}",
+      used: "{n} checks used",
+      newFault: "New case",
+      fill: "Enter results",
+      hide: "Hide table",
+      addRow: "Add row",
+      homeQ: "the results you entered for this experiment",
       record: "Record result",
       log: "Recorded results",
       clear: "Clear table",
@@ -493,7 +539,7 @@
       E.mount(
         box.current,
         id,
-        { reset: T("simReset"), more: T("simMore"), goal: T("goal"), make: T("make"), now: T("nowAt"), hit: T("hit"), again: T("newGoal"), record: T("record"), log: T("log"), clear: T("clear") },
+        { reset: T("simReset"), more: T("simMore"), goal: T("goal"), make: T("make"), now: T("nowAt"), hit: T("hit"), again: T("newGoal"), guess: T("guess"), ask: T("ask"), up: T("up"), down: T("down"), same: T("same"), yes: T("yes"), no: T("no"), avg: T("avg"), calc: T("byCalc"), measure: T("measure"), record: T("record"), log: T("log"), clear: T("clear") },
         { fig: window.ENG_FIGS, rows: () => readMap("lab")[id], save: (rows) => update("lab", (m) => {
           const o = { ...isMap(m) ? m : {} };
           if (rows.length) o[id] = rows;
@@ -504,6 +550,47 @@
     }, [id, lang]);
     if (!id) return null;
     return /* @__PURE__ */ React.createElement("section", { className: "eng-stack" }, ids.length > 1 ? /* @__PURE__ */ React.createElement("select", { className: "select eng-pick", "data-k": "simsel", "data-i18n-skip": true, value: id, onChange: (e) => setId(e.target.value), "aria-label": T("pickSim") }, ids.map((x) => /* @__PURE__ */ React.createElement("option", { key: x, value: x }, E.byId[x].title))) : /* @__PURE__ */ React.createElement("h2", { "data-i18n-skip": true }, E.byId[id].title), /* @__PURE__ */ React.createElement("div", { className: "card eng-simbox", ref: box, "data-i18n-skip": true }));
+  }
+  let benchP = null;
+  const loadBench = () => benchP = benchP || loadSims().then(() => window.ENG_BENCH || script("eng-bench.js")).then(() => window.ENG_BENCH, (e) => {
+    benchP = null;
+    throw e;
+  });
+  function Faults({ B, list }) {
+    const [i, setI] = useState(0);
+    const box = useRef(null), lang = OME_I18N.lang(), c = list[i];
+    useEffect(() => {
+      B.mountFault(box.current, c, { check: T("check"), normal: T("normal"), found: T("found"), measure: T("measure"), cause: T("cause"), right: T("right"), wrong: T("isWrong"), used: T("used"), again: T("newFault") });
+    }, [c.id, lang]);
+    return /* @__PURE__ */ React.createElement("section", { className: "eng-stack", "data-k": "faults" }, /* @__PURE__ */ React.createElement("h2", null, T("fault")), list.length > 1 && /* @__PURE__ */ React.createElement("select", { className: "select eng-pick", "data-k": "faultsel", "data-i18n-skip": true, value: i, onChange: (e) => setI(+e.target.value), "aria-label": T("pickFault") }, list.map((x, n) => /* @__PURE__ */ React.createElement("option", { key: x.id, value: n }, x.t))), /* @__PURE__ */ React.createElement("div", { className: "card eng-simbox", ref: box, "data-i18n-skip": true }));
+  }
+  function HomeLab({ B, title }) {
+    const id = B.HOME[title].id, has = () => !!readMap("homelab")[id];
+    const [open, setOpen] = useState(has);
+    const box = useRef(null), lang = OME_I18N.lang();
+    useEffect(() => {
+      if (!open) return;
+      const draw = () => B.mountHome(box.current, title, { addRow: T("addRow"), clear: T("clear") }, {
+        get: () => readMap("homelab")[id],
+        save: (v) => update("homelab", (m) => {
+          const o = { ...isMap(m) ? m : {} };
+          if (v) o[id] = v;
+          else delete o[id];
+          return o;
+        }),
+        confirm: () => tanotConfirmDelete(T("homeQ"))
+      });
+      draw();
+      return TanotData.onChange((keys) => {
+        if (keys.includes(K + "homelab") && box.current && !box.current.contains(document.activeElement)) draw();
+      });
+    }, [open, id, lang]);
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "btn eng-act", "data-k": "homefill", "aria-expanded": open, onClick: () => setOpen(!open) }, T(open ? "hide" : "fill")), open && /* @__PURE__ */ React.createElement("div", { ref: box, "data-i18n-skip": true }));
+  }
+  function Bench({ t }) {
+    const [s, retry] = useLoad(loadBench, []);
+    const B = s.st === "ok" ? s.v : null, list = B ? B.forTopic(t.id, t.sims) : [];
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, s.st === "err" && !t.sims.length && /* @__PURE__ */ React.createElement(Gate, { s, retry }), list.length > 0 && /* @__PURE__ */ React.createElement(Faults, { B, list }), t.labs.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "eng-stack" }, /* @__PURE__ */ React.createElement("h2", null, T("realLab")), /* @__PURE__ */ React.createElement("div", { className: "eng-labs" }, t.labs.map((l, i) => /* @__PURE__ */ React.createElement("article", { key: i, className: "card eng-exp" }, /* @__PURE__ */ React.createElement("h3", { "data-i18n-skip": true }, l.title), ["home", "lab", "site"].includes(l.where) && /* @__PURE__ */ React.createElement("p", { className: "eng-mut" }, T("w_" + l.where)), /* @__PURE__ */ React.createElement("p", { "data-i18n-skip": true }, l.todo), /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, T("gear")), " ", /* @__PURE__ */ React.createElement(C, null, l.gear)), /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, T("safety")), " ", /* @__PURE__ */ React.createElement(C, null, l.safety)), B && Object.hasOwn(B.HOME, l.title) && /* @__PURE__ */ React.createElement(HomeLab, { B, title: l.title }))))));
   }
   function Note({ noteKey, d }) {
     const [prev, setPrev] = useState(false);
@@ -521,7 +608,7 @@
     const home = (id) => L.includes(id) ? b.id : idx.topics[id].k;
     const acts = /* @__PURE__ */ React.createElement("div", { className: "eng-acts" }, n > 0 && /* @__PURE__ */ React.createElement("a", { className: "btn primary eng-act", "data-k": "tab-quiz", href: href(b.id, t.id, "quiz") }, T("practice", { n })), nx && /* @__PURE__ */ React.createElement("a", { className: "btn eng-act", "data-k": "nextTopic", href: href(b.id, nx) }, T("nextL", { t: "" }), /* @__PURE__ */ React.createElement(C, null, idx.topics[nx].t)));
     const note = /* @__PURE__ */ React.createElement(Note, { key: t.id, noteKey: TE.keyOf(idx, t.id), d });
-    return /* @__PURE__ */ React.createElement("div", { className: "eng-stack" }, /* @__PURE__ */ React.createElement(Back, { to: href(b.id) }, /* @__PURE__ */ React.createElement(C, null, b.th)), /* @__PURE__ */ React.createElement("header", { className: "eng-tb eng-tt" }, /* @__PURE__ */ React.createElement("div", { className: "wide" }, /* @__PURE__ */ React.createElement("h1", { "data-i18n-skip": true }, t.title)), /* @__PURE__ */ React.createElement(Cell, { label: T("sheet") }, /* @__PURE__ */ React.createElement("b", { className: "eng-num" }, sheetOf(idx, b.id, t.id))), pre.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "eng-pre" }, /* @__PURE__ */ React.createElement("small", null, T("before")), pre.map((p) => /* @__PURE__ */ React.createElement("button", { key: p, className: "chip", "data-k": "prereq", onClick: () => go(home(p), p), "data-i18n-skip": true }, idx.topics[p].t)))), hasLab ? /* @__PURE__ */ React.createElement("div", { className: "tabs", role: "tablist", style: { marginBottom: 0 } }, /* @__PURE__ */ React.createElement("button", { role: "tab", className: "tab", "data-k": "tab-lesson", "aria-selected": !lab, onClick: () => go(b.id, t.id) }, T("lesson")), /* @__PURE__ */ React.createElement("button", { role: "tab", className: "tab", "data-k": "tab-lab", "aria-selected": !!lab, onClick: () => go(b.id, t.id, "lab") }, T("lab"))) : null, lab ? /* @__PURE__ */ React.createElement("div", { className: "eng-stack wide" }, t.sims.length > 0 && /* @__PURE__ */ React.createElement(Sims, { key: t.id, ids: t.sims }), t.labs.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "eng-stack" }, /* @__PURE__ */ React.createElement("h2", null, T("realLab")), /* @__PURE__ */ React.createElement("div", { className: "eng-labs" }, t.labs.map((l, i) => /* @__PURE__ */ React.createElement("article", { key: i, className: "card eng-exp" }, /* @__PURE__ */ React.createElement("h3", { "data-i18n-skip": true }, l.title), ["home", "lab", "site"].includes(l.where) && /* @__PURE__ */ React.createElement("p", { className: "eng-mut" }, T("w_" + l.where)), /* @__PURE__ */ React.createElement("p", { "data-i18n-skip": true }, l.todo), /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, T("gear")), " ", /* @__PURE__ */ React.createElement(C, null, l.gear)), /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, T("safety")), " ", /* @__PURE__ */ React.createElement(C, null, l.safety)))))), t.links.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "eng-stack" }, /* @__PURE__ */ React.createElement("h2", null, T("otherSim")), /* @__PURE__ */ React.createElement("ul", { className: "eng-dots" }, t.links.map((l) => /* @__PURE__ */ React.createElement("li", { key: l.url }, /* @__PURE__ */ React.createElement("a", { href: l.url, target: "_blank", rel: "noopener", "data-i18n-skip": true }, l.title))))), note, acts) : /* @__PURE__ */ React.createElement("div", { className: "eng-les" }, t.sims.length > 0 && /* @__PURE__ */ React.createElement(LessonFig, { key: t.id, ids: t.sims, to: href(b.id, t.id, "lab") }), /* @__PURE__ */ React.createElement("article", { className: "eng-stack wide" }, /* @__PURE__ */ React.createElement("div", { className: "eng-md", "data-i18n-skip": true }, /* @__PURE__ */ React.createElement("p", { className: "lead" }, t.overview), /* @__PURE__ */ React.createElement("div", { dangerouslySetInnerHTML: { __html: mdToHtml(t.lesson) } })), acts), /* @__PURE__ */ React.createElement("aside", { className: "eng-stack wide" }, t.keyConcepts.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 12 } }, T("key")), /* @__PURE__ */ React.createElement("ol", { className: "eng-key", "data-i18n-skip": true }, t.keyConcepts.map((k, i) => /* @__PURE__ */ React.createElement("li", { key: i }, k)))), note, t.sources.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 12 } }, T("sources")), /* @__PURE__ */ React.createElement("ul", { className: "eng-dots", "data-i18n-skip": true }, t.sources.map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("a", { href: s.url, target: "_blank", rel: "noopener" }, s.title), (s.license || s.note) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("br", null), /* @__PURE__ */ React.createElement("small", null, [s.license, s.note].filter(Boolean).join(" \xB7 "))))))))));
+    return /* @__PURE__ */ React.createElement("div", { className: "eng-stack" }, /* @__PURE__ */ React.createElement(Back, { to: href(b.id) }, /* @__PURE__ */ React.createElement(C, null, b.th)), /* @__PURE__ */ React.createElement("header", { className: "eng-tb eng-tt" }, /* @__PURE__ */ React.createElement("div", { className: "wide" }, /* @__PURE__ */ React.createElement("h1", { "data-i18n-skip": true }, t.title)), /* @__PURE__ */ React.createElement(Cell, { label: T("sheet") }, /* @__PURE__ */ React.createElement("b", { className: "eng-num" }, sheetOf(idx, b.id, t.id))), pre.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "eng-pre" }, /* @__PURE__ */ React.createElement("small", null, T("before")), pre.map((p) => /* @__PURE__ */ React.createElement("button", { key: p, className: "chip", "data-k": "prereq", onClick: () => go(home(p), p), "data-i18n-skip": true }, idx.topics[p].t)))), hasLab ? /* @__PURE__ */ React.createElement("div", { className: "tabs", role: "tablist", style: { marginBottom: 0 } }, /* @__PURE__ */ React.createElement("button", { role: "tab", className: "tab", "data-k": "tab-lesson", "aria-selected": !lab, onClick: () => go(b.id, t.id) }, T("lesson")), /* @__PURE__ */ React.createElement("button", { role: "tab", className: "tab", "data-k": "tab-lab", "aria-selected": !!lab, onClick: () => go(b.id, t.id, "lab") }, T("lab"))) : null, lab ? /* @__PURE__ */ React.createElement("div", { className: "eng-stack wide" }, t.sims.length > 0 && /* @__PURE__ */ React.createElement(Sims, { key: t.id, ids: t.sims }), /* @__PURE__ */ React.createElement(Bench, { key: "b" + t.id, t }), t.links.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "eng-stack" }, /* @__PURE__ */ React.createElement("h2", null, T("otherSim")), /* @__PURE__ */ React.createElement("ul", { className: "eng-dots" }, t.links.map((l) => /* @__PURE__ */ React.createElement("li", { key: l.url }, /* @__PURE__ */ React.createElement("a", { href: l.url, target: "_blank", rel: "noopener", "data-i18n-skip": true }, l.title))))), note, acts) : /* @__PURE__ */ React.createElement("div", { className: "eng-les" }, t.sims.length > 0 && /* @__PURE__ */ React.createElement(LessonFig, { key: t.id, ids: t.sims, to: href(b.id, t.id, "lab") }), /* @__PURE__ */ React.createElement("article", { className: "eng-stack wide" }, /* @__PURE__ */ React.createElement("div", { className: "eng-md", "data-i18n-skip": true }, /* @__PURE__ */ React.createElement("p", { className: "lead" }, t.overview), /* @__PURE__ */ React.createElement("div", { dangerouslySetInnerHTML: { __html: mdToHtml(t.lesson) } })), acts), /* @__PURE__ */ React.createElement("aside", { className: "eng-stack wide" }, t.keyConcepts.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 12 } }, T("key")), /* @__PURE__ */ React.createElement("ol", { className: "eng-key", "data-i18n-skip": true }, t.keyConcepts.map((k, i) => /* @__PURE__ */ React.createElement("li", { key: i }, k)))), note, t.sources.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 12 } }, T("sources")), /* @__PURE__ */ React.createElement("ul", { className: "eng-dots", "data-i18n-skip": true }, t.sources.map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("a", { href: s.url, target: "_blank", rel: "noopener" }, s.title), (s.license || s.note) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("br", null), /* @__PURE__ */ React.createElement("small", null, [s.license, s.note].filter(Boolean).join(" \xB7 "))))))))));
   }
   function Choice({ q, i, n, last, onAnswer, onNext, meta }) {
     const [a, setA] = useState(null);

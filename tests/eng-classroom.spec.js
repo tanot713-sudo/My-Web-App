@@ -162,6 +162,8 @@ test.describe('หน้าเรียน', () => {
     const rows = page.locator('.sim-log tbody tr');
     await expect(page.locator('.sim-goal')).toBeVisible();
     await expect(rows).toHaveCount(0);
+    await page.locator('.sim-guess button').first().click();
+    await page.locator('[data-do=goal]').click();
     // หาค่าที่ตอบโจทย์จากสูตรตัวเดียวกัน แล้วเลื่อนแถบไปที่ค่านั้น
     await page.evaluate(() => {
       const E = window.ENG_SIMS, s = E.byId.riemann, want = document.querySelector('.sim-goal h3 + p').textContent;
@@ -191,6 +193,64 @@ test.describe('หน้าเรียน', () => {
     await page.locator('dialog[open] .btn.danger').click();
     await expect(rows).toHaveCount(0);
     expect(await read(page, 'lab')).toEqual({ other: [{ a: 1 }] });
+    expect(errors).toEqual([]);
+  });
+
+  const LAB = 'b=electrical-eng&t=ee-circuit&v=lab';
+  test('แล็บ: ทายก่อนลอง แล้วภาพกับค่าเลื่อนไปตามคำถาม · วัดซ้ำได้ค่าแกว่ง มีค่าเฉลี่ยเทียบสูตร', async ({ page }) => {
+    const { errors } = await open(page, { hash: LAB });
+    await page.locator('[data-k=simsel]').selectOption('projectile');
+    const before = await page.locator('.sim-in').innerText();
+    await expect(page.locator('.sim-goal h3')).toHaveText('ทายก่อนลอง');
+    await page.locator('.sim-guess button').nth(1).click();
+    await expect(page.locator('.sim-guess .right')).toHaveCount(1);
+    await expect(page.locator('.sim-now')).toHaveText(/^(ทายถูก|ยังไม่ใช่) .+ → /);
+    expect(await page.locator('.sim-in').innerText()).not.toBe(before);
+    await expect(page.locator('[data-do=record]')).toHaveText('วัดค่า');
+    for (let i = 0; i < 3; i++) await page.locator('[data-do=record]').click();
+    await expect(page.locator('.sim-log tbody tr')).toHaveCount(3);
+    await expect(page.locator('.sim-log tfoot tr')).toHaveCount(2);
+    await expect(page.locator('.sim-log tfoot')).toContainText('เฉลี่ย 3 ครั้ง');
+    const saved = (await read(page, 'lab')).projectile;
+    expect(new Set(saved.map((r) => r.m.R)).size).toBeGreaterThan(1);
+    const text = await page.locator('.sim-log tbody').innerText();
+    await page.reload(); await page.locator('[data-k=simsel]').selectOption('projectile');
+    expect(await page.locator('.sim-log tbody').innerText()).toBe(text); // ค่าที่วัดไว้แล้วไม่สุ่มใหม่
+    expect(errors).toEqual([]);
+  });
+  test('แล็บ: หาของเสีย — ตรวจทีละจุด เลือกสาเหตุ แล้วเฉลยพร้อมหลักฐาน', async ({ page }) => {
+    const { errors } = await open(page, { hash: LAB });
+    const f = page.locator('.fault');
+    await expect(f.locator('h3').first()).toHaveText('ปั๊มหอยโข่งส่งน้ำได้น้อยลง');
+    await expect(f.locator('.fault-tb b')).toHaveCount(0);
+    await f.locator('[data-do^=see]').first().click();
+    await expect(f.locator('.fault-tb b')).toHaveCount(1);
+    await f.locator('[data-do=pick-2]').click();
+    await expect(f.locator('.fault-tb b')).toHaveCount(5);
+    await expect(f.locator('.right')).toHaveCount(1);
+    await expect(f.locator('.fault-r')).toContainText('ตรวจไป 1 จุด');
+    await f.locator('[data-do=again]').click();
+    await expect(f.locator('.fault-tb b')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+  test('ทดลองที่บ้าน: กรอกแล้วคำนวณและวาดกราฟ เปิดใหม่ยังอยู่ ไม่ทับข้อมูลที่เครื่องอื่นเพิ่ม ล้างต้องยืนยัน', async ({ page }) => {
+    const { errors } = await open(page, { hash: LAB, seed: { homelab: { other: { r: [[1, 2]] } } } });
+    await expect(page.locator('[data-k=homefill]')).toHaveCount(1); // เฉพาะการทดลองที่มีตาราง
+    await page.locator('[data-k=homefill]').click();
+    const put = (r, c, v) => page.locator(`.home-lab [data-r="${r}"][data-c="${c}"]`).fill(String(v));
+    await put(0, 0, 30); await put(0, 1, 22.1);
+    await expect(page.locator('.home-res')).toBeEmpty();
+    await put(1, 0, 100); await put(1, 1, 40);
+    await expect(page.locator('.home-res .sim-out')).toContainText('9.8');
+    await expect(page.locator('.home-res svg circle')).toHaveCount(2);
+    await page.evaluate(() => window.TanotData.update('lbe:engineering:homelab', (m) => ({ ...m, pendulum: { ...m.pendulum, r: [...m.pendulum.r, [50, 28.3]] } })));
+    await put(1, 1, 40.1);
+    expect(await read(page, 'homelab')).toEqual({ other: { r: [[1, 2]] }, pendulum: { p: {}, r: [[30, 22.1], [100, 40.1], [50, 28.3]] } });
+    await page.reload();
+    await expect(page.locator('.home-res svg circle')).toHaveCount(3);
+    await page.locator('[data-do=wipe]').click();
+    await page.locator('dialog[open] .btn.danger').click();
+    await expect.poll(() => read(page, 'homelab')).toEqual({ other: { r: [[1, 2]] } });
     expect(errors).toEqual([]);
   });
 

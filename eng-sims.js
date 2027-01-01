@@ -624,7 +624,7 @@ function chart(p, title) {
   if (p.eq) g += `<line y1="${t}" y2="${H - b}" x1="${n(X(0))}" x2="${n(X(0))}" class="a"/>`;
   (p.v || []).forEach(x => { if (x >= x0 && x <= x1) g += `<line y1="${t}" y2="${H - b}" x1="${n(X(x))}" x2="${n(X(x))}" class="v"/>`; });
   p.s.forEach(([, q], i) => { g += `<polyline points="${q.filter(a => isFinite(a[0]) && isFinite(a[1])).map(a => n(X(a[0])) + ',' + n(Y(a[1]))).join(' ')}" class="l${i}"/>`; });
-  (p.d || []).forEach(q => { if (isFinite(q[0]) && isFinite(q[1])) g += `<circle cx="${n(X(q[0]))}" cy="${n(Y(q[1]))}" r="4" class="d"/>`; });
+  (p.d || []).forEach(q => { if (isFinite(q[0]) && isFinite(q[1])) g += `<circle cx="${n(X(q[0]))}" cy="${n(Y(q[1]))}" r="4" class="d${q[2] ? ' d' + q[2] : ''}"/>`; });
   if (p.m && isFinite(p.m[0]) && isFinite(p.m[1])) g += `<circle cx="${n(X(p.m[0]))}" cy="${n(Y(p.m[1]))}" r="5" class="m"/>`;
   g += `<text x="${(l + W - r) / 2}" y="${H - 4}" text-anchor="middle">${p.x}</text>`;
   return `<figure class="sim-fig"><figcaption>${p.y}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟ ${title}: ${p.y} เทียบกับ ${p.x}">${g}</svg>${p.s.length > 1 ? `<div class="sim-key">${p.s.map(([k], i) => `<span class="k${i}">${k}</span>`).join('')}</div>` : ''}</figure>`;
@@ -641,45 +641,78 @@ function goal(s, rnd = Math.random) {
   }
   return null;
 }
+// ทายก่อนลอง: เปลี่ยนค่าเดียวจากค่าเริ่ม แล้วผลจะเพิ่ม ลด หรือเท่าเดิม · คืน {i, to, k, a, b, ans: 1|0|-1} หรือ null · ข้ามคู่ที่ต่างกันน้อยจนเถียงกันได้
+function ask(s, rnd = Math.random) {
+  const v0 = start(s), o0 = s.f(v0), keys = s.out.filter(([k]) => typeof o0[k] == 'number' && isFinite(o0[k]) && o0[k] > 0);
+  for (let n = 0; n < 120 && keys.length; n++) {
+    const i = s.in[Math.floor(rnd() * s.in.length)], [k, , , lo, hi, st] = i, to = +(lo + Math.round((hi - lo) * (0.1 + 0.8 * rnd()) / st) * st).toFixed(8);
+    if (!(to >= lo && to <= hi) || Math.abs(to - v0[k]) < 0.15 * (hi - lo)) continue;
+    const o = s.f({ ...v0, [k]: to }), r = keys[Math.floor(rnd() * keys.length)], a = o0[r[0]], b = o[r[0]];
+    if (typeof b != 'number' || !isFinite(b) || b < 0) continue;
+    const c = Math.abs(b - a) / a; if (c > 1e-9 && (c < 0.08 || Math.abs(b - a) < 2 * 10 ** -r[3]) || c <= 1e-9 && rnd() > 0.3) continue;
+    return { i: k, to, k: r[0], a, b, ans: c <= 1e-9 ? 0 : b > a ? 1 : -1 };
+  }
+  return null;
+}
+// แบบจำลองที่เป็นการคำนวณหรือออกแบบล้วน ไม่มีเครื่องมือวัด: บันทึกค่าตามสูตร · ตัวอื่นกด "วัดค่า" แล้วได้ค่าแกว่ง ~2% เหมือนเครื่องมือจริง
+const CALC = 'riemann fit big-o gradient matrix normal newton npv cache queue availability password eoq evm noise-dose rc-beam short-circuit lighting slope-fs ooip irrigation armour rational shock orbit chain-reaction arrester thermal-kill mud-window hull archie'.split(' ');
+const real = s => !CALC.includes(s.id);
+const gauss = rnd => Math.max(-2.5, Math.min(2.5, Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * PI * rnd())));
+const measure = (s, v, rnd = Math.random) => { const o = s.f(v), m = {}; for (const [k] of s.out) if (typeof o[k] == 'number' && isFinite(o[k])) m[k] = +(o[k] * (1 + 0.02 * gauss(rnd))).toPrecision(5); return m; };
+// ผลของแถวที่บันทึก: ค่าที่วัดได้ถ้ามี (แถวรุ่นก่อนไม่มี m = ค่าตามสูตร)
+const reading = (s, r) => { const o = s.f(r); if (r.m && typeof r.m == 'object') for (const [k] of s.out) if (typeof o[k] == 'number' && typeof r.m[k] == 'number' && isFinite(r.m[k])) o[k] = r.m[k]; return o; };
 const hit = (g, o) => typeof o[g.k] == 'number' && Math.abs(o[g.k] - g.x) <= g.tol;
 const ROWS = 30;
 // แถวที่บันทึกไว้อาจมาจากรุ่นก่อนหรือเครื่องอื่น: ใช้เฉพาะแถวที่มีค่าครบและอยู่ในช่วง
 const cleanRows = (s, a) => (Array.isArray(a) ? a : []).filter(r => r && typeof r == 'object' && s.in.every(i => typeof r[i[0]] == 'number' && r[i[0]] >= i[3] && r[i[0]] <= i[4])).slice(-ROWS);
 /* opt.fig = eng-figs.js · opt.compact = ไดอะแกรม + ตัวปรับ (ในหน้าบทเรียน) · opt.rows()/opt.save(rows)/opt.confirm() = ตารางบันทึกผล */
 function mount(el, id, label = {}, opt = {}) {
-  const s = byId[id]; if (!s) return; let v = start(s), g = null, load = () => cleanRows(s, opt.rows ? opt.rows() : []), rows = load();
-  const L = { reset: 'คืนค่าเริ่ม', more: 'สูตรและขอบเขต', goal: 'โจทย์', make: 'ทำให้{t}ได้ {x}', now: 'ตอนนี้ {x}', hit: 'ได้แล้ว', again: 'โจทย์ใหม่', record: 'บันทึกผล', log: 'ผลที่บันทึก', clear: 'ล้างตาราง', ...label }, lab = !opt.compact;
+  const s = byId[id]; if (!s) return; let v = start(s), g = null, a = null, load = () => cleanRows(s, opt.rows ? opt.rows() : []), rows = load();
+  const L = { reset: 'คืนค่าเริ่ม', more: 'สูตรและขอบเขต', goal: 'โจทย์', make: 'ทำให้{t}ได้ {x}', now: 'ตอนนี้ {x}', hit: 'ได้แล้ว', again: 'โจทย์ใหม่', guess: 'ทายก่อนลอง', ask: '{i}เปลี่ยนจาก {a} เป็น {b} แล้ว{o}จะเป็นอย่างไร', up: 'เพิ่มขึ้น', down: 'ลดลง', same: 'เท่าเดิม', yes: 'ทายถูก', no: 'ยังไม่ใช่', avg: 'เฉลี่ย {n} ครั้ง', calc: 'ตามสูตร', measure: 'วัดค่า', record: 'บันทึกผล', log: 'ผลที่บันทึก', clear: 'ล้างตาราง', ...label }, lab = !opt.compact;
   const tx = ([k, , u, d], o) => fmt(o[k], d) + (u && typeof o[k] == 'number' ? ' ' + u : ''), b = (k, t, c = '') => `<button type="button" class="btn${c}" data-do="${k}"><span>${t}</span></button>`;
   el.innerHTML = `<div class="sim${lab ? ' lab' : ''}"><div class="sim-top">${lab ? '<div class="sim-goal"></div>' : ''}<div class="sim-draw"></div>
-<div class="sim-in">${s.in.map((i, n) => `<label for="sim-${id}-${n}"><span>${i[1]}</span><output></output><input id="sim-${id}-${n}" type="range" data-k="${i[0]}" min="${i[3]}" max="${i[4]}" step="${i[5]}"></label>`).join('')}<div class="sim-acts">${b('reset', L.reset)}${lab && opt.save ? b('record', L.record, ' primary') : ''}</div></div></div>
+<div class="sim-in">${s.in.map((i, n) => `<label for="sim-${id}-${n}"><span>${i[1]}</span><output></output><input id="sim-${id}-${n}" type="range" data-k="${i[0]}" min="${i[3]}" max="${i[4]}" step="${i[5]}"></label>`).join('')}<div class="sim-acts">${b('reset', L.reset)}${lab && opt.save ? b('record', real(s) ? L.measure : L.record, ' primary') : ''}</div></div></div>
 ${lab ? `<dl class="sim-out"></dl><div class="sim-plot"></div><div class="sim-log"></div>
 <details class="sim-more disclosure"><summary>${L.more}</summary><div class="disclosure-body"><div>${s.formula.map(f => `<p><code>${f}</code></p>`).join('')}<p>${s.valid}</p></div></div></details>` : ''}</div>`;
   const q = c => el.querySelector(c), ins = [...el.querySelectorAll('input')];
-  const drawGoal = o => { if (!lab) return; if (!g) { q('.sim-goal').innerHTML = ''; return; } const r = s.out.find(x => x[0] == g.k), ok = hit(g, o), now = tx(r, o);
+  const drawAsk = () => { const i = s.in.find(x => x[0] == a.i), r = s.out.find(x => x[0] == a.k), w = (x, d, u) => fmt(x, d) + (u ? ' ' + u : ''), box = q('.sim-goal');
+    const B = [[1, L.up], [-1, L.down], [0, L.same]];
+    box.classList.toggle('ok', a.pick === a.ans);
+    box.innerHTML = `<h3>${L.guess}</h3><p>${L.ask.replace('{i}', i[1] + ' ').replace('{a}', w(start(s)[a.i], 4, i[2])).replace('{b}', w(a.to, 4, i[2])).replace('{o}', ' ' + r[1] + ' ')}</p>
+<div class="sim-guess">${B.map(([n, t]) => `<button type="button" class="btn sim-opt${a.pick == null ? '' : n == a.ans ? ' right' : n == a.pick ? ' wrong' : ''}" data-do="pick" data-n="${n}"${a.pick == null ? '' : ' disabled'}>${t}</button>`).join('')}</div>
+<p class="sim-now" role="status">${a.pick == null ? '' : `${a.pick == a.ans ? L.yes : L.no} ${r[1]} ${w(a.a, r[3], r[2])} → ${w(a.b, r[3], r[2])}`}</p>${a.pick == null ? '' : b('goal', L.again)}`; };
+  const drawGoal = o => { if (!lab || a) return; if (!g) { q('.sim-goal').innerHTML = ''; return; } const r = s.out.find(x => x[0] == g.k), ok = hit(g, o), now = tx(r, o);
     if (!q('.sim-goal p')) q('.sim-goal').innerHTML = `<h3>${L.goal}</h3><p>${L.make.replace('{t}', ' ' + r[1] + ' ').replace('{x}', fmt(g.x, r[3]) + (r[2] ? ' ' + r[2] : ''))}</p><p class="sim-now" role="status"></p>${b('goal', L.again)}`;
     const n = q('.sim-now'), t = ok ? L.hit : L.now.replace('{x}', now); if (n.textContent != t) n.textContent = t; q('.sim-goal').classList.toggle('ok', ok); };
   const drawLog = () => { const box = q('.sim-log'); if (!box) return; if (!rows.length) { box.innerHTML = ''; return; }
-    const O = rows.map(r => s.f(r)), dif = s.in.filter(i => rows.some(r => r[i[0]] != rows[0][i[0]])), I = dif.length ? dif : s.in.slice(0, 3), h = (t, u) => `<th class="num">${t}${u ? ` <small>${u}</small>` : ''}</th>`;
-    box.innerHTML = `<div class="sim-loghead"><h3>${L.log}</h3>${b('clear', L.clear, ' ghost')}</div><div class="table-wrap" tabindex="0" role="group" aria-label="${L.log}"><table class="table"><thead><tr><th>#</th>${I.map(i => h(i[1], i[2])).join('')}${s.out.map(x => h(x[1], x[2])).join('')}</tr></thead><tbody>${rows.map((r, n) => `<tr><td>${n + 1}</td>${I.map(i => `<td class="num">${fmt(r[i[0]], 4)}</td>`).join('')}${s.out.map(x => `<td class="num">${fmt(O[n][x[0]], x[3])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; };
+    const O = rows.map(r => reading(s, r)), dif = s.in.filter(i => rows.some(r => r[i[0]] != rows[0][i[0]])), I = dif.length ? dif : s.in.slice(0, 1), h = (t, u) => `<th class="num">${t}${u ? ` <small>${u}</small>` : ''}</th>`;
+    box.innerHTML = `<div class="sim-loghead"><h3>${L.log}</h3>${b('clear', L.clear, ' ghost')}</div><div class="table-wrap" tabindex="0" role="group" aria-label="${L.log}"><table class="table"><thead><tr><th>#</th>${I.map(i => h(i[1], i[2])).join('')}${s.out.map(x => h(x[1], x[2])).join('')}</tr></thead><tbody>${rows.map((r, n) => `<tr><td>${n + 1}</td>${I.map(i => `<td class="num">${fmt(r[i[0]], 4)}</td>`).join('')}${s.out.map(x => `<td class="num">${fmt(O[n][x[0]], x[3])}</td>`).join('')}</tr>`).join('')}</tbody>${foot(O, I)}</table></div>`; };
+  // วัดที่ค่าตั้งเดียวกับแถวล่าสุดหลายครั้ง: ค่าเฉลี่ยเทียบกับสูตร
+  const foot = (O, I) => { const z = rows[rows.length - 1], n = rows.map((r, i) => i).filter(i => rows[i].m && s.in.every(x => rows[i][x[0]] == z[x[0]])); if (n.length < 2) return '';
+    const f = s.f(z), tr = (t, o) => `<tr><th scope="row" colspan="${I.length + 1}">${t}</th>${s.out.map(x => `<td class="num">${fmt(o[x[0]], x[3])}</td>`).join('')}</tr>`, m = {};
+    for (const [k] of s.out) m[k] = typeof f[k] == 'number' ? n.reduce((c, i) => c + O[i][k], 0) / n.length : f[k];
+    return `<tfoot>${tr(L.avg.replace('{n}', n.length), m)}${tr(L.calc, f)}</tfoot>`; };
   const draw = () => { const o = s.f(v); ins.forEach((n, i) => { n.value = v[n.dataset.k]; const u = s.in[i][2], t = fmt(v[n.dataset.k], 4) + (u ? ' ' + u : ''); n.previousElementSibling.textContent = t; n.setAttribute('aria-valuetext', t); });
     q('.sim-draw').innerHTML = opt.fig ? opt.fig.svg(id, v, o, s.title + ' ' + s.out.map(x => x[1] + ' ' + tx(x, o)).join(' ')) : '';
     if (!lab) return;
-    const p = s.plot(v, o); if (p.m) p.d = rows.map(r => s.plot(r, s.f(r)).m).filter(Boolean);
+    const p = s.plot(v, o); if (p.m) p.d = rows.map(r => s.plot(r, reading(s, r)).m).filter(Boolean);
     q('.sim-plot').innerHTML = chart(p, s.title);
     q('.sim-out').innerHTML = s.out.map(x => `<div><dt>${x[1]}</dt><dd>${fmt(o[x[0]], x[3])}${x[2] && typeof o[x[0]] == 'number' ? ` <small>${x[2]}</small>` : ''}</dd></div>`).join(''); drawGoal(o); };
   const act = {
     reset: () => { v = start(s); draw(); },
-    goal: () => { g = goal(s); q('.sim-goal').innerHTML = ''; v = start(s); draw(); const n = q('[data-do=goal]'); if (n) n.focus(); },
-    record: () => { rows = load().concat({ ...v }).slice(-ROWS); opt.save(rows); drawLog(); draw(); },
+    // สลับ ทาย ↔ โจทย์ตั้งค่า
+    goal: () => { const was = a; a = was ? null : ask(s); g = a ? null : goal(s); q('.sim-goal').innerHTML = ''; q('.sim-goal').classList.remove('ok'); v = start(s); draw(); if (a) drawAsk(); const n = q(a ? '[data-do=pick]' : '[data-do=goal]'); if (n) n.focus(); },
+    pick: n => { a.pick = +n.dataset.n; v = { ...start(s), [a.i]: a.to }; draw(); drawAsk(); q('[data-do=goal]').focus(); },
+    record: () => { rows = load().concat(real(s) ? { ...v, m: measure(s, v) } : { ...v }).slice(-ROWS); opt.save(rows); drawLog(); draw(); },
     clear: async () => { if (opt.confirm && !(await opt.confirm())) return; rows = []; opt.save(rows); drawLog(); draw(); const n = q('[data-do=record]'); if (n) n.focus(); },
   };
   el.oninput = e => { const k = e.target.dataset.k; if (k) { v[k] = +e.target.value; draw(); } };
-  el.onclick = e => { const n = e.target.closest('[data-do]'); if (n) act[n.dataset.do](); };
-  if (lab) g = goal(s);
-  drawLog(); draw();
+  el.onclick = e => { const n = e.target.closest('[data-do]'); if (n) act[n.dataset.do](n); };
+  if (lab) { a = ask(s); if (!a) g = goal(s); }
+  drawLog(); draw(); if (a) drawAsk();
 }
 // หัวข้อเดิม 12 หัวข้อในหมวดบำรุงรักษาไฟฟ้าที่มีแบบจำลองใช้ร่วม
 const MAINT = { transformer: ['short-circuit'], switchgear: ['short-circuit'], 'protection-relay': ['idmt', 'short-circuit'], grounding: ['earth-rod'], 'insulation-test': ['insulation-ir'], cable: ['voltage-drop'], 'power-quality': ['power-factor', 'rlc'], 'ups-battery-genset': ['battery'], thermography: ['thermo-load'], 'maintenance-strategy': ['availability', 'eoq'] };
-const api = { list: SIMS, byId, start, chart, mount, goal, hit, cleanRows, forTopic: id => MAINT[id] ? MAINT[id].map(k => byId[k]) : SIMS.filter(s => s.for.includes(id)) };
+const api = { list: SIMS, byId, start, chart, fmt, mount, goal, ask, real, measure, reading, hit, cleanRows, forTopic: id => MAINT[id] ? MAINT[id].map(k => byId[k]) : SIMS.filter(s => s.for.includes(id)) };
 if (typeof module == 'object' && module.exports) module.exports = api; else root.ENG_SIMS = api;
 })(typeof window == 'object' ? window : globalThis);

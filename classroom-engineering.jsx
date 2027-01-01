@@ -14,7 +14,7 @@
                 k_lab: 'แล็บ', k_project: 'โครงงาน', k_elective: 'วิชาเลือก', k_none: 'ยังไม่มีบทเรียน', partIn: 'อ่านบางส่วนในวิชา {t}', done: 'เรียนครบแล้ว',
                 ref: 'หลักสูตรอ้างอิง', refYear: 'ปี {y} · {c} หน่วยกิต', licence: 'สถานะวิชาชีพ', council: 'องค์ความรู้ตามสภาวิศวกร',
                 before: 'เรียนก่อน', lesson: 'บทเรียน', lab: 'ทดลอง', key: 'ประเด็นสำคัญ', sources: 'แหล่งอ้างอิง', myNote: 'โน้ตของฉัน', preview: 'ดูตัวอย่าง', edit: 'แก้ไข',
-                now: 'กำลังเรียน', branch: 'สาขา', sheet: 'แผ่นที่', learned: 'เรียนแล้ว', tryIt: 'เปิดหน้าทดลอง', goal: 'โจทย์', make: 'ทำให้{t}ได้ {x}', nowAt: 'ตอนนี้ {x}', hit: 'ได้แล้ว', newGoal: 'โจทย์ใหม่', record: 'บันทึกผล', log: 'ผลที่บันทึก', clear: 'ล้างตาราง', clearQ: 'ผลที่บันทึกของแบบจำลองนี้', rightMark: 'คำตอบที่ถูก', wrongMark: 'ที่เลือก',
+                now: 'กำลังเรียน', branch: 'สาขา', sheet: 'แผ่นที่', learned: 'เรียนแล้ว', tryIt: 'เปิดหน้าทดลอง', goal: 'โจทย์', make: 'ทำให้{t}ได้ {x}', nowAt: 'ตอนนี้ {x}', hit: 'ได้แล้ว', newGoal: 'โจทย์ใหม่', guess: 'ทายก่อนลอง', ask: '{i}เปลี่ยนจาก {a} เป็น {b} แล้ว{o}จะเป็นอย่างไร', up: 'เพิ่มขึ้น', down: 'ลดลง', same: 'เท่าเดิม', yes: 'ทายถูก', no: 'ยังไม่ใช่', avg: 'เฉลี่ย {n} ครั้ง', byCalc: 'ตามสูตร', measure: 'วัดค่า', fault: 'หาของเสีย', pickFault: 'เลือกอาการ', check: 'จุดที่ตรวจ', normal: 'ค่าปกติ', found: 'ที่วัดได้', cause: 'สาเหตุคืออะไร', isWrong: 'ยังไม่ใช่ สาเหตุคือ{x}', used: 'ตรวจไป {n} จุด', newFault: 'เคสใหม่', fill: 'กรอกผล', hide: 'ซ่อนตาราง', addRow: 'เพิ่มแถว', homeQ: 'ผลที่กรอกของการทดลองนี้', record: 'บันทึกผล', log: 'ผลที่บันทึก', clear: 'ล้างตาราง', clearQ: 'ผลที่บันทึกของแบบจำลองนี้', rightMark: 'คำตอบที่ถูก', wrongMark: 'ที่เลือก',
                 practice: 'ฝึก {n} ข้อ', nextL: 'ถัดไป {t}', sims: 'แบบจำลอง', pickSim: 'เลือกแบบจำลอง', simReset: 'คืนค่าเริ่ม', simMore: 'สูตรและขอบเขต', realLab: 'การทดลองจริง', otherSim: 'แบบจำลองจากเว็บอื่น',
                 w_home: 'ทำเองได้', w_lab: 'ห้องปฏิบัติการ มีผู้ดูแล', w_site: 'หน้างานจริง ต้องได้รับอนุญาต', gear: 'อุปกรณ์', safety: 'ความปลอดภัย',
                 qOf: 'ข้อ {i} จาก {n}', right: 'ถูกต้อง', wrong: 'คำตอบคือ {a}', next: 'ข้อถัดไป', result: 'ดูผล', allRight: 'ตอบถูกทุกข้อ', missed: 'ข้อที่พลาดจะกลับมาในทบทวนพรุ่งนี้', back: 'กลับไปบทเรียน', again: 'ทำอีกครั้ง',
@@ -32,7 +32,7 @@
                 k_lab: 'Lab', k_project: 'Project', k_elective: 'Elective', k_none: 'No lesson yet', partIn: 'Partly covered in {t}', done: 'Done',
                 ref: 'Reference curriculum', refYear: 'Year {y} · {c} credits', licence: 'Professional status', council: 'Council of Engineers knowledge areas',
                 before: 'Learn first', lesson: 'Lesson', lab: 'Try it', key: 'Key points', sources: 'Sources', myNote: 'My note', preview: 'Preview', edit: 'Edit',
-                now: 'Studying', branch: 'Branch', sheet: 'Sheet', learned: 'Done', tryIt: 'Open the lab', goal: 'Challenge', make: 'Make{t}equal {x}', nowAt: 'Now {x}', hit: 'Reached', newGoal: 'New challenge', record: 'Record result', log: 'Recorded results', clear: 'Clear table', clearQ: 'the recorded results of this simulation', rightMark: 'Correct answer', wrongMark: 'Your choice',
+                now: 'Studying', branch: 'Branch', sheet: 'Sheet', learned: 'Done', tryIt: 'Open the lab', goal: 'Challenge', make: 'Make{t}equal {x}', nowAt: 'Now {x}', hit: 'Reached', newGoal: 'New challenge', guess: 'Predict first', ask: 'If {i}changes from {a} to {b}, what happens to{o}?', up: 'Increases', down: 'Decreases', same: 'No change', yes: 'Correct', no: 'Not quite', avg: 'Mean of {n}', byCalc: 'By formula', measure: 'Measure', fault: 'Find the fault', pickFault: 'Choose a symptom', check: 'Check', normal: 'Normal', found: 'Reading', cause: 'What is the cause?', isWrong: 'Not quite. The cause is {x}', used: '{n} checks used', newFault: 'New case', fill: 'Enter results', hide: 'Hide table', addRow: 'Add row', homeQ: 'the results you entered for this experiment', record: 'Record result', log: 'Recorded results', clear: 'Clear table', clearQ: 'the recorded results of this simulation', rightMark: 'Correct answer', wrongMark: 'Your choice',
                 practice: 'Practise {n} questions', nextL: 'Next {t}', sims: 'Simulation', pickSim: 'Choose a simulation', simReset: 'Reset', simMore: 'Formulas and limits', realLab: 'Real experiments', otherSim: 'Simulations on other sites',
                 w_home: 'Do it yourself', w_lab: 'Supervised laboratory', w_site: 'Real site, permission needed', gear: 'Equipment', safety: 'Safety',
                 qOf: 'Question {i} of {n}', right: 'Correct', wrong: 'The answer is {a}', next: 'Next question', result: 'See result', allRight: 'All correct', missed: 'Missed questions come back in Review tomorrow', back: 'Back to the lesson', again: 'Do it again',
@@ -45,7 +45,7 @@
         window.TANOT_NO_RELOAD_BAR = true; // วาดใหม่เองเมื่อข้อมูลมาจากเครื่องอื่น
 
         // ── ข้อมูลผู้ใช้: คีย์ lbe:engineering:* เดิมทุกตัว — อ่านสด แก้ แล้วเขียนทันที (ไม่ถือค่าเก่า) ──
-        //   completed {'<หมวด>:<หัวข้อ>': true} · srs {'<หมวด>:<หัวข้อ>:<ข้อ>': {interval, due}} · notes {…: {text, updatedAt}} · exams [{date, score, total, sec}] · xp · last {b, t, at} · lab {แบบจำลอง: [ค่าที่ปรับตอนบันทึกผล]}
+        //   completed {'<หมวด>:<หัวข้อ>': true} · srs {'<หมวด>:<หัวข้อ>:<ข้อ>': {interval, due}} · notes {…: {text, updatedAt}} · exams [{date, score, total, sec}] · xp · last {b, t, at} · lab {แบบจำลอง: [ค่าที่ปรับ + m ค่าที่วัด]} · homelab {การทดลอง: {p: ค่าคงที่, r: [แถว]}}
         const K = 'lbe:engineering:';
         const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v);
         const readMap = n => { const v = TanotData.read(K + n, {}); return isMap(v) ? v : {}; };
@@ -347,7 +347,7 @@
             const box = useRef(null), lang = OME_I18N.lang();
             useEffect(() => {
                 if (!id) return;
-                E.mount(box.current, id, { reset: T('simReset'), more: T('simMore'), goal: T('goal'), make: T('make'), now: T('nowAt'), hit: T('hit'), again: T('newGoal'), record: T('record'), log: T('log'), clear: T('clear') },
+                E.mount(box.current, id, { reset: T('simReset'), more: T('simMore'), goal: T('goal'), make: T('make'), now: T('nowAt'), hit: T('hit'), again: T('newGoal'), guess: T('guess'), ask: T('ask'), up: T('up'), down: T('down'), same: T('same'), yes: T('yes'), no: T('no'), avg: T('avg'), calc: T('byCalc'), measure: T('measure'), record: T('record'), log: T('log'), clear: T('clear') },
                     { fig: window.ENG_FIGS, rows: () => readMap('lab')[id], save: rows => update('lab', m => { const o = { ...(isMap(m) ? m : {}) }; if (rows.length) o[id] = rows; else delete o[id]; return o; }), confirm: () => tanotConfirmDelete(T('clearQ')) });
             }, [id, lang]);
             if (!id) return null;
@@ -357,6 +357,59 @@
                     <div className="card eng-simbox" ref={box} data-i18n-skip></div>
                 </section>
             );
+        }
+        // เคสหาของเสียและตารางกรอกผลที่บ้าน (eng-bench.js) — ใช้ chart ของ eng-sims.js จึงโหลดหลังกัน
+        let benchP = null;
+        const loadBench = () => benchP = benchP || loadSims().then(() => window.ENG_BENCH || script('eng-bench.js')).then(() => window.ENG_BENCH, e => { benchP = null; throw e; });
+        function Faults({ B, list }) {
+            const [i, setI] = useState(0);
+            const box = useRef(null), lang = OME_I18N.lang(), c = list[i];
+            useEffect(() => { B.mountFault(box.current, c, { check: T('check'), normal: T('normal'), found: T('found'), measure: T('measure'), cause: T('cause'), right: T('right'), wrong: T('isWrong'), used: T('used'), again: T('newFault') }); }, [c.id, lang]);
+            return (
+                <section className="eng-stack" data-k="faults">
+                    <h2>{T('fault')}</h2>
+                    {list.length > 1 && <select className="select eng-pick" data-k="faultsel" data-i18n-skip value={i} onChange={e => setI(+e.target.value)} aria-label={T('pickFault')}>{list.map((x, n) => <option key={x.id} value={n}>{x.t}</option>)}</select>}
+                    <div className="card eng-simbox" ref={box} data-i18n-skip></div>
+                </section>
+            );
+        }
+        function HomeLab({ B, title }) {
+            const id = B.HOME[title].id, has = () => !!readMap('homelab')[id];
+            const [open, setOpen] = useState(has);
+            const box = useRef(null), lang = OME_I18N.lang();
+            useEffect(() => {
+                if (!open) return;
+                const draw = () => B.mountHome(box.current, title, { addRow: T('addRow'), clear: T('clear') }, {
+                    get: () => readMap('homelab')[id],
+                    save: v => update('homelab', m => { const o = { ...(isMap(m) ? m : {}) }; if (v) o[id] = v; else delete o[id]; return o; }),
+                    confirm: () => tanotConfirmDelete(T('homeQ')),
+                });
+                draw();
+                // ข้อมูลจากเครื่องอื่นเข้ามา: วาดใหม่เมื่อไม่ได้กำลังพิมพ์อยู่
+                return TanotData.onChange(keys => { if (keys.includes(K + 'homelab') && box.current && !box.current.contains(document.activeElement)) draw(); });
+            }, [open, id, lang]);
+            return <>
+                <button className="btn eng-act" data-k="homefill" aria-expanded={open} onClick={() => setOpen(!open)}>{T(open ? 'hide' : 'fill')}</button>
+                {open && <div ref={box} data-i18n-skip></div>}
+            </>;
+        }
+        function Bench({ t }) {
+            const [s, retry] = useLoad(loadBench, []);
+            const B = s.st === 'ok' ? s.v : null, list = B ? B.forTopic(t.id, t.sims) : [];
+            return <>
+                {s.st === 'err' && !t.sims.length && <Gate s={s} retry={retry} />}
+                {list.length > 0 && <Faults B={B} list={list} />}
+                {t.labs.length > 0 && <section className="eng-stack"><h2>{T('realLab')}</h2><div className="eng-labs">{t.labs.map((l, i) => (
+                    <article key={i} className="card eng-exp">
+                        <h3 data-i18n-skip>{l.title}</h3>
+                        {['home', 'lab', 'site'].includes(l.where) && <p className="eng-mut">{T('w_' + l.where)}</p>}
+                        <p data-i18n-skip>{l.todo}</p>
+                        <p><b>{T('gear')}</b> <C>{l.gear}</C></p>
+                        <p><b>{T('safety')}</b> <C>{l.safety}</C></p>
+                        {B && Object.hasOwn(B.HOME, l.title) && <HomeLab B={B} title={l.title} />}
+                    </article>
+                ))}</div></section>}
+            </>;
         }
         function Note({ noteKey, d }) {
             const [prev, setPrev] = useState(false);
@@ -395,15 +448,7 @@
                     {lab ? (
                         <div className="eng-stack wide">
                             {t.sims.length > 0 && <Sims key={t.id} ids={t.sims} />}
-                            {t.labs.length > 0 && <section className="eng-stack"><h2>{T('realLab')}</h2><div className="eng-labs">{t.labs.map((l, i) => (
-                                <article key={i} className="card eng-exp">
-                                    <h3 data-i18n-skip>{l.title}</h3>
-                                    {['home', 'lab', 'site'].includes(l.where) && <p className="eng-mut">{T('w_' + l.where)}</p>}
-                                    <p data-i18n-skip>{l.todo}</p>
-                                    <p><b>{T('gear')}</b> <C>{l.gear}</C></p>
-                                    <p><b>{T('safety')}</b> <C>{l.safety}</C></p>
-                                </article>
-                            ))}</div></section>}
+                            <Bench key={'b' + t.id} t={t} />
                             {t.links.length > 0 && <section className="eng-stack"><h2>{T('otherSim')}</h2><ul className="eng-dots">{t.links.map(l => <li key={l.url}><a href={l.url} target="_blank" rel="noopener" data-i18n-skip>{l.title}</a></li>)}</ul></section>}
                             {note}
                             {acts}
