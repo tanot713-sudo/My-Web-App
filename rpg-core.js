@@ -766,6 +766,8 @@
       swamp: { lv: [13, 16], tier: [1, 5], elem: "water" }, volcano: { lv: [19, 22], tier: [2, 5], elem: "fire" }, badlands: { lv: [25, 28], tier: [1, 5], elem: "rock" },
       fen: { lv: [13, 16], tier: [5, 5], mul: 1.5, elem: "water" }, dune: { lv: [16, 19], tier: [5, 5], mul: 1.5, elem: "wind" }, frost: { lv: [22, 25], tier: [5, 5], mul: 1.25, elem: "lightning" },
       abyss: { lv: [28, 31], tier: [5, 5], mul: 1.6, elem: "dark" }, wastes: { lv: [34, 37], tier: [4, 5], mul: 1.35, elem: "machine" }, deep: { lv: [37, 41], tier: [5, 5], mul: 1.5, elem: "wood" },
+      plain: { lv: [10, 13], tier: [4, 4], mul: 1, elem: "earth" }, coast: { lv: [13, 16], tier: [5, 5], mul: 1.15, elem: "water" }, lavafield: { lv: [19, 22], tier: [5, 5], mul: 1.3, elem: "fire" },
+      crag: { lv: [25, 28], tier: [5, 5], mul: 1.45, elem: "rock" }, dawn: { lv: [31, 34], tier: [5, 5], mul: 1.6, elem: "light" }, // ที่ดินใหม่ (rpg-land.js)
     },
     potion: { cd: 8000, life: [5, 5], mana: [7, 5] }, // ราคา = [ฐาน, ต่อเลเวล]
     // every = รอบโจมตีช่วงแรก/ครึ่งหลัง (ms) · dmg = [ฐาน, ต่อเลเวล] · r = ระยะโดนจริง (ช่อง)

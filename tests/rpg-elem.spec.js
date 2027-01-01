@@ -29,7 +29,8 @@ test.describe('จอคอม', () => {
   for (const k of Object.keys(FIX.saves)) test('เซฟเดิม ' + k + ': ของ ทอง เควสต์ ปุ่มสกิล ดาเมจที่ตีและรับ เท่าโค้ดก่อนมีธาตุ', async ({ page }) => {
     test.setTimeout(90000);
     await open(page, FIX.saves[k]);
-    expect(await page.evaluate(() => /** @type {any} */ (window).probe())).toEqual(FIX.expect[k]);
+    const got = await page.evaluate(() => { const w = /** @type {any} */ (window), r = w.probe(); for (const z in w.RpgLand.ZONES) { delete r.deal[z]; delete r.raw[z]; } return r; }); // เขตที่เพิ่มทีหลัง (TM) ไม่มีในค่าที่วัดไว้ ตัดออก เขตเดิมต้องเท่าเดิมทุกตัว
+    expect(got).toEqual(FIX.expect[k]);
   });
 
   test('ตีและรับตามธาตุ · ช่องทางที่ลดครึ่งแล้วไม่ลดซ้ำ · ไหม้ไม่คูณซ้ำ · ตัวเลขลอยมีลูกศร · เซฟแล้วธาตุยังอยู่ · เกิดใหม่ธาตุเดิม', async ({ page }) => {

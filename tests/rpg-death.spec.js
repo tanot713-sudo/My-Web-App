@@ -52,7 +52,7 @@ test('ตายซ้ำที่ศิลาโดยยังไม่ได�
   expect(r).toEqual([SWAMP, SWAMP, HOME]);
 });
 
-test('ศิลาทั้ง 9 แห่ง: จุดฟื้นยืนได้ ไม่จมน้ำ และอยู่นอกระยะที่ฝูงรังมอนตื่น', async ({ page }) => {
+test('ศิลาทั้ง 14 แห่ง: จุดฟื้นยืนได้ ไม่จมน้ำ และอยู่นอกระยะที่ฝูงรังมอนตื่น', async ({ page }) => {
   const r = await page.evaluate(() => {
     const w = /** @type {any} */ (window), D = w.T.D, X = w.X, wps = D.waypoints(), out = /** @type {any} */ ({ n: wps.length, bad: [] });
     D.chars().waypoints = Object.fromEntries(wps.map((/** @type {any} */ p) => [p.id, true]));
@@ -64,7 +64,7 @@ test('ศิลาทั้ง 9 แห่ง: จุดฟื้นยืนไ
     }
     X.go(134, 63.5); X.die(); out.dune = X.at(); return out;
   });
-  expect(r).toEqual({ n: 9, bad: [], dune: [135.3, 62.9] });
+  expect(r).toEqual({ n: 14, bad: [], dune: [135.3, 62.9] });
 });
 
 test('ตายในปราสาทฟื้นที่ศิลาในโลกนอก · จุดฟื้นอยู่ในเซฟ · รหัสศิลาที่ไม่รู้จัก = หมู่บ้าน', async ({ page }) => {

@@ -734,7 +734,7 @@
   }
 
   window.__rpgDebug = { village: () => ({ ...VILLAGE, gates: GATES }), inVillage: (x, y, pad) => inVillage(x, y, pad), worldSpots: () => interactables.filter((i) => i.area === "world").map((i) => ({ x: i.x, y: i.y, r: i.r })), iso: (x, y) => toIso(x, y), bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), pocketAt: (x, y) => pocketAt(x, y), nests: () => nests, decor: () => decorTiles.filter((t) => t.img).length, waypoints: () => WAYPOINTS, grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, titles: { check: () => checkTitles(), open: (v) => titlesUi.toggle(v !== false), label: () => myLabel }, hour: (h) => { gameHourNow = h; }, panels: { menu: () => openMenuUI(), quest: (p) => openQuestUI(p), smith: () => openSmithNpc(), forgeMenu: () => openForgeMenu(), say: (who, lines) => openDialogueUI(who, lines), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), cook: () => openCookNpc(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), allSkills, learnSkill: learnCitySkill, equipSkill, swapLock, openSkills: (t) => openSkillsUI(t), cdMap: skillCdMap, gearStats: () => gearStats, fight: (ago) => { lastCombatAt = Date.now() - ago; }, gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
-  window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.solid = (x, y) => collidesWithTree(x, y); window.__rpgDebug.goArea = (id, x, y) => enterArea(id, x, y); window.__rpgDebug.core = { sync: () => syncCore(), art: () => coreArt }; window.__rpgDebug.die = () => playerDie(); window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
+  window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny) || L.wallAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.solid = (x, y) => collidesWithTree(x, y); window.__rpgDebug.goArea = (id, x, y) => enterArea(id, x, y); window.__rpgDebug.core = { sync: () => syncCore(), art: () => coreArt }; window.__rpgDebug.die = () => playerDie(); window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   Object.assign(window.__rpgDebug, { respawn: (m) => respawnMonster(m), echo: () => syncEcho(), monRaw: (m) => monRawDmg(m) }); window.__rpgDebug.panels.bounty = () => openBountyUI(); Object.assign(window.__rpgDebug, { vaults: () => VAULTS, vault: (id) => vaultUi.open(id) });
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
@@ -776,7 +776,9 @@
 
   // ================= Phaser / โลกเกม (มุมมอง Isometric, open world) =================
   // โลกเปิด 72x52 (ใหญ่กว่าเดิม 4 เท่า): ดินแดนเริ่มต้นเดิมอยู่มุมซ้ายบน (0-36 x 0-26) แล้วขยายออกไปทางตะวันออก/ใต้/ตะวันออกเฉียงใต้
-  const GRID_W = 160, GRID_H = 120, OLD_W = 72, OLD_H = 52; // ขยายออกตะวันออก/ใต้เท่านั้น พิกัดเดิมจึงคงที่: 72x52 → 120x90 → 160x120
+  const L = window.RpgLand; // ที่ดินใหม่ x ≥ 160 หรือ y ≥ 120 (rpg-land.js)
+  const GRID_W = L.W, GRID_H = L.H, OLD_W = 72, OLD_H = 52; // ขยายออกตะวันออก/ใต้เท่านั้น พิกัดเดิมจึงคงที่: 72x52 → 120x90 → 160x120 → 220x170
+  const EXT_W = L.OLD_W, EXT_H = L.OLD_H; // กรอบของมอนชุด "out" แอ่งน้ำ และก้อนหินในโลก 160x120 ห้ามเปลี่ยน
   const MID_W = 120, MID_H = 90; // กรอบสุ่มของหีบ ค่าย และมอนชุดเดิม ห้ามเปลี่ยน (เปลี่ยนแล้วหีบกับค่ายย้ายที่)
   const TILE_W = 64, TILE_H = 32;
   const ISO_OX = 40 + (GRID_H - 1) * (TILE_W / 2);
@@ -827,16 +829,20 @@
   const FAR_BIOMES = { frost: 1, wastes: 1, abyss: 1 };
   // ถิ่นในส่วนต่อขยาย: พื้น ต้นไม้ อากาศ และเสียงใช้ของไบโอมใน bio ส่วนชื่อ มอน และความแรงเป็นของตัวเอง
   const POCKETS = { deep: { x: 141, y: 19, r: 17, k: 1, bio: "start", icon: "🌲" }, dune: { x: 143, y: 66, r: 15, k: 1, bio: "desert", icon: "🏜️" }, fen: { x: 52, y: 106, r: 14, k: 1.7, bio: "swamp", icon: "🐊" } };
+  const LANDS = { ...POCKETS, ...L.ZONES };
   function pocketAt(gx, gy) {
+    const land = L.zoneAt(gx, gy); if (land) return land;
     if (gx < MID_W + 2 && gy < MID_H + 2) return null; // พื้นที่เดิมห้ามเปลี่ยน
     const w = Math.sin(gx * 0.7 + gy * 0.3) * 1.3 + Math.cos(gy * 0.8 - gx * 0.2) * 1.2;
     for (const id in POCKETS) { const p = POCKETS[id]; if (Math.hypot((gx - p.x) / p.k, gy - p.y) + w < p.r) return id; }
     return null;
   }
   const isFar = (gx, gy) => !!FAR_BIOMES[biomeAt(gx, gy)] || !!pocketAt(gx, gy);
-  function biomeAt(gx, gy) {
+  const _bio = [], inGrid = (x, y) => x >= 0 && y >= 0 && x < GRID_W && y < GRID_H && Number.isInteger(x) && Number.isInteger(y); // จำค่าของช่องเต็มไว้: ถูกถามซ้ำหลายสิบรอบตอนเปิดเกม
+  function biomeAt(gx, gy) { if (!inGrid(gx, gy)) return biomeRaw(gx, gy); const i = gy * GRID_W + gx; return _bio[i] || (_bio[i] = biomeRaw(gx, gy)); }
+  function biomeRaw(gx, gy) {
     if (inVillage(gx, gy, 0.5)) return "start";
-    const pk = pocketAt(gx, gy); if (pk) return POCKETS[pk].bio;
+    const pk = pocketAt(gx, gy); if (pk) return LANDS[pk].bio;
     const ex = OLD_W + Math.sin(gy * 0.4) * 1.6 + (vnoise(gy * 0.13, gx * 0.05, 21) - 0.5) * 5, ey = OLD_H + Math.sin(gx * 0.35) * 1.6 + (vnoise(gx * 0.13, gy * 0.05, 22) - 0.5) * 5;
     if (gx >= ex || gy >= ey) {
       if (gx >= ex && gy < 44 + (vnoise(gx * 0.1, gy * 0.1, 23) - 0.5) * 12) return "frost";
@@ -863,17 +869,23 @@
     { id: "wp_dune", name: C.biome.dune, x: 134, y: 62 },
     { id: "wp_fen", name: C.biome.fen, x: 52, y: 98 },
   ];
+  L.WAYPOINTS.forEach((w) => WAYPOINTS.push({ id: w.id, name: C.biome[w.zone], x: w.x, y: w.y }));
   const NEW_BOSS_SPOTS = [[18, 40], [54, 12], [54, 40], [104, 30], [28, 80], [100, 74]];
   // หลุมโคลน (หนองบึง) / ลาวา (ภูเขาไฟ): สิ่งกีดขวางที่เดินผ่านไม่ได้ กระจายตามฟังก์ชันคงที่
-  function poolAt(gx, gy) {
+  const _pool = [];
+  function poolAt(gx, gy) { if (!inGrid(gx, gy)) return poolRaw(gx, gy); const i = gy * GRID_W + gx; return _pool[i] === undefined ? (_pool[i] = poolRaw(gx, gy)) : _pool[i]; }
+  function poolRaw(gx, gy) {
     const b = biomeAt(gx, gy);
     if (b !== "swamp" && b !== "volcano") return null;
-    if (gx < 2 || gy < 2 || gx > GRID_W - 3 || gy > GRID_H - 3 || elevAt(gx, gy) > 0.1) return null;
+    if (gx < 2 || gy < 2 || elevAt(gx, gy) > 0.1) return null;
+    if (!L.isNew(gx, gy)) { if (gx > EXT_W - 3 || gy > EXT_H - 3) return null; }
+    else if (gx > GRID_W - 3 || L.bareAt(gx, gy) || L.keepDist(gx, gy) < 2.5 || onLandNest(gx, gy, 4)) return null;
     for (const w of WAYPOINTS) if (Math.hypot(gx - w.x, gy - w.y) < 4.5) return null;
     for (const [bx, by] of NEW_BOSS_SPOTS) if (Math.hypot(gx - bx, gy - by) < 5) return null;
     const v = Math.sin(gx * 0.5 + 1.3) * Math.cos(gy * 0.43 + 0.7) + 0.5 * Math.sin(gx * 0.21 + gy * 0.27);
     return v > 0.95 ? (b === "swamp" ? "bog" : "lava") : null;
   }
+  const onLandNest = (x, y, r) => L.NESTS.some((n) => Math.hypot(n[1] - x, n[2] - y) < r);
   // Snow Peaks มุมล่างกลางแมพ
   const SNOW = { x: 19, y: 21.5, r: 5 };
   function isSnow(gx, gy) {
@@ -928,15 +940,21 @@
     [[24.5, 9.5], [32, 10], [40, 11], [54, 12], [70, 16], [94, 20]], [[24, 12], [30, 22], [42, 32], [54, 40], [70, 56], [92, 68]],
     [[94, 20], [114, 25], [132, 30], [141, 20]], [[92, 68], [112, 64], [134, 62], [143, 68]], [[30, 72], [37, 88], [46, 96], [52, 98], [54, 107]], [[132, 30], [130, 46], [134, 62]],
   ];
-  function trailDist(gx, gy) {
-    const wx = gx + Math.sin(gy * 0.6 + gx * 0.2) * 0.4, wy = gy + Math.cos(gx * 0.55) * 0.4;
+  // ระยะถึงเส้นหักที่ใกล้สุด · ข้ามช่วงที่ไกลเกิน pad (ผู้เรียกไม่แยกค่าที่ไกลกว่านั้นอยู่แล้ว) · ช่องเดิมเห็นเฉพาะเส้นชุดเดิม ผังเดิมจึงไม่เปลี่ยน
+  function segDist(list, x, y, pad) {
     let best = 99;
-    for (const pl of TRAILS) for (let i = 0; i + 1 < pl.length; i++) {
-      const [ax, ay] = pl[i], [bx, by] = pl[i + 1], vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy || 1;
-      const t = Math.max(0, Math.min(1, ((wx - ax) * vx + (wy - ay) * vy) / L2)), d = Math.hypot(wx - (ax + vx * t), wy - (ay + vy * t));
+    for (const q of list) {
+      if (x < q.x0 - pad || x > q.x1 + pad || y < q.y0 - pad || y > q.y1 + pad) continue;
+      const t = Math.max(0, Math.min(1, ((x - q.ax) * q.vx + (y - q.ay) * q.vy) / q.L2)), d = Math.hypot(x - (q.ax + q.vx * t), y - (q.ay + q.vy * t));
       if (d < best) best = d;
     }
     return best;
+  }
+  const segPair = (old, add) => [old, old.concat(add)].map((ls) => ls.flatMap((pl) => pl.slice(1).map(([bx, by], i) => { const [ax, ay] = pl[i], vx = bx - ax, vy = by - ay; return { ax, ay, vx, vy, L2: vx * vx + vy * vy || 1, x0: Math.min(ax, bx), x1: Math.max(ax, bx), y0: Math.min(ay, by), y1: Math.max(ay, by) }; })));
+  const TRAIL_SEG = segPair(TRAILS, L.TRAILS);
+  function trailDist(gx, gy) {
+    const wx = gx + Math.sin(gy * 0.6 + gx * 0.2) * 0.4, wy = gy + Math.cos(gx * 0.55) * 0.4;
+    return segDist(TRAIL_SEG[L.isNew(gx, gy) ? 1 : 0], wx, wy, 5);
   }
   function trailStr(gx, gy) {
     if (gx >= POND.x0 - 1 && gx <= POND.x0 + POND.w && gy >= POND.y0 - 1 && gy <= POND.y0 + POND.h) return 0;
@@ -952,22 +970,18 @@
     [[44, 60], [50, 70], [46, 82], [52, 90]],
     [[132, 46], [142, 44], [152, 46], [160, 43]], [[84, 102], [92, 108], [96, 120]], [[124, 88], [136, 92], [150, 90], [160, 94]],
   ];
+  const RANGE_SEG = segPair(RANGES, L.RANGES);
   const MTN_KEEP = [[32, 3], [24.5, 9], [3, 22], [1.5, 9.3], [18, 40], [54, 12], [54, 40], [104, 30], [28, 80], [100, 74]];
   const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   function elevRaw(gx, gy, noMask) {
     const wx = gx + (vnoise(gx * 0.2, gy * 0.2, 41) - 0.5) * 5, wy = gy + (vnoise(gx * 0.2 + 9, gy * 0.2, 42) - 0.5) * 5;
-    let best = 99;
-    for (const pl of RANGES) for (let i = 0; i + 1 < pl.length; i++) {
-      const [ax, ay] = pl[i], [bx, by] = pl[i + 1], vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy || 1;
-      const t = Math.max(0, Math.min(1, ((wx - ax) * vx + (wy - ay) * vy) / L2)), d = Math.hypot(wx - (ax + vx * t), wy - (ay + vy * t));
-      if (d < best) best = d;
-    }
+    const fresh = L.isNew(gx, gy), best = segDist(RANGE_SEG[fresh ? 1 : 0], wx, wy, 6.2);
     const W = 4.6 + (vnoise(gx * 0.15, gy * 0.15, 43) - 0.5) * 3; if (best >= W) return 0;
     let h = 1 - best / W; h = h * h * (3 - 2 * h);
     let e = h * (0.6 + 0.75 * (1 - Math.abs(2 * fbm(gx, gy, 44) - 1)));
     if (!noMask) e *= sstep(1.8, 4.6, trailDist(gx, gy));
     for (const [kx, ky] of MTN_KEEP) e *= sstep(3, 8, Math.hypot(gx - kx, gy - ky));
-    return Math.min(1, e);
+    return Math.min(1, fresh ? e * L.flatten(gx, gy) : e);
   }
   let _el = null;
   function elevGrid() { if (!_el) { _el = new Float32Array(GRID_W * GRID_H); for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) _el[y * GRID_W + x] = elevRaw(x, y); } return _el; }
@@ -980,7 +994,7 @@
   let _ps = null;
   function mountainPasses() {
     if (_ps) return _ps; _ps = [];
-    for (const pl of TRAILS) {
+    for (const pl of [...TRAILS, ...L.TRAILS]) {
       let run = [];
       const flush = () => {
         if (run.length >= 3) {
@@ -1038,7 +1052,7 @@
       const seed = Math.sin(gx * 91.345 + gy * 47.853) * 12543.789, rnd = seed - Math.floor(seed);
       const dens = (0.008 + 0.15 * sstep(0.5, 0.72, fbm(gx + 7, gy - 3, 5))) * (pocketAt(gx, gy) === "deep" ? 1.6 : 1);
       if (rnd >= dens) continue;
-      if (inVillage(gx + 0.5, gy + 0.5, 0.6) || onNest(gx + 0.5, gy + 0.5)) continue; // ในหมู่บ้านวางเองด้านล่าง
+      if (inVillage(gx + 0.5, gy + 0.5, 0.6) || onNest(gx + 0.5, gy + 0.5) || L.bareAt(gx + 0.5, gy + 0.5) || L.inCity(gx, gy)) continue; // ในหมู่บ้านวางเองด้านล่าง
       const bio = biomeAt(gx, gy);
       if (LM.some((q) => Math.hypot(gx - q[0], gy - q[1]) < 2.8) || bio === "desert" || bio === "snow" || bio === "badlands" || bio === "volcano" || bio === "abyss" || (gx >= POND.x0 - 1 && gx <= POND.x0 + POND.w && gy >= POND.y0 - 1 && gy <= POND.y0 + POND.h) || poolAt(gx, gy) || trailStr(gx, gy) > 0.2 || elevAt(gx, gy) > 0.14) continue;
       const pick = (rnd / dens) % 1; let acc = 0, key = TREE_KEYS[0];
@@ -1136,11 +1150,12 @@
       }
   }
   // ---- ทุ่งป่ากว้างที่เรนเดอร์จาก Blender: พื้นหญ้า/ดิน (rpg-ground.js) + หญ้า หิน ดอกไม้ พุ่มไม้ ----
-  let envOn = false, envGround = null;
+  let envOn = false, envGround = null, baseGround = null;
   // พื้นของแต่ละไบโอม: ลายพื้น + ลายทางเดิน (ทางเดินใช้ดินผืนเดียวกันทุกถิ่น) · หญ้าปูรองใต้หิมะกับทรายที่ขอบ รอยต่อจึงไม่มีช่องโหว่
   const GROUND_SETS = { start: RpgSprites.ENV.start, snow: { grass: RpgSprites.ENV.snow.base, dirt: RpgSprites.ENV.start.dirt }, desert: { grass: RpgSprites.ENV.desert.base, dirt: RpgSprites.ENV.start.dirt },
     swamp: { grass: RpgSprites.ENV.swamp.base, dirt: RpgSprites.ENV.start.dirt }, badlands: { grass: RpgSprites.ENV.badlands.base, dirt: RpgSprites.ENV.start.dirt }, volcano: { grass: RpgSprites.ENV.volcano.base, dirt: RpgSprites.ENV.start.dirt },
     bog: { grass: RpgSprites.ENV.swamp.water, dirt: RpgSprites.ENV.start.dirt }, lava: { grass: RpgSprites.ENV.volcano.lava, dirt: RpgSprites.ENV.start.dirt } }; // bog/lava = แอ่งของหนองกับภูเขาไฟ (poolAt) ปูทับสุดท้าย
+  for (const k of ["floor", "water", "foam", "deck", "cliff"]) GROUND_SETS["sea_" + k] = { grass: RpgSprites.ENV.sea[k], dirt: RpgSprites.ENV.start.dirt }; // ทะเล สะพาน หน้าผาของที่ดินใหม่ ปูทับทุกอย่าง
   const _bw = {};
   function biomeWeight(key, list) { // น้ำหนักของไบโอมใน list ต่อช่อง เบลอขอบให้ไล่เข้าหาไบโอมข้างเคียง
     if (_bw[key]) return _bw[key]; const raw = new Float32Array(GRID_W * GRID_H), bw = _bw[key] = new Float32Array(GRID_W * GRID_H);
@@ -1152,32 +1167,83 @@
     }
     return bw;
   }
+  // ผิวของที่ดินใหม่ ณ จุดหนึ่ง: น้ำหนักทะเล ฟอง สะพาน หน้าผา ทราย + ตัวคูณสี (r g b) ใช้ร่วมกันทั้งพื้นละเอียดและพื้นสี
+  const _ls = { any: false, water: 0, foam: 0, deck: 0, cliff: 0, floor: 0, sand: 0, r: 1, g: 1, b: 1 };
+  function landSurf(gx, gy) {
+    const q = _ls; q.any = false; if (!L.isNew(gx, gy)) return q;
+    q.water = q.foam = q.deck = q.cliff = q.floor = q.sand = 0; q.r = q.g = q.b = 1;
+    const mul = (k) => { q.r *= k; q.g *= k; q.b *= k; };
+    const d = L.shoreDist(gx, gy);
+    if (d > -L.BEACH - 1) {
+      const n = vnoise(gx * 1.7, gy * 1.7, 71), w = d + (n - 0.5) * 0.3; q.any = true;
+      q.sand = sstep(-L.BEACH - 0.5, -L.BEACH + 0.3, d + (n - 0.5) * 1.1); q.water = sstep(-0.1, 0.12, w);
+      if (d > -1) { const t = sstep(0.1, 10, d), wet = sstep(-0.9, -0.1, w) * (1 - q.water); q.r = (1 - wet * 0.26) * (1 - t * 0.68); q.g = (1 - wet * 0.24) * (1 - t * 0.42); q.b = (1 - wet * 0.2) * (1 - t * 0.3); if (d > 1) mul(0.9 + vnoise(gx * 0.35, gy * 0.35, 72) * 0.16); }
+      q.foam = sstep(-0.22, 0.02, w) * (1 - sstep(0.18, 0.55 + n * 0.5, w));
+      const pd = L.pitDist(gx, gy);
+      if (pd < 0) { // เมืองบาดาล: กำแพงน้ำที่ขอบหลัง แล้วเป็นลานหินใต้แสงน้ำ ขอบลานเป็นทราย
+        const s = L.pitDrop(gx, gy); q.foam = 0;
+        if (s < L.WATER && L.inSteps(gx, gy)) { const c = (s / L.WATER) * 7, k = (c - Math.floor(c) < 0.6 ? 1 : 0.52) * (1 - 0.2 * (s / L.WATER)); q.floor = 1; q.water = 0; q.r = k * 0.9; q.g = k; q.b = k; }
+        else if (s < L.WATER) { const v = s / L.WATER, k = (1.12 - 0.72 * v) * (0.9 + 0.2 * vnoise((gx - gy) * 3.2, 5, 74)); q.water = 1; q.sand = 0; q.foam = 1 - sstep(0.05, 0.34, s); q.r = k * (0.62 - 0.3 * v); q.g = k * 0.9; q.b = k; }
+        else { // แสงส่องลงกลางเมือง รอบนอกมืดลึก
+          const e = Math.min(-pd, s - L.WATER + 1) + (n - 0.5) * 1.6 + (vnoise(gx * 0.6, gy * 0.6, 76) - 0.5) * 1.6, lit = (0.5 + 0.5 * sstep(0.2, 7.5, -pd)) * (0.72 + 0.28 * sstep(L.WATER, L.WATER + 1.6, s)) * (0.86 + 0.28 * vnoise(gx * 0.3, gy * 0.3, 75));
+          q.floor = sstep(2.1, 2.7, e) * sstep(-0.3, 0.5, 12.6 - Math.abs(gx - 65) + (n - 0.5) * 1.4); // ปูหินเฉพาะตัวเมือง นอกนั้นพื้นทราย
+           q.sand = 1; q.water = 0.2 + 0.16 * (1 - q.floor); q.r = lit * (0.46 + 0.2 * q.floor); q.g = lit * (0.78 + 0.06 * q.floor); q.b = lit * 0.94;
+        }
+      } else if (pd < 0.5) { q.foam = Math.max(q.foam, 1 - sstep(0.12, 0.5, pd)); }
+      if (pd < 0) { /* ทำแล้ว */ } else if (L.deckAt(gx, gy)) { q.deck = 1; q.r = q.g = q.b = 0.92 + (vnoise(gx * 0.5, gy * 0.5, 73) - 0.5) * 0.14; }
+      else { // ใต้ขอบสะพาน: สันไม้ เสา แล้วเป็นเงาบนน้ำ
+        const u = L.deckDrop(gx, gy); if (u.s > 0) { const post = (((u.p % 2) + 2) % 2) < 0.34 && u.s < 1.25; if (u.s < 0.34 || post) { q.deck = 1; q.r = q.g = q.b = (u.east ? 0.44 : 0.6) * (u.s < 0.34 ? 1 : 0.72); } else if (u.s < 2) mul(0.62 + 0.38 * sstep(0.9, 2, u.s)); }
+      }
+    }
+    if (L.inSila(gx, gy)) {
+      const v = L.dropAt(gx, gy, L.CLIFF + 1.4);
+      if (v > 0) {
+        q.any = true; const face = 0.8 + 0.2 * L.faceAt(gx, gy);
+        if (L.stairAt(gx, gy)) { q.sand = 1; const c = (v / L.CLIFF) * 7, k = c - Math.floor(c) < 0.6 ? 0.96 : 0.5; q.r = k * 0.94; q.g = k * 0.86; q.b = k * 0.84; } // ขั้นบันไดหิน
+        else if (v <= L.CLIFF) { q.cliff = 1; const k = face * (v < 0.16 ? 1.2 : 0.98 - 0.42 * (v / L.CLIFF)); q.r = q.g = q.b = Math.min(1, k); }
+        else mul(0.6 + 0.4 * sstep(L.CLIFF, L.CLIFF + 1.4, v)); // เงาตีนผา
+      }
+    }
+    return q;
+  }
+  let _sw = null; // ตารางน้ำหนักไบโอม หยิบตรงๆ ไม่ค้นชื่อทุกจุด
   function groundSample(wx, wy, o) {
     const D = groundPixelData(), X = (wx - ISO_OX) / (TILE_W / 2), Y = (wy - ISO_OY) / (TILE_H / 2), gx = (X + Y) / 2, gy = (Y - X) / 2;
-    o.w.start = o.w.snow = o.w.desert = o.w.swamp = o.w.bog = o.w.badlands = o.w.volcano = o.w.lava = 0; o.dirt = 0; o.r = o.g = o.b = 1;
-    if (gx < -0.5 || gy < -0.5 || gx > GRID_W - 0.5 || gy > GRID_H - 0.5) return;
-    const at = (A, W, H, x, y) => { x = Math.max(0, Math.min(W - 1.001, x)); y = Math.max(0, Math.min(H - 1.001, y)); const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * W + x0; return A[i] * (1 - fx) * (1 - fy) + A[i + 1] * fx * (1 - fy) + A[i + W] * (1 - fx) * fy + A[i + W + 1] * fx * fy; };
-    const dry = at(biomeWeight("land", ["start", "snow", "desert"]), GRID_W, GRID_H, gx, gy), wet = at(biomeWeight("swamp", ["swamp"]), GRID_W, GRID_H, gx, gy), red = at(biomeWeight("badlands", ["badlands"]), GRID_W, GRID_H, gx, gy), ash = at(biomeWeight("volcano", ["volcano"]), GRID_W, GRID_H, gx, gy), bw = dry + Math.min(dry, wet); if (dry + wet + red + ash < 0.02) return;
-    const n1 = vnoise(gx * 0.8, gy * 0.8, 61), n2 = vnoise(gx * 3.1, gy * 3.1, 62), n3 = vnoise(gx * 0.28, gy * 0.28, 63), ev = at(D.E, GRID_W, GRID_H, gx, gy);
-    const flat = 1 - sstep(0.06, 0.2, ev), n4 = vnoise(gx * 1.3, gy * 1.3, 64), over = (b) => sstep(0.4, 0.62, at(biomeWeight(b, [b]), GRID_W, GRID_H, gx, gy) + (n2 - 0.5) * 0.3 + (n4 - 0.5) * 0.4);
+    o.w.start = o.w.snow = o.w.desert = o.w.swamp = o.w.bog = o.w.badlands = o.w.volcano = o.w.lava = o.w.sea_water = o.w.sea_foam = o.w.sea_deck = o.w.sea_cliff = o.w.sea_floor = 0; o.dirt = 0; o.r = o.g = o.b = 1;
+    if (gx < -0.5 || gy < -0.5 || gx > GRID_W - 0.5 || gy > GRID_H - 0.5) { // นอกแผนที่ฝั่งทะเล: น้ำจางหายไปในความมืด ไม่ตัดเป็นเส้นตรง
+      const q = gy > L.H - 8 && landSurf(gx, gy); if (q && q.any) { const far = Math.max(gy - GRID_H, -gx, gx - GRID_W), k = 1 - 0.8 * sstep(0, 13, far); if (far < 15) o.w.sea_water = q.water; o.r = q.r * k; o.g = q.g * k; o.b = q.b * k; } // มืดลงด้วยสี ไม่ใช่ความโปร่ง: รอยต่อชิ้นจึงไม่ขึ้นเส้น
+      return;
+    }
+    if (!_sw) _sw = { land: biomeWeight("land", ["start", "snow", "desert"]), swamp: biomeWeight("swamp", ["swamp"]), badlands: biomeWeight("badlands", ["badlands"]), volcano: biomeWeight("volcano", ["volcano"]), snow: biomeWeight("snow", ["snow"]), desert: biomeWeight("desert", ["desert"]), bog: biomeWeight("bog", []), lava: biomeWeight("lava", []) };
+    let x = Math.max(0, Math.min(GRID_W - 1.001, gx)), y = Math.max(0, Math.min(GRID_H - 1.001, gy)), x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0;
+    const i = y0 * GRID_W + x0, w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy, at = (A) => A[i] * w0 + A[i + 1] * w1 + A[i + GRID_W] * w2 + A[i + GRID_W + 1] * w3;
+    x = Math.max(0, Math.min(D.TW - 1.001, gx * 2)); y = Math.max(0, Math.min(D.TH - 1.001, gy * 2)); x0 = x | 0; y0 = y | 0; fx = x - x0; fy = y - y0;
+    const j = y0 * D.TW + x0, v0 = (1 - fx) * (1 - fy), v1 = fx * (1 - fy), v2 = (1 - fx) * fy, v3 = fx * fy, at2 = (A) => A[j] * v0 + A[j + 1] * v1 + A[j + D.TW] * v2 + A[j + D.TW + 1] * v3;
+    const dry = at(_sw.land), wet = at(_sw.swamp), red = at(_sw.badlands), ash = at(_sw.volcano), bw = dry + Math.min(dry, wet); const q = landSurf(gx, gy); if (dry + wet + red + ash < 0.02) return;
+    const n1 = vnoise(gx * 0.8, gy * 0.8, 61), n2 = vnoise(gx * 3.1, gy * 3.1, 62), n3 = vnoise(gx * 0.28, gy * 0.28, 63), ev = at(D.E);
+    const flat = 1 - sstep(0.06, 0.2, ev), n4 = vnoise(gx * 1.3, gy * 1.3, 64), over = (b) => sstep(0.4, 0.62, at(_sw[b]) + (n2 - 0.5) * 0.3 + (n4 - 0.5) * 0.4);
     o.w.snow = over("snow") * flat; o.w.desert = over("desert") * flat; o.w.swamp = wet > 0.02 ? over("swamp") * flat : 0;
-    const pool = wet > 0.02 ? at(biomeWeight("bog", []), GRID_W, GRID_H, gx, gy) + (n2 - 0.5) * 0.12 + (n4 - 0.5) * 0.14 : 0; o.w.bog = sstep(0.2, 0.27, pool) * flat;
+    const pool = wet > 0.02 ? at(_sw.bog) + (n2 - 0.5) * 0.12 + (n4 - 0.5) * 0.14 : 0; o.w.bog = sstep(0.2, 0.27, pool) * flat;
     if (red > 0.02) o.w.badlands = over("badlands") * flat;
     if (ash > 0.02) o.w.volcano = over("volcano") * flat;
-    const melt = ash > 0.02 ? at(biomeWeight("lava", []), GRID_W, GRID_H, gx, gy) + (n2 - 0.5) * 0.12 + (n4 - 0.5) * 0.14 : 0; o.w.lava = sstep(0.2, 0.27, melt) * flat;
+    const melt = ash > 0.02 ? at(_sw.lava) + (n2 - 0.5) * 0.12 + (n4 - 0.5) * 0.14 : 0; o.w.lava = sstep(0.2, 0.27, melt) * flat;
     o.w.start = o.w.snow > 0.99 || o.w.desert > 0.99 || o.w.swamp > 0.99 ? 0 : sstep(0.3, 0.75, bw + (n2 - 0.5) * 0.45) * flat;
-    const ts = at(D.TS, D.TW, D.TH, gx * 2, gy * 2), t = sstep(0.3, 0.62, ts + (n2 - 0.5) * 0.5);
+    const ts = at2(D.TS), t = sstep(0.3, 0.62, ts + (n2 - 0.5) * 0.5);
     o.dirt = ts > 0.02 ? t * (1 - o.w.bog) * (1 - o.w.lava) * (1 - 0.45 * o.w.volcano) : 0; // ทางบนลานเถ้า: ดินบางๆ ทับหินไหม้
-    const gr = 1 - Math.max(o.w.snow, o.w.desert * 0.6, o.w.badlands * 0.7, o.w.volcano * 0.6), k = (1 - 0.05 * gr + (n1 - 0.5) * 0.12 * gr + (n3 - 0.5) * 0.34 * gr) * (1 - at(D.AO, GRID_W, GRID_H, gx, gy) * 0.2 * (1 - t)) * (1 - 0.13 * 4 * t * (1 - t)) * (1 - 0.42 * sstep(0.05, 0.2, pool + melt) * (1 - sstep(0.26, 0.5, pool + melt))), sd = at(D.SD, D.TW, D.TH, gx * 2, gy * 2);
+    const gr = 1 - Math.max(o.w.snow, o.w.desert * 0.6, o.w.badlands * 0.7, o.w.volcano * 0.6), k = (1 - 0.05 * gr + (n1 - 0.5) * 0.12 * gr + (n3 - 0.5) * 0.34 * gr) * (1 - at(D.AO) * 0.2 * (1 - t)) * (1 - 0.13 * 4 * t * (1 - t)) * (1 - 0.42 * sstep(0.05, 0.2, pool + melt) * (1 - sstep(0.26, 0.5, pool + melt))), sd = at2(D.SD);
     const tr = o.dirt * o.w.badlands, ta = o.dirt * o.w.volcano; // ทางเดินใช้ดินผืนเดียว ย้อมให้เข้าถิ่น: ผาแดงอมส้ม ลานเถ้าหม่นเย็น
     o.r = (1 - ta * 0.5) * Math.max(0, Math.min(1, k * (1 + (n3 - 0.5) * 0.3 * gr) * (1 - sd * 0.5))); o.g = (1 - tr * 0.17) * (1 - ta * 0.42) * Math.max(0, Math.min(1, k * (1 - sd * 0.45))); o.b = (1 - tr * 0.2) * (1 - ta * 0.16) * Math.max(0, Math.min(1, k * (1 - (n3 - 0.5) * 0.25 * gr) * (1 - sd * 0.3)));
+    if (!q.any) return;
+    const top = L.seabedAt(gx, gy) ? 1 : Math.max(q.water, q.deck, q.cliff, q.floor); // ทับด้วยทะเล/สะพาน/ผา: สีของมันเอง ไม่เอาเงาและรอยด่างของดินมาคูณ
+    const bare = 1 - q.sand; o.w.snow *= bare; o.w.swamp *= bare; o.w.badlands *= bare; o.w.volcano *= bare; o.w.desert = Math.max(o.w.desert, q.sand); o.w.sea_floor = q.floor; o.w.sea_water = q.water; o.w.sea_foam = q.foam * (1 - q.deck); o.w.sea_deck = q.deck; o.w.sea_cliff = q.cliff; o.dirt *= (1 - top) * (1 - q.sand * 0.7);
+    o.r = (o.r * (1 - top) + top) * q.r; o.g = (o.g * (1 - top) + top) * q.g; o.b = (o.b * (1 - top) + top) * q.b;
   }
   // ของประดับไม่มีระยะชน (เดินผ่านได้ จึงใช้ชิ้นเตี้ย): จุดเดิมของหญ้า/หิน/ดอกไม้ + พุ่มไม้และหินก้อนใหญ่ชิดหลังโคนต้นที่ชนอยู่แล้ว
   function placeDecor(sc) {
     const put = (name, gx, gy, k, flip, shade, set) => { const p = toIso(gx, gy), o = RpgSprites.prop(sc, set || "start", name, p.x, p.y, k, flip); if (!o) return; o.setDepth(isoDepth(gx, gy) - 0.5); if (shade) RpgSprites.propShadow(sc, set || "start", name, p.x, p.y, k); };
-    const near = (x, y) => treePositions.some((t) => Math.hypot(t.x - x, t.y - y) < t.r + 0.35);
+    const near = (x, y) => wallsNear(x, y).some((t) => Math.hypot(t.x - x, t.y - y) < t.r + 0.35);
     for (let gy = 1; gy < GRID_H - 1; gy++) for (let gx = 1; gx < GRID_W - 1; gx++) {
-      const bio = biomeAt(gx, gy); if (!GROUND_SETS[bio] || elevAt(gx, gy) > 0.14) continue;
+      const bio = biomeAt(gx, gy); if (!GROUND_SETS[bio] || elevAt(gx, gy) > 0.14 || L.bareAt(gx, gy)) continue;
       const x = gx + (h2(gx, gy, 81) - 0.5) * 0.8, y = gy + (h2(gx, gy, 82) - 0.5) * 0.8, pond = ((x - POND.x0 - POND.w / 2 + 0.5) / 3.1) ** 2 + ((y - POND.y0 - POND.h / 2 + 0.5) / 3.1) ** 2 < 1;
       if (pond || near(x, y) || fenceAt(x, y) || PLOTS.some(([a, b]) => Math.abs(a - x) < 1.6 && Math.abs(b - y) < 1.2)) continue;
       const seed = Math.sin(gx * 12.9898 + gy * 78.233) * 43758.5453, rnd = seed - Math.floor(seed), tr = trailStr(x, y), q = h2(gx, gy, 83), flip = h2(gx, gy, 84) < 0.5, k = 0.85 + q * 0.35;
@@ -1204,6 +1270,11 @@
       else if (rnd < 0.32) put("rock_b", x, y, k * 0.85, flip, true);
       else if (rnd < 0.41) { const f = "flower_" + "abc"[Math.floor(h2(gx >> 2, gy >> 2, 85) * 3)]; put(f, x, y, k, flip); put(f, x + 0.32, y - 0.2 + q * 0.3, k * 0.85, !flip); } // ดอกชนิดเดียวกันขึ้นเป็นหย่อม
       else if (rnd < 0.45) put("fern", x, y, k, flip);
+    }
+    for (const [name, x, y, k, flip] of L.reefPlan()) { // ใต้ทะเล: ของสูงจางเมื่อบังตัว
+      const p = toIso(x, y), o = RpgSprites.prop(sc, "sea", name, p.x, p.y, k, flip); if (!o) continue;
+      o.setDepth(isoDepth(x, y)); if (name !== "kelp_b") RpgSprites.propShadow(sc, "sea", name, p.x, p.y, k);
+      if (L.REEF_TALL[name]) treeFade.push({ img: o, x, y, a: 1 });
     }
     for (const t of treePlan()) {
       if (t.bio !== "start") continue;
@@ -1248,7 +1319,10 @@
       SL[y * GRID_W + x] = Math.hypot(E[y * GRID_W + xp] - E[y * GRID_W + xm], E[yp * GRID_W + x] - E[ym * GRID_W + x]);
     }
     const SD = new Float32Array(TW * TH), MH = 7.5, TA = 1.0;
+    const HI = new Uint8Array(GRID_W * GRID_H); // มีความสูงอยู่ในระยะที่เงาทอดถึงไหม
+    for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) if (E[y * GRID_W + x] > 0) for (let v = Math.max(0, y - 1); v <= Math.min(GRID_H - 1, y + 4); v++) HI.fill(1, v * GRID_W + Math.max(0, x - 1), v * GRID_W + Math.min(GRID_W, x + 10));
     for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) {
+      if (!HI[(j >> 1) * GRID_W + (i >> 1)]) continue;
       const gx = i / 2, gy = j / 2, own = elevAt(gx, gy) * MH; let m = -9;
       for (let t = 0.5; t <= 7.5; t += 0.5) { const q = elevAt(gx - t, gy - t * 0.3) * MH - t * TA; if (q > m) m = q; }
       SD[j * TW + i] = Math.max(0, Math.min(1, (m - own) / 1.3));
@@ -1262,17 +1336,40 @@
     _gp = { R, G, B, TS, TR, TG, TB, NT, TW, TH, E, SH, SL, SD, AO }; return _gp;
   }
   // วาดพื้นของชิ้น (ox,oy,tw,th) ลง ctx ที่ความละเอียด 1/S ; ctx เป็น Canvas 2D (ใช้ทั้งในเกมและตอนทดสอบเรนเดอร์)
-  function bakeGroundChunk(ctx, ox, oy, tw, th, S) {
-    const D = groundPixelData(), w = Math.ceil(tw / S), h = Math.ceil(th / S), img = ctx.createImageData(w, h), d = img.data, hx = TILE_W / 2, hy = TILE_H / 2, NT = D.NT;
+  // ช่องที่พื้นละเอียดทับทึบสนิท (ไบโอมเดียวบนที่ราบ หรือทะเล/หาด) พื้นสีข้างใต้ไม่มีใครเห็น จึงลงสีเรียบ ไม่ต้องคิดลาย · เกณฑ์ตรงกับ groundSample
+  let _hid = null;
+  function hiddenGround() {
+    if (!envGround) return null; if (_hid) return _hid;
+    const n = GRID_W * GRID_H, E = elevGrid(), ok = new Uint8Array(n), W = [biomeWeight("land", ["start", "snow", "desert"]), ...["swamp", "badlands", "volcano"].map((b) => biomeWeight(b, [b]))]; _hid = new Uint8Array(n);
+    for (let y = 0, i = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++, i++) {
+      const s = L.isNew(x, y) || L.isNew(x + 1, y) || L.isNew(x, y + 1) ? L.shoreDist(x, y) : -99; // 1 = ดินไกลหาด 2 = ทรายเต็มผืนลงไปถึงทะเล
+      ok[i] = s > -L.BEACH + 1 ? 2 : s < -L.BEACH - 1.5 && E[i] <= 0.06 && W.some((w) => w[i] > 0.98) ? 1 : 0;
+    }
+    for (let y = 1; y < GRID_H - 2; y++) for (let x = 1; x < GRID_W - 2; x++) {
+      const i = y * GRID_W + x, k = ok[i]; let same = k > 0;
+      for (let v = -1; v <= 2 && same; v++) for (let u = -1; u <= 2; u++) if (ok[i + v * GRID_W + u] !== k) { same = false; break; }
+      if (same) _hid[i] = 1;
+    }
+    return _hid;
+  }
+  function bakeGroundChunk(d, w, ox, oy, S, r0, r1) { // d = พิกเซล RGBA ของชิ้นกว้าง w · r0–r1 = แถวที่จะทำรอบนี้
+    const D = groundPixelData(), hid = hiddenGround(), hx = TILE_W / 2, hy = TILE_H / 2, NT = D.NT;
     const nt = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, a = NT[((yi & 255) << 8) | (xi & 255)], b = NT[((yi & 255) << 8) | ((xi + 1) & 255)], c = NT[(((yi + 1) & 255) << 8) | (xi & 255)], e = NT[(((yi + 1) & 255) << 8) | ((xi + 1) & 255)]; return a + (b - a) * fx + (c - a) * fy + (a - b - c + e) * fx * fy; };
-    const bil = (A, W, Hh, x, y) => { const x0 = Math.min(W - 2, Math.max(0, Math.floor(x))), y0 = Math.min(Hh - 2, Math.max(0, Math.floor(y))), fx = Math.min(1, Math.max(0, x - x0)), fy = Math.min(1, Math.max(0, y - y0)), i = y0 * W + x0; return A[i] * (1 - fx) * (1 - fy) + A[i + 1] * fx * (1 - fy) + A[i + W] * (1 - fx) * fy + A[i + W + 1] * fx * fy; };
-    for (let py = 0; py < h; py++) {
+    // ทุกตารางใช้จุดและน้ำหนักเดียวกันต่อพิกเซล คิดครั้งเดียว (i, w0–w3 = ตาราง 1 ช่อง · j, v0–v3 = ตารางครึ่งช่อง) งานนี้ทำระหว่างเดิน จึงต้องเบา
+    const GW = GRID_W, TW = D.TW, { R, G, B, E, SH, SL, AO, TS, TR, TG, TB, SD } = D; let i = 0, w0 = 0, w1 = 0, w2 = 0, w3 = 0, j = 0, v0 = 0, v1 = 0, v2 = 0, v3 = 0;
+    const at = (A) => A[i] * w0 + A[i + 1] * w1 + A[i + GW] * w2 + A[i + GW + 1] * w3, at2 = (A) => A[j] * v0 + A[j + 1] * v1 + A[j + TW] * v2 + A[j + TW + 1] * v3;
+    for (let py = r0; py < r1; py++) {
       const Y = (oy + py * S - ISO_OY) / hy;
       for (let px = 0; px < w; px++) {
         const X = (ox + px * S - ISO_OX) / hx, gx = (X + Y) / 2, gy = (Y - X) / 2, o = (py * w + px) * 4;
         if (gx < -0.5 || gy < -0.5 || gx > GRID_W - 0.5 || gy > GRID_H - 0.5) continue;
-        let r = bil(D.R, GRID_W, GRID_H, gx, gy), g = bil(D.G, GRID_W, GRID_H, gx, gy), b = bil(D.B, GRID_W, GRID_H, gx, gy);
-        const n1 = nt(gx * 2.3, gy * 2.3), n2 = nt(gx * 7.1 + 31, gy * 7.1 + 17), n3 = nt(gx * 19 + 5, gy * 19 + 9), el = elevAt(gx, gy);
+        let x0 = gx <= 0 ? 0 : gx >= GW - 2 ? GW - 2 : Math.floor(gx), y0 = gy <= 0 ? 0 : gy >= GRID_H - 2 ? GRID_H - 2 : Math.floor(gy), fx = Math.min(1, Math.max(0, gx - x0)), fy = Math.min(1, Math.max(0, gy - y0));
+        i = y0 * GW + x0; w0 = (1 - fx) * (1 - fy); w1 = fx * (1 - fy); w2 = (1 - fx) * fy; w3 = fx * fy;
+        const hx2 = gx * 2, hy2 = gy * 2; x0 = hx2 <= 0 ? 0 : hx2 >= TW - 2 ? TW - 2 : Math.floor(hx2); y0 = hy2 <= 0 ? 0 : hy2 >= D.TH - 2 ? D.TH - 2 : Math.floor(hy2); fx = Math.min(1, Math.max(0, hx2 - x0)); fy = Math.min(1, Math.max(0, hy2 - y0));
+        j = y0 * TW + x0; v0 = (1 - fx) * (1 - fy); v1 = fx * (1 - fy); v2 = (1 - fx) * fy; v3 = fx * fy;
+        let r = at(R), g = at(G), b = at(B);
+        if (hid && hid[i]) { d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255; continue; }
+        const n1 = nt(gx * 2.3, gy * 2.3), n2 = nt(gx * 7.1 + 31, gy * 7.1 + 17), n3 = nt(gx * 19 + 5, gy * 19 + 9), el = at(E);
         let k = 1 + (n1 - 0.5) * 0.16 + (n2 - 0.5) * 0.12 + (n3 - 0.5) * 0.09;
         if (el > 0.04) { // แสงเงาจากทิศตะวันตกเฉียงเหนือ ให้เห็นความนูนของเขา + รอยแตกหิน
           const wgt = sstep(0.08, 0.4, el), relief = (elevAt(gx - 0.7, gy - 0.7) - elevAt(gx + 0.7, gy + 0.7)) * 0.6;
@@ -1280,28 +1377,29 @@
           const cr = Math.abs(nt(gx * 5.3 + 7, gy * 11.7 + 3) * 2 - 1); if (cr < 0.05) k *= 0.85 + cr * 3;
           k = Math.max(0.6, Math.min(1.35, k));
         }
-        const ts = bil(D.TS, D.TW, D.TH, gx * 2, gy * 2), ev = bil(D.E, GRID_W, GRID_H, gx, gy);
+        const ts = at2(TS), ev = el;
         let kk = k;
         if (ev > 0.03) { // ภูเขา: เงาเนิน + ริ้วชั้นหินแตกร้าว (ridged noise)
           const m = sstep(0.03, 0.3, ev), rid = 1 - Math.abs(2 * nt(gx * 5.2 + 11, gy * 3.1 + 5) - 1), rid2 = 1 - Math.abs(2 * nt(gx * 13 + 3, gy * 9 + 21) - 1);
-          kk = Math.min(1.2, k * (1 + bil(D.SH, GRID_W, GRID_H, gx, gy) * 0.8 * m + (rid - 0.55) * 0.34 * m + (rid2 - 0.55) * 0.18 * m));
+          kk = Math.min(1.2, k * (1 + at(SH) * 0.8 * m + (rid - 0.55) * 0.34 * m + (rid2 - 0.55) * 0.18 * m));
         }
-        const sl = bil(D.SL, GRID_W, GRID_H, gx, gy);
+        const sl = at(SL);
         if (sl > 0.09 && ev > 0.03) { // หน้าผา: ชันมาก = หินโผล่ เทา-น้ำตาล มืดลง ไม่มีหญ้า
           const w = sstep(0.09, 0.34, sl) * sstep(0.03, 0.2, ev), rk = 0.55 + n2 * 0.5;
           r = r * (1 - 0.5 * w) + 122 * rk * 0.5 * w; g = g * (1 - 0.5 * w) + 114 * rk * 0.5 * w; b = b * (1 - 0.5 * w) + 104 * rk * 0.5 * w; kk *= 1 - 0.14 * w;
         }
-        const ao = bil(D.AO, GRID_W, GRID_H, gx, gy); if (ao > 0.01) { kk *= 1 - ao * 0.2; g *= 1 + ao * 0.03; }
-        const sd = bil(D.SD, D.TW, D.TH, gx * 2, gy * 2); let sr = 1, sg = 1, sb = 1;
+        const ao = at(AO); if (ao > 0.01) { kk *= 1 - ao * 0.2; g *= 1 + ao * 0.03; }
+        const sd = at2(SD); let sr = 1, sg = 1, sb = 1;
         if (sd > 0.01) { sr = 1 - sd * 0.58; sg = 1 - sd * 0.53; sb = 1 - sd * 0.36; } // เงาภูเขา: เย็นและมืด
         if (ts > 0.02) {
           const t = Math.max(0, Math.min(1, ((ts + (n2 - 0.5) * 0.5) - 0.3) / 0.4)), e = t * t * (3 - 2 * t) * 0.92;
-          if (e > 0) { const tk = 0.88 + n3 * 0.24; r = r * (1 - e) + bil(D.TR, D.TW, D.TH, gx * 2, gy * 2) * tk * e; g = g * (1 - e) + bil(D.TG, D.TW, D.TH, gx * 2, gy * 2) * tk * e; b = b * (1 - e) + bil(D.TB, D.TW, D.TH, gx * 2, gy * 2) * tk * e; }
+          if (e > 0) { const tk = 0.88 + n3 * 0.24; r = r * (1 - e) + at2(TR) * tk * e; g = g * (1 - e) + at2(TG) * tk * e; b = b * (1 - e) + at2(TB) * tk * e; }
         }
+        const q = landSurf(gx, gy);
+        if (q.any) { const c = q.cliff ? 0x8a5236 : q.deck ? 0x7d5c3c : q.floor ? 0x6fa9ab : q.water > 0.5 ? 0x3f9fb0 : q.sand > 0.5 ? 0xd2bd85 : -1; if (c >= 0) { kk = 1; sr = sg = sb = 1; r = (c >> 16) & 255; g = (c >> 8) & 255; b = c & 255; } r *= q.r; g *= q.g; b *= q.b; }
         d[o] = Math.max(0, Math.min(255, r * kk * sr)); d[o + 1] = Math.max(0, Math.min(255, g * kk * sg)); d[o + 2] = Math.max(0, Math.min(255, b * kk * sb)); d[o + 3] = 255;
       }
     }
-    ctx.putImageData(img, 0, 0);
   }
   // ---- ภูเขาตามภูมิภาค: ย้อมสไปรต์ภูเขาเดิมให้เข้ากับไบโอม (หินเทา / น้ำแข็ง / เถ้าดำ / ม่วงห้วงเหว) ----
   const MTN_MODE = { start: "moss", desert: "sand", swamp: "moss", badlands: "sand", snow: "ice", frost: "ice", wastes: "ash", abyss: "void" };
@@ -1653,16 +1751,42 @@
   let monsters = [];
   let fireflies = [];
   let waterSparkles = [];
+  const seaBubbles = [];
+  function stepBubbles(dt) {
+    const B = L.PIT_BOX, near = currentArea.id === "world" && myX > B[0] - 14 && myX < B[2] + 14 && myY > B[1] - 14;
+    for (const s of seaBubbles) {
+      if (!near) { if (s.b.visible) s.b.setVisible(false); continue; }
+      s.t += dt * s.v;
+      if (s.t >= 1 || !s.x) { s.t %= 1; const x = myX + (Math.random() - 0.5) * 22, y = myY + (Math.random() - 0.5) * 22; s.x = L.seabedAt(x, y) ? x : 0; s.y = y; if (s.x) s.b.setDepth(isoDepth(x, y)); }
+      s.b.setVisible(!!s.x); if (!s.x) continue;
+      const p = toIso(s.x, s.y); s.b.setPosition(p.x + Math.sin(s.t * 9 + s.v * 60) * 5, p.y - s.t * 130).setAlpha(Math.min(1, s.t * 6, (1 - s.t) * 3)).setScale(0.7 + s.t * 0.7);
+    }
+  }
   let dustMotes = [];
   let mistBlobs = [];
   let fallingLeaves = [];
   let skyColor = { r: 0x0b, g: 0x12, b: 0x20 };
-  const treePositions = [], treeFade = [];
+  const treePositions = [], treeFade = []; let fadeNear = [], fadeAt = 0, fadeX = 0, fadeY = 0, monNear = [], monAt = 0, monN = -1, monX = 0, monY = 0;
+  // ดัชนีจุดชนเป็นตาราง 2×2 ช่อง: จุดชนโตตามโลก แต่ถามทีละตำแหน่ง · ผู้อื่นเพิ่ม/ลบใน treePositions ตรงๆ ได้ (เทียบความยาวกับตัวสุดท้าย)
+  const wallCells = new Map(), NO_WALLS = []; let wallN = 0, wallLast = null;
+  const cellKey = (x, y) => (Math.floor(x / 2) + 8) * 4096 + Math.floor(y / 2) + 8;
+  function wallsNear(x, y) {
+    const n = treePositions.length;
+    if (n !== wallN || (n && treePositions[n - 1] !== wallLast)) {
+      if (n < wallN || (wallN && treePositions[wallN - 1] !== wallLast)) { wallCells.clear(); wallN = 0; }
+      for (; wallN < n; wallN++) {
+        const t = treePositions[wallN], p = Math.max(0.9, t.r + 0.35);
+        for (let cx = Math.floor((t.x - p) / 2); cx <= Math.floor((t.x + p) / 2); cx++) for (let cy = Math.floor((t.y - p) / 2); cy <= Math.floor((t.y + p) / 2); cy++) { const k = cellKey(cx * 2, cy * 2), c = wallCells.get(k); if (c) c.push(t); else wallCells.set(k, [t]); }
+      }
+      wallLast = n ? treePositions[n - 1] : null;
+    }
+    return wallCells.get(cellKey(x, y)) || NO_WALLS;
+  }
   function collidesWithTree(px, py) {
     if (fenceAt(px, py)) return true;
     if (px < GRID_W && py < GRID_H && elevAt(px, py) > 0.56) return true; // ยอดเขาเดินทะลุไม่ได้ (ใช้ช่องเขา) · เฉพาะโลกนอก: elevAt ตัดพิกัดเข้าขอบแผนที่ ห้องในถ้ำ/ปราสาทจะเจอภูเขาผิดๆ
-    for (let i = 0; i < treePositions.length; i++) {
-      const t = treePositions[i];
+    if (L.wallAt(px, py)) return true; // ทะเล หน้าผา ขอบลานเขา
+    for (const t of wallsNear(px, py)) {
       const dx = px - t.x, dy = py - t.y;
       if (dx * dx + dy * dy < t.r * t.r) return true;
     }
@@ -1718,20 +1842,25 @@
     return r < 0.45 ? "naga" : r < 0.82 ? "pret" : "kochasi"; // tier 3: มีโอกาสเจอ Kochasi
   }
 
-  function spawnMonster(far, at) { // far: false = แดนใน · true = ถิ่นไกลเดิม · "out" = ส่วนต่อขยาย
+  function spawnMonster(far, at) { // far: false = แดนใน · true = ถิ่นไกลเดิม · "out" = ส่วนต่อขยาย 160×120 · ชื่อเขต = ที่ดินใหม่ (L.ZONES)
+    if (far === "deep") { const B = L.PIT_BOX; do { at = { x: B[0] + rnd() * (B[2] - B[0]), y: B[1] + rnd() * (B[3] - B[1]) }; } while (!L.deepOk(at.x, at.y)); far = "coast"; } // ใต้ทะเลของ Samut Wari
+    const land = L.ZONES[far];
     let x, y;
     const startBias = !far && !at && rnd() < 0.34; // เกิดในดินแดนเริ่มต้นราว 1/3 เพื่อให้ผู้เล่นใหม่ไม่เจอแต่ของแรง
     if (at) { x = at.x; y = at.y; } // ตำแหน่งกำหนดเอง (ค่ายมอนสเตอร์)
+    else if (land) { const [x0, y0, x1, y1] = land.box; do { x = x0 + rnd() * (x1 - x0); y = y0 + rnd() * (y1 - y0); } while (L.zoneAt(x, y) !== far || !L.spawnOk(x, y) || poolAt(Math.floor(x + 0.5), Math.floor(y + 0.5)) || elevAt(x, y) > 0.3); }
     else do {
-      x = startBias ? 2 + rnd() * 32 : 2 + rnd() * ((far === "out" ? GRID_W : far ? MID_W : OLD_W) - 4);
-      y = startBias ? 2 + rnd() * 22 : 2 + rnd() * ((far === "out" ? GRID_H : far ? MID_H : OLD_H) - 4);
+      x = startBias ? 2 + rnd() * 32 : 2 + rnd() * ((far === "out" ? EXT_W : far ? MID_W : OLD_W) - 4);
+      y = startBias ? 2 + rnd() * 22 : 2 + rnd() * ((far === "out" ? EXT_H : far ? MID_H : OLD_H) - 4);
     } while (Phaser.Math.Distance.Between(x, y, OLD_BOSS.x, OLD_BOSS.y) < 2.5 || poolAt(Math.floor(x + 0.5), Math.floor(y + 0.5)) || isFar(x, y) !== !!far || (far === "out" && x < MID_W && y < MID_H) || elevAt(x, y) > 0.3 || inVillage(x, y, KEEP_OUT)
       || (!far && (Phaser.Math.Distance.Between(x, y, WORLD_CENTER.x, WORLD_CENTER.y) < 6.5 || Phaser.Math.Distance.Between(x, y, SHOP_POS.x, SHOP_POS.y) < 6))); // โซนปลอดภัยรอบจุดเกิดและร้านค้า
     const tier = tierAt(x, y);
     const bio = biomeAt(x, y), spv = tier <= 1 ? 0 : tier === 2 ? 1 : 2;
     const pickW = (list) => { let r = rnd(); for (const [k, w] of list) { if ((r -= w) < 0) return k; } return list[0][0]; };
     let kind, variant = 0;
-    if (bio === "snow") kind = "kumbhan";
+    const zone = L.ZONES[L.zoneAt(x, y)];
+    if (zone) { kind = pickW(zone.mons); variant = spv; }
+    else if (bio === "snow") kind = "kumbhan";
     else if (bio === "desert") { kind = "hera"; variant = spv; }
     else if (bio === "swamp") { kind = pickW([["naga", 0.4], ["pret", 0.4], ["hera", 0.2]]); variant = spv; }
     else if (bio === "badlands") { kind = pickW([["kumbhan", 0.4], ["kochasi", 0.25], ["pret", 0.2], ["hera", 0.15]]); variant = spv; }
@@ -1750,6 +1879,10 @@
   }
   for (let i = 0; i < 175; i++) { rnd = seededRng(8800 + i * 31); const m = spawnMonster(i >= 90); m.sid = i; m.rc = 0; monsters.push(m); }
   for (let i = 175; i < 235; i++) { rnd = seededRng(8800 + i * 31); const m = spawnMonster("out"); m.sid = i; m.rc = 0; monsters.push(m); }
+  Object.keys(L.ZONES).forEach((id, z) => { for (let i = 235 + z * L.PER_ZONE; i < 235 + (z + 1) * L.PER_ZONE; i++) { rnd = seededRng(8800 + i * 31); const m = spawnMonster(id); m.sid = i; m.rc = 0; monsters.push(m); } }); // ต่อท้าย sid เดิมเท่านั้น
+  for (let k = 0, i = 235 + Object.keys(L.ZONES).length * L.PER_ZONE; k < L.DEEP_MONS; k++, i++) { // มอนใต้ทะเล
+    rnd = seededRng(8800 + i * 31); const m = spawnMonster("deep"); m.deep = true; m.sid = i; m.rc = 0; monsters.push(m);
+  }
   rnd = Math.random;
 
   // บอสประจำโซน: เอามอนสเตอร์ของโซนนั้นมาขยายใหญ่ขึ้น เลือดเยอะ รางวัลสูง
@@ -1784,6 +1917,7 @@
     ["naga", 27, 9], ["kumbhan", 23, 17], ["hera", 32, 23], ["naga", 11.5, 42.1], ["pret", 30, 38], ["kumbhan", 48, 19], ["kochasi", 64, 8], ["kochasi", 62, 32], ["hera", 44, 42],
     ["kumbhan", 80.3, 28.8], ["kochasi", 110, 12], ["pret", 21.6, 66.3], ["hera", 14, 86], ["hera", 73.6, 52.2], ["kochasi", 78.9, 71.5], ["pret", 112, 58],
     ["naga", 136, 12], ["kochasi", 148, 28], ["hera", 142, 72], ["naga", 38, 106], ["pret", 66, 108], ["kochasi", 112, 106],
+    ...L.NESTS, // ที่ดินใหม่ (ต่อท้ายเท่านั้น)
   ].map(([kind, x, y], ni) => {
     const old = worldCamps.find((c) => Math.hypot(c.x - x, c.y - y) < 1); if (old) { x = old.x; y = old.y; }
     const n = { kind, cx: x, cy: y, x: x - NEST.back, y: y - NEST.back, tier: tierAt(x, y), mons: [], alive: true, backAt: 0, nextBorn: 0, hitAt: 0 };
@@ -1947,7 +2081,7 @@
     } else {
       if (m.sid != null) { m.rc = (m.rc || 0) + 1; rnd = seededRng(m.sid * 7919 + m.rc * 104729 + 99); }
       if (m.tier0 == null) m.tier0 = m.tier; // เกิดใหม่ในขั้นเดิม ไม่งั้นมอนง่ายหมดโลกเมื่อเลเวลขึ้นช้า
-      let fresh = spawnMonster(m.far); for (let i = 0; i < 60 && fresh.tier !== m.tier0; i++) fresh = spawnMonster(m.far);
+      const where = m.deep ? "deep" : m.far; let fresh = spawnMonster(where); for (let i = 0; i < 60 && fresh.tier !== m.tier0; i++) fresh = spawnMonster(where);
       rnd = Math.random;
       m.x = fresh.x; m.y = fresh.y; m.homeX = fresh.x; m.homeY = fresh.y; m.hp = fresh.maxHp; m.maxHp = fresh.maxHp; m.tier = fresh.tier;
       m.kind = fresh.kind; m.variant = fresh.variant; m.mapDmg = fresh.mapDmg; m.elem = fresh.elem; m.alive = true;
@@ -2465,7 +2599,7 @@
     if (isDesert(myX, myY)) return "desert";
     const bioM = biomeAt(myX, myY);
     if (bioM === "badlands") return "desert";
-    if (bioM === "swamp") return "night";
+    if (bioM === "swamp" && pocketAt(myX, myY) !== "coast") return "night";
     if (bioM === "volcano" || bioM === "abyss") return "dungeon";
     if (bioM === "frost") return "snow";
     if (bioM === "wastes") return "night";
@@ -2499,11 +2633,12 @@
   function slotHash(n) { const q = Math.sin(n * 127.1 + 311.7) * 43758.5453; return q - Math.floor(q); }
   function desiredWeather() {
     if (currentArea.id !== "world") return { kind: "none", i: 0 };
+    if (L.pitDist(myX, myY) < 0) return { kind: "none", i: 0 }; // ใต้ทะเลไม่มีฝน
     if (isSnow(myX, myY)) return { kind: "snow", i: 1 };
     const slot = Math.floor(Date.now() / 150000); // เปลี่ยนทุก 2.5 นาที
     if (isDesert(myX, myY)) return { kind: "dust", i: slotHash(slot + 7) < 0.25 ? 1 : 0.35 };
     const bioW = biomeAt(myX, myY);
-    if (bioW === "swamp") return { kind: "fog", i: 0.6 };
+    if (bioW === "swamp" && pocketAt(myX, myY) !== "coast") return { kind: "fog", i: 0.6 };
     if (bioW === "volcano") return { kind: "dust", i: 0.4 };
     if (bioW === "frost") return { kind: "snow", i: 0.8 };
     if (bioW === "abyss" || bioW === "wastes") return { kind: "fog", i: 0.5 };
@@ -3136,7 +3271,8 @@
         const bio = biomeAt(gx, gy);
         if (bio !== "badlands" && bio !== "volcano" && bio !== "abyss" && bio !== "wastes") continue;
         if (slotHash(gx * 3.7 + gy * 11.3 + 9) >= 0.011 || poolAt(gx, gy) || trailStr(gx, gy) > 0.2) continue;
-        if (gx < 3 || gy < 3 || gx > GRID_W - 4 || gy > GRID_H - 4) continue;
+        if (gx < 3 || gy < 3 || gx > GRID_W - 4) continue;
+        if (!L.isNew(gx, gy) ? gx > EXT_W - 4 || gy > EXT_H - 4 : (gx < EXT_W + 3 && gy < EXT_H) || (gy < EXT_H + 3 && gx < EXT_W) || L.bareAt(gx, gy) || L.keepDist(gx, gy) < 3 || onLandNest(gx, gy, 4.5)) continue;
         if (WAYPOINTS.some((w) => Math.hypot(gx - w.x, gy - w.y) < 5) || NEW_BOSS_SPOTS.some(([bx, by]) => Math.hypot(gx - bx, gy - by) < 5)) continue;
         const p = toIso(gx, gy), idx = Math.floor(slotHash(gx + gy * 7.1) * 8) % 8;
         addMountain(sc, p, gx, gy, idx, 0.62 * MTN_SC).setDepth(isoDepth(gx, gy));
@@ -3144,6 +3280,18 @@
       }
     }
     buildPasses(sc);
+    buildSilaRocks(sc);
+  }
+  // ลานเขา Sila: หินปิดปลายหน้าผา + แนวหินรอบหลังลาน (ตรงกับ L.rimAt ที่เดินไม่ได้)
+  function buildSilaRocks(sc) {
+    const put = (gx, gy, k, i) => { const p = toIso(gx, gy); addMountain(sc, p, gx, gy, i, k).setDepth(isoDepth(gx, gy)); };
+    L.reefPlan().forEach(([n, x, y, k]) => { if (L.REEF_SOLID[n]) treePositions.push({ x, y, r: L.REEF_SOLID[n] * k }); });
+    L.ROCKS.forEach(([x, y, k], i) => { put(x, y, k, i * 3); treePositions.push({ x, y, r: k }); });
+    let last = [];
+    for (let y = L.SILA[1]; y < L.SILA[3]; y += 0.5) for (let x = L.SILA[0]; x < L.SILA[2]; x += 0.5) {
+      if (!L.rimAt(x, y) || L.platDist(x, y) > 1 || elevAt(x, y) > 0.3 || last.some((q) => Math.hypot(q[0] - x, q[1] - y) < 1.5)) continue;
+      last.push([x, y]); put(x, y, 0.34 + h2(x, y, 87) * 0.16, Math.floor(h2(x, y, 88) * 8));
+    }
   }
   // ช่องเขา: หน้าผาสองข้างทาง + คบไฟ/เสาปากช่อง + ป้าย ให้เห็นเป็นทางเข้าชัดเจน
   function buildPasses(sc) {
@@ -3226,23 +3374,12 @@
     ["ONE", "TWO", "THREE", "FOUR"].forEach((k, i) => this.input.keyboard.on("keydown-" + k, (e) => { ensureAudio(); castSkill(i, false, !!(e && e.repeat)); }));
 
     envOn = RpgSprites.hasProp(this, "start", "tree_large");
-    // พื้น: ชั้นพิกเซลต่อเนื่อง (ครึ่งความละเอียด ขยายกลับด้วยฟิลเตอร์เรียบ) + ชั้นของประดับ/แอ่งลาวา อบเป็นภาพชิ้นละ 1024px
-    const CH = 1024, PS = 2;
-    for (let cy = 0; cy * CH < TEX_H; cy++) {
-      for (let cx = 0; cx * CH < TEX_W; cx++) {
-        const pkey = `groundPx_${cx}_${cy}`, ox = cx * CH, oy = cy * CH;
-        const tw = Math.min(CH, Math.ceil(TEX_W - ox)), th = Math.min(CH, Math.ceil(TEX_H - oy));
-        try {
-          // กว้าง/สูงเกินชิ้นไป 1 พิกเซล: ไม่เป็นเลขยกกำลังสอง Phaser จึงไม่ตั้ง REPEAT (ขอบซ้ายไม่ดูดสีฝั่งขวามาเป็นเส้นตั้งกลางจอ) และทับรอยต่อด้วยข้อมูลเดียวกัน
-          if (!this.textures.exists(pkey)) { const ct = this.textures.createCanvas(pkey, Math.ceil(tw / PS) + 1, Math.ceil(th / PS) + 1); bakeGroundChunk(ct.getContext(), ox, oy, tw + PS, th + PS, PS); ct.refresh(); }
-          this.add.image(ox, oy, pkey).setOrigin(0, 0).setScale(PS).setDepth(-20001);
-        } catch (e) { console.warn("pixel ground failed", e); __dbg("pixel ground failed: " + e); }
-      }
-    }
+    // พื้น: ชั้นพิกเซลต่อเนื่อง (ครึ่งความละเอียด ขยายกลับด้วยฟิลเตอร์เรียบ) + ชั้นของประดับ/แอ่งลาวา
+    baseGround = RpgGround.createBase(this, bakeGroundChunk, { w: TEX_W, h: TEX_H }); // อบเฉพาะรอบกล้อง (RpgGround.step ใน cullWorld)
     // แพตช์หญ้าจริงคลุมพื้นเขียว (บล็อก 6x6 กระเบื้อง เว้นโซน Golden Sands)
     if (this.textures.exists("grass_patch") && !this.textures.exists("grass_soft")) { try { this.textures.addCanvas("grass_soft", softPatchCanvas(this.textures.get("grass_patch").getSourceImage())); } catch (e) { __dbg("grass_soft failed: " + e); } }
     for (const k of TREE_KEYS) if (this.textures.exists(k) && !this.textures.exists(k + "_c")) { try { this.textures.addCanvas(k + "_c", cleanTreeCanvas(this.textures.get(k).getSourceImage())); } catch (e) { __dbg("tree clean failed: " + e); } }
-    if (envOn) { try { envGround = RpgGround.create(this, GROUND_SETS, groundSample, { w: TEX_W, h: TEX_H }); } catch (e) { __dbg("env ground failed: " + e); } }
+    if (envOn) { try { envGround = RpgGround.create(this, GROUND_SETS, groundSample, { w: TEX_W, h: TEX_H, x0: (GRID_H - EXT_H) * (TILE_W / 2) }); } catch (e) { __dbg("env ground failed: " + e); } }
     if (this.textures.exists("grass_patch") && !envGround) {
       const N = 6;
       for (let by = 0; by + N <= GRID_H; by += N) {
@@ -3369,7 +3506,7 @@
           const seed = Math.sin(gx * 53.117 + gy * 29.771) * 9713.31;
           const rnd = seed - Math.floor(seed);
           const lim = bioC === "badlands" ? 0.07 : 0.16;
-          if (rnd >= lim || poolAt(gx, gy) || trailStr(gx, gy) > 0.2 || onNest(gx + 0.5, gy + 0.5)) continue;
+          if (rnd >= lim || poolAt(gx, gy) || trailStr(gx, gy) > 0.2 || onNest(gx + 0.5, gy + 0.5) || L.bareAt(gx + 0.5, gy + 0.5) || L.inCity(gx, gy)) continue;
           const k = Math.floor((rnd / lim) * 6) % 6;
           const cx = gx + 0.5, cy = gy + 0.5, cp = toIso(cx, cy);
           const cset = bioC, cname = bioC === "badlands" ? ["hoodoo", "adenium_a", "thorn", "adenium_b", "thorn", "hoodoo"][k] : "cactus_" + "abc"[k % 3], ck = 0.8 + h2(gx, gy, 23) * 0.35, cart = RpgSprites.prop(this, cset, cname, cp.x, cp.y, ck, h2(gx, gy, 24) < 0.5);
@@ -3395,10 +3532,10 @@
       for (let gy = 0; gy < GRID_H; gy++) for (let gx = 0; gx < GRID_W; gx++) {
         const bioP = biomeAt(gx, gy), def = PROPS[bioP]; if (!def) continue;
         const sd = Math.sin(gx * 71.913 + gy * 33.157) * 8317.41, rr = sd - Math.floor(sd);
-        if (rr >= def[1] || poolAt(gx, gy) || trailStr(gx, gy) > 0.15 || elevAt(gx, gy) > 0.3 || onNest(gx + 0.5, gy + 0.5)) continue;
+        if (rr >= def[1] || poolAt(gx, gy) || trailStr(gx, gy) > 0.15 || elevAt(gx, gy) > 0.3 || onNest(gx + 0.5, gy + 0.5) || L.bareAt(gx + 0.5, gy + 0.5) || L.inCity(gx, gy)) continue;
         const cx = gx + 0.5, cy = gy + 0.5;
         if (Math.hypot(cx - WORLD_CENTER.x, cy - WORLD_CENTER.y) < 5 || Math.hypot(cx - SHOP_POS.x, cy - SHOP_POS.y) < 4) continue;
-        if (treePositions.some((t) => Math.abs(t.x - cx) < 0.9 && Math.abs(t.y - cy) < 0.9)) continue; // ไม่ซ้อนต้นไม้/แคคตัส
+        if (wallsNear(cx, cy).some((t) => Math.abs(t.x - cx) < 0.9 && Math.abs(t.y - cy) < 0.9)) continue; // ไม่ซ้อนต้นไม้/แคคตัส
         const pp = toIso(cx, cy), sc = 0.75 + h2(gx, gy, 21) * 0.5;
         if (def[3]) treePositions.push({ x: cx, y: cy, r: def[2] * 0.6 });
         const pname = h2(gx, gy, 22) < 0.55 ? "pine_a" : "pine_b", pine = bioP === "snow" && RpgSprites.prop(this, "snow", pname, pp.x, pp.y, 0.72 + sc * 0.32, h2(gx, gy, 24) < 0.5);
@@ -3423,8 +3560,8 @@
         addMountain(this, p, gx, gy, idx, 1).setDepth(isoDepth(gx, gy));
         treePositions.push({ x: gx, y: gy, r: 1.3 });
       };
-      for (let gx = 0; gx < GRID_W; gx += 3.2) { mtnEdge(gx, -0.3, 1); mtnEdge(gx, GRID_H - 0.7, 2); }
-      for (let gy = 0; gy < GRID_H; gy += 3.2) { mtnEdge(-0.3, gy, 3); mtnEdge(GRID_W - 0.7, gy, 4); }
+      for (let gx = 0; gx < GRID_W; gx += 3.2) { mtnEdge(gx, -0.3, 1); }
+      for (let gy = 0; gy < GRID_H; gy += 3.2) { if (L.shoreDist(1, gy) > -1.5) break; mtnEdge(-0.3, gy, 3); mtnEdge(GRID_W - 0.7, gy, 4); } // ขอบใต้เป็นทะเล
     }
 
     // ถนนสายเล็กๆ หน้าร้านค้า (ตกแต่งเฉยๆ เดินผ่านได้ปกติ)
@@ -3464,12 +3601,15 @@
     }
     monsters.forEach((m) => spawnMonsterGfx(this, m));
 
-    for (let i = 0; i < 50; i++) {
-      const gx = 1 + Math.random() * (GRID_W - 2), gy = 1 + Math.random() * (GRID_H - 2);
+    for (let i = 0; i < 80; i++) { // 50 ตัวแรกอยู่ในแผนที่เดิม (ความหนาแน่นเท่าเดิม)
+      const gx = 1 + Math.random() * ((i < 50 ? EXT_W : GRID_W) - 2), gy = 1 + Math.random() * ((i < 50 ? EXT_H : GRID_H) - 2);
       const p = toIso(gx, gy);
       const dot = this.add.circle(p.x, p.y - 40, 2, 0xfde68a, 0.8).setDepth(99998);
       fireflies.push({ dot, baseX: p.x, baseY: p.y - 40, phase: Math.random() * Math.PI * 2 });
     }
+
+    // ฟองอากาศของเมืองบาดาล (ชุดเดียวเวียนใช้ ขยับเฉพาะตอนอยู่ใกล้)
+    if (!lowFx) for (let i = 0; i < 22; i++) { const b = this.add.circle(0, 0, 1.6 + (i % 4) * 0.9, 0xd9fbff, 0.16).setStrokeStyle(1, 0xffffff, 0.75).setVisible(false); b.__keep = true; seaBubbles.push({ b, t: Math.random(), v: 0.16 + Math.random() * 0.14 }); }
 
     // ระยิบระยับผิวน้ำในบ่อ
     for (let i = 0; i < 10; i++) {
@@ -3746,7 +3886,7 @@
   }
   // ผลักมอนสเตอร์ถอยหลังจากผู้เล่นเมื่อโดนตี
   // เดินมอนสเตอร์ 1 ก้าว: ไม่ทะลุภูเขา/หน้าผา (เฉพาะโลกภายนอก) ลื่นไถลตามแกนเมื่อชน
-  function monsterBlockedAt(m, x, y) { return (m.area == null || m.area === "world") && (elevAt(x, y) > 0.5 || inVillage(x, y, KEEP_OUT)); }
+  function monsterBlockedAt(m, x, y) { return (m.area == null || m.area === "world") && (elevAt(x, y) > 0.5 || L.wallAt(x, y) || inVillage(x, y, KEEP_OUT)); }
   let frameK = 1; // เวลาของเฟรมนี้เทียบกับ 1/60 วิ (ความเร็วมอนเขียนเป็นต่อเฟรมที่ 60 FPS)
   function monsterStep(m, vx, vy) {
     vx *= frameK; vy *= frameK;
@@ -3767,6 +3907,7 @@
   }
   function slideMonster(m, endX, endY, ms) {
     const startX = m.x, startY = m.y, proxy = { t: 0 };
+    if (m.area == null || m.area === "world") for (let i = 1, n = Math.ceil(Math.hypot(endX - startX, endY - startY) / 0.2); i <= n; i++) if (L.wallAt(startX + ((endX - startX) * i) / n, startY + ((endY - startY) * i) / n)) { const k = (i - 1) / n; endX = startX + (endX - startX) * k; endY = startY + (endY - startY) * k; break; } // ไม่กระเด็นลงทะเลหรือทะลุหน้าผา
     scene.tweens.add({
       targets: proxy, t: 1, duration: ms, ease: "Quad.easeOut", delay: Math.max(0, (m.holdUntil || 0) - Date.now()), // ค้างก่อนแล้วค่อยกระเด็น
       onUpdate: () => {
@@ -4728,6 +4869,7 @@
     if (currentArea.interior) return "wood";
     if (currentArea.id !== "world") return "stone";
     if (gx >= POND.x0 && gx < POND.x0 + POND.w && gy >= POND.y0 && gy < POND.y0 + POND.h) return "water";
+    if (L.isNew(gx, gy)) { if (L.deckAt(gx, gy)) return "wood"; if (L.stairAt(gx, gy) || L.pitDist(gx, gy) < 0) return "stone"; if (L.beachAt(gx, gy)) return "sand"; if (L.zoneAt(gx, gy) === "coast" && !poolAt(Math.round(gx), Math.round(gy))) return "grass"; }
     const bioS = biomeAt(gx, gy);
     if (bioS === "desert" || bioS === "badlands") return "sand";
     if (bioS === "swamp") return "water";
@@ -4803,6 +4945,7 @@
     const cam = scene.cameras.main, v = cam.worldView;
     if (!v.width) return;
     if (envGround) envGround.step(v);
+    if (baseGround) baseGround.step(v);
     if (++cullTick % 8 && Math.abs(v.centerX - cullX) < 24 && Math.abs(v.centerY - cullY) < 24) return;
     cullX = v.centerX; cullY = v.centerY;
     stepDecor(v);
@@ -4908,7 +5051,8 @@
     }
     if (currentArea.id === "world") { // ต้นไม้ที่บังตัวละคร: จางลงให้เห็นตัวเรา
       const hs = myX + myY, hd = myX - myY;
-      for (const t of treeFade) { // hw/h = ครึ่งกว้าง (ช่อง) และความสูง (พิกเซล) ของอาคาร: หลังคาสอบขึ้น ยิ่งสูงยิ่งแคบ
+      if (nowAct > fadeAt || Math.abs(myX - fadeX) + Math.abs(myY - fadeY) > 3) { fadeAt = nowAct + 400; fadeX = myX; fadeY = myY; fadeNear = treeFade.filter((t) => t.a < 0.99 || Math.abs(t.x - myX) + Math.abs(t.y - myY) < 16); } // ทั้งโลกมีหลายพันต้น ดูเฉพาะรอบตัว
+      for (const t of fadeNear) { // hw/h = ครึ่งกว้าง (ช่อง) และความสูง (พิกเซล) ของอาคาร: หลังคาสอบขึ้น ยิ่งสูงยิ่งแคบ
         const ds = t.x + t.y - hs, want = ds > 0 && ds < 7.5 && Math.abs(t.x - t.y - hd) < (t.hw ? t.hw * Math.min(1, (t.h - ds * 16) / (t.h * 0.7)) : 2.2) ? (envOn ? 0.2 : 0.38) : 1; // พุ่มจริงใหญ่กว่าภาพชั่วคราว ซ้อนกันหลายต้นแล้วบังตัวมากกว่า
         if (Math.abs(t.a - want) > 0.01) { t.a += (want - t.a) * 0.2; t.img.setAlpha(t.a); }
       }
@@ -4952,7 +5096,10 @@
 
     const nowMs = Date.now();
     syncBossArt(Date.now()); const safe = playerSafe(), camId = scene.cameras.main.id; nestStep(nowMs, safe);
-    monsters.forEach((m) => {
+    if (nowMs > monAt || monN !== monsters.length || Math.abs(myX - monX) + Math.abs(myY - monY) > 2) { // ทั้งโลกมีหลายร้อยตัว: ตัวที่หลับอยู่ไกลไม่ต้องไล่ดูทุกเฟรม
+      monAt = nowMs + 150; monN = monsters.length; monX = myX; monY = myY; monNear = monsters.filter((m) => !(m.nap && m.alive && !m.engaged && !m.ail && m.hp >= m.maxHp) || Math.abs(m.x - myX) + Math.abs(m.y - myY) < 24);
+    }
+    monNear.forEach((m) => {
       if (m.nap && m.alive && !m.engaged && !m.ail && m.hp >= m.maxHp && Math.abs(m.x - myX) + Math.abs(m.y - myY) > 20 && (m.gfx.cameraFilter & camId)) return; // หลับอยู่ไกล: ไม่ต้องคิดต่อ
       if (!m.alive) { if (m.nap) napMon(m, false); if (nowMs > m.respawnAt) respawnMonster(m); return; }
       const dP = Math.hypot(myX - m.x, myY - m.y);
@@ -5058,6 +5205,7 @@
     updateMusic();
     if (!playerLight) playerLight = scene.add.circle(0, 0, 120, 0xffe9b0, 0).setBlendMode(Phaser.BlendModes.ADD).setDepth(99050);
     { const ip = myIsoPos(); playerLight.setPosition(ip.x, ip.y - 20).setAlpha(0.28 * nightK); }
+    stepBubbles(Math.min(0.05, (scene.game.loop.delta || 16) / 1000));
     fireflies.forEach((f) => {
       f.dot.x = f.baseX + Math.sin(t * 0.5 + f.phase) * 14;
       f.dot.y = f.baseY + Math.cos(t * 0.7 + f.phase) * 10;
@@ -5181,17 +5329,19 @@
   }
   function bakeMinimaps(sc) {
     const bake = bakeMini.bind(null, sc);
-    bake("world", GRID_W, GRID_H, 0.9, // 144×108 เท่าเดิม กรอบมินิแมปจึงไม่ขยับ
+    bake("world", GRID_W, GRID_H, 0.6, // 132×102 ไม่เกินกรอบเดิม 144×108
       (g, c) => {
       const colors = { start: 0x2f7a46, desert: 0xd8c48c, snow: 0xdfe9f3, badlands: 0xb8602f, swamp: 0x2c4a3a, volcano: 0x2a2a2f, frost: 0xb6c9dc, wastes: 0x4a4258, abyss: 0x2a1250 };
-      for (let gx = 0; gx < GRID_W; gx++) for (let gy = 0; gy < GRID_H; gy++) {
-        let col = colors[biomeAt(gx, gy)];
+      for (let gy = 0; gy < GRID_H; gy++) for (let gx = 0, run = 0, was = -1; gx <= GRID_W; gx++) { // ช่องติดกันที่สีเดียวกันวาดเป็นแท่งเดียว
+        let col = gx === GRID_W ? -2 : colors[biomeAt(gx, gy)];
         const pl = poolAt(gx, gy);
         if (pl) col = pl === "lava" ? 0xea580c : 0x1d6f86;
         if (gx >= POND.x0 && gx < POND.x0 + POND.w && gy >= POND.y0 && gy < POND.y0 + POND.h) col = 0x3b82f6;
         if (gx === 0 || gy === 0 || gx === GRID_W - 1 || gy === GRID_H - 1) col = 0x4a3a2a;
         { const ev = elevAt(gx, gy); if (ev > 0.3) col = ev > 0.62 ? 0xe8eef4 : 0x6d665c; }
-        g.fillStyle(col, 1); g.fillRect(gx * c, gy * c, c, c);
+        if (gx < GRID_W && L.isNew(gx, gy)) col = L.seaAt(gx, gy) ? 0x2f8fa3 : L.deckAt(gx, gy) ? 0x8a6238 : L.pitDist(gx, gy) < 0 ? (L.seabedAt(gx, gy) ? 0x9fd0c8 : 0x1f6f86) : L.cliffAt(gx, gy) ? 0x6d3a24 : L.beachAt(gx, gy) ? 0xd8c48c : col;
+        if (gx === GRID_W) col = -2;
+        if (col !== was) { if (was >= 0) { g.fillStyle(was, 1); g.fillRect(run * c, gy * c, (gx - run) * c, c); } run = gx; was = col; }
       }
       g.fillStyle(0x8a8a96, 1); g.fillRect(Math.round((CASTLE_ANCHOR.x - 1.5) * c), Math.round((CASTLE_ANCHOR.y - 2) * c), 3 * c + 1, 2 * c + 1);
       g.fillStyle(0x8b5a2b, 1);
@@ -5213,7 +5363,7 @@
   }
   function zoneLabel() {
     if (currentArea.id !== "world") return (currentArea.interior ? "🏠 " : currentArea.cave ? "💎 " : "🏰 ") + currentArea.name;
-    const pk = pocketAt(myX, myY); if (pk) return POCKETS[pk].icon + " " + C.biome[pk];
+    const pk = pocketAt(myX, myY); if (pk) return LANDS[pk].icon + " " + C.biome[pk];
     const bioZ = biomeAt(myX, myY);
     if (bioZ === "snow") return "❄️ " + C.biome.snow;
     if (bioZ === "desert") return "🏜️ " + C.biome.desert;

@@ -3164,6 +3164,160 @@ def nest_ruin():
         tuft((x, y), 0.14, 24, 0.18, DRY)
 
 
+# ---------- ใต้ทะเล (เมืองบาดาล) ----------
+def reef_stone():
+    return stone_mat("reef", "#4f9a86", 1.2, 1.55)
+
+
+def frond(name, a, d, r, depth, m, spread=0.5, flat=1.0, gain=0.8):
+    """กิ่งแตกสองแขนซ้ำๆ: ปะการังเขากวาง / กัลปังหา (flat = 0 ให้แผ่เป็นระนาบ)"""
+    n = Vector((d.x + R.uniform(-0.12, 0.12), (d.y + R.uniform(-0.12, 0.12)) * flat, d.z)).normalized() * d.length
+    e = a + n
+    tube(name, [a, a.lerp(e, 0.5) + Vector((R.uniform(-1, 1), 0, 0)) * d.length * 0.07, e], [r, r * 0.9, r * 0.78], m, 7, rough=0.1, cap=depth == 0)
+    if depth == 0:
+        return
+    for k in (-1, 1) if R.random() < 0.85 else (-1, 0, 1):
+        q = Matrix.Rotation(k * spread * R.uniform(0.7, 1.25), 3, "Y") @ n
+        if flat:
+            q = Matrix.Rotation(R.uniform(0, 6.28), 3, n.normalized()) @ q
+        q.z = max(q.z, n.length * 0.12)
+        frond(name, e, q * gain, r * 0.76, depth - 1, m, spread, flat, gain)
+
+
+def coral_branch():
+    """ปะการังเขากวางสีชมพูส้ม"""
+    m = mat("coral_pink", "#e8796a", 0.6, bump=0.5, scale=30, vary=0.3)
+    for k in range(6):
+        t = 1.05 * k + R.uniform(-0.2, 0.2)
+        frond("stag", Vector((math.cos(t) * 0.08, math.sin(t) * 0.07, 0.02)), Vector((math.cos(t) * 0.17, math.sin(t) * 0.14, 0.25)), 0.05, 3, m, 0.5)
+    rock(0, 0, 0.26, 0.12, reef_stone())
+    settle(0.06)
+
+
+def coral_fan():
+    """กัลปังหาม่วงแผ่เป็นพัด"""
+    m = mat("coral_fan", "#9a4fb4", 0.65, bump=0.4, scale=26, vary=0.35)
+    for x in (-0.05, 0.06):
+        frond("fan", Vector((x, 0, 0)), Vector((x * 2.4, 0, 0.27)), 0.042, 5, m, 0.46, 0.0, 0.84)
+    rock(0.05, -0.05, 0.17, 0.1, reef_stone())
+    settle(0.06)
+
+
+def coral_brain():
+    """ปะการังสมองก้อนมน ร่องคดเคี้ยว"""
+    for x, y, r in ((0, 0, 0.36), (0.4, -0.12, 0.2), (-0.34, -0.16, 0.16)):
+        off = R.random() * 40
+
+        def rad(a, t, r=r):
+            u = t * math.pi / 2
+            return r * np.cos(u) ** 0.8, r * 0.85 * np.sin(u)
+
+        def col(a, t, z, off=off):
+            v = np.abs(ring_noise(a, 2.4, t * 7, off))
+            return ramp(0.02 + np.clip(v * 2.0, 0, 0.85), ["#6d5a1e", "#b99a34", "#e9d873", "#f6eeb0"])
+
+        grid_rock("brain", x, y, -0.02, rad, 80, 170, mat("brain", None, 0.6, bump=0.25, scale=20, vary=0.1), col)
+    settle(0.06)
+
+
+def coral_tube():
+    """ฟองน้ำท่อสีส้มเหลือง"""
+    m, dark = mat("sponge", "#e39a2e", 0.8, bump=0.9, scale=24, vary=0.35), mat("sponge_in", "#5a2a14", 0.9)
+    for k in range(7):
+        t, d, h = 0.9 * k, 0.05 + 0.16 * (k % 3) / 2, R.uniform(0.32, 0.72)
+        a = Vector((math.cos(t) * d, math.sin(t) * d * 0.8, 0))
+        e = a + Vector((math.cos(t) * 0.12, math.sin(t) * 0.08, h))
+        r = R.uniform(0.055, 0.08)
+        tube("pipe", [a, a.lerp(e, 0.5), e], [r * 0.75, r * 0.92, r * 1.12], m, 14, rough=0.08)
+        ico("hole", e + Vector((0, 0, 0.004)), (r * 0.82, r * 0.82, 0.016), dark, 2, 0.05)
+    rock(0, 0, 0.22, 0.1, reef_stone())
+    settle(0.06)
+
+
+def ribbon(n, w, h, width, cols):
+    """สาหร่ายใบยาวพลิ้ว: ใบเป็นแถบคดจากโคนถึงปลาย"""
+    V, F, C = [], [], []
+    for _ in range(n):
+        x, y, hh, ph, lean, face = R.gauss(0, w), R.gauss(0, w * 0.7), h * R.uniform(0.55, 1.1), R.uniform(0, 6.28), R.uniform(-0.25, 0.25), R.uniform(-0.7, 0.7)
+        seg, b, tone = 22, len(V), R.uniform(0, 0.3)
+        for i in range(seg + 1):
+            t = i / seg
+            c = np.array([x + lean * hh * t * t + math.sin(t * 7 + ph) * 0.09 * h * t**0.7 * 0.6, y + math.cos(t * 5 + ph) * 0.05 * t, hh * t])
+            ww = width * (math.sin(min(1, t * 1.5 + 0.12) * 1.57)) * (1 - t**5) * (1 + 0.25 * math.sin(t * 40 + ph)) / 2 + 0.004
+            side = np.array([math.cos(face + t * 1.2), math.sin(face + t * 1.2), 0.0])
+            V += [c - side * ww, c, c + side * ww]
+            k = ramp(np.array([tone + t * 0.7, tone + t * 0.55]), cols)
+            C += [k[0], k[1] * 0.7, k[0]]
+            if i:
+                j = b + i * 3
+                F += [[j - 3, j - 2, j + 1, j], [j - 2, j - 1, j + 2, j + 1]]
+    mesh("kelp", V, F, mat("kelp", None, 0.45, vary=0.15, trans=0.4), C, True)
+
+
+def kelp_a():
+    ribbon(13, 0.13, 2.5, 0.15, ["#173a26", "#2f6a34", "#7a9a34", "#c2b84a"])
+    rock(0.12, -0.08, 0.17, 0.09, reef_stone())
+    settle(0.06)
+
+
+def kelp_b():
+    ribbon(17, 0.12, 0.85, 0.1, ["#4a1c34", "#8a2c4c", "#c4566a", "#eba08a"])
+    settle(0.05)
+
+
+def reef_rock():
+    m = reef_stone()
+    rock(0, 0, 0.44, 0.34, m)
+    rock(0.45, -0.1, 0.24, 0.17, m)
+    rock(-0.38, -0.18, 0.18, 0.12, m)
+    c = mat("coral_pink", "#e8796a", 0.6, bump=0.5, scale=30, vary=0.3)
+    for x, z in ((-0.1, 0.4), (0.18, 0.34)):
+        frond("nub", Vector((x, -0.1, z)), Vector((x * 0.4, -0.04, 0.09)), 0.026, 2, c, 0.6)
+    settle(0.08)
+
+
+def clam():
+    """หอยมือเสือเปิดฝา เนื้อฟ้า มีไข่มุก"""
+    shell, flesh = mat("shell", "#d8cdb4", 0.6, bump=0.5, scale=16, vary=0.25), mat("mantle", "#2f86b8", 0.35, bump=0.3, scale=30, vary=0.5)
+    for up in (0, 1):
+        V, F, nu, nv = [], [], 60, 14
+        for i in range(nu + 1):
+            a = math.pi * (i / nu)
+            for j in range(nv + 1):
+                t = j / nv
+                wave = 1 + 0.13 * math.cos(a * 11) * t
+                x, y, z = math.cos(a) * 0.42 * t * wave, -math.sin(a) * 0.34 * t * wave, 0.16 * (1 - (1 - t) ** 2)
+                if up:
+                    V.append([x, 0.16 + y * -0.25, 0.1 + math.sin(a) * 0.46 * t * wave + 0.02])
+                else:
+                    V.append([x, y + 0.14, z + 0.02])
+        for i in range(nu):
+            for j in range(nv):
+                q = i * (nv + 1) + j
+                F.append([q, q + 1, q + nv + 2, q + nv + 1])
+        o = mesh("valve", V, F, shell, smooth=True)
+        o.modifiers.new("thick", "SOLIDIFY").thickness = 0.035
+        pts = [(math.cos(a) * 0.33, (0.13 if up else 0.14 - math.sin(a) * 0.25), (0.14 + math.sin(a) * 0.34 if up else 0.2)) for a in np.linspace(0.15, math.pi - 0.15, 12)]
+        tube("lip", pts, [0.05 + 0.014 * (k % 2) for k in range(12)], flesh, 10)
+    ico("pearl", (0, 0, 0.24), (0.075,) * 3, mat("pearl", "#f4eee6", 0.15, vary=0.05), 4, 0.0)
+    settle(0.05)
+
+
+def pillar():
+    """เสาศาลาบาดาลหัก มีปะการังเกาะ"""
+    m = stone_mat("ruin", "#4f9a86", 1.25, 1.6)
+    bx("base", (0, 0, 0.1), (0.62, 0.62, 0.2), m, bevel=0.03)
+    bx("plinth", (0, 0, 0.25), (0.48, 0.48, 0.12), m, bevel=0.03)
+    tube("shaft", [(0, 0, 0.3), (0.01, 0, 0.9), (0.02, 0, 1.45)], [0.19, 0.175, 0.165], m, 28, ribs=0.0, rough=0.02)
+    tube("ring", [(0.02, 0, 1.18), (0.02, 0, 1.28)], [0.205, 0.205], mat("gilt", "#b8892e", 0.45, bump=0.4, metal=0.5), 28, rough=0.0)
+    for x, y, z, r in ((0.05, 0.02, 1.47, 0.15), (-0.06, -0.03, 1.5, 0.11)):
+        rock(x, y, r, r * 0.9, m).location.z = z - 0.03
+    bx("fallen", (0.62, -0.2, 0.13), (0.34, 0.3, 0.26), m, Matrix.Rotation(0.5, 4, "Z") @ Matrix.Rotation(0.2, 4, "Y"), bevel=0.04)
+    c = mat("coral_fan", "#9a4fb4", 0.65, bump=0.4, scale=26, vary=0.35)
+    frond("fan", Vector((-0.24, -0.2, 0.15)), Vector((-0.06, 0, 0.13)), 0.024, 4, c, 0.48, 0.0, 0.84)
+    settle(0.07)
+
+
 SETS = {
     "nest": {k: (globals()[k], True) for k in ("nest_naga", "nest_kumbhan", "nest_pret", "nest_hera", "nest_kochasi", "nest_ruin")},
     "town": {
@@ -3204,6 +3358,7 @@ SETS = {
     "swamp": {"reed_a": (reed_a, True), "reed_b": (reed_b, True), "lily": (lily, False), "swamp_log": (swamp_log, True)},
     "badlands": {**{k: (globals()[k], True) for k in ("hoodoo", "adenium_a", "adenium_b", "thorn", "red_rock")}, **{k: (globals()[k], False) for k in ("red_grass", "mtn_red_a", "mtn_red_b")}},
     "volcano": {**{k: (globals()[k], True) for k in ("basalt_a", "ember_rock", "burnt_tree", "ash_rock")}, **{k: (globals()[k], False) for k in ("fire_lily", "mtn_fire_a", "mtn_fire_b")}},
+    "sea": {**{k: (globals()[k], True) for k in ("coral_branch", "coral_fan", "coral_brain", "coral_tube", "kelp_a", "reef_rock", "clam", "pillar")}, "kelp_b": (kelp_b, False)},
     "way": {"torch": (torch, True), "flame": (flame, False), **{"crystal_" + b: (partial(crystal, b), True) for b in CRYSTAL}},
 }
 GROUND = {
