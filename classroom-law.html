@@ -722,7 +722,8 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 .refs .law{flex:1 0 100%;color:var(--ome-text-2)}
 /* วันสอบ: แผ่นปฏิทินแบบเดียวกับหน้าตั้งค่า */
 #clExams{padding-top:var(--ome-sp-4);border-top:1px solid var(--ome-border)}
-#clToday:not(:has(> :is(#clNow,#clMockRows,#clPlan):not(:empty))) > #clExams{border-top:0;padding-top:0}
+/* ส่วนแรกที่มีเนื้อหา ชิดขอบในของการ์ด (ไม่มีเส้น/ระยะค้างจากส่วนที่ว่าง) */
+#clToday > :is(#clMockRows,#clPlan,#clExams):not(:empty):not(:not(:empty) ~ *){margin-top:0;border-top:0;padding-top:0}
 #clExamRows{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-3)}
 .cl-cd{flex:1 1 140px;max-width:280px}
 .cl-cd a{display:flex;align-items:center;gap:var(--ome-sp-3);min-height:56px;color:var(--ome-text-1);line-height:1.4;text-decoration:none;border-radius:var(--ome-radius-sm)}

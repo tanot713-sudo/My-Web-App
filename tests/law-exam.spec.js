@@ -294,6 +294,24 @@ test('จับเวลา: ส่งทั้งที่ยังตอบไ
   expect(await rows(page)).toEqual([]);
 });
 
+test('การ์ดวันนี้: ส่วนแรกที่มีเนื้อหาชิดขอบในของการ์ด ระยะบนเท่าล่าง', async ({ page }) => {
+  await open(page, '');
+  const gap = (fill) => page.evaluate((fill) => {
+    ['clNow', 'clMockRows', 'clPlan'].forEach((id) => { document.getElementById(id).innerHTML = id === fill ? '<a class="list-row">x</a>' : ''; });
+    const c = document.getElementById('clToday').getBoundingClientRect(), f = document.getElementById(fill || 'clExams'), e = document.getElementById('clExams');
+    return { top: Math.round(f.getBoundingClientRect().top - c.top), line: getComputedStyle(f).borderTopWidth, bottom: Math.round(c.bottom - e.getBoundingClientRect().bottom), examLine: getComputedStyle(e).borderTopWidth };
+  }, fill);
+  for (const width of [390, 1100]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const fill of ['', 'clMockRows', 'clPlan']) {
+      const g = await gap(fill), at = width + ' ' + fill;
+      expect(g.top, at).toBe(g.bottom);
+      expect(g.line, at).toBe('0px');
+      expect(g.examLine, at).toBe(fill ? '1px' : '0px');
+    }
+  }
+});
+
 test('กรณีขอบ: วันสอบผ่านไปแล้ว/วันนี้ · ไม่มีข้อมูล = หน้าไม่พังและไม่มีแผนปลอม · ข้อมูลเสียไม่ล้ม', async ({ page }) => {
   const errors = await open(page, '', { 'tanot:barprep:examdates': { lawyer: { examDate: '2030-01-01' }, neti2: { examDate: '2030-01-10' } }, 'tanot:law:cards': 'x', 'tanot:law:imp': { a: 5 }, 'tanot:law:mock': [null, { id: 3 }], 'tanot:law:mockans': [1] });
   await expect(page.locator('#clExamRows .d')).toHaveText(['วันนี้!', 'ผ่านไปแล้ว 9 วัน']);
