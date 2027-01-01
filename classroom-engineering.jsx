@@ -14,6 +14,7 @@
                 k_lab: 'แล็บ', k_project: 'โครงงาน', k_elective: 'วิชาเลือก', k_none: 'ยังไม่มีบทเรียน', partIn: 'อ่านบางส่วนในวิชา {t}', done: 'เรียนครบแล้ว',
                 ref: 'หลักสูตรอ้างอิง', refYear: 'ปี {y} · {c} หน่วยกิต', licence: 'สถานะวิชาชีพ', council: 'องค์ความรู้ตามสภาวิศวกร',
                 before: 'เรียนก่อน', lesson: 'บทเรียน', lab: 'ทดลอง', key: 'ประเด็นสำคัญ', sources: 'แหล่งอ้างอิง', myNote: 'โน้ตของฉัน', preview: 'ดูตัวอย่าง', edit: 'แก้ไข',
+                now: 'กำลังเรียน', branch: 'สาขา', sheet: 'แผ่นที่', learned: 'เรียนแล้ว', tryIt: 'เปิดหน้าทดลอง', goal: 'โจทย์', make: 'ทำให้{t}ได้ {x}', nowAt: 'ตอนนี้ {x}', hit: 'ได้แล้ว', newGoal: 'โจทย์ใหม่', record: 'บันทึกผล', log: 'ผลที่บันทึก', clear: 'ล้างตาราง', clearQ: 'ผลที่บันทึกของแบบจำลองนี้', rightMark: 'คำตอบที่ถูก', wrongMark: 'ที่เลือก',
                 practice: 'ฝึก {n} ข้อ', nextL: 'ถัดไป {t}', sims: 'แบบจำลอง', pickSim: 'เลือกแบบจำลอง', simReset: 'คืนค่าเริ่ม', simMore: 'สูตรและขอบเขต', realLab: 'การทดลองจริง', otherSim: 'แบบจำลองจากเว็บอื่น',
                 w_home: 'ทำเองได้', w_lab: 'ห้องปฏิบัติการ มีผู้ดูแล', w_site: 'หน้างานจริง ต้องได้รับอนุญาต', gear: 'อุปกรณ์', safety: 'ความปลอดภัย',
                 qOf: 'ข้อ {i} จาก {n}', right: 'ถูกต้อง', wrong: 'คำตอบคือ {a}', next: 'ข้อถัดไป', result: 'ดูผล', allRight: 'ตอบถูกทุกข้อ', missed: 'ข้อที่พลาดจะกลับมาในทบทวนพรุ่งนี้', back: 'กลับไปบทเรียน', again: 'ทำอีกครั้ง',
@@ -31,6 +32,7 @@
                 k_lab: 'Lab', k_project: 'Project', k_elective: 'Elective', k_none: 'No lesson yet', partIn: 'Partly covered in {t}', done: 'Done',
                 ref: 'Reference curriculum', refYear: 'Year {y} · {c} credits', licence: 'Professional status', council: 'Council of Engineers knowledge areas',
                 before: 'Learn first', lesson: 'Lesson', lab: 'Try it', key: 'Key points', sources: 'Sources', myNote: 'My note', preview: 'Preview', edit: 'Edit',
+                now: 'Studying', branch: 'Branch', sheet: 'Sheet', learned: 'Done', tryIt: 'Open the lab', goal: 'Challenge', make: 'Make{t}equal {x}', nowAt: 'Now {x}', hit: 'Reached', newGoal: 'New challenge', record: 'Record result', log: 'Recorded results', clear: 'Clear table', clearQ: 'the recorded results of this simulation', rightMark: 'Correct answer', wrongMark: 'Your choice',
                 practice: 'Practise {n} questions', nextL: 'Next {t}', sims: 'Simulation', pickSim: 'Choose a simulation', simReset: 'Reset', simMore: 'Formulas and limits', realLab: 'Real experiments', otherSim: 'Simulations on other sites',
                 w_home: 'Do it yourself', w_lab: 'Supervised laboratory', w_site: 'Real site, permission needed', gear: 'Equipment', safety: 'Safety',
                 qOf: 'Question {i} of {n}', right: 'Correct', wrong: 'The answer is {a}', next: 'Next question', result: 'See result', allRight: 'All correct', missed: 'Missed questions come back in Review tomorrow', back: 'Back to the lesson', again: 'Do it again',
@@ -43,7 +45,7 @@
         window.TANOT_NO_RELOAD_BAR = true; // วาดใหม่เองเมื่อข้อมูลมาจากเครื่องอื่น
 
         // ── ข้อมูลผู้ใช้: คีย์ lbe:engineering:* เดิมทุกตัว — อ่านสด แก้ แล้วเขียนทันที (ไม่ถือค่าเก่า) ──
-        //   completed {'<หมวด>:<หัวข้อ>': true} · srs {'<หมวด>:<หัวข้อ>:<ข้อ>': {interval, due}} · notes {…: {text, updatedAt}} · exams [{date, score, total, sec}] · xp · last {b, t, at}
+        //   completed {'<หมวด>:<หัวข้อ>': true} · srs {'<หมวด>:<หัวข้อ>:<ข้อ>': {interval, due}} · notes {…: {text, updatedAt}} · exams [{date, score, total, sec}] · xp · last {b, t, at} · lab {แบบจำลอง: [ค่าที่ปรับตอนบันทึกผล]}
         const K = 'lbe:engineering:';
         const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v);
         const readMap = n => { const v = TanotData.read(K + n, {}); return isMap(v) ? v : {}; };
@@ -134,6 +136,13 @@
         const isDone = (d, idx, id) => !!d.completed[TE.keyOf(idx, id)];
         const branchStat = (d, idx, b) => { const L = TE.listOf(idx, b); return { list: L, done: L.filter(id => isDone(d, idx, id)).length, next: L.find(id => !isDone(d, idx, id)) || L[0] }; };
 
+        // รหัสแผ่นแบบเขียน: กลุ่มเป็นตัวอักษร สาขาเป็นเลขในกลุ่ม (A-01) ตามลำดับในไฟล์หลักสูตร
+        const codeOf = (idx, b) => { const g = idx.groups.findIndex(x => x.ids.includes(b)); return g < 0 ? '' : String.fromCharCode(65 + g) + '-' + String(idx.groups[g].ids.indexOf(b) + 1).padStart(2, '0'); };
+        // เลขแผ่น = เลขแถวเดียวกับตารางรายวิชาของสาขา (เรียงปีแล้วตามลำดับในไฟล์)
+        const planNos = b => { const o = {}; [...new Set(b.items.map(i => i.y))].sort((x, y) => x - y).flatMap(n => b.items.filter(i => i.y === n)).forEach((i, n) => { o[i.id] = n + 1; if (i.lesson && !o[i.lesson]) o[i.lesson] = n + 1; }); return o; };
+        const sheetOf = (idx, b, t) => codeOf(idx, b) + (planNos(TE.branch(idx, b))[t] ? '/' + planNos(TE.branch(idx, b))[t] : '');
+        const Cell = ({ k, label, cls, children }) => <div className={cls} data-k={k}><small>{label}</small>{children}</div>;
+
         function Uploader({ primary, onDone }) {
             const [st, setSt] = useState(null); // {i, n} ระหว่างอัปโหลด · {err}
             const input = useRef(null);
@@ -199,12 +208,11 @@
             return (
                 <div className="eng-stack wide">
                     {last && (
-                        <section className="card eng-go">
-                            <div className="in">
-                                <h2 data-i18n-skip>{idx.topics[last.t].t}</h2>
-                                <p className="eng-mut"><a data-k="lastBranch" href={href(last.b)} data-i18n-skip>{TE.branch(idx, last.b).th}</a> · {T('doneOf', { d: st.done, n: st.list.length })}</p>
-                                <Meter value={st.done} max={st.list.length} />
-                            </div>
+                        <section className="eng-tb eng-go">
+                            <Cell label={T('now')} cls="wide"><h2 className="big" data-i18n-skip>{idx.topics[last.t].t}</h2></Cell>
+                            <Cell label={T('branch')} cls="wide"><a data-k="lastBranch" href={href(last.b)} data-i18n-skip>{TE.branch(idx, last.b).th}</a></Cell>
+                            <Cell label={T('sheet')}><b className="eng-num">{sheetOf(idx, last.b, last.t)}</b></Cell>
+                            <Cell label={T('learned')}><b className="eng-num">{st.done}/{st.list.length}</b></Cell>
                             <a className="btn primary eng-act" data-k="resume" href={href(last.b, last.t)}>{T('resume')}</a>
                         </section>
                     )}
@@ -224,7 +232,8 @@
                                         {g.ids.map(id => {
                                             const s = branchStat(d, idx, id), own = s.list.some(t => idx.topics[t].k === id && isDone(d, idx, t));
                                             return (
-                                                <a key={id} data-k="branch" data-bid={id} className="list-row" style={{ textDecoration: 'none', color: 'inherit' }} href={href(id)}>
+                                                <a key={id} data-k="branch" data-bid={id} className={'list-row' + (last && last.b === id ? ' now' : '')} style={{ textDecoration: 'none', color: 'inherit' }} href={href(id)}>
+                                                    <span className="eng-code" aria-hidden="true">{codeOf(idx, id)}</span>
                                                     <span className="grow" data-i18n-skip>{TE.branch(idx, id).th}</span>
                                                     {own && <span className="end eng-num">{s.done}/{s.list.length}</span>}
                                                 </a>
@@ -241,19 +250,16 @@
         }
 
         // ── สาขา: ผังหลักสูตรตามปี เรียงวิชาตามไฟล์หลักสูตร ──
-        function PlanItem({ i, idx, d, b, hot, setHot }) {
-            const pre = hot.has(i.id) ? ' pre' : '';
+        function PlanItem({ i, no, nos, idx, d, b, hot, setHot }) {
+            const cls = 'eng-it' + (hot.has(i.id) ? ' pre' : ''), pre = i.p.map(p => nos[p]).filter(Boolean).join(' ');
+            const num = <span className="no" aria-hidden="true">{no}</span>, need = <span className="need">{pre && <><span className="eng-sr">{T('before')} </span>{pre}</>}</span>;
             if (!i.lesson) {
-                const note = T(['lab', 'project', 'elective'].includes(i.kind) ? 'k_' + i.kind : 'k_none');
-                if (!i.related) return <div className={'eng-it' + pre}><i aria-hidden="true"></i><span data-i18n-skip>{i.th}</span><small>{note}</small></div>;
-                const r = idx.topics[i.related];
-                return <div className={'eng-it' + pre}><i aria-hidden="true"></i><span data-i18n-skip>{i.th}</span><small><a href={href(r.k, r.id)}>{T('partIn', { t: '' })}<C>{r.t}</C></a></small></div>;
+                const r = i.related && idx.topics[i.related];
+                return <div className={cls}>{num}<span><span className="th" data-i18n-skip>{i.th}</span><small>{r ? <a href={href(r.k, r.id)}>{T('partIn', { t: '' })}<C>{r.t}</C></a> : T(['lab', 'project', 'elective'].includes(i.kind) ? 'k_' + i.kind : 'k_none')}</small></span>{need}<span></span></div>;
             }
-            const done = isDone(d, idx, i.lesson);
             return (
-                <a data-k="topic" data-tid={i.lesson} className={'eng-it' + pre} href={href(b.id, i.lesson)} onMouseEnter={() => setHot(i.id)} onMouseLeave={() => setHot('')} onFocus={() => setHot(i.id)} onBlur={() => setHot('')}>
-                    {done ? <Icon name="circle-check" label={T('done')} /> : <i aria-hidden="true"></i>}
-                    <span data-i18n-skip>{i.th}</span>
+                <a data-k="topic" data-tid={i.lesson} className={cls} href={href(b.id, i.lesson)} onMouseEnter={() => setHot(i.id)} onMouseLeave={() => setHot('')} onFocus={() => setHot(i.id)} onBlur={() => setHot('')}>
+                    {num}<span className="th" data-i18n-skip>{i.th}</span>{need}<span>{isDone(d, idx, i.lesson) && <Icon name="check" label={T('done')} />}</span>
                 </a>
             );
         }
@@ -270,20 +276,16 @@
                 return out;
             }, [hotId, b]);
             const label = n => T(b.unit, { n });
+            const nos = useMemo(() => planNos(b), [b]);
             return (
                 <div className="eng-stack wide">
                     <Back to="#">{T('allBranches')}</Back>
-                    <h1 data-i18n-skip>{b.th}</h1>
-                    <section className="card eng-go">
-                        <div className="in">
-                            <h2 data-i18n-skip>{idx.topics[s.next].c === 'engineering' ? T('overview') : idx.topics[s.next].t}</h2>
-                            <p className="eng-mut">{T('doneOf', { d: s.done, n: s.list.length })}</p>
-                            <Meter value={s.done} max={s.list.length} />
-                        </div>
-                        <div className="eng-acts">
-                            {idx.topics[b.id] && s.next !== b.id && <a className="btn eng-act" data-k="overview" href={href(b.id, b.id)}>{T('overview')}</a>}
-                            <a className="btn primary eng-act" data-k="next" href={href(b.id, s.next)}>{T(s.done ? 'resume' : 'start')}</a>
-                        </div>
+                    <section className="eng-tb eng-bt">
+                        <Cell label={T('branch')} cls="wide"><h1 data-i18n-skip>{b.th}</h1></Cell>
+                        <Cell label={T('sheet')}><b className="eng-num">{codeOf(idx, b.id)}</b></Cell>
+                        <Cell label={T('learned')}><b className="eng-num">{s.done}/{s.list.length}</b></Cell>
+                        {idx.topics[b.id] && s.next !== b.id && <a className="btn eng-act" data-k="overview" href={href(b.id, b.id)}>{T('overview')}</a>}
+                        <a className="btn primary eng-act" data-k="next" href={href(b.id, s.next)}>{T(s.done ? 'resume' : 'start')}</a>
                     </section>
                     {b.unit && (
                         <div className="segmented eng-years" role="group" aria-label={T(b.unit + 'Aria')}>
@@ -295,8 +297,8 @@
                             const L = b.items.filter(i => i.y === n), les = L.filter(i => i.lesson);
                             return (
                                 <section key={n} className={n === y ? 'on' : undefined} aria-label={b.unit ? label(n) : undefined}>
-                                    {b.unit && <div className="eng-yhead"><h2>{label(n)}</h2><span className="eng-num">{les.filter(i => isDone(d, idx, i.lesson)).length}/{les.length}</span></div>}
-                                    <div className="card eng-plan"><ul>{L.map(i => <li key={i.id}><PlanItem i={i} idx={idx} d={d} b={b} hot={hot} setHot={setHot} /></li>)}</ul></div>
+                                    {b.unit && <div className="eng-yhead"><h2>{label(n)}</h2><span aria-hidden="true">{T('before')}</span><span className="eng-num">{les.filter(i => isDone(d, idx, i.lesson)).length}/{les.length}</span></div>}
+                                    <div className="eng-plan"><ul>{L.map(i => <li key={i.id}><PlanItem i={i} no={nos[i.id]} nos={nos} idx={idx} d={d} b={b} hot={hot} setHot={setHot} /></li>)}</ul></div>
                                 </section>
                             );
                         })}
@@ -319,13 +321,22 @@
 
         // ── บทเรียน ──
         let simsP = null;
-        function loadSims() {
-            if (window.ENG_SIMS) return Promise.resolve(window.ENG_SIMS);
-            return simsP = simsP || new Promise((ok, no) => {
-                const s = document.createElement('script');
-                s.src = 'eng-sims.js'; s.onload = () => ok(window.ENG_SIMS); s.onerror = () => { simsP = null; no(new Error('offline')); };
-                document.head.appendChild(s);
-            });
+        const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('offline')); document.head.appendChild(s); });
+        const loadSims = () => simsP = simsP || Promise.all([window.ENG_FIGS || script('eng-figs.js'), window.ENG_SIMS || script('eng-sims.js')]).then(() => window.ENG_SIMS, e => { simsP = null; throw e; });
+        // ไดอะแกรมของบท: ปรับค่าแล้วภาพเปลี่ยน · เปิดไม่ได้ = ไม่แสดง บทเรียนยังอ่านได้
+        function LessonFig({ ids, to }) {
+            const [s] = useLoad(loadSims, []);
+            const E = s.st === 'ok' ? s.v : null, id = E && ids.find(x => E.byId[x]), box = useRef(null), lang = OME_I18N.lang();
+            useEffect(() => { if (id) E.mount(box.current, id, { reset: T('simReset') }, { fig: window.ENG_FIGS, compact: true }); }, [id, lang]);
+            if (s.st === 'load') return <section className="card eng-figbox"><div className="empty" role="status"><span className="spinner" aria-hidden="true"></span></div></section>;
+            if (!id) return null;
+            return (
+                <section className="card eng-figbox" data-k="fig">
+                    <h2 data-i18n-skip>{E.byId[id].title}</h2>
+                    <div ref={box} data-i18n-skip></div>
+                    <a className="btn eng-act" data-k="fig-lab" href={to}>{T('tryIt')}</a>
+                </section>
+            );
         }
         function Sims({ ids }) {
             const [s, retry] = useLoad(loadSims, []);
@@ -334,13 +345,16 @@
         function SimBox({ E, ids }) {
             const [id, setId] = useState(ids[0]);
             const box = useRef(null), lang = OME_I18N.lang();
-            useEffect(() => { if (id) E.mount(box.current, id, { reset: T('simReset'), more: T('simMore') }); }, [id, lang]);
+            useEffect(() => {
+                if (!id) return;
+                E.mount(box.current, id, { reset: T('simReset'), more: T('simMore'), goal: T('goal'), make: T('make'), now: T('nowAt'), hit: T('hit'), again: T('newGoal'), record: T('record'), log: T('log'), clear: T('clear') },
+                    { fig: window.ENG_FIGS, rows: () => readMap('lab')[id], save: rows => update('lab', m => { const o = { ...(isMap(m) ? m : {}) }; if (rows.length) o[id] = rows; else delete o[id]; return o; }), confirm: () => tanotConfirmDelete(T('clearQ')) });
+            }, [id, lang]);
             if (!id) return null;
             return (
                 <section className="eng-stack">
-                    <h2>{T('sims')}</h2>
-                    {ids.length > 1 ? <select className="select" data-k="simsel" data-i18n-skip value={id} onChange={e => setId(e.target.value)} aria-label={T('pickSim')}>{ids.map(x => <option key={x} value={x}>{E.byId[x].title}</option>)}</select> : <h3 data-i18n-skip>{E.byId[id].title}</h3>}
-                    <div className="card" ref={box} data-i18n-skip></div>
+                    {ids.length > 1 ? <select className="select eng-pick" data-k="simsel" data-i18n-skip value={id} onChange={e => setId(e.target.value)} aria-label={T('pickSim')}>{ids.map(x => <option key={x} value={x}>{E.byId[x].title}</option>)}</select> : <h2 data-i18n-skip>{E.byId[id].title}</h2>}
+                    <div className="card eng-simbox" ref={box} data-i18n-skip></div>
                 </section>
             );
         }
@@ -361,50 +375,56 @@
             const pre = t.prereqs.filter(p => idx.topics[p]), n = t.quiz.filter(Boolean).length;
             useEffect(() => { update('last', () => ({ b: b.id, t: t.id, at: Date.now() })); }, [b.id, t.id]);
             const home = id => (L.includes(id) ? b.id : idx.topics[id].k);
+            const acts = <div className="eng-acts">
+                {n > 0 && <a className="btn primary eng-act" data-k="tab-quiz" href={href(b.id, t.id, 'quiz')}>{T('practice', { n })}</a>}
+                {nx && <a className="btn eng-act" data-k="nextTopic" href={href(b.id, nx)}>{T('nextL', { t: '' })}<C>{idx.topics[nx].t}</C></a>}
+            </div>;
+            const note = <Note key={t.id} noteKey={TE.keyOf(idx, t.id)} d={d} />;
             return (
                 <div className="eng-stack">
                     <Back to={href(b.id)}><C>{b.th}</C></Back>
-                    <div className="eng-les">
-                        <article className="eng-stack wide">
-                            <header className="eng-stack">
-                                <h1 data-i18n-skip>{t.title}</h1>
-                                {pre.length > 0 && <div className="eng-pre"><span className="eng-mut">{T('before')}</span>{pre.map(p => <button key={p} className="chip" data-k="prereq" onClick={() => go(home(p), p)} data-i18n-skip>{idx.topics[p].t}</button>)}</div>}
-                            </header>
-                            {hasLab ? <div className="tabs" role="tablist" style={{ marginBottom: 0 }}>
-                                <button role="tab" className="tab" data-k="tab-lesson" aria-selected={!lab} onClick={() => go(b.id, t.id)}>{T('lesson')}</button>
-                                <button role="tab" className="tab" data-k="tab-lab" aria-selected={!!lab} onClick={() => go(b.id, t.id, 'lab')}>{T('lab')}</button>
-                            </div> : null}
-                            {lab ? (
-                                <div className="eng-stack wide">
-                                    {t.sims.length > 0 && <Sims key={t.id} ids={t.sims} />}
-                                    {t.labs.length > 0 && <section className="eng-stack"><h2>{T('realLab')}</h2>{t.labs.map((l, i) => (
-                                        <article key={i} className="card eng-exp">
-                                            <h3 data-i18n-skip>{l.title}</h3>
-                                            {['home', 'lab', 'site'].includes(l.where) && <p className="eng-mut">{T('w_' + l.where)}</p>}
-                                            <p data-i18n-skip>{l.todo}</p>
-                                            <p><b>{T('gear')}</b> <C>{l.gear}</C></p>
-                                            <p><b>{T('safety')}</b> <C>{l.safety}</C></p>
-                                        </article>
-                                    ))}</section>}
-                                    {t.links.length > 0 && <section className="eng-stack"><h2>{T('otherSim')}</h2><ul className="eng-dots">{t.links.map(l => <li key={l.url}><a href={l.url} target="_blank" rel="noopener" data-i18n-skip>{l.title}</a></li>)}</ul></section>}
-                                </div>
-                            ) : (
+                    <header className="eng-tb eng-tt">
+                        <div className="wide"><h1 data-i18n-skip>{t.title}</h1></div>
+                        <Cell label={T('sheet')}><b className="eng-num">{sheetOf(idx, b.id, t.id)}</b></Cell>
+                        {pre.length > 0 && <div className="eng-pre"><small>{T('before')}</small>{pre.map(p => <button key={p} className="chip" data-k="prereq" onClick={() => go(home(p), p)} data-i18n-skip>{idx.topics[p].t}</button>)}</div>}
+                    </header>
+                    {hasLab ? <div className="tabs" role="tablist" style={{ marginBottom: 0 }}>
+                        <button role="tab" className="tab" data-k="tab-lesson" aria-selected={!lab} onClick={() => go(b.id, t.id)}>{T('lesson')}</button>
+                        <button role="tab" className="tab" data-k="tab-lab" aria-selected={!!lab} onClick={() => go(b.id, t.id, 'lab')}>{T('lab')}</button>
+                    </div> : null}
+                    {lab ? (
+                        <div className="eng-stack wide">
+                            {t.sims.length > 0 && <Sims key={t.id} ids={t.sims} />}
+                            {t.labs.length > 0 && <section className="eng-stack"><h2>{T('realLab')}</h2><div className="eng-labs">{t.labs.map((l, i) => (
+                                <article key={i} className="card eng-exp">
+                                    <h3 data-i18n-skip>{l.title}</h3>
+                                    {['home', 'lab', 'site'].includes(l.where) && <p className="eng-mut">{T('w_' + l.where)}</p>}
+                                    <p data-i18n-skip>{l.todo}</p>
+                                    <p><b>{T('gear')}</b> <C>{l.gear}</C></p>
+                                    <p><b>{T('safety')}</b> <C>{l.safety}</C></p>
+                                </article>
+                            ))}</div></section>}
+                            {t.links.length > 0 && <section className="eng-stack"><h2>{T('otherSim')}</h2><ul className="eng-dots">{t.links.map(l => <li key={l.url}><a href={l.url} target="_blank" rel="noopener" data-i18n-skip>{l.title}</a></li>)}</ul></section>}
+                            {note}
+                            {acts}
+                        </div>
+                    ) : (
+                        <div className="eng-les">
+                            {t.sims.length > 0 && <LessonFig key={t.id} ids={t.sims} to={href(b.id, t.id, 'lab')} />}
+                            <article className="eng-stack wide">
                                 <div className="eng-md" data-i18n-skip>
-                                    <p>{t.overview}</p>
+                                    <p className="lead">{t.overview}</p>
                                     <div dangerouslySetInnerHTML={{ __html: mdToHtml(t.lesson) }} />
                                 </div>
-                            )}
-                            <div className="eng-acts">
-                                {n > 0 && <a className="btn primary eng-act" data-k="tab-quiz" href={href(b.id, t.id, 'quiz')}>{T('practice', { n })}</a>}
-                                {nx && <a className="btn eng-act" data-k="nextTopic" href={href(b.id, nx)}>{T('nextL', { t: '' })}<C>{idx.topics[nx].t}</C></a>}
-                            </div>
-                        </article>
-                        <aside className="eng-stack">
-                            {t.keyConcepts.length > 0 && <section className="card"><h2 style={{ marginBottom: 12 }}>{T('key')}</h2><ul className="eng-dots" data-i18n-skip>{t.keyConcepts.map((k, i) => <li key={i}>{k}</li>)}</ul></section>}
-                            <Note key={t.id} noteKey={TE.keyOf(idx, t.id)} d={d} />
-                            {t.sources.length > 0 && <section className="card"><h2 style={{ marginBottom: 12 }}>{T('sources')}</h2><ul className="eng-dots" data-i18n-skip>{t.sources.map((s, i) => <li key={i}><a href={s.url} target="_blank" rel="noopener">{s.title}</a>{(s.license || s.note) && <><br /><small>{[s.license, s.note].filter(Boolean).join(' · ')}</small></>}</li>)}</ul></section>}
-                        </aside>
-                    </div>
+                                {acts}
+                            </article>
+                            <aside className="eng-stack wide">
+                                {t.keyConcepts.length > 0 && <section className="card"><h2 style={{ marginBottom: 12 }}>{T('key')}</h2><ol className="eng-key" data-i18n-skip>{t.keyConcepts.map((k, i) => <li key={i}>{k}</li>)}</ol></section>}
+                                {note}
+                                {t.sources.length > 0 && <section className="card"><h2 style={{ marginBottom: 12 }}>{T('sources')}</h2><ul className="eng-dots" data-i18n-skip>{t.sources.map((s, i) => <li key={i}><a href={s.url} target="_blank" rel="noopener">{s.title}</a>{(s.license || s.note) && <><br /><small>{[s.license, s.note].filter(Boolean).join(' · ')}</small></>}</li>)}</ul></section>}
+                            </aside>
+                        </div>
+                    )}
                 </div>
             );
         }
@@ -421,7 +441,7 @@
                     <Meter value={i + 1} max={n} />
                     <h2 className="eng-q" data-i18n-skip>{q.q}</h2>
                     <div className="eng-ans" data-i18n-skip>
-                        {q.options.map((o, j) => <button key={j} data-k="opt" data-right={j === q.answer ? '1' : undefined} disabled={a != null} className={'btn eng-opt' + (a == null ? '' : j === q.answer ? ' ok' : j === a ? ' no' : '')} onClick={() => pick(j)}>{o}</button>)}
+                        {q.options.map((o, j) => <button key={j} data-k="opt" data-right={j === q.answer ? '1' : undefined} disabled={a != null} className={'btn eng-opt' + (a == null ? '' : j === q.answer ? ' ok' : j === a ? ' no' : '')} onClick={() => pick(j)}><span>{o}</span>{a != null && j === q.answer ? <Icon name="check" label={T('rightMark')} /> : j === a ? <Icon name="x" label={T('wrongMark')} /> : null}</button>)}
                     </div>
                     <p role="status" className={'eng-fb ' + (a === q.answer ? 'ok' : 'no')}>{a == null ? '' : a === q.answer ? T('right') : <>{T('wrong', { a: '' })}<C>{q.options[q.answer]}</C></>}</p>
                     {a != null && <button ref={nextRef} className="btn primary eng-act" data-k="qnext" onClick={onNext}>{T(last ? 'result' : 'next')}</button>}

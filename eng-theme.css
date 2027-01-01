@@ -1,0 +1,15 @@
+/* ธีมแบบเขียนของ classroom-engineering.html หน้าเดียว (เจ้าของเลือกแบบ A2 เมื่อ 2027-01-01: สะอาดตา ไม่มีภาพประกอบตกแต่งที่หน้าแรก/หน้าสาขา)
+   --en-* = สีของแบบเขียน แล้วชี้ --ome-* ใน .eng ไปที่ค่านั้น คอมโพเนนต์กลางเปลี่ยนตามเอง · เมนู/แผงตั้งค่ายังเป็นธีมเว็บ
+   หน้าอื่นลิงก์ไฟล์นี้ = repo-guards ล้ม · กฎ: docs/rules/engineering.md */
+:root{--en-bg:#FBFBF8;--en-ink:#15181B;--en-ink2:#575D63;--en-line:#15181B;--en-hl:#C8321A;--en-on:#FFFFFF;--en-paper:#FFFFFF;--en-soft:#F8E3DD;--en-rule:#CFD2D2;--en-steel:#E4E7E6;--en-steel2:#C4C9C9}
+:root[data-theme=dark]{--en-bg:#16191C;--en-ink:#F0F2F1;--en-ink2:#AEB5B8;--en-line:#DDE2E2;--en-hl:#FF8A6B;--en-on:#2B0B03;--en-paper:#1C2023;--en-soft:#482821;--en-rule:#3A4145;--en-steel:#2C3236;--en-steel2:#454D52}
+body[data-eng]{background:var(--en-bg)}
+html.ome-tb body[data-eng] .ome-tabbar{background:var(--en-bg);border-top:1.5px solid var(--en-line)}
+body[data-eng] .ome-nav{background:var(--en-bg);border-bottom:1.5px solid var(--en-line)}
+.eng{
+  --ome-surface-0:var(--en-bg);--ome-surface-1:var(--en-paper);--ome-surface-2:var(--en-steel);--ome-card:var(--en-paper);--ome-bg:var(--en-bg);
+  --ome-ink:var(--en-ink);--ome-text-1:var(--en-ink);--ome-muted:var(--en-ink2);--ome-text-2:var(--en-ink2);--ome-text-3:var(--en-ink2);
+  --ome-line:var(--en-line);--ome-border:var(--en-line);--ome-ctrl:var(--en-line);--ome-border-strong:var(--en-line);
+  --ome-brand:var(--en-hl);--ome-accent:var(--en-hl);--ome-accent-strong:var(--en-hl);--ome-accent-soft:var(--en-soft);--ome-on-accent:var(--en-on);--ome-fill:var(--en-steel);--ome-fill-hover:var(--en-steel2);
+  --ome-box-line:var(--en-line);--ome-card-r:0px;--ome-radius-sm:0px;--ome-radius-md:0px;--ome-radius-lg:0px;--ome-shadow-1:none;--ome-shadow-2:none;
+  color:var(--en-ink)}

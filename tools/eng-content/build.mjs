@@ -27,7 +27,7 @@ function add(pack, cat, t, extra = {}) {
   const L = labOf(t.id);
   const x = {
     id: t.id, title: t.title, overview: t.overview, keyConcepts: t.keyConcepts, lesson: t.lesson || '', quiz: t.quiz, prereqs: t.prereqs || [], sources: t.sources || [],
-    sims: t.sims || SIMS.forTopic(t.id).map((s) => s.id), labs: L.labs.map(lab), links: L.links || [], ...extra,
+    sims: t.sims && t.sims.length ? t.sims : SIMS.forTopic(t.id).map((s) => s.id), labs: L.labs.map(lab), links: L.links || [], ...extra,
   };
   (packs[pack] = packs[pack] || { v: 1, id: pack, topics: [] }).topics.push(x);
   topics[t.id] = { t: t.title, c: cat, k: pack, q: t.quiz.length, p: x.prereqs };

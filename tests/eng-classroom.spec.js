@@ -82,8 +82,8 @@ test.describe('R2 ns eng ผ่าน /api/files ตัวจริง', () => {
 test.describe('หน้าเรียน', () => {
   test('หน้าแรก: สาขาเรียงตามกลุ่ม ค้นหาวิชา เรียนต่อจากบทล่าสุด', async ({ page }) => {
     const { errors } = await open(page, { seed: { last: { b: 'electrical-eng', t: 'ee-circuit', at: 1 }, completed: { 'eng-foundation:f-calc1': true } } });
-    await expect(page.locator('[data-k=branch]')).toHaveText([/วิชาฐานร่วม1\/2/, /^วิศวกรรมไฟฟ้า/, /^วิศวกรรมโยธา/, /^บำรุงรักษาระบบไฟฟ้า/]);
-    await expect(page.locator('.eng-go')).toContainText('เรียนครบ 1 จาก 5 บท');
+    await expect(page.locator('[data-k=branch]')).toHaveText([/^A-01วิชาฐานร่วม1\/2/, /^B-01วิศวกรรมไฟฟ้า/, /-0\dวิศวกรรมโยธา/, /-0\dบำรุงรักษาระบบไฟฟ้า/]);
+    await expect(page.locator('.eng-go')).toContainText(/วงจรตัวอย่าง.*วิศวกรรมไฟฟ้า.*B-01\/\d+.*1\/5/);
     await page.fill('[data-k=search]', 'กำลัง');
     await expect(page.locator('[data-k=hit]')).toHaveText(['ระบบกำลังตัวอย่างวิศวกรรมไฟฟ้า']);
     await page.fill('[data-k=search]', 'ไม่มีวิชานี้');
@@ -100,11 +100,12 @@ test.describe('หน้าเรียน', () => {
     await page.locator('[data-bid=electrical-eng]').click();
     const years = page.locator('.eng-board > section');
     await expect(years).toHaveCount(4);
-    await expect(years.nth(0).locator('li')).toHaveText(['แคลคูลัสตัวอย่าง', 'ฟิสิกส์ตัวอย่าง', /ปฏิบัติการฟิสิกส์แล็บ/]);
-    await expect(years.nth(2).locator('li')).toHaveText(['ระบบกำลังตัวอย่าง', /ระบบดิน.*ระบบต่อลงดิน/]);
+    await expect(years.nth(0).locator('li .th')).toHaveText(['แคลคูลัสตัวอย่าง', 'ฟิสิกส์ตัวอย่าง', 'ปฏิบัติการฟิสิกส์']);
+    await expect(page.locator('.eng-it .no')).toHaveText(Array.from({ length: await page.locator('.eng-it').count() }, (_, i) => String(i + 1)));
+    await expect(years.nth(2).locator('li')).toHaveText([/ระบบกำลังตัวอย่าง/, /ระบบดิน.*ระบบต่อลงดิน/]);
     await expect(years.nth(3).locator('li')).toHaveText([/วิชาเลือก/, /โครงงาน/]);
     await page.locator('[data-tid=ee-power]').hover();
-    await expect(page.locator('.eng-it.pre')).toHaveText(['แคลคูลัสตัวอย่าง', 'ฟิสิกส์ตัวอย่าง', 'วงจรตัวอย่าง']);
+    await expect(page.locator('.eng-it.pre .th')).toHaveText(['แคลคูลัสตัวอย่าง', 'ฟิสิกส์ตัวอย่าง', 'วงจรตัวอย่าง']);
     await page.locator('[data-tid=ee-circuit]').click();
     await expect(page.locator('h1')).toHaveText('วงจรตัวอย่าง');
     await page.goBack();
@@ -127,14 +128,69 @@ test.describe('หน้าเรียน', () => {
     await page.locator('[data-k=note-preview]').click();
     await expect(page.locator('aside .eng-md strong')).toHaveText('จำ');
     await page.locator('[data-k=tab-lab]').click();
-    await expect(page.locator('.sim svg')).toBeVisible();
+    await expect(page.locator('.sim .eng-fig')).toBeVisible(); await expect(page.locator('.sim-plot svg')).toBeVisible();
     const before = await page.locator('.sim-out').innerText();
     await page.locator('.sim-in input').first().focus(); await page.keyboard.press('End');
     await expect.poll(() => page.locator('.sim-out').innerText()).not.toBe(before);
     await page.locator('[data-k=simsel]').selectOption('projectile');
-    await expect(page.locator('.sim svg')).toBeVisible();
+    await expect(page.locator('.sim .eng-fig')).toBeVisible();
     await expect(page.locator('#root')).toContainText('วัดแรงดันถ่าน');
     await expect(page.locator('#root a[href^="javascript"]')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('ไดอะแกรมในบท: ขยับค่าแล้วภาพเปลี่ยน · โหลดไม่ได้ก็ยังอ่านบทได้', async ({ page, context }) => {
+    const { errors } = await open(page, { hash: 'b=electrical-eng&t=ee-circuit' });
+    const fig = page.locator('[data-k=fig] .eng-fig');
+    await expect(fig).toBeVisible();
+    const before = await fig.innerHTML();
+    await page.locator('[data-k=fig] input').first().focus(); await page.keyboard.press('End');
+    await expect.poll(() => fig.innerHTML()).not.toBe(before);
+    await page.locator('[data-k=fig-lab]').click();
+    await expect(page.locator('.sim.lab')).toBeVisible();
+    expect(errors).toEqual([]);
+    const p2 = await context.newPage();
+    await open(p2);
+    await p2.route('**/eng-figs.js', (r) => r.abort()); // หลัง open() — route ของ prepare ที่ตั้งทีหลังจะบังตัวนี้
+    await p2.evaluate(() => { location.hash = 'b=electrical-eng&t=ee-circuit'; });
+    await expect(p2.locator('.eng-md code')).toHaveText('V = IR');
+    await expect(p2.locator('.eng-figbox')).toHaveCount(0);
+  });
+
+  test('แล็บ: ทำโจทย์ได้ บันทึกผลลงตาราง เปิดใหม่ยังอยู่ ล้างต้องยืนยัน แถวเสียถูกข้าม', async ({ page }) => {
+    const { errors } = await open(page, { hash: 'b=electrical-eng&t=ee-circuit&v=lab', seed: { lab: { riemann: [{ bad: 1 }, null], other: [{ a: 1 }] } } });
+    const rows = page.locator('.sim-log tbody tr');
+    await expect(page.locator('.sim-goal')).toBeVisible();
+    await expect(rows).toHaveCount(0);
+    // หาค่าที่ตอบโจทย์จากสูตรตัวเดียวกัน แล้วเลื่อนแถบไปที่ค่านั้น
+    await page.evaluate(() => {
+      const E = window.ENG_SIMS, s = E.byId.riemann, want = document.querySelector('.sim-goal h3 + p').textContent;
+      const ins = [...document.querySelectorAll('.sim-in input')], ok = () => document.querySelector('.sim-goal').classList.contains('ok');
+      const set = (i, v) => { ins[i].value = v; ins[i].dispatchEvent(new Event('input', { bubbles: true })); };
+      if (!want || !s) throw new Error('no goal');
+      for (let i = 0; i < ins.length && !ok(); i++) for (let j = 0; j < ins.length && !ok(); j++) {
+        const base = E.start(s); ins.forEach((n, k) => set(k, base[n.dataset.k]));
+        const r = (n) => Array.from({ length: Math.min(200, Math.round((n.max - n.min) / n.step) + 1) }, (_, k, c = Math.round((n.max - n.min) / n.step)) => +n.min + Math.round(k * Math.max(1, c / 199)) * n.step).filter((v) => v <= +n.max);
+        for (const a of r(ins[i])) { set(i, a); if (ok()) break; if (i !== j) for (const b of r(ins[j])) { set(j, b); if (ok()) break; } if (ok()) break; }
+      }
+    });
+    await expect(page.locator('.sim-goal')).toHaveClass(/ok/);
+    await expect(page.locator('.sim-now')).toHaveText('ได้แล้ว');
+    await page.locator('[data-do=record]').click();
+    await page.locator('[data-do=reset]').click();
+    await page.locator('[data-do=record]').click();
+    await expect(rows).toHaveCount(2);
+    await expect.poll(() => read(page, 'lab')).toMatchObject({ other: [{ a: 1 }] });
+    expect((await read(page, 'lab')).riemann).toHaveLength(2);
+    await page.reload();
+    await expect(rows).toHaveCount(2);
+    await page.locator('[data-do=clear]').click();
+    await page.locator('dialog[open] button').filter({ hasText: 'ยกเลิก' }).click();
+    await expect(rows).toHaveCount(2);
+    await page.locator('[data-do=clear]').click();
+    await page.locator('dialog[open] .btn.danger').click();
+    await expect(rows).toHaveCount(0);
+    expect(await read(page, 'lab')).toEqual({ other: [{ a: 1 }] });
     expect(errors).toEqual([]);
   });
 

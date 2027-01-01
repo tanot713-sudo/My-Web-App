@@ -1,18 +1,46 @@
-/* ใช้คู่กับ eng-sims.js. สีมาจาก token ของหน้า ถ้าอยู่ใน My Web App จะใช้ --ome-* เอง */
-.sim{--s1:var(--br,var(--ome-accent,currentColor));--s2:var(--mut,var(--ome-text-2,currentColor));--sl:var(--line,var(--ome-border,currentColor));display:grid;gap:16px}
-.sim-view,.sim-in{display:grid;gap:12px;align-content:start;min-width:0}
-.sim-fig{margin:0}.sim-fig figcaption{font-size:14px;color:var(--s2)}
-.sim-fig svg{display:block;width:100%;height:auto;max-height:300px}
+/* ใช้คู่กับ eng-sims.js + eng-figs.js สีมาจาก token ของหน้า */
+.sim{--s1:var(--ome-accent,currentColor);--s2:var(--ome-text-2,currentColor);--si:var(--ome-text-1,currentColor);--sp:var(--ome-surface-1,Canvas);--sl:var(--en-rule,var(--ome-border,currentColor));--ss:var(--en-steel,var(--ome-fill,Canvas));--so:var(--ome-accent-soft,Canvas);display:grid;gap:20px 32px;min-width:0}
+.sim > *{min-width:0}
+/* ไดอะแกรม */
+.eng-fig{display:block;width:100%;height:auto;max-height:min(440px,62vh)}
+.eng-fig :is(path,rect,circle,ellipse){fill:none;stroke:var(--si);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.eng-fig .w{stroke-width:2.5}.eng-fig .k{stroke-width:1}.eng-fig .z{stroke-dasharray:4 4}.eng-fig .h{stroke:var(--s1)}
+.eng-fig .s{fill:var(--ss)}.eng-fig .o{fill:var(--sp)}.eng-fig .f{fill:var(--si)}.eng-fig .hs{fill:var(--so)}.eng-fig .hf{fill:var(--s1);stroke:var(--s1)}.eng-fig .n{stroke:none}
+.eng-fig text,.eng-fig text.h{font-size:13.5px;fill:var(--si);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--sp);stroke-width:3px;stroke-linejoin:round}
+.eng-fig text.m{text-anchor:middle}.eng-fig text.e{text-anchor:end}.eng-fig text.h{fill:var(--s1);stroke:var(--sp)}.eng-fig text.b{font-weight:600}.eng-fig text.sm{font-size:12px}
+/* กราฟ */
+.sim-fig{margin:0}.sim-fig figcaption{font-size:15px;color:var(--s2)}
+.sim-fig svg{display:block;width:100%;height:auto;max-height:min(360px,56vh)}
 .sim-fig text{font-size:12px;fill:var(--s2);font-variant-numeric:tabular-nums}
 .sim-fig line.g{stroke:var(--sl)}.sim-fig line.a{stroke:var(--s2)}.sim-fig line.v{stroke:var(--s2);stroke-dasharray:4 4}
 .sim-fig polyline{fill:none;stroke-width:2;stroke:var(--s1);stroke-linejoin:round}.sim-fig .l1{stroke:var(--s2);stroke-dasharray:6 4}
-.sim-fig .m{fill:var(--s1);stroke:var(--card,var(--ome-surface-1,Canvas));stroke-width:2}
+.sim-fig .m{fill:var(--s1);stroke:var(--sp);stroke-width:2}.sim-fig .d{fill:var(--sp);stroke:var(--si);stroke-width:1.5}
 .sim-key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--s2)}
 .sim-key span::before{content:"";display:inline-block;width:18px;border-top:2px solid var(--s1);vertical-align:middle;margin-inline-end:6px}.sim-key .k1::before{border-top:2px dashed var(--s2)}
-.sim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 16px;margin:0}
-.sim-out dt{font-size:14px;line-height:1.4;color:var(--s2)}.sim-out dd{margin:0;font-size:20px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sim-out small{font-size:14px;font-weight:400;color:var(--s2)}
-.sim-in label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;font-size:15px;line-height:1.4}
-.sim-in output{font-variant-numeric:tabular-nums;font-weight:500;text-align:end}
+/* ค่าที่ได้ + ตัวปรับ */
+.sim h3{margin:0;font-size:16px;font-weight:600;line-height:1.5}
+.sim-top{display:flex;flex-direction:column;gap:16px}.sim-top > *{min-width:0}
+.sim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px;margin:0;align-content:start}
+.sim-out dt{font-size:15px;line-height:1.4;color:var(--s2)}.sim-out dd{margin:0;font-size:22px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sim-out small{font-size:15px;font-weight:400;color:var(--s2)}
+.sim-in{display:grid;gap:8px;align-content:start}
+.sim-in label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;font-size:16px;line-height:1.4}
+.sim-in output{font-variant-numeric:tabular-nums;font-weight:600;text-align:end}
 .sim-in input{grid-column:1/-1;width:100%;height:40px;margin:0;accent-color:var(--s1);touch-action:pan-y}
-.sim-more summary{min-height:44px;font-size:15px;font-weight:500}.sim-more .disclosure-body{font-size:15px}
-.sim-more p{margin:0 0 8px}.sim-more code{font:inherit;overflow-wrap:anywhere}
+.sim-acts{display:flex;flex-wrap:wrap;gap:12px}
+.sim-goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:14px 16px;border:1.5px solid var(--si);background:var(--sp)}
+.sim-goal:empty,.sim-log:empty{display:none}
+.sim-goal p{margin:0;grid-column:1}.sim-goal h3{color:var(--s1)}.sim-goal [data-do]{grid-column:2;grid-row:1/span 3}
+.sim-goal h3 + p{font-size:17px;font-weight:600}.sim-now{color:var(--s2);font-variant-numeric:tabular-nums}
+.sim-goal.ok{background:var(--so)}.sim-goal.ok .sim-now{color:var(--s1);font-weight:600}.sim-goal.ok .sim-now::before{content:"✓ "}
+.sim-loghead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.sim-log .table{font-size:16px;font-variant-numeric:tabular-nums}.sim-log th{white-space:normal;min-width:84px;vertical-align:bottom;font-size:14px}.sim-log th:first-child{min-width:0}.sim-log th small{display:block;font-weight:400}
+.sim-more summary{min-height:44px;font-size:16px;font-weight:500}.sim-more .disclosure-body{font-size:16px}
+.sim-more p{margin:0 0 8px}.sim-more code{display:inline-block;max-width:100%;font:inherit;overflow-wrap:anywhere}
+/* มือถือ: ภาพค้างบนจอขณะเลื่อนลงไปปรับค่า */
+@media (max-width:900px){.sim-draw{position:sticky;top:var(--ome-nav-h,0px);z-index:1;background:var(--sp);padding-block:4px}.eng-fig{max-height:42vh}.sim-in input,.sim-acts [data-do]{scroll-margin-top:calc(42vh + var(--ome-nav-h,0px) + 40px)}}
+@media (min-width:901px){
+  .sim.lab{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.sim.lab > *{grid-column:1/-1}
+  .sim.lab .sim-top{display:grid;grid-template-columns:subgrid;grid-template-rows:auto 1fr;gap:20px 32px}
+  .sim.lab .sim-draw{grid-area:1/1/span 2/2}.sim.lab .sim-goal{grid-area:1/2}.sim.lab .sim-in{grid-area:2/2}
+  .sim.lab > .sim-plot{grid-column:1}.sim.lab > .sim-out{grid-column:2;grid-row:2;grid-template-columns:minmax(0,1fr)}
+}
