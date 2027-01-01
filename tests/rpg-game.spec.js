@@ -140,7 +140,7 @@ test('เกมรันครบเส้นทางหลักด้วย P
     boss.hp = 1; D.applyDamage({ type: "monster", ref: boss }, 9999, "t", false); window.__tick();
     out.bossDead = !boss.alive; window.__tick(); window.__tick(); out.done = M.run().done === true && M.status().includes("🗺️");
     out.rewards = C.gold > gold0 && g.bag.length === bag0 + 1 && g.done >= 1 && g.best === 6 && D.groundLoot.length > ground0;
-    const dead = act[0]; dead.hp = 1; D.applyDamage({ type: "monster", ref: dead }, 9999, "t", false); out.noWayDropInMap = g.bag.length === bag0 + 1;
+    const dead = act[0]; dead.rar = null; dead.hp = 1; D.applyDamage({ type: "monster", ref: dead }, 9999, "t", false); out.noWayDropInMap = g.bag.length === bag0 + 1; // มอนแรร์ในแผนที่มีโอกาสดรอปม้วนได้ จึงวัดกับมอนธรรมดา
     // เฟส G: ม็อดใหม่ + ท่าบอส
     M.setArea("world");
     const w2 = { tier: 5, seed: 999, uid: 501, mods: [{ id: "regen", v: 2 }, { id: "haste", v: 20 }, { id: "burn", v: 2 }] };

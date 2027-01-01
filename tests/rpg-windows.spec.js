@@ -6,7 +6,7 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
   test.use(mode === 'touch' ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true } : { viewport: { width: 1100, height: 760 } });
   // แบ่งสองช่วง: รวมกันแล้วเครื่อง CI (วาดด้วย CPU) ใช้เกือบเต็ม 8 นาที
   for (const part of ['หินหลอม ยันต์ เส้นทางวิชา', 'ตีบวก สร้างของ ฤๅษี บททดสอบสำนัก ม้วนแผนที่ 2 รอบ']) test('เล่นครบทุกระบบ: ' + part, async ({ page }) => {
-    test.setTimeout(480000);
+    test.setTimeout(900000);
     const errors = []; page.on('pageerror', (e) => errors.push(e.stack)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.addInitScript((l) => localStorage.setItem('ome:lang', l), lang);
     await page.goto('/rpg.html?debug=1'); await page.locator('#rpg-name').fill('Tan');
@@ -83,7 +83,7 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
 for (const mode of ['touch', 'desk']) test.describe('G4 ' + (mode === 'touch' ? 'จอสัมผัส 844×390' : 'จอคอม 1100×760'), () => {
   test.use(mode === 'touch' ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true } : { viewport: { width: 1100, height: 760 } });
   test('ป้ายของตก ป้ายหมู่บ้าน ปุ่มคุย และข้อความเต็มกระเป๋า', async ({ page }) => {
-    test.setTimeout(120000);
+    test.setTimeout(300000);
     const errors = []; page.on('pageerror', (e) => errors.push(e.stack)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto('/rpg.html?debug=1'); await page.locator('#rpg-name').fill('Tan');
     await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).click();
@@ -176,7 +176,7 @@ test('ปิดหน้าระหว่างท่าล้ม (เซฟค
 });
 
 test('กระเป๋าเกิน 40 ช่อง (เซฟที่แปลงมา) ขาย ถอด สวม เก็บของ และโหลดใหม่ ของไม่หาย', async ({ page }) => {
-  test.setTimeout(150000);
+  test.setTimeout(300000);
   const errors = []; page.on('pageerror', (e) => errors.push(e.stack));
   await page.goto('/rpg.html?debug=1'); await page.locator('#rpg-name').fill('Tan');
   await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).click();

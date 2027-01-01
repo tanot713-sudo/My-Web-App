@@ -201,7 +201,8 @@ test('ซิงก์ 2 เครื่อง: ตัวละครไปเค
   await a.page.goto('/rpg.html?debug=1');
   await createChar(a.page, 'เครื่องหนึ่ง', 'ขุนศึก');
   await a.page.waitForFunction(() => window.__ready);
-  await a.page.evaluate(() => { window.__rpgDebug.chars().gold = 50; window.RpgGame.flush(); localStorage.setItem('tanot:rpg:settings', '{"music":false}'); });
+  await a.page.evaluate(() => { const g = window.__rpgDebug.gear(), it = window.RpgCore.makeItem('sword', 3, 'normal'); it.tag = 'vault'; g.inv = [it]; window.__rpgDebug.chars().gold = 1500;
+    window.RpgVault.put(g, 'village', it, Date.now()); window.__rpgDebug.chars().gold -= window.RpgVault.rent(g, 'village', 1500, Date.now()).cost; window.RpgGame.flush(); localStorage.setItem('tanot:rpg:settings', '{"music":false}'); });
   expect(await sync(a.page)).toBe('ok');
 
   await b.page.goto('/rpg.html');
@@ -209,8 +210,12 @@ test('ซิงก์ 2 เครื่อง: ตัวละครไปเค
   await expect(b.page.locator('#rpg-start .card h2')).toHaveText('เครื่องหนึ่ง');
   expect(await b.page.evaluate(() => [localStorage.getItem('tanot:rpg:settings'), localStorage.getItem('tanot:rpg:save') !== null])).toEqual([null, true]);
 
+  // คลังประจำเมือง: ของ ทอง และสัญญาไปด้วยกันทั้งก้อน
+  const vault = async (p) => { const s = await read(p, SAVE), v = s.gear.vault.village; return [s.char.gold, v.extra, v.items.map((i) => i.tag), s.gear.inv.map((i) => i.tag)]; };
+  expect(await vault(b.page)).toEqual([500, 10, ['vault'], []]);
+
   // เครื่อง B แก้เซฟ ระหว่าง A เล่นอยู่
-  await b.page.evaluate(() => { const s = window.RpgSave.load().save; s.char.gold = 4000; window.RpgSave.write(null, s); });
+  await b.page.evaluate(() => { const s = window.RpgSave.load().save; s.char.gold = 4000; s.gear.inv.push(...s.gear.vault.village.items.splice(0)); window.RpgSave.write(null, s); });
   expect(await sync(b.page)).toBe('ok');
   expect(await sync(a.page)).toBe('ok');
   const dlg = a.page.locator('dialog.dialog');
@@ -219,7 +224,7 @@ test('ซิงก์ 2 เครื่อง: ตัวละครไปเค
   expect((await read(a.page, SAVE)).char.gold).toBe(4000);
   await dlg.getByRole('button', { name: 'โหลดเซฟใหม่' }).click();
   await expect(a.page.locator('#rpg-start .card')).toContainText('4,000');
-  expect((await read(a.page, SAVE)).char.gold).toBe(4000);
+  expect(await vault(a.page)).toEqual([4000, 10, [], ['vault']]); // ถอนที่เครื่อง B: เหลือชิ้นเดียว ไม่งอกในคลังของ A
   await a.ctx.close(); await b.ctx.close();
 });
 

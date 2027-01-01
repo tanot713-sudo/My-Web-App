@@ -7,12 +7,15 @@ const SHOT = process.env.LANG_SHOT;
 const SIZES = [{ n: '844', w: 844, h: 390, touch: true }, { n: 'desk', w: 1100, h: 760, touch: false }, ...(SHOT ? [{ n: '667', w: 667, h: 375, touch: true }] : [])];
 const CHAR = { classId: 'mage', name: '★', level: 26, xp: 9, gold: 60000, skillInit: true, skillLv: { m_fire: 2 }, skillPoints: 3, x: 400, y: 300, questClaimed: ['q1_hunt'], caveBest: 2, upgBest: 5, matTotal: 500, titles: ['core_sealer'], title: 'core_sealer', materials: { naga: 9, kumbhan: 9, pret: 9, hera: 9, kochasi: 9, soul: 9, crystal: 9, core: 9 } };
 const GEAR = { v: 3, eq: {}, inv: [], stones: { awaken: 4, fill: 3, strip: 2, embed: 2 }, yants: { 'ye_fire:0': 4, 'ys_chain:1': 2 }, shards: { 'a_life:4': 2 }, paths: {}, school: { pick: null, nodes: [], open: true, trial: null }, scrolls: { uid: 2, done: 3, best: 3, bag: [{ tier: 3, seed: 5, uid: 1, mods: [{ id: 'hp', v: 60 }] }] } };
+// ของในคลังที่เก็บไว้ตอนเล่นอีกภาษา: ชื่อต้องเปลี่ยนตามภาษาตอนโหลด · ชิ้นท้ายมาจากเกมรุ่นใหม่กว่า
+const P = require('../rpg-core.js');
+GEAR.vault = { village: { items: [...['sword', 'body_ar', 'ring_ruby'].flatMap((b) => ['normal', 'magic', 'rare'].map((r) => Object.assign(P.makeItem(b, 26, r), { name: 'ดาบ Old Name' }))), Object.assign(P.makeUnique(P.UNIQUES[0], 26), { name: 'ดาบ Old Name' }), { base: 'later', rarity: 'normal', name: 'ดาบ Old Name' }], extra: 20, until: 1000, at: 1000 } };
 const SAVE = { v: 3, savedAt: 1, char: CHAR, gear: GEAR, story: { flags: { story_on: true, core_heard: true, ending_seal: true } }, stats: {} };
 
 for (const lang of ['th', 'en']) for (const z of SIZES) test.describe(`${lang} ${z.n}`, () => {
   test.use({ viewport: { width: z.w, height: z.h }, ...(z.touch ? { hasTouch: true, isMobile: true } : {}) });
   test('ทุกข้อความบนจอเป็นภาษาเดียว', async ({ page }) => {
-    test.setTimeout(240000);
+    test.setTimeout(480000);
     /** @type {string[]} */ const errors = [];
     page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     await page.addInitScript(([l, d]) => {
@@ -66,6 +69,12 @@ for (const lang of ['th', 'en']) for (const z of SIZES) test.describe(`${lang} $
       await shut();
     }
     await D(() => /** @type {any} */ (window).__rpgDebug.titles.open()); await wait(); await read('win-titles'); await shut();
+    // คลังประจำเมือง: หมดสัญญา → เช่า → ต่อ และข้อความหลังย้ายแต่ละชิ้น
+    const hit = async (/** @type {string} */ k, n = 1) => { for (let i = 0; i < n; i++) await D((/** @type {string} */ q) => /** @type {any} */ (document.querySelector(`.vt-win [data-k="${q}"]`)).click(), k); };
+    const rested = () => expect(page.locator('.vt-win [data-wait]')).toHaveCount(0, { timeout: 60000 }); // ปุ่มจ่ายพักจนหยุดกด นับอย่างน้อย 10 เฟรม เครื่อง CI ที่วาดช้ากว่า 2 เฟรมต่อวินาทีใช้เกิน 5 วินาที
+    await D(() => /** @type {any} */ (window).__rpgDebug.vault('village')); await expect(win).toHaveCount(1); await wait(); await read('vault-ended');
+    for (let i = 0; i < 10; i++) { await hit('vault:0'); await read('vault-took-' + i); await hit('bag:20'); await read('vault-put-' + i); }
+    await hit('vault:0'); await read('vault-newer'); await hit('renew'); await read('vault-ask'); await hit('renew'); await read('vault-active'); await rested(); await hit('rent'); await read('vault-more'); await hit('rent'); await rested(); await hit('renew', 2); await rested(); await hit('renew'); await read('vault-early'); await shut();
     // แผนที่ใหญ่
     await D(() => { /** @type {any} */ (window).__rpgDebug.panels.menu(); /** @type {any} */ (document.querySelector('#t-sheet [data-k="map"]')).click(); }); await wait(); await read('map');
     await D(() => { const b = [...document.querySelectorAll('.rk-close')].find((e) => e.checkVisibility()); if (b) /** @type {any} */ (b).click(); });
