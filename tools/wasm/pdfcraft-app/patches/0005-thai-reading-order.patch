@@ -519,10 +519,10 @@ index 99afc0f..8fd8e28 100644
              // Long runs of repeated punctuation belong to leaders, not letter tracking: a TOC leader
 diff --git a/crates/render/src/text/ordered.rs b/crates/render/src/text/ordered.rs
 new file mode 100644
-index 0000000..975b15b
+index 0000000..3a89086
 --- /dev/null
 +++ b/crates/render/src/text/ordered.rs
-@@ -0,0 +1,641 @@
+@@ -0,0 +1,720 @@
 +//! TanotPDF: a document's text as a person reads it, for copying out and reading aloud.
 +//!
 +//! - Thai vowels and tone marks are put back on the letter they sit on, where line layout
@@ -809,13 +809,38 @@ index 0000000..975b15b
 +    let mut out: Vec<Line> = Vec::new();
 +    for idx in &by_line {
 +        let line = line_of(page, idx, fix);
-+        // A heading drawn twice (a shadow or outline under it) is read once.
-+        let again = out.last().is_some_and(|p: &Line| p.text == line.text && line.top < p.bottom + (p.bottom - p.top));
-+        if !line.text.is_empty() && !again {
-+            out.push(line);
++        if !line.text.is_empty() {
++            put_in_place(&mut out, line);
 +        }
 +    }
++    // A heading drawn twice (a shadow or outline under it) is read once, and so is a block of rules to write on. The
++    // same words on the next line are said again.
++    out.dedup_by(|line, p| {
++        let h = p.bottom - p.top;
++        let reach = if line.text.chars().any(char::is_alphanumeric) { p.top + 0.5 * h } else { p.bottom + h };
++        p.text == line.text && line.top < reach && (line.left - p.left).abs() < h
++    });
 +    out
++}
++
++/// Put `line`, the next one the file draws, where a person reads it. Files draw text boxes after the page's other text,
++/// so a heading in a box comes last though it stands above lines already drawn: it goes before the first line that is
++/// under it. A line with nothing under it follows the lines before it, as the next column does.
++fn put_in_place(out: &mut Vec<Line>, line: Line) {
++    let h = line.bottom - line.top;
++    let below = |l: &Line| l.top >= line.top + 0.5 * h && l.top + l.bottom > 2.0 * line.bottom;
++    // Columns share no width; a short heading shares little with an indented line under it.
++    let share = |a: &Line, b: &Line| a.right.min(b.right) - a.left.max(b.left) > 0.3 * h;
++    let Some(mut at) = out.iter().position(|l| below(l) && share(l, &line)) else {
++        out.push(line);
++        return;
++    };
++    // So do the lines before that one which are also under it, unless they are a column to its left: an indented line
++    // may start past a short heading's end.
++    while at > 0 && below(&out[at - 1]) && out[at - 1].right > line.left {
++        at -= 1;
++    }
++    out.insert(at, line);
 +}
 +
 +fn ends_thai(s: &str) -> bool {
@@ -1130,6 +1155,60 @@ index 0000000..975b15b
 +        assert_eq!(line.xs.len(), line.text.chars().count());
 +        assert_eq!(line.xs[..4], [[10.0, 20.0], [10.0, 20.0], [10.0, 20.0], [20.0, 30.0]]);
 +        assert_eq!(line.xs[4][0], 40.0);
++    }
++
++    /// Lines as (text, left, top), each letter 6 wide and each line 14 high, in the order the file draws them.
++    fn drawn(lines: &[(&str, f32, f32)]) -> Vec<String> {
++        let mut p = PageText::default();
++        for (n, &(text, left, top)) in lines.iter().enumerate() {
++            for (i, c) in text.chars().enumerate() {
++                let (x0, x1) = (left + 6.0 * i as f32, left + 6.0 * (i + 1) as f32);
++                p.glyphs.push(TextGlyph {
++                    text: c.to_string(),
++                    rect: [x0, top, x1, top + 14.0],
++                    quad: [[x0, top + 14.0], [x1, top + 14.0], [x1, top], [x0, top]],
++                    direction: [1.0, 0.0],
++                });
++                p.line_of.push(n as u32);
++                p.space_before.push(false);
++            }
++        }
++        page_lines(&p).into_iter().map(|l| l.text).collect()
++    }
++
++    /// Headings in text boxes, which the file draws after everything else, are read where they stand.
++    #[test]
++    fn boxes_drawn_last_are_read_in_place() {
++        let got = drawn(&[("intro", 72.0, 100.0), ("first body", 90.0, 160.0), ("second body", 90.0, 220.0), ("notes", 72.0, 260.0), ("part", 72.0, 120.0), ("1) one", 72.0, 140.0), ("2) two", 72.0, 200.0)]);
++        assert_eq!(got, ["intro", "part", "1) one", "first body", "2) two", "second body", "notes"]);
++    }
++
++    /// A short heading may end before the first, indented line of its paragraph starts.
++    #[test]
++    fn a_short_heading_drawn_last_goes_before_an_indented_line() {
++        let got = drawn(&[("title", 72.0, 60.0), ("indented first line", 130.0, 120.0), ("and the next line", 72.0, 136.0), ("case 7", 72.0, 100.0)]);
++        assert_eq!(got, ["title", "case 7", "indented first line", "and the next line"]);
++        let got = drawn(&[("1) one", 200.0, 120.0), ("2) two", 200.0, 136.0), ("so", 90.0, 180.0), ("case 8", 72.0, 100.0)]);
++        assert_eq!(got, ["case 8", "1) one", "2) two", "so"]);
++    }
++
++    #[test]
++    fn a_second_column_is_read_after_the_first() {
++        let got = drawn(&[("title over both", 72.0, 60.0), ("left a", 72.0, 100.0), ("left b", 72.0, 116.0), ("right a", 320.0, 100.0), ("right b", 320.0, 116.0)]);
++        assert_eq!(got, ["title over both", "left a", "left b", "right a", "right b"]);
++        // With rules to write on, as wide as both, under them; and the same words in each.
++        let got = drawn(&[("same", 72.0, 100.0), ("left b", 72.0, 116.0), ("left c", 72.0, 132.0), ("notes", 72.0, 160.0), (&".".repeat(70), 72.0, 176.0), ("same", 320.0, 100.0), ("right b", 320.0, 116.0)]);
++        assert_eq!(got, ["same", "left b", "left c", "notes", "same", "right b", "…"]);
++        assert_eq!(drawn(&[("same", 72.0, 100.0), ("same", 320.0, 100.0)]), ["same", "same"]);
++        // Blocks drawn across the columns stay whole.
++        let got = drawn(&[("1 a", 72.0, 100.0), ("6 a", 320.0, 100.0), ("7 a", 320.0, 150.0), ("7 b", 320.0, 166.0), ("2 a", 72.0, 140.0), ("2 b", 72.0, 156.0)]);
++        assert_eq!(got, ["1 a", "6 a", "7 a", "7 b", "2 a", "2 b"]);
++    }
++
++    #[test]
++    fn a_shadow_is_read_once_and_a_repeated_line_twice() {
++        assert_eq!(drawn(&[("head", 72.0, 100.0), ("body", 72.0, 120.0), ("head", 73.0, 101.0)]), ["head", "body"]);
++        assert_eq!(drawn(&[("same", 72.0, 100.0), ("same", 72.0, 118.0)]), ["same", "same"]);
 +    }
 +
 +    #[test]

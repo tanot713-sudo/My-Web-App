@@ -150,7 +150,7 @@
     },
     "pdfcraft-app": {
       "name": "PdfCraft",
-      "dir": "vendor/craft/pdfcraft-app-f42fda7-5",
+      "dir": "vendor/craft/pdfcraft-app-f42fda7-6",
       "source": "https://github.com/storytold/pdfcraft",
       "commit": "f42fda734243b66f54db87923d7c981d5221419e",
       "version": "0.18.1",
@@ -186,9 +186,9 @@
           "pdfcraft_app_bg.2.wasm",
           "pdfcraft_app_bg.3.wasm"
         ],
-        "sha256": "686248c1bf7d4fa1c2201921d168634754392fcae2ac52d69d2e896a66af358a",
-        "bytes": 61657799,
-        "brotli": 15989460
+        "sha256": "12a54066d1c25196c70c69d70649b15b9f13608f8b26ec73d0a81eb231a23e34",
+        "bytes": 61658757,
+        "brotli": 15987260
       },
       "files": {
         "ATTRIBUTION.md": {
@@ -233,19 +233,19 @@
           "brotli": 21639
         },
         "pdfcraft_app_bg.1.wasm": {
-          "sha256": "fd52829d189568c20bcb577039dcbba24b4b7341ce49982106a929adc959efff",
-          "bytes": 20552600,
-          "brotli": 4485450
+          "sha256": "a6d919bf2daa0201cdae1c18dacf2b7c625615691b369d60dfa2aa95eea25818",
+          "bytes": 20552919,
+          "brotli": 4484571
         },
         "pdfcraft_app_bg.2.wasm": {
-          "sha256": "ea7fb7c6563304967f7f2121cd8ec442a411db5855c577dd7cfdc1e53cf8b867",
-          "bytes": 20552600,
-          "brotli": 6607843
+          "sha256": "408c2881933c6b4238c09056ee341e816729f14b09de0d0310019ac8b40c0d4a",
+          "bytes": 20552919,
+          "brotli": 6607127
         },
         "pdfcraft_app_bg.3.wasm": {
-          "sha256": "60ee3032dc7ce7c0aacadb26d3752f9b0d6866f7b6a96a7941238844de5c4787",
-          "bytes": 20552599,
-          "brotli": 5073159
+          "sha256": "855c9f9b614554b70d7bc8eda53a8b8fa72838ffd0174439decf3a6f02d005cd",
+          "bytes": 20552919,
+          "brotli": 5073802
         }
       }
     },
