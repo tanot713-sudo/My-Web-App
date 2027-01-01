@@ -1,0 +1,67 @@
+{
+  "engine": {
+    "crank_radius": 0.180653,
+    "rod_length": 0.588174,
+    "bore_radius": 0.180653,
+    "crank_zero": "ศูนย์ตายบนที่จุดระเบิด วาล์วปิดทั้งคู่ (ท่าในไฟล์)",
+    "strokes": {
+      "power": [
+        0,
+        180
+      ],
+      "exhaust": [
+        180,
+        360
+      ],
+      "intake": [
+        360,
+        540
+      ],
+      "compression": [
+        540,
+        720
+      ]
+    },
+    "valves": {
+      "valve_in": {
+        "rocker": "rocker_in",
+        "open": 350,
+        "close": 585,
+        "down": [
+          0.34202,
+          -0.939693,
+          0
+        ],
+        "rocker_sign": 1
+      },
+      "valve_out": {
+        "rocker": "rocker_out",
+        "open": 135,
+        "close": 370,
+        "down": [
+          -0.34202,
+          -0.939693,
+          0
+        ],
+        "rocker_sign": -1
+      }
+    },
+    "rocker_max_deg": 18.7493,
+    "rocker_arm": 0.117635,
+    "belt_teeth": {
+      "crank": 12,
+      "cam": 24
+    },
+    "motion": {
+      "a": "มุมข้อเหวี่ยง 0-720 องศา หมุนตามเข็มเมื่อมองจาก +Z",
+      "crank.rotation.z": "-a",
+      "cam.rotation.z": "-a/2",
+      "rod.position": "crank.position + crank_radius*(sin a, cos a, 0)",
+      "rod.rotation.z": "asin(crank_radius*sin(a)/rod_length)",
+      "piston.position.y": "crank.position.y + crank_radius*cos(a) + sqrt(rod_length^2 - (crank_radius*sin a)^2)",
+      "s": "rocker_max_deg*sin^2(180*(a-open)/(close-open)) ในช่วง open-close (valve_in และ valve_out) นอกช่วง = 0",
+      "rocker.rotation.z": "rocker_sign*s",
+      "valve.position": "ตำแหน่งเดิม + down*rocker_arm*sin(s)"
+    }
+  }
+}

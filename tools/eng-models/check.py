@@ -1,0 +1,120 @@
+"""ตรวจ .glb ที่ส่งออกแล้ว: ชื่อชิ้น ขนาด จำนวนสามเหลี่ยม วัสดุ และการทะลุกันตอนหมุน
+
+blender -b --python-exit-code 1 -P tools/eng-models/check.py -- engine
+"""
+
+import itertools
+import json
+import math
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+GLB = Path(__file__).resolve().parents[2] / "assets" / "eng" / "glb"
+PARTS = json.loads((GLB / "parts.json").read_text("utf-8"))
+NAMES = {
+    "engine": "housing crank rod piston valve_in valve_out cam spark",
+}
+
+
+def turn(z_deg):
+    """หมุนรอบแกน Z ของ .glb (= แกน -Y ใน Blender)"""
+    return Matrix.Rotation(math.radians(z_deg), 4, Vector((0, -1, 0)))
+
+
+def move(x, y):
+    """เลื่อนตามแกน X, Y ของ .glb"""
+    return Matrix.Translation((x, 0, y))
+
+
+def pose_engine(a, home):
+    p, rad = PARTS["engine"], math.radians(a)
+    r, length = p["crank_radius"], p["rod_length"]
+    side, up = r * math.sin(rad), r * math.cos(rad)
+    lift = math.sqrt(length**2 - side**2)
+    out = {
+        "crank": home["crank"] @ turn(-a),
+        "cam": home["cam"] @ turn(-a / 2),
+        "rod": home["crank"]
+        @ move(side, up)
+        @ turn(math.degrees(math.asin(side / length))),
+        "piston": home["crank"] @ move(0, up + lift),
+    }
+    for name, v in p["valves"].items():
+        x = ((a - v["open"]) % 720) / (v["close"] - v["open"])
+        s = p["rocker_max_deg"] * math.sin(math.pi * x) ** 2 if x < 1 else 0
+        d = p["rocker_arm"] * math.sin(math.radians(s))
+        out[v["rocker"]] = home[v["rocker"]] @ turn(v["rocker_sign"] * s)
+        out[name] = home[name] @ move(v["down"][0] * d, v["down"][1] * d)
+    return out
+
+
+POSES = {"engine": (pose_engine, range(0, 720, 10))}
+
+
+def check(name):
+    bad = []
+    path = GLB / f"{name}.glb"
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(path))
+    obs = {o.name: o for o in bpy.data.objects if o.type == "MESH"}
+    bpy.context.view_layer.update()
+    tris = sum(len(o.data.polygons) for o in obs.values())
+    size = path.stat().st_size
+    print(f"{name}: {size / 1000:.1f} KB, {tris} สามเหลี่ยม, {len(obs)} ชิ้น")
+    missing = set(NAMES[name].split()) - set(obs)
+    extra = sorted(set(obs) - set(NAMES[name].split()))
+    print("  ชิ้นนอกตาราง:", extra or "ไม่มี")
+    mats = {m.name for o in obs.values() for m in o.data.materials}
+    pts = [o.matrix_world @ v.co for o in obs.values() for v in o.data.vertices]
+    lo = [min(p[i] for p in pts) for i in range(3)]
+    hi = [max(p[i] for p in pts) for i in range(3)]
+    span = [h - q for h, q in zip(hi, lo)]
+    print("  ขนาด X Y Z (.glb):", *(round(span[i], 3) for i in (0, 2, 1)))
+    tests = {
+        f"ขาดชิ้น {missing}": missing,
+        "ไฟล์เกิน 300 KB": size > 300_000,
+        "สามเหลี่ยมเกิน 15,000": tris > 15_000,
+        f"วัสดุนอกชุด {mats}": mats - {"steel", "dark", "accent", "cut"},
+        "ด้านยาวสุดไม่ใช่ 2": abs(max(span) - 2) > 1e-3,
+        "ศูนย์กลางไม่อยู่ที่ 0": any(abs(h + q) > 2e-3 for h, q in zip(hi, lo)),
+        "มีกล้อง ไฟ หรือ animation": bpy.data.cameras
+        or bpy.data.lights
+        or bpy.data.actions,
+        "มีลายผิว": bpy.data.images,
+    }
+    for o in obs.values():
+        turned = o.matrix_world.to_3x3() - Matrix.Identity(3)
+        tests[f"{o.name} ยังไม่ apply rotation/scale"] = any(
+            abs(v) > 1e-5 for row in turned for v in row
+        )
+    bad += [k for k, v in tests.items() if v]
+
+    pose, steps = POSES[name]
+    home = {k: o.matrix_world.copy() for k, o in obs.items()}
+    hits = {}
+    for a in steps:
+        world = {**home, **pose(a, home)}
+        trees = {}
+        for k, o in obs.items():
+            vs = [world[k] @ v.co for v in o.data.vertices]
+            trees[k] = BVHTree.FromPolygons(vs, [p.vertices for p in o.data.polygons])
+        for p, q in itertools.combinations(trees, 2):
+            if trees[p].overlap(trees[q]):
+                hits.setdefault(f"{p} x {q}", []).append(a)
+    print(f"  หมุนตรวจ {len(steps)} มุม")
+    bad += [f"ทะลุกัน {k} ที่ {v}" for k, v in hits.items()]
+    for line in bad:
+        print("  ไม่ผ่าน:", line)
+    return not bad
+
+
+if __name__ == "__main__":
+    names = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else list(NAMES)
+    results = [check(n) for n in names]
+    if not all(results):
+        raise SystemExit(1)
+    print("ผ่านทั้งหมด")
