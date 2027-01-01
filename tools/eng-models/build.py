@@ -32,6 +32,7 @@ MODELS = [
     "lab-shear",
     "lab-jar",
     "lab-lathe",
+    "lab-titration",
 ]
 
 
