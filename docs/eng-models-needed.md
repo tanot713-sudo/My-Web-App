@@ -1,4 +1,4 @@
-# โมเดล 3 มิติที่ห้องเรียนวิศวกรรมยังขาด (2027-01-01)
+# โมเดล 3 มิติที่ห้องเรียนวิศวกรรมยังขาด (2027-01-02) — ต้องปั้น 27 ชิ้น
 
 สำหรับ session ที่ปั้นโมเดล · มีแล้ว 21 ชิ้นใน `assets/eng/glb/` (ต่อเข้าแล็บแล้ว 2: `lab-tensile`, `lab-electronics`)
 เลือกจากแบบจำลองใน `eng-sims.js` ที่เป็นเครื่องมือจริงและมีชิ้นส่วนขยับตามค่าที่คำนวณ · ส่วนขยับต้องลงใน `parts.json` แบบเดียวกับชุดเดิม (`motion`, `moves`, `view`, `explode` และ `screens` ถ้ามีจอ)
@@ -26,11 +26,18 @@
 | 18 | `battery-rack` | ตู้แบตเตอรี่สำรองกับเครื่องแปลงไฟ | `battery` | ประตูตู้ เบรกเกอร์ จอแรงดัน/ระดับไฟ |
 | 19 | `drill-rig` | หลุมเจาะผ่าชั้นดินกับแท่นเจาะ | `mud-window` `well-flow` | ก้านเจาะหมุน/ลง ระดับโคลน เข็มความดัน |
 | 20 | `lab-arm` | แขนและข้อศอกเชิงกล | `forearm` | มุมศอก กล้ามเนื้อยืดหด น้ำหนักในมือ |
+| 21 | `haul-truck` | รถตักกับรถบรรทุกเหมืองบนทางลาด | `truck-shovel` `haul-brake` `fleet-hours` | แขนและบุ้งกี๋ กระบะยก ล้อหมุน จานเบรก มุมทางลาด |
+| 22 | `mine-fan` | พัดลมใหญ่กับท่อลมและช่องอุโมงค์ผ่าซีก | `mine-vent` `gas-dilute` | ใบพัดหมุน บานปรับลม เข็มความดัน จอมีเทน |
+| 23 | `ball-mill` | หม้อบดลูกบอลผ่าซีก | `bond` | หม้อหมุน ลูกบอลตก เฟืองขับ จอกำลังไฟ |
+| 24 | `flotation-cell` | เซลล์ลอยแร่ผ่าซีก | `flotation` | ใบกวน ฟองลอย ใบปาดฟอง วาล์วลม ระดับน้ำ |
+| 25 | `blast-bench` | หน้าเหมืองขั้นบันไดผ่าซีกกับรถเจาะ | `blast` | หัวเจาะหมุนและลง ระดับวัตถุระเบิดกับวัสดุอุดในหลุม (ไม่มีรายละเอียดวงจรจุดระเบิด) |
+| 26 | `mine-tunnel` | อุโมงค์และห้องสลับเสาผ่าซีก มีลิ่มหินบนหลังคา | `pillar` `q-span` `rock-bolt` | ความกว้างเสาและช่อง ลิ่มเลื่อน สลักยืดเข้าหลังคา เข็มแรงดึงสลัก |
+| 27 | `open-pit` | บ่อเปิดแบบบล็อกผ่าซีก มีหลุมเจาะสำรวจ | `pit-cone` `strip-ratio` `ore-block` `idw` `krige` `regrade` | ยกชั้นบล็อกออก แท่งหลุมเจาะยกขึ้น กองหินทิ้งเปลี่ยนมุมลาด |
 
 ลำดับ 1–6 ก่อน: มีโจทย์คำนวณคู่กันและใช้ในหลายบทพื้นฐานหรืองานบำรุงรักษา
 
 ## มีโมเดลแล้ว เหลือต่อเข้าแล็บ (ไม่ต้องปั้น)
 
-`pump` → `pump-system` · `transformer` → `short-circuit` · `bogie` → `train-brake` · `lab-hydraulic` → `pipe-loss` · `lab-lathe` → `cutting` · `lab-titration` → `weak-acid` · `lab-tunnel` → `lift` · `lab-survey` → `traverse` · `lab-jar` → `settling` · `lab-heat` → `lever-rule` · `lab-shear` → `slope-fs` · `lab-motor` → `power-factor` · `lab-panel` → `voltage-drop`
+`pump` → `pump-system` · `transformer` → `short-circuit` · `bogie` → `train-brake` · `lab-hydraulic` → `pipe-loss` · `lab-lathe` → `cutting` · `lab-titration` → `weak-acid` `cu-assay` · `lab-tunnel` → `lift` · `lab-survey` → `traverse` · `lab-jar` → `settling` · `lab-heat` → `lever-rule` · `lab-shear` → `slope-fs` · `lab-motor` → `power-factor` · `lab-panel` → `voltage-drop`
 
 `engine`, `motor`, `gearbox`, `differential`, `turbofan`, `lab-press` ยังไม่มีแบบจำลองที่ตรง ต้องเพิ่มสูตรใน `eng-sims.js` ก่อน

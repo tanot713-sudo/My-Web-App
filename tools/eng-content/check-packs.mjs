@@ -24,7 +24,14 @@ for(const p of packs){ const B=cur.branches.find(b=>b.id==p.branch), core=B.item
 // ลิงก์ใกล้เคียง: วิชาต้องยังไม่มีบทของตัวเอง และปลายทางต้องเป็นบทของสาขาอื่นที่มีจริง
 let rl=0; for(const b of cur.branches)for(const i of b.items)if(i.related){rl++; ok(!i.lesson&&by[i.related]&&!i.related.startsWith(b.id+'/'),i.id+' ลิงก์ใกล้เคียง '+i.related)}
 // เทียบคำตอบในบทกับแบบจำลองซึ่งเขียนสูตรแยกไว้
-const X=[['mining-eng/mine-management','fleet-hours',{H:720,a:85,u:75,r:1300,F:12,c:35},'k',1,'55.11'],
+const X=[['mining-eng/assay-chemistry','cu-assay',{m:0.5,V:12.6,B:0.1,M:0.05},'g',1,'7.94'],
+['mining-eng/mine-reclamation','regrade',{H:30,a:37,b:18,L:500},'e',1,'26.3'],
+['mining-eng/mine-reclamation','soil-loss',{R:6000,K:0.03,L:50,s:15,C:0.05},'A',1,'29.5'],
+['mining-eng/tunnel-support','q-span',{R:75,n:9,r:1.5,a:2,w:1,s:2.5,E:1.6},'D',1,'4.6'],
+['mining-eng/tunnel-support','rock-bolt',{b:4,h:2,g:26,T:100,F:2},'n',1,'2.08'],
+['mining-eng/geostatistics','variogram',{n:0.1,c:0.4,a:80,h:40},'y',1,'0.375'],
+['mining-eng/geostatistics','krige',{g:2,d:30,G:3,D:60,n:0.1,c:0.4,a:100},'z',1,'2.36'],
+['mining-eng/mine-management','fleet-hours',{H:720,a:85,u:75,r:1300,F:12,c:35},'k',1,'55.11'],
 ['mining-eng/mine-safety-engineering','haul-brake',{v:30,s:10,a:2,t:1.5},'d',1,'46.6'],
 ['mining-eng/mine-safety-engineering','haul-brake',{v:40,s:10,a:2,t:1.5},'d',1,'77.2'],
 ['mining-eng/computer-applications-in-mining','idw',{g:2,d:30,G:3,D:60,p:2},'z',1,'2.20'],
