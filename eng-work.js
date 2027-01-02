@@ -7,6 +7,7 @@
 const SIM = typeof require == 'function' && typeof module == 'object' ? require('./eng-sims.js') : root.ENG_SIMS;
 const AREA = 'A=pi*(D/1000)^2/4; v=Q/3600/A', RLC = 'ω=2*pi*f; XL=ω*L/1000; XC=10^6/(ω*C); Z=sqrt(R^2+(XL-XC)^2)', FSPL = 'FSPL=32.44+20*log(d)+20*log(f)', PUMP = 'a=H/q^2; Q=sqrt((H-s)/(a+k/1000))', EV = 'u=v/3.6; F=m*9.81*r/1000+0.5*1.2*a*u^2; P=F*u/0.9/1000+x', MAN = 'A=b*y; R=A/(b+2*y); v=R^(2/3)*sqrt(s/100)/n', RO = 'ρ=1.225*(1-2.25577*10^(-5)*h)^4.2559', UY = 'uy=u*sin(a)';
 const AP = 'a=L*x/100', SIN = 'sinφ=sqrt(1-p^2)', DIF = 'D=2.3*10^(-5)*10^12*exp(-Q*1000/(8.314*(T+273.15)))', STK = 'u=(r-1000)*9.81*(d*10^(-6))^2/(18*0.001)', CAST = 'Vc=a*b*h/1000; As=2*(a*b+a*h+b*h)/100';
+const BQ = 'V=pi*(D/1000)^2/4*(H-T)', PK = 'k=((w+b)/w)^2';
 const last = s => s.split(';').pop().trim(), end = (s, k) => s + '; ' + k; // end(ขั้นก่อน, นิพจน์คำตอบ)
 const W = {
   riemann: { e: 'b^3/3' },
@@ -100,6 +101,16 @@ const W = {
   heart: { Q: 'h*s/1000', P: 'Q=h*s/1000; Q*r' },
   shock: { I: 'V/(R+S)*1000' },
   arrester: { V: 'U+2*S*L/300', m: 'V=U+2*S*L/300; (B/V-1)*100' },
+  'ore-block': { T: 'V=A*t; V*d', M: 'V=A*t; W=V*d; W*g/1000' },
+  cutoff: { k: 'u=p*r/100; c/u', R: 'p*r/100*g', m: 'R=p*r/100*g; R-c' },
+  blast: { Q: BQ + '; V*e', P: BQ + '; Q=V*e; Q/(B*S*H)', z: BQ + '; Q=V*e; R/sqrt(Q)' },
+  'strip-ratio': { s: 'h/(m*d)', b: '(p-c)/w', x: 'b=(p-c)/w; b*m*d' },
+  pillar: { p: PK + '; g*H/1000*k', c: 'S*(0.64+0.36*w/h)', F: PK + '; σ=g*H/1000*k; C=S*(0.64+0.36*w/h); C/σ', e: PK + '; (1-1/k)*100' },
+  'gas-dilute': { q: 'g=G/60; g*(100-c)/(c-a)', x: 'g=G/60; (a*Q+100*g)/(Q+g)' },
+  'truck-shovel': { m: 'l=k*u/60; N*l/(l+t)', P: 'l=k*u/60; m=N*l/(l+t); min(1,m)*60/l*C*e/100' },
+  bond: { E: '10*W*(1/sqrt(p)-1/sqrt(F))', P: 'E=10*W*(1/sqrt(p)-1/sqrt(F)); E*Q' },
+  flotation: { R: 'y=(f-t)/(c-t); y*c/f*100', C: 'y=(f-t)/(c-t); y*Q', L: 'y=(f-t)/(c-t); (1-y)*Q*t/100' },
+  'acid-rock': { a: '31.25*s', r: 'a=31.25*s; n/a', L: 'a=31.25*s; (a-n)*M' },
 };
 // โจทย์ต้องเป็นสภาพที่สมเหตุผล และไม่อยู่ตรงที่ปัดเลขนิดเดียวแล้วคำตอบเปลี่ยนมาก: (ค่าที่ให้, ผล) → ใช้ได้
 const OK = {
@@ -109,6 +120,8 @@ const OK = {
   'fire-growth': (v, o) => o.L > 0.8, 'thin-lens': v => Math.abs(v.o - v.f) > 0.2 * v.f, arrester: (v, o) => Math.abs(o.m) > 15, traverse: (v, o) => Math.min(Math.abs(o.E), Math.abs(o.N)) > 0.1 * v.d, 'chain-reaction': v => Math.abs(v.k - 1) > 0.002,
   gradient: (v, o) => Math.abs(o.d) > 0.2 * o.g, matrix: (v, o) => Math.abs(o.D) > 0.5 && !(Math.abs(o.l1) < 0.3), 'pump-system': (v, o) => o.h > 0.15 * v.H, 'train-brake': (v, o) => o.e > 0.2, 'rc-beam': (v, o) => typeof o.M == 'number', rlc: (v, o) => o.p > 0.05, heart: (v, o) => o.P > 40 && o.P < 160,
   irrigation: v => v.k * v.e - v.r > 0.5, 'soil-water': v => v.n - v.w > 2 && v.c > v.n, 'slope-fs': (v, o) => o.F > 0.2 && o.F < 6, chiller: v => v.a - v.b >= 2, evm: (v, o) => o.c > 0.4 && o.c < 2, reactors: (v, o) => o.c > 3 && o.p < 99, 'weak-acid': v => v.p > 2.5,
+  blast: (v, o) => v.S >= v.B && v.S <= 1.5 * v.B && v.T >= 0.7 * v.B && o.P > 0.15 && o.P < 1.2, 'strip-ratio': (v, o) => v.p > 1.2 * v.c, pillar: (v, o) => o.F > 0.5 && o.F < 8 && v.w / v.h < 10, 'gas-dilute': (v, o) => o.q < 150 && o.x < 15 && v.c - v.a > 0.2, cutoff: (v, o) => o.k < 8 && Math.abs(o.m) > 0.25 * v.c,
+  'truck-shovel': (v, o) => o.m > 0.3 && o.m < 1.8, bond: v => v.F > 20 * v.p, flotation: v => v.f > 3 * v.t, 'acid-rock': (v, o) => Math.abs(o.a - v.n) > 0.15 * o.a,
 };
 const D2 = Math.PI / 180, FN = { sqrt: Math.sqrt, ln: Math.log, log: Math.log10, log2: Math.log2, exp: Math.exp, sin: x => Math.sin(x * D2), cos: x => Math.cos(x * D2), tan: x => Math.tan(x * D2), acos: x => Math.acos(x) / D2, min: Math.min, ceil: Math.ceil };
 const NAME = { sqrt: '√', log2: 'log<sub>2</sub>', acos: 'cos<sup>−1</sup>', ceil: 'ปัดขึ้น' };

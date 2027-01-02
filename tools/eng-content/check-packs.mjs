@@ -5,7 +5,7 @@ const DIR=process.argv.length>2?process.argv.slice(2):['.'], F=(...n)=>{for(cons
 const S=createRequire(import.meta.url)(F('eng-sims.js')), cur=J('eng-curriculum.json'), labs=J('eng-labs.json'), base=J('eng-lessons.json');
 const err=[], ok=(c,m)=>c||err.push(m); let n=0, q=0, lg=0;
 const known=new Set([...Object.keys(base.existing),...base.newBranches.map(x=>x.id),...base.foundation.map(x=>x.id)]);
-const packs=['electrical-eng','rail-eng','mechanical-eng','building-maintenance-eng','mechatronics-eng','industrial-eng','energy-eng','manufacturing-eng','civil-eng','aerospace-eng','automotive-eng','computer-eng','software-eng','cybersecurity-eng','fire-eng','telecom-eng','construction-eng','architectural-eng','information-eng','systems-eng','survey-eng','environmental-eng','water-eng','geological-eng','coastal-eng','naval-eng','biomedical-eng','materials-eng','chemical-eng','food-eng','agricultural-eng','optical-eng','petroleum-eng','nuclear-eng'].map(b=>J(`eng-pack-${b}.json`,`${b}.json`)); packs.forEach(p=>p.lessons.forEach(l=>known.add(l.id)));
+const packs=['electrical-eng','rail-eng','mechanical-eng','building-maintenance-eng','mechatronics-eng','industrial-eng','energy-eng','manufacturing-eng','civil-eng','aerospace-eng','automotive-eng','computer-eng','software-eng','cybersecurity-eng','fire-eng','telecom-eng','construction-eng','architectural-eng','information-eng','systems-eng','survey-eng','environmental-eng','water-eng','geological-eng','coastal-eng','naval-eng','biomedical-eng','materials-eng','chemical-eng','food-eng','agricultural-eng','optical-eng','petroleum-eng','nuclear-eng','mining-eng'].map(b=>J(`eng-pack-${b}.json`,`${b}.json`)); packs.forEach(p=>p.lessons.forEach(l=>known.add(l.id)));
 const by={};
 for(const p of packs){ const B=cur.branches.find(b=>b.id==p.branch), core=B.items.filter(i=>i.kind=='core');
   ok(core.length==p.lessons.length,p.branch+' จำนวนวิชาไม่ครบ');
@@ -24,7 +24,20 @@ for(const p of packs){ const B=cur.branches.find(b=>b.id==p.branch), core=B.item
 // ลิงก์ใกล้เคียง: วิชาต้องยังไม่มีบทของตัวเอง และปลายทางต้องเป็นบทของสาขาอื่นที่มีจริง
 let rl=0; for(const b of cur.branches)for(const i of b.items)if(i.related){rl++; ok(!i.lesson&&by[i.related]&&!i.related.startsWith(b.id+'/'),i.id+' ลิงก์ใกล้เคียง '+i.related)}
 // เทียบคำตอบในบทกับแบบจำลองซึ่งเขียนสูตรแยกไว้
-const X=[['electrical-eng/electromagnetics','wire-field',{I:1000,r:.5},'B',1e-3,'0.4'],
+const X=[['mining-eng/surface-mining','strip-ratio',{h:40,m:8,d:1.3,p:900,c:350,w:80},'s',1,'3.85'],
+['mining-eng/surface-mining','strip-ratio',{h:40,m:8,d:1.3,p:900,c:350,w:80},'x',1,'71.5'],
+['mining-eng/drilling-and-blasting','blast',{D:89,B:2.7,S:3.3,H:9,T:2.5,e:820,R:300},'Q',1,'33.2'],
+['mining-eng/drilling-and-blasting','blast',{D:89,B:2.7,S:3.3,H:9,T:2.5,e:820,R:300},'P',1,'0.41'],
+['mining-eng/underground-mining','pillar',{H:100,w:15,b:6,h:3,S:6.2,g:25},'F',1,'3.09'],
+['mining-eng/underground-mining','pillar',{H:100,w:10,b:6,h:3,S:6.2,g:25},'F',1,'1.78'],
+['mining-eng/mine-ventilation','mine-vent',{R:.5,Q:50,e:70},'P',1,'89.3'],
+['mining-eng/mine-ventilation','gas-dilute',{G:6,c:1,a:0,Q:15},'x',1,'0.66'],
+['mining-eng/mining-machinery-and-materials-handling','truck-shovel',{N:5,C:90,k:5,u:30,t:14,e:80},'m',1,'0.76'],
+['mining-eng/comminution-and-sizing','bond',{W:14,F:10000,p:100,Q:200},'E',1,'12.6'],
+['mining-eng/mineral-separation-and-flotation','flotation',{f:2,c:25,t:.2,Q:500},'R',1,'90.7'],
+['mining-eng/mineral-economics','cutoff',{p:2000,r:90,c:900,g:1.2},'k',1,'0.50'],
+['mining-eng/mine-safety-and-environment','acid-rock',{s:1.2,n:25,M:50},'a',1,'37.5'],
+['electrical-eng/electromagnetics','wire-field',{I:1000,r:.5},'B',1e-3,'0.4'],
 ['electrical-eng/ac-and-three-phase-circuits','power-factor',{P:60,a:.8,b:.95},'q',1,'25.3'],
 ['electrical-eng/electrical-installation-design','voltage-drop',{V:400,I:76.41,L:60,r:23.7/35,x:.08,p:.85},'d',1,'4.9'],
 ['electrical-eng/electrical-installation-design','voltage-drop',{V:400,I:458.5,L:60,r:23.7/35,x:.08,p:.35},'d',1,'14.9'],

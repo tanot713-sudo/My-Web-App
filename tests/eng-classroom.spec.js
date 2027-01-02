@@ -47,6 +47,23 @@ test.describe('ตัวล้าง/ตัวอ่าน (known-answer)', () =
     expect(E.cleanPack(F.PACKS['electrical-eng'], 'electrical-eng').topics['ee-circuit'].links.map((l) => l.url)).toEqual(['https://example.org/sim']);
     expect(E.cleanPack(p, 'civil-eng')).toBeNull();
   });
+  test('add-pack.mjs: เติมบทลงวิชาที่ว่างตามชื่อ/คำสำคัญ ไม่แตะของเดิม ไม่ยอมเขียนลง repo', () => {
+    const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eng-pack-')), at = (f) => path.join(dir, f), root = path.join(__dirname, '..');
+    const b = clone(F.BUNDLE), br = b.index.branches.find((x) => x.id === 'electrical-eng'), old = clone(b.index.topics);
+    br.items.push({ id: 'electrical-eng/x90', th: 'วิชาชื่อตรง', y: 2, kind: 'core', p: [], lesson: null }, { id: 'electrical-eng/x91', th: 'หลักการคำพิเศษ', y: 3, kind: 'core', p: [], lesson: null });
+    const L = (slug, title, match, prereqs = []) => ({ id: 'electrical-eng/' + slug, title, match, overview: 'o', keyConcepts: ['k'], lesson: '## หัวข้อ', quiz: F.quiz('grounding'), prereqs, sims: ['riemann'], sources: [] });
+    fs.writeFileSync(at('b.json'), JSON.stringify(b));
+    fs.writeFileSync(at('p.json'), JSON.stringify({ v: 1, branch: 'electrical-eng', lessons: [L('aa', 'ชื่อตรง', []), L('bb', 'อื่น', ['คำพิเศษ'], ['electrical-eng/aa']), L('cc', 'ไม่มีคู่', [])] }));
+    const run = (...a) => spawnSync('node', [path.join(root, 'tools/eng-content/add-pack.mjs'), at('b.json'), at('p.json'), ...a], { encoding: 'utf8' });
+    const r = run(at('out.json')); expect(r.stderr).toBe(''); expect(r.stdout).toContain('เติม 2/3 บท'); expect(r.stdout).toContain('cc (ไม่มีคู่)');
+    const o = JSON.parse(fs.readFileSync(at('out.json'), 'utf8')), x = E.cleanIndex(o.index);
+    expect(E.listOf(x, 'electrical-eng').slice(-2)).toEqual(['electrical-eng/x90', 'electrical-eng/x91']);
+    expect(x.topics['electrical-eng/x91'].p).toEqual(['electrical-eng/x90']);
+    for (const id of Object.keys(old)) expect(o.index.topics[id]).toEqual(old[id]);
+    expect(run(at('out2.json'), '--append').stdout).toContain('เติม 3/3 บท');
+    expect(run(path.join(root, 'x.json')).status).not.toBe(0); expect(fs.existsSync(path.join(root, 'x.json'))).toBe(false);
+  });
   test('โมเดล 3 มิติ: ทุกตัวมีไฟล์ มีข้อมูลใน parts.json มีตัวขยับ และอยู่ใน PRECACHE', () => {
     const root = path.join(__dirname, '..'), fs = require('fs'), txt = (f) => fs.readFileSync(path.join(root, f), 'utf8');
     const { D3, byId } = require('../eng-sims.js'), parts = JSON.parse(txt('assets/eng/glb/parts.json')), mod = txt('eng-3d.js'), sw = txt('sw.js');
