@@ -5,7 +5,7 @@
             + การ์ดมาตรา/ไฮไลต์ tanot:law:cards (sync list, FSRS; ไฮไลต์ kind 'hl' หน้า/หลังอยู่ในแถว) · หน้าการ์ดจากชุดตัวบท law-packs/ (LawCalc.cardFace — ข้อความเต็ม)
      lang — lang-practice:srs {key: FSRS} · หน้าการ์ดจาก tanot:learn:faces:lang (หน้าภาษาเขียนไว้) + lang-practice:faces (การ์ด ::w::/::s:: ของชุดคำที่ใช้บ่อย)
      books — tanot:books:cards (sync list, FSRS ฟิลด์เดียวกับ law/lang) · หน้าการ์ด front/back อยู่ในแถวเอง
-     biz/eng — lbe:<business|engineering>:srs {qKey: {interval, due}} ขั้นบันได · หน้าการ์ดจาก <script id="course-data"> ในหน้าห้องเรียน
+     biz/eng — lbe:<business|engineering>:srs {qKey: {interval, due}} ขั้นบันได · หน้าการ์ด: ธุรกิจจาก <script id="course-data"> ในหน้าห้องเรียน · วิศวกรรมจาก R2 (eng-content.js)
    ══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -66,9 +66,10 @@
     return T('mon', { n: Math.round(d / 30) });
   }
 
-  /* ── หน้าการ์ดของห้องเรียนธุรกิจ/วิศวะ: qKey = `${subjId}:${topicId}:${i}` เฉพาะหัวข้อที่มี quiz (ตรงกับ QUESTION_BANK ในหน้านั้น) ── */
+  /* ── หน้าการ์ดของห้องเรียนธุรกิจ: qKey = `${subjId}:${topicId}:${i}` เฉพาะหัวข้อที่มี quiz (ตรงกับ QUESTION_BANK ในหน้านั้น) ── */
   var lbeCache = {};
-  function lbeQuestions(src) {
+  function lbeQuestions(src, keys) {
+    if (src === 'eng') return TanotEng.questions(keys).catch(function () { return null; }); // เนื้อหาอยู่ใน R2
     if (lbeCache[src]) return lbeCache[src];
     lbeCache[src] = fetch(LBE[src].page, { credentials: 'same-origin' }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
@@ -146,7 +147,7 @@
     return Promise.all([
       LC.lawNotes(),
       lbeDue.biz.length ? lbeQuestions('biz') : null,
-      lbeDue.eng.length ? lbeQuestions('eng') : null,
+      lbeDue.eng.length ? lbeQuestions('eng', lbeDue.eng.map(function (e) { return e[0]; })) : null,
       lawStatuteCards(now)
     ]).then(function (res) {
       var cards = res[3].cards.slice(), missing = { law: res[3].missing, lang: 0, biz: 0, eng: 0, books: 0, lecture: 0, coding: 0 };

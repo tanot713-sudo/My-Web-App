@@ -37,7 +37,7 @@ test.describe('เลือกหน้า', () => {
   });
 
   test('ไม่แน่ใจ = ชุดเต็ม', () => {
-    for (const f of ['theme.css', 'theme-boot.js', 'shell.js', 'i18n.js', 'palette.js', 'palette-calc.js', 'tanot-data.js', 'data-registry.js', 'ai-chat-widget.js', 'icons.svg', 'assets/backgrounds/law-dark.webp', 'vendor/lucide/lucide.min.js']) isFull(f);
+    for (const f of ['theme.css', 'theme-boot.js', 'shell.js', 'i18n.js', 'palette.js', 'palette-calc.js', 'tanot-data.js', 'data-registry.js', 'ai-chat-widget.js', 'icons.svg', 'assets/backgrounds/law-dark.webp', 'vendor/react/react-dom.production.min.js']) isFull(f);
     for (const f of ['tests/visual.spec.js', 'tests/theme-audit.spec.js', 'tests/helpers.js', 'tests/home-fixtures.js', 'tests/theme-baseline.json', 'tests/__screenshots__/visual.spec.js/tax-390-dark.png', 'tests/playwright.config.js', 'tests/package-lock.json', 'tests/affected-pages.js', '.github/workflows/deploy-pages.yml']) isFull(f);
     isFull('unknown-file.js');              // ไม่มีในต้นไม้ (ลบ/เปลี่ยนชื่อ)
     isFull('robots.txt');                   // มีจริงแต่ไม่มีหน้าไหนใช้

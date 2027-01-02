@@ -101,7 +101,7 @@ const REACT_PAGES = ['languages', 'classroom-business', 'classroom-engineering']
     for (const need of ['href="react-pages.css"', 'src="vendor/react/react.production.min.js"', 'src="vendor/react/react-dom.production.min.js"', `src="${page}.compiled.js"`]) {
       if (!h.includes(need)) bad.push(`${page}.html ไม่มี ${need}`);
     }
-    if (!/<body data-layout="(tool|reader|app)"/.test(h)) bad.push(`${page}.html ไม่มี body[data-layout]`);
+    if (!/<body data-layout="(tool|reader|app|dashboard)"/.test(h)) bad.push(`${page}.html ไม่มี body[data-layout]`);
   }
   if (bad.length) fail('react-no-cdn', `หน้า React ต้องไม่พึ่ง Tailwind/Babel/unpkg ตอนรัน: ${bad.join('; ')}`);
   else ok('react-no-cdn', '3 หน้าใช้ vendor/ + CSS/JS ที่คอมไพล์แล้ว ไม่มี CDN ของ Tailwind/React/Babel');
@@ -302,6 +302,8 @@ else ok('credits', `${used.size} ไลบรารีมีใน credits.html 
   if (strayCook.length) fail('cook-theme', 'cook-theme.css ใช้ได้เฉพาะ cooking.html — เอาออกจาก ' + strayCook.join(', '));
   const strayTax = tg.strayTaxTheme();
   if (strayTax.length) fail('tax-theme', 'tax-theme.css ใช้ได้เฉพาะ tax.html — เอาออกจาก ' + strayTax.join(', '));
+  const strayEng = tg.strayEngTheme();
+  if (strayEng.length) fail('eng-theme', 'eng-theme.css ใช้ได้เฉพาะ classroom-engineering.html — เอาออกจาก ' + strayEng.join(', '));
   const strayBiz = tg.strayBizTheme();
   if (strayBiz.length) fail('biz-theme', 'biz-theme.css ใช้ได้เฉพาะ classroom-business.html — เอาออกจาก ' + strayBiz.join(', '));
   if (worse.length) {

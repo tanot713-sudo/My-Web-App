@@ -14,8 +14,10 @@ const CP = require(path.join(__dirname, '..', 'cooking-plan-calc.js'));
 const AUDIT_JS = path.join(__dirname, 'theme-audit-page.js');
 const DAY = 86400000;
 
+const { mockEng } = require('./eng-content-fixture');
 async function openHome(page, { data = true, overrides, width = 1100, theme = 'light', lang, at = NOW, path: p = '/index.html' } = {}) {
   const errors = await prepare(page, { theme });
+  await mockEng(page);
   if (lang) await page.addInitScript((l) => localStorage.setItem('ome:lang', l), lang);
   if (data) await page.addInitScript(seedFull);
   if (overrides) await page.addInitScript(applyOverrides, overrides);
@@ -102,8 +104,12 @@ test.describe('home-calc.js (known-answer)', () => {
     expect(rows).toHaveLength(1); // lang-jp ไม่มีวลีที่ทำเครื่องหมาย
     expect(rows[0]).toMatchObject({ langId: 'lang-en', marked: 5, total: 8, done: 5, pct: 63, next: 'B' });
     expect(H.langRows({ 'lang-en:A': [true] }, null)[0]).toMatchObject({ marked: 1, pct: null, next: null });
-    const topics = H.lbeTopics('eng', { engineering: [{ id: 'c', title: 'โยธา' }, { id: 'm', title: 'เครื่องกล' }], 'elec-maint': [{ id: 'e', title: 'ไฟฟ้า' }] });
-    expect(topics.map((t) => t.k)).toEqual(['engineering:c', 'engineering:m', 'elec-maint:e']);
+    const topics = [{ k: 'engineering:c', title: 'โยธา' }, { k: 'engineering:m', title: 'เครื่องกล' }, { k: 'elec-maint:e', title: 'ไฟฟ้า' }];
+    // สาขาวิศวกรรมที่ใช้นับ: เปิดล่าสุด → ไม่มีก็จากบทที่เรียนครบ (ภาพรวมสาขา / วิชาใช้ร่วม)
+    expect(H.engBranch({ b: 'civil-eng', t: 'x' }, { 'engineering:mining-eng': true })).toBe('civil-eng');
+    expect(H.engBranch({}, { 'engineering:mining-eng': true })).toBe('mining-eng');
+    expect(H.engBranch(null, { 'elec-maint:grounding': true })).toBe('elec-maint');
+    expect(H.engBranch([], {})).toBe('');
     expect(H.lbeTopics('biz', { business: { management: { title: 'จัดการ' }, hrm: { title: 'บุคคล' } } }).map((t) => t.k)).toEqual(['business:management', 'business:hrm']);
     expect(H.lbeRow('eng', { 'engineering:c': true }, topics)).toMatchObject({ done: 1, total: 3, pct: 33, next: 'เครื่องกล' });
     expect(H.lbeRow('eng', { 'engineering:c': true, 'engineering:m': true, 'elec-maint:e': true }, topics)).toMatchObject({ pct: 100, next: null });
@@ -312,23 +318,26 @@ test.describe('หน้าแรก: ข้อมูลครบ', () => {
     await expect(biz.locator('[data-p]')).toHaveText('17%'); // 2 / 12 หัวข้อ
     await expect(biz).toContainText('บทถัดไป: เศรษฐศาสตร์ธุรกิจ'); // ลำดับตามแผนที่สาขา (biz-content.js)
     await expect(biz.locator('a.btn')).toHaveAttribute('href', 'classroom-business.html');
-    await expect(l.locator('[data-src=eng] [data-p]')).toHaveText(/\d+%/);
+    await expect(l.locator('[data-src=eng] [data-p]')).toHaveText('50%'); // ภาพรวมโยธา 1 / 2 บท (ดัชนีใน R2)
+    await expect(l.locator('[data-src=eng]')).toContainText('บทถัดไป: แคลคูลัสตัวอย่าง');
     // วิชาที่ไม่มียอดรวม: แสดงเท่าที่มี + ลิงก์ไปหน้านั้น
     await expect(l.locator('[data-src=law]')).toContainText('อ่านแล้ว 3 หัวข้อ');
     await expect(l.locator('[data-src=music]')).toContainText('เรียนแล้ว 2 บท');
     await expect(l.locator('[data-src=music] a.btn')).toHaveAttribute('href', 'music.html');
     await expect(l.locator('[data-src=law] [data-p]')).toHaveCount(0);
     const cache = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:home:cache')));
-    expect(Object.keys(cache).sort()).toEqual(['biz', 'eng', 'lang', 'ts']);
+    expect(Object.keys(cache).sort()).toEqual(['biz', 'eng', 'engB', 'lang', 'ts']);
+    expect(cache.engB).toBe('civil-eng');
     expect(errors).toEqual([]);
   });
 
   test('ยอดรวมจากหน้าวิชา: ดึงครั้งเดียว (มีแคชที่ยังใหม่ = ไม่ดึงซ้ำ) · ดึงไม่ได้ = ยังแสดงเท่าที่มี ไม่ error', async ({ page, context }) => {
     const reqs = [];
-    page.on('request', (r) => { if (/\/(languages|classroom-business|classroom-engineering)\.html$/.test(r.url())) reqs.push(new URL(r.url()).pathname); });
+    page.on('request', (r) => { if (/\/(languages|classroom-business|classroom-engineering)\.html$|ns=eng&latest/.test(r.url())) reqs.push(new URL(r.url()).pathname); });
     await openHome(page);
     await expect(page.locator('[data-lang="lang-en"] [data-p]')).toHaveText('2%');
-    expect(reqs.sort()).toEqual(['/classroom-business.html', '/classroom-engineering.html', '/languages.html']);
+    expect(reqs.sort()).toEqual(['/api/files', '/classroom-business.html', '/languages.html']);
+    await expect(page.locator('[data-src=eng] [data-p]')).toHaveText('50%');
     reqs.length = 0;
     await page.reload(); await page.waitForSelector('[data-lang="lang-en"] [data-p]');
     expect(reqs).toEqual([]); // แคชใหม่ (< 14 วัน)

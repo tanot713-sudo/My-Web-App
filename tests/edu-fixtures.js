@@ -20,7 +20,8 @@ function course(name) {
   });
   return out;
 }
-const BIZ = course('business'), ENG = course('engineering');
+const ENGF = require('./eng-content-fixture'); // บทเรียนวิศวกรรมอยู่ใน R2 — เทสต์ใช้เนื้อหาสังเคราะห์
+const BIZ = course('business'), ENG = ENGF.LIST;
 const quizKeys = (list, n) => {
   const keys = [];
   list.forEach((t) => t.quiz.forEach((q, i) => keys.push(`${t.subj}:${t.id}:${i}`)));
@@ -119,6 +120,7 @@ function review(h) {
   return {
     page: 'review.html',
     seed,
+    route: (page) => ENGF.mockEng(page),
     wait: async (p) => { // การ์ดกฎหมายอยู่ใน IndexedDB ของหน้ากฎหมาย → ใส่แล้วโหลดหน้าใหม่
       await p.evaluate(seedLawIdb, lawNotes());
       await p.reload({ waitUntil: 'load' }); await p.waitForSelector('nav.ome-nav', { timeout: 30000 }); await settle(p, 1200);
@@ -195,6 +197,58 @@ function books(h) {
   };
 }
 
+/* ───────── classroom-engineering (บทเรียนจาก R2 จำลอง) ───────── */
+function eng(h) {
+  const { settle } = h, t0 = NOW;
+  const seed = Object.assign({}, LEARN_SEED, {
+    'lbe:engineering:xp': '1300',
+    'lbe:engineering:completed': { 'engineering:electrical-eng': true, 'eng-foundation:f-calc1': true },
+    'lbe:engineering:last': { b: 'electrical-eng', t: 'ee-circuit', at: t0 - DAY },
+    'lbe:engineering:notes': {
+      'engineering:electrical-eng': { text: '# Heading\n## Sub heading\n- point **one** with ==highlight==\n\n1. first\n`code` and *italic*', updatedAt: t0 - DAY },
+      'eng-foundation:f-phys1': { text: 'A short note about this topic.', updatedAt: t0 - 3 * DAY }
+    },
+    'lbe:engineering:srs': Object.fromEntries(quizKeys(ENG, 4).map((k, i) => [k, { interval: 3, due: t0 - (i + 1) * 1000 }])),
+    'lbe:engineering:exams': [{ date: new Date(t0 - DAY).toISOString(), score: 8, total: 10, sec: 312 }, { date: new Date(t0 - 4 * DAY).toISOString(), score: 15, total: 20, sec: 734 }]
+  });
+  const k = (p, key) => p.evaluate((q) => { const el = document.querySelector(`[data-k="${q}"]`); if (el) el.click(); return !!el; }, key);
+  const at = (hash) => async (p) => { await p.evaluate((x) => { location.hash = x; }, hash); await settle(p, 400); };
+  const click = (key, ms) => async (p) => { await k(p, key); await settle(p, ms || 250); };
+  const wrong = (p) => p.evaluate(() => { const el = document.querySelector('[data-k="opt"]:not([data-right])'); if (el) el.click(); });
+  const right = (p) => p.evaluate(() => { const el = document.querySelector('[data-right]'); if (el) el.click(); });
+  const through = async (p) => { for (let i = 0; i < 24 && await p.evaluate(() => !!document.querySelector('[data-k="opt"]')); i++) { await (i % 3 ? right : wrong)(p); await settle(p, 60); await k(p, 'qnext'); await settle(p, 60); } await settle(p, 200); };
+  const states = [
+    ['home', async () => {}],
+    ['home-search', async (p) => { await p.fill('[data-k="search"]', 'วงจร'); await settle(p, 250); }],
+    ['home-none', async (p) => { await p.fill('[data-k="search"]', 'zzzz'); await settle(p, 250); }],
+    ['branch', at('b=electrical-eng')],
+    ['branch-year4', async (p) => { await p.evaluate(() => { const b = document.querySelectorAll('[data-k="year"]'); if (b[3]) b[3].click(); }); await settle(p, 250); }],
+    ['branch-chain', async (p) => { await p.evaluate(() => { const b = document.querySelector('[data-tid="ee-power"]'); if (b) b.focus(); }); await settle(p, 250); }],
+    ['branch-ref', async (p) => { await p.evaluate(() => { const d = document.querySelector('details'); if (d) d.open = true; }); await settle(p, 250); }],
+    ['branch-steps', at('b=eng-foundation')],
+    ['branch-flat', at('b=elec-maint')],
+    ['topic', at('b=electrical-eng&t=ee-circuit')],
+    ['note-typed', async (p) => { await p.fill('#engNote', '# Title\n- bullet **bold** ==mark==\n\nplain text'); await settle(p, 250); }],
+    ['note-preview', click('note-preview')],
+    ['lab', click('tab-lab', 500)],
+    ['quiz', at('b=electrical-eng&t=ee-circuit&v=quiz')],
+    ['quiz-wrong', async (p) => { await wrong(p); await settle(p, 250); }],
+    ['quiz-right', async (p) => { await k(p, 'qnext'); await settle(p, 100); await right(p); await settle(p, 250); }],
+    ['quiz-end', async (p) => { await k(p, 'qnext'); await settle(p, 100); await through(p); }],
+    ['review', at('v=review')],
+    ['review-open', click('reveal')],
+    ['review-through', async (p) => { for (let i = 0; i < 12 && await p.evaluate(() => !!document.querySelector('[data-k="reveal"], [data-k="recalled"]')); i++) { await k(p, 'reveal'); await settle(p, 60); await k(p, i % 2 ? 'notyet' : 'recalled'); await settle(p, 60); } await settle(p, 200); }],
+    ['exam', at('v=exam')],
+    ['exam-q', click('start10', 400)],
+    ['exam-end', through],
+    ['exam-again', click('examAgain')],
+    ['notes', at('v=notes')],
+    ['notes-none', async (p) => { await p.fill('[data-k="notesQuery"]', 'zzzzqq'); await settle(p, 250); }]
+  ];
+  return { page: 'classroom-engineering.html', seed, route: (page) => ENGF.mockEng(page), wait: (p) => p.waitForSelector('[data-k="branch"]'), states };
+}
+
+/* ───────── classroom-business ───────── */
 /* ───────── classroom-business (หน้าใหม่ 2027-01: แผนที่ → สาขา → อ่าน → คำถาม) ───────── */
 function biz(h) {
   const { settle } = h;
@@ -241,7 +295,7 @@ function biz(h) {
 /* ───────── classroom-engineering (และข้อมูลตั้งต้นของ business) ───────── */
 function lbe(h, name) {
   const { dom, settle, val } = h;
-  const list = name === 'business' ? BIZ : ENG;
+  const list = BIZ;
   const withQuiz = list.filter((t) => t.quiz.length);
   const noQuiz = list.filter((t) => !t.quiz.length);
   const second = withQuiz[1] || withQuiz[0];
@@ -494,6 +548,6 @@ function law(h) {
 const ALLOW = [];
 
 function targets(h) {
-  return [review(h), books(h), law(h), biz(h), lbe(h, 'engineering')];
+  return [review(h), books(h), law(h), biz(h), eng(h)];
 }
 module.exports = { targets, ALLOW, NOW };

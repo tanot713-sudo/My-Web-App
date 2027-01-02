@@ -37,6 +37,7 @@ CLAUDE.md นี้เป็นแกนกลาง ส่วนที่เห
 | `learn-core.js`, `fsrs.js`, `review.html/js`, `classroom-business.*`, `biz-content.js`, `biz-labs.js`, `biz-theme.css` | `docs/rules/learning.md` |
 | `coding.*`, `py-runner-worker.js` | `docs/rules/coding.md` |
 | `classroom-law.*`, `law-*.js`, `law-packs/` | `docs/rules/law.md` |
+| `classroom-engineering.*`, `eng-content.js`, `eng-sims.*`, `eng-bench.js`, `eng-work.js`, `eng-figs.js`, `eng-3d.js`, `eng-theme.css`, `tools/eng-content/`, `assets/eng/`, `tools/eng-models/` | `docs/rules/engineering.md` |
 | `maintenance.*`, `mnt-*.js` | `docs/rules/maintenance.md` |
 | `health.*` | `docs/rules/health.md` |
 | `receipts.*` | `docs/rules/receipts.md` |

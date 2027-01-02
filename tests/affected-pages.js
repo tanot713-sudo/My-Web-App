@@ -19,8 +19,8 @@ const CENTRAL = /^(theme\.css|theme-boot\.js|shell\.js|i18n\.js|palette[\w-]*\.j
 // .html ในโค้ดเกือบทั้งหมดเป็นลิงก์ (ไม่ใช่การโหลด) — นอกจาก <iframe src> ในหน้าแล้ว มีเฉพาะที่นี่ที่โหลดหน้าอื่นจริง
 // (affected-pages.spec.js เปิดทุกหน้าแล้วเทียบ request จริง — ตัวใหม่ที่ไม่อยู่ในนี้จะล้มที่นั่น)
 const LOADS_HTML = {
-  'index.js': ['languages.html', 'classroom-business.html', 'classroom-engineering.html'], // fetch อ่านยอดรวมบท
-  'review.js': ['classroom-business.html', 'classroom-engineering.html'], // fetch อ่านคำถาม
+  'index.js': ['languages.html', 'classroom-business.html'], // fetch อ่านยอดรวมบท
+  'review.js': ['classroom-business.html'], // fetch อ่านคำถาม
   'craft-app.js': ['craft-frame.html'], // iframe
 };
 

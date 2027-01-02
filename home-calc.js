@@ -6,8 +6,8 @@
    ข้อมูลที่อ่าน (อ่านอย่างเดียว ไม่เปลี่ยนรูปแบบของหน้าเจ้าของ):
      tanot:nav:last        cache (ต่อเครื่อง ไม่ซิงก์/ไม่สำรอง/ไม่ย้าย) map { 'หน้า.html': ms } — shell.js เขียนทุกครั้งที่เปิดหน้า (ใช้กับ "เรียนต่อ" และ "ใช้ล่าสุด" ของหน้าหมวด)
      tanot:home:layout     local { v:1, order:[แถว…], hidden:[กล่อง…] } — "จัดหน้าแรก"
-     tanot:home:cache      cache { ts, lang:{id:{title, cats:[{name,n}]}}, biz:[{k,title}], eng:[{k,title}] } — ยอดรวมบท/วลีที่ดึงจาก
-                           languages.html / classroom-business.html / classroom-engineering.html (อ่านครั้งเดียวต่อ 14 วัน เฉพาะเมื่อผู้ใช้มีความคืบหน้าของวิชานั้น)
+     tanot:home:cache      cache { ts, lang:{id:{title, cats:[{name,n}]}}, biz:[{k,title}], eng:[{k,title}], engB:'<สาขาของยอดนี้>' } — ยอดรวมบท/วลีที่ดึงจาก
+                           languages.html / classroom-business.html / ดัชนีบทเรียนวิศวกรรมใน R2 (eng-content.js) (อ่านครั้งเดียวต่อ 14 วัน เฉพาะเมื่อผู้ใช้มีความคืบหน้าของวิชานั้น)
      ความคืบหน้า: lang-practice:progress { 'lang-xx:<หมวด>': [bool ต่อวลี] } · lbe:<business|engineering>:completed { 'วิชา:หัวข้อ': true } ·
                   tanot:barprep:lessonread { วิชา: { หัวข้อ: 1 } } · tanot:<music|sports|cooking>:progress { 'แทร็ก::ลำดับ': true }
    ══════════════════════════════════════════════════════════════════ */
@@ -235,15 +235,17 @@
     });
     return out;
   }
-  /** หัวข้อของห้องเรียน (ลำดับเดียวกับ SUBJECTS ในหน้า): ธุรกิจ = business{id:{title}} · วิศวกรรม = engineering[] + elec-maint[] */
+  /** หัวข้อของห้องเรียนธุรกิจ business{id:{title}} (ลำดับเดียวกับในหน้า) — วิศวกรรมใช้ engTopics (เนื้อหาอยู่ใน R2) */
   function lbeTopics(src, course) {
     var out = [];
-    if (!isObj(course)) return out;
-    if (src === 'biz' && isObj(course.business)) Object.keys(course.business).forEach(function (id) { out.push({ k: 'business:' + id, title: String((course.business[id] || {}).title || id) }); });
-    if (src === 'eng') ['engineering', 'elec-maint'].forEach(function (sj) {
-      (Array.isArray(course[sj]) ? course[sj] : []).forEach(function (t) { if (t && t.id) out.push({ k: sj + ':' + t.id, title: String(t.title || t.id) }); });
-    });
+    if (src === 'biz' && isObj(course) && isObj(course.business)) Object.keys(course.business).forEach(function (id) { out.push({ k: 'business:' + id, title: String((course.business[id] || {}).title || id) }); });
     return out;
+  }
+  /** สาขาวิศวกรรมที่กำลังเรียน: เปิดล่าสุด (lbe:engineering:last) → ไม่มีก็สาขาของบทแรกที่เรียนครบ */
+  function engBranch(last, completed) {
+    if (isObj(last) && last.b) return String(last.b);
+    var k = isObj(completed) ? Object.keys(completed).filter(function (x) { return completed[x]; })[0] : '';
+    return k ? (k.indexOf('engineering:') === 0 ? k.slice(12) : k.split(':')[0]) : '';
   }
   function cacheFresh(c, now) { return !!c && isObj(c) && now - num(c.ts) < CACHE_TTL; }
 
@@ -322,7 +324,7 @@
     monthSummary: monthSummary, budgetTotal: budgetTotal, budgetAlerts: budgetAlerts, medTodos: medTodos, todoSummary: todoSummary, weekBars: weekBars,
     series30: series30, spark: spark, watchList: watchList,
     weekDots: weekDots, langRows: langRows, lbeRow: lbeRow, lawRow: lawRow, hobbyRow: hobbyRow, sortStudy: sortStudy,
-    langMeta: langMeta, lbeTopics: lbeTopics, cacheFresh: cacheFresh,
+    langMeta: langMeta, lbeTopics: lbeTopics, engBranch: engBranch, cacheFresh: cacheFresh,
     cleanLayout: cleanLayout, layoutPlan: layoutPlan, moveRow: moveRow, toggleBox: toggleBox, lastUsed: lastUsed,
     addDays: addDays
   };
