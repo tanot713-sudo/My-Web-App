@@ -40,13 +40,29 @@ html.ome-has-fab body[data-layout="app"] main.page{padding-bottom:env(safe-area-
 .cra-card > * + *{margin-top:var(--ome-sp-3)}
 .cra-card .row{display:flex;gap:var(--ome-sp-2);flex-wrap:wrap}
 /* มือถือ: แถบหัวแถวเดียว ปุ่มเหลือไอคอน แอปได้ความสูงที่เหลือ */
-@media (max-width:700px),(max-width:960px) and (max-height:500px){
+@media (max-width:700px),(max-width:960px) and (max-height:500px) and (pointer:coarse){
   .cra-bar{flex-wrap:nowrap;gap:var(--ome-sp-2);padding:var(--ome-sp-1) var(--ome-sp-4)}
   .cra-bar .crumb{display:none}
   .cra-bar h1{white-space:nowrap}
-  .cra-bar > button{flex:none;width:40px;padding:0;justify-content:center}
-  .cra-bar > button > span{position:absolute;clip-path:inset(50%);white-space:nowrap}
+  .cra-bar > button,.cra-bar > a{flex:none;width:40px;padding:0;justify-content:center}
+  .cra-bar > button > span,.cra-bar > a > span{position:absolute;clip-path:inset(50%);white-space:nowrap}
   .cra-side{flex:1;justify-content:flex-end}
+}
+/* แถบงานของ OCR/อ่านออกเสียง: ลอยเหนือแถบล่างของแอป อยู่ใน .cra-stage จึงเห็นตอนเต็มจอด้วย */
+.pp-run{position:absolute;z-index:2;inset-inline:0;margin-inline:auto;width:fit-content;bottom:var(--ome-sp-5);display:flex;align-items:center;gap:var(--ome-sp-2);
+  max-width:calc(100% - 2 * var(--ome-sp-3));padding:var(--ome-sp-1) var(--ome-sp-1) var(--ome-sp-1) var(--ome-sp-4);
+  background:var(--ome-surface-1);border:1px solid var(--ome-border-strong);border-radius:var(--ome-radius-pill);box-shadow:var(--ome-shadow-2)}
+.pp-run[hidden]{display:none}
+.pp-run .status{margin:0;min-width:0}
+.pp-run > button{flex:none;border-radius:var(--ome-radius-pill)}
+.pp-pick{display:flex;flex-direction:column;gap:var(--ome-sp-2)}
+#ppBack{display:none}
+/* จอแคบเมื่อแอปพร้อม: เมนูของเว็บ (cra-max ตั้งใน pdf-pro-tools.js) และชื่อหน้าหลบให้เอกสาร เหลือปุ่มกลับ */
+@media (max-width:700px),(max-width:960px) and (max-height:500px) and (pointer:coarse){
+  html.pp-app #ppBack{display:inline-flex}
+  html.pp-app .cra-bar{padding-inline:var(--ome-sp-2)}
+  html.pp-app .cra-bar h1{position:absolute;clip-path:inset(50%)}
+  .pp-run{bottom:56px}
 }
 /* เต็มจอบน iPhone: ซ่อนแถบเมนูของเว็บ เหลือแถบหัวของหน้านี้ไว้กดออก */
 html.cra-max .ome-nav{display:none}
@@ -60,15 +76,23 @@ html.cra-kb .ome-nav,html.cra-kb .cra-bar{display:none}
 
 <main class="page" id="craPage">
 <div class="cra-bar">
+  <a class="btn ghost" id="ppBack" href="apps.html"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg><span data-i18n="ppt.back">กลับไปหน้างาน</span></a>
   <nav class="crumb"><a href="apps.html" data-i18n="pp.crumb">งาน</a></nav>
   <h1 data-i18n="pp.h1">โปรแกรมแก้ไข PDF</h1>
   <button class="btn" id="craOpen" type="button" disabled><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-folder-open"/></svg><span data-i18n="pp.open">เปิดไฟล์</span></button>
+  <button class="btn" id="ppOcr" type="button" disabled data-cra-ready aria-pressed="false" title="อ่านตัวหนังสือจากภาพ (OCR)" data-i18n-attr="title:ppt.ocr"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-scan-line"/></svg><span data-i18n="ppt.ocrShort">OCR</span></button>
+  <button class="btn" id="ppSpeak" type="button" disabled data-cra-ready aria-pressed="false"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-volume-2"/></svg><span data-i18n="ppt.speak">อ่านออกเสียง</span></button>
   <button class="btn" id="craFull" type="button" aria-pressed="false" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-maximize-2"/></svg><span>เต็มจอ</span></button>
   <div class="cra-side"><span class="status" id="craStatus" aria-live="polite"></span></div>
   <input type="file" id="craFile" accept=".pdf,application/pdf" hidden>
 </div>
 <div class="cra-stage">
   <iframe id="craFrame" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen data-i18n-attr="title:pp.h1" title="โปรแกรมแก้ไข PDF"></iframe>
+  <div class="pp-run" id="ppRun" hidden>
+    <span class="status" id="ppRunText" aria-live="polite"></span>
+    <button class="btn primary" id="ppRunGo" type="button" hidden></button>
+    <button class="btn" id="ppRunStop" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-square"/></svg><span data-i18n="ppt.stop">หยุด</span></button>
+  </div>
   <div class="cra-over" id="craOver">
     <div class="card cra-card">
       <div class="meter-row" id="craLoad" hidden>
@@ -89,8 +113,18 @@ html.cra-kb .ome-nav,html.cra-kb .cra-bar{display:none}
 </div>
 </main>
 
+<dialog class="dialog" id="ppOcrDlg" aria-labelledby="ppOcrTitle">
+  <div class="dialog-head"><h2 id="ppOcrTitle" data-i18n="ppt.ocr">อ่านตัวหนังสือจากภาพ (OCR)</h2></div>
+  <div class="dialog-body pp-pick">
+    <button class="btn primary" id="ppOcrPage" type="button"></button>
+    <button class="btn" id="ppOcrScans" type="button" data-i18n="ppt.scans">ทุกหน้าที่เป็นภาพสแกน</button>
+  </div>
+  <div class="dialog-foot"><button class="btn ghost" id="ppOcrClose" type="button" data-i18n="ppt.close">ปิด</button></div>
+</dialog>
+
 <script src="craft-loader.js"></script>
 <script src="craft-app.js"></script>
+<script src="pdf-pro-tools.js" defer></script>
 <script src="pdf-pro.js" defer></script>
 <script src="craft-continue.js" defer></script>
 </body>

@@ -433,7 +433,7 @@
       if (m.peak > 0) g = Math.min(g, Math.pow(10, G.PEAK_DB / 20) / m.peak);
       if (g !== 1) for (var i = 0; i < samples.length; i++) samples[i] *= g;
     }
-    function playPcm(samples, sampleRate, gapAfterSec) {
+    function playPcm(samples, sampleRate, gapAfterSec, onStart) {
       try {
         levelPcm(samples, sampleRate);
         var ctx = unlockAudioCtx();
@@ -447,10 +447,13 @@
         src.start(at);
         speakNextAt = at + buf.duration + (gapAfterSec || 0);
         speakSources.push(src);
+        if (onStart) speakTimers.push(setTimeout(onStart, Math.max(0, (at - ctx.currentTime) * 1000)));
         src.onended = function () { var k = speakSources.indexOf(src); if (k >= 0) speakSources.splice(k, 1); speakFinished(); };
       } catch (e) { setStatus('เล่นเสียงไม่ได้: ' + (e && e.message ? e.message : e), 'err'); }
     }
+    var speakTimers = []; // ตัวจับเวลาของ onPart (บอกว่าเริ่มพูดส่วนไหน)
     var speakJob = null; // { w, cleanup } ของงานสังเคราะห์ที่ยังไม่จบ
+    var speakNative = null;
     var speakOnEnd = null; // เรียกครั้งเดียวเมื่อพูดจบเอง (สังเคราะห์ครบ + เล่นหมด) — หยุดเอง/error ไม่เรียก
     function speakFinished() {
       if (speakJob || speakSources.length || !speakOnEnd) return;
@@ -460,6 +463,7 @@
     function stopSpeaking() {
       speakSources.slice().forEach(function (src) { try { src.onended = null; src.stop(); } catch (e) {} });
       speakSources = []; speakNextAt = 0; speakGain = null; speakOnEnd = null;
+      speakTimers.forEach(clearTimeout); speakTimers = [];
       if (speakJob) {
         var j = speakJob; speakJob = null;
         j.cleanup();
@@ -469,7 +473,10 @@
       }
     }
     /* say(ข้อความ, cls) = ที่แสดงสถานะ (ไม่ส่ง = บรรทัดสถานะของแผงแชท) — โปรแกรมเอกสารส่งของตัวเองผ่าน window.TanotSpeak */
-    function speakText(text, say, onEnd) {
+    /* text เป็นอาร์เรย์ = พูดต่อกันทีละส่วน แล้วเรียก onPart(ลำดับ) ตอนเสียงของส่วนนั้นเริ่มจริง (ส่วนที่ไม่มีอะไรให้พูดไม่เรียก) */
+    function speakText(text, say, onEnd, onPart) {
+      var parts = Array.isArray(text) ? text : [text];
+      text = parts.join('\n').trim() ? parts.join('\n') : '';
       var end = typeof onEnd === 'function' ? function () { onEnd(); } : null; // ฟังก์ชันใหม่ทุกครั้ง — เหตุการณ์ค้างของรอบก่อนไม่จบรอบนี้
       var nothing = function () { if (end) end(); };
       if (!text) return nothing();
@@ -478,13 +485,21 @@
       if (!N) return nothing(); // tts-normalize.js โหลดไม่ได้ — ไม่ส่งข้อความดิบเข้าโมเดล (เลขนอก vocab ทำให้ ONNX พัง)
       /* iOS รันโมเดลเสียงพูดในเครื่องไม่ได้ (หน่วยความจำ) → ใช้เสียงของระบบ (forNative: ล้าง markdown/อีโมจิ/URL + ขยายตัวย่อ) */
       if (isIOS() && window.speechSynthesis && window.SpeechSynthesisUtterance) {
-        var spoken = N.forNative(text);
-        if (!spoken) return nothing();
-        var u = new SpeechSynthesisUtterance(spoken);
-        u.lang = /[฀-๿]/.test(spoken) ? 'th-TH' : 'en-US';
+        var says = [];
+        parts.forEach(function (p, i) {
+          var spoken = N.forNative(p);
+          if (!spoken) return;
+          var u = new SpeechSynthesisUtterance(spoken);
+          u.lang = /[฀-๿]/.test(spoken) ? 'th-TH' : 'en-US';
+          if (onPart) u.onstart = function () { if (speakOnEnd === end) onPart(i); };
+          says.push(u);
+        });
+        if (!says.length) return nothing();
         speakOnEnd = end;
-        u.onend = u.onerror = function () { if (speakOnEnd === end) speakFinished(); };
-        window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+        says[says.length - 1].onend = says[says.length - 1].onerror = function () { if (speakOnEnd === end) speakFinished(); };
+        speakNative = says; // ถือไว้จนจบ — Safari เก็บกวาด utterance ที่ไม่มีใครถือแล้ว event ไม่มา
+        window.speechSynthesis.cancel();
+        says.forEach(function (u) { window.speechSynthesis.speak(u); });
         return;
       }
       var thai = /[฀-๿]/.test(text), modelId = pickTtsModel(text);
@@ -504,7 +519,14 @@
           speakLowpass = lp && typeof lp.lowpass === 'boolean' ? lp.lowpass : !!(window.TanotMediaModels && window.TanotMediaModels.ttsLowpassDefault && window.TanotMediaModels.ttsLowpassDefault(modelId));
         }
       } catch (e4) { speakLowpass = false; }
-      var plan = N.plan(text, nopts); // แปลงเป็นข้อความที่อยู่ใน vocab ของโมเดลก่อนแล้วค่อยตัดท่อน ≤ MAX_CHUNK ตัวอักษร
+      var plan = { chunks: [], gaps: [] }, partOf = [];
+      parts.forEach(function (p, i) {
+        var q = N.plan(p, nopts), last = q.chunks.length - 1;
+        q.chunks.forEach(function (c, k) {
+          plan.chunks.push(c); partOf.push(i);
+          plan.gaps.push(k < last ? q.gaps[k] : i === parts.length - 1 ? 0 : /\n$/.test(p) ? N.GAP_LINE_SEC : N.GAP_SENT_SEC);
+        });
+      }); // แปลงเป็นข้อความที่อยู่ใน vocab ของโมเดลก่อนแล้วค่อยตัดท่อน ≤ MAX_CHUNK ตัวอักษร
       if (!plan.chunks.length) return nothing(); // แปลงแล้วว่าง (เช่นมีแต่อีโมจิ) = ไม่พูด ไม่ใช่ error
       stopSpeaking();
       speakOnEnd = end;
@@ -518,7 +540,7 @@
           say('⏳ กำลังโหลดเสียงพูด (ครั้งแรกเท่านั้น) ' + msg.file + ' ' + pct, '');
         } else if (msg.type === 'item-done') {
           say('', '');
-          playPcm(msg.audio, msg.samplingRate, plan.gaps[msg.i]);
+          playPcm(msg.audio, msg.samplingRate, plan.gaps[msg.i], onPart && partOf[msg.i] !== partOf[msg.i - 1] ? function () { onPart(partOf[msg.i]); } : null);
           if (++doneN >= plan.chunks.length) { cleanup(); speakJob = null; speakFinished(); }
         } else if (msg.type === 'item-error') {
           cleanup(); speakJob = null;
@@ -550,7 +572,12 @@
       w.postMessage({ type: 'synthesize-batch', jobId: jobId, items: plan.chunks.map(function (t, i) { return { i: i, text: thai ? N.padMms(t) : t }; }), modelId: modelId });
     }
     /* ให้หน้าอื่นใช้เสียงพูดชุดเดียวกัน (word-pro-tools.js: อ่านออกเสียงเอกสาร) — Worker/งบหน่วยความจำ/คำอ่านของฉัน ตัวเดียวกับวิดเจ็ต */
-    window.TanotSpeak = { speak: function (text, say, onEnd) { unlockAudioCtx(); speakText(text, say, onEnd); },
+    window.TanotSpeak = { speak: function (text, say, onEnd, onPart) { unlockAudioCtx(); speakText(text, say, onEnd, onPart); },
+      /* เรียกทันทีตอนผู้ใช้กด เมื่อข้อความต้องรอก่อนพูด — เบราว์เซอร์ให้เริ่มเสียงเฉพาะจากการกด */
+      unlock: function () {
+        unlockAudioCtx();
+        if (isIOS() && window.speechSynthesis && window.SpeechSynthesisUtterance) window.speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+      },
       stop: function () { stopSpeaking(); if (isIOS() && window.speechSynthesis) window.speechSynthesis.cancel(); } };
 
     /* ── ส่งข้อความแชท (ใช้ทั้งตอนพิมพ์และตอนถอดเสียงจากไมค์เสร็จ) ───────────────────────── */

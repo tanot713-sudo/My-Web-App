@@ -1,5 +1,5 @@
 /* pdf-pro.js — โปรแกรมแก้ไข PDF: PdfCraft แบบโปรแกรมเต็ม (vendor/craft/pdfcraft-app-*) ผ่านหน้าแม่แบบ craft-app.js
-   หน้านี้มีแค่ config + ชื่อหน้า · การโหลด/เปิดไฟล์/ดาวน์โหลด/สถานะอยู่ใน craft-app.js */
+   OCR/อ่านออกเสียงอยู่ใน pdf-pro-tools.js · หน้านี้มีแค่ config + ชื่อหน้า · การโหลด/เปิดไฟล์/ดาวน์โหลด/สถานะอยู่ใน craft-app.js */
 (function () {
   'use strict';
   window.OME_I18N.add('pp', {
@@ -14,6 +14,8 @@
     ext: '.pdf',
     mime: 'application/pdf',
     liveLang: true,
-    touch: true
+    touch: true,
+    onReady: function (app) { window.TanotPdfTools.attach(app); },
+    onTool: function (id) { window.TanotPdfTools.open(id); }
   });
 })();
