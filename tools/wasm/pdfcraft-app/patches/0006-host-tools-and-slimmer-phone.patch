@@ -1,0 +1,1439 @@
+diff --git a/apps/pdfcraft-web/src/main.rs b/apps/pdfcraft-web/src/main.rs
+index 3a5cbd6..61dacb1 100644
+--- a/apps/pdfcraft-web/src/main.rs
++++ b/apps/pdfcraft-web/src/main.rs
+@@ -63,7 +63,8 @@ fn main() {
+                         app.host_save = Some(bridge.save_fn());
+                         app.host_dirty = Some(bridge.dirty_fn());
+                         // Before `ready`, so a host can set the language as soon as it hears it.
+-                        host::expose_execute(app.language_inbox.clone(), cc.egui_ctx.clone());
++                        host::expose_execute(app.language_inbox.clone(), app.host_asks.clone(), cc.egui_ctx.clone());
++                        app.host_tool = host::tool_fn();
+                         bridge.post_ready();
+                     } else if query_param("host").as_deref() == Some("parent") {
+                         eframe::web_sys::console::warn_1(
+@@ -158,13 +159,19 @@ mod host {
+ 
+     /// `window.pdfcraft.execute("ui.language", { value: "th" })` for the embedding page, as in the
+     /// other Craft apps: switches the interface language of the running app. Returns a promise
+-    /// for `{ language }`; it rejects for another command or an unknown language.
+-    pub fn expose_execute(inbox: std::sync::Arc<std::sync::Mutex<Option<&'static str>>>, ctx: egui::Context) {
++    /// for `{ language }`; it rejects for an unknown language. The other commands are the page's
++    /// tools' (`workflows/host_tools.rs`), answered by the app in its next frame.
++    pub fn expose_execute(
++        inbox: std::sync::Arc<std::sync::Mutex<Option<&'static str>>>,
++        asks: pdfcraft_ui_egui::HostAsks,
++        ctx: egui::Context,
++    ) {
+         use eframe::wasm_bindgen::{JsCast, JsValue, closure::Closure};
+         let execute = Closure::<dyn FnMut(JsValue, JsValue) -> js_sys::Promise>::new(move |command: JsValue, args: JsValue| {
+             let refuse = |why: &str| js_sys::Promise::reject(&js_sys::Error::new(why).into());
+-            if command.as_string().as_deref() != Some("ui.language") {
+-                return refuse("unknown command");
++            let Some(command) = command.as_string() else { return refuse("unknown command") };
++            if command != "ui.language" {
++                return ask(&asks, &ctx, command, &args);
+             }
+             let value = js_sys::Reflect::get(&args, &"value".into()).ok().and_then(|v| v.as_string());
+             let Some(language) = value.as_deref().and_then(pdfcraft_ui_egui::i18n::normalize_pref) else {
+@@ -194,6 +201,41 @@ mod host {
+         }
+     }
+ 
++    /// A promise for the app's answer to one of the page's tools; bytes come as its `bytes`.
++    fn ask(asks: &pdfcraft_ui_egui::HostAsks, ctx: &egui::Context, command: String, args: &eframe::wasm_bindgen::JsValue) -> js_sys::Promise {
++        let args = js_sys::JSON::stringify(args).ok().and_then(|s| s.as_string()).unwrap_or_default();
++        let promise = js_sys::Promise::new(&mut |resolve, reject| {
++            let answer = move |answer: pdfcraft_ui_egui::HostAnswer| {
++                let _ = match answer {
++                    Ok((json, bytes)) => {
++                        let reply = js_sys::JSON::parse(&json).unwrap_or_else(|_| js_sys::Object::new().into());
++                        if let Some(bytes) = bytes {
++                            let _ = js_sys::Reflect::set(&reply, &"bytes".into(), &js_sys::Uint8Array::from(bytes.as_slice()).buffer());
++                        }
++                        resolve.call1(&eframe::wasm_bindgen::JsValue::NULL, &reply)
++                    }
++                    Err(why) => reject.call1(&eframe::wasm_bindgen::JsValue::NULL, &js_sys::Error::new(&why).into()),
++                };
++            };
++            asks.borrow_mut().push(pdfcraft_ui_egui::HostAsk { command: command.clone(), args: args.clone(), answer: Box::new(answer) });
++        });
++        ctx.request_repaint();
++        promise
++    }
++
++    /// `pdfcraft:tool` `{ id }`, to a framing page on this origin: open one of the page's tools.
++    pub fn tool_fn() -> Option<pdfcraft_ui_egui::HostToolFn> {
++        let window = web_sys::window()?;
++        let parent = window.parent().ok()??;
++        let origin = window.location().origin().ok()?;
++        Some(Box::new(move |id: &str| {
++            let message = js_sys::Object::new();
++            let _ = js_sys::Reflect::set(&message, &"type".into(), &"pdfcraft:tool".into());
++            let _ = js_sys::Reflect::set(&message, &"id".into(), &id.into());
++            let _ = parent.post_message(&message, &origin);
++        }))
++    }
++
+     #[derive(Clone)]
+     pub struct Bridge {
+         host: Rc<Host>,
+diff --git a/assets/icons/volume-2.svg b/assets/icons/volume-2.svg
+new file mode 100644
+index 0000000..519e6cb
+--- /dev/null
++++ b/assets/icons/volume-2.svg
+@@ -0,0 +1,15 @@
++<svg
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++>
++  <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
++  <path d="M16 9a5 5 0 0 1 0 6" />
++  <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
++</svg>
+diff --git a/crates/engine/src/catalog.rs b/crates/engine/src/catalog.rs
+index d6be8fd..7468a48 100644
+--- a/crates/engine/src/catalog.rs
++++ b/crates/engine/src/catalog.rs
+@@ -264,8 +264,12 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
+             title: "Recognize text",
+             items: &[
+                 item("In this file", "scan-text", "ocr.recognize", Ready),
++                // The browser build has no recognizer of its own; the page around it reads the open file.
++                #[cfg(not(target_arch = "wasm32"))]
+                 item("In multiple files", "files", "ocr.recognize_batch", Ready),
+                 item("Enhance scanned file", "sparkles", "ocr.enhance", Ready),
++                item("Read aloud", "volume-2", "ocr.read_aloud", Ready),
++                item("Save text in reading order", "text-select", "ocr.reading_text", Ready),
+                 item("Enhance camera image", "camera", "ocr.enhance_camera", Ready),
+                 item("Correct recognized text", "text-select", "ocr.correct", Ready),
+             ],
+diff --git a/crates/engine/src/commands.rs b/crates/engine/src/commands.rs
+index eae13a7..c5cf346 100644
+--- a/crates/engine/src/commands.rs
++++ b/crates/engine/src/commands.rs
+@@ -362,6 +362,9 @@ pub const COMMANDS: &[CommandSpec] = &[
+     c("ocr.enhance", "Enhance scanned file…", None, None, Modification, "sparkles"),
+     c("ocr.recognize_batch", "Recognize text in multiple files…", None, None, Nothing, "files"),
+     c("ocr.correct", "Correct recognized text…", None, None, Document, "text-select"),
++    // TanotPDF: the text as read, Thai repaired and scans read with OCR, for copying out.
++    c("ocr.read_aloud", "Read aloud…", None, None, Document, "volume-2"),
++    c("ocr.reading_text", "Save text in reading order…", None, None, Copying, "text-select"),
+     c("a11y.check", "Check for accessibility…", None, None, Document, "accessibility"),
+     c("a11y.find_untagged", "Find untagged content", None, None, Document, "search"),
+     c("a11y.autotag", "Automatically tag PDF", None, None, Document, "tag"),
+diff --git a/crates/engine/src/ocr.rs b/crates/engine/src/ocr.rs
+index 18ea331..42bd5e0 100644
+--- a/crates/engine/src/ocr.rs
++++ b/crates/engine/src/ocr.rs
+@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
+ use pdfcraft_render::{PageInfo, PageRenderer, RenderConfig, RenderRequest, RequestKind};
+ 
+ pub use pdfcraft_ocr::{
+-    ConfidenceBand, LANGUAGES, MergeStrategy, Models, Ocr, OcrError, PlacedWord, Recognizer, band_for, is_suspect, low_confidence,
++    ConfidenceBand, LANGUAGES, MergeStrategy, Models, Ocr, OcrError, PlacedWord, Recognizer, Word, band_for, is_suspect, low_confidence,
+ };
+ 
+ use crate::{DocId, Edit, EditError, Session};
+diff --git a/crates/ui-egui/build.rs b/crates/ui-egui/build.rs
+index 5419126..88635d1 100644
+--- a/crates/ui-egui/build.rs
++++ b/crates/ui-egui/build.rs
+@@ -64,6 +64,7 @@ fn craft_i18n() -> String {
+     let mut o = String::from("/// (locale, shared catalog, PdfCraft's catalog), one entry per locale; `\"\"` for a missing file.\n");
+     o.push_str("pub static CRAFT_I18N: &craft_i18n::Embedded = &[\n");
+     for (code, shared, app) in entries {
++        let app = overlay(&code, app);
+         // `{:?}` escapes the path (Windows backslashes) as a Rust string literal.
+         let shared = shared.map_or_else(|| "\"\"".to_string(), |p| format!("include_str!({p:?})"));
+         let _ = writeln!(o, "    ({code:?}, {shared}, include_str!({app:?})),");
+@@ -72,6 +73,52 @@ fn craft_i18n() -> String {
+     o
+ }
+ 
++/// TanotPDF: `i18n-overlay/<locale>.tsv` in this crate holds rows the pinned craft-i18n catalog
++/// lacks or that TanotPDF words differently. When it exists, the embedded app catalog is
++/// craft-i18n's `pdfcraft.tsv` without the rows the overlay has (same context and English), followed
++/// by the overlay's rows, written to `OUT_DIR`. Without an overlay the craft-i18n file is used as is.
++fn overlay(code: &str, app: std::path::PathBuf) -> std::path::PathBuf {
++    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("i18n-overlay").join(format!("{code}.tsv"));
++    println!("cargo::rerun-if-changed={}", file.display());
++    let Ok(extra) = std::fs::read_to_string(&file) else { return app };
++    let base = match std::fs::read_to_string(&app) {
++        Ok(t) => t,
++        Err(e) => {
++            println!("cargo::warning={}: {e}; overlay {} not applied", app.display(), file.display());
++            return app;
++        }
++    };
++    let key = |line: &str| {
++        let mut cols = line.splitn(3, '\t');
++        match (cols.next(), cols.next(), cols.next()) {
++            (Some(ctx), Some(src), Some(_)) if !line.starts_with('#') => Some((ctx.to_string(), src.to_string())),
++            _ => None,
++        }
++    };
++    let extra = extra.trim_start_matches('\u{feff}');
++    let replaced: std::collections::HashSet<_> = extra.lines().filter_map(key).collect();
++    let mut merged = String::new();
++    for line in base.trim_start_matches('\u{feff}').lines() {
++        if key(line).is_some_and(|k| replaced.contains(&k)) {
++            continue;
++        }
++        merged.push_str(line);
++        merged.push('\n');
++    }
++    merged.push_str(extra);
++    if !merged.ends_with('\n') {
++        merged.push('\n');
++    }
++    let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default()).join(format!("{code}-{APP_CATALOG}"));
++    match std::fs::write(&out, merged) {
++        Ok(()) => out,
++        Err(e) => {
++            println!("cargo::warning=writing {}: {e}; overlay not applied", out.display());
++            app
++        }
++    }
++}
++
+ /// One embedded locale: its code, its `common.tsv` if it has one, and its PdfCraft catalog.
+ type Locale = (String, Option<std::path::PathBuf>, std::path::PathBuf);
+ 
+diff --git a/crates/ui-egui/i18n-overlay/th.tsv b/crates/ui-egui/i18n-overlay/th.tsv
+new file mode 100644
+index 0000000..cacc228
+--- /dev/null
++++ b/crates/ui-egui/i18n-overlay/th.tsv
+@@ -0,0 +1,184 @@
++# TanotPDF: Thai interface rows that the pinned craft-i18n catalog (craft-i18n.rev) does not have yet.
++# Written for TanotPDF (not copied from any other fork). Same format as craft-i18n:
++#   context <TAB> English source text <TAB> translation
++# crates/ui-egui/build.rs reads this file over craft-i18n's locales/th/pdfcraft.tsv; a row here wins.
++	1 line	1 บรรทัด
++	{n} lines	{n} บรรทัด
++	Add Tools to Hotbar	เพิ่มเครื่องมือลงในแถบด่วน
++	Add fields	เพิ่มช่องกรอก
++	Alignment	การจัดแนว
++	Always use my default zoom and page layout	ใช้การซูมและรูปแบบหน้าค่าเริ่มต้นของฉันเสมอ
++	Attach a file…	แนบไฟล์…
++	Back to Prepare a form	กลับไปที่เตรียมแบบฟอร์ม
++	Bulleted list	รายการแบบสัญลักษณ์
++	Close menu	ปิดเมนู
++	Column spacing	ระยะห่างระหว่างคอลัมน์
++	Column widths	ความกว้างคอลัมน์
++	Column {n}	คอลัมน์ {n}
++	Columns	คอลัมน์
++	Custom scale	มาตราส่วนกำหนดเอง
++	Delete attachment	ลบไฟล์แนบ
++	Distribute evenly	กระจายให้เท่ากัน
++	Dock navigation rail on Left	วางแถบนำทางไว้ด้านซ้าย
++	Dock navigation rail on Right	วางแถบนำทางไว้ด้านขวา
++	Drag a field to move it, or select it and press {up} or {down}.	ลากช่องเพื่อย้าย หรือเลือกช่องแล้วกด {up} หรือ {down}
++	Drag hotbar	ลากแถบด่วน
++	Earlier in calculation order	คำนวณก่อนหน้า
++	Edit {field}'s formula	แก้ไขสูตรของ {field}
++	Every field calculates after the fields it reads.	ทุกช่องคำนวณหลังช่องที่มันอ่านค่าแล้ว
++	Every field outside a loop calculates after the fields it reads.	ทุกช่องที่ไม่อยู่ในวงวนคำนวณหลังช่องที่มันอ่านค่าแล้ว
++	Every line set in the style chosen for a level becomes a bookmark of that level, under a new first bookmark.	ทุกบรรทัดที่ใช้รูปแบบที่เลือกไว้สำหรับระดับใด จะกลายเป็นบุ๊กมาร์กระดับนั้น อยู่ใต้บุ๊กมาร์กแรกที่สร้างใหม่
++	Export value	ค่าที่ส่งออก
++	Extend the docked toolbar along the entire side. Choose a side above to enable.	ขยายแถบเครื่องมือที่วางชิดขอบให้ยาวตลอดด้าน เลือกด้านข้างด้านบนก่อนจึงจะใช้ได้
++	Field names	ชื่อช่อง
++	First row number	หมายเลขแถวแรก
++	Fix order	แก้ลำดับ
++	Float	ลอยอิสระ
++	Full-side strip	แถบเต็มด้าน
++	General & Interface	ทั่วไปและหน้าตาโปรแกรม
++	Hotbar settings	ตั้งค่าแถบด่วน
++	Hotbar settings / add tools	ตั้งค่าแถบด่วน / เพิ่มเครื่องมือ
++	Hotbar tools	เครื่องมือในแถบด่วน
++	Invert middle-button drag	กลับทิศการลากด้วยปุ่มกลาง
++	Larger thumbnails	ภาพย่อใหญ่ขึ้น
++	Later in calculation order	คำนวณภายหลัง
++	Layer options	ตัวเลือกเลเยอร์
++	Layout & Sizing	เลย์เอาต์และขนาด
++	Less	น้อยลง
++	Level {n}	ระดับ {n}
++	Links on page	ลิงก์ในหน้า
++	Loop	วงวน
++	Missing from the calculation order saved in the PDF: other PDF viewers may not calculate it.	ไม่อยู่ในลำดับการคำนวณที่บันทึกใน PDF โปรแกรมอ่าน PDF อื่นอาจไม่คำนวณช่องนี้
++	Move only what must move, so every field calculates after the fields it reads.	ย้ายเฉพาะช่องที่จำเป็น เพื่อให้ทุกช่องคำนวณหลังช่องที่มันอ่านค่า
++	Moves only what must move	ย้ายเฉพาะที่จำเป็น
++	N or {row} is the row number, {col} the column number, {seq} the cell number. With none of them, the row number goes last.	N หรือ {row} คือหมายเลขแถว {col} คือหมายเลขคอลัมน์ {seq} คือหมายเลขช่อง ถ้าไม่ใส่สักตัว หมายเลขแถวจะต่อท้าย
++	Navigation rail side	ด้านของแถบนำทาง
++	New bookmarks from text styles	สร้างบุ๊กมาร์กจากรูปแบบข้อความ
++	New bookmarks from text styles…	สร้างบุ๊กมาร์กจากรูปแบบข้อความ…
++	No field in this form calculates its value yet. Give a field a calculation on the Calculate tab of its properties, and it shows here.	ยังไม่มีช่องใดในแบบฟอร์มนี้ที่คำนวณค่า ตั้งการคำนวณให้ช่องได้ที่แท็บคำนวณในคุณสมบัติของช่อง แล้วช่องนั้นจะแสดงที่นี่
++	No field reads it	ไม่มีช่องใดอ่านค่านี้
++	No order can fix a loop. Change one of the formulas.	ไม่มีลำดับใดแก้วงวนได้ ให้เปลี่ยนสูตรใดสูตรหนึ่ง
++	Not in order	ลำดับไม่ถูกต้อง
++	Numbered list	รายการแบบตัวเลข
++	Order · top calculates first	ลำดับ · บนสุดคำนวณก่อน
++	Other options	ตัวเลือกอื่น
++	Page Properties	คุณสมบัติหน้า
++	Panning or auto-scrolling with the middle (wheel) button moves the page the other way.	การเลื่อนหรือเลื่อนอัตโนมัติด้วยปุ่มกลาง (ล้อเมาส์) จะเลื่อนหน้าไปทางตรงข้าม
++	Paragraph spacing	ระยะห่างย่อหน้า
++	Printer default	ค่าเริ่มต้นของเครื่องพิมพ์
++	Reading the printer's settings…	กำลังอ่านการตั้งค่าเครื่องพิมพ์…
++	Reads {names}, which read it back. No order can fix a loop: change one of the formulas.	อ่านค่าจาก {names} ซึ่งอ่านค่ากลับมาที่ช่องนี้ ไม่มีลำดับใดแก้วงวนได้ ให้เปลี่ยนสูตรใดสูตรหนึ่ง
++	Reads {name}, which calculates later, so it shows an old value.	อ่านค่าจาก {name} ซึ่งคำนวณทีหลัง จึงแสดงค่าเก่า
++	Remove from hotbar	เอาออกจากแถบด่วน
++	Reset to Initial Visibility	รีเซ็ตการแสดงผลเป็นค่าเริ่มต้น
++	Row spacing	ระยะห่างระหว่างแถว
++	Script	สคริปต์
++	Search all tools…	ค้นหาเครื่องมือทั้งหมด…
++	Search settings…	ค้นหาการตั้งค่า…
++	Show Page Edge Shadows	แสดงเงาที่ขอบหน้า
++	Show on the page which fields each field reads	แสดงบนหน้าว่าแต่ละช่องอ่านค่าจากช่องใด
++	Shrink the page content to make room for the header and footer	ย่อเนื้อหาหน้าเพื่อเว้นที่ให้หัวกระดาษและท้ายกระดาษ
++	Smaller thumbnails	ภาพย่อเล็กลง
++	Stick to a side:	ชิดด้าน:
++	Subscript	ตัวห้อย
++	Superscript	ตัวยก
++	Tab Order	ลำดับแท็บ
++	Text Field Table	ตารางช่องข้อความ
++	The document's security settings don't allow printing	การตั้งค่าความปลอดภัยของเอกสารไม่อนุญาตให้พิมพ์
++	The order saved in the PDF needs tidying	ลำดับที่บันทึกใน PDF ต้องจัดใหม่
++	This document has no text to make bookmarks from.	เอกสารนี้ไม่มีข้อความให้สร้างบุ๊กมาร์ก
++	This page couldn't be displayed.	แสดงหน้านี้ไม่ได้
++	Thumbnail size	ขนาดภาพย่อ
++	Too early	เร็วเกินไป
++	Toolbar size	ขนาดแถบเครื่องมือ
++	Unspecified	ไม่ระบุ
++	Use Column Order	ใช้ลำดับตามคอลัมน์
++	Use Document Structure	ใช้โครงสร้างเอกสาร
++	Use Row Order	ใช้ลำดับตามแถว
++	Vertical layout	เลย์เอาต์แนวตั้ง
++	Zoom — type a percentage and press Enter	ซูม — พิมพ์เปอร์เซ็นต์แล้วกด Enter
++	bold	ตัวหนา
++	italic	ตัวเอียง
++	the name is not a plain file name	ชื่อนี้ไม่ใช่ชื่อไฟล์ธรรมดา
++	{fields} read each other	{fields} อ่านค่าซึ่งกันและกัน
++	{field} reads its own value	{field} อ่านค่าของตัวเอง
++	{field} reads no other field	{field} ไม่ได้อ่านค่าจากช่องอื่น
++	{field} reads {fields}	{field} อ่านค่าจาก {fields}
++	{font}, {size} pt	{font}, {size} pt
++	{names} and {last}	{names} และ {last}
++	Based on {app}	พัฒนาต่อจาก {app}
++	Thai	ไทย
++	; 1 page already had text	; ข้าม 1 หน้าที่มีข้อความอยู่แล้ว (ติ๊ก “รู้จำหน้าที่มีข้อความอยู่แล้วด้วย” เพื่ออ่านหน้านั้นด้วย)
++	; {n} pages already had text	; ข้าม {n} หน้าที่มีข้อความอยู่แล้ว (ติ๊ก “รู้จำหน้าที่มีข้อความอยู่แล้วด้วย” เพื่ออ่านหน้าเหล่านั้นด้วย)
++	3D models	โมเดล 3 มิติ
++	3D model	โมเดล 3 มิติ
++	Open 3D model…	เปิดโมเดล 3 มิติ…
++	Reset view	รีเซ็ตมุมมอง
++	Drag: rotate · Right or middle drag: pan · Wheel: zoom · Double-click: reset	ลากซ้าย: หมุน · ลากขวาหรือปุ่มกลาง: เลื่อน · ล้อเมาส์: ซูม · ดับเบิลคลิก: รีเซ็ต
++	Swap up axis (Y/Z)	สลับแกนตั้ง (Y/Z)
++	Front	ด้านหน้า
++	Top	ด้านบน
++	Side	ด้านข้าง
++	Isometric	ไอโซเมตริก
++	Save view as PNG…	บันทึกมุมนี้เป็น PNG…
++	View to new PDF	มุมนี้เป็น PDF ใหม่
++	Insert view into open PDF	แทรกมุมนี้ลง PDF ที่เปิดอยู่
++	All 4 views to new PDF	ทั้ง 4 มุมเป็น PDF ใหม่
++	Inserted the 3D view as page {n}	แทรกภาพ 3 มิติเป็นหน้า {n} แล้ว
++	Saved {name}	บันทึก {name} แล้ว
++	Triangles	สามเหลี่ยม
++	Vertices	จุดยอด
++	Dimensions	ขนาดโมเดล
++	Swap up axis	สลับแกนตั้ง
++	Colours	สี
++	App theme	ตามธีม
++	Background colour	สีพื้นหลัง
++	File colours	สีจากไฟล์
++	One colour	สีเดียว
++	Model colour	สีโมเดล
++	Image size	ขนาดภาพ
++	Transparent background (PNG)	พื้นหลังโปร่งใส (PNG)
++	Open a PDF first	เปิด PDF ก่อน
++	Save text in reading order…	บันทึกข้อความเรียงลำดับ…
++	Save text in reading order	บันทึกข้อความเรียงลำดับ
++	The text is already being read	กำลังดึงข้อความอยู่แล้ว
++	Reading the text… page {d} of {t}	กำลังดึงข้อความ… หน้า {d} จาก {t}
++	Saved the text of {n} pages to {path}	บันทึกข้อความ {n} หน้าไว้ที่ {path} แล้ว
++	 ({n} scanned pages read with OCR)	 (อ่านหน้าสแกน {n} หน้าด้วย OCR)
++	; scanned pages not read (install the OCR models): {list}	; หน้าสแกนที่อ่านไม่ได้ (ต้องติดตั้งโมเดล OCR): {list}
++	Read aloud…	อ่านออกเสียง…
++	Read aloud isn't available here	ใช้อ่านออกเสียงที่นี่ไม่ได้
++	Read aloud	อ่านออกเสียง
++	Finished reading aloud	อ่านออกเสียงจบแล้ว
++	Reading aloud… {d} of {t}	กำลังอ่านออกเสียง… ท่อน {d} จาก {t}
++	Preparing the speech…	กำลังเตรียมเสียง…
++	Voice	เสียง
++	No voices found. Put each voice (onnx/model.onnx and vocab.json) in its own folder in {dir}	ไม่พบเสียง ให้วางแต่ละเสียง (onnx/model.onnx และ vocab.json) ไว้ในโฟลเดอร์ของตัวเองใน {dir}
++	This document, from the current page	เอกสารนี้ ตั้งแต่หน้าปัจจุบัน
++	A text file	ไฟล์ข้อความ
++	Choose a text file to read aloud	เลือกไฟล์ข้อความที่จะอ่านออกเสียง
++	Voices for personal use only (CC BY-NC).	เสียงนี้ใช้ส่วนตัวเท่านั้น (CC BY-NC)
++	Save as audio file…	บันทึกเป็นไฟล์เสียง…
++	Save the speech as an audio file	บันทึกเสียงอ่านเป็นไฟล์
++	Saving the audio… {d} of {t}	กำลังบันทึกไฟล์เสียง… ท่อน {d} จาก {t}
++	Saved the audio to {path}	บันทึกไฟล์เสียงไว้ที่ {path} แล้ว
++	There is no text to read aloud	ไม่มีข้อความให้อ่านออกเสียง
++	Audio files are saved as WAV. Install ffmpeg to save MP3, M4A or MP4.	ไฟล์เสียงจะบันทึกเป็น WAV ถ้าต้องการ MP3, M4A หรือ MP4 ให้ติดตั้ง ffmpeg
++	Recognize text into text files…	รู้จำข้อความเป็นไฟล์ข้อความ…
++	Into text files	เป็นไฟล์ข้อความ
++	Recognize Text into Text Files	รู้จำข้อความเป็นไฟล์ข้อความ
++	No files or folders chosen yet	ยังไม่ได้เลือกไฟล์หรือโฟลเดอร์
++	Save as	บันทึกเป็น
++	One text file for each file	ไฟล์ข้อความแยกตามแต่ละไฟล์
++	One text file for all files	ไฟล์ข้อความไฟล์เดียวรวมทุกไฟล์
++	Pages that have text keep it; pictures on them are read only when this is on	หน้าที่มีข้อความอยู่แล้วใช้ข้อความเดิม และจะอ่านรูปภาพบนหน้านั้นด้วยเมื่อเปิดตัวเลือกนี้
++	Choose a folder to read	เลือกโฟลเดอร์ที่จะอ่าน
++	Choose files to read	เลือกไฟล์ที่จะอ่าน
++	PDFs, images and text files	ไฟล์ PDF รูปภาพ และไฟล์ข้อความ
++	Recognize text into text files needs the desktop app	การรู้จำข้อความเป็นไฟล์ข้อความใช้ได้เฉพาะในแอปบนเดสก์ท็อป
++	No PDFs, images or text files to read	ไม่มีไฟล์ PDF รูปภาพ หรือไฟล์ข้อความให้อ่าน
++	Some folders hold more files than can be read at once; only the first ones will be read	บางโฟลเดอร์มีไฟล์มากเกินกว่าจะอ่านได้ในครั้งเดียว จะอ่านเฉพาะไฟล์ชุดแรก
++	Save the text as	บันทึกข้อความเป็น
++	Choose a folder for the text files	เลือกโฟลเดอร์สำหรับไฟล์ข้อความ
++	Saved the text of 1 file	บันทึกข้อความของ 1 ไฟล์แล้ว
++	Saved the text of {n} files	บันทึกข้อความของ {n} ไฟล์แล้ว
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index afac2e5..606c98d 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -177,6 +177,11 @@ impl PdfCraftApp {
+             os_events: None,
+             host_save: None,
+             host_dirty: None,
++            host_tool: None,
++            host_asks: Default::default(),
++            host_work: Default::default(),
++            host_copy: None,
++            host_copied: None,
+             close_request: None,
+             save_prompt_button: Default::default(),
+             save_prompt_seen: false,
+@@ -205,6 +210,7 @@ impl PdfCraftApp {
+             ocr_run: None,
+             ocr_batch: None,
+             ocr_verify: ocr_verify::OcrVerify::default(),
++            reading_run: None,
+             run_inline: false,
+             custom_actions: Vec::new(),
+             wizard: Default::default(),
+@@ -459,6 +465,7 @@ impl eframe::App for PdfCraftApp {
+         self.window_state.repair(ctx);
+         self.dialog_epoch();
+         self.take_language_request();
++        self.answer_host();
+         self.follow_screen(ctx);
+         // Notices raised outside `ui` (opened files, OS events, the control channel) translate too.
+         let lang = i18n::Lang::from_pref(&self.language);
+@@ -594,6 +601,7 @@ impl eframe::App for PdfCraftApp {
+                 report(dirty);
+             }
+         }
++        self.copy_to_host(ctx, web_time::Instant::now());
+         self.poll_updates();
+         self.poll_print();
+         // Shortcuts deferred last frame: the text field has taken that frame's typing since.
+@@ -627,6 +635,7 @@ impl eframe::App for PdfCraftApp {
+         self.poll_export();
+         self.auto_ocr_scanned_page();
+         self.poll_ocr();
++        self.poll_reading();
+         self.poll_optimize();
+         self.poll_scan_clean();
+         self.poll_action();
+@@ -708,7 +717,9 @@ impl eframe::App for PdfCraftApp {
+             }
+             return;
+         }
+-        chrome::tab_strip(self, ui);
++        if chrome::shows_tabs(self) {
++            chrome::tab_strip(self, ui);
++        }
+         chrome::mode_bar(self, ui);
+         // Whichever way another tab came to the front, it shows instead of the expanded view.
+         if self.all_tools_full && self.all_tools_tab != self.shown_tab() {
+diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
+index 65b79f9..4cca298 100644
+--- a/crates/ui-egui/src/canvas.rs
++++ b/crates/ui-egui/src/canvas.rs
+@@ -74,12 +74,19 @@ pub use zoom::{GRID_ZOOM_RANGE, THUMBNAIL_ZOOM_RANGE};
+ /// Logical pixels per PDF point at 100% (96 dpi, like browsers).
+ pub const PT: f32 = 96.0 / 72.0;
+ const GAP: f32 = 14.0;
++/// Room above the first page and below the last.
+ const MARGIN: f32 = 28.0;
++/// The same on a phone, where every row counts.
++const PHONE_MARGIN: f32 = 8.0;
+ /// Horizontal gutter that keeps pages clear of the floating quick-action bar.
+ const SIDE: f32 = 70.0;
+ /// The gutter on a phone, whose tools are in a bar under the page.
+ const PHONE_SIDE: f32 = 8.0;
+ 
++fn margin() -> f32 {
++    if crate::small_screen::phone() { PHONE_MARGIN } else { MARGIN }
++}
++
+ fn gutter() -> f32 {
+     if crate::small_screen::phone() { PHONE_SIDE } else { SIDE }
+ }
+@@ -520,6 +527,8 @@ pub struct DocView {
+     single_edges: Option<(usize, bool, bool)>,
+     /// Briefly outline an annotation after navigating to it from a panel.
+     pub flash: Option<(usize, [f32; 4], f64)>,
++    /// Read aloud: the page being read and the parts of its lines being spoken (view space).
++    pub speaking: Option<(usize, Vec<[f32; 4]>)>,
+     /// Compare files: differences shaded on this document's pages (page, user-space box, colour).
+     pub compare_marks: Vec<(usize, [f32; 4], Color32)>,
+     /// Full screen (Acrobat's Full Screen Mode): the display saved on entering it, while the view
+@@ -957,6 +966,7 @@ impl DocView {
+             key_side: 0.0,
+             side_edges: None,
+             single_edges: None,
++            speaking: None,
+             flash: None,
+             compare_marks: Vec::new(),
+             presentation: None,
+@@ -2093,7 +2103,7 @@ fn anchor_zoom_change(view: &mut DocView, avail_width: f32, old_zoom: f32) {
+         if let Some((page, fy, rel_y)) = anchor {
+             view.zoom_anchor = Some((page, 0.5, fy, vec2(avail_width / 2.0, rel_y)));
+         } else {
+-            view.zoom_anchor = Some((view.current, 0.5, 0.0, vec2(avail_width / 2.0, MARGIN)));
++            view.zoom_anchor = Some((view.current, 0.5, 0.0, vec2(avail_width / 2.0, margin())));
+         }
+     }
+ }
+@@ -2117,7 +2127,7 @@ fn single_page_paging(ui: &egui::Ui, view: &mut DocView, cx: &PagingCx<'_>) -> (
+         // The row's bounding box on screen (one page, or a two-page spread).
+         let row_rect = row.iter().filter_map(|&i| rects.get(i)).copied().reduce(Rect::union);
+         // Within a point, so layout rounding can't stop a fitting page from turning.
+-        let fits = row_rect.is_some_and(|r| r.height() + 2.0 * MARGIN <= avail.height() + 1.0);
++        let fits = row_rect.is_some_and(|r| r.height() + 2.0 * margin() <= avail.height() + 1.0);
+         let can_turn = !middle_gesture && unobstructed && ui.rect_contains_pointer(avail);
+         single_paging = can_turn && fits;
+         // Every wheel event goes to the pager, so it follows each trackpad touch to its end
+@@ -3035,11 +3045,11 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
+     let row = shown_row(view, &rects);
+     let visible_pages: Vec<usize> = if view.continuous { (0..rects.len()).collect() } else { row.clone() };
+     let (y_shift, content_h) = if view.continuous {
+-        (0.0, rects.iter().map(|r| r.bottom()).reduce(f32::max).map(|bottom| bottom + MARGIN).unwrap_or(0.0))
++        (0.0, rects.iter().map(|r| r.bottom()).reduce(f32::max).map(|bottom| bottom + margin()).unwrap_or(0.0))
+     } else {
+         // Only the current row scrolls into view; the content is its bounding box plus margins.
+         match row.iter().filter_map(|&i| rects.get(i)).copied().reduce(Rect::union) {
+-            Some(r) => (r.top() - MARGIN, r.height() + 2.0 * MARGIN),
++            Some(r) => (r.top() - margin(), r.height() + 2.0 * margin()),
+             None => (0.0, 0.0),
+         }
+     };
+@@ -3206,7 +3216,7 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
+         // below the window's top). Within a point, as for wheel paging, so layout rounding
+         // can't hide an edge.
+         let max_y = (out.content_size.y - out.inner_rect.height()).max(0.0);
+-        (page, out.state.clamped_offset().y <= MARGIN - view.page_gap() + 1.0, out.state.clamped_offset().y >= max_y - 1.0)
++        (page, out.state.clamped_offset().y <= margin() - view.page_gap() + 1.0, out.state.clamped_offset().y >= max_y - 1.0)
+     });
+     // Within a point, as above: at an edge of the scrolled content, or of the current page or
+     // spread shown whole that way (in continuous view the content is as wide as the widest page,
+diff --git a/crates/ui-egui/src/canvas/navigation.rs b/crates/ui-egui/src/canvas/navigation.rs
+index 25328c0..7b9ff9c 100644
+--- a/crates/ui-egui/src/canvas/navigation.rs
++++ b/crates/ui-egui/src/canvas/navigation.rs
+@@ -108,6 +108,23 @@ impl DocView {
+         self.current = page;
+     }
+ 
++    /// Read aloud moved on: scroll to `page` with `y` (view space) at the top of the window.
++    /// Like a search flash it leaves the view history alone.
++    pub(crate) fn follow_reading(&mut self, page: usize, y: f32) {
++        let page = page.min(self.page_count.saturating_sub(1));
++        let frac = self.page_heights.get(page).filter(|h| **h > 0.0).map_or(0.0, |h| (y / h).clamp(0.0, 1.0));
++        self.reset_coarse_state();
++        self.goto = Some((page, if frac.is_finite() { frac } else { 0.0 }));
++        self.goto_point = None;
++        self.current = page;
++    }
++
++    /// How much of a page the window shows top to bottom, in view space (points).
++    pub(crate) fn visible_height(&self) -> f32 {
++        let h = self.viewport_h / (self.zoom * PT);
++        if h.is_finite() && h > 0.0 { h } else { f32::MAX }
++    }
++
+     /// Reveal a user-space rectangle without changing zoom, centred where the scroll bounds allow.
+     pub(crate) fn reveal_rect(&mut self, page: usize, rect: [f32; 4], info: &DocInfo) {
+         self.go_to_page(page);
+diff --git a/crates/ui-egui/src/canvas/page_input.rs b/crates/ui-egui/src/canvas/page_input.rs
+index e1c9719..a354539 100644
+--- a/crates/ui-egui/src/canvas/page_input.rs
++++ b/crates/ui-egui/src/canvas/page_input.rs
+@@ -514,6 +514,7 @@ pub(super) fn text_layer(ui: &mut egui::Ui, view: &mut DocView, frame: &mut Page
+     let PageEnv { info, selects_text, tool, .. } = frame.env;
+     let PageSlot { i, r, xf } = *slot;
+     let PageFrame { resp, ptr, pointer, .. } = *frame;
++    paint_speaking(ui, view, i, xf);
+     if let Some(text) = view.texts.get(&i).cloned() {
+         paint_text_marks(ui, view, &text, i, xf, resp.dragged());
+         if selects_text
+@@ -525,6 +526,18 @@ pub(super) fn text_layer(ui: &mut egui::Ui, view: &mut DocView, frame: &mut Page
+     }
+ }
+ 
++/// What is being read aloud on this page, in yellow.
++fn paint_speaking(ui: &egui::Ui, view: &DocView, page: usize, xf: PageXform) {
++    let Some((at, rects)) = &view.speaking else { return };
++    if *at != page {
++        return;
++    }
++    let fill = Color32::from_rgba_unmultiplied(255, 230, 0, 110);
++    for r in rects.iter().filter(|r| r.iter().all(|v| v.is_finite())) {
++        ui.painter().rect_filled(xf.view_rect(*r).expand(1.5), CornerRadius::same(2), fill);
++    }
++}
++
+ fn paint_text_marks(ui: &egui::Ui, view: &DocView, text: &PageText, page: usize, xf: PageXform, dragging: bool) {
+     let painter = ui.painter();
+     let to_screen = |g: [f32; 4]| xf.view_rect(g);
+diff --git a/crates/ui-egui/src/canvas/zoom.rs b/crates/ui-egui/src/canvas/zoom.rs
+index 79703cb..15188df 100644
+--- a/crates/ui-egui/src/canvas/zoom.rs
++++ b/crates/ui-egui/src/canvas/zoom.rs
+@@ -1,4 +1,4 @@
+-use super::{DocInfo, DocView, Fit, GAP, MARGIN, PT, PageLayout, Pos2, Rect, gutter, SavedDisplay, Vec2, device_pixels, pos2, vec2};
++use super::{DocInfo, DocView, Fit, GAP, margin, PT, PageLayout, Pos2, Rect, gutter, SavedDisplay, Vec2, device_pixels, pos2, vec2};
+ 
+ /// The page grid's zoom range and the step of its buttons and keys.
+ pub const GRID_ZOOM_RANGE: std::ops::RangeInclusive<f32> = 0.5..=3.0;
+@@ -165,7 +165,7 @@ impl DocView {
+         let k = (self.viewport_screen.width() - 2.0 * PAD).max(50.0) / w.max(1.0);
+         self.zoom = (self.zoom * k).clamp(0.08, 64.0);
+         self.fit = Fit::None;
+-        self.zoom_anchor = Some((page, content[0].clamp(0.0, 1.0), content[1].clamp(0.0, 1.0), vec2(PAD, MARGIN)));
++        self.zoom_anchor = Some((page, content[0].clamp(0.0, 1.0), content[1].clamp(0.0, 1.0), vec2(PAD, margin())));
+         true
+     }
+ 
+@@ -283,10 +283,10 @@ impl DocView {
+             Fit::Width => self.zoom = (avail_w - self.page_gap() * (per_row - 1.0)) / (w * PT * per_row),
+             Fit::Page => {
+                 let zw = (avail_w - self.page_gap() * (per_row - 1.0)) / (w * PT * per_row);
+-                let zh = (self.viewport_h - 2.0 * MARGIN) / (h * PT);
++                let zh = (self.viewport_h - 2.0 * margin()) / (h * PT);
+                 self.zoom = zw.min(zh);
+             }
+-            Fit::Height => self.zoom = (self.viewport_h - 2.0 * MARGIN) / (h * PT),
++            Fit::Height => self.zoom = (self.viewport_h - 2.0 * margin()) / (h * PT),
+             Fit::None => {}
+         }
+         self.zoom = self.zoom.clamp(0.08, 64.0);
+@@ -317,7 +317,7 @@ impl DocView {
+             }
+         };
+         let mut rects = Vec::with_capacity(info.pages.len());
+-        let mut y = MARGIN;
++        let mut y = margin();
+         match self.layout {
+             PageLayout::Single => {
+                 for p in &info.pages {
+diff --git a/crates/ui-egui/src/chrome.rs b/crates/ui-egui/src/chrome.rs
+index 1862302..e91cac0 100644
+--- a/crates/ui-egui/src/chrome.rs
++++ b/crates/ui-egui/src/chrome.rs
+@@ -480,7 +480,7 @@ fn tab(ui: &mut egui::Ui, spec: TabSpec<'_>, close: &mut Option<usize>) -> egui:
+ pub fn mode_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+     let t = Tokens::get(ui.ctx());
+     egui::Panel::top("mode_bar")
+-        .exact_size(48.0)
++        .exact_size(if crate::small_screen::phone() { 42.0 } else { 48.0 })
+         .frame(egui::Frame::NONE.fill(t.chrome).inner_margin(egui::Margin::symmetric(10, 0)).stroke(Stroke::new(1.0, t.divider)))
+         .show(ui, |ui| {
+             ui.horizontal_centered(|ui| {
+@@ -564,7 +564,7 @@ fn rail_field(ui: &mut egui::Ui, t: &Tokens, edit: egui::TextEdit<'_>) -> egui::
+ 
+ /// The phone's top bar: the menus, then search, the tools and save.
+ fn phone_top_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+-    const CELL: f32 = 44.0;
++    const CELL: f32 = 40.0;
+     ui.spacing_mut().item_spacing.x = 4.0;
+     if app.native_menu.is_none() {
+         app.menu_bar_ui(ui);
+@@ -582,9 +582,24 @@ fn phone_top_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+         if icons::button(ui, "search", CELL, false, tl!("Find tools and commands")).clicked() {
+             app.palette_open = true;
+         }
++        // The one open document's name, in the place of its tab.
++        if !shows_tabs(app)
++            && let Some(name) = app.active.and_then(|i| crate::canvas::tab_label(app, i))
++        {
++            let t = Tokens::get(ui.ctx());
++            let dirty = app.active_ids().and_then(|(_, id)| app.session.get(id)).is_some_and(|d| d.dirty);
++            let shown = if dirty { format!("• {name}") } else { name };
++            ui.add(egui::Label::new(egui::RichText::new(shown).font(theme::medium(13.0)).color(t.text_muted)).truncate());
++        }
+     });
+ }
+ 
++/// The tab strip is drawn. On a phone one open document has no row of its own for a single tab:
++/// its name is in the top bar, and Close and Open are in the menu.
++pub(crate) fn shows_tabs(app: &PdfCraftApp) -> bool {
++    !crate::small_screen::phone() || app.views.len() != 1 || app.active.is_none() || app.combine_tab.open
++}
++
+ /// The rail's panels, as buttons in the phone's bottom bar.
+ pub(crate) fn phone_panel_buttons(app: &mut PdfCraftApp, ui: &mut egui::Ui, cell: f32) {
+     for (panel, icon, label) in [
+@@ -606,7 +621,7 @@ pub(crate) fn phone_panel_buttons(app: &mut PdfCraftApp, ui: &mut egui::Ui, cell
+ 
+ /// The page number in the phone's bottom bar; its popup has the rail's page and zoom controls.
+ pub(crate) fn phone_page_button(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+-    const CELL: f32 = 44.0;
++    const CELL: f32 = 40.0;
+     let t = Tokens::get(ui.ctx());
+     let Some((index, id)) = app.active_ids() else { return };
+     let Some(doc) = app.session.get(id) else { return };
+diff --git a/crates/ui-egui/src/commands.rs b/crates/ui-egui/src/commands.rs
+index c657750..f36d738 100644
+--- a/crates/ui-egui/src/commands.rs
++++ b/crates/ui-egui/src/commands.rs
+@@ -527,10 +527,17 @@ impl PdfCraftApp {
+             }
+             "export.image" => self.dialog = Some(Dialog::Export(crate::export_ui::ExportKind::Image)),
+             "export.text" => self.dialog = Some(Dialog::Export(crate::export_ui::ExportKind::Text)),
++            "ocr.recognize" if self.ask_host_tool("ocr") => {}
++            "ocr.read_aloud" => {
++                if !self.ask_host_tool("speak") {
++                    self.notify_tr("Read aloud isn't available here");
++                }
++            }
+             "ocr.recognize" => self.dialog = Some(Dialog::RecognizeText),
+             "ocr.enhance" => self.dialog = Some(Dialog::EnhanceScan),
+             "ocr.recognize_batch" => self.ocr_files_dialog(),
+             "ocr.correct" => self.ocr_verify.open = true,
++            "ocr.reading_text" => self.save_reading_text(),
+             "edit.edit_text" => {
+                 self.quick_tool = crate::QuickTool::EditText;
+                 self.left = crate::LeftPanel::Tool("edit");
+diff --git a/crates/ui-egui/src/hooks.rs b/crates/ui-egui/src/hooks.rs
+index 9c6b543..a0ec7ad 100644
+--- a/crates/ui-egui/src/hooks.rs
++++ b/crates/ui-egui/src/hooks.rs
+@@ -25,3 +25,23 @@ pub type HostSaveFn = Box<dyn Fn(&str, &[u8], bool) -> Result<(), String>>;
+ 
+ /// Told every frame whether any tab has unsaved work, so a host page can warn before leaving.
+ pub type HostDirtyFn = Box<dyn FnMut(bool)>;
++
++/// Web page: `(name, bytes)` of a document with unsaved changes, for the page to keep in case the
++/// tab closes. The document stays unsaved.
++pub type HostCopyFn = Box<dyn Fn(&str, &[u8])>;
++
++/// Web page: opens one of its own tools for the open document: `ocr` (recognize text) or `speak`
++/// (read aloud). The browser build has neither engine; the page does.
++pub type HostToolFn = Box<dyn Fn(&str)>;
++
++/// An answer to the page: JSON, and bytes that go beside it.
++pub type HostAnswer = Result<(String, Option<Vec<u8>>), String>;
++
++/// A question from the page's tools: its name, its arguments as JSON, and where the answer goes.
++pub struct HostAsk {
++    pub command: String,
++    pub args: String,
++    pub answer: Box<dyn FnOnce(HostAnswer)>,
++}
++
++pub type HostAsks = std::rc::Rc<std::cell::RefCell<Vec<HostAsk>>>;
+diff --git a/crates/ui-egui/src/hotbar.rs b/crates/ui-egui/src/hotbar.rs
+index ea50ba4..27335fe 100644
+--- a/crates/ui-egui/src/hotbar.rs
++++ b/crates/ui-egui/src/hotbar.rs
+@@ -541,11 +541,11 @@ fn segmented_dock_picker(ui: &mut egui::Ui, bar: &mut Hotbar, t: &Tokens) {
+ /// The phone's bar under the page: the tools, then the side panels, in a row that scrolls sideways,
+ /// and the page and zoom button, which stays in sight.
+ pub(crate) fn phone_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+-    const CELL: f32 = 44.0;
++    const CELL: f32 = 40.0;
+     let t = Tokens::get(ui.ctx());
+     egui::Panel::bottom("phone_bar")
+-        .exact_size(CELL + 8.0)
+-        .frame(egui::Frame::NONE.fill(t.chrome).inner_margin(egui::Margin::symmetric(4, 4)).stroke(Stroke::new(1.0, t.divider)))
++        .exact_size(CELL + 4.0)
++        .frame(egui::Frame::NONE.fill(t.chrome).inner_margin(egui::Margin::symmetric(4, 2)).stroke(Stroke::new(1.0, t.divider)))
+         .show(ui, |ui| {
+             let mut run = None;
+             let mut remove = None;
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 9eec602..371ae03 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -112,7 +112,7 @@ use dialogs::protect;
+ use dialogs::standards_ui;
+ use dialogs::word_count_ui;
+ pub use home::folders_ui;
+-pub use hooks::{FailedInbox, HostDirtyFn, HostSaveFn, Inbox, OsEvent, OsEventsFn};
++pub use hooks::{FailedInbox, HostCopyFn, HostAnswer, HostAsk, HostAsks, HostDirtyFn, HostSaveFn, HostToolFn, Inbox, OsEvent, OsEventsFn};
+ use menus::tab_context;
+ use panels::all_tools_ui;
+ use panels::comments_panel;
+@@ -182,9 +182,11 @@ use workflows::compare_ui;
+ use workflows::create_ui;
+ use workflows::export_ui;
+ use workflows::files;
++use workflows::host_tools;
+ use workflows::js_ui;
+ use workflows::ocr_ui;
+ use workflows::ocr_verify;
++use workflows::reading_ui;
+ use workflows::optimize_ui;
+ use workflows::print_ui;
+ use workflows::scan_clean_ui;
+@@ -469,6 +471,15 @@ pub struct PdfCraftApp {
+     pub host_save: Option<HostSaveFn>,
+     /// Reports unsaved work to the embedding page (web, see [`HostDirtyFn`]).
+     pub host_dirty: Option<HostDirtyFn>,
++    /// Asks the embedding page for one of its tools (web, see [`HostToolFn`]).
++    pub host_tool: Option<HostToolFn>,
++    /// Questions from the embedding page, answered at the start of a frame.
++    pub host_asks: HostAsks,
++    pub(crate) host_work: host_tools::HostWork,
++    /// Hands copies of unsaved work to the embedding page (web, see [`HostCopyFn`]).
++    pub host_copy: Option<HostCopyFn>,
++    /// When the last copy went to the page.
++    host_copied: Option<web_time::Instant>,
+     /// A pending "save changes?" question (closing a dirty tab or quitting).
+     pub close_request: Option<CloseRequest>,
+     /// The button of the "save changes?" question the keyboard has chosen; Save when it opens.
+@@ -517,6 +528,8 @@ pub struct PdfCraftApp {
+     /// Scan & OCR: the Recognize Text choices, the running job, and (tests) run it inline.
+     pub ocr_draft: ocr_ui::OcrDraft,
+     pub ocr_run: Option<ocr_ui::OcrRun>,
++    /// TanotPDF: Save text in reading order, while it runs.
++    pub reading_run: Option<reading_ui::ReadingRun>,
+     pub ocr_batch: Option<std::sync::Arc<std::sync::Mutex<ocr_ui::BatchProgress>>>,
+     /// Scan & OCR ▸ Correct recognized text: the OCR Verify screen (its state, never persisted).
+     pub ocr_verify: ocr_verify::OcrVerify,
+diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
+index 71971c3..1e6da40 100644
+--- a/crates/ui-egui/src/menus.rs
++++ b/crates/ui-egui/src/menus.rs
+@@ -130,7 +130,7 @@ const FILE: &[&str] = &[
+     "print.dialog",
+ ];
+ const CREATE: &[&str] = &["create.file", "create.multiple", "create.multiple_separate", "create.images", "create.clipboard"];
+-const EXPORT: &[&str] = &["export.docx", "export.pptx", "export.rtf", "export.html", "export.text", SEP, "export.image", "export.all_images"];
++const EXPORT: &[&str] = &["export.docx", "export.pptx", "export.rtf", "export.html", "export.text", "ocr.reading_text", "ocr.read_aloud", SEP, "export.image", "export.all_images"];
+ const PROTECT: &[&str] = &["protect.password", "protect.remove", "protect.unlock", SEP, "protect.properties"];
+ const EDIT: &[&str] = &[
+     "edit.undo",
+diff --git a/crates/ui-egui/src/persist/recovery.rs b/crates/ui-egui/src/persist/recovery.rs
+index f217781..9cd9fb6 100644
+--- a/crates/ui-egui/src/persist/recovery.rs
++++ b/crates/ui-egui/src/persist/recovery.rs
+@@ -324,6 +324,28 @@ impl PdfCraftApp {
+         }
+     }
+ 
++    /// Web page: hand it a copy of each document changed since the last one, at most every 10
++    /// seconds. The browser has no recovery folder and can drop a hidden tab at any time.
++    pub(crate) fn copy_to_host(&mut self, ctx: &egui::Context, now: web_time::Instant) {
++        const EVERY: std::time::Duration = std::time::Duration::from_secs(10);
++        if self.host_copy.is_none() || !self.session.has_pending_autosave() {
++            return;
++        }
++        let last = *self.host_copied.get_or_insert(now);
++        let waited = now.duration_since(last);
++        if waited < EVERY {
++            ctx.request_repaint_after(EVERY - waited);
++            return;
++        }
++        self.host_copied = Some(now);
++        let snapshots = self.session.autosave_snapshots();
++        if let Some(copy) = &self.host_copy {
++            for s in &snapshots {
++                copy(&s.name, &s.bytes);
++            }
++        }
++    }
++
+     /// Drop a document's recovery entry (it was saved, discarded or closed).
+     pub(crate) fn forget_recovery(&mut self, doc: pdfcraft_engine::DocId) {
+         if let (Some(store), Some(key)) = (&self.recovery, self.recovery_keys.remove(&doc)) {
+diff --git a/crates/ui-egui/src/widgets/icon_data.rs b/crates/ui-egui/src/widgets/icon_data.rs
+index d58ddcb..013c41c 100644
+--- a/crates/ui-egui/src/widgets/icon_data.rs
++++ b/crates/ui-egui/src/widgets/icon_data.rs
+@@ -183,6 +183,7 @@ pub static ICONS: &[(&str, &[u8])] = &[
+     ("underline", include_bytes!("../../../../assets/icons/underline.svg")),
+     ("undo-2", include_bytes!("../../../../assets/icons/undo-2.svg")),
+     ("user-round", include_bytes!("../../../../assets/icons/user-round.svg")),
++    ("volume-2", include_bytes!("../../../../assets/icons/volume-2.svg")),
+     ("wand-sparkles", include_bytes!("../../../../assets/icons/wand-sparkles.svg")),
+     ("wrench", include_bytes!("../../../../assets/icons/wrench.svg")),
+     ("move-horizontal", include_bytes!("../../../../assets/icons/move-horizontal.svg")),
+diff --git a/crates/ui-egui/src/widgets/icons.rs b/crates/ui-egui/src/widgets/icons.rs
+index 13f50a0..43acd4e 100644
+--- a/crates/ui-egui/src/widgets/icons.rs
++++ b/crates/ui-egui/src/widgets/icons.rs
+@@ -99,7 +99,7 @@ mod tests {
+ 
+     #[test]
+     fn shared_catalog_preserves_existing_icons_and_fallback_uri() {
+-        assert_eq!(ICONS.len(), 191);
++        assert_eq!(ICONS.len(), 192);
+         assert!(exists("minimize-2"));
+         for (name, original) in ICONS {
+             let expected =
+diff --git a/crates/ui-egui/src/workflows.rs b/crates/ui-egui/src/workflows.rs
+index 8701eac..fe26ac0 100644
+--- a/crates/ui-egui/src/workflows.rs
++++ b/crates/ui-egui/src/workflows.rs
+@@ -7,10 +7,12 @@ pub(super) mod create_multiple_ui;
+ pub(super) mod create_ui;
+ pub(super) mod export_ui;
+ pub(super) mod files;
++pub(super) mod host_tools;
+ pub(super) mod js_ui;
+ pub(super) mod ocr_ui;
+ pub(super) mod ocr_verify;
+ pub(super) mod optimize_ui;
++pub(super) mod reading_ui;
+ pub(super) mod print_ui;
+ pub(super) mod scan_clean_ui;
+ pub(super) mod web_print;
+diff --git a/crates/ui-egui/src/workflows/host_tools.rs b/crates/ui-egui/src/workflows/host_tools.rs
+new file mode 100644
+index 0000000..b4510ea
+--- /dev/null
++++ b/crates/ui-egui/src/workflows/host_tools.rs
+@@ -0,0 +1,348 @@
++//! TanotPDF: the tools of the page around the browser build. It has the recognizer and the voices
++//! this build lacks; the app gives it the open document and its text, and takes back recognized
++//! words and the place being read aloud.
++//!
++//! The page asks with `window.pdfcraft.execute(command, args)` (apps/pdfcraft-web), answered in
++//! the next frame:
++//! - `ocr.begin` → `{ page, pages, canChange }`: the document on screen is the one being read
++//!   until the next `ocr.begin`; what `ocr.apply` is checked against.
++//! - `ocr.page { page, size }` → `{ width, height }` and that page's RGBA pixels, `size` along its
++//!   longer side.
++//! - `document.text { first, count }` → `{ text, next, pages, scans }`: those pages as read, the page
++//!   after them (`null` at the end), and which of them (0-based) are scans with no text.
++//! - `document.reading { first, start, end }`: those UTF-16 offsets of the text handed over from page
++//!   `first` are being spoken; no offsets: nothing is.
++//! - `ocr.apply { pages: [{ page, lines: [{ text, rect }] }] }` → `{ words }`: lines read on the
++//!   pages, `rect` (left, top, right, bottom) in fractions of the page as shown. One undo step.
++
++use pdfcraft_engine::DocId;
++use pdfcraft_engine::ocr::{OcrGuard, OcrPage, PlacedWord, Word};
++use pdfcraft_render::text::ordered::PlacedLine;
++use pdfcraft_render::text::thai::is_mark;
++use pdfcraft_render::{PageInfo, PageRenderer, RenderConfig, RenderRequest, RequestKind};
++use serde_json::{Value, json};
++
++use crate::PdfCraftApp;
++use crate::hooks::HostAnswer;
++
++/// The engine name recorded with words the page recognized.
++const SOURCE: &str = "host";
++/// Pages handed over at a time when the page names no number.
++const PAGES_AT_ONCE: usize = 10;
++/// Texts kept for marking what is spoken: the one being read and the one after it.
++const READINGS_KEPT: usize = 3;
++/// The longer side of a page picture, at most.
++const MAX_PICTURE: f64 = 4000.0;
++/// How far (view space) below the window's top the line scrolled to is put.
++const ABOVE: f32 = 60.0;
++
++/// What the page was given, to make sense of what it sends back.
++#[derive(Default)]
++pub(crate) struct HostWork {
++    guard: Option<(DocId, OcrGuard)>,
++    /// The last texts handed over, newest last: the page asks for the next before this one ends.
++    readings: Vec<HostReading>,
++    /// The page and line top last scrolled to.
++    followed: Option<(usize, f32)>,
++}
++
++struct HostReading {
++    doc: DocId,
++    first: usize,
++    text: String,
++    lines: Vec<PlacedLine>,
++}
++
++impl PdfCraftApp {
++    /// Open the page's own `tool`; `false` when no page offers any.
++    pub(crate) fn ask_host_tool(&self, tool: &str) -> bool {
++        self.host_tool.as_ref().inspect(|ask| ask(tool)).is_some()
++    }
++
++    /// Answer what the page asked since the last frame.
++    pub(crate) fn answer_host(&mut self) {
++        let asked = std::mem::take(&mut *self.host_asks.borrow_mut());
++        for ask in asked {
++            let answer = self.host_command(&ask.command, &ask.args);
++            (ask.answer)(answer);
++        }
++    }
++
++    fn host_command(&mut self, command: &str, args: &str) -> HostAnswer {
++        let args: Value = serde_json::from_str(args).unwrap_or_default();
++        if command == "document.reading" {
++            self.show_reading(&args);
++            return Ok(("{}".into(), None));
++        }
++        let (index, id) = self.active_ids().ok_or("no document")?;
++        match command {
++            "ocr.begin" => {
++                let page = self.views.get(index).map_or(0, |v| v.current);
++                let can_change = pdfcraft_engine::commands::command("ocr.recognize").is_some_and(|c| self.command_enabled(c));
++                let pages = self.session.get(id).map_or(0, |d| d.info.pages.len());
++                self.host_work.guard = self.session.ocr_guard(id).map(|g| (id, g));
++                Ok((json!({ "page": page, "pages": pages, "canChange": can_change }).to_string(), None))
++            }
++            "ocr.page" => self.host_page(&args),
++            "document.text" => {
++                let number = |key: &str| args[key].as_u64().and_then(|n| usize::try_from(n).ok());
++                let first = number("first").unwrap_or_else(|| self.views.get(index).map_or(0, |v| v.current));
++                let count = number("count").unwrap_or(PAGES_AT_ONCE).max(1);
++                let mut job = self.session.reading_job(id, "th").ok_or("no document")?;
++                (job.first, job.only) = (first, Some(count));
++                let pages = self.session.get(id).map_or(0, |d| d.info.pages.len());
++                let read = job.run(None, |_, _| true);
++                let next = first.saturating_add(count);
++                let about = json!({ "text": read.text, "first": first, "next": (next < pages).then_some(next), "pages": pages, "scans": read.unread });
++                let work = &mut self.host_work;
++                if work.readings.len() >= READINGS_KEPT {
++                    work.readings.remove(0);
++                }
++                work.readings.push(HostReading { doc: id, first, text: read.text, lines: read.lines });
++                Ok((about.to_string(), None))
++            }
++            "ocr.apply" => self.apply_host_ocr(&args).map(|words| (json!({ "words": words }).to_string(), None)),
++            _ => Err("unknown command".into()),
++        }
++    }
++
++    /// The picture of one page of the document being read, without its comments.
++    fn host_page(&self, args: &Value) -> HostAnswer {
++        let (id, _) = self.host_work.guard.as_ref().ok_or("nothing is being read")?;
++        let doc = self.session.get(*id).ok_or("no document")?;
++        let page = args["page"].as_u64().and_then(|n| usize::try_from(n).ok()).unwrap_or(usize::MAX);
++        let info = doc.info.pages.get(page).ok_or("no such page")?;
++        let size = args["size"].as_f64().filter(|s| s.is_finite()).unwrap_or(2000.0).clamp(64.0, MAX_PICTURE) as f32;
++        let config = RenderConfig { password: doc.password.as_deref().map(std::sync::Arc::from), hide_comments: true, ..Default::default() };
++        let scale = size / info.width.max(info.height).max(1.0);
++        let shot = PageRenderer::new(doc.bytes.clone(), config).render(RenderRequest { page, scale, ..Default::default() });
++        if let Some(e) = shot.error {
++            return Err(e);
++        }
++        Ok((json!({ "width": shot.width, "height": shot.height }).to_string(), Some(shot.rgba.to_vec())))
++    }
++
++    /// Write the lines the page recognized as the document's invisible text, in one undo step.
++    fn apply_host_ocr(&mut self, args: &Value) -> Result<usize, String> {
++        let (id, guard) = self.host_work.guard.take().ok_or("nothing was read")?;
++        let doc = self.session.get(id).ok_or("no document")?;
++        let config = RenderConfig { password: doc.password.as_deref().map(std::sync::Arc::from), hide_comments: true, ..Default::default() };
++        let mut renderer = PageRenderer::new(doc.bytes.clone(), config);
++        let mut found = Vec::new();
++        for p in args["pages"].as_array().into_iter().flatten() {
++            let Some(page) = p["page"].as_u64().and_then(|n| usize::try_from(n).ok()) else { continue };
++            let Some(info) = doc.info.pages.get(page) else { continue };
++            // Words the page's own text already has there are not added again.
++            let own = renderer.render(RenderRequest { page, kind: RequestKind::Text, scale: 1.0, ..Default::default() }).text.unwrap_or_default();
++            let mut already = 0;
++            let mut words = Vec::new();
++            for line in p["lines"].as_array().into_iter().flatten() {
++                for w in line_words(line, info) {
++                    let (x, y) = ((w.rect[0] + w.rect[2]) / 2.0, (w.rect[1] + w.rect[3]) / 2.0);
++                    if own.glyphs.iter().any(|g| !g.text.trim().is_empty() && (g.rect[0]..=g.rect[2]).contains(&x) && (g.rect[1]..=g.rect[3]).contains(&y)) {
++                        already += 1;
++                        continue;
++                    }
++                    words.push(PlacedWord::place(&w, |x, y| info.view_to_user(x, y).map(f64::from)));
++                }
++            }
++            found.push(OcrPage { page, words, already_on_page: already, skipped: None, notes: Vec::new() });
++        }
++        let words = self.session.apply_ocr_checked(id, &found, &guard)?;
++        if let Some(info) = self.session.get(id).map(|d| d.info.clone())
++            && let Some(view) = self.views.iter_mut().find(|v| v.id == id)
++        {
++            view.document_changed(&info);
++        }
++        Ok(words)
++    }
++
++    /// Mark what is being read aloud in yellow and scroll along: to the next page when the reading
++    /// moves on to it, and down a page taller than the window.
++    fn show_reading(&mut self, args: &Value) {
++        let first = args["first"].as_u64();
++        let work = &mut self.host_work;
++        let reading = match first {
++            Some(first) => work.readings.iter().rev().find(|r| r.first as u64 == first),
++            None => work.readings.last(),
++        };
++        let Some(reading) = reading else { return };
++        let doc = reading.doc;
++        let place = args["start"].as_u64().zip(args["end"].as_u64()).and_then(|(start, end)| {
++            let (start, end) = (byte_at(&reading.text, start), byte_at(&reading.text, end));
++            place_of(&reading.text, &reading.lines, start..end)
++        });
++        let Some(view) = self.views.iter_mut().find(|v| v.id == doc) else { return };
++        if let Some((page, rects)) = &place {
++            let top = rects.iter().map(|r| r[1]).fold(f32::MAX, f32::min);
++            let bottom = rects.iter().map(|r| r[3]).fold(f32::MIN, f32::max);
++            if top.is_finite() && bottom.is_finite() && needs_scroll(work.followed, *page, top, bottom, view.visible_height()) {
++                work.followed = Some((*page, top));
++                view.follow_reading(*page, top - ABOVE);
++            }
++        }
++        if place.is_none() {
++            work.followed = None;
++        }
++        view.speaking = place;
++    }
++}
++
++/// The byte where UTF-16 offset `at` of `text` is, as JavaScript counts.
++fn byte_at(text: &str, at: u64) -> usize {
++    let mut units = 0u64;
++    for (i, c) in text.char_indices() {
++        if units >= at {
++            return i;
++        }
++        units += c.len_utf16() as u64;
++    }
++    text.len()
++}
++
++/// Where `piece` (a byte range of `text`) is: its page and rectangles there, on the page it starts on.
++fn place_of(text: &str, lines: &[PlacedLine], piece: std::ops::Range<usize>) -> Option<(usize, Vec<[f32; 4]>)> {
++    let first = lines.iter().position(|l| l.range.end > piece.start)?;
++    let page = lines.get(first)?.page;
++    let rects: Vec<[f32; 4]> =
++        lines.iter().skip(first).take_while(|l| l.range.start < piece.end && l.page == page).filter_map(|l| l.part(text, piece.clone())).collect();
++    (!rects.is_empty()).then_some((page, rects))
++}
++
++/// Whether to scroll to the piece at `top..bottom` on `page`, having last scrolled to
++/// `followed` with `visible` points of the page in the window.
++fn needs_scroll(followed: Option<(usize, f32)>, page: usize, top: f32, bottom: f32, visible: f32) -> bool {
++    match followed {
++        Some((p, at)) if p == page => top < at - ABOVE || bottom > at - ABOVE + visible * 0.9,
++        _ => true,
++    }
++}
++
++/// A recognized line's words in view space. The line's box is shared out by letters, the spaces
++/// between words included (Thai marks above and below take no width).
++fn line_words(line: &Value, info: &PageInfo) -> Vec<Word> {
++    let text = line["text"].as_str().unwrap_or_default();
++    let side = |i: usize| line["rect"][i].as_f64().filter(|v| v.is_finite()).map(|v| v.clamp(0.0, 1.0) as f32);
++    let (Some(l), Some(t), Some(r), Some(b)) = (side(0), side(1), side(2), side(3)) else { return Vec::new() };
++    let (l, t, r, b) = (l * info.width, t * info.height, r * info.width, b * info.height);
++    if r - l < 0.5 || b - t < 0.5 {
++        return Vec::new();
++    }
++    let wide = |w: &str| w.chars().filter(|c| !is_mark(*c)).count().max(1) as f32;
++    let words: Vec<&str> = text.split_whitespace().collect();
++    let all = words.iter().map(|w| wide(w)).sum::<f32>() + words.len().saturating_sub(1) as f32;
++    let step = (r - l) / all.max(1.0);
++    let mut x = l;
++    words
++        .into_iter()
++        .map(|w| {
++            let x0 = x;
++            let x1 = x0 + step * wide(w);
++            x = x1 + step;
++            Word::new(w, [x0, t, x1, b], SOURCE)
++        })
++        .collect()
++}
++
++#[cfg(test)]
++mod tests {
++    use std::cell::RefCell;
++    use std::rc::Rc;
++
++    use super::*;
++    use crate::hooks::HostAsk;
++
++    fn ask(app: &mut PdfCraftApp, command: &str, args: Value) -> Result<(Value, Option<Vec<u8>>), String> {
++        let got = Rc::new(RefCell::new(None));
++        let to = got.clone();
++        app.host_asks.borrow_mut().push(HostAsk {
++            command: command.into(),
++            args: args.to_string(),
++            answer: Box::new(move |a| *to.borrow_mut() = Some(a)),
++        });
++        app.answer_host();
++        let answer = got.borrow_mut().take().unwrap();
++        answer.map(|(j, b)| (serde_json::from_str(&j).unwrap(), b))
++    }
++
++    /// A page with no text but one space, at its top left margin: lines go below it.
++    fn blank() -> PdfCraftApp {
++        let mut app = PdfCraftApp::new();
++        let bytes = pdfcraft_engine::Session::new().create_from_text("scan", " ").unwrap();
++        app.open_bytes("scan.pdf", None, bytes.to_vec()).unwrap();
++        app
++    }
++
++    /// A scan read by the page gets its words, read back with no space inside a Thai word; one
++    /// undo takes them out.
++    #[test]
++    fn recognized_lines_are_read_back_as_written() {
++        let mut app = blank();
++        let (about, _) = ask(&mut app, "ocr.begin", json!({})).unwrap();
++        assert_eq!((about["pages"].as_u64(), about["canChange"].as_bool()), (Some(1), Some(true)));
++        let (shot, pixels) = ask(&mut app, "ocr.page", json!({ "page": 0, "size": 400 })).unwrap();
++        let (w, h) = (shot["width"].as_u64().unwrap(), shot["height"].as_u64().unwrap());
++        assert!(w.max(h).abs_diff(400) <= 1);
++        assert_eq!(pixels.unwrap().len() as u64, w * h * 4);
++        assert!(ask(&mut app, "ocr.page", json!({ "page": 7 })).is_err());
++        let (before, _) = ask(&mut app, "document.text", json!({ "first": 0 })).unwrap();
++        assert_eq!(before["scans"], json!([0]));
++        let lines = json!([
++            { "text": "ผู้รับจ้างต้องส่งมอบงานที่กำหนด ภายในวันที่ 15 มกราคม", "rect": [0.1, 0.3, 0.9, 0.325] },
++            { "text": "ค่าน้ำมันเชื้อเพลิง (Diesel) 1,250 บาท", "rect": [0.1, 0.4, 0.6, 0.425] },
++        ]);
++        let (done, _) = ask(&mut app, "ocr.apply", json!({ "pages": [{ "page": 0, "lines": lines }] })).unwrap();
++        assert_eq!(done["words"], 8);
++        let (read, _) = ask(&mut app, "document.text", json!({ "first": 0 })).unwrap();
++        assert_eq!(read["text"].as_str(), Some("ผู้รับจ้างต้องส่งมอบงานที่กำหนด ภายในวันที่ 15 มกราคม\nค่าน้ำมันเชื้อเพลิง (Diesel) 1,250 บาท"));
++        assert_eq!(read["scans"], json!([]));
++        assert!(app.execute("edit.undo"));
++        let (undone, _) = ask(&mut app, "document.text", json!({ "first": 0 })).unwrap();
++        assert_eq!(undone["text"], "");
++    }
++
++    /// Words are not written into a document that changed while it was read, or twice.
++    #[test]
++    fn a_changed_document_is_left_alone() {
++        let mut app = blank();
++        let pages = json!({ "pages": [{ "page": 0, "lines": [{ "text": "one two", "rect": [0.1, 0.3, 0.5, 0.33] }] }] });
++        assert!(ask(&mut app, "ocr.apply", pages.clone()).is_err(), "nothing was handed over");
++        ask(&mut app, "ocr.begin", json!({})).unwrap();
++        assert_eq!(ask(&mut app, "ocr.apply", pages.clone()).unwrap().0["words"], 2);
++        assert!(ask(&mut app, "ocr.apply", pages.clone()).is_err());
++        ask(&mut app, "ocr.begin", json!({})).unwrap();
++        assert_eq!(ask(&mut app, "ocr.apply", pages).map(|a| a.0["words"].as_u64()), Ok(Some(0)), "its text is there already");
++    }
++
++    /// The offsets the page sends are JavaScript's; the piece is marked where it is, and unmarked.
++    #[test]
++    fn the_piece_being_read_is_marked() {
++        let mut app = blank();
++        ask(&mut app, "ocr.begin", json!({})).unwrap();
++        let lines = json!([{ "text": "กขคง จฉชซ", "rect": [0.1, 0.3, 0.9, 0.33] }]);
++        ask(&mut app, "ocr.apply", json!({ "pages": [{ "page": 0, "lines": lines }] })).unwrap();
++        ask(&mut app, "document.text", json!({ "first": 0 })).unwrap();
++        ask(&mut app, "document.reading", json!({ "first": 0, "start": 5, "end": 9 })).unwrap();
++        let width = app.session.get(app.views[0].id).unwrap().info.pages[0].width;
++        let (page, rects) = app.views[0].speaking.clone().unwrap();
++        assert_eq!((page, rects.len()), (0, 1));
++        assert!((rects[0][0] / width - 0.544).abs() < 0.02 && (rects[0][2] / width - 0.9).abs() < 0.02, "{rects:?} of {width}");
++        ask(&mut app, "document.reading", json!({})).unwrap();
++        assert!(app.views[0].speaking.is_none());
++    }
++
++    /// Recognize text and Read aloud open the page's tools where there is a page to ask.
++    #[test]
++    fn commands_ask_the_page() {
++        let mut app = blank();
++        let asked = Rc::new(RefCell::new(Vec::new()));
++        let to = asked.clone();
++        app.host_tool = Some(Box::new(move |t: &str| to.borrow_mut().push(t.to_string())));
++        assert!(app.execute("ocr.recognize") && app.execute("ocr.read_aloud"));
++        assert_eq!(*asked.borrow(), ["ocr", "speak"]);
++        assert!(app.dialog.is_none());
++        app.host_tool = None;
++        assert!(app.execute("ocr.recognize"));
++        assert!(app.dialog.is_some());
++    }
++}
+diff --git a/crates/ui-egui/src/workflows/reading_ui.rs b/crates/ui-egui/src/workflows/reading_ui.rs
+new file mode 100644
+index 0000000..c2bdb69
+--- /dev/null
++++ b/crates/ui-egui/src/workflows/reading_ui.rs
+@@ -0,0 +1,175 @@
++//! TanotPDF: Scan & OCR ▸ Save text in reading order. The document's text, Thai repaired, scanned
++//! pages read with OCR, running headers and footers left out, is written to a .txt file. The
++//! reading runs on a worker thread with its progress in the toast.
++
++use std::sync::{Arc, Mutex};
++
++use pdfcraft_engine::DocId;
++use pdfcraft_engine::reading::Reading;
++
++use crate::PdfCraftApp;
++
++/// Progress of a run: pages done, total, the result once finished, and a cancel request.
++#[derive(Default)]
++pub struct ReadingProgress {
++    pub done: usize,
++    pub total: usize,
++    pub result: Option<Result<Reading, String>>,
++    pub cancel: bool,
++}
++
++/// A reading in progress and where its text goes.
++pub struct ReadingRun {
++    pub progress: Arc<Mutex<ReadingProgress>>,
++    #[cfg(not(target_arch = "wasm32"))]
++    pub path: std::path::PathBuf,
++    #[cfg(target_arch = "wasm32")]
++    pub name: String,
++}
++
++impl PdfCraftApp {
++    /// The OCR language for scanned pages: Thai when the app speaks Thai, else the one chosen in
++    /// Recognize Text.
++    fn reading_language(&self) -> String {
++        if crate::i18n::current().code() == "th" { "th".into() } else { self.ocr_draft.language.clone() }
++    }
++
++    /// Scan & OCR ▸ Save text in reading order: ask where, then read in the background.
++    pub fn save_reading_text(&mut self) {
++        if self.reading_run.is_some() {
++            self.notify_tr("The text is already being read");
++            return;
++        }
++        let Some((_, id)) = self.active_ids() else { return };
++        let Some(doc) = self.session.get(id) else { return };
++        let stem = doc.name.trim_end_matches(".pdf").trim_end_matches(".PDF").to_string();
++        #[cfg(not(target_arch = "wasm32"))]
++        {
++            let folder = doc.path.clone();
++            match self.save_override.clone() {
++                Some(p) => self.start_reading(id, std::path::Path::new(&p).with_extension("txt")),
++                None => {
++                    let d = rfd::AsyncFileDialog::new()
++                        .set_title(tl!("Save text in reading order").to_string())
++                        .set_file_name(format!("{stem}.txt"))
++                        .add_filter(tl!("Text").to_string(), &["txt"]);
++                    let d = crate::editing::in_document_folder(d, folder.as_deref());
++                    self.ask_one(crate::pickers::Ask::Save(d), None, move |app, path| app.start_reading(id, path));
++                }
++            }
++        }
++        #[cfg(target_arch = "wasm32")]
++        self.start_reading(id, format!("{stem}.txt"));
++    }
++
++    fn start_reading(&mut self, id: DocId, #[cfg(not(target_arch = "wasm32"))] path: std::path::PathBuf, #[cfg(target_arch = "wasm32")] name: String) {
++        if self.reading_run.is_some() {
++            self.notify_tr("The text is already being read");
++            return;
++        }
++        let Some(job) = self.session.reading_job(id, &self.reading_language()) else { return };
++        let progress = Arc::new(Mutex::new(ReadingProgress::default()));
++        let p = progress.clone();
++        let lang = crate::i18n::current();
++        let work = move || {
++            crate::i18n::set_current(lang);
++            let result = pdfcraft_engine::guard(|| {
++                // Without an OCR engine, scanned pages are reported as unread
++                // (this build has none that reads Thai).
++                job.run(None, |done, total| {
++                    let Ok(mut s) = p.lock() else { return false };
++                    s.done = done;
++                    s.total = total;
++                    !s.cancel
++                })
++            });
++            if let Ok(mut s) = p.lock() {
++                s.result = Some(result);
++            }
++        };
++        #[cfg(not(target_arch = "wasm32"))]
++        if self.run_inline {
++            work();
++        } else {
++            std::thread::Builder::new().name("pdfcraft-reading".into()).spawn(work).ok();
++        }
++        #[cfg(target_arch = "wasm32")]
++        work();
++        #[cfg(not(target_arch = "wasm32"))]
++        let run = ReadingRun { progress, path };
++        #[cfg(target_arch = "wasm32")]
++        let run = ReadingRun { progress, name };
++        self.reading_run = Some(run);
++        self.poll_reading();
++    }
++
++    /// Show progress; write the text once the worker is done.
++    pub(crate) fn poll_reading(&mut self) {
++        let Some(run) = self.reading_run.as_ref() else { return };
++        let taken = run.progress.lock().map(|mut s| s.result.take().ok_or((s.done, s.total))).map_err(|e| e.to_string());
++        let result = match taken {
++            Ok(Ok(r)) => r,
++            Ok(Err((done, total))) => {
++                let m = crate::i18n::fmt(
++                    tl!("Reading the text… page {d} of {t}"),
++                    &[("d", &(done + 1).min(total.max(1)).to_string()), ("t", &total.max(1).to_string())],
++                );
++                if self.toast.as_ref().is_none_or(|t| t.0 != m) {
++                    self.notify(m);
++                }
++                if let Some(ctx) = &self.ctx {
++                    ctx.request_repaint_after(std::time::Duration::from_millis(200));
++                }
++                return;
++            }
++            Err(e) => Err(e),
++        };
++        let Some(run) = self.reading_run.take() else { return };
++        let reading = match result {
++            Ok(r) => r,
++            Err(e) => {
++                self.notify_error(e);
++                return;
++            }
++        };
++        #[cfg(not(target_arch = "wasm32"))]
++        let (written, where_) = (crate::editing::write_atomically(&run.path.to_string_lossy(), reading.text.as_bytes()).map_err(|e| e.to_string()), run.path.display().to_string());
++        #[cfg(target_arch = "wasm32")]
++        let (written, where_) = (crate::editing::download(&run.name, reading.text.as_bytes()), run.name.clone());
++        if let Err(e) = written {
++            self.notify_fmt("Couldn't write {name}: {e}", &[("name", &where_), ("e", &e)]);
++            return;
++        }
++        let mut m = crate::i18n::fmt(tl!("Saved the text of {n} pages to {path}"), &[("n", &reading.pages.to_string()), ("path", &where_)]);
++        if !reading.ocr_pages.is_empty() {
++            m.push_str(&crate::i18n::fmt(tl!(" ({n} scanned pages read with OCR)"), &[("n", &reading.ocr_pages.len().to_string())]));
++        }
++        if !reading.unread.is_empty() {
++            let pages: Vec<String> = reading.unread.iter().map(|p| (p + 1).to_string()).collect();
++            m.push_str(&crate::i18n::fmt(tl!("; scanned pages not read (install the OCR models): {list}"), &[("list", &pages.join(", "))]));
++        }
++        self.notify(m);
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use crate::PdfCraftApp;
++
++    /// The text of an ordinary PDF is written beside the chosen name as .txt.
++    #[test]
++    fn saves_the_text_in_reading_order() {
++        let mut app = PdfCraftApp::new();
++        app.run_inline = true;
++        let bytes = pdfcraft_engine::Session::new().create_from_text("doc", "Hello reading order\n\nSecond paragraph here.").unwrap();
++        app.open_bytes("doc.pdf", None, bytes.to_vec()).unwrap();
++        let dir = std::env::temp_dir().join(format!("pdfcraft-reading-{}", std::process::id()));
++        std::fs::create_dir_all(&dir).unwrap();
++        app.save_override = Some(dir.join("doc.pdf").to_string_lossy().into_owned());
++        assert!(app.execute("ocr.reading_text"));
++        let text = std::fs::read_to_string(dir.join("doc.txt")).unwrap();
++        assert!(text.contains("Hello reading order"), "{text}");
++        assert!(text.contains("Second paragraph here."), "{text}");
++        assert!(app.reading_run.is_none());
++    }
++}

@@ -202,6 +202,119 @@ test.describe('โปรแกรมแก้ไข PDF (PdfCraft ตัวจ�
     await expect.poll(() => shot(page, MENU), { timeout: 15000 }).toBe(first);
   });
 
+  /* ── OCR + อ่านออกเสียง (pdf-pro-tools.js) — แอปตัวจริง · ตัวอ่านภาพ (โมเดลจากเน็ต) และเสียงเป็นตัวแทน ── */
+  const TH = ['ผู้รับจ้างต้องส่งมอบงานที่กำหนด', 'ค่าน้ำมันเชื้อเพลิง (Diesel) 1,250 บาท'];
+  async function stubEngines(page) {
+    await page.waitForFunction(() => window.TanotSpeak);
+    await page.evaluate((lines) => {
+      window.__ocr = [];
+      window.TanotFileReader = {
+        fixThaiOcr: (t) => t, errorText: (e) => String(e),
+        paddleRun: async (cv, info) => {
+          const d = cv.getContext('2d').getImageData(5, 5, 1, 1).data;
+          window.__ocr.push([cv.width, cv.height, info.source, d[3]]);
+          const w = cv.width, h = cv.height, box = (y) => [[w * 0.1, h * y], [w * 0.8, h * y], [w * 0.8, h * (y + 0.03)], [w * 0.1, h * (y + 0.03)]];
+          return { size: [w, h], items: lines.map((t, i) => ({ text: t, score: 1, poly: box(0.1 + i * 0.3) })) };
+        }
+      };
+      window.__said = []; window.__stops = 0;
+      window.TanotSpeak = {
+        unlock() {}, stop() { window.__stops++; },
+        speak(parts, say, end, onPart) { window.__said.push(parts); window.__end = end; window.__part = onPart; onPart(0); }
+      };
+    }, TH);
+  }
+  const yellow = async (page) => page.evaluate(async (b64) => {
+    const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] > 230 && d[i + 1] > 210 && d[i + 2] < 190) n++;
+    return n;
+  }, (await page.locator('#craFrame').screenshot()).toString('base64'));
+  async function blankPdf(n) {
+    const doc = await PDFDocument.create();
+    for (let i = 0; i < n; i++) doc.addPage([595, 842]);
+    return Buffer.from(await doc.save());
+  }
+
+  test('OCR + อ่านออกเสียง: หน้าสแกน → OCR แล้วอ่าน ข้อความไทยไม่แตกคำ · แถบเหลืองตามเสียง · ปุ่มหยุด · เมนูในแอปเปิดเครื่องมือเดียวกัน', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { errors } = await setup(context, page);
+    await page.goto('/pdf-pro.html');
+    await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 150000 });
+    await stubEngines(page);
+    const run = page.locator('#ppRun'), text = page.locator('#ppRunText');
+    await page.locator('#ppSpeak').click();
+    await expect(text).toHaveText('เปิดไฟล์ PDF ก่อน');
+    await page.locator('#craFile').setInputFiles({ name: 'scan.pdf', mimeType: 'application/pdf', buffer: await blankPdf(1) });
+    await expect.poll(() => page.evaluate(() => window.__craftApp.command('ocr.begin').then((r) => r.pages, () => 0)), { timeout: 15000 }).toBe(1);
+    await settled(page, BODY);
+    expect(await yellow(page)).toBeLessThan(50); // ขอบไอคอนสีส้มในแผงข้าง
+    await page.locator('#ppSpeak').click();
+    await expect(text).toHaveText('หน้านี้เป็นภาพสแกน');
+    await page.locator('#ppRunGo').click();
+    await expect.poll(() => page.evaluate(() => window.__said.length), { timeout: 20000 }).toBe(1);
+    expect(await page.evaluate(() => window.__ocr)).toEqual([[expect.any(Number), 2000, 'pdf', 255]]);
+    expect(await page.evaluate(() => window.__said[0].join('').trim())).toBe(TH.join('\n'));
+    await expect(text).toHaveText('กำลังอ่านออกเสียง…');
+    await expect(page.locator('#ppRunStop')).toHaveText('หยุด');
+    await expect.poll(() => yellow(page), { timeout: 15000 }).toBeGreaterThan(500); // แถบเหลืองบนหน้าเปล่า (ข้อความ OCR มองไม่เห็น)
+    await page.locator('#ppRunStop').click();
+    await expect(run).toBeHidden();
+    expect(await page.evaluate(() => window.__stops)).toBe(1);
+    await expect.poll(() => yellow(page), { timeout: 15000 }).toBeLessThan(50);
+    // อ่านจบเอง
+    await page.locator('#ppSpeak').click();
+    await expect.poll(() => page.evaluate(() => window.__said.length)).toBe(2);
+    await page.evaluate(() => window.__end());
+    await expect(text).toHaveText('อ่านจบแล้ว');
+    // OCR ซ้ำหน้าที่มีข้อความแล้ว = ไม่ใส่ซ้ำ
+    await page.locator('#ppOcr').click();
+    await expect(text).toHaveText('ไม่พบตัวหนังสือใหม่', { timeout: 20000 });
+    // คำสั่งจากเมนูในแอป = ส่ง pdfcraft:tool
+    const app = page.frame({ url: /craft-frame\.html\?id=pdfcraft/ });
+    await app.evaluate(() => window.parent.postMessage({ type: 'pdfcraft:tool', id: 'speak' }, location.origin));
+    await expect.poll(() => page.evaluate(() => window.__said.length)).toBe(3);
+    expect(errors).toEqual([]);
+  });
+
+  test('OCR หลายหน้า: เลือกหน้านี้/ทุกหน้าสแกน · ข้ามหน้าที่มีข้อความ · เลิกทำครั้งเดียว', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await setup(context, page);
+    await page.goto('/pdf-pro.html');
+    await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 150000 });
+    await stubEngines(page);
+    const doc = await PDFDocument.load(await blankPdf(3));
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    doc.getPage(1).drawText('This page already has plenty of text', { x: 60, y: 500, size: 14, font });
+    await page.locator('#craFile').setInputFiles({ name: 'mix.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) });
+    const ask = () => page.evaluate(() => window.__craftApp.command('document.text', { first: 0, count: 9 }).then((r) => r, () => null));
+    await expect.poll(async () => (await ask())?.scans, { timeout: 15000 }).toEqual([0, 2]);
+    await page.locator('#ppOcr').click();
+    await expect(page.locator('#ppOcrPage')).toHaveText('หน้านี้ (หน้า 1)');
+    await page.locator('#ppOcrScans').click();
+    await expect(page.locator('#ppRunText')).toHaveText(/^อ่านได้ \d+ คำ จาก 2 หน้า$/, { timeout: 30000 });
+    expect((await ask()).scans).toEqual([]);
+    await page.locator('#craFrame').click({ position: { x: 700, y: 400 } });
+    await page.keyboard.press('Control+z');
+    await expect.poll(async () => (await ask()).scans).toEqual([0, 2]);
+  });
+
+  test('ตัดข้อความเป็นชิ้นพูด: จบประโยค/บรรทัด · ตัวย่อและเลขข้อไม่ตัด · ตำแหน่งตรงกับข้อความเดิม · คำยาวตัดที่ขอบคำ', async ({ context, page }) => {
+    await setup(context, page, { wasm: '404' });
+    await page.goto('/pdf-pro.html');
+    const r = await page.evaluate(() => {
+      const t = 'ข้อ 1. ดร. สมชาย มาแล้ว! ต่อไป\nบรรทัดสอง', long = 'ประเทศไทยมีอากาศร้อน'.repeat(20);
+      const P = window.TanotPdfTools.pieces;
+      return { a: P(t).map((p) => p.text), same: P(t).every((p) => t.slice(p.start, p.end) === p.text.trim()), long: P(long).map((p) => p.text), whole: P(long).map((p) => p.text).join('') === long };
+    });
+    expect(r.a).toEqual(['ข้อ 1. ดร. สมชาย มาแล้ว!', 'ต่อไป\n', 'บรรทัดสอง']);
+    expect(r.same && r.whole).toBe(true);
+    expect(Math.max(...r.long.map((x) => x.length))).toBeLessThanOrEqual(110);
+  });
+
   test('มือถือ 390: ไม่โหลดแอปเอง · แสดงสถานะ + ขนาด MB + ปุ่มเปิดต่อ → เริ่มโหลด', async ({ context, page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const { wasmHits } = await setup(context, page, { wasm: '404' });
@@ -240,7 +353,11 @@ test.describe('โปรแกรมแก้ไข PDF (PdfCraft ตัวจ�
         const i = (y * c.width + x) * 4;
         if (d[i] > 235 && d[i + 1] < 25 && d[i + 2] < 25) { n++; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
       }
-      return { left: l / k, right: r / k, top: t / k, bottom: b / k, width: (r - l + 1) / k, n: n / k / k };
+      // ท้ายหน้าแรกที่เห็น (ช่องว่างก่อนหน้าถัดไป) — ใช้วัดการเลื่อน: ขอบบนอยู่ใต้เงาของแถบเครื่องมือ วัดไม่ได้
+      const col = Math.min(l + Math.round(8 * k), c.width - 1), isRed = (y) => { const i = (y * c.width + col) * 4; return d[i] > 235 && d[i + 1] < 25 && d[i + 2] < 25; };
+      let end = t;
+      while (end <= b && isRed(end)) end++;
+      return { end: end / k, left: l / k, right: r / k, top: t / k, bottom: b / k, width: (r - l + 1) / k, n: n / k / k };
     }, png);
   }
   async function touchApp(browser, { width, height, lang = 'th', theme = 'light' }) {
@@ -271,7 +388,7 @@ test.describe('โปรแกรมแก้ไข PDF (PdfCraft ตัวจ�
     const tap = async (x, y) => { const b = await box(); await page.touchscreen.tap(x < 0 ? b.x + b.width + x : b.x + x, y < 0 ? b.y + b.height + y : b.y + y); };
     return { context, page, errors, move, tap, box };
   }
-  const WRENCH = [-81, 62], DRAW = [166, -23], EDIT = [211, -23];
+  const WRENCH = [-75, 21], DRAW = [151, -20], EDIT = [192, -20];
 
   for (const v of [{ width: 390, height: 844 }, { width: 360, height: 740, lang: 'en', theme: 'dark' }]) {
     test(`มือถือ ${v.width} (${v.lang || 'th'}): เอกสารเต็มความกว้าง · แผงปิดไว้ก่อน เปิด/ปิดได้ · เลื่อนนิ้วเดียว · ซูมสองนิ้ว`, async ({ browser }) => {
@@ -282,7 +399,7 @@ test.describe('โปรแกรมแก้ไข PDF (PdfCraft ตัวจ�
 
       // ทันทีหลังเปิดไฟล์ ยังไม่ได้แตะแอปเลย
       await move([{ x: 180, y: 500 }], [{ x: 180, y: 300 }]);
-      await expect.poll(async () => (await red(page)).top).toBeLessThan(start.top - 10);
+      await expect.poll(async () => (await red(page)).end).toBeLessThan(start.end - 100);
       const mid = v.width / 2, pair = (d) => [{ x: mid - d, y: 400 }, { x: mid + d, y: 400 }];
       await move(pair(120), pair(60)); // หุบ = เล็กลงครึ่งหนึ่ง แล้วถ่างกลับ
       await expect.poll(async () => (await red(page)).width).toBeLessThan(start.width * 0.7);
@@ -306,18 +423,18 @@ test.describe('โปรแกรมแก้ไข PDF (PdfCraft ตัวจ�
     await tap(...DRAW);
     await move([{ x: 100, y: 300 }], [{ x: 250, y: 420 }]);
     await expect(page.locator('#craStatus')).toHaveText('ยังไม่บันทึก');
-    expect(Math.abs((await red(page)).top - start.top)).toBeLessThan(2); // วาด = หน้าไม่เลื่อน
+    expect(Math.abs((await red(page)).end - start.end)).toBeLessThan(2); // วาด = หน้าไม่เลื่อน
 
     // หน้า 1 จบเหนือแถบล่าง ข้อความบรรทัดล่างสุดของหน้าอยู่ ~60pt จากขอบล่าง
     const k = start.width / 595;
     await tap(...EDIT);
     await page.touchscreen.tap(start.left + 100 * k, start.top + (842 - 66) * k);
     await page.setViewportSize({ width: 390, height: 500 });
-    await expect.poll(async () => (await red(page)).top, { timeout: 10000 }).toBeLessThan(start.top - 10);
+    await expect.poll(async () => (await red(page)).end, { timeout: 10000 }).toBeLessThan(450); // เหนือแป้นพิมพ์และแถบล่าง
     await page.keyboard.type('OK');
 
     const dl = page.waitForEvent('download');
-    await tap(-33, 62);
+    await tap(-31, 21);
     const out = await PDFDocument.load(fs.readFileSync(await (await dl).path()));
     const annots = out.getPage(0).node.Annots();
     const kinds = annots ? annots.asArray().map((a) => String(out.context.lookup(a, PDFDict).get(PDFName.of('Subtype')))) : [];

@@ -198,7 +198,7 @@
     { key: 'lbe:engineering:lab', kind: 'sync', mode: 'map' }, // ผลทดลองที่บันทึก: 1 แบบจำลอง = 1 doc [ค่าที่ปรับ + m: ค่าที่วัดได้] ≤ 30 แถว · eng-sims.js cleanRows เป็นตัวล้าง
     { key: 'lbe:engineering:work', kind: 'sync', mode: 'map' }, // งานที่ลงมือทำต่อบท: {'<หมวด>:<หัวข้อ>': {c: คำนวณถูก, g: ปรับค่าได้, f: หาของเสียถูก}} นับครั้ง — ครบเกณฑ์ = เรียนครบ
     { key: 'lbe:engineering:homelab', kind: 'sync', mode: 'map' }, // ผลทดลองที่บ้านที่กรอกเอง: 1 การทดลอง = 1 doc {p: ค่าคงที่, r: [[x, y…]]} ≤ 40 แถว · eng-bench.js cleanHome เป็นตัวล้าง
-    { prefix: 'lbe:', suffixes: [':srs', ':notes', ':written', ':completed'], kind: 'sync', mode: 'map' },
+    { prefix: 'lbe:', suffixes: [':srs', ':notes', ':written', ':completed', ':mastery', ':resume'], kind: 'sync', mode: 'map' },
     { prefix: 'lbe:', suffix: ':exams', kind: 'sync', mode: 'list', idField: 'date' },
     { key: 'legal:drafts', kind: 'sync', mode: 'map' },
     { key: 'legal:checked', kind: 'sync', mode: 'map' },

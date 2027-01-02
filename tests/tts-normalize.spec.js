@@ -542,6 +542,9 @@ test.describe('C) วิดเจ็ตแชท — พูดคำตอบไ
     await page.evaluate(() => { window.TanotSpeak.speak('ประโยคสาม. ประโยคสี่', () => {}, () => { window.__ends += 10; }); window.TanotSpeak.stop(); });
     await page.waitForTimeout(1500);
     expect(await page.evaluate(() => window.__ends)).toBe(1);
+    // หลายส่วน (อ่านออกเสียงใน PDF): บอกลำดับส่วนตอนเสียงเริ่ม · ส่วนที่ไม่มีอะไรให้พูดไม่เรียก
+    await page.evaluate(() => { window.__parts = []; window.TanotSpeak.speak(['ส่วนหนึ่ง\n', '😊', 'ส่วนสาม'], () => {}, () => { window.__parts.push('end'); }, (i) => window.__parts.push(i)); });
+    await expect.poll(() => page.evaluate(() => window.__parts), { timeout: 15000 }).toEqual([0, 2, 'end']);
     await page.evaluate(() => window.TanotSpeak.speak('😊', () => {}, () => { window.__ends++; }));
     expect(await page.evaluate(() => window.__ends)).toBe(2);
     expect(errors).toEqual([]);

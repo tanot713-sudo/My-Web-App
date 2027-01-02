@@ -239,6 +239,10 @@
   var studyCounts = null;     // การ์ดถึงรอบ (ต้องรอ IndexedDB ของกฎหมาย) — renderAll เติมให้
   var totalsLoading = {};
   function cache() { var c = lsGet(CACHE_KEY); return c && typeof c === 'object' ? c : {}; }
+  function bizContent() {
+    if (window.TanotBiz) return Promise.resolve(window.TanotBiz);
+    return new Promise(function (res) { var s = document.createElement('script'); s.src = 'biz-content.js'; s.onload = s.onerror = function () { res(window.TanotBiz); }; document.head.appendChild(s); });
+  }
   /* ดึงยอดรวมบท/วลีจากหน้าของวิชาเอง (same-origin) เมื่อผู้ใช้มีความคืบหน้าแต่ยังไม่มียอดรวม/เก่าเกิน 14 วัน */
   // ยอดบทของวิศวกรรมมาจากดัชนีใน R2 ของสาขาที่เรียนล่าสุด — โหลด eng-content.js เฉพาะผู้ที่มีความคืบหน้าของวิชานี้
   function engTotals() {
@@ -265,7 +269,11 @@
       (src === 'eng' ? engTotals() : fetch(page, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
         var m = new RegExp('<script id="' + tag + '" type="application/json">([\\s\\S]*?)</script>').exec(html);
         if (!m) throw new Error('no data');
-        var data = JSON.parse(m[1]), cur = cache();
+        var data = JSON.parse(m[1]);
+        // ธุรกิจ: รวมชุดเนื้อหาจาก R2 (biz-content.js) ให้ยอดรวม/บทถัดไปตรงกับหน้าเรียน
+        return src === 'biz' ? bizContent().then(function (B) { return B ? B.load(data.business).then(function (r) { return { business: r.course }; }) : data; }) : data;
+      }).then(function (data) {
+        var cur = cache();
         if (src === 'lang') cur.lang = HM.langMeta(data); else cur[src] = HM.lbeTopics(src, data);
         return cur;
       })).then(function (cur) {

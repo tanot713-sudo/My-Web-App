@@ -53,6 +53,8 @@ const quiz = (id) => LIST.find((t) => t.id === id).quiz;
 async function mockEng(page, mode) {
   const state = { mode: mode || 'ok', calls: [] };
   await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; });
+  // TANOT_FILES เปิดทั้งหน้า → biz-content.js ถามหาชุดของตัวเองด้วย: ตอบว่ายังไม่มี (ใช้ 12 สาขาในหน้า)
+  await page.route(/\/api\/files\?ns=business&latest=pack$/, (route) => route.fulfill({ contentType: 'application/json', body: '{}' }));
   const ids = Object.fromEntries(Object.keys(PACKS).map((k) => [k, 'fx-' + k]));
   await page.route(/\/api\/files\?(ns=eng&latest=index|id=[^&]+&eng=1)$/, (route) => {
     const u = new URL(route.request().url()).searchParams;

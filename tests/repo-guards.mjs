@@ -304,6 +304,8 @@ else ok('credits', `${used.size} ไลบรารีมีใน credits.html 
   if (strayTax.length) fail('tax-theme', 'tax-theme.css ใช้ได้เฉพาะ tax.html — เอาออกจาก ' + strayTax.join(', '));
   const strayEng = tg.strayEngTheme();
   if (strayEng.length) fail('eng-theme', 'eng-theme.css ใช้ได้เฉพาะ classroom-engineering.html — เอาออกจาก ' + strayEng.join(', '));
+  const strayBiz = tg.strayBizTheme();
+  if (strayBiz.length) fail('biz-theme', 'biz-theme.css ใช้ได้เฉพาะ classroom-business.html — เอาออกจาก ' + strayBiz.join(', '));
   if (worse.length) {
     fail('theme-static', 'แย่ลงจาก tests/theme-baseline.json (ใช้ var(--ome-*)/คอมโพเนนต์กลางแทน — ดู skill tanot-design): ' +
       worse.map((w) => `${w.page} ${w.metric} ${w.base}→${w.now}${w.detail ? ' (' + w.detail + ')' : ''}`).join('; '));

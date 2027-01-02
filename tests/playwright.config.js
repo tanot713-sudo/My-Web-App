@@ -272,5 +272,12 @@ module.exports = defineConfig({
       url: 'http://localhost:8171/index.html',
       reuseExistingServer: !process.env.CI,
     },
+    {
+      // business.spec.js: นำเข้าชุดเนื้อหาธุรกิจขึ้น R2 (files.js ตัวจริง) — แยกพอร์ตเพราะ /__reset
+      command: 'node --no-warnings sync-server.mjs 8172',
+      cwd: __dirname,
+      url: 'http://localhost:8172/index.html',
+      reuseExistingServer: !process.env.CI,
+    },
   ],
 });

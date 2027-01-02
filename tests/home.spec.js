@@ -316,7 +316,7 @@ test.describe('หน้าแรก: ข้อมูลครบ', () => {
     await expect(en.locator('.meter')).toHaveAttribute('aria-valuenow', '2');
     const biz = l.locator('[data-src=biz]');
     await expect(biz.locator('[data-p]')).toHaveText('17%'); // 2 / 12 หัวข้อ
-    await expect(biz).toContainText('บทถัดไป: การตลาด');
+    await expect(biz).toContainText('บทถัดไป: เศรษฐศาสตร์ธุรกิจ'); // ลำดับตามแผนที่สาขา (biz-content.js)
     await expect(biz.locator('a.btn')).toHaveAttribute('href', 'classroom-business.html');
     await expect(l.locator('[data-src=eng] [data-p]')).toHaveText('50%'); // ภาพรวมโยธา 1 / 2 บท (ดัชนีใน R2)
     await expect(l.locator('[data-src=eng]')).toContainText('บทถัดไป: แคลคูลัสตัวอย่าง');
