@@ -1,5 +1,5 @@
 // ห้องเรียนธุรกิจ — แผนที่สาย → สาขา → บทสั้นๆ (ทดลอง / อ่าน / คำถาม) ในจอเรียนเต็มหน้า · เนื้อหาและลำดับบท: biz-content.js · การทดลอง: biz-labs.js
-// หน้าจออยู่ใน hash: '' แผนที่ · f/<สาขา> · l/<บททดลอง> · u/<หน่วย>[@<ลำดับตอน>] อ่าน · q/<หน่วย> คำถามท้ายบท · t/<สาขา>/<0-2> ทดสอบท้ายระดับ · review · exam · notes
+// หน้าจออยู่ใน hash: '' แผนที่ · f/<สาขา> · l/<บททดลอง> · u/<หน่วย>[@<ลำดับตอน>] อ่าน · q/<หน่วย> คำถามท้ายบท · t/<สาขา>/<0-2> ทดสอบท้ายระดับ · today ทบทวนที่ถึงรอบแล้วต่อบทใหม่ · review · exam · notes
 // หน่วย (unit) = '<สาขา>' (บทสรุปทั้งสาขา) หรือ '<สาขา>/<บท>'
 const { useState, useEffect, useRef, useMemo } = React;
 const B = window.TanotBiz, LAB = window.TanotBizLabs;
@@ -8,7 +8,7 @@ const BUILTIN = JSON.parse(document.getElementById('course-data').textContent).b
 const T = OME_I18N.scope('lbe-business', {
     th: {
         title: 'ธุรกิจ', docTitle: 'ห้องเรียนธุรกิจ', views: 'มุมมอง',
-        tabMap: 'เส้นทาง', lines: 'สาย', hasLab: 'มีการทดลอง', allLessons: 'ทุกบท', lessons: 'บทเรียน', course: 'หัวข้อในหลักสูตร', fieldQuiz: 'คำถามท้ายสาขา', close: 'ปิด', progress: 'ความคืบหน้า', prev: 'ย้อน', fwd: 'ต่อไป', check: 'ตรวจคำตอบ', tryAgain: 'ลองใหม่', guess: 'ทายก่อน', mission: 'ภารกิจ {i} จาก {n}', lastQ: 'คำถามท้ายบท', recap: 'สรุป', hint: 'คำใบ้', skip: 'ข้าม', solved: 'สำเร็จ', correct: 'ถูกต้อง', notYet: 'ยังไม่ใช่', lessonDone: 'จบบท {t}', nextLesson: 'บทต่อไป', learned: 'เรียนแล้ว', nextDue: 'รอบถัดไป {d}',
+        tabMap: 'เส้นทาง', today: 'เรียนวันนี้', todayRev: 'ทบทวน {n} ข้อ', todayNew: 'บทใหม่ 1 บท', todayGo: 'เรียนต่อจากที่ค้าง', todayDone: 'วันนี้เรียนแล้ว {n} บท', lines: 'สาย', hasLab: 'มีการทดลอง', allLessons: 'ทุกบท', lessons: 'บทเรียน', course: 'หัวข้อในหลักสูตร', fieldQuiz: 'คำถามท้ายสาขา', close: 'ปิด', progress: 'ความคืบหน้า', prev: 'ย้อน', fwd: 'ต่อไป', check: 'ตรวจคำตอบ', tryAgain: 'ลองใหม่', guess: 'ทายก่อน', mission: 'ภารกิจ {i} จาก {n}', lastQ: 'คำถามท้ายบท', recap: 'สรุป', hint: 'คำใบ้', skip: 'ข้าม', solved: 'สำเร็จ', correct: 'ถูกต้อง', notYet: 'ยังไม่ใช่', lessonDone: 'จบบท {t}', nextLesson: 'บทต่อไป', learned: 'เรียนแล้ว', nextDue: 'รอบถัดไป {d}',
         tabReview: 'ทบทวน', tabExam: 'สอบรวม', tabNotes: 'โน้ต',
         start: 'เริ่มเรียน', resume: 'เรียนต่อ', read: 'อ่าน', practice: 'ทำคำถาม {n} ข้อ',
         doneOf: 'เรียนแล้ว {d} จาก {n} บท', search: 'ค้นสาขาหรือบทเรียน', noMatch: 'ไม่พบ "{q}"',
@@ -30,7 +30,7 @@ const T = OME_I18N.scope('lbe-business', {
     },
     en: {
         title: 'Business', docTitle: 'Business classroom', views: 'Views',
-        tabMap: 'Path', lines: 'Lines', hasLab: 'Interactive', allLessons: 'All lessons', lessons: 'Lessons', course: 'Course topics', fieldQuiz: 'Subject questions', close: 'Close', progress: 'Progress', prev: 'Back', fwd: 'Next', check: 'Check answer', tryAgain: 'Try again', guess: 'Make a guess', mission: 'Mission {i} of {n}', lastQ: 'Final question', recap: 'Recap', hint: 'Hint', skip: 'Skip', solved: 'Solved', correct: 'Correct', notYet: 'Not quite', lessonDone: 'Finished {t}', nextLesson: 'Next lesson', learned: 'done', nextDue: 'Next round {d}',
+        tabMap: 'Path', today: 'Study today', todayRev: '{n} to review', todayNew: '1 new lesson', todayGo: 'Lesson in progress', todayDone: '{n} lessons done today', lines: 'Lines', hasLab: 'Interactive', allLessons: 'All lessons', lessons: 'Lessons', course: 'Course topics', fieldQuiz: 'Subject questions', close: 'Close', progress: 'Progress', prev: 'Back', fwd: 'Next', check: 'Check answer', tryAgain: 'Try again', guess: 'Make a guess', mission: 'Mission {i} of {n}', lastQ: 'Final question', recap: 'Recap', hint: 'Hint', skip: 'Skip', solved: 'Solved', correct: 'Correct', notYet: 'Not quite', lessonDone: 'Finished {t}', nextLesson: 'Next lesson', learned: 'done', nextDue: 'Next round {d}',
         tabReview: 'Review', tabExam: 'Exam', tabNotes: 'Notes',
         start: 'Start', resume: 'Continue', read: 'Read', practice: 'Answer {n} questions',
         doneOf: '{d} of {n} lessons done', search: 'Search subjects or lessons', noMatch: 'Nothing matches "{q}"',
@@ -54,7 +54,7 @@ const T = OME_I18N.scope('lbe-business', {
 window.OME_PAGE_LIVE_LANG = true;
 
 /* ── ข้อมูลผู้เรียน: lbe:business:* (คีย์เดิมทุกตัว) + mastery, last ใหม่ · อ่านสดก่อนเขียนทุกครั้ง แท็บอื่น/ซิงก์จึงไม่ถูกทับ ── */
-const DEF = { xp: 1250, written: {}, completed: {}, notes: {}, srs: {}, exams: [], mastery: {}, last: null };
+const DEF = { xp: 1250, written: {}, completed: {}, notes: {}, srs: {}, exams: [], mastery: {}, resume: {}, last: null };
 function read(k) {
     try { const v = JSON.parse(localStorage.getItem('lbe:business:' + k)); return v == null ? DEF[k] : v; } catch { return DEF[k]; }
 }
@@ -94,6 +94,12 @@ const Icon = ({ n }) => <svg className="ome-icon" aria-hidden="true"><use href={
 // เนื้อหาบทเรียน/โน้ต ไม่แปลตามภาษาของ UI
 const C = ({ children }) => <span data-i18n-skip="">{children}</span>;
 const Lvl = ({ n }) => <span className="bz-lvl" role="img" aria-label={T('m' + n)}>{[1, 2, 3].map(i => <i key={i} className={i <= n ? 'on' : ''} />)}</span>;
+
+// รูปย่อของบททดลอง (ตัวหนังสือในรูปซ่อนด้วย CSS)
+function Thumb({ id }) {
+    const lab = LAB.get(id);
+    return <span className="bz-th"><span aria-hidden="true" data-i18n-skip="" dangerouslySetInnerHTML={{ __html: lab.sim.svg(lab.full(lab.nodes[2][4])) }} /><span className="sr-only">{T('hasLab')}</span></span>;
+}
 
 /* ── ไปหน้าอื่น: เดินหน้า = ขึ้นบนสุด · กดย้อนกลับ = ตำแหน่งเดิม ── */
 const scrolls = {};
@@ -146,19 +152,21 @@ function Player({ group, n, i, onClose, closeKey, tone, msg, foot, wide, childre
 }
 
 /* ── บททดลอง: ดูไดอะแกรม → ทายก่อนเห็นผล → ลองปรับค่า → ภารกิจ → คำถาม → แผนผังสรุป ── */
-function Lab({ id, group, record, finish, onClose, next }) {
+function Lab({ id, group, record, finish, onClose, next, saved, keep }) {
     const lab = LAB.get(id), sim = lab.sim;
     const steps = useMemo(() => LAB.flow(id), [id]);
     const q = B.labQuestion(id);
-    const [st, setSt] = useState(0);
-    const [x, setX] = useState(steps[0].v);       // ค่าจริงที่ผู้เรียนตั้ง
-    const [view, setView] = useState(steps[0].v); // ค่าที่วาด (ค่อยๆ ไล่ตาม x)
+    const from = saved && steps[saved.st] ? saved.st : 0; // กลับมาต่อจอที่ค้าง
+    const startV = (steps.slice(0, from + 1).reverse().find(s => s.v) || steps[0]).v;
+    const [st, setSt] = useState(from);
+    const [x, setX] = useState(startV);       // ค่าจริงที่ผู้เรียนตั้ง
+    const [view, setView] = useState(startV); // ค่าที่วาด (ค่อยๆ ไล่ตาม x)
     const [pick, setPick] = useState(null);
     const [checked, setChecked] = useState(false);
     const [hint, setHint] = useState(false);
     const [won, setWon] = useState(false);
     const [node, setNode] = useState(2);
-    const raf = useRef(0), tried = useRef(false);
+    const raf = useRef(0), tried = useRef((saved && saved.tried) || false);
     const w = steps[st];
     const list = w.k === 'ask' ? w.op : q.options, answer = w.k === 'ask' ? 0 : q.answer;
     const order = useMemo(() => shuffled(list.map((_, i) => i)), [st]);
@@ -187,11 +195,12 @@ function Lab({ id, group, record, finish, onClose, next }) {
         setSt(st + d); setPick(null); setChecked(false); setHint(false); setWon(false); setNode(2);
         if (to.v) slide(to.v);
         if (to.k === 'end') finish(tried.current === 'ok');
+        keep(to.k === 'end' || !(st + d) ? null : { st: st + d, tried: tried.current });
     };
     const check = () => {
         const ok = pick === answer;
         setChecked(true);
-        if (w.k === 'ask') { if (ok) slide(w.after); } else if (!tried.current) { tried.current = ok ? 'ok' : 'no'; record(q, ok); } // นับเฉพาะครั้งแรก
+        if (w.k === 'ask') { if (ok) slide(w.after); } else if (!tried.current) { tried.current = ok ? 'ok' : 'no'; record(q, ok); keep({ st, tried: tried.current }); } // นับเฉพาะครั้งแรก
     };
     const set = (k, v) => { cancelAnimationFrame(raf.current); const y = { ...x, [k]: v }; setX(y); setView(y); };
 
@@ -274,11 +283,15 @@ function Reader({ unit, start, c, group, mark, onClose, note }) {
 }
 
 /* ── คำถาม: reveal = เฉลยทันที (ท้ายบท/ทบทวน) ไม่งั้นเฉลยตอนจบ (ทดสอบท้ายระดับ/สอบรวม) ──
-   record(ข้อ, ถูกไหม) ต่อข้อ · onDone(answers) ครั้งเดียวตอนจบ · รอบ "ทำเฉพาะข้อที่ผิด" ไม่บันทึกอะไร */
-function Run({ items, title, group, reveal, record, onDone, onExit, saveTyped }) {
+   record(ข้อ, ถูกไหม) ต่อข้อ · onDone(answers) ครั้งเดียวเมื่อตอบข้อสุดท้าย · saved/keep = ทำค้างแล้วกลับมาต่อ (คำถามท้ายบท) · after = ปุ่มหลักหลังจบ · รอบ "ทำเฉพาะข้อที่ผิด" ไม่บันทึกอะไร */
+function Run({ items, title, group, reveal, record, onDone, onExit, saveTyped, saved, keep, after }) {
     const [round, setRound] = useState({ items, practice: false });
-    const [i, setI] = useState(0);
-    const [answers, setAnswers] = useState([]);
+    // ต่อได้เฉพาะเมื่อข้อที่ตอบไว้ยังตรงกับชุดคำถามตอนนี้
+    const [answers, setAnswers] = useState(() => {
+        const a = (saved && saved.a) || [];
+        return a.length < items.length && a.every((v, j) => v.k === items[j].key) ? a.map((v, j) => ({ q: items[j], unit: items[j].unit, ok: v.ok, given: v.given })) : [];
+    });
+    const [i, setI] = useState(answers.length);
     const [typing, setTyping] = useState(false);
     const [picked, setPicked] = useState(null); // ตัวเลือกที่แตะ (ลำดับเดิมในข้อมูล)
     const [text, setText] = useState('');
@@ -292,14 +305,16 @@ function Run({ items, title, group, reveal, record, onDone, onExit, saveTyped })
         if (!round.practice) record(q, ok);
         const all = answers.concat({ q, unit: q.unit, ok, given });
         setAnswers(all);
-        return all;
+        if (!round.practice) {
+            if (last) onDone(all);
+            if (keep) keep(last ? null : { a: all.map(v => ({ k: v.q.key, ok: v.ok, given: v.given })) });
+        }
     };
-    const advance = (all) => {
-        if (last && !round.practice) onDone(all);
+    const advance = () => {
         setPicked(null); setText(''); setShown(false); setI(i + 1);
     };
     const check = () => { setShown(true); mark(picked === q.answer, q.options[picked]); };
-    const selfMark = (ok) => { if (saveTyped) saveTyped(q, text.trim()); advance(mark(ok, text.trim())); };
+    const selfMark = (ok) => { if (saveTyped) saveTyped(q, text.trim()); mark(ok, text.trim()); advance(); };
     const restart = (list, practice) => { setRound({ items: list, practice }); setAnswers([]); setPicked(null); setText(''); setShown(false); setI(0); };
 
     if (!q) {
@@ -309,7 +324,7 @@ function Run({ items, title, group, reveal, record, onDone, onExit, saveTyped })
                 {wrong.length > 0
                     ? <button className="btn" data-k="retry-wrong" onClick={() => restart(wrong, true)}>{T('retryWrong', { n: wrong.length })}</button>
                     : <button className="btn" data-k="retry" onClick={() => restart(items, false)}>{T('again')}</button>}
-                <button className="btn primary" data-k="exit" onClick={onExit}>{T('back')}</button>
+                <button className="btn primary" data-k="exit" onClick={after || onExit}>{T(after ? 'nextLesson' : 'back')}</button>
             </>}>
                 <div data-k="result">
                     <p className="kd">{title}</p>
@@ -341,7 +356,7 @@ function Run({ items, title, group, reveal, record, onDone, onExit, saveTyped })
             {!shown && <button className="btn" data-k="mode" onClick={() => { setPicked(null); setTyping(true); }}>{T('typeMode')}</button>}
             {reveal && !shown
                 ? <button className="btn primary" data-k="check" disabled={picked == null} onClick={check}>{T('check')}</button>
-                : <button className="btn primary" ref={nextBtn} data-k="next" disabled={picked == null} onClick={() => advance(reveal ? answers : mark(good, q.options[picked]))}>{T(last ? 'finish' : 'next')}</button>}
+                : <button className="btn primary" ref={nextBtn} data-k="next" disabled={picked == null} onClick={() => { if (!reveal) mark(good, q.options[picked]); advance(); }}>{T(last ? 'finish' : 'next')}</button>}
         </>;
     }
     return (
@@ -386,6 +401,7 @@ function App() {
     const [query, setQuery] = useState('');
     const [noteQ, setNoteQ] = useState('');
     const [sel, setSel] = useState(null); // สาขาที่กางอยู่ในแผนที่
+    const [pickLine, setPickLine] = useState(false); // มือถือ: กางรายชื่อสาย
     const [exam, setExam] = useState(null);
     const [busy, setBusy] = useState(false);
     const [visit, setVisit] = useState(0); // เปิดหน้าคำถามใหม่ทุกครั้ง = รอบใหม่
@@ -432,6 +448,7 @@ function App() {
         if (u) update('last', () => ({ u, at: Date.now() }));
     }, [route, units]);
 
+    const keep = (k) => (v) => update('resume', r => { const o = { ...r }; if (v) o[k] = { ...v, at: Date.now() }; else delete o[k]; return o; });
     const grade = (xp) => (q, ok) => {
         update('srs', s => ({ ...s, [q.key]: LearnCore.lbeNext(s[q.key], ok, Date.now()) }));
         if (ok) gain(xp);
@@ -492,6 +509,21 @@ function App() {
         const at = Math.max(0, B.FIELDS.findIndex(f => f.id === lastField));
         return (B.FIELDS.slice(at).concat(B.FIELDS.slice(0, at)).find(f => nextIn(f.id)) || B.FIELDS[at]).id;
     };
+    // เรียนวันนี้ = ข้อที่ค้างนานสุดไม่เกิน 8 ข้อ แล้วต่อบทถัดไป 1 บท
+    const today = due.slice().sort((a, b) => S.srs[a.key].due - S.srs[b.key].due).slice(0, 8);
+    const nextL = nextIn(suggest());
+    const todayView = () => {
+        const d0 = new Date().setHours(0, 0, 0, 0), did = all.filter(l => S.mastery[l.id] && S.mastery[l.id].at >= d0 && isDone(l)).length;
+        if (!today.length && !nextL) return null;
+        return (
+            <section className="bz-today" data-k="today-box">
+                <p>{did > 0 && <b>{T('todayDone', { n: did })}</b>}
+                    {today.length > 0 && <span>{T('todayRev', { n: today.length })}</span>}
+                    {nextL && <span>{T(S.resume[nextL.to] ? 'todayGo' : 'todayNew')}</span>}</p>
+                <button className="btn primary" data-k="today" onClick={() => go(today.length ? 'today' : nextL.to)}>{T(did ? 'resume' : 'today')}</button>
+            </section>
+        );
+    };
     const netBox = (net === 'none' || net === 'offline' || net === 'bad') && (
         <div className={'callout bz-net' + (net === 'none' ? ' info' : ' warn')} role="status" data-k="net">
             <p>{T({ none: 'none', offline: 'offline', bad: 'badRemote' }[net], { n: units.length })}</p>
@@ -515,30 +547,36 @@ function App() {
         return (
             <>
                 {netBox}
+                {todayView()}
                 <input className="input bz-search" type="search" data-k="search" aria-label={T('search')} placeholder={T('search')} value={query} onChange={e => setQuery(e.target.value)} />
                 {q ? searchView(q) : <div className="bz-map">
-                    <nav className="bz-lines" aria-label={T('lines')}>{B.GROUPS.map(x => {
+                    <h2 className="bz-pick bz-c" data-bz={g[0]}><button className="btn" data-k="lines" aria-expanded={pickLine} aria-controls="bz-lines" onClick={() => setPickLine(!pickLine)}>
+                        <i className="dot" /><span>{g[en ? 2 : 1]}</span><Icon n="chevron-down" /></button></h2>
+                    <nav className={'bz-lines' + (pickLine ? ' open' : '')} id="bz-lines" aria-label={T('lines')}>{B.GROUPS.map(x => {
                         const fs = B.FIELDS.filter(f => f.group === x[0]), on = x[0] === g[0];
                         return <button key={x[0]} className={'btn bz-c' + (on ? ' primary' : '')} data-bz={x[0]} data-k="line" aria-pressed={on}
-                            onClick={e => { setSel((fs.find(f => nextIn(f.id)) || fs[0]).id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' }); }}>
+                            onClick={() => {
+                                setSel((fs.find(f => nextIn(f.id)) || fs[0]).id); setPickLine(false);
+                                if (pickLine) document.querySelector('.bz-pick .btn').focus();
+                            }}>
                             <i className="dot" />{x[en ? 2 : 1]}<small>{fs.filter(f => fieldDone(f.id)).length}/{fs.length}</small></button>;
                     })}</nav>
                     <section className="bz-c" data-bz={g[0]}>
                         <h2 className="bz-line">{g[en ? 2 : 1]}</h2>
                         <div className="bz-path">{mine.map(f => {
                             const c = course[f.id], ls = lessonsOf[f.id], open = f.id === cur.id, d = ls.filter(isDone).length, nx = nextIn(f.id) || ls[0];
-                            const labId = ls[0] && ls[0].kind === 'lab' && ls[0].id.slice(4), sim = labId && LAB.get(labId);
+                            const labId = ls[0] && ls[0].kind === 'lab' && ls[0].id.slice(4), sim = labId && LAB.get(labId), th = labId && !open;
                             return (
-                                <section key={f.id} className={'bz-st' + (fieldDone(f.id) ? ' full' : d ? ' half' : '')}>
+                                <section key={f.id} className={'bz-st' + (th ? ' th' : '') + (fieldDone(f.id) ? ' full' : d ? ' half' : '')}>
                                     <button className="btn ghost" data-k="station" data-id={f.id} aria-expanded={open} onClick={() => setSel(f.id)}><C>{f.title}</C>
-                                        <small>{open ? '' : d ? T('nUnits', { d, n: ls.length }) : labId ? T('hasLab') : ''}</small></button>
+                                        {!open && d > 0 && <small>{T('nUnits', { d, n: ls.length })}</small>}{th && <Thumb id={labId} />}</button>
                                     {open && <div className={'bz-pan' + (labId ? ' two' : '')}>
                                         <div className="tx">
                                             <h3>{nx ? titleOf(nx) : <C>{f.levels[0][0].title}</C>}</h3>
                                             {c && c.overview && <p data-i18n-skip="">{c.overview}</p>}
                                             {ls.length > 0 && <p className="bz-sub">{T('doneOf', { d, n: ls.length })}</p>}
                                             <div className="bz-act">
-                                                {nx && <button className="btn primary" data-k="continue" onClick={() => go(nx.to)}>{T(d ? 'resume' : 'start')}</button>}
+                                                {nx && <button className="btn line" data-k="continue" onClick={() => go(nx.to)}>{T(d ? 'resume' : 'start')}</button>}
                                                 <button className="btn" data-k="open-field" onClick={() => go('f/' + f.id)}>{T('allLessons')}</button>
                                             </div>
                                         </div>
@@ -566,9 +604,9 @@ function App() {
                 {ls.length > 0 && <section>
                     <h2>{T('lessons')}</h2>
                     <div className="bz-path">{ls.map(l => (
-                        <section key={l.id} className={'bz-st' + (isDone(l) ? ' full' : '')}>
+                        <section key={l.id} className={'bz-st' + (l.kind === 'lab' ? ' th' : '') + (isDone(l) ? ' full' : '')}>
                             <button className="btn ghost" data-k="lesson" data-id={l.id} onClick={() => go(l.to)}><span>{titleOf(l)}{isDone(l) && <span className="sr-only"> {T('learned')}</span>}</span>
-                                {l.kind === 'quiz' ? (lvOf(f.id) ? <Lvl n={lvOf(f.id)} /> : <small>{T('nQ', { n: l.n })}</small>) : l.kind === 'lab' ? <small>{T('hasLab')}</small> : null}</button>
+                                {l.kind === 'quiz' ? (lvOf(f.id) ? <Lvl n={lvOf(f.id)} /> : <small>{T('nQ', { n: l.n })}</small>) : l.kind === 'lab' ? <Thumb id={l.id.slice(4)} /> : null}</button>
                         </section>
                     ))}</div>
                 </section>}
@@ -608,7 +646,7 @@ function App() {
     };
     const labView = () => {
         const f = lab.field, lid = 'lab:' + unit;
-        return <Lab key={route} id={unit} group={B.field(f).group} record={grade(100)} onClose={() => go('f/' + f)}
+        return <Lab key={route} id={unit} group={B.field(f).group} record={grade(100)} onClose={() => go('f/' + f)} saved={S.resume[route]} keep={keep(route)}
             finish={ok => setMastery({ [lid]: { lv: Math.max(lvOf(lid), ok ? 2 : 1) } })} next={lessonsOf[f].find(l => l.id !== lid && !isDone(l))} />;
     };
 
@@ -655,17 +693,18 @@ function App() {
         if (lab) return labView();
         if (pending) return wait; // ชุดจาก Cloudflare ยังไม่มา — ไม่เริ่มคำถามด้วยชุดเก่า
         if (page === 'u' && units.includes(unit)) return readView();
-        if (page === 'q' && units.includes(unit)) return <Run key={visit} group={f.group} title={<C>{B.unitTitle(unit)}</C>} items={B.questions(course, unit)} reveal record={grade(100)} saveTyped={saveTyped} onDone={finishUnit(unit)} onExit={() => go('f/' + fieldId)} />;
+        if (page === 'q' && units.includes(unit)) return <Run key={visit} group={f.group} title={<C>{B.unitTitle(unit)}</C>} items={B.questions(course, unit)} reveal record={grade(100)} saveTyped={saveTyped} saved={S.resume[route]} keep={keep(route)} onDone={finishUnit(unit)} onExit={() => go('f/' + fieldId)} />;
         if (page === 't' && f && f.levels[rest[1]]) {
             const ids = f.levels[rest[1]].map(t => f.id + '/' + t.id).filter(u => units.includes(u));
             const pool = ids.flatMap(u => B.questions(course, u));
             if (pool.length >= 8) return <Run key={visit} group={f.group} title={T('levelTestOf', { l: T('lv' + rest[1]) })} items={shuffled(pool).slice(0, 10)} record={grade(20)} onDone={finishTest(f.id, rest[1], ids)} onExit={() => go('f/' + f.id)} />;
         }
+        if (page === 'today') return <Review key={visit} title={T('today')} due={today} soon={soon} record={grade(30)} onExit={() => go('')} next={nextL} />;
         if (page === 'review') return <Review key={visit} due={due} soon={soon} record={grade(30)} onExit={() => go('')} />;
         if (page === 'exam') return exam ? <Run title={T('tabExam')} items={exam.items} record={grade(20)} onDone={finishExam(exam.t0)} onExit={() => setExam(null)} /> : examView();
         return <div className="empty"><p>{T('notFound')}</p><button className="btn" onClick={() => go('')}>{T('tabMap')}</button></div>;
     };
-    const top = ['', 'review', 'exam', 'notes'].includes(route);
+    const top = ['', 'today', 'review', 'exam', 'notes'].includes(route);
     return (
         <main className="page bz">
             {top && <>
@@ -684,10 +723,12 @@ function App() {
     );
 }
 // จำกองตอนเปิด — ตอบแล้วข้อหายจาก due แต่กองของรอบนี้ต้องคงเดิม
-function Review({ due, soon, record, onExit }) {
+function Review({ title, due, soon, record, onExit, next }) {
     const [items] = useState(() => shuffled(due));
+    const [after] = useState(next); // ตอบแล้วบทถัดไปอาจเปลี่ยน — ยึดบทที่เห็นตอนกด
+    useEffect(() => { if (!items.length && after) location.replace('#' + after.to); }, []); // เปิดลิงก์เดิมตอนไม่มีข้อค้าง
     return items.length
-        ? <Run title={T('tabReview')} items={items} reveal record={record} onDone={() => {}} onExit={onExit} />
+        ? <Run title={title || T('tabReview')} after={after && (() => go(after.to))} items={items} reveal record={record} onDone={() => {}} onExit={onExit} />
         : <div className="empty"><Icon n="check" /><p>{T('noDue')}</p>{soon > 0 && <p className="bz-sub" data-k="next-due">{T('nextDue', { d: OME_I18N.date(soon) })}</p>}</div>;
 }
 

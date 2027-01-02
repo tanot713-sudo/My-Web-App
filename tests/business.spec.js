@@ -212,6 +212,61 @@ test('D. บททดลอง: เรียนจบหนึ่งบท · �
   expect(errors).toEqual([]);
 });
 
+test('E. เรียนวันนี้: ทบทวนที่ถึงรอบไม่เกิน 8 ข้อ ค้างนานก่อน → ต่อบทใหม่ · ทำค้างแล้วกลับมาต่อจอเดิม ไม่นับคะแนนซ้ำ', async ({ page }) => {
+  const errors = await open(page, '/classroom-business.html');
+  await page.evaluate(() => {
+    const srs = {}; for (let i = 0; i < 4; i++) for (const f of ['management', 'marketing', 'hrm']) srs[`business:${f}:${i}`] = { interval: 1, due: Date.now() - (f === 'hrm' ? 9e6 : 1e6) - i };
+    localStorage.setItem('lbe:business:srs', JSON.stringify(srs));
+  });
+  await page.reload();
+  await page.locator('[data-k="today"]').click();
+  await expect(page).toHaveURL(/#today$/);
+  const answer = async () => { await page.locator('[data-k="opt"][data-o="0"]').click(); await page.locator('[data-k="check"]').click(); await page.locator('[data-k="next"]').click(); };
+  for (let i = 0; i < 8; i++) await answer();
+  const left = Object.entries((await ls(page))['lbe:business:srs']).filter(([, v]) => v.due <= Date.now()).map(([k]) => k);
+  expect(left.length).toBe(4);
+  expect(left.some((k) => /:hrm:/.test(k))).toBe(false);
+  await page.locator('[data-k="exit"]').click();
+  await expect(page).toHaveURL(/#u\/management@0$/);
+
+  // คำถามท้ายสาขา: ตอบ 1 ข้อแล้วปิด → เปิดใหม่เริ่มข้อ 2 และรอบเดียวกันจบครบ
+  await page.goto('/classroom-business.html#q/management');
+  await answer();
+  const xp = (await ls(page))['lbe:business:xp'];
+  await page.reload();
+  await expect(page.locator('[data-k="player"] [role="progressbar"]')).toHaveAttribute('aria-valuenow', '2');
+  expect((await ls(page))['lbe:business:xp']).toBe(xp);
+  while (await page.locator('[data-k="opt"]').count()) await answer();
+  await expect(page.locator('.bz-res > li')).toHaveCount(4);
+  let s = await ls(page);
+  expect(s['lbe:business:mastery'].management.lv).toBeGreaterThan(0);
+  expect(s['lbe:business:resume']).toEqual({});
+
+  // บททดลอง: ค้างจอ 3 → เปิดใหม่อยู่จอ 3 พร้อมรูปของจอนั้น
+  await page.goto('/classroom-business.html#l/price');
+  for (let i = 0; i < 2; i++) await page.locator('[data-k="fwd"]').click();
+  const h = await page.locator('[data-k="player"] h1').textContent();
+  await page.locator('[data-k="close"]').click();
+  s = await ls(page);
+  expect(s['lbe:business:resume']['l/price'].st).toBe(2);
+  await page.locator('[data-k="lesson"][data-id="lab:price"]').click();
+  await expect(page.locator('[data-k="player"] h1')).toHaveText(h);
+  expect(errors).toEqual([]);
+});
+
+test('F. มือถือ: ปุ่มเดียวเลือกสาย เห็นครบ 10 สาย เลือกแล้วพับ', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, '/classroom-business.html');
+  const btn = page.locator('[data-k="lines"]'), lines = page.locator('[data-k="line"]');
+  await expect(lines.first()).toBeHidden();
+  await btn.click();
+  for (let i = 0; i < 10; i++) await expect(lines.nth(i)).toBeVisible();
+  await lines.nth(2).click();
+  await expect(lines.first()).toBeHidden();
+  await expect(btn).toBeFocused();
+  await expect(page.locator('.bz-pick')).toHaveAttribute('data-bz', 'fin');
+});
+
 test('C. นำเข้าขึ้น R2 → โหลดกลับ → ทดสอบท้ายระดับ → ออฟไลน์ → การ์ดขึ้นหน้าทบทวน', async ({ page, request }) => {
   await request.post(SRV + '/__reset');
   await open(page, SRV + '/classroom-business.html', true);
