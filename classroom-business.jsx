@@ -8,7 +8,7 @@ const BUILTIN = JSON.parse(document.getElementById('course-data').textContent).b
 const T = OME_I18N.scope('lbe-business', {
     th: {
         title: 'ธุรกิจ', docTitle: 'ห้องเรียนธุรกิจ', views: 'มุมมอง',
-        tabMap: 'เส้นทาง', today: 'เรียนวันนี้', todayRev: 'ทบทวน {n} ข้อ', todayNew: 'บทใหม่ 1 บท', todayGo: 'เรียนต่อจากที่ค้าง', todayDone: 'วันนี้เรียนแล้ว {n} บท', lines: 'สาย', hasLab: 'มีการทดลอง', allLessons: 'ทุกบท', lessons: 'บทเรียน', course: 'หัวข้อในหลักสูตร', fieldQuiz: 'คำถามท้ายสาขา', close: 'ปิด', progress: 'ความคืบหน้า', prev: 'ย้อน', fwd: 'ต่อไป', check: 'ตรวจคำตอบ', tryAgain: 'ลองใหม่', guess: 'ทายก่อน', mission: 'ภารกิจ {i} จาก {n}', lastQ: 'คำถามท้ายบท', recap: 'สรุป', hint: 'คำใบ้', skip: 'ข้าม', solved: 'สำเร็จ', correct: 'ถูกต้อง', notYet: 'ยังไม่ใช่', lessonDone: 'จบบท {t}', nextLesson: 'บทต่อไป', learned: 'เรียนแล้ว', nextDue: 'รอบถัดไป {d}',
+        tabMap: 'เส้นทาง', today: 'เรียนวันนี้', todayRev: 'ทบทวน {n} ข้อ', todayGo: 'เรียนต่อจากที่ค้าง', todayDone: 'วันนี้เรียนแล้ว {n} บท', lines: 'สาย', hasLab: 'มีการทดลอง', allLessons: 'ทุกบท', lessons: 'บทเรียน', course: 'หัวข้อในหลักสูตร', fieldQuiz: 'คำถามท้ายสาขา', close: 'ปิด', progress: 'ความคืบหน้า', prev: 'ย้อน', fwd: 'ต่อไป', check: 'ตรวจคำตอบ', tryAgain: 'ลองใหม่', guess: 'ทายก่อน', mission: 'ภารกิจ {i} จาก {n}', lastQ: 'คำถามท้ายบท', recap: 'สรุป', hint: 'คำใบ้', skip: 'ข้าม', solved: 'สำเร็จ', correct: 'ถูกต้อง', notYet: 'ยังไม่ใช่', lessonDone: 'จบบท {t}', nextLesson: 'บทต่อไป', learned: 'เรียนแล้ว', nextDue: 'รอบถัดไป {d}',
         tabReview: 'ทบทวน', tabExam: 'สอบรวม', tabNotes: 'โน้ต',
         start: 'เริ่มเรียน', resume: 'เรียนต่อ', read: 'อ่าน', practice: 'ทำคำถาม {n} ข้อ',
         doneOf: 'เรียนแล้ว {d} จาก {n} บท', search: 'ค้นสาขาหรือบทเรียน', noMatch: 'ไม่พบ "{q}"',
@@ -30,7 +30,7 @@ const T = OME_I18N.scope('lbe-business', {
     },
     en: {
         title: 'Business', docTitle: 'Business classroom', views: 'Views',
-        tabMap: 'Path', today: 'Study today', todayRev: '{n} to review', todayNew: '1 new lesson', todayGo: 'Lesson in progress', todayDone: '{n} lessons done today', lines: 'Lines', hasLab: 'Interactive', allLessons: 'All lessons', lessons: 'Lessons', course: 'Course topics', fieldQuiz: 'Subject questions', close: 'Close', progress: 'Progress', prev: 'Back', fwd: 'Next', check: 'Check answer', tryAgain: 'Try again', guess: 'Make a guess', mission: 'Mission {i} of {n}', lastQ: 'Final question', recap: 'Recap', hint: 'Hint', skip: 'Skip', solved: 'Solved', correct: 'Correct', notYet: 'Not quite', lessonDone: 'Finished {t}', nextLesson: 'Next lesson', learned: 'done', nextDue: 'Next round {d}',
+        tabMap: 'Path', today: 'Study today', todayRev: '{n} to review', todayGo: 'Lesson in progress', todayDone: '{n} lessons done today', lines: 'Lines', hasLab: 'Interactive', allLessons: 'All lessons', lessons: 'Lessons', course: 'Course topics', fieldQuiz: 'Subject questions', close: 'Close', progress: 'Progress', prev: 'Back', fwd: 'Next', check: 'Check answer', tryAgain: 'Try again', guess: 'Make a guess', mission: 'Mission {i} of {n}', lastQ: 'Final question', recap: 'Recap', hint: 'Hint', skip: 'Skip', solved: 'Solved', correct: 'Correct', notYet: 'Not quite', lessonDone: 'Finished {t}', nextLesson: 'Next lesson', learned: 'done', nextDue: 'Next round {d}',
         tabReview: 'Review', tabExam: 'Exam', tabNotes: 'Notes',
         start: 'Start', resume: 'Continue', read: 'Read', practice: 'Answer {n} questions',
         doneOf: '{d} of {n} lessons done', search: 'Search subjects or lessons', noMatch: 'Nothing matches "{q}"',
@@ -100,6 +100,28 @@ function Thumb({ id }) {
     const lab = LAB.get(id);
     return <span className="bz-th"><span aria-hidden="true" data-i18n-skip="" dangerouslySetInnerHTML={{ __html: lab.sim.svg(lab.full(lab.nodes[2][4])) }} /><span className="sr-only">{T('hasLab')}</span></span>;
 }
+
+// ภาพประจำสาย: ร้านก้านไม้ในมุมของวิชานั้น · p กระดาษ s พื้นสีอ่อน c สีสาย w สีรอง n เส้นเปล่า (สีอยู่ใน biz-theme.css)
+const bars = (x, y, list, w = 9, g = 5) => list.map((h, i) => `<rect class="${i === list.length - 1 ? 'c' : 's'}" x="${x + i * (w + g)}" y="${y - h}" width="${w}" height="${h}"/>`).join('');
+const awning = (x, y, w, n) => { const k = w / n; let o = ''; for (let i = 0; i < n; i++) o += `<path class="${i % 2 ? 'p' : 'c'}" d="M${x + i * k} ${y}h${k}v14a${k / 2} 7 0 0 1 ${-k} 0z"/>`; return o; };
+const shop = (x, w, h, n) => `<rect class="p" x="${x}" y="${138 - h}" width="${w}" height="${h}"/><rect class="s" x="${x + 7}" y="${138 - h + 28}" width="${w * .42}" height="${h * .36}"/><path class="p" d="M${x + w * .62} 138v${-h * .56}h${w * .24}v${h * .56}"/>${awning(x - 4, 138 - h, w + 8, n)}`;
+const person = (x, y, c, k = 1) => `<path class="${c}" d="M${x - 17 * k} ${y}v${-9 * k}a${17 * k} ${15 * k} 0 0 1 ${34 * k} 0v${9 * k}z"/><circle class="p" cx="${x}" cy="${y - 33 * k}" r="${9.5 * k}"/>`;
+const box = (x, y, w, h, c = 'p') => `<rect class="${c}" x="${x}" y="${y - h}" width="${w}" height="${h}"/><path class="n" d="M${x + w / 2 - 5} ${y - h}v9h10v-9"/>`;
+const GROUND = '<path class="n" d="M8 138H212"/>';
+const SCENE = {
+    base: GROUND + '<rect class="p" x="44" y="42" width="132" height="96"/><rect class="p" x="76" y="16" width="68" height="20" rx="3"/><path class="n" d="M92 36v6M128 36v6M88 26h44"/><rect class="s" x="56" y="74" width="62" height="40"/><path class="n" d="M52 114h70"/><path class="p" d="M130 138V76h32v62"/><circle class="c" cx="136.500" cy="108" r="1.500"/><path class="p" d="M74 98h22v8a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z"/><path class="n" d="M96 101h3a4 4 0 0 1 0 8h-4M81 92q-3-4 0-8M89 92q-3-4 0-8"/>' + awning(36, 42, 148, 8) + '<path class="p" d="M14 138l6-30h14l6 30"/><path class="n" d="M21 116h12M20 123h14"/><path class="w" d="M190 138l-3-14h18l-3 14z"/><path class="n" d="M196 124v-20M196 114q-11-1-11-12 11 1 11 12M196 108q1-11 12-12 0 11-12 12"/>',
+    acct: GROUND + '<path class="p" d="M26 126V44q34-10 62 4 28-14 62-4v82q-34-9-62 4-28-13-62-4z"/><path class="n" d="M88 48v82M38 62q20-4 38 2M38 76q20-4 38 2M38 90q20-4 38 2M38 104q20-4 38 2M100 64q18-6 38-2M100 78q18-6 38-2M100 92q18-6 38-2"/><path class="s" d="M100 106q18-6 38-2v9q-20-4-38 2z"/><rect class="p" x="160" y="66" width="44" height="72" rx="4"/><rect class="s" x="167" y="74" width="30" height="13"/>' + [0, 1, 2].map(r => [0, 1, 2].map(q => `<rect class="${r === 2 && q === 2 ? 'c' : 'n'}" x="${167 + q * 11}" y="${95 + r * 12}" width="8" height="7" rx="1"/>`).join('')).join('') + '<path class="w" d="M70 34l58-20 3 8-58 20-9 1z"/>',
+    fin: GROUND + [[24, 3], [64, 5], [104, 7], [144, 10]].map(([x, n], j) => Array.from({ length: n }, (_, i) => `<rect class="${j === 3 && i === n - 1 ? 'c' : i % 2 ? 's' : 'p'}" x="${x}" y="${130 - i * 8}" width="34" height="8" rx="3"/>`).join('')).join('') + '<path class="n" d="M41 98L81 76 121 58 161 32"/><circle class="p" cx="41" cy="98" r="4"/><circle class="p" cx="81" cy="76" r="4"/><circle class="p" cx="121" cy="58" r="4"/><circle class="w" cx="161" cy="32" r="5"/><path class="n" d="M198 138v-36M198 116q-11-1-11-12 11 1 11 12M198 108q1-11 12-12 0 11-12 12"/>',
+    mkt: '<path class="n" d="M8 126H212"/><path class="p" d="M46 62l64-30v74L46 78z"/><path class="c" d="M110 28h8v82h-8z"/><rect class="s" x="28" y="60" width="18" height="20" rx="4"/><path class="p" d="M54 82l6 30h14l-6-24"/><path class="n" d="M130 52q10 17 0 34M142 42q17 27 0 54"/><path class="w" d="M164 92l20-18h22v46h-22l-20-18z"/><circle class="p" cx="176" cy="97" r="4"/><path class="n" d="M188 90h11M188 98h11M188 106h7"/>',
+    people: GROUND + '<rect class="c" x="92" y="14" width="36" height="20" rx="3"/><path class="n" d="M110 34v12M46 58V46h128v12M110 46v12"/>' + person(46, 112, 's') + person(110, 112, 'c', 1.1) + person(174, 112, 's') + '<path class="p" d="M18 112h184v8H18zM30 120v18M190 120v18"/><path class="w" d="M140 112v-9h12v9z"/>',
+    ops: GROUND + '<rect class="p" x="14" y="100" width="192" height="14" rx="7"/>' + [24, 58, 92, 126, 160, 194].map(x => `<circle class="s" cx="${x}" cy="107" r="4"/>`).join('') + '<path class="n" d="M36 114v24M184 114v24"/>' + box(22, 100, 34, 28) + box(72, 100, 34, 28, 's') + '<path class="p" d="M118 100V40h52v60"/><path class="c" d="M112 32h64v12h-64z"/><path class="s" d="M126 100V66h36v34z"/><path class="n" d="M134 66v34M144 66v34M154 66v34"/>' + box(178, 100, 24, 22, 'w') + '<path class="n" d="M60 56h32M84 49l8 7-8 7"/>',
+    data: GROUND + '<rect class="p" x="38" y="22" width="134" height="88" rx="5"/><path class="n" d="M38 38h134M46 30h2M54 30h2"/><path class="p" d="M92 110h26l4 20H88zM76 130h58v8H76z"/>' + bars(52, 98, [14, 22, 18, 32]) + '<path class="n" d="M50 98h54M116 92l14-14 12 7 18-24"/><circle class="w" cx="160" cy="61" r="4"/><rect class="p" x="182" y="86" width="26" height="52" rx="4"/><path class="s" d="M187 94h16v24h-16z"/><path class="n" d="M192 130h6"/>',
+    grow: GROUND + shop(18, 40, 46, 4) + shop(76, 48, 66, 4) + shop(144, 56, 88, 4) + '<path class="n" d="M38 76Q66 34 96 56M100 50Q134 8 166 32"/><path class="n" d="M89 56l8 1-1-8M158 31l9 2-2-9"/><path class="w" d="M172 46V18l20 7-20 7"/>',
+    law: GROUND + '<path class="p" d="M52 14h70l20 20v104H52z"/><path class="s" d="M122 14v20h20z"/><path class="n" d="M66 50h60M66 62h60M66 74h60M66 86h38M66 122h32"/><path class="n" d="M68 117q6-12 9-3t8-3 9 2"/><path class="w" d="M118 116l-5 20 11-5 11 5-5-20z"/><circle class="c" cx="124" cy="108" r="12"/><circle class="p" cx="124" cy="108" r="6"/><path class="p" d="M160 138V64h40v74M160 78h40"/><path class="n" d="M168 138V90M180 138V90M192 138V90"/><path class="c" d="M154 64l26-16 26 16z"/>',
+    sector: GROUND + '<path class="p" d="M12 138V82l22-14v14l22-14v14l22-14v70z"/><path class="c" d="M18 72V40h10v25"/><path class="n" d="M24 32q6-4 4-10"/><path class="s" d="M22 98h10v12H22zM42 98h10v12H42zM60 138v-30h10v30z"/><path class="p" d="M88 138V24h50v114z"/><path class="c" d="M84 18h58v8H84z"/>' + [0, 1, 2, 3].map(r => [0, 1, 2].map(q => `<rect class="${(r + q) % 3 ? 's' : 'p'}" x="${96 + q * 13}" y="${36 + r * 19}" width="8" height="11"/>`).join('')).join('') + '<path class="p" d="M107 138v-22h12v22"/><path class="p" d="M150 138V98l27-18 27 18v40z"/><path class="w" d="M168 138v-26h18v26z"/>'
+};
+const Scene = ({ g }) => <svg className="bz-sc" viewBox="0 0 220 150" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SCENE[g] }} />;
+const GICON = { base: 'store', acct: 'calculator', fin: 'coins', mkt: 'megaphone', people: 'users', ops: 'package', data: 'chart-column', grow: 'trending-up', law: 'scale', sector: 'building-2' };
 
 /* ── ไปหน้าอื่น: เดินหน้า = ขึ้นบนสุด · กดย้อนกลับ = ตำแหน่งเดิม ── */
 const scrolls = {};
@@ -326,7 +348,7 @@ function Run({ items, title, group, reveal, record, onDone, onExit, saveTyped, s
                     : <button className="btn" data-k="retry" onClick={() => restart(items, false)}>{T('again')}</button>}
                 <button className="btn primary" data-k="exit" onClick={after || onExit}>{T(after ? 'nextLesson' : 'back')}</button>
             </>}>
-                <div data-k="result">
+                <div className="bz-bill" data-k="result">
                     <p className="kd">{title}</p>
                     <h1 className="bz-score" tabIndex="-1">{T('score', { s: ok, n: answers.length })}</h1>
                     <ol className="bz-res" data-i18n-skip="">
@@ -400,7 +422,7 @@ function App() {
     const [S, setS] = useState(() => Object.fromEntries(Object.keys(DEF).map(k => [k, read(k)])));
     const [query, setQuery] = useState('');
     const [noteQ, setNoteQ] = useState('');
-    const [sel, setSel] = useState(null); // สาขาที่กางอยู่ในแผนที่
+    const [sel, setSel] = useState(null); // สายที่เลือกในแผนที่
     const [pickLine, setPickLine] = useState(false); // มือถือ: กางรายชื่อสาย
     const [exam, setExam] = useState(null);
     const [busy, setBusy] = useState(false);
@@ -502,7 +524,7 @@ function App() {
     const wait = <div className="empty" role="status"><span className="spinner" aria-hidden="true" /><p>{T('loading')}</p></div>;
     const pending = net === 'loading' && !ready.current;
 
-    /* ── แผนที่: สาย (กลุ่มวิชา) → สถานี (สาขา) · สถานีที่เลือกกางรายละเอียด ── */
+    /* ── แผนที่: สาย (กลุ่มวิชา) → สถานี (สาขา) → หน้าสาขา ── */
     const en = OME_I18N.lang() === 'en';
     const lastField = S.last && (/^lab:/.test(S.last.u) ? (B.LABS[S.last.u.slice(4)] || {}).field : S.last.u.split('/')[0]);
     const suggest = () => {
@@ -515,12 +537,21 @@ function App() {
     const todayView = () => {
         const d0 = new Date().setHours(0, 0, 0, 0), did = all.filter(l => S.mastery[l.id] && S.mastery[l.id].at >= d0 && isDone(l)).length;
         if (!today.length && !nextL) return null;
+        const hf = B.field(suggest()), hl = nextL && nextL.kind === 'lab' && LAB.get(nextL.id.slice(4)), cont = nextL && S.resume[nextL.to];
         return (
-            <section className="bz-today" data-k="today-box">
-                <p>{did > 0 && <b>{T('todayDone', { n: did })}</b>}
-                    {today.length > 0 && <span>{T('todayRev', { n: today.length })}</span>}
-                    {nextL && <span>{T(S.resume[nextL.to] ? 'todayGo' : 'todayNew')}</span>}</p>
-                <button className="btn primary" data-k="today" onClick={() => go(today.length ? 'today' : nextL.to)}>{T(did ? 'resume' : 'today')}</button>
+            <section className="bz-today bz-c" data-bz={hf.group} data-k="today-box">
+                <div className="in">
+                    <div className="g" aria-hidden="true" data-i18n-skip="">{hl
+                        ? <span dangerouslySetInnerHTML={{ __html: hl.sim.svg(hl.full(hl.nodes[2][4])) }} /> : <Scene g={hf.group} />}</div>
+                    <div className="tx">
+                        <p className="bz-sub"><C>{hf.title}</C></p>
+                        <h2>{nextL ? titleOf(nextL) : T('tabReview')}</h2>
+                        {(did > 0 || today.length > 0 || cont) && <p className="st">{did > 0 && <span>{T('todayDone', { n: did })}</span>}
+                            {today.length > 0 && <span>{T('todayRev', { n: today.length })}</span>}
+                            {cont && <span>{T('todayGo')}</span>}</p>}
+                        <button className="btn primary" data-k="today" onClick={() => go(today.length ? 'today' : nextL.to)}>{T(did ? 'resume' : 'today')}</button>
+                    </div>
+                </div>
             </section>
         );
     };
@@ -542,51 +573,39 @@ function App() {
         ))}</div> : <div className="empty"><p>{T('noMatch', { q: query.trim() })}</p></div>;
     };
     const mapView = () => {
-        const cur = B.field(sel || suggest()), q = query.trim().toLowerCase();
-        const g = B.GROUPS.find(x => x[0] === cur.group), mine = B.FIELDS.filter(f => f.group === g[0]);
+        const q = query.trim().toLowerCase();
+        const g = B.GROUPS.find(x => x[0] === (sel || B.field(suggest()).group)), mine = B.FIELDS.filter(f => f.group === g[0]);
         return (
             <>
                 {netBox}
                 {todayView()}
-                <input className="input bz-search" type="search" data-k="search" aria-label={T('search')} placeholder={T('search')} value={query} onChange={e => setQuery(e.target.value)} />
-                {q ? searchView(q) : <div className="bz-map">
+                <div className="bz-map">
                     <h2 className="bz-pick bz-c" data-bz={g[0]}><button className="btn" data-k="lines" aria-expanded={pickLine} aria-controls="bz-lines" onClick={() => setPickLine(!pickLine)}>
-                        <i className="dot" /><span>{g[en ? 2 : 1]}</span><Icon n="chevron-down" /></button></h2>
-                    <nav className={'bz-lines' + (pickLine ? ' open' : '')} id="bz-lines" aria-label={T('lines')}>{B.GROUPS.map(x => {
+                        <Icon n={GICON[g[0]]} /><span>{g[en ? 2 : 1]}</span><Icon n="chevron-down" /></button></h2>
+                    <div className={'bz-lines' + (pickLine ? ' open' : '')} id="bz-lines">
+                    <input className="input bz-search" type="search" data-k="search" aria-label={T('search')} placeholder={T('search')} value={query} onChange={e => setQuery(e.target.value)} />
+                    <nav aria-label={T('lines')} className={q ? 'q' : ''}>{B.GROUPS.map(x => {
                         const fs = B.FIELDS.filter(f => f.group === x[0]), on = x[0] === g[0];
                         return <button key={x[0]} className={'btn bz-c' + (on ? ' primary' : '')} data-bz={x[0]} data-k="line" aria-pressed={on}
                             onClick={() => {
-                                setSel((fs.find(f => nextIn(f.id)) || fs[0]).id); setPickLine(false);
+                                setSel(x[0]); setQuery(''); setPickLine(false);
                                 if (pickLine) document.querySelector('.bz-pick .btn').focus();
                             }}>
-                            <i className="dot" />{x[en ? 2 : 1]}<small>{fs.filter(f => fieldDone(f.id)).length}/{fs.length}</small></button>;
-                    })}</nav>
-                    <section className="bz-c" data-bz={g[0]}>
+                            <Icon n={GICON[x[0]]} />{x[en ? 2 : 1]}<small>{fs.filter(f => fieldDone(f.id)).length}/{fs.length}</small></button>;
+                    })}</nav></div>
+                    {q ? <section>{searchView(q)}</section> : <section className="bz-c" data-bz={g[0]}>
                         <h2 className="bz-line">{g[en ? 2 : 1]}</h2>
                         <div className="bz-path">{mine.map(f => {
-                            const c = course[f.id], ls = lessonsOf[f.id], open = f.id === cur.id, d = ls.filter(isDone).length, nx = nextIn(f.id) || ls[0];
-                            const labId = ls[0] && ls[0].kind === 'lab' && ls[0].id.slice(4), sim = labId && LAB.get(labId), th = labId && !open;
+                            const ls = lessonsOf[f.id], d = ls.filter(isDone).length, labId = ls[0] && ls[0].kind === 'lab' && ls[0].id.slice(4);
                             return (
-                                <section key={f.id} className={'bz-st' + (th ? ' th' : '') + (fieldDone(f.id) ? ' full' : d ? ' half' : '')}>
-                                    <button className="btn ghost" data-k="station" data-id={f.id} aria-expanded={open} onClick={() => setSel(f.id)}><C>{f.title}</C>
-                                        {!open && d > 0 && <small>{T('nUnits', { d, n: ls.length })}</small>}{th && <Thumb id={labId} />}</button>
-                                    {open && <div className={'bz-pan' + (labId ? ' two' : '')}>
-                                        <div className="tx">
-                                            <h3>{nx ? titleOf(nx) : <C>{f.levels[0][0].title}</C>}</h3>
-                                            {c && c.overview && <p data-i18n-skip="">{c.overview}</p>}
-                                            {ls.length > 0 && <p className="bz-sub">{T('doneOf', { d, n: ls.length })}</p>}
-                                            <div className="bz-act">
-                                                {nx && <button className="btn line" data-k="continue" onClick={() => go(nx.to)}>{T(d ? 'resume' : 'start')}</button>}
-                                                <button className="btn" data-k="open-field" onClick={() => go('f/' + f.id)}>{T('allLessons')}</button>
-                                            </div>
-                                        </div>
-                                        {labId && <div className="pv" aria-hidden="true" data-i18n-skip="" dangerouslySetInnerHTML={{ __html: sim.sim.svg(sim.full(sim.nodes[2][4])) }} />}
-                                    </div>}
+                                <section key={f.id} className={'bz-st' + (labId ? ' th' : '') + (fieldDone(f.id) ? ' full' : d ? ' half' : '')}>
+                                    <button className="btn ghost" data-k="station" data-id={f.id} onClick={() => go('f/' + f.id)}><C>{f.title}</C>
+                                        {d > 0 && <small>{T('nUnits', { d, n: ls.length })}</small>}{labId && <Thumb id={labId} />}</button>
                                 </section>
                             );
                         })}</div>
-                    </section>
-                </div>}
+                    </section>}
+                </div>
             </>
         );
     };
@@ -598,9 +617,9 @@ function App() {
         return (
             <div className="bz-c bz-field" data-bz={f.group}>
                 {back('', T('title'))}
-                <h1 data-i18n-skip="">{f.title}</h1>
+                <div className="bz-fh"><Scene g={f.group} /><h1 data-i18n-skip="">{f.title}</h1>
                 {c && c.overview && <p data-i18n-skip="">{c.overview}</p>}
-                {next && <div><button className="btn primary" data-k="field-start" onClick={() => go(next.to)}>{T(lessonsOf[f.id].some(isDone) ? 'resume' : 'start')}</button></div>}
+                {next && <div><button className="btn primary" data-k="field-start" onClick={() => go(next.to)}>{T(lessonsOf[f.id].some(isDone) ? 'resume' : 'start')}</button></div>}</div>
                 {ls.length > 0 && <section>
                     <h2>{T('lessons')}</h2>
                     <div className="bz-path">{ls.map(l => (

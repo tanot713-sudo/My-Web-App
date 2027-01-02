@@ -186,7 +186,7 @@ test.describe('B. หน้าเรียน', () => {
 test('D. บททดลอง: เรียนจบหนึ่งบท · ตอบผิดครั้งแรก = การ์ดทบทวนพรุ่งนี้ · แก้แล้วไม่ทับผล · เมนูเว็บกดไม่ได้ระหว่างเรียน', async ({ page }) => {
   const errors = await open(page, '/classroom-business.html');
   await page.locator('[data-k="station"][data-id="business-economics"]').click();
-  await page.locator('[data-k="continue"]').click();
+  await page.locator('[data-k="field-start"]').click();
   await expect(page).toHaveURL(/#l\/price$/);
   await expect(page.locator('.ome-nav[inert], [inert] .ome-nav')).toHaveCount(1);
   const fwd = page.locator('[data-k="fwd"]'), opt = (o) => page.locator(`[data-k="opt"][data-o="${o}"]`), check = page.locator('[data-k="check"]');
@@ -265,6 +265,26 @@ test('F. มือถือ: ปุ่มเดียวเลือกสาย
   await expect(lines.first()).toBeHidden();
   await expect(btn).toBeFocused();
   await expect(page.locator('.bz-pick')).toHaveAttribute('data-bz', 'fin');
+  // ค้นหาอยู่ในรายชื่อสาย: ผลแทนที่แผนที่ ช่องค้นหายังโฟกัสอยู่ · เลือกสาย = ล้างคำค้น
+  await btn.click();
+  await page.locator('[data-k="search"]').pressSequentially('มอบอำนาจ');
+  await expect(page.locator('[data-k="field"]')).toHaveCount(1);
+  await expect(page.locator('[data-k="search"]')).toBeFocused();
+  await expect(page.locator('[data-k="station"]')).toHaveCount(0);
+});
+
+test('G. ทุกสายมีภาพประจำสาย · บทวันนี้ใช้ไดอะแกรมเมื่อเป็นบททดลอง', async ({ page }) => {
+  const errors = await open(page, '/classroom-business.html');
+  await expect(page.locator('[data-k="today-box"] .bz-sc rect').first()).toBeVisible();
+  for (const g of B.GROUPS) {
+    await page.evaluate((h) => { location.hash = h; }, 'f/' + B.FIELDS.find((f) => f.group === g[0]).id);
+    await expect(page.locator(`.bz-field[data-bz="${g[0]}"] .bz-sc .c`).first()).toBeVisible();
+  }
+  await page.evaluate(() => { localStorage.setItem('lbe:business:last', JSON.stringify({ u: 'financial-accounting', at: 1 })); location.hash = ''; });
+  await page.reload();
+  await expect(page.locator('[data-k="today-box"]')).toHaveAttribute('data-bz', 'acct');
+  await expect(page.locator('[data-k="today-box"] svg[viewBox="0 0 364 296"]')).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
 test('C. นำเข้าขึ้น R2 → โหลดกลับ → ทดสอบท้ายระดับ → ออฟไลน์ → การ์ดขึ้นหน้าทบทวน', async ({ page, request }) => {
@@ -302,7 +322,6 @@ test('C. นำเข้าขึ้น R2 → โหลดกลับ → ท�
   await expect(page.locator('[data-k="net"]')).toContainText('ติดต่อ Cloudflare ไม่ได้');
   await page.locator('[data-k="line"][data-bz="acct"]').click();
   await page.locator('[data-k="station"][data-id="taxation"]').click();
-  await page.locator('[data-k="open-field"]').click();
   await expect(page.locator('[data-k="field-start"]')).toBeVisible();
   // การ์ดของเนื้อหาใหม่และของเดิมมีหน้าการ์ดใน review.html
   await page.evaluate(() => localStorage.setItem('lbe:business:srs', JSON.stringify({ 'business:taxation:0': { interval: 1, due: 1 }, 'business:financial-accounting:b1-q2': { interval: 1, due: 2 }, 'business:management:0': { interval: 1, due: 3 } })));

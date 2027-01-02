@@ -202,16 +202,17 @@ function biz(h) {
   const go = (hash) => async (p) => { await p.evaluate((x) => { location.hash = x; }, hash); await settle(p, 300); };
   const k = async (p, key, nth = 0) => { const l = p.locator(`[data-k="${key}"]`); if (await l.count() > nth) await l.nth(nth).click({ timeout: 4000 }); await settle(p, 120); };
   const through = async (p) => { for (let i = 0; i < 24 && !(await p.locator('[data-k="result"]').count()); i++) { await k(p, 'opt', i % 4); await k(p, 'check'); await k(p, 'next'); } await settle(p, 200); };
+  const pick = async (p) => { const b = p.locator('[data-k="lines"][aria-expanded="false"]'); if (await b.isVisible()) await b.click(); await settle(p, 200); }; // มือถือ: ช่องค้นหาอยู่ในรายชื่อสาย
   return { page: 'classroom-business.html', seed: Object.assign({}, base.seed, {
     'lbe:business:mastery': { management: { lv: 1, at: NOW }, marketing: { lv: 2, at: NOW } }
   }), states: [
     ['map', async () => {}],
-    ['map-search', async (p) => { await p.fill('[data-k="search"]', 'งบ'); await settle(p, 200); }],
+    ['map-search', async (p) => { await pick(p); await p.fill('[data-k="search"]', 'งบ'); await settle(p, 200); }],
     ['map-none', async (p) => { await p.fill('[data-k="search"]', 'zzqq'); await settle(p, 200); }],
     ['field', go('f/financial-accounting')],
     ['field-syllabus', go('f/taxation')],
-    ['map-lab', async (p) => { await go('')(p); if (await p.locator('[data-k="lines"]').isVisible()) { await k(p, 'lines'); await settle(p, 200); } await k(p, 'line', 1); await k(p, 'station', 0); }],
-    ['map-lines', async (p) => { if (await p.locator('[data-k="lines"]').isVisible()) await k(p, 'lines'); }],
+    ['map-lab', async (p) => { await go('')(p); await pick(p); await k(p, 'line', 1); await k(p, 'station', 0); }],
+    ['map-lines', async (p) => { await go('')(p); await pick(p); }],
     ['lab-see', go('l/price')],
     ['lab-guess-no', async (p) => { for (let i = 0; i < 3; i++) await k(p, 'fwd'); await p.click('[data-o="1"]'); await k(p, 'check'); await settle(p, 200); }],
     ['lab-guess-ok', async (p) => { await k(p, 'again'); await p.click('[data-o="0"]'); await k(p, 'check'); await settle(p, 500); }],
