@@ -110,6 +110,11 @@ const W = {
   'truck-shovel': { m: 'l=k*u/60; N*l/(l+t)', P: 'l=k*u/60; m=N*l/(l+t); min(1,m)*60/l*C*e/100' },
   bond: { E: '10*W*(1/sqrt(p)-1/sqrt(F))', P: 'E=10*W*(1/sqrt(p)-1/sqrt(F)); E*Q' },
   flotation: { R: 'y=(f-t)/(c-t); y*c/f*100', C: 'y=(f-t)/(c-t); y*Q', L: 'y=(f-t)/(c-t); (1-y)*Q*t/100' },
+  'haul-brake': { d: 'U=v/3.6; R=U*t; A=a-9.81*s/100; R+U^2/(2*A)', r: 'U=v/3.6; U*t', b: 'U=v/3.6; A=a-9.81*s/100; U^2/(2*A)' },
+  'injury-rate': { E: 'w*h', I: 'E=w*h; n*200000/E', M: 'E=w*h; d*200000/E' },
+  'fleet-hours': { h: 'H*a/100*u/100', T: 'h=H*a/100*u/100; h*r', k: 'h=H*a/100*u/100; T=h*r; F*1000000/T+c' },
+  idw: { w: 'A=1/d^p; B=1/D^p; A/(A+B)*100', z: 'A=1/d^p; B=1/D^p; (A*g+B*G)/(A+B)' },
+  'pit-cone': { w: 'n^2-1', P: 'W=n^2-1; V-c*W' },
   'acid-rock': { a: '31.25*s', r: 'a=31.25*s; n/a', L: 'a=31.25*s; (a-n)*M' },
 };
 // โจทย์ต้องเป็นสภาพที่สมเหตุผล และไม่อยู่ตรงที่ปัดเลขนิดเดียวแล้วคำตอบเปลี่ยนมาก: (ค่าที่ให้, ผล) → ใช้ได้
@@ -120,6 +125,7 @@ const OK = {
   'fire-growth': (v, o) => o.L > 0.8, 'thin-lens': v => Math.abs(v.o - v.f) > 0.2 * v.f, arrester: (v, o) => Math.abs(o.m) > 15, traverse: (v, o) => Math.min(Math.abs(o.E), Math.abs(o.N)) > 0.1 * v.d, 'chain-reaction': v => Math.abs(v.k - 1) > 0.002,
   gradient: (v, o) => Math.abs(o.d) > 0.2 * o.g, matrix: (v, o) => Math.abs(o.D) > 0.5 && !(Math.abs(o.l1) < 0.3), 'pump-system': (v, o) => o.h > 0.15 * v.H, 'train-brake': (v, o) => o.e > 0.2, 'rc-beam': (v, o) => typeof o.M == 'number', rlc: (v, o) => o.p > 0.05, heart: (v, o) => o.P > 40 && o.P < 160,
   irrigation: v => v.k * v.e - v.r > 0.5, 'soil-water': v => v.n - v.w > 2 && v.c > v.n, 'slope-fs': (v, o) => o.F > 0.2 && o.F < 6, chiller: v => v.a - v.b >= 2, evm: (v, o) => o.c > 0.4 && o.c < 2, reactors: (v, o) => o.c > 3 && o.p < 99, 'weak-acid': v => v.p > 2.5,
+  'injury-rate': v => v.n > 0 && v.d > 0, 'pit-cone': (v, o) => v.n > 1 && Math.abs(o.P) > 0.05 * v.V, idw: v => Math.abs(v.g - v.G) > 0.3,
   blast: (v, o) => v.S >= v.B && v.S <= 1.5 * v.B && v.T >= 0.7 * v.B && o.P > 0.15 && o.P < 1.2, 'strip-ratio': (v, o) => v.p > 1.2 * v.c, pillar: (v, o) => o.F > 0.5 && o.F < 8 && v.w / v.h < 10, 'gas-dilute': (v, o) => o.q < 150 && o.x < 15 && v.c - v.a > 0.2, cutoff: (v, o) => o.k < 8 && Math.abs(o.m) > 0.25 * v.c,
   'truck-shovel': (v, o) => o.m > 0.3 && o.m < 1.8, bond: v => v.F > 20 * v.p, flotation: v => v.f > 3 * v.t, 'acid-rock': (v, o) => Math.abs(o.a - v.n) > 0.15 * o.a,
 };

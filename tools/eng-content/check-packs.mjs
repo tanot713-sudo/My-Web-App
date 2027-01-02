@@ -24,7 +24,12 @@ for(const p of packs){ const B=cur.branches.find(b=>b.id==p.branch), core=B.item
 // ลิงก์ใกล้เคียง: วิชาต้องยังไม่มีบทของตัวเอง และปลายทางต้องเป็นบทของสาขาอื่นที่มีจริง
 let rl=0; for(const b of cur.branches)for(const i of b.items)if(i.related){rl++; ok(!i.lesson&&by[i.related]&&!i.related.startsWith(b.id+'/'),i.id+' ลิงก์ใกล้เคียง '+i.related)}
 // เทียบคำตอบในบทกับแบบจำลองซึ่งเขียนสูตรแยกไว้
-const X=[['mining-eng/surface-mining','strip-ratio',{h:40,m:8,d:1.3,p:900,c:350,w:80},'s',1,'3.85'],
+const X=[['mining-eng/mine-management','fleet-hours',{H:720,a:85,u:75,r:1300,F:12,c:35},'k',1,'55.11'],
+['mining-eng/mine-safety-engineering','haul-brake',{v:30,s:10,a:2,t:1.5},'d',1,'46.6'],
+['mining-eng/mine-safety-engineering','haul-brake',{v:40,s:10,a:2,t:1.5},'d',1,'77.2'],
+['mining-eng/computer-applications-in-mining','idw',{g:2,d:30,G:3,D:60,p:2},'z',1,'2.20'],
+['mining-eng/computer-applications-in-mining','pit-cone',{n:5,V:900,c:30},'P',1,'180'],
+['mining-eng/surface-mining','strip-ratio',{h:40,m:8,d:1.3,p:900,c:350,w:80},'s',1,'3.85'],
 ['mining-eng/surface-mining','strip-ratio',{h:40,m:8,d:1.3,p:900,c:350,w:80},'x',1,'71.5'],
 ['mining-eng/drilling-and-blasting','blast',{D:89,B:2.7,S:3.3,H:9,T:2.5,e:820,R:300},'Q',1,'33.2'],
 ['mining-eng/drilling-and-blasting','blast',{D:89,B:2.7,S:3.3,H:9,T:2.5,e:820,R:300},'P',1,'0.41'],
