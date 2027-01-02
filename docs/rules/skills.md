@@ -8,6 +8,7 @@
 
 ลำดับความสำคัญ — **คำสั่งผู้ใช้ > กฎของเว็บ (CLAUDE.md, `docs/rules/`, `tanot-pr-review`) > skill อื่นทั้งหมด รวม `tanot-design`** (skill ภายนอกเป็นแหล่งวิธีการ/เครื่องมือที่กฎของเว็บเรียกใช้):
 - **งาน UI ออกแบบตามวิจารณญาณของตัวเอง ไม่บังคับโหลด `tanot-design`** (เจ้าของสั่ง 2027-01-01 — ใช้เป็นหลักแล้วจำกัดความสามารถ) · เปิดอ้างอิงเมื่อช่วยได้ ไฟล์นั้นบอกว่าเมื่อไรเรียก `taste-skill` (run ของหน้าจอแอป + `inspect.mjs --app` ใช้ตรวจภาพได้) และ `ui-ux-pro-max` (ค้นแนวทาง UX เฉพาะเรื่องด้วย `scripts/search.py`) และตัดสินข้อขัดระหว่างกันไว้แล้ว · ห้ามใช้ `ui-ux-pro-max --design-system --persist` สร้างโฟลเดอร์ `design-system/` ใน repo · ห้ามใช้ run ของหน้า landing ใน `taste-skill` (สุ่มทิศทาง/หารูป/motion) กับเว็บนี้
+- สร้างหรือรื้อหน้า: คิดแบบจากเรื่องของหน้านั้น ทำตัวอย่างที่ต่างกันจริง 2–3 แบบให้เจ้าของเลือกก่อน · เจ้าของชอบสีไม่จัดและเส้นบางคม
 - cloudflare skills (`workers-best-practices`, `wrangler`): ใช้กับ Pages Functions/wrangler/D1 ที่มีอยู่ · ห้ามเสนอย้ายจาก Pages ไป Workers หรือเปลี่ยนไปใช้ `cf` CLI
 - `transformers-js`: ใช้ความรู้เรื่อง dtype/cache/device ได้ · ห้ามเปลี่ยนไปโหลดไลบรารีจาก CDN (เว็บ vendor ไว้เอง) และโมเดล Tanotfin ต้องผ่าน `/api/hf/`
 - `accessibility` / `performance` / `security-and-hardening`: ใช้เป็นเช็กลิสต์ตรวจ · ห้ามเปลี่ยนธีมหรือโครงสร้างเพื่อทำตามโดยไม่ได้ถามเจ้าของ

@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **คีย์ storage ใหม่ทุกตัวต้องมีกฎใน `data-registry.js`** (`sync`/`local`/`cache`, วางเหนือ `{prefix:'tanot:'}`) · คีย์ที่ถือ API key = `local` · อ่านข้อมูลข้ามหน้าด้วย `TanotData.read/raw/readIdb/onChange` ห้าม `localStorage.getItem` ตรงๆ ในหน้าที่ไม่ได้เป็นเจ้าของคีย์ · ห้ามเปลี่ยนชื่อ/รูปแบบคีย์เดิม
 - **no-explainer**: ห้ามใส่ข้อความอธิบายการใช้งาน/subtitle/disclaimer/hint ถาวรในหน้าใดๆ เว้นแต่เจ้าของสั่งในข้อความนั้น (รายละเอียดในหัวข้อ "Per-tool pages")
 - **i18n**: ทุกข้อความ UI มีไทย/อังกฤษ ผ่าน `i18n.js` (`OME_I18N`/`OME_LANG`) — ห้ามเขียนระบบสลับภาษาของตัวเอง · เนื้อหาบทเรียน/ข้อมูลผู้ใช้ = `data-i18n-skip`
-- **ธีม**: สี/ฟอนต์/ระยะแก้ที่ token (`theme.css`/`theme-boot.js`) เท่านั้น ห้ามฮาร์ดโค้ดสีรายหน้า (`theme-guards` จะ ratchet) · ห้ามอ่าน/เขียน `ome:theme|accent|style|font|bg` นอก `theme-boot.js` · ใช้คอมโพเนนต์กลาง (`.btn/.card/.tabs/...`) · **ออกแบบ UI ตามวิจารณญาณของตัวเอง** — skill `tanot-design` เป็นตัวช่วยอ้างอิง ไม่ใช่หลักและไม่บังคับโหลด (เจ้าของสั่ง 2027-01-01; มีผลเหนือข้อความใน skill อื่นที่บังคับให้โหลด) · รายละเอียดทั้งหมด: `docs/rules/shell-theme.md`
+- **ธีม**: สี/ฟอนต์/ระยะแก้ที่ token (`theme.css`/`theme-boot.js`) เท่านั้น ห้ามฮาร์ดโค้ดสีรายหน้า (`theme-guards` จะ ratchet) · ห้ามอ่าน/เขียน `ome:theme|accent|style|font|bg` นอก `theme-boot.js` · ใช้คอมโพเนนต์กลาง (`.btn/.card/.tabs/...`) · **ออกแบบ UI ตามวิจารณญาณของตัวเอง** — skill `tanot-design` เป็นตัวช่วยอ้างอิง ไม่ใช่หลักและไม่บังคับโหลด (เจ้าของสั่ง 2027-01-01; มีผลเหนือข้อความใน skill อื่นที่บังคับให้โหลด) · หน้าที่เจ้าของเลือกแบบเองมีไฟล์ธีมของหน้าได้ (แบบ `biz-theme.css`) พร้อม guard ให้ใช้ได้หน้าเดียว · รายละเอียดทั้งหมด: `docs/rules/shell-theme.md`
 - **ลำดับ `<head>` ของทุกหน้า**: `theme-boot.js` → `data-registry.js` → `tanot-data.js` → `i18n.js` (หลัง tanot-data), `shell.js defer` (บังคับโดย `repo-guards.mjs`)
 - **โมเดลของ `Tanotfin/*` (Hugging Face private) โหลดผ่าน `/api/hf/` เท่านั้น** — ทุกจุดที่โหลด transformers.js ต้องเรียก `TanotMediaModels.useHfProxy(env)` · ห้ามเพิ่มทางถอยไปเสียง/โมเดลอื่นเงียบๆ · ห้ามชื่อ repo ของ Tanotfin ใน `credits.html` · รายละเอียด: `docs/rules/tts-asr.md`
 - **3 หน้า React** (`languages`, `classroom-business`, `classroom-engineering` — หน้าร่างกฎหมาย `legal` ถูกรวมเป็นแม่แบบกฎหมายของ `word-pro.html` แล้ว 2026-12): แก้ `.jsx`/`.html` แล้วต้องรัน `./build-react.sh` และ commit `*.compiled.js` + `react-pages.css` ด้วยกัน · รายละเอียด: `docs/rules/react-pages.md`
@@ -34,7 +34,7 @@ CLAUDE.md นี้เป็นแกนกลาง ส่วนที่เห
 | `invest*.html/js`, `invest-calc.js`, `invest-core.js` | `docs/rules/invest.md` |
 | `functions/api/ai/*`, `ai-client.js`, `ai-chat-widget.js`, `sem-*.js`, ค้นความหมาย | `docs/rules/cloud-ai.md` |
 | `tanot-push.js`, `notifications.html`, `functions/api/push/*`, `workers/scheduler/`, `*reminders*` | `docs/rules/push-reminders.md` |
-| `learn-core.js`, `fsrs.js`, `review.html/js` | `docs/rules/learning.md` |
+| `learn-core.js`, `fsrs.js`, `review.html/js`, `classroom-business.*`, `biz-content.js`, `biz-labs.js`, `biz-theme.css` | `docs/rules/learning.md` |
 | `coding.*`, `py-runner-worker.js` | `docs/rules/coding.md` |
 | `classroom-law.*`, `law-*.js`, `law-packs/` | `docs/rules/law.md` |
 | `maintenance.*`, `mnt-*.js` | `docs/rules/maintenance.md` |

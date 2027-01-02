@@ -193,7 +193,7 @@
     // ภาษา "เรียนต่อ": จุดที่ฝึกล่าสุด — 1 ภาษา = 1 doc · LangCalc.resume เป็นเจ้าของรูปแบบ/ตัวล้าง
     { key: 'lang-practice:last', kind: 'sync', mode: 'map' },
     { key: 'lang-practice:ttsvoice', kind: 'local' }, // L6 lang-tts.js: เสียงโมเดลที่เลือกต่อภาษา — เสียงที่เครื่องมีต่างกันทุกเครื่อง จึงไม่ซิงก์
-    { prefix: 'lbe:', suffixes: [':srs', ':notes', ':written', ':completed'], kind: 'sync', mode: 'map' },
+    { prefix: 'lbe:', suffixes: [':srs', ':notes', ':written', ':completed', ':mastery', ':resume'], kind: 'sync', mode: 'map' },
     { prefix: 'lbe:', suffix: ':exams', kind: 'sync', mode: 'list', idField: 'date' },
     { key: 'legal:drafts', kind: 'sync', mode: 'map' },
     { key: 'legal:checked', kind: 'sync', mode: 'map' },
