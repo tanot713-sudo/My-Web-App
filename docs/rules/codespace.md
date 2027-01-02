@@ -99,6 +99,13 @@
 - เทสต์เทียบกับ `javac`/`java` จริงที่บันทึกไว้ใน `tests/codespace-java-runs.json` (ค่าที่พิมพ์ + บรรทัดที่ผิด) — แก้ด่านหรือตัวรันแล้วเพิ่มโปรแกรมใน `tests/codespace-java-record.js` และรันใหม่ (ต้องมี JDK)
 - ที่ฐาน: หุ่นลูกทีมด่านละหนึ่งตัว (`robots`)
 
+## ชุด C++ "สถานีเติมเชื้อเพลิง" (`codespace-cpp.js`, แท็บ `#cpp`, 2027-01-02)
+- 10 ด่าน `c1`–`c10`: cout → int → double (หารทิ้งทศนิยม) → if → for → vector → reference `&` → pointer/`nullptr` → struct → `Ship&` ในลูป · ด่าน 2 ขึ้นไปเขียนเฉพาะฟังก์ชัน/struct `build` ใส่ `#include` กับ `main` ให้ (เลขบรรทัดหักคืน 4 ใน `inspect`)
+- `codespace-cpp-run.js` = ตัวรัน C++ ส่วนที่ใช้เรียน เขียนเอง ไม่ใช้เน็ต ทำงานบน iPhone/iPad ได้เพราะเป็น JavaScript ล้วน (JSCPP ไม่มี vector/string จึงไม่ใช้) · ตัวแปรทุกตัวเป็นกล่อง `{v}` reference/pointer = ถือกล่องเดียวกัน · ของที่ไม่รองรับ (อาร์เรย์ `[ ]`, new, cin, lambda, สืบทอด, template, iterator) ต้องตอบ `clater` ห้ามบอกว่าผู้เล่นผิด
+- ของที่ C++ จริงพังเงียบหรือได้ค่ามั่ว (ช่องเกิน, ตัวแปรไม่มีค่า, เพิ่มของระหว่างวน) ตัวรันนี้บอกตรงๆ ตั้งใจให้ต่างจาก g++
+- เทสต์เทียบกับ g++ จริงใน `tests/codespace-cpp-runs.json` (ค่าที่พิมพ์ + บรรทัดที่ผิด) — แก้ด่านหรือตัวรันแล้วเพิ่มโปรแกรมใน `tests/codespace-cpp-record.js` และรันใหม่ (ต้องมี g++)
+- ที่ฐาน: ถังเชื้อเพลิงด่านละหนึ่งใบ (`tanks`)
+
 ## ชุด Go "ฝูงโดรน" (`codespace-go.js`, แท็บ `#go`, 2026-12-24)
 - 12 ด่าน `d1`–`d12`: Println → := → func → if → range → append → map (ok) → error → `*` → interface → go → channel · ด่านแรกผู้เล่นเขียนทั้งไฟล์ ที่เหลือ `build` ใส่ package/import ไว้บรรทัดเดียวกับบรรทัดแรก เลขบรรทัดจึงไม่เลื่อน
 - ตัวรัน = `vendor/gorun/` (go/types ของ Go จริงตรวจชนิด + Yaegi รัน, WebAssembly บีบแล้ว ~3.5 MB, ไม่อยู่ใน PRECACHE) เปิดใน `codespace-go-worker.js` · แก้ต้นฉบับที่ `tools/gorun/` แล้วรัน `./build.sh` ห้ามแก้ไฟล์ใน vendor เอง · แพ็กเกจที่ใช้ได้ต้องมีทั้งใน `stubs.go` (ลายเซ็น) และ `sym_*.go` (ตัวจริง)

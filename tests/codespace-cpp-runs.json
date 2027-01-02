@@ -1,0 +1,789 @@
+[
+ {
+  "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << \"Hello crew\" << endl;\n}",
+  "ok": true,
+  "out": "Hello crew\n"
+ },
+ {
+  "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n  \n}",
+  "ok": true,
+  "out": ""
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nint fuel() {\n  int tank = 100;\n  return tank;\n}\n int main() { cout << \"@@\" << fuel() << endl; }\n",
+  "ok": true,
+  "out": "@@100\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nint fuel() {\n  \n  return tank;\n}\n int main() { cout << \"@@\" << fuel() << endl; }\n",
+  "ok": false,
+  "line": 7,
+  "says": "'tank' was not declared in this scope"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\ndouble half(int n) {\n  return n / 2.0;\n}\n int main() { cout << \"@@\" << half(7) << endl; cout << \"@@\" << half(4) << endl; cout << \"@@\" << half(1) << endl; cout << \"@@\" << half(-3) << endl; }\n",
+  "ok": true,
+  "out": "@@3.5\n@@2\n@@0.5\n@@-1.5\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\ndouble half(int n) {\n  return n / 2;\n}\n int main() { cout << \"@@\" << half(7) << endl; cout << \"@@\" << half(4) << endl; cout << \"@@\" << half(1) << endl; cout << \"@@\" << half(-3) << endl; }\n",
+  "ok": true,
+  "out": "@@3\n@@2\n@@0\n@@-1\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstring light(int fuel) {\n  if (fuel < 20) {\n    return \"red\";\n  }\n  return \"green\";\n}\n int main() { cout << \"@@\" << light(5) << endl; cout << \"@@\" << light(80) << endl; cout << \"@@\" << light(20) << endl; cout << \"@@\" << light(19) << endl; cout << \"@@\" << light(0) << endl; }\n",
+  "ok": true,
+  "out": "@@red\n@@green\n@@green\n@@red\n@@red\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstring light(int fuel) {\n  if () {\n    return \"red\";\n  }\n  return \"green\";\n}\n int main() { cout << \"@@\" << light(5) << endl; cout << \"@@\" << light(80) << endl; cout << \"@@\" << light(20) << endl; cout << \"@@\" << light(19) << endl; cout << \"@@\" << light(0) << endl; }\n",
+  "ok": false,
+  "line": 6,
+  "says": "expected primary-expression before ')' token"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nint pump(int n) {\n  int sum = 0;\n  for (int i = 1; i <= n; i++) {\n    sum += i;\n  }\n  return sum;\n}\n int main() { cout << \"@@\" << pump(3) << endl; cout << \"@@\" << pump(1) << endl; cout << \"@@\" << pump(10) << endl; cout << \"@@\" << pump(0) << endl; }\n",
+  "ok": true,
+  "out": "@@6\n@@1\n@@55\n@@0\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nint pump(int n) {\n  int sum = 0;\n  \n  return sum;\n}\n int main() { cout << \"@@\" << pump(3) << endl; cout << \"@@\" << pump(1) << endl; cout << \"@@\" << pump(10) << endl; cout << \"@@\" << pump(0) << endl; }\n",
+  "ok": true,
+  "out": "@@0\n@@0\n@@0\n@@0\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nint total(vector<int> tanks) {\n  int sum = 0;\n  for (int t : tanks) {\n    sum += t;\n  }\n  return sum;\n}\n int main() { cout << \"@@\" << total({5, 3, 2}) << endl; cout << \"@@\" << total({7}) << endl; cout << \"@@\" << total(vector<int>{}) << endl; cout << \"@@\" << total({4, -4, 1}) << endl; }\n",
+  "ok": true,
+  "out": "@@10\n@@7\n@@0\n@@1\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nint total(vector<int> tanks) {\n  int sum = 0;\n  \n  return sum;\n}\n int main() { cout << \"@@\" << total({5, 3, 2}) << endl; cout << \"@@\" << total({7}) << endl; cout << \"@@\" << total(vector<int>{}) << endl; cout << \"@@\" << total({4, -4, 1}) << endl; }\n",
+  "ok": true,
+  "out": "@@0\n@@0\n@@0\n@@0\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nvoid fill(int& tank) {\n  tank = 100;\n}\nint after(int tank) { fill(tank); return tank; } int main() { cout << \"@@\" << after(30) << endl; cout << \"@@\" << after(0) << endl; }\n",
+  "ok": true,
+  "out": "@@100\n@@100\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nvoid fill(int tank) {\n  tank = 100;\n}\nint after(int tank) { fill(tank); return tank; } int main() { cout << \"@@\" << after(30) << endl; cout << \"@@\" << after(0) << endl; }\n",
+  "ok": true,
+  "out": "@@30\n@@0\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nvoid fill(int* tank) {\n  if (tank != nullptr) {\n    *tank = 100;\n  }\n}\nint after(int tank) { fill(&tank); return tank; } string none() { fill(nullptr); return \"ok\"; } int main() { cout << \"@@\" << after(30) << endl; cout << \"@@\" << none() << endl; }\n",
+  "ok": true,
+  "out": "@@100\n@@ok\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nvoid fill(int* tank) {\n  \n}\nint after(int tank) { fill(&tank); return tank; } string none() { fill(nullptr); return \"ok\"; } int main() { cout << \"@@\" << after(30) << endl; cout << \"@@\" << none() << endl; }\n",
+  "ok": true,
+  "out": "@@30\n@@ok\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstruct Ship {\n  string name;\n  int fuel;\n};\n int main() { cout << \"@@\" << Ship{\"Nut\", 30}.name << endl; cout << \"@@\" << Ship{\"Nut\", 30}.fuel << endl; }\n",
+  "ok": true,
+  "out": "@@Nut\n@@30\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstruct Ship {\n  string name;\n  \n};\n int main() { cout << \"@@\" << Ship{\"Nut\", 30}.name << endl; cout << \"@@\" << Ship{\"Nut\", 30}.fuel << endl; }\n",
+  "ok": false,
+  "line": 9,
+  "says": "too many initializers for 'Ship'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstruct Ship {\n  string name;\n  int fuel;\n};\n\nint refuel(vector<Ship>& dock) {\n  int count = 0;\n  for (Ship& s : dock) {\n    if (s.fuel < 50) {\n      s.fuel = 100;\n      count++;\n    }\n  }\n  return count;\n}\nvector<Ship> three(int a, int b, int c) { return {{\"Nut\", a}, {\"Bolt\", b}, {\"Gear\", c}}; } int refueled(int a, int b, int c) { vector<Ship> d = three(a, b, c); return refuel(d); } string docked(int a, int b, int c) { vector<Ship> d = three(a, b, c); refuel(d); return to_string(d[0].fuel) + \", \" + to_string(d[1].fuel) + \", \" + to_string(d[2].fuel); } int main() { cout << \"@@\" << refueled(20, 80, 40) << endl; cout << \"@@\" << docked(20, 80, 40) << endl; cout << \"@@\" << refueled(50, 90, 60) << endl; cout << \"@@\" << docked(0, 49, 50) << endl; }\n",
+  "ok": true,
+  "out": "@@2\n@@100, 80, 100\n@@0\n@@100, 100, 50\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstruct Ship {\n  string name;\n  int fuel;\n};\n\nint refuel(vector<Ship>& dock) {\n  int count = 0;\n  \n  return count;\n}\nvector<Ship> three(int a, int b, int c) { return {{\"Nut\", a}, {\"Bolt\", b}, {\"Gear\", c}}; } int refueled(int a, int b, int c) { vector<Ship> d = three(a, b, c); return refuel(d); } string docked(int a, int b, int c) { vector<Ship> d = three(a, b, c); refuel(d); return to_string(d[0].fuel) + \", \" + to_string(d[1].fuel) + \", \" + to_string(d[2].fuel); } int main() { cout << \"@@\" << refueled(20, 80, 40) << endl; cout << \"@@\" << docked(20, 80, 40) << endl; cout << \"@@\" << refueled(50, 90, 60) << endl; cout << \"@@\" << docked(0, 49, 50) << endl; }\n",
+  "ok": true,
+  "out": "@@0\n@@20, 80, 40\n@@0\n@@0, 49, 50\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\ncout << (7 / 2) << endl;\ncout << (-7 / 2) << endl;\ncout << (-7 % 3) << endl;\ncout << (7 / 2.0) << endl;\ncout << (100000.0 * 10) << endl;\ncout << (123456.0) << endl;\ncout << (1234567.0) << endl;\ncout << (0.1 + 0.2) << endl;\ncout << (0.0001) << endl;\ncout << (0.00001) << endl;\ncout << (1.0 / 3) << endl;\ncout << (10.0) << endl;\ncout << (2.50) << endl;\ncout << (1.0 / 0) << endl;\ncout << ((int) 3.99) << endl;\ncout << ((int) -3.99) << endl;\ncout << ((double) 1 / 4) << endl;\ncout << (5 > 3 && !(2 == 3) || false) << endl;\ncout << (true) << endl;\ncout << (true + true) << endl;\ncout << (true ? 1 : 2) << endl;\ncout << (true ? 1 : 2.5) << endl;\ncout << (-(-5)) << endl;\ncout << (max(3, 4)) << endl;\ncout << (min(2, 1)) << endl;\ncout << (abs(-4)) << endl;\ncout << ('a') << endl;\ncout << ('a' + 1) << endl;\ncout << ((char) ('a' + 1)) << endl;\ncout << (int(2.7)) << endl;\ncout << (static_cast<double>(3) / 2) << endl;\ncout << (double(1)) << endl;\ncout << (3 == 3.0) << endl;\ncout << (999999.5) << endl;\ncout << (99999.95) << endl;\n}\n",
+  "ok": true,
+  "out": "3\n-3\n-1\n3.5\n1e+06\n123456\n1.23457e+06\n0.3\n0.0001\n1e-05\n0.333333\n10\n2.5\ninf\n3\n-3\n0.25\n1\n1\n2\n1\n1\n5\n4\n1\n4\na\n98\nb\n2\n1.5\n1\n1\n1e+06\n99999.9\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\nint x = 5; x += 2.7; cout << (x) << endl; x -= 1; x *= 3; x /= 4; x %= 3; cout << (x) << endl; int y = x++; y += ++x; cout << (y) << endl;cout << (x) << endl; double d = 5; d++; d /= 4; cout << (d) << endl; int z = 3.9; bool b = 7; char c = 66; cout << (z) << endl;cout << (b) << endl;cout << (c) << endl; int a = 1, e = 2; cout << (a + e) << endl; int g(4), h{6}; cout << (g * h) << endl;\n}\n",
+  "ok": true,
+  "out": "7\n1\n4\n3\n1.5\n3\n1\nB\n3\n24\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\nstring a = \"Bolt\"; string b = a; b += \"!\"; b = b + 'x' + \"y\"; cout << (a) << endl;cout << (b) << endl;cout << (a == b) << endl;cout << (a < b) << endl;cout << (a != \"Bolt\") << endl;cout << (a.size()) << endl;cout << (a.length() * 2) << endl;cout << (a[0]) << endl;cout << (a.empty()) << endl;cout << (a.substr(1, 2)) << endl;cout << (a.substr(2)) << endl;cout << (\"x\" + a + \"y\") << endl;cout << (to_string(42) + \"!\") << endl;cout << (to_string(1.5)) << endl; a[0] = 'J'; a.push_back('s'); cout << (a) << endl; for (char c : a) cout << c << \"-\"; cout << \"\\n\"; string t; cout << (t.empty()) << endl; string u = \"ถัง\"; cout << (u.size()) << endl;cout << (u) << endl;\n}\n",
+  "ok": true,
+  "out": "Bolt\nBolt!xy\n0\n1\n0\n4\n8\nB\n0\nol\nlt\nxBolty\n42!\n1.500000\nJolts\nJ-o-l-t-s-\n1\n9\nถัง\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\nint n = 0; while (true) { n++; if (n == 3) continue; if (n > 5) break; cout << (n) << endl; } for (int i = 3; i > 0; i--) for (int j = 0; j < i; ++j) n += j; cout << (n) << endl; do { n -= 4; } while (n > 0); cout << (n) << endl; for (int i = 0, j = 9; i < j; i++, j--) n++; cout << (n) << endl; int i = 1; { int i = 2; n = i; } cout << (n + i) << endl;\n}\n",
+  "ok": true,
+  "out": "1\n2\n4\n5\n10\n-2\n3\n3\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\nvector<int> v = {3, 1, 2}; v.push_back(9); v[0]++; vector<int> w = v; w[1] = 50; cout << (v[0] + v[1]) << endl;cout << (v.size()) << endl;cout << (v.back()) << endl;cout << (w.front()) << endl;cout << (w.at(1)) << endl;cout << (v.empty()) << endl; v.pop_back(); for (int x : v) cout << x << \",\"; for (auto& x : v) x *= 2; for (const int& x : v) cout << x << \",\"; vector<int> z(3), q(2, 7); cout << (z[2] + q[1]) << endl; vector<vector<int>> g = {{1, 2}, {3}}; g[1].push_back(4); cout << (g[1][1] + g.size()) << endl; for (int i = 0; i < v.size(); i++) cout << v[i]; v = w; v.clear(); cout << (v.size()) << endl;cout << (w.size()) << endl; vector<string> t{\"a\", \"b\"}; t[1] += \"c\"; cout << (t[1]) << endl;cout << (v.size() - 1 > 5) << endl;cout << (v.size() - 1) << endl;cout << (v.size() - 1 + 1) << endl;\n}\n",
+  "ok": true,
+  "out": "5\n4\n9\n4\n50\n0\n4,1,2,8,2,4,7\n6\n8240\n4\nbc\n1\n18446744073709551615\n0\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nvoid twist(int& x, int& y) { int t = x; x = y; y = t; } void copyIt(int x) { x = 0; } void zero(int* x) { *x = 0; } int peek(const int& x) { return x + 1; }\nint main() {\nint a = 1, b = 2; int& r = a; r = 5; int* p = &b; *p += 3; (*p)++; cout << (a) << endl;cout << (b) << endl; p = &a; *p = 9; cout << (r) << endl;cout << (p == &a) << endl; int* q = nullptr; cout << (q == nullptr) << endl; if (p) cout << \"yes\"; if (!q) cout << \"no\"; twist(a, b); swap(a, r); cout << (a) << endl;cout << (b) << endl; copyIt(a); cout << (a) << endl; zero(&a); cout << (a) << endl; int** pp = &p; **pp = 3; cout << (a) << endl;cout << (peek(a) + peek(4)) << endl;\n}\n",
+  "ok": true,
+  "out": "5\n6\n9\n1\n1\nyesno6\n9\n6\n0\n3\n9\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\nShip a; a.name = \"A\"; Ship b = a; b.fuel = 9; Ship* p = &a; p->fuel++; (*p).name += \"!\"; cout << (a.name) << endl;cout << (a.fuel) << endl;cout << (b.fuel) << endl; vector<Ship> d = {a, b, {\"C\", 1}}; for (Ship s : d) s.fuel = 0; cout << (d[1].fuel) << endl; for (Ship& s : d) s.fuel = 7; cout << (d[2].fuel) << endl; int& f = d[0].fuel; d[0] = b; f++; cout << (d[0].fuel) << endl; Ship e{\"E\"}; cout << (e.fuel) << endl;cout << (Ship{\"F\", 2}.name) << endl;\n}\n",
+  "ok": true,
+  "out": "A!\n6\n9\n9\n7\n10\n5\nF\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nclass Tank {\n  int fuel;\n  string tag = \"t\";\npublic:\n  Tank() : fuel(1) { }\n  Tank(int fuel) { this->fuel = fuel; }\n  void add(int n) { fuel += n; }\n  int level() const { return fuel; }\n  int twice() { return level() * 2; }\n};\nint main() {\nTank a(10), b; a.add(5); b.add(1); cout << (a.level()) << endl;cout << (b.level()) << endl;cout << (a.twice()) << endl; const Tank c = a; cout << (c.level()) << endl; Tank d = Tank(3); cout << (d.level()) << endl; Tank* p = &a; p->add(1); cout << (p->level()) << endl; vector<Tank> v; v.push_back(Tank(8)); v[0].add(2); cout << (v[0].level()) << endl;\n}\n",
+  "ok": true,
+  "out": "15\n2\n30\n15\n3\n16\n10\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint later(int n);\nconst int MAX = 50; int total = 1;\nstring f(int n) { return \"int\"; } string f(double n) { return \"double\"; } string f(string n) { return \"str\"; }\nint fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); }\nbool odd(int n);\nbool even(int n) { if (n == 0) return true; return odd(n - 1); }\nbool odd(int n) { if (n == 0) return false; return even(n - 1); }\nint later(int n) { return n * MAX; }\nint main() {\ncout << (f(1)) << endl;cout << (f(1.0)) << endl;cout << (f(\"s\")) << endl;cout << (fact(10)) << endl;cout << (later(2)) << endl;cout << (MAX) << endl; total += 2; cout << (total) << endl;cout << (even(7)) << endl;\n}\n",
+  "ok": true,
+  "out": "int\ndouble\nstr\n3628800\n100\n50\n3\n0\n"
+ },
+ {
+  "code": "#include <iostream>\nint main() {\n  std::cout << \"hi\" << std::endl;\n  return 0;\n}\n",
+  "ok": true,
+  "out": "hi\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\nauto x = 5; auto y = 2.5; auto& r = x; r++; cout << (x * y) << endl; vector<int> v{1, 2}; for (auto q : v) cout << q; for (const auto& q : v) cout << q; x = x == 6 ? 1 : 0; cout << (x) << endl; 5; x * 2; ;\n}\n",
+  "ok": true,
+  "out": "15\n12121\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\nint x = 0; if (x = 5) cout << x; if (x) { } else cout << \"no\"; int y; y = 3; cout << (y) << endl; x = y = 4; cout << (x + y) << endl;\n}\n",
+  "ok": true,
+  "out": "53\n8\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int x = \"a\";\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "invalid conversion from 'const char*' to 'int' [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    string s = 5 * 2.0 - ;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "expected primary-expression before ';' token"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int x = 1; int x = 2;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "redeclaration of 'int x'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    const int x = 1; x = 2;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "assignment of read-only variable 'x'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    cot << \"a\";\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "'cot' was not declared in this scope"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    Cout << \"a\";\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "'Cout' was not declared in this scope"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    String s = \"a\";\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "'String' was not declared in this scope"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    cout << \"a\"\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "expected ';' before '}' token"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    cout << \"a;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "missing terminating \" character"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    cout >> \"a\";\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "no match for 'operator>>' (operand types are 'std::ostream' {aka 'std::basic_ostream<char>'} and 'const char [2]')"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    string s = \"a\" - \"b\";\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "conversion from 'long int' to non-scalar type 'std::string' {aka 'std::__cxx11::basic_string<char>'} requested"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int* p = 5;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "invalid conversion from 'int' to 'int*' [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int x = 5; int* p = x;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "invalid conversion from 'int' to 'int*' [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int x = 5; *x = 1;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "invalid type argument of unary '*' (have 'int')"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int x = 5; int& r = 5;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "cannot bind non-const lvalue reference of type 'int&' to an rvalue of type 'int'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int& r;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "'r' declared as reference but not initialized"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    vector<int> a = {1, 2}; cout << a;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "no match for 'operator<<' (operand types are 'std::ostream' {aka 'std::basic_ostream<char>'} and 'std::vector<int>')"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    vector<int> a = {1, 2}; a.push(2);\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "'class std::vector<int>' has no member named 'push'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    vector<int> a = {1, 2}; a.push_back(\"x\");\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "no matching function for call to 'push_back(const char [2])'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    Ship s; cout << s;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "no match for 'operator<<' (operand types are 'std::ostream' {aka 'std::basic_ostream<char>'} and 'Ship')"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    Ship s; cout << s.fue;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "'struct Ship' has no member named 'fue'; did you mean 'fuel'?"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    Ship s; s->fuel = 1;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "base operand of '->' has non-pointer type 'Ship'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    Ship s; Ship* p = &s; p.fuel = 1;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "request for member 'fuel' in 'p', which is of pointer type 'Ship*' (maybe you meant to use '->' ?)"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    Ship s = {\"a\", 1, 2};\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "too many initializers for 'Ship'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int x = 5; x.size();\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "request for member 'size' in 'x', which is of non-class type 'int'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    break;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "break statement not within loop or switch"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    for (int i = 0; i < 3; i++) { } cout << i;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "'i' was not declared in this scope"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    else { }\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "'else' without a previous 'if'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int int = 1;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "expected unqualified-id before '=' token"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    for (int v : 5) { }\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "'begin' was not declared in this scope; did you mean 'std::begin'?"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    vector<int> v = {1, \"b\"};\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "could not convert '{1, \"b\"}' from '<brace-enclosed initializer list>' to 'std::vector<int>'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int x{1.5};\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "narrowing conversion of '1.5e+0' from 'double' to 'int' [-Wnarrowing]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    return \"a\";\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "invalid conversion from 'const char*' to 'int' [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    5 = 3;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "lvalue required as left operand of assignment"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int n = max(1);\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "no matching function for call to 'max(int)'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int n = max(1, 2.0);\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "no matching function for call to 'max(int, double)'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    if (1 > \"a\") { }\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "ISO C++ forbids comparison between pointer and integer [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    string s = \"a\"; if (s == 1) { }\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "no match for 'operator==' (operand types are 'std::string' {aka 'std::__cxx11::basic_string<char>'} and 'int')"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    auto x;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "declaration of 'auto x' has no initializer"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int x = 2.5 % 2;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "invalid operands of types 'double' and 'int' to binary 'operator%'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    Ship s; if (s == s) { }\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "no match for 'operator==' (operand types are 'Ship' and 'Ship')"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    Ship s; if (s) { }\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "could not convert 's' from 'Ship' to 'bool'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    const vector<int> v = {1}; v.push_back(2);\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "passing 'const std::vector<int>' as 'this' argument discards qualifiers [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int x = 5 cout << x;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "expected ',' or ';' before 'cout'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    cout << (1 + 2;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "expected ')' before ';' token"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    vector<Shop> v;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "'Shop' was not declared in this scope; did you mean 'Ship'?"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    fly();\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "'fly' was not declared in this scope"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    while (true { }\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "expected ')' before '{' token"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int x = nullptr;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "cannot convert 'std::nullptr_t' to 'int' in initialization"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    cout << endl\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "expected ';' before '}' token"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    Ship s{\"a\", \"b\"};\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "invalid conversion from 'const char*' to 'int' [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    const int k;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "uninitialized 'const k' [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    Ship s; s.name = 5.5 + \"a\";\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "invalid operands of types 'double' and 'const char [2]' to binary 'operator+'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int x = 1, y = 0; cout << x / y;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "division by zero"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int x = 1, y = 0; cout << x % y;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "division by zero"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int* p = nullptr; cout << *p;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "load of null pointer of type 'int'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    int* p = nullptr; *p = 3;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "store to null pointer of type 'int'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    Ship* p = nullptr; cout << p->fuel;\n}\n",
+  "ok": false,
+  "line": 9,
+  "says": "member access within null pointer of type 'struct Ship'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    vector<int> v = {1, 2, 3}; cout << v[3];\n}\n",
+  "ok": false,
+  "says": "crash"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    vector<int> v; v[0] = 1;\n}\n",
+  "ok": false,
+  "says": "crash"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    vector<int> v = {1}; cout << v[-1];\n}\n",
+  "ok": false,
+  "says": "crash"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Ship { string name; int fuel = 5; };\nint main() {\n    cout << \"\";\n    vector<int> v = {1}; cout << v.at(4);\n}\n",
+  "ok": false,
+  "says": "crash"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nclass T { int n; };\nint main() {\nT a; a.n = 1;\n}\n",
+  "ok": false,
+  "line": 8,
+  "says": "'int T::n' is private within this context"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct T { void go() { } };\nint main() {\nconst T a; a.go();\n}\n",
+  "ok": false,
+  "line": 8,
+  "says": "passing 'const T' as 'this' argument discards qualifiers [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct T { T(int n) { } };\nint main() {\nT a;\n}\n",
+  "ok": false,
+  "line": 8,
+  "says": "no matching function for call to 'T::T()'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct T { int n; }\nint main() {\n\n}\n",
+  "ok": false,
+  "line": 6,
+  "says": "expected ';' after struct definition"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nvoid f() { } void f() { }\nint main() {\n\n}\n",
+  "ok": false,
+  "line": 6,
+  "says": "redefinition of 'void f()'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nvoid f() { return 5; }\nint main() {\n\n}\n",
+  "ok": false,
+  "line": 6,
+  "says": "return-statement with a value, in function returning 'void' [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint f() { return; }\nint main() {\n\n}\n",
+  "ok": false,
+  "line": 6,
+  "says": "return-statement with no value, in function returning 'int' [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nf() { }\nint main() {\n\n}\n",
+  "ok": false,
+  "line": 6,
+  "says": "ISO C++ forbids declaration of 'f' with no type [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nvoid f(int& n) { }\nint main() {\nf(5);\n}\n",
+  "ok": false,
+  "line": 8,
+  "says": "cannot bind non-const lvalue reference of type 'int&' to an rvalue of type 'int'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nvoid f(int& n) { }\nint main() {\nconst int k = 1; f(k);\n}\n",
+  "ok": false,
+  "line": 8,
+  "says": "binding reference of type 'int&' to 'const int' discards qualifiers"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nvoid f(int* n) { }\nint main() {\nf(5);\n}\n",
+  "ok": false,
+  "line": 8,
+  "says": "invalid conversion from 'int' to 'int*' [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nvoid f(int n) { }\nint main() {\nf();\n}\n",
+  "ok": false,
+  "line": 8,
+  "says": "too few arguments to function 'void f(int)'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nvoid f() { }\nint main() {\nint x = f();\n}\n",
+  "ok": false,
+  "line": 8,
+  "says": "void value not ignored as it ought to be"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\ngo();\n}\nvoid go() { }\n",
+  "ok": false,
+  "line": 8,
+  "says": "'go' was not declared in this scope"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint f(int n) {\n  if (n > 5) return 1;\n}\nint main() {\ncout << f(1);\n}\n",
+  "ok": false,
+  "line": 6,
+  "says": "execution reached the end of a value-returning function without returning a value"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint a = 1;\nint a = 2;\nint main() {\n\n}\n",
+  "ok": false,
+  "line": 7,
+  "says": "redefinition of 'int a'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct T { int n; void up() const { n++; } };\nint main() {\n\n}\n",
+  "ok": false,
+  "line": 6,
+  "says": "increment of member 'T::n' in read-only object"
+ },
+ {
+  "code": "#include <iostream>\nint main() {\n  cout << \"hi\";\n}\n",
+  "ok": false,
+  "line": 3,
+  "says": "'cout' was not declared in this scope; did you mean 'std::cout'?"
+ },
+ {
+  "code": "using namespace std;\nint main() {\n  cout << \"hi\";\n}\n",
+  "ok": false,
+  "line": 3,
+  "says": "'cout' was not declared in this scope"
+ },
+ {
+  "code": "#include <iostream>\nusing namespace std;\nint main() {\n  vector<int> v;\n}\n",
+  "ok": false,
+  "line": 4,
+  "says": "'vector' was not declared in this scope"
+ },
+ {
+  "code": "#include <iostream>\nusing namespace std\nint main() {\n}\n",
+  "ok": false,
+  "line": 2,
+  "says": "expected ';' before 'int'"
+ },
+ {
+  "code": "#include <iostream>\nusing namespace std;\nint main() {\n  cout << 1;\n",
+  "ok": false,
+  "line": 4,
+  "says": "expected '}' at end of input"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nint fuel() {\n  tank = 100;\n  return tank;\n}\n int main() { cout << \"@@\" << fuel() << endl; }\n",
+  "ok": false,
+  "line": 6,
+  "says": "'tank' was not declared in this scope"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nint fuel() {\n  Int tank = 100;\n  return tank;\n}\n int main() { cout << \"@@\" << fuel() << endl; }\n",
+  "ok": false,
+  "line": 6,
+  "says": "'Int' was not declared in this scope; did you mean 'int'?"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\ndouble half(int n) {\n  return n / 2.0\n}\n int main() { cout << \"@@\" << half(7) << endl; cout << \"@@\" << half(4) << endl; cout << \"@@\" << half(1) << endl; cout << \"@@\" << half(-3) << endl; }\n",
+  "ok": false,
+  "line": 6,
+  "says": "expected ';' before '}' token"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstring light(int fuel) {\n  if () {\n    return \"red\";\n  }\n  return \"green\";\n}\n int main() { cout << \"@@\" << light(5) << endl; cout << \"@@\" << light(80) << endl; cout << \"@@\" << light(20) << endl; cout << \"@@\" << light(19) << endl; cout << \"@@\" << light(0) << endl; }\n",
+  "ok": false,
+  "line": 6,
+  "says": "expected primary-expression before ')' token"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstring light(int fuel) {\n  if (fuel < 20) {\n    return red;\n  }\n  return \"green\";\n}\n int main() { cout << \"@@\" << light(5) << endl; cout << \"@@\" << light(80) << endl; cout << \"@@\" << light(20) << endl; cout << \"@@\" << light(19) << endl; cout << \"@@\" << light(0) << endl; }\n",
+  "ok": false,
+  "line": 7,
+  "says": "'red' was not declared in this scope"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nint pump(int n) {\n  int sum = 0;\n  for (int i = 1; i < n; i++) {\n    sum += i;\n  }\n  return sum;\n}\n int main() { cout << \"@@\" << pump(3) << endl; cout << \"@@\" << pump(1) << endl; cout << \"@@\" << pump(10) << endl; cout << \"@@\" << pump(0) << endl; }\n",
+  "ok": true,
+  "out": "@@3\n@@0\n@@45\n@@0\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nint pump(int n) {\n  int sum = 0;\n  for (int i = 1; i <= n; i++) {\n    sum += i\n  }\n  return sum;\n}\n int main() { cout << \"@@\" << pump(3) << endl; cout << \"@@\" << pump(1) << endl; cout << \"@@\" << pump(10) << endl; cout << \"@@\" << pump(0) << endl; }\n",
+  "ok": false,
+  "line": 8,
+  "says": "expected ';' before '}' token"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nint total(vector<int> tanks) {\n  int sum = 0;\n  for (t : tanks) {\n    sum += t;\n  }\n  return sum;\n}\n int main() { cout << \"@@\" << total({5, 3, 2}) << endl; cout << \"@@\" << total({7}) << endl; cout << \"@@\" << total(vector<int>{}) << endl; cout << \"@@\" << total({4, -4, 1}) << endl; }\n",
+  "ok": false,
+  "line": 7,
+  "says": "found ':' in nested-name-specifier, expected '::'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nint total(vector<int> tanks) {\n  int sum = 0;\n  for (int t : tank) {\n    sum += t;\n  }\n  return sum;\n}\n int main() { cout << \"@@\" << total({5, 3, 2}) << endl; cout << \"@@\" << total({7}) << endl; cout << \"@@\" << total(vector<int>{}) << endl; cout << \"@@\" << total({4, -4, 1}) << endl; }\n",
+  "ok": false,
+  "line": 7,
+  "says": "'tank' was not declared in this scope; did you mean 'tanks'?"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nint total(vector<int> tanks) {\n  int sum = 0;\n  for (int t : tanks {\n    sum += t;\n  }\n  return sum;\n}\n int main() { cout << \"@@\" << total({5, 3, 2}) << endl; cout << \"@@\" << total({7}) << endl; cout << \"@@\" << total(vector<int>{}) << endl; cout << \"@@\" << total({4, -4, 1}) << endl; }\n",
+  "ok": false,
+  "line": 7,
+  "says": "expected ')' before '{' token"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nvoid fill(int* tank) {\n  tank = 100;\n}\nint after(int tank) { fill(tank); return tank; } int main() { cout << \"@@\" << after(30) << endl; cout << \"@@\" << after(0) << endl; }\n",
+  "ok": false,
+  "line": 6,
+  "says": "invalid conversion from 'int' to 'int*' [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nvoid fill(int* tank) {\n  if (tank != nullptr) {\n    tank = 100;\n  }\n}\nint after(int tank) { fill(&tank); return tank; } string none() { fill(nullptr); return \"ok\"; } int main() { cout << \"@@\" << after(30) << endl; cout << \"@@\" << none() << endl; }\n",
+  "ok": false,
+  "line": 7,
+  "says": "invalid conversion from 'int' to 'int*' [-fpermissive]"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nvoid fill(int* tank) {\n  *tank = 100;\n}\nint after(int tank) { fill(&tank); return tank; } string none() { fill(nullptr); return \"ok\"; } int main() { cout << \"@@\" << after(30) << endl; cout << \"@@\" << none() << endl; }\n",
+  "ok": false,
+  "line": 6,
+  "says": "store to null pointer of type 'int'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstruct Ship {\n  string name;\n  int fuel\n};\n int main() { cout << \"@@\" << Ship{\"Nut\", 30}.name << endl; cout << \"@@\" << Ship{\"Nut\", 30}.fuel << endl; }\n",
+  "ok": false,
+  "line": 7,
+  "says": "expected ';' at end of member declaration"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstruct Ship {\n  string name;\n  string fuel;\n};\n int main() { cout << \"@@\" << Ship{\"Nut\", 30}.name << endl; cout << \"@@\" << Ship{\"Nut\", 30}.fuel << endl; }\n",
+  "ok": false,
+  "line": 9,
+  "says": "could not convert '30' from 'int' to 'std::string' {aka 'std::__cxx11::basic_string<char>'}"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstruct Ship {\n  string name;\n  int fuel;\n}\n int main() { cout << \"@@\" << Ship{\"Nut\", 30}.name << endl; cout << \"@@\" << Ship{\"Nut\", 30}.fuel << endl; }\n",
+  "ok": false,
+  "line": 8,
+  "says": "expected ';' after struct definition"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstruct Ship {\n  string name;\n  int fuel;\n};\n\nint refuel(vector<Ship>& dock) {\n  int count = 0;\n  for (Ship s : dock) {\n    if (s.fuel < 50) {\n      s.fuel = 100;\n      count++;\n    }\n  }\n  return count;\n}\nvector<Ship> three(int a, int b, int c) { return {{\"Nut\", a}, {\"Bolt\", b}, {\"Gear\", c}}; } int refueled(int a, int b, int c) { vector<Ship> d = three(a, b, c); return refuel(d); } string docked(int a, int b, int c) { vector<Ship> d = three(a, b, c); refuel(d); return to_string(d[0].fuel) + \", \" + to_string(d[1].fuel) + \", \" + to_string(d[2].fuel); } int main() { cout << \"@@\" << refueled(20, 80, 40) << endl; cout << \"@@\" << docked(20, 80, 40) << endl; cout << \"@@\" << refueled(50, 90, 60) << endl; cout << \"@@\" << docked(0, 49, 50) << endl; }\n",
+  "ok": true,
+  "out": "@@2\n@@20, 80, 40\n@@0\n@@0, 49, 50\n"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstruct Ship {\n  string name;\n  int fuel;\n};\n\nint refuel(vector<Ship>& dock) {\n  int count = 0;\n  for (Ship& s : dock) {\n    if (s.fue < 50) {\n      s.fuel = 100;\n      count++;\n    }\n  }\n  return count;\n}\nvector<Ship> three(int a, int b, int c) { return {{\"Nut\", a}, {\"Bolt\", b}, {\"Gear\", c}}; } int refueled(int a, int b, int c) { vector<Ship> d = three(a, b, c); return refuel(d); } string docked(int a, int b, int c) { vector<Ship> d = three(a, b, c); refuel(d); return to_string(d[0].fuel) + \", \" + to_string(d[1].fuel) + \", \" + to_string(d[2].fuel); } int main() { cout << \"@@\" << refueled(20, 80, 40) << endl; cout << \"@@\" << docked(20, 80, 40) << endl; cout << \"@@\" << refueled(50, 90, 60) << endl; cout << \"@@\" << docked(0, 49, 50) << endl; }\n",
+  "ok": false,
+  "line": 13,
+  "says": "'struct Ship' has no member named 'fue'; did you mean 'fuel'?"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstruct Ship {\n  string name;\n  int fuel;\n};\n\nint refuel(vector<Ship>& dock) {\n  int count = 0;\n  for (int& s : dock) {\n    if (s.fuel < 50) {\n      s.fuel = 100;\n      count++;\n    }\n  }\n  return count;\n}\nvector<Ship> three(int a, int b, int c) { return {{\"Nut\", a}, {\"Bolt\", b}, {\"Gear\", c}}; } int refueled(int a, int b, int c) { vector<Ship> d = three(a, b, c); return refuel(d); } string docked(int a, int b, int c) { vector<Ship> d = three(a, b, c); refuel(d); return to_string(d[0].fuel) + \", \" + to_string(d[1].fuel) + \", \" + to_string(d[2].fuel); } int main() { cout << \"@@\" << refueled(20, 80, 40) << endl; cout << \"@@\" << docked(20, 80, 40) << endl; cout << \"@@\" << refueled(50, 90, 60) << endl; cout << \"@@\" << docked(0, 49, 50) << endl; }\n",
+  "ok": false,
+  "line": 12,
+  "says": "invalid initialization of reference of type 'int&' from expression of type 'Ship'"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstruct Ship {\n  string name;\n  int fuel;\n};\n\nint refuel(vector<Ship>& dock) {\n  int count = 0;\n  for (Ship& s : dock) {\n    if (s.fuel < 50) {\n      s.fuel = 100;\n      count++\n    }\n  }\n  return count;\n}\nvector<Ship> three(int a, int b, int c) { return {{\"Nut\", a}, {\"Bolt\", b}, {\"Gear\", c}}; } int refueled(int a, int b, int c) { vector<Ship> d = three(a, b, c); return refuel(d); } string docked(int a, int b, int c) { vector<Ship> d = three(a, b, c); refuel(d); return to_string(d[0].fuel) + \", \" + to_string(d[1].fuel) + \", \" + to_string(d[2].fuel); } int main() { cout << \"@@\" << refueled(20, 80, 40) << endl; cout << \"@@\" << docked(20, 80, 40) << endl; cout << \"@@\" << refueled(50, 90, 60) << endl; cout << \"@@\" << docked(0, 49, 50) << endl; }\n",
+  "ok": false,
+  "line": 15,
+  "says": "expected ';' before '}' token"
+ },
+ {
+  "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\nstruct Ship {\n  string name;\n  int fuel;\n};\n\nint refuel(vector<Ship>& dock) {\n  int count = 0;\n  for (Ship& s : dock) {\n    if (s.fuel < 50) {\n      s.fuel = 100;\n      count++;\n  }\n  return count;\n}\nvector<Ship> three(int a, int b, int c) { return {{\"Nut\", a}, {\"Bolt\", b}, {\"Gear\", c}}; } int refueled(int a, int b, int c) { vector<Ship> d = three(a, b, c); return refuel(d); } string docked(int a, int b, int c) { vector<Ship> d = three(a, b, c); refuel(d); return to_string(d[0].fuel) + \", \" + to_string(d[1].fuel) + \", \" + to_string(d[2].fuel); } int main() { cout << \"@@\" << refueled(20, 80, 40) << endl; cout << \"@@\" << docked(20, 80, 40) << endl; cout << \"@@\" << refueled(50, 90, 60) << endl; cout << \"@@\" << docked(0, 49, 50) << endl; }\n",
+  "ok": false,
+  "line": 19,
+  "says": "a function-definition is not allowed here before '{' token"
+ }
+]
