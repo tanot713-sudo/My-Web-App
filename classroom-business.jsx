@@ -76,8 +76,19 @@ function mdToHtml(src, prefix) {
     let html = '', list = '', n = 0;
     const end = () => { if (list) html += `</${list}>`; list = ''; };
     const li = (tag, t) => { if (list !== tag) { end(); html += `<${tag}>`; list = tag; } html += '<li>' + inline(t) + '</li>'; };
+    let rows = []; // ตาราง | ก | ข | แถวแรก = หัว · ช่องตัวเลขชิดขวา (ยกเว้นช่องแรก) · แถว **หนา** = ยอดรวม
+    const table = () => {
+        if (!rows.length) return;
+        const num = c => /^[\d,.()%−-]+$/.test(c.replace(/\*/g, '')), body = rows.slice(1);
+        const right = rows[0].map((_, j) => j > 0 && body.some(r => num(r[j] || '')) && body.every(r => !r[j] || num(r[j])));
+        const tr = (r, tag) => '<tr>' + rows[0].map((_, j) => `<${tag}${right[j] ? ' class="n"' : ''}>${inline(r[j] || '')}</${tag}>`).join('') + '</tr>';
+        html += '<div class="tb" tabindex="0"><table><thead>' + tr(rows[0], 'th') + '</thead><tbody>' + body.map(r => tr(r, 'td')).join('') + '</tbody></table></div>';
+        rows = [];
+    };
     escapeHtml(src || '').split('\n').forEach(raw => {
         const l = raw.trimEnd();
+        if (/^\|.*\|$/.test(l)) { end(); if (!/^[|\s:-]+$/.test(l)) rows.push(l.slice(1, -1).split('|').map(c => c.trim())); return; }
+        table();
         const h = /^(#{1,3})\s+(.*)/.exec(l);
         if (h) { end(); const d = h[1].length === 3 ? 3 : 2; html += `<h${d}${d === 2 && prefix ? ` id="${prefix}${n++}"` : ''}>${inline(h[2])}</h${d}>`; }
         else if (/^[-*]\s/.test(l)) li('ul', l.slice(2));
@@ -85,7 +96,7 @@ function mdToHtml(src, prefix) {
         else if (l === '') end();
         else { end(); html += '<p>' + inline(l) + '</p>'; }
     });
-    end();
+    end(); table();
     return html;
 }
 const headings = (src) => String(src || '').split('\n').filter(l => /^#{1,2}\s/.test(l)).map(l => l.replace(/^#+\s+/, '').replace(/[*`=]/g, ''));

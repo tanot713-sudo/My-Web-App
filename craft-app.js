@@ -344,6 +344,8 @@
         if (o.multiDoc && o.autosave && was && !appDirty) autosaveDropAll(prefix, held).catch(function () {}); // ทุกเอกสารบันทึก/ปิดแล้ว เว้นที่กู้มาและยังไม่บันทึก
         if (o.autosave) { if (dirty) autosaveStart(); else autosaveStop(); }
         emit('dirty', { dirty: dirty });
+      } else if (d.type === prefix + ':tool') {
+        emit('tool', { id: String(d.id || '') }); // แอปขอเปิดเครื่องมือของหน้า (pdf-pro-tools.js: ocr / speak)
       } else if (d.type === prefix + ':failed') {
         // d.error เป็นข้อความเทคนิคของแอป (เช่นไม่มี WebGL) — ไม่ลง log ทั้งก้อน เก็บแค่รหัส
         fail(C ? C.CraftError('unsupported', o.lib, '') : new Error('failed'), 'app-failed');
@@ -451,13 +453,13 @@
         });
       });
     }
-    function hostCommand(id, text) {
+    function hostCommand(id, text, ms) {
       var err = function (code) { var e = new Error('command'); e.code = code; return e; };
       if (!ready || !appApi()) return Promise.reject(err('unavailable'));
       return whenVisible().then(function () { return new Promise(function (resolve, reject) {
-        setTimeout(function () { reject(err('timeout')); }, 15000);
+        setTimeout(function () { reject(err('timeout')); }, ms || 15000);
         var params = text == null ? {} : typeof text === 'object' ? text : { text: String(text) }; // object = พารามิเตอร์ของคำสั่งทั้งก้อน
-        Promise.resolve(appApi().execute(id, params)).then(resolve, function () { reject(err('failed')); });
+        Promise.resolve(appApi().execute(id, params)).then(resolve, function (e) { var f = err('failed'); f.reason = String((e && e.message) || e || ''); reject(f); });
       }); });
     }
 
@@ -603,6 +605,7 @@
       frame: $('craFrame'),
       onState: function (s, info) {
         if (s === 'recent') { if (recentDlg && recentDlg.open) drawRecent(); return; }
+        if (s === 'tool') { if (cfg.onTool) cfg.onTool(info.id); return; }
         if (s === 'loading' || s === 'progress') {
           show('load');
           var got = info.got || 0, tot = info.total || total;

@@ -149,6 +149,9 @@ html.bz-lock { overflow: hidden; }
 .bz-read h2 { font-size: 1.15em; margin: var(--ome-sp-5) 0 var(--ome-sp-2); } .bz-read h3 { font-size: 1.05em; margin: var(--ome-sp-4) 0 var(--ome-sp-1); }
 .bz-read :is(ul, ol) { margin: 0 0 var(--ome-sp-3); padding-inline-start: 1.5em; } .bz-read ul { list-style: disc; } .bz-read ol { list-style: decimal; }
 .bz-read li { margin-bottom: var(--ome-sp-1); } .bz-read strong { font-weight: 600; }
+.bz-read .tb { overflow-x: auto; margin: 0 0 var(--ome-sp-4); } .bz-read table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.bz-read :is(th, td) { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--ome-border); text-align: left; vertical-align: top; } .bz-read :is(th, td).n { text-align: right; padding-right: 0; padding-left: 10px; white-space: nowrap; }
+.bz-read th { font-weight: 600; color: var(--ome-text-2); border-bottom-color: var(--bz-c); }
 .bz-read code { background: var(--ome-surface-2); padding: 1px 6px; border-radius: 6px; font-size: .9em; }
 .bz-read mark { background: color-mix(in srgb, var(--ome-warn) 30%, var(--ome-card)); color: inherit; padding: 0 3px; border-radius: 4px; }
 

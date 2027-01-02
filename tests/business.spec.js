@@ -17,7 +17,7 @@ const mkQ = (p, n, ids) => Array.from({ length: n }, (_, i) => ({ ...(ids ? { id
 function pack() {
   const c = copy(BUILTIN);
   c.management.quiz.push(...mkQ('จัดการเพิ่ม', 1));
-  c.taxation = { title: 'x', overview: 'ภาพรวมภาษี', keyConcepts: ['ฐานภาษี'], lesson: '## ฐานภาษี\nเนื้อหา **สำคัญ**\n- ข้อหนึ่ง', quiz: mkQ('ภาษี', 5) };
+  c.taxation = { title: 'x', overview: 'ภาพรวมภาษี', keyConcepts: ['ฐานภาษี'], lesson: '## ฐานภาษี\nเนื้อหา **สำคัญ**\n| ปี | ฐาน | หมายเหตุ |\n|---|---|---|\n| 1 | 1,000 | |\n| 2 | (200) | <i>ก</i> |\n\n- ข้อหนึ่ง', quiz: mkQ('ภาษี', 5) };
   c['financial-accounting'].lessons = { b1: { overview: '', keyConcepts: [], lesson: '## สมการ\nเนื้อหา', quiz: mkQ('สมการ', 5, true) }, b2: { lesson: 'เนื้อหา', quiz: mkQ('เดบิต', 5, true) } };
   return { business: c };
 }
@@ -308,6 +308,10 @@ test('C. นำเข้าขึ้น R2 → โหลดกลับ → ท�
   await page.evaluate(() => caches.delete('tanot-business-v1'));
   await page.goto(SRV + '/classroom-business.html#u/taxation'); await page.reload();
   await expect(page.locator('.bz-read strong')).toHaveText('สำคัญ');
+  await expect(page.locator('.bz-read th')).toHaveText(['ปี', 'ฐาน', 'หมายเหตุ']);
+  await expect(page.locator('.bz-read tbody tr')).toHaveCount(2); // แถว |---| ไม่เป็นข้อมูล
+  await expect(page.locator('.bz-read td.n')).toHaveText(['1,000', '(200)']); // ช่องแรกชิดซ้ายเสมอ
+  await expect(page.locator('.bz-read td').last()).toHaveText('<i>ก</i>');
   await page.locator('[data-k="close"]').click();
   // บทย่อย 2 บทคล่อง แล้วทดสอบท้ายระดับเต็ม → แม่น
   for (const b of ['b1', 'b2']) { await page.evaluate((h) => { location.hash = h; }, 'q/financial-accounting/' + b); await answerAll(page, [0, 0, 0, 0, 0]); }

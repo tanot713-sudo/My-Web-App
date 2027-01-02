@@ -1,0 +1,1498 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 8617c45..ff6e9c9 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3122,6 +3122,28 @@ dependencies = [
+  "zerovec",
+ ]
+ 
++[[package]]
++name = "icu_segmenter"
++version = "2.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "82d07aafccd67af15d02512a6adf5896fbc5ed00f2e99b471d2efa14016db3db"
++dependencies = [
++ "icu_collections",
++ "icu_locale_fallback",
++ "icu_provider",
++ "icu_segmenter_data",
++ "potential_utf",
++ "smallvec",
++ "utf8_iter",
++ "zerovec",
++]
++
++[[package]]
++name = "icu_segmenter_data"
++version = "2.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ae293c039020f9ec10710af98d29ce6aa2051486638b49c9a6409f3b4a9e98ad"
++
+ [[package]]
+ name = "idna"
+ version = "1.1.0"
+@@ -4389,6 +4411,7 @@ name = "pdfcraft-edit"
+ version = "0.18.1"
+ dependencies = [
+  "hayro-syntax",
++ "icu_segmenter",
+  "kurbo 0.13.1",
+  "pdfcraft-annot",
+  "pdfcraft-content",
+diff --git a/crates/edit/Cargo.toml b/crates/edit/Cargo.toml
+index 2cd33a2..0b4b173 100644
+--- a/crates/edit/Cargo.toml
++++ b/crates/edit/Cargo.toml
+@@ -21,6 +21,9 @@ kurbo = { workspace = true }
+ # Display order of right-to-left lines in added text, and reading and writing order in Edit text;
+ # already in the tree via the interface.
+ unicode-bidi = "0.3"
++# TanotPDF: Thai line breaks between words (UAX #14 plus ICU4X's Thai dictionary), not mid-word.
++# Compiled data only, no LSTM model; icu_collections 2.3 is already in the tree.
++icu_segmenter = { version = "2.3.0", default-features = false, features = ["compiled_data"] }
+ 
+ [dev-dependencies]
+ hayro-syntax = { workspace = true }
+diff --git a/crates/edit/src/added/layout.rs b/crates/edit/src/added/layout.rs
+index 31a4dc4..4988be0 100644
+--- a/crates/edit/src/added/layout.rs
++++ b/crates/edit/src/added/layout.rs
+@@ -73,8 +73,10 @@ pub(super) fn wrapped(t: &AddedText) -> Vec<(String, bool, usize)> {
+     out
+ }
+ 
+-/// Thai wrapping at shaped cluster boundaries never detaches a tone/vowel mark from its base.
+-/// This is glyph-safe wrapping, not dictionary-based Thai word segmentation.
++/// Thai wrapping. Lines break only where UAX #14 allows, with Thai word boundaries from ICU4X's
++/// dictionary (TanotPDF), so a line never ends inside a word. A word wider than the box on its own
++/// falls back to breaking at shaped cluster boundaries, which never detach a tone/vowel mark from
++/// its base.
+ fn thai_lines(t: &AddedText, para: &str, width: f64) -> Result<Vec<String>, EditError> {
+     let (pieces, _) = shaped_layout(t, para, false)?;
+     let mut atoms = Vec::new();
+@@ -88,20 +90,73 @@ fn thai_lines(t: &AddedText, para: &str, width: f64) -> Result<Vec<String>, Edit
+             })),
+         }
+     }
++    let words = thai_words(para, atoms);
+     let mut lines = Vec::new();
+     let (mut line, mut used) = (String::new(), 0.0);
+-    for (text, advance) in atoms {
+-        if !line.is_empty() && used + advance > width {
+-            lines.push(std::mem::take(&mut line));
+-            used = 0.0;
++    let mut end_line = |line: &mut String, used: &mut f64| {
++        // The space a line breaks at is not drawn at its end, as on Latin lines.
++        lines.push(std::mem::take(line).trim_end_matches(' ').to_string());
++        *used = 0.0;
++    };
++    for word in words {
++        let total: f64 = word.iter().map(|(_, w)| w).sum();
++        // Trailing spaces may hang past the box edge.
++        let trailing: f64 = word.iter().rev().take_while(|(s, _)| s.chars().all(char::is_whitespace)).map(|(_, w)| w).sum();
++        let visible = total - trailing;
++        if !line.is_empty() && used + visible > width {
++            end_line(&mut line, &mut used);
++        }
++        if line.is_empty() && visible > width {
++            // A single word wider than the box: break it between clusters.
++            for (text, advance) in word {
++                if !line.is_empty() && used + advance > width {
++                    end_line(&mut line, &mut used);
++                }
++                line.push_str(&text);
++                used += advance;
++            }
++            continue;
++        }
++        for (text, _) in word {
++            line.push_str(&text);
+         }
+-        line.push_str(&text);
+-        used += advance;
++        used += total;
+     }
+     lines.push(line);
+     Ok(lines)
+ }
+ 
++/// Groups `atoms` (shaped clusters and Latin characters, in order, covering `para`) into the
++/// unbreakable runs between line-break opportunities. If the atoms don't spell `para` exactly,
++/// each atom is its own run, which is the cluster wrapping PdfCraft does.
++fn thai_words(para: &str, atoms: Vec<(String, f64)>) -> Vec<Vec<(String, f64)>> {
++    let spelled = atoms.iter().map(|(s, _)| s.len()).sum::<usize>() == para.len() && {
++        let mut at = 0;
++        atoms.iter().all(|(s, _)| {
++            let ok = para.get(at..at + s.len()) == Some(s.as_str());
++            at += s.len();
++            ok
++        })
++    };
++    if !spelled {
++        return atoms.into_iter().map(|a| vec![a]).collect();
++    }
++    let breaks: Vec<usize> = icu_segmenter::LineSegmenter::new_dictionary(icu_segmenter::options::LineBreakOptions::default()).segment_str(para).collect();
++    let mut words = Vec::new();
++    let (mut word, mut at) = (Vec::new(), 0);
++    for atom in atoms {
++        at += atom.0.len();
++        word.push(atom);
++        if breaks.binary_search(&at).is_ok() {
++            words.push(std::mem::take(&mut word));
++        }
++    }
++    if !word.is_empty() {
++        words.push(word);
++    }
++    words
++}
++
+ pub(super) fn is_thai(c: char) -> bool {
+     matches!(u32::from(c), 0x0E00..=0x0E7F)
+ }
+@@ -357,3 +412,35 @@ fn copy_key(c: &Content) -> Content {
+ pub fn text_width(t: &AddedText) -> f64 {
+     t.text.split('\n').map(|line| shaped_width(t, line, unicode_bidi::get_base_direction(line) == unicode_bidi::Direction::Rtl)).fold(0.0, f64::max)
+ }
++
++#[cfg(test)]
++mod tanot_thai_tests {
++    use super::thai_words;
++
++    fn runs(para: &str) -> Vec<String> {
++        let atoms = para.chars().map(|c| (c.to_string(), 1.0)).collect();
++        thai_words(para, atoms).into_iter().map(|w| w.into_iter().map(|(s, _)| s).collect()).collect()
++    }
++
++    #[test]
++    fn thai_breaks_fall_between_words() {
++        let r = runs("ปั่นจักรยานไปตลาดน้ำดำเนินสะดวก");
++        assert_eq!(r.concat(), "ปั่นจักรยานไปตลาดน้ำดำเนินสะดวก");
++        assert!(r.len() > 3, "{r:?}");
++        // No run starts in the middle of these words.
++        let mut at = 0;
++        let starts: Vec<usize> = r.iter().map(|w| { let s = at; at += w.chars().count(); s }).collect();
++        let text: Vec<char> = "ปั่นจักรยานไปตลาดน้ำดำเนินสะดวก".chars().collect();
++        for word in ["จักรยาน", "ตลาด"] {
++            let w: Vec<char> = word.chars().collect();
++            let pos = text.windows(w.len()).position(|x| x == w.as_slice()).unwrap();
++            assert!(starts.iter().all(|s| *s <= pos || *s >= pos + w.len()), "{word} split: {r:?}");
++        }
++    }
++
++    #[test]
++    fn mismatched_atoms_fall_back_to_one_run_each() {
++        let atoms = vec![("ก".to_string(), 1.0), ("x".to_string(), 1.0)];
++        assert_eq!(thai_words("กข", atoms).len(), 2);
++    }
++}
+diff --git a/crates/engine/examples/read_text.rs b/crates/engine/examples/read_text.rs
+new file mode 100644
+index 0000000..d389b97
+--- /dev/null
++++ b/crates/engine/examples/read_text.rs
+@@ -0,0 +1,18 @@
++//! Print a PDF's text in reading order: `read_text <file.pdf> [out.txt] [--no-ocr]`.
++//! Scanned pages are read with Thai OCR when the models are installed.
++
++use std::sync::Arc;
++
++fn main() {
++    let args: Vec<String> = std::env::args().collect();
++    let bytes = Arc::new(std::fs::read(&args[1]).expect("read"));
++    let no_ocr = args.iter().any(|a| a == "--no-ocr");
++    let ocr = if no_ocr { None } else { pdfcraft_engine::ocr::engine().ok() };
++    let start = std::time::Instant::now();
++    let read = pdfcraft_engine::reading::read_file(bytes, None, "th", ocr.as_deref(), |_, _| true).expect("read pdf");
++    eprintln!("{} pages, OCR {:?}, unread {:?}, {:.1}s", read.pages, read.ocr_pages, read.unread, start.elapsed().as_secs_f32());
++    match args.get(2).filter(|a| !a.starts_with("--")) {
++        Some(out) => std::fs::write(out, &read.text).expect("write"),
++        None => println!("{}", read.text),
++    }
++}
+diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
+index 1c113d0..6cc1c33 100644
+--- a/crates/engine/src/lib.rs
++++ b/crates/engine/src/lib.rs
+@@ -45,6 +45,7 @@ pub mod print_raster;
+ pub mod printcheck;
+ mod protection;
+ pub mod scan_clean;
++pub mod reading;
+ mod scan_colours;
+ mod scan_fields;
+ mod session;
+diff --git a/crates/engine/src/reading.rs b/crates/engine/src/reading.rs
+new file mode 100644
+index 0000000..cbbd247
+--- /dev/null
++++ b/crates/engine/src/reading.rs
+@@ -0,0 +1,145 @@
++//! TanotPDF: a document's text in reading order, for saving as plain text and reading aloud.
++//!
++//! Each page's own text is taken first, its Thai repaired
++//! ([`pdfcraft_render::text::ordered`]); a page with (next to) no text of its own, a scan, is
++//! read with OCR instead. Running headers, footers and page numbers are left out and wrapped
++//! lines are joined into paragraphs.
++
++use std::sync::Arc;
++
++use pdfcraft_render::text::ordered::{self, Line, Page};
++use pdfcraft_render::{PageInfo, PageRenderer, RenderConfig, RenderRequest, RequestKind};
++
++use crate::ocr::Ocr;
++use crate::{DocId, Session};
++
++/// A page with fewer letters than this of its own is read with OCR.
++const SCAN_BELOW: usize = 20;
++
++/// Pages are read with OCR at this resolution (pixels per point, 300 dpi) ...
++const OCR_SCALE: f32 = 300.0 / 72.0;
++/// ... with the picture's long side at most this many pixels.
++const OCR_MAX_SIDE: f32 = 3600.0;
++
++/// Everything reading needs from a document, detached from the session.
++pub struct ReadingJob {
++    bytes: Arc<Vec<u8>>,
++    password: Option<String>,
++    infos: Vec<PageInfo>,
++    /// The first page (0-based) whose text is wanted; the pages before are still looked at to
++    /// find running headers, but not read with OCR.
++    pub first: usize,
++    /// How many pages from `first` are looked at, those alone (a host page reads a long document
++    /// in parts); `None`: the whole document.
++    pub only: Option<usize>,
++    /// OCR language for scanned pages (a code from [`crate::ocr::LANGUAGES`]) when the document's
++    /// own text has no Thai in it; with Thai, scans are read as Thai.
++    pub language: String,
++}
++
++/// What [`ReadingJob::run`] found.
++#[derive(Clone, Debug, Default, PartialEq)]
++pub struct Reading {
++    pub text: String,
++    /// Where each line of `text` is in the document (pages 0-based in the whole document), to
++    /// show what is being read aloud.
++    pub lines: Vec<ordered::PlacedLine>,
++    /// Pages looked at (all of them unless stopped).
++    pub pages: usize,
++    /// Pages (0-based) whose text came from OCR.
++    pub ocr_pages: Vec<usize>,
++    /// Scanned pages (0-based) that could not be read: no OCR models, or recognition failed.
++    pub unread: Vec<usize>,
++}
++
++impl ReadingJob {
++    pub fn new(bytes: Arc<Vec<u8>>, password: Option<String>, infos: Vec<PageInfo>, language: &str) -> Self {
++        ReadingJob { bytes, password, infos, first: 0, only: None, language: language.into() }
++    }
++
++    /// Read every page. `ocr` reads scanned pages (`None`: they are reported as unread).
++    /// `progress(done, total)` is called before each page; returning `false` stops.
++    pub fn run(self, ocr: Option<&Ocr>, mut progress: impl FnMut(usize, usize) -> bool) -> Reading {
++        let config = RenderConfig { password: self.password.as_deref().map(Arc::from), hide_comments: true, ..Default::default() };
++        let mut r = PageRenderer::new(self.bytes.clone(), config);
++        let total = self.only.map_or(self.infos.len(), |n| self.first.saturating_add(n).min(self.infos.len()));
++        let mut pages: Vec<Page> = Vec::new();
++        let mut found = Reading::default();
++        // The pages' own text first; scans are read after, in the document's script.
++        let mut scans = Vec::new();
++        for (page, info) in self.infos.iter().enumerate().take(total) {
++            if !progress(page, total) {
++                break;
++            }
++            if self.only.is_some() && page < self.first {
++                pages.push(Page::default());
++                continue;
++            }
++            found.pages += 1;
++            let text = r.render(RenderRequest { page, kind: RequestKind::Text, scale: 1.0, ..Default::default() }).text.unwrap_or_default();
++            let lines = ordered::page_lines(&text);
++            let letters: usize = lines.iter().map(|l| l.text.chars().filter(|c| c.is_alphanumeric()).count()).sum();
++            if letters < SCAN_BELOW && page >= self.first {
++                scans.push(page);
++            }
++            pages.push(Page { lines, height: info.height });
++        }
++        // A document whose own text is Thai has its scanned pages (a cover, say) read as Thai.
++        let thai = pages.iter().flat_map(|p| &p.lines).any(|l| l.text.chars().any(|c| ('\u{E01}'..='\u{E5B}').contains(&c)));
++        let language = if thai { "th".to_string() } else { self.language.clone() };
++        for page in scans {
++            let info = &self.infos[page];
++            match ocr.map(|o| self.recognize(o, &language, &mut r, page, info)) {
++                Some(Ok(read)) if !read.is_empty() => {
++                    pages[page].lines = read;
++                    found.ocr_pages.push(page);
++                }
++                Some(Ok(_)) => {}
++                _ => found.unread.push(page),
++            }
++        }
++        progress(total, total);
++        ordered::drop_running_lines(&mut pages);
++        let first = self.first.min(pages.len());
++        let (text, mut lines) = ordered::joined_text_placed(pages.get(first..).unwrap_or_default());
++        for l in &mut lines {
++            l.page = l.page.saturating_add(first);
++        }
++        found.text = text;
++        found.lines = lines;
++        found
++    }
++
++    /// One page's lines, read with OCR, in page space (points).
++    fn recognize(&self, ocr: &Ocr, _language: &str, r: &mut PageRenderer, page: usize, info: &PageInfo) -> Result<Vec<Line>, String> {
++        let scale = OCR_SCALE.min(OCR_MAX_SIDE / info.width.max(info.height).max(1.0));
++        let shot = r.render(RenderRequest { page, scale, ..Default::default() });
++        if let Some(e) = shot.error {
++            return Err(e);
++        }
++        let lines = ocr.recognize(&shot.rgba, shot.width, shot.height).map_err(|e| e.to_string())?;
++        let px = shot.width as f32 / info.width.max(1e-3);
++        Ok(lines
++            .iter()
++            .filter(|l| !l.words.is_empty())
++            .map(|l| Line::from_words(l.words.iter().map(|w| (w.text.as_str(), w.rect.map(|v| v / px)))))
++            .filter(|l| !l.text.is_empty())
++            .collect())
++    }
++}
++
++impl Session {
++    /// Capture what reading document `id` needs.
++    pub fn reading_job(&self, id: DocId, language: &str) -> Option<ReadingJob> {
++        let doc = self.get(id)?;
++        Some(ReadingJob::new(doc.bytes.clone(), doc.password.clone(), doc.info.pages.clone(), language))
++    }
++}
++
++/// Read a PDF file's text in reading order (the command line and tests use this).
++pub fn read_file(bytes: Arc<Vec<u8>>, password: Option<&str>, language: &str, ocr: Option<&Ocr>, progress: impl FnMut(usize, usize) -> bool) -> Result<Reading, String> {
++    let mut s = Session::new();
++    let id = s.open("document.pdf", None, bytes, password).map_err(|e| e.to_string())?;
++    let job = s.reading_job(id, language).ok_or("the document could not be read")?;
++    Ok(job.run(ocr, progress))
++}
+diff --git a/crates/render/examples/dump_glyphs.rs b/crates/render/examples/dump_glyphs.rs
+new file mode 100644
+index 0000000..ee43948
+--- /dev/null
++++ b/crates/render/examples/dump_glyphs.rs
+@@ -0,0 +1,30 @@
++//! Print each text glyph of one page with its box: `dump_glyphs <file.pdf> <page 1-based> [max]`.
++//! A tool for looking at how a PDF's text layer is ordered (Thai marks, watermarks, columns).
++
++use std::sync::Arc;
++
++use pdfcraft_render::{PageRenderer, RenderConfig, RenderRequest, RequestKind};
++
++fn main() {
++    let args: Vec<String> = std::env::args().collect();
++    let bytes = Arc::new(std::fs::read(&args[1]).expect("read"));
++    let page: usize = args[2].parse::<usize>().expect("page") - 1;
++    let max: usize = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(usize::MAX);
++    let mut r = PageRenderer::new(bytes, RenderConfig::default());
++    let out = r.render(RenderRequest { page, kind: RequestKind::Text, tile: None, scale: 1.0, tag: 0, preview: false });
++    let text = out.text.expect("text");
++    for (i, g) in text.glyphs.iter().enumerate().take(max) {
++        let cps: Vec<String> = g.text.chars().map(|c| format!("{:04X}", c as u32)).collect();
++        println!(
++            "{i:4} L{:<3} {}{:?} [{}] x {:.1}-{:.1} y {:.1}-{:.1}",
++            text.line_of[i],
++            if text.space_before[i] { "_" } else { " " },
++            g.text,
++            cps.join(" "),
++            g.rect[0],
++            g.rect[2],
++            g.rect[1],
++            g.rect[3]
++        );
++    }
++}
+diff --git a/crates/render/src/text.rs b/crates/render/src/text.rs
+index 50257d8..d237fe1 100644
+--- a/crates/render/src/text.rs
++++ b/crates/render/src/text.rs
+@@ -275,7 +275,10 @@ impl PageText {
+             match out.last_mut() {
+                 Some((l, last, r)) if *l == line && last.checked_add(1) == Some(i) => {
+                     *last = i;
+-                    union(r, &g.rect);
++                    // A Thai mark is drawn over its letter with no advance; the box it is given reaches into the next.
++                    let [x0, y0, x1, y1] = g.rect;
++                    let over = thai::is_mark_glyph(g) && x0 <= r[2] + 0.5 * (y1 - y0);
++                    union(r, &if over { [r[0], y0, r[2], y1] } else { [x0, y0, x1, y1] });
+                 }
+                 _ => out.push((line, i, g.rect)),
+             }
+@@ -375,6 +378,8 @@ use hayro::hayro_interpret::TransformExt;
+ mod device;
+ mod layout;
+ mod order;
++pub mod ordered;
++pub mod thai;
+ 
+ use device::WORD_GAP;
+ #[cfg(test)]
+diff --git a/crates/render/src/text/device.rs b/crates/render/src/text/device.rs
+index 7c4881e..6be55ea 100644
+--- a/crates/render/src/text/device.rs
++++ b/crates/render/src/text/device.rs
+@@ -34,6 +34,8 @@ pub(super) struct TextDevice {
+     actual_filtered: bool,
+     actual_cropped: bool,
+     partial_replacement: bool,
++    /// The font and glyph of each sara am, by the bits of its box ([`super::thai::join_sara_am`]).
++    sara_am: HashMap<[u32; 4], (u128, u32)>,
+ }
+ 
+ /// An `/ActualText` replacement: the glyph standing for it in `TextDevice::glyphs` (none for an
+@@ -118,6 +120,7 @@ impl TextDevice {
+             actual_filtered: false,
+             actual_cropped: false,
+             partial_replacement: false,
++            sara_am: HashMap::new(),
+         }
+     }
+ 
+@@ -339,12 +342,16 @@ impl<'a> Device<'a> for TextDevice {
+         let direction = if length.is_finite() && length > 0.0 { [dx / length, dy / length] } else { [1.0, 0.0] };
+         // A glyph whose Unicode is several characters (a ligature such as "ffi") stays one glyph
+         // with its own box: the PDF gives no position for the characters inside it.
++        let glyph_drawn = glyph;
+         let glyph = TextGlyph {
+             text,
+             rect: [b.x0 as f32, b.y0 as f32, b.x1 as f32, b.y1 as f32],
+             quad: corners.map(|p| [p.x as f32, p.y as f32]),
+             direction: direction.map(|d| d as f32),
+         };
++        if let (Glyph::Outline(g), "\u{E33}") = (glyph_drawn, glyph.text.as_str()) {
++            self.sara_am.insert(glyph.rect.map(f32::to_bits), (g.font_cache_key(), g.glyph_id().to_u32()));
++        }
+         match &mut self.actual {
+             Some((_, _, drawn)) => drawn.push((dir, direction, glyph)),
+             None => self.glyphs.push((dir, direction, glyph)),
+@@ -401,7 +408,8 @@ pub(crate) fn extract_page_filtered(pdf: &Pdf, page: usize, settings: &Interpret
+     if dev.partial_replacement {
+         return Err("a replacement text span mixes included and excluded content; disable the exclusions to count this page".into());
+     }
+-    let glyphs = dev.glyphs;
++    let mut glyphs = dev.glyphs;
++    super::thai::join_sara_am(&mut glyphs, |g| &mut g.2, |g| dev.sara_am.get(&g.rect.map(f32::to_bits)).copied());
+     // Text on a curved path: glyphs that each continue the previous one's line while the
+     // direction turns. Each such run is one line.
+     let turned = |u: [f64; 2]| u[0].abs().min(u[1].abs()) > DIRECTION_TOLERANCE;
+diff --git a/crates/render/src/text/layout.rs b/crates/render/src/text/layout.rs
+index 99afc0f..8fd8e28 100644
+--- a/crates/render/src/text/layout.rs
++++ b/crates/render/src/text/layout.rs
+@@ -1,6 +1,6 @@
+ use super::device::{DIRECTION_TOLERANCE, Drawn, WORD_GAP};
+ use super::order::{NONE, REDRAW_CANDIDATES, Run, Scratch, Seg, fingerprint, is_script_on, place_glyphs, redraws, restarts_run, reverse_rtl};
+-use super::{HashMap, PageText, TextGlyph};
++use super::{HashMap, PageText, TextGlyph, thai};
+ 
+ /// Glyphs in reading order, as indices into the page's glyphs, with their lines and word gaps.
+ pub(super) struct Flow {
+@@ -133,7 +133,9 @@ pub(super) fn union(a: &mut [f32; 4], b: &[f32; 4]) {
+ ///    order of #3658 is lost there. Telling prose from a row in that case needs more evidence.
+ /// 4. Within a segment glyphs run left to right; runs of right-to-left script are reversed so the
+ ///    text comes out in logical order.
+-pub fn layout(glyphs: Vec<TextGlyph>) -> PageText {
++/// 5. Thai vowels and tone marks follow the letter they are drawn on ([`thai`]).
++pub fn layout(mut glyphs: Vec<TextGlyph>) -> PageText {
++    thai::join_sara_am(&mut glyphs, |g| g, |_| None::<()>);
+     let (order, line_of, space_before) = arrange(&glyphs);
+     let mut slots: Vec<Option<TextGlyph>> = glyphs.into_iter().map(Some).collect();
+     // Each glyph is emitted exactly once.
+@@ -396,9 +398,11 @@ fn arrange(glyphs: &[TextGlyph]) -> (Vec<usize>, Vec<u32>, Vec<bool>) {
+     // `spaces[w]`: a word gap left of the w-th glyph of the segment, by position on the line, not by drawing order
+     // (#1062). Reused by every segment.
+     let mut spaces: Vec<bool> = Vec::new();
++    let hosts = thai::hosts(&glyphs);
+     for b in block_order {
+         for &si in &blocks[b].0 {
+             place_glyphs(&glyphs, &height, &segs[si], &mut sc);
++            thai::settle(&glyphs, &hosts, &mut sc.placed);
+             let h = segs[si].h;
+             // Word gaps relative to this line's typical letter gap (handles tracking).
+             // Long runs of repeated punctuation belong to leaders, not letter tracking: a TOC leader
+diff --git a/crates/render/src/text/ordered.rs b/crates/render/src/text/ordered.rs
+new file mode 100644
+index 0000000..3a89086
+--- /dev/null
++++ b/crates/render/src/text/ordered.rs
+@@ -0,0 +1,720 @@
++//! TanotPDF: a document's text as a person reads it, for copying out and reading aloud.
++//!
++//! - Thai vowels and tone marks are put back on the letter they sit on, where line layout
++//!   ([`super::thai`]) has not done so already. Some writers
++//!   that draw Thai with zero-width marks at the pen often write a mark after the *next* letter,
++//!   or before a vowel it should follow, so plain extraction gives "สารบญั" for "สารบัญ" and
++//!   "เร่อืง" for "เรื่อง". Such a mark starts where the letter it belongs to ends, so it is
++//!   moved there and the marks on each letter are put in Unicode order.
++//! - The nikhahit of sara am, which those fonts draw as its own glyph mapped to a space, is
++//!   joined back: "คา ฟ้อง" becomes "คำฟ้อง". It is told from a real space by overlapping the
++//!   letter before it.
++//! - Private-use symbols (Wingdings ornaments), runs of spaces and leader dots are tidied.
++//! - Lines that wrap are joined into paragraphs, and lines repeated at the top or bottom of
++//!   many pages (running headers and footers) are left out.
++
++use super::PageText;
++use super::thai::{is_mark, mark_rank};
++
++/// A character and where it is along its line (left, right), in page space.
++type Placed = (char, [f32; 2]);
++
++/// One line of a page, its text tidied, with its extent in page space (points, y down).
++#[derive(Clone, Debug, Default, PartialEq)]
++pub struct Line {
++    pub text: String,
++    pub top: f32,
++    pub bottom: f32,
++    pub left: f32,
++    pub right: f32,
++    /// Where each character of `text` is along the line (left, right); empty when not known.
++    pub xs: Vec<[f32; 2]>,
++}
++
++impl Line {
++    /// A line read by OCR, from its words and their boxes (page space): a word's letters share its box equally,
++    /// with the space after them when the word has one (its box then runs to the next word).
++    pub fn from_words<'a>(words: impl IntoIterator<Item = (&'a str, [f32; 4])>) -> Line {
++        let mut ext = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
++        let mut chars: Vec<Placed> = Vec::new();
++        for (word, r) in words {
++            ext = [ext[0].min(r[0]), ext[1].min(r[1]), ext[2].max(r[2]), ext[3].max(r[3])];
++            if chars.last().is_some_and(|l| l.0 != ' ') {
++                chars.push((' ', [r[0], r[0]]));
++            }
++            let step = (r[2] - r[0]) / word.chars().filter(|c| !is_mark(*c)).count().max(1) as f32;
++            let mut at = r[0] - step;
++            for (i, c) in word.chars().enumerate() {
++                if i == 0 || !is_mark(c) {
++                    at += step;
++                }
++                chars.push((c, [at, at + step]));
++            }
++        }
++        let (text, xs) = tidy_placed(&chars).into_iter().unzip();
++        Line { text, top: ext[1], bottom: ext[3], left: ext[0], right: ext[2], xs }
++    }
++}
++
++/// One page's lines, in reading order, and the page's height (points).
++#[derive(Clone, Debug, Default, PartialEq)]
++pub struct Page {
++    pub lines: Vec<Line>,
++    pub height: f32,
++}
++
++fn is_private_use(c: char) -> bool {
++    ('\u{E000}'..='\u{F8FF}').contains(&c) || ('\u{F0000}'..='\u{10FFFF}').contains(&c)
++}
++
++fn is_thai_letter(c: char) -> bool {
++    ('\u{E01}'..='\u{E5B}').contains(&c) && !is_mark(c)
++}
++
++/// How close (points) a mark's start must be to a letter's end to count as drawn at its pen.
++const PEN: f32 = 1.5;
++
++/// Whether this page's Thai marks are drawn at the pen, where the letter before them ends (Word's
++/// way), rather than placed over their letter. Only then are marks moved by position.
++fn marks_at_pen(page: &PageText) -> bool {
++    let mut marks = 0usize;
++    let mut at_pen = 0usize;
++    for (i, g) in page.glyphs.iter().enumerate() {
++        let mut chars = g.text.chars();
++        let (Some(c), None) = (chars.next(), chars.next()) else { continue };
++        if !is_mark(c) || (g.direction[0] - 1.0).abs() > 0.01 {
++            continue;
++        }
++        marks += 1;
++        let line = page.line_of[i];
++        let lo = i.saturating_sub(4);
++        let near = (lo..i).chain(i + 1..(i + 3).min(page.glyphs.len())).any(|j| {
++            page.line_of[j] == line && page.glyphs[j].text.chars().next().is_some_and(|b| !is_mark(b) && b != ' ') && (page.glyphs[j].rect[2] - g.rect[0]).abs() < PEN
++        });
++        if near {
++            at_pen += 1;
++        }
++    }
++    marks >= 1 && at_pen * 10 >= marks * 6
++}
++
++/// A letter (or other non-mark text) and the marks put on it.
++struct Item {
++    base: String,
++    marks: Vec<char>,
++    x0: f32,
++    x1: f32,
++    space_before: bool,
++}
++
++/// One line from its glyphs `idx` (content order), marks repaired when `fix`.
++fn line_of(page: &PageText, idx: &[usize], fix: bool) -> Line {
++    let mut items: Vec<Item> = Vec::new();
++    let mut pending_space = false;
++    let mut ext = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
++    // The nikhahit was seen just before a sara aa: that sara aa is sara am.
++    let mut am_next = false;
++    // Where the mark just before this glyph ends; and whether the line's marks take up room of their own, as they do in
++    // the text layer OCR writes (every glyph of it is as wide as the next).
++    let mut mark_end: Option<f32> = None;
++    let mut roomy = false;
++    for (n, &i) in idx.iter().enumerate() {
++        let g = &page.glyphs[i];
++        let mut chars = g.text.chars();
++        let single = match (chars.next(), chars.next()) {
++            (Some(c), None) => Some(c),
++            _ => None,
++        };
++        if g.text.chars().all(is_private_use) {
++            continue;
++        }
++        if page.space_before[i] {
++            pending_space = true;
++        }
++        let height = (g.rect[3] - g.rect[1]).max(1.0);
++        let mark = single.is_some_and(is_mark);
++        // This glyph starts where the mark ends, not where the letter under it does: the mark is part of the letter's
++        // width, and there is no gap between the two.
++        if !mark
++            && let Some(end) = mark_end.take()
++            && (g.rect[0] - end).abs() < 0.05 * height
++            && let Some(last) = items.last_mut()
++            && end > last.x1 + 0.1 * height
++        {
++            last.x1 = end;
++            roomy = true;
++        }
++        if mark {
++            mark_end = Some(g.rect[2]);
++        }
++        match single {
++            Some(c) if is_mark(c) => {
++                let target = if fix {
++                    // The letter whose end the mark starts at; the nearest of the last few.
++                    let lo = items.len().saturating_sub(6);
++                    (lo..items.len())
++                        .filter(|&k| items[k].base.chars().next().is_some_and(is_thai_letter))
++                        .min_by(|&a, &b| (items[a].x1 - g.rect[0]).abs().total_cmp(&(items[b].x1 - g.rect[0]).abs()))
++                        .filter(|&k| (items[k].x1 - g.rect[0]).abs() < 3.0)
++                        .or(items.len().checked_sub(1))
++                } else {
++                    items.len().checked_sub(1)
++                };
++                match target {
++                    Some(k) => items[k].marks.push(c),
++                    None => items.push(Item { base: c.to_string(), marks: Vec::new(), x0: g.rect[0], x1: g.rect[2], space_before: false }),
++                }
++            }
++            Some(c) if c.is_whitespace() => {
++                // A "space" that overlaps the letter before or after it is a mark glyph mapped to
++                // a space: next to sara aa it is the nikhahit of sara am; elsewhere it is dropped.
++                let last = items.iter().rposition(|it| it.base != " ");
++                let next = idx.get(n + 1).map(|&j| &page.glyphs[j]);
++                let phantom = fix
++                    && (last.is_some_and(|k| g.rect[0] < items[k].x1 - 0.5)
++                        || next.is_some_and(|h| h.text != " " && h.rect[0] < g.rect[0] + 0.5 * (g.rect[2] - g.rect[0])));
++                if phantom {
++                    match last {
++                        Some(k) if items[k].base == "\u{E32}" => items[k].base = "\u{E33}".into(),
++                        _ if next.is_some_and(|h| h.text == "\u{E32}") => am_next = true,
++                        _ => {}
++                    }
++                } else {
++                    pending_space = true;
++                }
++            }
++            _ => {
++                let gap = items.last().map(|l| g.rect[0] - l.x1);
++                // A word gap with no space glyph (dropped as a mark's stand-in, or never written).
++                let wide = fix && gap.is_some_and(|d| d > 0.22 * height);
++                let base = if std::mem::take(&mut am_next) && g.text == "\u{E32}" { "\u{E33}".to_string() } else { g.text.clone() };
++                items.push(Item { base, marks: Vec::new(), x0: g.rect[0], x1: g.rect[2], space_before: pending_space || wide });
++                pending_space = false;
++                ext = [ext[0].min(g.rect[0]), ext[1].min(g.rect[1]), ext[2].max(g.rect[2]), ext[3].max(g.rect[3])];
++            }
++        }
++    }
++    if roomy {
++        // The line may end in a mark.
++        if let (Some(end), Some(last)) = (mark_end, items.last_mut()) {
++            last.x1 = last.x1.max(end);
++            ext[2] = ext[2].max(end);
++        }
++        // The room a mark was given says nothing of where the letters are: a word's letters share its width equally.
++        for word in items.chunk_by_mut(|_, b| !b.space_before) {
++            let (Some(x0), Some(x1)) = (word.first().map(|w| w.x0), word.last().map(|w| w.x1)) else { continue };
++            let step = (x1 - x0) / word.len() as f32;
++            for (k, it) in word.iter_mut().enumerate() {
++                (it.x0, it.x1) = (x0 + step * k as f32, x0 + step * (k + 1) as f32);
++            }
++        }
++    }
++    let mut s: Vec<Placed> = Vec::new();
++    for it in &mut items {
++        let at = [it.x0, it.x1];
++        if it.space_before && !s.is_empty() {
++            s.push((' ', [it.x0, it.x0]));
++        }
++        s.extend(it.base.chars().map(|c| (c, at)));
++        if fix {
++            it.marks.sort_by_key(|&c| mark_rank(c));
++            it.marks.dedup();
++        }
++        // Sara am after its tone mark: "ค้ำ" is ค ้ ำ, already so as the item's base is the ำ.
++        s.extend(it.marks.iter().map(|&c| (c, at)));
++    }
++    let (text, xs) = tidy_placed(&s).into_iter().unzip();
++    Line { text, top: ext[1], bottom: ext[3], left: ext[0], right: ext[2], xs }
++}
++
++/// Collapse runs of spaces and of leader dots ("สถิติ ....... 4" → "สถิติ … 4").
++pub fn tidy(s: &str) -> String {
++    tidy_placed(&s.chars().map(|c| (c, [0.0; 2])).collect::<Vec<_>>()).into_iter().map(|(c, _)| c).collect()
++}
++
++/// [`tidy`], each character keeping its place.
++fn tidy_placed(chars: &[Placed]) -> Vec<Placed> {
++    let mut out: Vec<Placed> = Vec::with_capacity(chars.len());
++    let spaced = |out: &[Placed]| out.last().is_none_or(|l| l.0 == ' ');
++    let mut i = 0;
++    while i < chars.len() {
++        let (c, at) = chars[i];
++        if c == '.' || c == '…' {
++            let mut j = i;
++            let mut dots = 0;
++            while j < chars.len() && (chars[j].0 == '.' || chars[j].0 == '…' || (chars[j].0 == ' ' && dots > 0)) {
++                if chars[j].0 != ' ' {
++                    dots += if chars[j].0 == '…' { 3 } else { 1 };
++                }
++                j += 1;
++            }
++            if dots >= 4 {
++                if !spaced(&out) {
++                    out.push((' ', at));
++                }
++                let end = chars[j - 1].1[1];
++                out.extend([('…', [at[0], end]), (' ', [end, end])]);
++                i = j;
++                continue;
++            }
++        }
++        if c.is_whitespace() {
++            if !spaced(&out) {
++                out.push((' ', at));
++            }
++        } else {
++            out.push((c, at));
++        }
++        i += 1;
++    }
++    while out.last().is_some_and(|l| l.0.is_whitespace()) {
++        out.pop();
++    }
++    out
++}
++
++/// The page's lines in reading order, Thai marks repaired where the page draws them at the pen.
++pub fn page_lines(page: &PageText) -> Vec<Line> {
++    let fix = marks_at_pen(page);
++    let lines = page.line_of.iter().copied().max().map_or(0, |m| m as usize + 1);
++    let mut by_line: Vec<Vec<usize>> = vec![Vec::new(); lines];
++    for (i, &l) in page.line_of.iter().enumerate() {
++        by_line[l as usize].push(i);
++    }
++    let mut out: Vec<Line> = Vec::new();
++    for idx in &by_line {
++        let line = line_of(page, idx, fix);
++        if !line.text.is_empty() {
++            put_in_place(&mut out, line);
++        }
++    }
++    // A heading drawn twice (a shadow or outline under it) is read once, and so is a block of rules to write on. The
++    // same words on the next line are said again.
++    out.dedup_by(|line, p| {
++        let h = p.bottom - p.top;
++        let reach = if line.text.chars().any(char::is_alphanumeric) { p.top + 0.5 * h } else { p.bottom + h };
++        p.text == line.text && line.top < reach && (line.left - p.left).abs() < h
++    });
++    out
++}
++
++/// Put `line`, the next one the file draws, where a person reads it. Files draw text boxes after the page's other text,
++/// so a heading in a box comes last though it stands above lines already drawn: it goes before the first line that is
++/// under it. A line with nothing under it follows the lines before it, as the next column does.
++fn put_in_place(out: &mut Vec<Line>, line: Line) {
++    let h = line.bottom - line.top;
++    let below = |l: &Line| l.top >= line.top + 0.5 * h && l.top + l.bottom > 2.0 * line.bottom;
++    // Columns share no width; a short heading shares little with an indented line under it.
++    let share = |a: &Line, b: &Line| a.right.min(b.right) - a.left.max(b.left) > 0.3 * h;
++    let Some(mut at) = out.iter().position(|l| below(l) && share(l, &line)) else {
++        out.push(line);
++        return;
++    };
++    // So do the lines before that one which are also under it, unless they are a column to its left: an indented line
++    // may start past a short heading's end.
++    while at > 0 && below(&out[at - 1]) && out[at - 1].right > line.left {
++        at -= 1;
++    }
++    out.insert(at, line);
++}
++
++fn ends_thai(s: &str) -> bool {
++    s.chars().next_back().is_some_and(|c| ('\u{E00}'..='\u{E7F}').contains(&c))
++}
++
++fn starts_thai(s: &str) -> bool {
++    s.chars().next().is_some_and(|c| ('\u{E00}'..='\u{E7F}').contains(&c))
++}
++
++/// Join a page's wrapped lines into paragraphs. A line continues the one before it when it
++/// follows closely below, starts no further right than a small indent, and the line before
++/// reached near the right edge of the text.
++pub fn paragraphs(lines: &[Line]) -> Vec<String> {
++    paragraphs_placed(lines).into_iter().map(|(p, _)| p).collect()
++}
++
++/// A paragraph's text and where its lines went in it: (line index, byte range).
++type PlacedParagraph = (String, Vec<(usize, std::ops::Range<usize>)>);
++
++/// [`paragraphs`], with where each line went.
++fn paragraphs_placed(lines: &[Line]) -> Vec<PlacedParagraph> {
++    let right = lines.iter().map(|l| l.right).fold(f32::MIN, f32::max);
++    let left = lines.iter().map(|l| l.left).fold(f32::MAX, f32::min);
++    let width = (right - left).max(1.0);
++    let mut out: Vec<PlacedParagraph> = Vec::new();
++    let mut prev: Option<&Line> = None;
++    for (i, l) in lines.iter().enumerate() {
++        let joins = prev.is_some_and(|p| {
++            let h = (p.bottom - p.top).max(1.0);
++            let gap = l.top - p.bottom;
++            let full = p.right >= right - 0.1 * width;
++            let leader = p.text.contains('…');
++            gap < 0.8 * h && gap > -0.5 * h && full && !leader && !l.text.contains('…')
++        });
++        match out.last_mut() {
++            Some((last, placed)) if joins => {
++                if !(ends_thai(last) && starts_thai(&l.text)) {
++                    last.push(' ');
++                }
++                let at = last.len();
++                last.push_str(&l.text);
++                placed.push((i, at..last.len()));
++            }
++            _ => out.push((l.text.clone(), vec![(i, 0..l.text.len())])),
++        }
++        prev = Some(l);
++    }
++    out
++}
++
++/// Where a line of [`joined_text_placed`]'s text came from: its byte range in the text, the
++/// page (an index into the pages given) and the line's extent there (page space, points, y
++/// down: left, top, right, bottom).
++#[derive(Clone, Debug, PartialEq)]
++pub struct PlacedLine {
++    pub range: std::ops::Range<usize>,
++    pub page: usize,
++    pub rect: [f32; 4],
++    /// Where each character of the line is along it ([`Line::xs`]).
++    pub xs: Vec<[f32; 2]>,
++}
++
++impl PlacedLine {
++    /// The part of the line that `bytes` (a byte range of the joined text) covers, from where
++    /// its characters are; when that is not known, measured by letters (Thai marks above and below
++    /// take no width). `None` when they do not meet.
++    pub fn part(&self, text: &str, bytes: std::ops::Range<usize>) -> Option<[f32; 4]> {
++        let (a, b) = (bytes.start.max(self.range.start), bytes.end.min(self.range.end));
++        if a >= b {
++            return None;
++        }
++        let line = text.get(self.range.clone())?;
++        let [l, t, r, btm] = self.rect;
++        if self.xs.len() == line.chars().count() {
++            let inside = line.char_indices().zip(&self.xs).filter(|((i, c), _)| (a..b).contains(&(self.range.start + i)) && !c.is_whitespace());
++            let (x0, x1) = inside.fold((f32::MAX, f32::MIN), |(x0, x1), (_, x)| (x0.min(x[0]), x1.max(x[1])));
++            return (x0 <= x1).then_some([x0, t, x1, btm]);
++        }
++        let width = |s: &str| s.chars().filter(|c| !is_mark(*c)).count();
++        let all = width(line).max(1) as f32;
++        let before = text.get(self.range.start..a).map_or(0, width) as f32;
++        let inside = text.get(a..b).map_or(0, width) as f32;
++        let w = r - l;
++        Some([l + w * (before / all).min(1.0), t, l + w * ((before + inside) / all).min(1.0), btm])
++    }
++}
++
++/// [`joined_text`], with where each line went.
++pub fn joined_text_placed(pages: &[Page]) -> (String, Vec<PlacedLine>) {
++    let mut out = String::new();
++    let mut placed = Vec::new();
++    for (page, p) in pages.iter().enumerate() {
++        let paras = paragraphs_placed(&p.lines);
++        if paras.is_empty() {
++            continue;
++        }
++        if !out.is_empty() {
++            out.push_str("\n\n");
++        }
++        for (n, (para, lines)) in paras.into_iter().enumerate() {
++            if n > 0 {
++                out.push('\n');
++            }
++            let at = out.len();
++            out.push_str(&para);
++            for (i, r) in lines {
++                if let Some(l) = p.lines.get(i) {
++                    placed.push(PlacedLine { range: at + r.start..at + r.end, page, rect: [l.left, l.top, l.right, l.bottom], xs: l.xs.clone() });
++                }
++            }
++        }
++    }
++    (out, placed)
++}
++
++/// A line with its digits taken out, to match a running header or footer whose page number
++/// changes.
++fn running_key(text: &str) -> String {
++    let t: String = text.chars().filter(|c| !c.is_ascii_digit() && !('\u{E50}'..='\u{E59}').contains(c)).collect();
++    tidy(&t)
++}
++
++/// The share of the page height at its top and bottom where running headers and footers sit.
++const MARGIN: f32 = 0.12;
++
++/// Leave out lines repeated at the top or bottom of at least a third of the pages (three or
++/// more), as running headers and footers are.
++pub fn drop_running_lines(pages: &mut [Page]) {
++    if pages.len() < 3 {
++        return;
++    }
++    let edge = |l: &Line, h: f32| h > 0.0 && (l.bottom < MARGIN * h || l.top > (1.0 - MARGIN) * h);
++    let mut seen: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
++    for p in pages.iter() {
++        let mut keys: Vec<String> = p.lines.iter().filter(|l| edge(l, p.height)).map(|l| running_key(&l.text)).collect();
++        keys.sort();
++        keys.dedup();
++        for k in keys {
++            *seen.entry(k).or_default() += 1;
++        }
++    }
++    let need = (pages.len() / 3).max(3);
++    for p in pages.iter_mut() {
++        let h = p.height;
++        p.lines.retain(|l| {
++            if !edge(l, h) {
++                return true;
++            }
++            let k = running_key(&l.text);
++            // A bare page number is a footer too.
++            !(k.is_empty() || seen.get(&k).is_some_and(|&n| n >= need))
++        });
++    }
++}
++
++/// The whole document's text: running lines left out, paragraphs joined, pages separated by a
++/// blank line.
++pub fn document_text(pages: &mut [Page]) -> String {
++    drop_running_lines(pages);
++    joined_text(pages)
++}
++
++/// The pages' text, paragraphs joined, pages separated by a blank line (running lines are not
++/// looked for: see [`document_text`]).
++pub fn joined_text(pages: &[Page]) -> String {
++    joined_text_placed(pages).0
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::text::TextGlyph;
++
++    /// A line of glyphs: (text, x0, x1).
++    fn page(glyphs: &[(&str, f32, f32)]) -> PageText {
++        let glyphs: Vec<TextGlyph> = glyphs
++            .iter()
++            .map(|&(t, x0, x1)| TextGlyph {
++                text: t.into(),
++                rect: [x0, 10.0, x1, 24.0],
++                quad: [[x0, 24.0], [x1, 24.0], [x1, 10.0], [x0, 10.0]],
++                direction: [1.0, 0.0],
++            })
++            .collect();
++        let n = glyphs.len();
++        PageText { glyphs, line_of: vec![0; n], space_before: vec![false; n] }
++    }
++
++    #[test]
++    fn joined_text_knows_where_each_line_is() {
++        // Two lines that wrap into one paragraph, a short line, then a second page.
++        let pages = [
++            Page {
++                lines: vec![line("first line runs", 100.0, 72.0, 500.0), line("on here", 113.0, 72.0, 300.0), line("alone", 140.0, 72.0, 200.0)],
++                height: 800.0,
++            },
++            Page { lines: vec![], height: 800.0 },
++            Page { lines: vec![line("ไทย", 100.0, 72.0, 200.0)], height: 800.0 },
++        ];
++        let (text, placed) = joined_text_placed(&pages);
++        assert_eq!(text, joined_text(&pages));
++        assert_eq!(text, "first line runs on here\nalone\n\nไทย");
++        let got: Vec<(&str, usize)> = placed.iter().map(|l| (&text[l.range.clone()], l.page)).collect();
++        assert_eq!(got, [("first line runs", 0), ("on here", 0), ("alone", 0), ("ไทย", 2)]);
++        // Half the letters of a line cover half of it.
++        let first = &placed[0];
++        let [l, _, r, _] = first.part(&text, 0..5).unwrap();
++        assert_eq!((l, r), (72.0, 72.0 + 428.0 * 5.0 / 15.0));
++        assert_eq!(first.part(&text, 16..23), None);
++        assert_eq!(placed[1].part(&text, 0..100).map(|p| (p[0], p[2])), Some((72.0, 300.0)));
++    }
++
++    #[test]
++    fn marks_drawn_at_the_pen_go_back_on_their_letter() {
++        // "สารบัญ" written ส า ร บ ญ ั with ั starting where บ ends.
++        let p = page(&[("ส", 289.2, 297.9), ("า", 298.1, 304.7), ("ร", 304.7, 312.1), ("บ", 312.2, 321.8), ("ญ", 321.9, 334.6), ("\u{e31}", 323.1, 335.5)]);
++        assert_eq!(page_lines(&p)[0].text, "สารบัญ");
++        // "เรื่อง" written เ ร ่ อ ื ง.
++        let p = page(&[
++            ("เ", 93.6, 96.8),
++            ("ร", 96.7, 101.4),
++            ("\u{e48}", 101.4, 109.4),
++            ("อ", 101.4, 106.9),
++            ("\u{e37}", 101.5, 109.5),
++            ("ง", 106.8, 111.3),
++            ("\u{e4c}", 111.3, 117.0),
++        ]);
++        assert_eq!(page_lines(&p)[0].text, "เรื่อง\u{e4c}");
++    }
++
++    #[test]
++    fn a_space_inside_sara_aa_is_the_nikhahit_of_sara_am() {
++        // "จัดทำคำฟ้อง" written จ ด ั ท า ␠ ค า ␠ ฟ ้ อ ง.
++        let p = page(&[
++            ("จ", 119.5, 124.9),
++            ("ด", 125.0, 131.2),
++            ("\u{e31}", 125.7, 133.7),
++            ("ท", 131.2, 137.4),
++            ("า", 137.6, 141.5),
++            (" ", 138.1, 146.0),
++            ("ค", 141.7, 147.9),
++            ("า", 148.0, 152.0),
++            (" ", 148.4, 156.3),
++            ("ฟ", 152.0, 158.7),
++            ("\u{e49}", 157.5, 165.4),
++            ("อ", 158.9, 164.5),
++            ("ง", 164.7, 169.0),
++        ]);
++        assert_eq!(page_lines(&p)[0].text, "จัดทำคำฟ้อง");
++        // The nikhahit written before its sara aa: "นำ" as น ␠ า, "จ้ำ" as จ ้ ␠ า.
++        let p = page(&[
++            ("น", 380.4, 386.5),
++            (" ", 386.8, 394.5),
++            ("า", 386.9, 390.7),
++            (" ", 391.0, 394.0),
++            ("จ", 488.5, 493.7),
++            ("\u{e49}", 493.8, 497.1),
++            (" ", 494.1, 501.8),
++            ("า", 494.1, 497.9),
++        ]);
++        assert_eq!(page_lines(&p)[0].text, "นำ จ้ำ");
++    }
++
++    #[test]
++    fn marks_placed_over_their_letter_are_left_alone() {
++        // A well-made PDF: each mark lies over its letter, in the right order already.
++        let p = page(&[("ท", 10.0, 16.0), ("\u{e35}", 11.0, 15.0), ("\u{e48}", 11.0, 15.0), ("ด", 16.0, 22.0), ("\u{e34}", 17.0, 21.0), ("น", 22.0, 28.0)]);
++        assert_eq!(page_lines(&p)[0].text, "ที่ดิน");
++    }
++
++    /// The text layer OCR writes gives every character the same room, marks too: no space after a mark, and a word's
++    /// letters are spread over the word.
++    #[test]
++    fn marks_with_room_of_their_own_do_not_split_words() {
++        let at = |text: &str, x: f32| text.chars().enumerate().map(|(i, c)| (c.to_string(), x + 6.0 * i as f32, x + 6.0 * (i + 1) as f32)).collect::<Vec<_>>();
++        // "ที่นี่ " then "กู้ไว้" drawn from where the first word's space ends.
++        let glyphs = [at("ที่นี่ ", 10.0), at("กู้ไว้", 52.0)].concat();
++        let p = page(&glyphs.iter().map(|(t, a, b)| (t.as_str(), *a, *b)).collect::<Vec<_>>());
++        let lines = page_lines(&p);
++        assert_eq!(lines[0].text, "ที่นี่ กู้ไว้");
++        assert_eq!((lines[0].left, lines[0].right), (10.0, 88.0));
++        let (text, placed) = joined_text_placed(&[Page { lines, height: 800.0 }]);
++        let part = |w: &str| text.find(w).and_then(|i| placed[0].part(&text, i..i + w.len())).map(|r| (r[0], r[2]));
++        assert_eq!(part("ที่นี่"), Some((10.0, 46.0)));
++        assert_eq!(part("กู้ไว้"), Some((52.0, 88.0)));
++        assert_eq!(part("นี่"), Some((28.0, 46.0)));
++    }
++
++    /// Marks placed over their letter and ending with it have no room of their own: the letters stay where they are.
++    #[test]
++    fn marks_that_end_with_their_letter_leave_the_letters_in_place() {
++        let p = page(&[("ท", 10.0, 20.0), ("\u{e35}", 14.0, 20.0), ("เ", 20.0, 23.0), ("ด", 23.0, 33.0)]);
++        let line = &page_lines(&p)[0];
++        assert_eq!(line.text, "ทีเด");
++        assert_eq!(line.xs, [[10.0, 20.0], [10.0, 20.0], [20.0, 23.0], [23.0, 33.0]]);
++    }
++
++    /// A part of a line is where its letters are, however wide the others: not a share of the line.
++    #[test]
++    fn a_part_of_a_line_is_where_its_letters_are() {
++        let mut p = page(&[("W", 10.0, 30.0), ("W", 30.0, 50.0), ("i", 60.0, 62.0), ("i", 62.0, 64.0)]);
++        p.space_before[2] = true;
++        let (text, placed) = joined_text_placed(&[Page { lines: page_lines(&p), height: 800.0 }]);
++        assert_eq!(text, "WW ii");
++        assert_eq!(placed[0].part(&text, 0..2).map(|r| (r[0], r[2])), Some((10.0, 50.0)));
++        assert_eq!(placed[0].part(&text, 3..5).map(|r| (r[0], r[2])), Some((60.0, 64.0)));
++        assert_eq!(placed[0].part(&text, 2..3), None, "a space alone");
++        // OCR's words keep their boxes.
++        let line = Line::from_words([("กู้ ", [10.0, 5.0, 30.0, 15.0]), ("ไว้ ...... 4", [40.0, 4.0, 90.0, 15.0])]);
++        assert_eq!((line.text.as_str(), line.left, line.top, line.right), ("กู้ ไว้ … 4", 10.0, 4.0, 90.0));
++        assert_eq!(line.xs.len(), line.text.chars().count());
++        assert_eq!(line.xs[..4], [[10.0, 20.0], [10.0, 20.0], [10.0, 20.0], [20.0, 30.0]]);
++        assert_eq!(line.xs[4][0], 40.0);
++    }
++
++    /// Lines as (text, left, top), each letter 6 wide and each line 14 high, in the order the file draws them.
++    fn drawn(lines: &[(&str, f32, f32)]) -> Vec<String> {
++        let mut p = PageText::default();
++        for (n, &(text, left, top)) in lines.iter().enumerate() {
++            for (i, c) in text.chars().enumerate() {
++                let (x0, x1) = (left + 6.0 * i as f32, left + 6.0 * (i + 1) as f32);
++                p.glyphs.push(TextGlyph {
++                    text: c.to_string(),
++                    rect: [x0, top, x1, top + 14.0],
++                    quad: [[x0, top + 14.0], [x1, top + 14.0], [x1, top], [x0, top]],
++                    direction: [1.0, 0.0],
++                });
++                p.line_of.push(n as u32);
++                p.space_before.push(false);
++            }
++        }
++        page_lines(&p).into_iter().map(|l| l.text).collect()
++    }
++
++    /// Headings in text boxes, which the file draws after everything else, are read where they stand.
++    #[test]
++    fn boxes_drawn_last_are_read_in_place() {
++        let got = drawn(&[("intro", 72.0, 100.0), ("first body", 90.0, 160.0), ("second body", 90.0, 220.0), ("notes", 72.0, 260.0), ("part", 72.0, 120.0), ("1) one", 72.0, 140.0), ("2) two", 72.0, 200.0)]);
++        assert_eq!(got, ["intro", "part", "1) one", "first body", "2) two", "second body", "notes"]);
++    }
++
++    /// A short heading may end before the first, indented line of its paragraph starts.
++    #[test]
++    fn a_short_heading_drawn_last_goes_before_an_indented_line() {
++        let got = drawn(&[("title", 72.0, 60.0), ("indented first line", 130.0, 120.0), ("and the next line", 72.0, 136.0), ("case 7", 72.0, 100.0)]);
++        assert_eq!(got, ["title", "case 7", "indented first line", "and the next line"]);
++        let got = drawn(&[("1) one", 200.0, 120.0), ("2) two", 200.0, 136.0), ("so", 90.0, 180.0), ("case 8", 72.0, 100.0)]);
++        assert_eq!(got, ["case 8", "1) one", "2) two", "so"]);
++    }
++
++    #[test]
++    fn a_second_column_is_read_after_the_first() {
++        let got = drawn(&[("title over both", 72.0, 60.0), ("left a", 72.0, 100.0), ("left b", 72.0, 116.0), ("right a", 320.0, 100.0), ("right b", 320.0, 116.0)]);
++        assert_eq!(got, ["title over both", "left a", "left b", "right a", "right b"]);
++        // With rules to write on, as wide as both, under them; and the same words in each.
++        let got = drawn(&[("same", 72.0, 100.0), ("left b", 72.0, 116.0), ("left c", 72.0, 132.0), ("notes", 72.0, 160.0), (&".".repeat(70), 72.0, 176.0), ("same", 320.0, 100.0), ("right b", 320.0, 116.0)]);
++        assert_eq!(got, ["same", "left b", "left c", "notes", "same", "right b", "…"]);
++        assert_eq!(drawn(&[("same", 72.0, 100.0), ("same", 320.0, 100.0)]), ["same", "same"]);
++        // Blocks drawn across the columns stay whole.
++        let got = drawn(&[("1 a", 72.0, 100.0), ("6 a", 320.0, 100.0), ("7 a", 320.0, 150.0), ("7 b", 320.0, 166.0), ("2 a", 72.0, 140.0), ("2 b", 72.0, 156.0)]);
++        assert_eq!(got, ["1 a", "6 a", "7 a", "7 b", "2 a", "2 b"]);
++    }
++
++    #[test]
++    fn a_shadow_is_read_once_and_a_repeated_line_twice() {
++        assert_eq!(drawn(&[("head", 72.0, 100.0), ("body", 72.0, 120.0), ("head", 73.0, 101.0)]), ["head", "body"]);
++        assert_eq!(drawn(&[("same", 72.0, 100.0), ("same", 72.0, 118.0)]), ["same", "same"]);
++    }
++
++    #[test]
++    fn leaders_and_ornaments_are_tidied() {
++        assert_eq!(tidy("สถิติข้อสอบ ........................ 4"), "สถิติข้อสอบ … 4");
++        assert_eq!(tidy("a   b"), "a b");
++        let p = page(&[("\u{f098}", 0.0, 10.0), ("ก", 10.0, 16.0), ("\u{f099}", 16.0, 26.0)]);
++        assert_eq!(page_lines(&p)[0].text, "ก");
++    }
++
++    fn line(text: &str, top: f32, left: f32, right: f32) -> Line {
++        Line { text: text.into(), top, bottom: top + 14.0, left, right, ..Default::default() }
++    }
++
++    #[test]
++    fn wrapped_lines_join_and_short_lines_end_paragraphs() {
++        let lines = [line("หัวข้อ", 100.0, 72.0, 200.0), line("ข้อความยาวที่ตัดบรรทัด", 120.0, 72.0, 520.0), line("ต่อเนื่องจนจบ", 136.0, 72.0, 300.0), line("ย่อหน้าใหม่", 160.0, 90.0, 520.0)];
++        assert_eq!(paragraphs(&lines), ["หัวข้อ", "ข้อความยาวที่ตัดบรรทัดต่อเนื่องจนจบ", "ย่อหน้าใหม่"]);
++    }
++
++    #[test]
++    fn running_headers_and_page_numbers_are_left_out() {
++        let mut pages: Vec<Page> = (1..=5)
++            .map(|n| Page {
++                height: 842.0,
++                lines: vec![line("คอร์สทนายความ รุ่น 68", 30.0, 72.0, 400.0), line(&format!("เนื้อหาหน้า {n}"), 300.0, 72.0, 300.0), line(&n.to_string(), 800.0, 290.0, 300.0)],
++            })
++            .collect();
++        let text = document_text(&mut pages);
++        assert!(!text.contains("คอร์ส"), "{text}");
++        assert_eq!(text.lines().filter(|l| !l.is_empty()).count(), 5, "{text}");
++        assert!(text.starts_with("เนื้อหาหน้า 1"));
++    }
++}
+diff --git a/crates/render/src/text/tests.rs b/crates/render/src/text/tests.rs
+index a1af42a..629013a 100644
+--- a/crates/render/src/text/tests.rs
++++ b/crates/render/src/text/tests.rs
+@@ -1965,3 +1965,105 @@ fn text_outside_the_crop_box_is_clipped() {
+         assert!(text.is_empty(), "expected no glyphs on {crop:?}, got {:?}", text.plain_text());
+     }
+ }
++
++/// Glyphs at measured places, `(text, x0, x1)`, on one line of 16 pt text.
++fn placed(line: &[(&str, f32, f32)]) -> Vec<TextGlyph> {
++    line.iter().map(|&(t, x0, x1)| TextGlyph { text: t.into(), rect: [x0, 10.0, x1, 26.0], quad: [[x0, 10.0], [x1, 10.0], [x1, 26.0], [x0, 26.0]], direction: [1.0, 0.0] }).collect()
++}
++
++/// "ชื่อ ที่นี่" as Word draws it in Leelawadee UI: vowels and tone marks have no advance, so each starts where its
++/// letter ends, which is also where the next letter starts, give or take a kern.
++const WORD_THAI: &[(&str, f32, f32)] = &[
++    ("ช", 72.0, 81.6),
++    ("ื", 81.9, 89.8),
++    ("่", 81.3, 89.2),
++    ("อ", 81.6, 90.0),
++    (" ", 90.0, 94.4),
++    ("ท", 94.5, 103.9),
++    ("ี", 103.9, 111.9),
++    ("่", 103.8, 111.8),
++    ("น", 103.8, 113.3),
++    ("ี", 112.7, 120.7),
++    ("่", 112.5, 120.4),
++];
++
++#[test]
++fn thai_marks_stay_on_their_letter_in_the_order_they_are_typed() {
++    let t = layout(placed(WORD_THAI));
++    assert_eq!(t.plain_text().trim(), "ชื่อ ที่นี่");
++    // The glyphs keep their places, so a match is still highlighted where it is drawn.
++    let hit = t.find("ชื่อ");
++    assert_eq!(hit.len(), 1);
++    assert_eq!(t.line_rects(hit[0].clone()), [[72.0, 10.0, 90.0, 26.0]]);
++    // A match that ends in a mark ends with its letter ("ที่"), not half-way into the next one.
++    assert_eq!(t.line_rects(t.find("ที่")[0].clone()), [[94.5, 10.0, 103.9, 26.0]]);
++    assert_eq!(t.glyphs[0].rect[0], 72.0);
++    assert_eq!((t.glyphs[3].text.as_str(), t.glyphs[3].rect[0]), ("อ", 81.6));
++}
++
++#[test]
++fn a_thai_mark_past_the_start_of_the_next_letter_stays_on_its_own() {
++    // "อยู่บ้าน" and "กู้ ผู้" (Word), where the marks start past the next letter or space.
++    let t = layout(placed(&[
++        ("อ", 247.2, 255.7),
++        ("ย", 255.7, 264.0),
++        ("ู", 263.9, 271.9),
++        ("่", 264.1, 272.0),
++        ("บ", 264.1, 273.1),
++        ("้", 274.0, 282.0),
++        ("า", 273.2, 280.4),
++        ("น", 280.5, 290.0),
++    ]));
++    assert_eq!(t.plain_text().trim(), "อยู่บ้าน");
++    let t = layout(placed(&[
++        ("ก", 197.3, 206.5),
++        ("ู", 206.5, 214.5),
++        ("้", 207.0, 215.0),
++        (" ", 206.6, 210.9),
++        ("ผ", 210.9, 220.4),
++        ("ู", 220.5, 228.5),
++        ("้", 221.2, 229.2),
++    ]));
++    assert_eq!(t.plain_text().trim(), "กู้ ผู้");
++}
++
++#[test]
++fn a_thai_tone_mark_drawn_before_its_vowel_reads_after_it() {
++    // "ปั๊ม" and "ที่" with the tone mark drawn first.
++    let t = layout(placed(&[("ป", 224.8, 233.9), ("๊", 230.8, 238.8), ("ั", 230.8, 238.8), ("ม", 233.9, 242.9), ("ท", 243.0, 252.0), ("่", 251.5, 259.5), ("ี", 251.9, 259.9)]));
++    assert_eq!(t.plain_text().trim(), "ปั๊มที่");
++}
++
++#[test]
++fn the_ring_of_sara_am_mapped_to_a_space_is_not_a_space() {
++    // Word splits sara am in two and maps its ring (nikhahit), which has no advance, to a space: "น้ำ" and "จำ".
++    let t = layout(placed(&[("น", 117.7, 127.2), (" ", 126.3, 134.2), ("้", 127.2, 135.2), ("ำ", 127.2, 134.5), (" ", 134.5, 138.9), ("จ", 138.9, 147.0), (" ", 146.2, 154.2), ("ำ", 147.0, 154.3)]));
++    assert_eq!(t.plain_text().trim(), "น้ำ จำ");
++    // The same with the rest of the vowel mapped to a plain sara aa, but a real space before one stays.
++    let t = layout(placed(&[("ค", 72.0, 81.0), (" ", 80.2, 88.2), ("า", 81.0, 88.3), ("ก", 88.3, 97.0), (" ", 97.0, 101.4), ("า", 101.4, 108.7)]));
++    assert_eq!(t.plain_text().trim(), "คำก า");
++}
++
++#[test]
++fn a_font_that_maps_sara_aa_to_sara_am_reads_as_sara_aa() {
++    // "จำศาล": the glyph under the ring is a sara aa (shape 7), so the same glyph with no ring is one too. A sara am of
++    // another shape, as in a sound font on the same page, is left alone.
++    let line = [("จ", 10.0, 18.0), (" ", 17.2, 25.2), ("ำ", 18.0, 25.3), ("ศ", 25.3, 34.0), ("ำ", 34.0, 41.3), ("ล", 41.3, 50.0), ("ค", 50.0, 59.0), ("ำ", 59.0, 68.0)];
++    let mut v = placed(&line);
++    thai::join_sara_am(&mut v, |g| g, |g| Some(if g.rect[0] == 59.0 { 8 } else { 7 }));
++    assert_eq!(v.iter().map(|g| g.text.as_str()).collect::<String>(), "จำศาลคำ");
++    // Without the glyphs' shapes nothing is guessed.
++    let mut v = placed(&line);
++    thai::join_sara_am(&mut v, |g| g, |_| None::<u8>);
++    assert_eq!(v.iter().map(|g| g.text.as_str()).collect::<String>(), "จำศำลคำ");
++}
++
++#[test]
++fn text_without_thai_marks_keeps_the_order_of_its_places() {
++    // The same places with Latin letters and a combining accent are left to the order along the line.
++    let latin: Vec<_> = WORD_THAI.iter().zip(["a", "b", "c", "d", " ", "e", "f", "g", "h", "i", "j"]).map(|(&(_, x0, x1), t)| (t, x0, x1)).collect();
++    assert_eq!(layout(placed(&latin)).glyphs.iter().map(|g| g.text.as_str()).collect::<String>(), "acdb eghfji");
++    // Thai already in order, and a mark drawn far from the letter before it in the content, too.
++    let t = layout(placed(&[("ก", 10.0, 20.0), ("า", 20.0, 27.0), ("ร", 27.0, 34.0), ("่", 60.0, 60.0), ("ท", 50.0, 60.0)]));
++    assert_eq!(t.glyphs.iter().map(|g| g.text.as_str()).collect::<String>(), "การท่");
++}
+diff --git a/crates/render/src/text/thai.rs b/crates/render/src/text/thai.rs
+new file mode 100644
+index 0000000..6c75d7a
+--- /dev/null
++++ b/crates/render/src/text/thai.rs
+@@ -0,0 +1,137 @@
++//! Thai vowels and tone marks in line layout.
++//!
++//! A mark above or below a letter has no advance: it is drawn at the pen, where its letter ends and the next one
++//! starts. Ordered by position alone it lands after the next letter ("เล่ือน", "อยูบ่้าน"), so it is put back on the
++//! letter it was drawn after. Only Thai marks move; the PDF and the glyphs' places are never changed.
++
++use super::TextGlyph;
++use super::order::NONE;
++
++/// Thai vowels and marks drawn above or below a letter, taking no width of their own.
++pub fn is_mark(c: char) -> bool {
++    matches!(c, '\u{E31}' | '\u{E34}'..='\u{E3A}' | '\u{E47}'..='\u{E4E}')
++}
++
++/// The order of marks on one letter: vowels below and above, then tone marks, then the rest
++/// (thanthakhat, nikhahit, yamakkan).
++pub(super) fn mark_rank(c: char) -> u8 {
++    match c {
++        '\u{E38}'..='\u{E3A}' => 0,
++        '\u{E31}' | '\u{E34}'..='\u{E37}' | '\u{E47}' => 1,
++        '\u{E48}'..='\u{E4B}' => 2,
++        _ => 3,
++    }
++}
++
++/// The glyph's mark, when it is one Thai mark and nothing else.
++fn mark(g: &TextGlyph) -> Option<char> {
++    let mut chars = g.text.chars();
++    match (chars.next(), chars.next()) {
++        (Some(c), None) if is_mark(c) => Some(c),
++        _ => None,
++    }
++}
++
++pub fn is_mark_glyph(g: &TextGlyph) -> bool {
++    mark(g).is_some()
++}
++
++fn is_thai(g: &TextGlyph) -> bool {
++    g.text.chars().next().is_some_and(|c| ('\u{E01}'..='\u{E5B}').contains(&c))
++}
++
++/// Takes out the "spaces" that are the ring of a sara am. Word draws sara am as two glyphs and maps the ring, which has
++/// no advance, to a space: "น ้ำ" for "น้ำ". It is told from a real space by the vowel that follows starting where the
++/// space does, not where it ends. When the rest of the vowel is mapped to sara aa, the two become sara am.
++///
++/// Some of those fonts map their sara aa to sara am everywhere ("ศำล" for "ศาล"). A glyph drawn under a ring is the
++/// sara aa, so where the page draws that same glyph with no ring it is read as sara aa.
++///
++/// `glyphs` is in content order, `of` gives an item's glyph, and `shape` which glyph of which font a sara am is drawn
++/// with, when that is known.
++pub(super) fn join_sara_am<T, K: PartialEq>(glyphs: &mut Vec<T>, of: impl Fn(&mut T) -> &mut TextGlyph, shape: impl Fn(&TextGlyph) -> Option<K>) {
++    let mut ring = vec![false; glyphs.len()];
++    let mut ringed = vec![false; glyphs.len()];
++    let mut aa: Vec<K> = Vec::new();
++    for i in 1..glyphs.len() {
++        let space = {
++            let g = of(&mut glyphs[i]);
++            if g.text != " " || (g.direction[0] - 1.0).abs() > 0.01 {
++                continue;
++            }
++            g.rect
++        };
++        // The letter before and the vowel after, past at most the letter's few marks.
++        let (from, to) = (i.saturating_sub(3), (i + 4).min(glyphs.len()));
++        let letter = (from..i).rev().find(|&k| mark(of(&mut glyphs[k])).is_none());
++        let vowel = (i + 1..to).find(|&k| mark(of(&mut glyphs[k])).is_none());
++        let (Some(letter), Some(vowel)) = (letter, vowel) else { continue };
++        if !is_thai(of(&mut glyphs[letter])) {
++            continue;
++        }
++        let v = of(&mut glyphs[vowel]);
++        let same_line = (v.rect[3] - space[3]).abs() < 0.5 * (space[3] - space[1]);
++        if same_line && matches!(v.text.as_str(), "\u{E32}" | "\u{E33}") && (v.rect[0] - space[0]).abs() < 0.5 * (space[2] - space[0]) {
++            if let Some(k) = shape(v).filter(|k| !aa.contains(k)) {
++                aa.push(k);
++            }
++            v.text = "\u{E33}".into();
++            ring[i] = true;
++            ringed[vowel] = true;
++        }
++    }
++    if !aa.is_empty() {
++        for (g, _) in glyphs.iter_mut().zip(&ringed).filter(|(_, ringed)| !**ringed) {
++            let g = of(g);
++            if g.text == "\u{E33}" && shape(g).is_some_and(|k| aa.contains(&k)) {
++                g.text = "\u{E32}".into();
++            }
++        }
++    }
++    let mut ring = ring.into_iter();
++    glyphs.retain(|_| !ring.next().unwrap_or(false));
++}
++
++/// For each glyph in content order, the letter it is a mark of, or [`NONE`]. Empty when the page has no such mark.
++///
++/// A mark belongs to the letter drawn just before it, unless its place says otherwise: a mark at or before that letter's
++/// start, or well past its end, was drawn out of turn and stays where its position puts it.
++pub(super) fn hosts(glyphs: &[&TextGlyph]) -> Vec<usize> {
++    let mut hosts = Vec::new();
++    for i in 1..glyphs.len() {
++        if mark(glyphs[i]).is_none() {
++            continue;
++        }
++        let before = if mark(glyphs[i - 1]).is_some() { hosts.get(i - 1).copied().unwrap_or(NONE) } else { i - 1 };
++        let Some(letter) = glyphs.get(before).filter(|g| is_thai(g)) else { continue };
++        let (l, x) = (letter.rect, glyphs[i].rect[0]);
++        if x > l[0] + 0.25 * (l[2] - l[0]) && x < l[2] + 0.5 * (l[3] - l[1]) {
++            hosts.resize(glyphs.len(), NONE);
++            hosts[i] = before;
++        }
++    }
++    hosts
++}
++
++/// Puts each mark of a placed segment right after its letter, and the marks on one letter in the order Thai is typed.
++/// `hosts` is from [`hosts`].
++pub(super) fn settle(glyphs: &[&TextGlyph], hosts: &[usize], placed: &mut Vec<usize>) {
++    if hosts.is_empty() {
++        return;
++    }
++    let here: std::collections::HashSet<usize> = placed.iter().copied().collect();
++    let host = |i: usize| hosts.get(i).copied().filter(|h| here.contains(h));
++    let mut out = Vec::with_capacity(placed.len());
++    for &i in placed.iter().filter(|&&i| host(i).is_none()) {
++        out.push(i);
++        // A letter's marks are the glyphs drawn right after it.
++        out.extend((i + 1..glyphs.len()).take_while(|&k| host(k) == Some(i)).filter(|k| here.contains(k)));
++    }
++    if out.len() == placed.len() {
++        *placed = out;
++    }
++    let rank = |i: usize| mark(glyphs[i]).map(mark_rank);
++    for marks in placed.chunk_by_mut(|&a, &b| rank(a).is_some() && rank(b).is_some()) {
++        marks.sort_by_key(|&i| rank(i));
++    }
++}
