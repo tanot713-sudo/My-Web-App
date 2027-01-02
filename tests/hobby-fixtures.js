@@ -5,7 +5,9 @@
 const ALLOW = [
   // หน้าทำอาหารมีธีมโต๊ะไม้ของตัวเอง (เจ้าของสั่ง 2026-12-23, docs/rules/cooking.md): ปุ่มที่เป็นภาพ/จุดแตะบนภาพ และหัวข้อฟอนต์ป้าย Pattaya
   { page: /^cooking\.html$/, metric: 'nonCentral', sel: /button\.(gr|dish|card\.game|tm|hot|opt)\b/ },
-  { page: /^cooking\.html$/, metric: 'mobileFont', sel: /(> h[12]|#[rs]DlgTitle)$/ }
+  { page: /^cooking\.html$/, metric: 'mobileFont', sel: /(> h[12]|#[rs]DlgTitle)$/ },
+  // แถบผลตรวจ+ปุ่มของหน้าบทเรียนโค้ดตรึงล่างจอ (แบบที่เจ้าของเลือก 2027-01-02) — ช่องโค้ดจึงเลื่อนลอดใต้แถบได้ ไม่ใช่ปุ่มชิดกัน
+  { page: /^coding\.html/, metric: 'mobileCrowd', sel: /#codeTextarea.*#(run|next|hint|solution)Btn/ }
 ];
 const NOW = new Date('2026-10-03T03:00:00Z').getTime();
 const DAY = 86400000;
@@ -63,11 +65,11 @@ function lessonWait(prefix, opts) {
 /** เลือกแทร็กที่ index (จากรายการในเมนู) */
 const pickTrack = (h, idx) => async (p) => {
   await h.dom(p, '#trackMenuBtn'); await h.settle(p, 150);
-  await p.evaluate((i) => { document.querySelectorAll('#trackMenuPanel button')[i].click(); }, idx);
+  await p.evaluate((i) => { document.querySelectorAll('#trackMenuList button')[i].click(); }, idx);
   await h.settle(p, 250);
 };
 const pickItem = (h, j) => async (p) => {
-  await p.evaluate((i) => { const b = document.querySelector('#itemMenuPanel [data-item="' + i + '"]'); if (b) b.click(); }, j);
+  await p.evaluate((i) => { const b = document.querySelector('#itemNav [data-item="' + i + '"]'); if (b) b.click(); }, j);
   await h.settle(p, 250);
 };
 

@@ -754,7 +754,7 @@ test('ทำไมไม่ผ่าน: โผล่ครั้งที่ส
 });
 test('ทำไมไม่ผ่าน ในแบบฝึก: ครั้งที่สองมีปุ่ม ส่งผลตรวจที่ไม่ผ่านไปด้วย', async ({ page }) => {
   const asks = []; await fakeAi(page, asks, () => 'ลองดูบรรทัด 1'); await page.addInitScript(() => { if (window.origin !== 'null') localStorage.setItem('ome:lang', 'en'); }); const errors = await prepare(page); await fakeAi(page, asks, () => 'Look at line 1');
-  await page.goto('/coding.html#js-variables'); await page.locator('#itemMenuLabel').waitFor(); await page.goto('/coding.html'); await page.evaluate(() => { localStorage.setItem('tanot:coding:progress', JSON.stringify({ 'js-variables::1': { passed: true, at: 1 } })); }); await page.goto('/coding.html?x#js-variables');
+  await page.goto('/coding.html#js-variables'); await page.locator('#itemNav [aria-current]').waitFor(); await page.goto('/coding.html'); await page.evaluate(() => { localStorage.setItem('tanot:coding:progress', JSON.stringify({ 'js-variables::1': { passed: true, at: 1 } })); }); await page.goto('/coding.html?x#js-variables');
   await page.fill('#codeTextarea', 'console.log("x")'); await page.click('#runBtn'); await expect(page.locator('#boltFace')).toHaveAttribute('src', /bolt-sad/); await expect(page.locator('.g-why')).toBeHidden();
   await page.click('#runBtn'); await page.locator('.g-why button').click(); await expect(page.locator('.g-why p')).toHaveText('Look at line 1'); expect(asks[0].messages[0].content).toContain('simple English'); expect(asks[0].messages[1].content).toContain('1| console.log("x")');
   expect(errors).toEqual([]);
@@ -955,7 +955,7 @@ test('หน้าแรก: ครบทุกแทร็กของบทเ
   expect(sums.reduce((a, x) => a + x[1], 0)).toBe(all); expect(sums.reduce((a, x) => a + x[0], 0)).toBe(2);
   const ids = TRACKS.map((t) => t.id); for (const h of hrefs) expect(ids).toContain(h.split('#')[1]);
   await page.locator('.cs-path a').first().click();
-  await expect(page).toHaveURL(/coding\.html#js-variables$/); await expect(page.locator('#itemMenuLabel')).toContainText('2.');
+  await expect(page).toHaveURL(/coding\.html#js-variables$/); await expect(page.locator('#itemNav [aria-current]')).toHaveAttribute('data-item', '2');
   await page.fill('#codeTextarea', 'console.log("x")'); await page.click('#runBtn'); await expect(page.locator('#boltFace')).toHaveAttribute('src', /bolt-sad/); await expect(page.locator('#playBtn')).toBeHidden();
   await page.click('#cxBack'); await expect(page).toHaveURL(/codespace\.html$/); await expect(page.locator('#cs-go')).toBeVisible();
   expect(errors).toEqual([]);

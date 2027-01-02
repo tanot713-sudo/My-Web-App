@@ -35,24 +35,28 @@ var TRACKS = [
       {
         title: 'เปลี่ยนค่าตัวแปร',
         instructions: 'เปลี่ยนค่า score ให้เป็น 10 แล้วกด "รัน" — ผลลัพธ์ควรมีเลข 10 ปรากฏ',
+        hints: ['ค่าของตัวแปรอยู่หลังเครื่องหมาย =', 'แก้เลข 0 ในบรรทัดแรก'],
         starter: 'let score = 0;\nconsole.log(score);',
         tests: [{ type: 'log-includes', expected: '10', label: 'console.log(score) ต้องออกมาเป็น 10' }]
       },
       {
         title: 'เพิ่มค่าตัวแปร',
         instructions: 'เพิ่มบรรทัด count = count + 1; อีก 2 ครั้งก่อน console.log — ผลลัพธ์ควรได้ 3',
+        hints: ['โค้ดทำงานจากบนลงล่าง ต้องบวกก่อนพิมพ์ค่า', 'พิมพ์ count = count + 1; ในบรรทัดที่ 2 แล้วพิมพ์ซ้ำอีกบรรทัด'],
         starter: 'let count = 1;\n\nconsole.log(count);',
         tests: [{ type: 'log-includes', expected: '3', label: 'console.log(count) ต้องออกมาเป็น 3' }]
       },
       {
         title: 'ใช้ const คำนวณ',
         instructions: 'แก้บรรทัดสุดท้ายให้เป็น console.log(pi * 2) แทน — ผลลัพธ์ควรได้ 6.28',
+        hints: ['เครื่องหมายคูณคือ *', 'ใส่การคูณไว้ในวงเล็บของ console.log'],
         starter: 'const pi = 3.14;\nconsole.log(pi);',
         tests: [{ type: 'log-includes', expected: '6.28', label: 'console.log(pi * 2) ต้องออกมาเป็น 6.28' }]
       },
       {
         title: 'รวมข้อความด้วย +',
         instructions: 'รวม firstName กับ lastName เข้าด้วยกันด้วย + แล้ว console.log ผลลัพธ์ — ควรเห็น "สมชายใจดี"',
+        hints: ['ข้อความต่อกันได้ด้วย +', 'แก้ในวงเล็บเป็น firstName + แล้วตามด้วยตัวแปรอีกตัว'],
         starter: 'let firstName = "สมชาย";\nlet lastName = "ใจดี";\nconsole.log(firstName);',
         tests: [{ type: 'log-includes', expected: 'สมชายใจดี', label: 'ต้อง console.log ออกมาเป็น "สมชายใจดี"' }]
       }
@@ -226,31 +230,35 @@ var TRACKS = [
   {
     id: 'html-basics', kind: 'html', label: 'โครงสร้าง HTML', labelEn: 'HTML Basics',
     concept: {
-      explain: 'HTML คือการ "ห่อ" ข้อความด้วยแท็ก (tag) เปิด-ปิด เช่น <h1>หัวข้อ</h1> — เบราว์เซอร์จะแปลแท็กเหล่านี้เป็นหน้าเว็บที่เห็นทางขวา ลองแก้โค้ดด้านล่างแล้วดูผลด้านขวาได้เลย เปลี่ยนแบบ real-time',
+      explain: 'HTML คือการ "ห่อ" ข้อความด้วยแท็ก (tag) เปิด-ปิด เช่น <h1>หัวข้อ</h1> — เบราว์เซอร์จะแปลแท็กเหล่านี้เป็นหน้าเว็บ ลองแก้โค้ดแล้วดูพรีวิวเปลี่ยนตามได้เลย',
       example: '<h1>สวัสดี</h1>\n<p>นี่คือย่อหน้าแรกของฉัน</p>'
     },
     exercises: [
       {
         title: 'สร้างหัวข้อ',
         instructions: 'ใส่ข้อความ "ยินดีต้อนรับ" ไว้ในแท็ก <h1>...</h1>',
+        hints: ['ข้อความอยู่ระหว่างแท็กเปิดกับแท็กปิด', 'พิมพ์ต่อจาก <h1> ก่อนถึง </h1>'],
         starter: '<h1></h1>',
         tests: [{ type: 'html-text', selector: 'h1', includes: 'ยินดีต้อนรับ', label: '<h1> ต้องมีข้อความ "ยินดีต้อนรับ"' }]
       },
       {
         title: 'เพิ่มย่อหน้า',
         instructions: 'เพิ่มแท็ก <p>...</p> ต่อจาก h1 ใส่ข้อความอะไรก็ได้อย่างน้อย 1 ตัวอักษร',
+        hints: ['<p> คือย่อหน้า', 'พิมพ์ข้อความก่อน </p>'],
         starter: '<h1>ยินดีต้อนรับ</h1>\n<p></p>',
         tests: [{ type: 'html-nonempty', selector: 'p', label: '<p> ต้องมีข้อความอยู่ข้างใน' }]
       },
       {
         title: 'ตัวหนา',
         instructions: 'แก้ <span> ให้เป็น <strong> (ทำให้คำว่า "สำคัญ" เป็นตัวหนา)',
+        hints: ['ต้องเปลี่ยนทั้งแท็กเปิดและแท็กปิด', 'แท็กปิดคือ </strong>'],
         starter: '<p>ข้อความนี้ <span>สำคัญ</span> มาก</p>',
         tests: [{ type: 'html-text', selector: 'strong, b', includes: 'สำคัญ', label: 'ต้องมีแท็ก <strong> หรือ <b> ครอบคำว่า "สำคัญ"' }]
       },
       {
         title: 'สร้างลิงก์',
         instructions: 'สร้างลิงก์ไปที่ https://www.google.com ด้วยแท็ก <a href="...">ข้อความ</a>',
+        hints: ['ที่อยู่ของลิงก์อยู่ใน href', 'รูปแบบคือ <a href="ที่อยู่">ข้อความ</a>'],
         starter: '<a></a>',
         tests: [{ type: 'html-attr', selector: 'a', attr: 'href', includes: 'google.com', label: '<a> ต้องมี href ที่มีคำว่า "google.com"' }]
       }
@@ -404,14 +412,14 @@ var TRACKS = [
        HTML ธรรมดา (ไม่มีสคริปต์) ให้พรีวิว — ปลอดภัย 100% เพราะพรีวิวไม่ execute อะไรเลย */
     id: 'js-dom', kind: 'dom', label: 'DOM (JS)', labelEn: 'DOM (JS)',
     concept: {
-      explain: 'DOM (Document Object Model) คือโครงสร้างของหน้าเว็บที่ JavaScript เข้าถึงและเปลี่ยนแปลงได้แบบ real-time — ใช้ document.getElementById("...") หรือ document.querySelector("...") เพื่อ "หา" องค์ประกอบ (element) บนหน้าเว็บ แล้วเปลี่ยนแปลงมันได้ เช่น .textContent (เปลี่ยนข้อความ), .style.xxx (เปลี่ยนสไตล์), .classList.add/remove (เพิ่ม/ลบ class) — พรีวิวด้านขวาจะอัปเดตทันทีเมื่อกดรัน นี่คือจุดเริ่มต้นของการทำเว็บโต้ตอบได้จริง',
+      explain: 'DOM (Document Object Model) คือโครงสร้างของหน้าเว็บที่ JavaScript เข้าถึงและเปลี่ยนแปลงได้แบบ real-time — ใช้ document.getElementById("...") หรือ document.querySelector("...") เพื่อ "หา" องค์ประกอบ (element) บนหน้าเว็บ แล้วเปลี่ยนแปลงมันได้ เช่น .textContent (เปลี่ยนข้อความ), .style.xxx (เปลี่ยนสไตล์), .classList.add/remove (เพิ่ม/ลบ class) — พรีวิวจะอัปเดตทันทีเมื่อกดรัน นี่คือจุดเริ่มต้นของการทำเว็บโต้ตอบได้จริง',
       example: 'document.getElementById("demo").textContent = "เปลี่ยนข้อความแล้ว!";',
       domSpec: [{ tag: 'h1', id: 'demo', text: 'ข้อความเดิม' }]
     },
     exercises: [
       {
         title: 'เปลี่ยนข้อความด้วย textContent',
-        instructions: 'เปลี่ยนค่าที่กำหนดให้เป็น "สวัสดี DOM!" แล้วรันดู — หัวข้อในพรีวิวด้านขวาจะเปลี่ยนทันที',
+        instructions: 'เปลี่ยนค่าที่กำหนดให้เป็น "สวัสดี DOM!" แล้วรันดู — หัวข้อในพรีวิวจะเปลี่ยนทันที',
         domSpec: [{ tag: 'h1', id: 'title', text: 'ข้อความเดิม' }],
         starter: 'document.getElementById("title").textContent = "ข้อความเดิม";',
         tests: [{ type: 'dom-text', selector: '#title', includes: 'สวัสดี DOM', label: '#title ต้องมีข้อความ "สวัสดี DOM!"' }]
@@ -1571,58 +1579,58 @@ var I18N = {
   th: {
     pageTitle: 'บทเรียนโค้ด', backBase: 'ฐาน', playBtn: 'เล่นในเกม',
     conceptLabel: 'คำอธิบาย', runBtn: 'รัน', running: 'กำลังรัน…',
-    outputLabel: 'ผลลัพธ์ (console.log)', previewLabel: 'พรีวิว', testsLabel: 'ผลตรวจ',
-    noOutput: '(ยังไม่มีผลลัพธ์ — ลองกดรันดู)', timeoutMsg: 'โค้ดรันนานเกินไป (อาจมีลูปไม่รู้จบ) — ระบบหยุดให้แล้ว ลองตรวจสอบเงื่อนไขการวนซ้ำดูอีกครั้ง',
-    allPassed: 'ผ่านหมดทุกข้อ!', notAllPassed: 'ยังไม่ผ่านครบทุกข้อ ลองแก้โค้ดแล้วรันใหม่อีกครั้ง',
-    notAllPassedN: 'ยังไม่ผ่าน {n} จาก {total} ข้อตรวจ — แก้โค้ดแล้วรันใหม่',
-    expectedLabel: 'ควรได้', gotLabel: 'ได้', noLogs: '(ไม่มีผลลัพธ์)',
-    prevItem: 'ข้อก่อนหน้า', nextItem: 'ข้อถัดไป', pickItem: 'เลือกข้อ',
+    outputLabel: 'ผลลัพธ์', previewLabel: 'พรีวิว',
+    noOutput: 'ไม่มีผลลัพธ์', timeoutMsg: 'โค้ดรันนานเกินไป อาจมีลูปไม่รู้จบ',
+    allPassed: 'ผ่านแล้ว', notAllPassed: 'ยังไม่ถูก',
+    notAllPassedN: 'ยังไม่ถูก {n} จาก {total} จุด',
+    expectedLabel: 'ควรได้', gotLabel: 'ได้', noLogs: 'ไม่มีผลลัพธ์',
+    pickItem: 'เลือกข้อ', passedItem: 'ผ่านแล้ว',
     symbolBar: 'แทรกสัญลักษณ์', tabKey: 'ย่อหน้า (Tab)',
-    exerciseTitle: 'แบบฝึกหัด {n}',
+    startFirst: 'เริ่มข้อ 1', checkBtn: 'ตรวจ',
     openFullBtn: 'เปิดดูเต็มจอ',
     toastTrackDone: 'จบแทร็ก "{track}" แล้ว!', toastBadge: 'ได้เหรียญตรา "{badge}"!',
     toastLevelUp: 'เลเวลอัป! ระดับ {level} — {title}',
     markReadBtn: 'ทำเครื่องหมายว่าอ่านแล้ว',
-    outputLabelRust: 'ผลลัพธ์ (println!)', outputLabelPy: 'ผลลัพธ์ (print)', compiling: 'กำลังคอมไพล์ Rust… (ครั้งแรกอาจใช้เวลา 2–5 วินาที)',
+    compiling: 'กำลังคอมไพล์ Rust…',
     rustNetworkErr: 'ติดต่อ Rust Playground ไม่ได้ — ตรวจสอบอินเทอร์เน็ตแล้วกดรันใหม่อีกครั้ง',
     rustBusyErr: 'Rust Playground มีคนใช้เยอะหรือจำกัดความถี่ — รอสักครู่แล้วกดรันใหม่',
     rustTimeout: 'รอผลคอมไพล์นานเกินไป — กดรันใหม่อีกครั้ง',
-    compileFailed: 'โปรแกรมยังรันไม่สำเร็จ — อ่านคำใบ้และข้อความ error ด้านล่าง แล้วแก้โค้ด',
-    hintTitle: 'คำใบ้', hintBtn: 'ขอคำใบ้ ({n}/{total})', hintsAllUsed: 'ใช้คำใบ้ครบแล้ว',
-    reviewBtn: 'ทบทวนข้อเก่า', resetBtn: 'รีเซ็ตโค้ด', resetConfirm: 'กดอีกครั้งเพื่อยืนยัน',
-    nextExercise: 'ข้อต่อไป', nextTrack: 'แทร็กถัดไป', progressOf: '{done}/{total} ข้อ',
+    compileFailed: 'โค้ดยังรันไม่ได้',
+    hintTitle: 'คำใบ้', hintBtn: 'คำใบ้ {n}/{total}',
+    reviewBtn: 'ทบทวนข้อเก่า', resetBtn: 'รีเซ็ต', resetConfirm: 'กดอีกครั้งเพื่อยืนยัน',
+    nextExercise: 'ข้อต่อไป', nextTrack: 'บทถัดไป',
     solutionBtn: 'ดูเฉลย',
     solutionConfirm: 'ใส่เฉลยลงในตัวแก้โค้ด? โค้ดที่คุณพิมพ์ไว้จะถูกแทนที่ (กด Ctrl/⌘ + Z ย้อนกลับได้) และเมื่อผ่านข้อนี้จะได้ XP ครึ่งเดียว',
-    solutionOk: 'ใส่เฉลย', solutionApplied: 'ใส่เฉลยแล้ว — กดรันเพื่อตรวจ (ผ่านแล้วได้ XP ครึ่งเดียว)',
+    solutionOk: 'ใส่เฉลย', solutionApplied: 'ใส่เฉลยแล้ว กดรันเพื่อตรวจ',
     pyLoading: 'กำลังโหลด Python… {mb} / ~{total} MB (ครั้งแรกครั้งเดียว)', pyStarting: 'กำลังเริ่ม Python…',
     pyLoadFailed: 'โหลด Python ไม่สำเร็จ — ตรวจอินเทอร์เน็ตแล้วกดรันใหม่', pyRunning: 'กำลังรัน Python…'
   },
   en: {
     pageTitle: 'Coding lessons', backBase: 'Base', playBtn: 'Play it in the game',
     conceptLabel: 'Explanation', runBtn: 'Run', running: 'Running…',
-    outputLabel: 'Output (console.log)', previewLabel: 'Preview', testsLabel: 'Test Results',
-    noOutput: '(No output yet — try clicking Run)', timeoutMsg: 'Your code took too long to run (possibly an infinite loop) — it was stopped automatically. Check your loop condition.',
-    allPassed: 'All tests passed!', notAllPassed: "Not all tests passed yet — fix your code and run again.",
-    notAllPassedN: '{n} of {total} checks still failing — fix your code and run again.',
-    expectedLabel: 'Expected', gotLabel: 'Got', noLogs: '(no output)',
-    prevItem: 'Previous', nextItem: 'Next', pickItem: 'Choose an item',
+    outputLabel: 'Output', previewLabel: 'Preview',
+    noOutput: 'No output', timeoutMsg: 'Your code took too long. It may have an endless loop.',
+    allPassed: 'Passed', notAllPassed: 'Not right yet',
+    notAllPassedN: '{n} of {total} parts not right yet',
+    expectedLabel: 'Expected', gotLabel: 'Got', noLogs: 'no output',
+    pickItem: 'Choose an exercise', passedItem: 'passed',
     symbolBar: 'Insert a symbol', tabKey: 'Indent (Tab)',
-    exerciseTitle: 'Exercise {n}',
+    startFirst: 'Start exercise 1', checkBtn: 'Check',
     openFullBtn: 'Open Fullscreen',
     toastTrackDone: 'Track "{track}" complete!', toastBadge: 'Badge earned: "{badge}"!',
     toastLevelUp: 'Level up! Level {level} — {title}',
     markReadBtn: 'Mark as Read',
-    outputLabelRust: 'Output (println!)', outputLabelPy: 'Output (print)', compiling: 'Compiling Rust… (the first run can take 2–5 seconds)',
+    compiling: 'Compiling Rust…',
     rustNetworkErr: 'Could not reach the Rust Playground — check your connection and run again.',
     rustBusyErr: 'The Rust Playground is busy or rate-limiting — wait a moment and run again.',
     rustTimeout: 'Waiting for the compiler took too long — run again.',
-    compileFailed: 'The program did not run successfully — read the hint and error below, then fix your code.',
-    hintTitle: 'Hint', hintBtn: 'Get a hint ({n}/{total})', hintsAllUsed: 'All hints used',
-    reviewBtn: 'Review', resetBtn: 'Reset code', resetConfirm: 'Click again to confirm',
-    nextExercise: 'Next exercise', nextTrack: 'Next track', progressOf: '{done}/{total}',
+    compileFailed: 'The code does not run yet',
+    hintTitle: 'Hint', hintBtn: 'Hint {n}/{total}',
+    reviewBtn: 'Review', resetBtn: 'Reset', resetConfirm: 'Click again to confirm',
+    nextExercise: 'Next exercise', nextTrack: 'Next lesson',
     solutionBtn: 'Show solution',
     solutionConfirm: 'Put the solution into the editor? Your current code is replaced (Ctrl/⌘ + Z brings it back) and passing this exercise earns half XP.',
-    solutionOk: 'Show solution', solutionApplied: 'Solution is in the editor — run it to check (half XP on pass).',
+    solutionOk: 'Show solution', solutionApplied: 'Solution added. Run it to check.',
     pyLoading: 'Loading Python… {mb} / ~{total} MB (first time only)', pyStarting: 'Starting Python…',
     pyLoadFailed: 'Could not load Python — check your connection and run again.', pyRunning: 'Running Python…'
   }
@@ -1799,17 +1807,16 @@ function checkAwardBadges(progress, streak) {
 if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   var $ = function (id) { return document.getElementById(id); };
   var trackMenuBtn = $('trackMenuBtn'), trackMenuPanel = $('trackMenuPanel'), currentTrackLabel = $('currentTrackLabel'),
-      cxWork = $('cxWork'), itemMenuBtn = $('itemMenuBtn'), itemMenuLabel = $('itemMenuLabel'), itemMenuPanel = $('itemMenuPanel'), prevItemBtn = $('prevItemBtn'), nextItemBtn = $('nextItemBtn'), symbolBar = $('symbolBar'),
+      cxWork = $('cxWork'), trackMenuList = $('trackMenuList'), itemNav = $('itemNav'), sheet = $('sheet'), recallBox = $('recallBox'), symbolBar = $('symbolBar'),
       instructionsBox = $('instructionsBox'), codeTextarea = $('codeTextarea'), runBtn = $('runBtn'),
       outputPanel = $('outputPanel'), outputLog = $('outputLog'), htmlPreviewWrap = $('htmlPreviewWrap'),
       htmlPreview = $('htmlPreview'), testsPanel = $('testsPanel'), testsList = $('testsList'),
-      resultBanner = $('resultBanner'), outputLabel = $('outputLabelEl'),
+      resultBanner = $('resultBanner'), 
       itemHeading = $('itemHeading'), openFullBtn = $('openFullBtn'),
-      levelNumEl = $('levelNum'), levelTitleEl = $('levelTitleEl'), xpFillEl = $('xpFill'),
-      streakCountEl = $('streakCount'), badgeRowEl = $('badgeRow'), toastWrap = $('toastWrap'),
-      confettiLayer = $('confettiLayer'), editorWrapEl = $('editorWrap'),
+      toastWrap = $('toastWrap'),
+      confettiLayer = $('confettiLayer'),
       resetBtn = $('resetBtn'), nextBtn = $('nextBtn'), langChipEl = $('langChip'),
-      rustHint = $('rustHint'), trackProgressText = $('trackProgressText'), trackProgressFill = $('trackProgressFill'),
+      rustHint = $('rustHint'),
       hintBtn = $('hintBtn'), hintBox = $('hintBox'), reviewBtn = $('reviewBtn'), solutionBtn = $('solutionBtn'), boltSay = $('boltSay'), boltFace = $('boltFace'), playBtn = $('playBtn');
 
   /* ข้อความผล + สีหน้า Bolt (ผ่าน = ดีใจ, ไม่ผ่าน = เศร้า) */
@@ -1825,6 +1832,8 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     var id = location.hash.slice(1), tr = TRACKS.filter(function (x) { return x.id === id; })[0]; if (!tr) return null;
     var p = loadProgress(), item = 0, any = false;
     tr.exercises.forEach(function (ex, i) { if (p[progressKey(id, i + 1)]) any = true; else if (!item) item = i + 1; });
+    var last = loadLastPos(); /* โหลดหน้าใหม่กลางข้อที่ยังไม่ผ่าน = อยู่ข้อเดิม */
+    if (last && last.track === id && last.item > 0 && !p[progressKey(id, last.item)]) return { track: id, item: last.item };
     return { track: id, item: any ? item : 0 };
   }
 
@@ -1846,6 +1855,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   /* ผ่านแล้วและยังไม่ได้แก้โค้ดต่อ = Ctrl/⌘ + Enter ไปข้อต่อไปเลย (ปุ่ม "ข้อต่อไป" เป็นปุ่มหลักตอนนั้น) */
   var passedCode = null;
   function runFromKeyboard() {
+    if (runBtn.hidden && nextBtn._action) { nextBtn._action(); return; }
     if (nextBtn && nextBtn._action && passedCode !== null && getCode() === passedCode) { nextBtn._action(); return; }
     if (!runBtn.disabled && state.itemIndex >= 0) runBtn.click();
   }
@@ -1867,7 +1877,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     var a = codeTextarea.selectionStart, b = codeTextarea.selectionEnd;
     codeTextarea.setRangeText(txt, a, b, 'end');
     codeTextarea.focus();
-    saveDraft(state.trackId, state.itemIndex, getCode());
+    onEdit();
   }
   var symbolKind = null;
   function buildSymbols(kind) {
@@ -1896,15 +1906,16 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   }
 
 
-  /* ตัวแสดงคำอธิบาย/โจทย์: ชื่อโค้ดในข้อความ → <code>, ข้อความตัดที่ " — " เป็นย่อหน้านำ + รายการ (เฉพาะคำอธิบาย) ·
+  /* ตัวแสดงคำอธิบาย/โจทย์: ชื่อโค้ดในข้อความ → <code>, ข้อความตัดที่ " — " เป็นย่อหน้า (โจทย์: ย่อหน้าหลัง = ผลที่ควรได้ สีจาง) ·
      ทำที่ตัวแสดงผลอย่างเดียว จึงใช้กับแทร็กเสริมจาก R2 ได้เหมือนกัน (textContent/createElement ล้วน ไม่แทรก HTML ดิบ) */
   var CODE_WORDS = /^(let|const|var|if|else|elif|for|while|loop|function|def|return|fn|mut|match|struct|impl|break|continue|async|await|print|println|vec|String|bool|i32|f64|true|false|null|range|len|sum|append|push|class|import|display|flex|grid|gap|center|required|submit|click|value|textContent|innerHTML|classList|self)$/;
   var CODE_RE = new RegExp([
     '`[^`\\n]+`',
     '[fr]?"[^"\\n]*"',
-    '</?[A-Za-z][^>\\s]*>',
+    '</?[A-Za-z][^>\\s]*>(?:\\.{3}</[a-z0-9]+>)?',
+    '[A-Za-z_$][\\w$]* = [^\\u0E00-\\u0E7F\\n;]+;',
     '[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)*!?\\([^()\\n]*\\)',
-    '\\.[A-Za-z_$][\\w$]*(?:\\([^()\\n]*\\))?',
+    '\\.[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)*(?:/[a-z]+)?(?:\\([^()\\n]*\\))?',
     '[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)+',
     '[A-Za-z_$][\\w$]*\\[[^\\]\\n]*\\]',
     '[A-Za-z_-]+="[^"]*"',
@@ -1921,6 +1932,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     while ((m = CODE_RE.exec(text))) {
       var tok = m[0];
       if (/^[A-Za-z_$][\w$]*$/.test(tok) && !CODE_WORDS.test(tok)) continue;
+      if (/^[fr]?".*[\u0E00-\u0E7F]/.test(tok)) continue; /* คำไทยในเครื่องหมายคำพูดเป็นข้อความ ไม่ใช่โค้ด */
       if (tok === 'real-time') continue; /* คำอังกฤษทั่วไป (HTML, Flexbox, Promise) ไม่ใช่โค้ด */
       if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
       var c = document.createElement('code');
@@ -1934,29 +1946,35 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     box.textContent = '';
     text = String(text == null ? '' : text);
     if (kind === 'reading') { box.textContent = text; return; }
-    if (!split) {
-      var p0 = document.createElement('p'); appendWithCode(p0, text); box.appendChild(p0); return;
-    }
     var parts = text.split(/\s+—\s+|\s{2,}/).map(function (x) { return x.trim(); }).filter(Boolean);
     var lead = document.createElement('p'); lead.className = 'cx-lead';
     appendWithCode(lead, parts[0] || '');
     box.appendChild(lead);
-    var rest = parts.slice(1);
-    if (rest.length === 1) { var p1 = document.createElement('p'); appendWithCode(p1, rest[0]); box.appendChild(p1); }
-    else if (rest.length > 1) {
-      var ul = document.createElement('ul'); ul.className = 'cx-points';
-      rest.forEach(function (r) { var li = document.createElement('li'); appendWithCode(li, r); ul.appendChild(li); });
-      box.appendChild(ul);
-    }
+    parts.slice(1).forEach(function (r) { var p = document.createElement('p'); if (!split) p.className = 'cx-goal'; appendWithCode(p, r); box.appendChild(p); });
   }
 
   function getCode() { return cm ? cm.getValue() : codeTextarea.value; }
-  function setCode(v) { if (cm) cm.setValue(v); else codeTextarea.value = v; }
+  /* fresh = เปิดข้อใหม่: เปลี่ยนเอกสารทั้งชุด ประวัติ Ctrl+Z ของข้อก่อนจึงไม่ตามมา · ไม่ fresh (รีเซ็ต/เฉลย) = ย้อนกลับได้ */
+  function setCode(v, fresh) {
+    if (!cm) codeTextarea.value = v;
+    else if (fresh) cm.swapDoc(window.CodeMirror.Doc(v, editorModeFor(trackById(state.trackId))));
+    else cm.setValue(v);
+  }
+  /* พิมพ์ต่อ = ผลตรวจเดิมไม่ตรงกับโค้ดแล้ว → ซ่อน, ปุ่มรันกลับมาเป็นปุ่มหลัก · HTML อัปเดตพรีวิวหลังหยุดพิมพ์ */
+  var previewTimer = 0;
+  function onEdit() {
+    saveDraft(state.trackId, state.itemIndex, getCode());
+    boltSay.hidden = true;
+    if (nextBtn._action && state.itemIndex > 0) setMain(getCode() === passedCode);
+    clearTimeout(previewTimer);
+    if (trackById(state.trackId).kind === 'html') previewTimer = setTimeout(updateHtmlPreview, 300);
+  }
+  codeTextarea.addEventListener('input', onEdit);
 
   function initEditor() {
     if (window.CodeMirror && !cm) {
       cm = window.CodeMirror.fromTextArea(codeTextarea, {
-        lineNumbers: true, mode: editorModeFor(trackById(state.trackId)), indentUnit: 2, tabSize: 2,
+        lineNumbers: true, lineWrapping: true, mode: editorModeFor(trackById(state.trackId)), indentUnit: 2, tabSize: 2,
         matchBrackets: true, autoCloseBrackets: true, viewportMargin: Infinity, spellcheck: false, autocorrect: false, autocapitalize: false,
         extraKeys: {
           'Ctrl-Enter': runFromKeyboard, 'Cmd-Enter': runFromKeyboard,
@@ -1965,7 +1983,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
         }
       });
       applyEditorSettings(trackById(state.trackId));
-      cm.on('change', function () { saveDraft(state.trackId, state.itemIndex, getCode()); });
+      cm.on('change', onEdit);
     }
   }
   /* CodeMirror โหลดผ่าน CDN แบบ async — ถ้าโหลดไม่ทันตอนหน้าเว็บพร้อม ให้ลองเช็คซ้ำเรื่อยๆ
@@ -1983,40 +2001,14 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     runBtn.textContent = runBtnLabel();
     labelSymbolBar();
-    if (itemMenuBtn) {
-      itemMenuBtn.setAttribute('aria-label', t('pickItem'));
-      prevItemBtn.setAttribute('aria-label', t('prevItem')); prevItemBtn.title = t('prevItem');
-      nextItemBtn.setAttribute('aria-label', t('nextItem')); nextItemBtn.title = t('nextItem');
-    }
-    renderGamifyBar();
+    itemNav.setAttribute('aria-label', t('pickItem'));
   }
 
   /* ปุ่มหลักเปลี่ยนความหมายตาม kind ของแทร็ก: kind ปกติ = "รัน" โค้ด, kind 'reading' (แทร็กสาย
      อาชีพ ไม่มีโค้ดให้เขียน) = "ทำเครื่องหมายว่าอ่านแล้ว" เพื่อปลดล็อกหัวข้อถัดไป */
   function runBtnLabel() {
     var track = trackById(state.trackId);
-    return track.kind === 'reading' ? t('markReadBtn') : t('runBtn');
-  }
-
-  function renderGamifyBar() {
-    var xp = loadXp();
-    var level = levelFromXp(xp);
-    if (levelNumEl) levelNumEl.textContent = String(level);
-    if (levelTitleEl) levelTitleEl.textContent = levelTitle(level);
-    if (xpFillEl) xpFillEl.style.width = Math.round((xpIntoLevel(xp) / XP_PER_LEVEL) * 100) + '%';
-    var streak = loadStreak();
-    if (streakCountEl) streakCountEl.textContent = String(streak.count);
-    if (badgeRowEl) {
-      var earned = loadBadges();
-      badgeRowEl.innerHTML = '';
-      BADGE_DEFS.forEach(function (def) {
-        var b = document.createElement('div');
-        b.className = 'cx-badge' + (earned.indexOf(def.id) !== -1 ? ' earned' : '');
-        b.textContent = def.icon;
-        b.title = badgeLabel(def);
-        badgeRowEl.appendChild(b);
-      });
-    }
+    return track.kind === 'reading' ? t('markReadBtn') : t(track.kind === 'html' ? 'checkBtn' : 'runBtn');
   }
 
   /* คิวขึ้น toast ทีละอัน (แจ้งเลเวลอัป/เหรียญตราใหม่/จบแทร็ก) — กันข้อความซ้อนกันเวลามีหลาย
@@ -2076,7 +2068,6 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     var streak = bumpStreak();
     var newBadges = checkAwardBadges(progress, streak);
     var newLevel = levelFromXp(xp);
-    renderGamifyBar();
 
     var toastQueue = [];
     if (trackJustCompleted) {
@@ -2117,34 +2108,41 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     trackMenuBtn.classList.toggle('open', opening); trackMenuBtn.classList.toggle('on', opening);
     trackMenuBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
   }
-  trackMenuBtn.addEventListener('click', function (e) { e.stopPropagation(); if (typeof closeItemMenu === 'function') closeItemMenu(); toggleTrackMenu(); });
+  trackMenuBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleTrackMenu(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && trackMenuPanel.classList.contains('open')) { closeTrackMenu(); trackMenuBtn.focus(); }
+  });
   trackMenuPanel.addEventListener('click', function (e) { e.stopPropagation(); });
   document.addEventListener('click', function () { closeTrackMenu(); });
   window.addEventListener('tanot:coding-tracks', function () { renderTrackTabs(); });
 
+  /* ชื่อบทบนจอ: ตัดวงเล็บภาษาและคำนำหน้าโปรเจกต์ออก เพราะหมวดกับป้ายภาษาบอกอยู่แล้ว */
+  function trackName(tr) { return (getUILang() === 'en' ? tr.labelEn : tr.label).replace(/\s*\((?:JS|Rust|Python)\)$/, '').replace(/^(?:โปรเจกต์|Project):\s*/, ''); }
   function renderTrackTabs() {
     var lang = getUILang();
     var track = trackById(state.trackId);
-    currentTrackLabel.textContent = lang === 'en' ? track.labelEn : track.label;
+    currentTrackLabel.textContent = trackName(track);
 
-    trackMenuPanel.innerHTML = '';
+    trackMenuList.innerHTML = '';
     var progressAll = loadProgress();
-    var lastGroup = null;
+    var lastGroup = null, groupBody = null;
     TRACKS.forEach(function (tr) {
       var group = trackGroupLabel(tr);
       var groupText = lang === 'en' ? group.en : group.th;
       if (groupText !== lastGroup) {
-        var groupEl = document.createElement('div');
-        groupEl.className = 'cx-track-group-label';
-        groupEl.textContent = groupText;
-        trackMenuPanel.appendChild(groupEl);
+        var groupEl = document.createElement('details'), sum = document.createElement('summary');
+        groupEl.className = 'disclosure cx-group'; groupEl.name = 'cx-group';
+        sum.textContent = groupText;
+        groupBody = document.createElement('div');
+        groupEl.appendChild(sum); groupEl.appendChild(groupBody);
+        trackMenuList.appendChild(groupEl);
         lastGroup = groupText;
       }
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn ghost item cx-track-menu-item' + (tr.id === state.trackId ? ' active' : '');
       var btnLabel = document.createElement('span');
-      btnLabel.textContent = lang === 'en' ? tr.labelEn : tr.label;
+      btnLabel.textContent = trackName(tr);
       var passedCount = 0;
       tr.exercises.forEach(function (ex, i) { if (progressAll[progressKey(tr.id, i + 1)]) passedCount++; });
       var prog = document.createElement('span');
@@ -2152,71 +2150,45 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       prog.textContent = passedCount === tr.exercises.length ? '✓' : passedCount + '/' + tr.exercises.length;
       btn.appendChild(btnLabel); btn.appendChild(prog);
       btn.addEventListener('click', function () { selectTrack(tr.id); closeTrackMenu(); });
-      trackMenuPanel.appendChild(btn);
+      groupBody.appendChild(btn);
+      if (tr.id === state.trackId) groupBody.parentNode.open = true;
     });
   }
 
   function renderItemList() {
     var track = trackById(state.trackId);
     var progress = loadProgress();
-    var passedNow = 0;
-    track.exercises.forEach(function (ex, i) { if (progress[progressKey(track.id, i + 1)]) passedNow++; });
-    if (trackProgressText) trackProgressText.textContent = t('progressOf', { done: passedNow, total: track.exercises.length });
-    if (trackProgressFill) trackProgressFill.style.width = Math.round((passedNow / track.exercises.length) * 100) + '%';
-    if (reviewBtn) reviewBtn.style.display = passedExercises().length ? 'inline-flex' : 'none';
+    if (reviewBtn) reviewBtn.style.display = passedExercises().length ? 'flex' : 'none';
     renderItemNav(track, progress);
   }
 
-  /* แถบ ‹ [เลือกข้อ] › ในแถบบน (ทุกจอ) — แทนรายการข้อทางซ้ายเดิม */
-  function itemLabel(track, idx) { return idx === 0 ? t('conceptLabel') : idx + '. ' + track.exercises[idx - 1].title; }
+  /* ทางเดินข้อในแถบบน: เล่มหนังสือ = คำอธิบาย, 1..n = ข้อ (ผ่านแล้ว = เครื่องหมายถูก) */
   function renderItemNav(track, progress) {
-    if (!itemMenuBtn) return;
-    itemMenuLabel.textContent = itemLabel(track, state.itemIndex);
-    itemMenuPanel.innerHTML = '';
+    itemNav.textContent = '';
     for (var idx = 0; idx <= track.exercises.length; idx++) {
-      var b = document.createElement('button');
+      if (idx) itemNav.appendChild(document.createElement('i'));
+      var b = document.createElement('button'), face = document.createElement('span'), cur = idx === state.itemIndex;
+      var done = idx > 0 && !!progress[progressKey(track.id, idx)];
+      var name = idx === 0 ? t('conceptLabel') : idx + '. ' + track.exercises[idx - 1].title;
       b.type = 'button';
-      b.setAttribute('role', 'menuitem');
-      b.className = 'btn ghost item cx-track-menu-item' + (idx === state.itemIndex ? ' active' : '');
+      b.className = 'btn ghost cx-step' + (done ? ' done' : '');
       b.setAttribute('data-item', String(idx));
-      var lab = document.createElement('span'); lab.textContent = itemLabel(track, idx); b.appendChild(lab);
-      if (idx > 0 && progress[progressKey(track.id, idx)]) b.insertAdjacentHTML('beforeend', '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-circle-check"/></svg>');
-      itemMenuPanel.appendChild(b);
+      b.setAttribute('aria-label', name + (done ? ' · ' + t('passedItem') : ''));
+      b.title = name;
+      if (cur) b.setAttribute('aria-current', 'step');
+      if (idx === 0 || (done && !cur)) face.innerHTML = '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + (idx ? 'check' : 'book-open') + '"/></svg>';
+      else face.textContent = String(idx);
+      b.appendChild(face);
+      itemNav.appendChild(b);
+      if (cur) itemNav.scrollLeft = b.offsetLeft - itemNav.offsetLeft - itemNav.clientWidth / 2 + 22;
     }
-    prevItemBtn.disabled = state.itemIndex <= 0;
-    nextItemBtn.disabled = state.itemIndex >= track.exercises.length;
   }
-  function closeItemMenu() {
-    if (!itemMenuPanel) return;
-    itemMenuPanel.classList.remove('open');
-    itemMenuBtn.classList.remove('open', 'on');
-    itemMenuBtn.setAttribute('aria-expanded', 'false');
-  }
-  if (itemMenuBtn) {
-    itemMenuBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var opening = !itemMenuPanel.classList.contains('open');
-      closeTrackMenu();
-      itemMenuPanel.classList.toggle('open', opening);
-      itemMenuBtn.classList.toggle('open', opening); itemMenuBtn.classList.toggle('on', opening);
-      itemMenuBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
-      if (opening) { var act = itemMenuPanel.querySelector('.active'); if (act) { act.scrollIntoView({ block: 'nearest' }); act.focus(); } }
-    });
-    itemMenuPanel.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var b = e.target.closest('[data-item]');
-      if (!b) return;
-      closeItemMenu();
-      selectItem(parseInt(b.getAttribute('data-item'), 10) || 0);
-      itemMenuBtn.focus();
-    });
-    document.addEventListener('click', closeItemMenu);
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && itemMenuPanel.classList.contains('open')) { closeItemMenu(); itemMenuBtn.focus(); }
-    });
-    prevItemBtn.addEventListener('click', function () { if (state.itemIndex > 0) selectItem(state.itemIndex - 1); });
-    nextItemBtn.addEventListener('click', function () { if (state.itemIndex < trackById(state.trackId).exercises.length) selectItem(state.itemIndex + 1); });
-  }
+  itemNav.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-item]');
+    if (!b) return;
+    selectItem(parseInt(b.getAttribute('data-item'), 10) || 0);
+    itemNav.querySelector('[aria-current]').focus({ preventScroll: true });
+  });
 
   function selectTrack(trackId) {
     state.trackId = trackId;
@@ -2231,6 +2203,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   function selectItem(idx) {
     state.itemIndex = idx;
     passedCode = null;
+    clearTimeout(previewTimer);
     saveLastPos(state.trackId, idx);
     renderItemList();
     var track = trackById(state.trackId);
@@ -2241,17 +2214,14 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     var isHtml = track.kind === 'html';
     var isDom = track.kind === 'dom';
     var isReading = track.kind === 'reading';
-    var isRust = track.kind === 'rust';
     var isPy = track.kind === 'python';
     htmlPreviewWrap.style.display = (isHtml || isDom) ? 'block' : 'none';
     outputPanel.style.display = (isHtml || isReading) ? 'none' : 'block'; /* คอนโซล log ไม่เกี่ยวกับแทร็ก HTML/reading เลย ซ่อนไปเลยแทนโชว์เปล่าๆ — DOM ยังโชว์ต่อ เผื่อ debug ด้วย console.log */
     if (openFullBtn) openFullBtn.style.display = isHtml ? 'inline-flex' : 'none'; /* แทร็ก DOM ไม่โชว์ปุ่มนี้ เพราะโค้ดที่พิมพ์เป็น JS ไม่ใช่ HTML แบบ standalone ที่เปิดตรงๆ ได้ */
     if (cxWork) cxWork.classList.toggle('solo', isReading); /* reading ไม่มีตัวแก้ → โจทย์เต็มความกว้าง */
-    if (editorWrapEl) editorWrapEl.style.display = isReading ? 'none' : 'block'; /* แทร็ก reading (สายอาชีพ) ไม่มีโค้ดให้เขียน ซ่อนกล่องแก้ไขทั้งหมด */
+    sheet.style.display = isReading ? 'none' : ''; /* แทร็ก reading (สายอาชีพ) ไม่มีโค้ดให้เขียน ซ่อนกล่องแก้ไขทั้งหมด */
     runBtn.textContent = runBtnLabel();
-    var outKey = isRust ? 'outputLabelRust' : (isPy ? 'outputLabelPy' : 'outputLabel');
-    outputLabel.setAttribute('data-i18n', outKey);
-    outputLabel.textContent = t(outKey);
+    runBtn.hidden = idx === 0 && (isReading || isHtml); /* ไม่มีอะไรให้รัน (พรีวิว HTML เปลี่ยนตามที่พิมพ์เอง) */
     buildSymbols(track.kind);
     if (rustHint) { rustHint.style.display = 'none'; rustHint.textContent = ''; }
     if (langChipEl) langChipEl.textContent = kindLabel(track);
@@ -2263,16 +2233,20 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     var draftKey = progressKey(state.trackId, idx);
 
     if (idx === 0) {
-      itemHeading.textContent = t('conceptLabel');
+      itemHeading.textContent = trackName(track);
       renderExplain(instructionsBox, track.concept.explain, track.kind, true);
-      setCode(isReading ? '' : (drafts[draftKey] !== undefined ? drafts[draftKey] : track.concept.example));
+      setCode(isReading ? '' : (drafts[draftKey] !== undefined ? drafts[draftKey] : track.concept.example), true);
     } else {
       var ex = track.exercises[idx - 1];
-      itemHeading.textContent = t('exerciseTitle', { n: idx }) + ': ';
+      itemHeading.textContent = '';
       var exTitle = document.createElement('span'); exTitle.setAttribute('data-i18n-skip', ''); exTitle.textContent = ex.title; itemHeading.appendChild(exTitle);
       if (isReading) instructionsBox.textContent = ex.content; else renderExplain(instructionsBox, ex.instructions, track.kind, false);
-      setCode(isReading ? '' : (drafts[draftKey] !== undefined ? drafts[draftKey] : ex.starter));
+      setCode(isReading ? '' : (drafts[draftKey] !== undefined ? drafts[draftKey] : ex.starter), true);
     }
+    recallBox.hidden = idx === 0 || isReading;
+    recallBox.open = false;
+    renderExplain($('recallText'), track.concept.explain, track.kind, true);
+    $('recallCode').textContent = track.concept.example || '';
     if (isHtml) updateHtmlPreview();
     else if (isDom) updateDomPreviewIdle();
   }
@@ -2280,7 +2254,6 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   /* คำใบ้ 3 ระดับ (ทางเลือก): exercise.hints = ['ทิศทาง', 'โครงโค้ด', 'เกือบเฉลย'] — กดทีละขั้น
      ข้อที่ไม่มี hints จะไม่โชว์ปุ่ม จึงเติมทีละข้อได้เรื่อยๆ ไม่กระทบข้ออื่น (เก็บแค่ในหน้าจอ ไม่ลง localStorage) */
   var hintsShown = {};
-  var failedRuns = {};
   /* ปุ่ม "ดูเฉลย": โผล่ตามกฎ solutionUnlocked (ดูหัวไฟล์ส่วนเฉลย) · กดแล้วถามยืนยัน → ใส่เฉลยลงตัวแก้ (ย้อนด้วย Ctrl+Z / รีเซ็ต) */
   function renderSolutionBtn(track, ex, hkey, shown) {
     if (!solutionBtn) return;
@@ -2311,17 +2284,17 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     hintBox.innerHTML = '';
     var hkey = progressKey(track.id, state.itemIndex);
     var shown = hintsShown[hkey] || 0;
-    /* ปุ่มคำใบ้โผล่หลังรันไม่ผ่านครั้งแรก (ให้ลองเองก่อน) — เปิดคำใบ้ไปแล้วก็ยังโชว์ต่อ */
     renderSolutionBtn(track, ex, hkey, shown, hints ? hints.length : 0);
-    if (!hints || !hints.length || (!shown && !failedRuns[hkey])) { hintBtn.style.display = 'none'; hintBox.style.display = 'none'; return; }
+    if (!hints || !hints.length) { hintBtn.style.display = 'none'; hintBox.style.display = 'none'; return; }
     hintBtn.style.display = 'inline-flex';
     hintBtn.disabled = shown >= hints.length;
-    hintBtn.textContent = shown >= hints.length ? t('hintsAllUsed') : t('hintBtn', { n: shown, total: hints.length });
+    hintBtn.textContent = t('hintBtn', { n: shown, total: hints.length });
     for (var i = 0; i < shown; i++) {
       var row = document.createElement('div');
       row.className = 'cx-hint-item';
       row.setAttribute('data-i18n-skip', ''); /* คำใบ้เป็นเนื้อหาบทเรียน (ไทยล้วน) */
-      row.textContent = (i + 1) + '. ' + hints[i];
+      var num = document.createElement('b'); num.textContent = String(i + 1); row.appendChild(num);
+      appendWithCode(row, hints[i]);
       hintBox.appendChild(row);
     }
     hintBox.style.display = shown ? 'block' : 'none';
@@ -2330,6 +2303,8 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     var key = progressKey(state.trackId, state.itemIndex);
     hintsShown[key] = (hintsShown[key] || 0) + 1;
     renderHints();
+    var r = hintBox.getBoundingClientRect();
+    if (r.top < 60 || r.bottom > window.innerHeight) hintBox.scrollIntoView({ block: 'center' }); /* มือถือ: คำใบ้อยู่ใต้โจทย์ อาจเลื่อนพ้นจอไปแล้ว */
   });
 
   /* ทบทวนข้อเก่า: สุ่มข้อที่เคยผ่านแล้ว (ไม่นับแทร็ก reading) — ผ่านซ้ำไม่ให้ XP ซ้ำอยู่แล้ว */
@@ -2348,9 +2323,11 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     var pick = list[Math.floor(Math.random() * list.length)];
     selectTrack(pick.trackId);
     selectItem(pick.idx);
+    closeTrackMenu();
   });
 
   /* ปุ่ม "ข้อต่อไป/แทร็กถัดไป" โผล่เมื่อข้อปัจจุบันผ่านแล้ว — ไม่ต้องกลับไปหาในรายการด้านข้าง */
+  function setMain(next) { nextBtn.classList.toggle('primary', next); runBtn.classList.toggle('primary', !next); }
   function updateNextBtn() {
     if (!nextBtn) return;
     var track = trackById(state.trackId);
@@ -2358,8 +2335,14 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     var passed = idx > 0 && !!loadProgress()[progressKey(track.id, idx)];
     nextBtn.style.display = 'none';
     nextBtn._action = null;
-    nextBtn.classList.remove('primary');
-    runBtn.classList.add('primary');
+    setMain(false);
+    if (idx === 0) {
+      nextBtn.textContent = t('startFirst');
+      nextBtn._action = function () { selectItem(1); };
+      nextBtn.style.display = 'inline-flex';
+      if (track.kind === 'reading' || track.kind === 'html') setMain(true);
+      return;
+    }
     if (!passed) return;
     if (idx < track.exercises.length) {
       nextBtn.textContent = t('nextExercise');
@@ -2372,10 +2355,9 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       nextBtn._action = function () { selectTrack(nextTrack.id); };
     }
     nextBtn.style.display = 'inline-flex';
-    nextBtn.classList.add('primary');
-    runBtn.classList.remove('primary');
+    setMain(true);
   }
-  if (nextBtn) nextBtn.addEventListener('click', function () { if (nextBtn._action) nextBtn._action(); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { if (nextBtn._action) { nextBtn._action(); window.scrollTo(0, 0); } });
 
   /* รีเซ็ตโค้ดกลับเป็นโค้ดตั้งต้นของข้อนี้ — กดสองครั้งเพื่อยืนยัน กันลบงานที่พิมพ์ไว้โดยไม่ตั้งใจ */
   if (resetBtn) {
@@ -2453,6 +2435,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   function renderOutput(logs) {
     outputLog.innerHTML = '';
     if (!logs || !logs.length) {
+      if (trackById(state.trackId).kind === 'dom') return; /* มีพรีวิวให้ดูแล้ว */
       var empty = document.createElement('div');
       empty.className = 'cx-output-empty';
       empty.textContent = t('noOutput');
@@ -2483,22 +2466,22 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     return null;
   }
   function renderTests(results, tests, logs) {
+    testsList.innerHTML = '';
     if (!results || !results.length) { testsPanel.style.display = 'none'; return; }
     testsPanel.style.display = 'block';
-    testsList.innerHTML = '';
     results.forEach(function (r, i) {
       var row = document.createElement('div');
       row.className = 'cx-test-row ' + (r.pass ? 'pass' : 'fail');
-      row.innerHTML = '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + (r.pass ? 'circle-check' : 'circle-x') + '"/></svg>';
       var body = document.createElement('div'); body.className = 'cx-test-body';
       var lbl = document.createElement('span'); lbl.setAttribute('data-i18n-skip', ''); lbl.textContent = r.label; body.appendChild(lbl); /* คำอธิบายข้อตรวจเป็นเนื้อหาบทเรียน */
       var d = testDetail(tests && tests[i], r, logs);
       if (d) {
+        if (/^log-/.test(tests[i].type)) lbl.className = 'sr-only'; /* ป้ายพูดซ้ำกับช่อง "ควรได้" */
         var dl = document.createElement('dl'); dl.className = 'cx-test-diff';
         [[t('expectedLabel'), d.expected], [t('gotLabel'), d.got]].forEach(function (pair) {
           var dt = document.createElement('dt'); dt.textContent = pair[0];
           var dd = document.createElement('dd'); dd.setAttribute('data-i18n-skip', ''); dd.textContent = pair[1];
-          dl.appendChild(dt); dl.appendChild(dd);
+          var cell = document.createElement('div'); cell.appendChild(dt); cell.appendChild(dd); dl.appendChild(cell);
         });
         body.appendChild(dl);
       }
@@ -2535,8 +2518,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
         rustHint.style.display = 'block';
       }
       if (ex) {
-        handlePassFail(false);
-        resultBanner.textContent = t('compileFailed');
+        handlePassFail(false, errText.split('\n')[0] || t('compileFailed'));
       }
       return;
     }
@@ -2570,7 +2552,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
         errEl.textContent = errText;
         outputLog.appendChild(errEl);
       }
-      if (ex) handlePassFail(false);
+      if (ex) handlePassFail(false, errText.split('\n').pop() || t('compileFailed'));
       return;
     }
     if (!ex) return;
@@ -2611,8 +2593,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     }
 
     if (track.kind === 'dom') {
-      if (state.itemIndex === 0) { updateDomPreviewIdle(); return; } /* หน้าคำอธิบายไม่มี tests ให้รัน แค่โชว์ base */
-      var exd = track.exercises[state.itemIndex - 1];
+      var exd = state.itemIndex === 0 ? track.concept : track.exercises[state.itemIndex - 1];
       setBusy(true);
       outputLog.innerHTML = '<div class="cx-output-empty">' + t('running') + '</div>';
       var resd = await runDomCode(exd.domSpec, code, exd.tests, exd.preActions, exd.previewCss);
@@ -2632,8 +2613,9 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
         outputLog.appendChild(errLineD);
       }
       if (resd.previewHtml !== undefined) htmlPreview.srcdoc = resd.previewHtml;
+      if (state.itemIndex === 0) return;
       renderTests(resd.testResults);
-      handlePassFail(!resd.runtimeError && resd.testResults && resd.testResults.length > 0 && resd.testResults.every(function (r) { return r.pass; }));
+      handlePassFail(!resd.runtimeError && resd.testResults && resd.testResults.length > 0 && resd.testResults.every(function (r) { return r.pass; }), resd.runtimeError);
       return;
     }
 
@@ -2686,7 +2668,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     }
     if (state.itemIndex > 0) {
       renderTests(res.testResults, currentEx && currentEx.tests, res.logs);
-      handlePassFail(!res.runtimeError && res.testResults && res.testResults.length > 0 && res.testResults.every(function (r) { return r.pass; }));
+      handlePassFail(!res.runtimeError && res.testResults && res.testResults.length > 0 && res.testResults.every(function (r) { return r.pass; }), res.runtimeError);
     }
   });
 
@@ -2694,7 +2676,8 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     var tr = trackById(state.trackId), ex = tr.exercises[state.itemIndex - 1], bad = [].map.call(testsList.querySelectorAll('.cx-test-row.fail'), function (r) { return r.textContent.trim(); }).join('\n');
     return { lang: kindLabel(tr), task: ex.title + '\n' + ex.instructions, code: getCode(), error: bad + '\nOutput:\n' + outputLog.textContent.trim().slice(0, 1500), solution: ex.solution };
   });
-  function handlePassFail(allPass) {
+  /* err = ข้อความ error ของโค้ด (รันไม่ได้) — แสดงแทนรายการผลตรวจ */
+  function handlePassFail(allPass, err) {
     if (state.itemIndex === 0) return;
     var progress = loadProgress();
     var key = progressKey(state.trackId, state.itemIndex);
@@ -2719,9 +2702,14 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       bumpTries(key, { fail: true });
       var failN = testsList ? testsList.querySelectorAll('.cx-test-row.fail').length : 0;
       var totalN = testsList ? testsList.querySelectorAll('.cx-test-row').length : 0;
-      resultBanner.textContent = (testsPanel.style.display !== 'none' && failN) ? t('notAllPassedN', { n: failN, total: totalN }) : t('notAllPassed');
+      resultBanner.textContent = (testsPanel.style.display !== 'none' && failN && totalN > 1) ? t('notAllPassedN', { n: failN, total: totalN }) : t('notAllPassed');
       resultBanner.className = 'cx-result-banner fail';
-      if (!failedRuns[key]) failedRuns[key] = true;
+      if (err) {
+        resultBanner.textContent = t('compileFailed');
+        testsPanel.style.display = 'none'; testsList.innerHTML = '';
+        var em = document.createElement('p'); em.className = 'cx-say-err'; em.setAttribute('data-i18n-skip', ''); em.textContent = clip(err, 200);
+        resultBanner.appendChild(em);
+      }
       renderHints();
       tutor.show(false); tutor.show(triesOf(key).f > 1); resultBanner.append(tutor.el);
     }
